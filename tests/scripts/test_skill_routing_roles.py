@@ -66,6 +66,61 @@ class SkillRoutingRoleTests(unittest.TestCase):
         cls.routing = _load("validate-skill-routing.py", "validate_skill_routing")
         cls.trajectory = _load("eval-agent-lightweight.py", "eval_agent_lightweight")
 
+    def test_expanded_mechanisms_preserve_owner_and_anti_triggers(self) -> None:
+        cases = load_yaml_file(ROOT / "evals/routing/cases.yaml")["cases"]
+        selected = [row for row in cases if row["id"].startswith("expansion-")]
+        self.assertEqual(len(selected), 43)
+        for row in selected:
+            with self.subTest(case=row["id"]):
+                self.assertEqual(_route(row["prompt"], task_id=row["id"]), row["expected"])
+
+    def test_task_modifiers_use_active_scope_evidence(self) -> None:
+        cases = [
+            ("Implement a backend PHP repair with autoload comparison behavior.", ["php-professional-usage"]),
+            ("Implement a backend PHP repair with autoload comparison behavior with build graph unchanged.", ["php-professional-usage"]),
+            ("Implement a backend Dart Future cancellation handler.", ["dart-professional-usage"]),
+            ("Implement a backend label correction with Dart Future cancellation unchanged.", []),
+            ("Implement an accepted backend label correction with the initialization contract, build graph, and dependency graph unchanged.", []),
+            ("Implement a backend label correction with no structural refactor.", []),
+            ("Implement a backend dependency graph compatibility change while build configuration remains unchanged.", ["package-dependency-management"]),
+            ("Implement a backend label correction; initialization contract, build graph, and dependency graph remain unchanged.", []),
+            ("Implement a backend dependency graph compatibility change and keep the build configuration unchanged.", ["package-dependency-management"]),
+            ("Implement a backend repair from PR review feedback without changing Git history.", ["git-professional-usage"]),
+            ("Implement a backend label correction with no PR review feedback or Git history change.", []),
+        ]
+        for index, (prompt, expected) in enumerate(cases):
+            with self.subTest(prompt=prompt):
+                actual = _route(prompt, task_id=f"active-modifier-{index}")
+                self.assertEqual("backend-change-builder", actual["primary_skill"])
+                self.assertEqual(expected, actual["layer3_skills"])
+                self.assertIsNone(actual["review_skill"])
+
+    def test_mixed_mechanism_clauses_preserve_active_with_and_unchanged_tail(self) -> None:
+        cases = [
+            ("Implement a backend numerical repair with floating point error tolerance with codec behavior unchanged.", "backend-change-builder", ["numerical-correctness"]),
+            ("Implement a backend label repair with floating point error tolerance unchanged.", "backend-change-builder", []),
+            ("Implement a backend incremental codec repair with a partial varint prefix and maximum frame length with floating point arithmetic unchanged.", "backend-change-builder", ["data-format-contract-usage"]),
+            ("Implement a backend label repair with the incremental codec and partial varint prefix behavior unchanged.", "backend-change-builder", []),
+            ("Using repository source evidence explain the experiment with sequential peeking and confidence interval corrections with codec behavior unchanged.", "engineering-change-analysis", ["search-analytics-design"]),
+            ("Using repository source evidence explain an experiment with sequential peeking and confidence interval rules unchanged.", "engineering-change-analysis", ["repository-context-map"]),
+        ]
+        for index, (prompt, primary, expected) in enumerate(cases):
+            with self.subTest(prompt=prompt):
+                actual = _route(prompt, task_id=f"mixed-mechanism-{index}")
+                self.assertEqual(primary, actual["primary_skill"])
+                self.assertEqual(expected, actual["layer3_skills"])
+
+    def test_daily_development_modes_preserve_implementation_ownership(self) -> None:
+        cases = load_yaml_file(ROOT / "evals/routing/cases.yaml")["cases"]
+        selected = [case for case in cases if case["id"].startswith("daily-")]
+        self.assertTrue(selected)
+        for case in selected:
+            with self.subTest(case=case["id"]):
+                actual = _route(case["prompt"], task_id=case["id"])
+                self.assertEqual(case["expected"], actual)
+                names = {actual["primary_skill"], *actual["layer3_skills"]}
+                self.assertFalse(names.intersection(case["excluded_skills"]))
+
     def test_global_router_has_no_layer3_payload(self) -> None:
         router = (
             ROOT
@@ -2407,7 +2462,7 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 domain,
             ),
         )
-        missing_ai = [cells for cells in router_rows if not cells[0].startswith("model, prompt")]
+        missing_ai = [cells for cells in router_rows if len(cells) != 2 or cells[1] != "ai-product-extension"]
         self.assertTrue(
             any(
                 "ai-product-extension" in error
@@ -2420,12 +2475,12 @@ class SkillRoutingRoleTests(unittest.TestCase):
         )
 
         stale_anti = copy.deepcopy(router_rows)
-        ai_row = next(cells for cells in stale_anti if cells[0].startswith("model, prompt"))
+        ai_row = next(cells for cells in stale_anti if cells[0].startswith("prompt, retrieval"))
         ai_row[0] = "AI model retrieval or agent-tool authority decision"
         self.assertTrue(
             any(
                 "ai-product-extension" in error
-                and "no authoritative router row" in error
+                and "Router omits trigger atoms" in error
                 for error in self.routing.domain_router_coverage_errors(
                     stale_anti,
                     domain,
@@ -2434,7 +2489,7 @@ class SkillRoutingRoleTests(unittest.TestCase):
         )
 
         stale_trigger = copy.deepcopy(router_rows)
-        ai_row = next(cells for cells in stale_trigger if cells[0].startswith("model, prompt"))
+        ai_row = next(cells for cells in stale_trigger if cells[0].startswith("prompt, retrieval"))
         ai_row[0] = (
             "AI retrieval boundary; excluding AI terminology, static algorithms, "
             "or ordinary search without a model decision"
@@ -2442,7 +2497,7 @@ class SkillRoutingRoleTests(unittest.TestCase):
         self.assertTrue(
             any(
                 "ai-product-extension" in error
-                and "no authoritative router row" in error
+                and "Router omits trigger atoms" in error
                 for error in self.routing.domain_router_coverage_errors(
                     stale_trigger,
                     domain,
@@ -2469,13 +2524,13 @@ class SkillRoutingRoleTests(unittest.TestCase):
         ai_row = next(
             cells
             for cells in positive_only_drift
-            if cells[0].startswith("model, prompt")
+            if cells[0].startswith("prompt, retrieval")
         )
-        ai_row[0] = ai_row[0].replace("model, ", "", 1)
+        ai_row[0] = ai_row[0].replace("prompt, ", "", 1)
         self.assertTrue(
             any(
                 "ai-product-extension" in error
-                and "Router omits trigger atoms: model" in error
+                and "Router omits trigger atoms" in error and "prompt" in error
                 for error in self.routing.domain_router_coverage_errors(
                     positive_only_drift,
                     domain,
@@ -2950,7 +3005,15 @@ class SkillRoutingRoleTests(unittest.TestCase):
         registry = load_yaml_file(ROOT / "src/registry/domain-skills.yaml")
         modifiers = domain_route_specs(registry)
         self.assertEqual(set(DOMAIN_ROUTE_SPECS), set(modifiers))
-        self.assertEqual(13, len(modifiers))
+        self.assertEqual(20, len(modifiers))
+        self.assertEqual(
+            {row["name"] for row in registry["domain_skills"]},
+            set(modifiers),
+        )
+        self.assertEqual(
+            {path.parent.name for path in (ROOT / "src/domain-extensions").glob("*/SKILL.md")},
+            set(modifiers),
+        )
         self.assertTrue(
             all(
                 row["routing_mode"] == "modifier-only"

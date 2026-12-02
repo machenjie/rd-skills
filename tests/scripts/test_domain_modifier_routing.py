@@ -117,6 +117,9 @@ EXPECTED_RECIPROCITY = {
         "frontend-change-builder",
         "installed-client-change-builder",
         "integration-change-builder",
+        "library-tool-product-builder",
+        "platform-infrastructure-change-builder",
+        "reliability-observability-gate",
         "security-privacy-gate",
     },
     "android-platform-extension": {
@@ -185,6 +188,46 @@ EXPECTED_RECIPROCITY = {
         "domain-impact-modeler",
         "engineering-change-analysis",
         "installed-client-change-builder",
+    },
+    "saas-product-extension": {
+        "ai-code-review-refactor", "backend-change-builder",
+        "data-middleware-change-builder", "domain-impact-modeler",
+        "engineering-change-analysis", "integration-change-builder",
+        "quality-test-gate",
+    },
+    "hosted-app-extension": {
+        "ai-code-review-refactor", "engineering-change-analysis",
+        "installed-client-change-builder", "integration-change-builder",
+        "quality-test-gate", "security-privacy-gate",
+    },
+    "commerce-fulfillment-extension": {
+        "ai-code-review-refactor", "backend-change-builder",
+        "data-middleware-change-builder", "domain-impact-modeler",
+        "engineering-change-analysis", "integration-change-builder",
+        "quality-test-gate",
+    },
+    "realtime-media-extension": {
+        "ai-code-review-refactor", "backend-change-builder",
+        "engineering-change-analysis", "frontend-change-builder",
+        "installed-client-change-builder", "integration-change-builder",
+        "library-tool-product-builder", "quality-test-gate",
+    },
+    "game-simulation-extension": {
+        "ai-code-review-refactor", "backend-change-builder",
+        "engineering-change-analysis", "frontend-change-builder",
+        "installed-client-change-builder", "library-tool-product-builder",
+        "quality-test-gate",
+    },
+    "graphics-compute-extension": {
+        "ai-code-review-refactor", "backend-change-builder",
+        "engineering-change-analysis", "frontend-change-builder",
+        "installed-client-change-builder", "library-tool-product-builder",
+        "quality-test-gate",
+    },
+    "scientific-computing-extension": {
+        "ai-code-review-refactor", "backend-change-builder",
+        "engineering-change-analysis", "library-tool-product-builder",
+        "quality-test-gate",
     },
 }
 DOMAIN_EVIDENCE_MATRIX = {
@@ -293,7 +336,14 @@ class DomainModifierRegistryContractTests(unittest.TestCase):
     def test_all_domains_are_modifier_only_with_exact_reciprocal_edges(self) -> None:
         domains = _domain_registry()["domain_skills"]
         professionals = _professional_registry()["professional_skills"]
-        self.assertEqual(13, len(domains))
+        self.assertEqual(20, len(domains))
+        self.assertEqual(
+            {
+                path.parent.name
+                for path in (ROOT / "src/domain-extensions").glob("*/SKILL.md")
+            },
+            set(EXPECTED_RECIPROCITY),
+        )
         self.assertTrue(
             all(row.get("routing_mode") == "modifier-only" for row in domains)
         )
@@ -483,6 +533,32 @@ class DomainModifierRegistryContractTests(unittest.TestCase):
 
 
 class DomainModifierClassifierTests(unittest.TestCase):
+    def test_training_label_leakage_is_not_a_copy_only_change(self) -> None:
+        fixture = next(
+            row for row in load_yaml_file(ROOT / "evals/routing/cases.yaml")["cases"]
+            if row["id"] == "expansion-ml-paraphrase"
+        )
+        self.assertFalse(ORACLE._documentation_only(fixture["prompt"].casefold()))
+        self.assertEqual(
+            [("ai-product-extension", "ml-training")],
+            ORACLE.domain_route_families(fixture["prompt"]),
+        )
+        decision = ORACLE.route(fixture["prompt"], main_execution=fixture["main_execution"])
+        self.assertEqual("direct", decision["path"])
+        self.assertEqual("backend-change-builder", decision["route_result"]["primary_skill"])
+        self.assertEqual(["ai-product-extension"], decision["route_result"]["layer3_skills"])
+        for prompt in (
+            "Implement a frontend label correction.",
+            "Update model training label leakage documentation.",
+            "Update a frontend label with clearer wording; "
+            "ML training data split and gradient accumulation remain unchanged.",
+            "Implement a backend label correction; "
+            "model training label leakage behavior remains unchanged.",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertTrue(ORACLE._documentation_only(prompt.casefold()))
+                self.assertEqual([], ORACLE.domain_route_families(prompt))
+
     def test_catalog_is_semantic_only_and_classifier_shape_is_closed(self) -> None:
         catalog = ORACLE._DOMAIN_ROUTE_SPEC_CATALOG
         professional_ids = {
@@ -514,7 +590,7 @@ class DomainModifierClassifierTests(unittest.TestCase):
         if not callable(classifier):
             return
         rows = classifier("Implement an accepted backend service behavior change.")
-        self.assertEqual(set(DOMAIN_EVIDENCE_MATRIX), {
+        self.assertEqual(set(EXPECTED_RECIPROCITY), {
             row["skill"] for row in rows
         })
         self.assertTrue(all(set(row) == CLASSIFIER_FIELDS for row in rows))
@@ -2116,7 +2192,7 @@ class DomainModifierRouteTests(unittest.TestCase):
 class DomainModifierCorpusContractTests(unittest.TestCase):
     def test_corpus_counts_remain_exact(self) -> None:
         self.assertEqual(
-            249,
+            324,
             len(load_yaml_file(ROOT / "evals/routing/cases.yaml")["cases"]),
         )
         self.assertEqual(

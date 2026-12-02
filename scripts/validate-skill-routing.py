@@ -23,6 +23,10 @@ from validation_utils import (
     professional_automatic_routing_contract_errors,
 )
 from routing_scenarios import (
+    authoring_router_contract,
+    authoring_router_markdown_errors,
+    authoring_router_rows,
+    contains_contract_atom as _contains_contract_atom,
     load_release_routing_scenarios,
     release_routing_scenario_errors,
 )
@@ -54,11 +58,9 @@ def _release_routing_projection_errors(
 ) -> list[str]:
     errors: list[str] = []
     router_rows: dict[str, list[str]] = {}
-    for line in router_text.splitlines():
-        if line.startswith("|") and not line.startswith("| ---") and "Task signal" not in line:
-            cells = [cell.strip() for cell in line.strip("|").split("|")]
-            if len(cells) == 4:
-                router_rows[cells[0]] = cells
+    for row in authoring_router_rows(router_text):
+        if len(row) == 4:
+            router_rows[row[0]] = list(row)
     for row in rows:
         label = str(row["id"])
         router = row["router"]
@@ -401,14 +403,6 @@ def domain_router_coverage_errors(
     return errors
 
 
-def _contains_contract_atom(text: str, atom: str) -> bool:
-    """Match one contract atom without accepting identifier substrings."""
-
-    normalized = text.casefold()
-    right = r"(?![a-z0-9+])" if atom == "c" else r"(?![a-z0-9])"
-    return re.search(rf"(?<![a-z0-9]){re.escape(atom)}{right}", normalized) is not None
-
-
 def main() -> int:
     errors: list[str] = []
     try:
@@ -460,12 +454,13 @@ def main() -> int:
     for phrase in ("implementation requests start", "primary professional", "needed layer 3", "positive", "anti-trigger", "expertise", "catalog"):
         if phrase not in folded:
             errors.append(f"router missing {phrase!r}")
-    router_rows: list[list[str]] = []
-    for line in text.splitlines():
-        if not line.startswith("|") or line.startswith("| ---") or "Task signal" in line or "Active mechanism" in line:
-            continue
-        cells = [cell.strip() for cell in line.strip("|").split("|")]
-        router_rows.append(cells)
+    try:
+        router_rows = [list(row) for row in authoring_router_rows(text)]
+    except ValidationProblem as exc:
+        errors.append(str(exc))
+        return fail_many("validate-skill-routing", errors)
+    for cells in router_rows:
+        line = "| " + " | ".join(cells) + " |"
         if len(cells) == 2:
             if cells[1] not in domain_by_name:
                 errors.append(f"router modifier row selects unknown Domain: {line}")
@@ -479,9 +474,14 @@ def main() -> int:
             errors.append("obsolete split analysis primary change-impact-analyzer is forbidden")
     errors.extend(domain_router_coverage_errors(router_rows, domain_by_name))
     try:
+        release_rows = load_release_routing_scenarios(RELEASE_ROUTING_SCENARIOS)
+        contract = authoring_router_contract(
+            release_rows, by_name, domain_by_name, DOMAIN_ROUTE_SPECS
+        )
+        errors.extend(authoring_router_markdown_errors(text, contract))
         errors.extend(
             _release_routing_projection_errors(
-                load_release_routing_scenarios(RELEASE_ROUTING_SCENARIOS),
+                release_rows,
                 text,
             )
         )

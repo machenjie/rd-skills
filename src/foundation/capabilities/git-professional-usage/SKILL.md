@@ -9,6 +9,8 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when merges, reb
 
 **Use when**
 
+- PR review feedback needs current-commit triage, even when Git history remains unchanged.
+
 - git merge rebase cherry-pick conflict worktree index branch upstream reflog reset revert stash force-with-lease tag signed tag release tag submodule sparse checkout generated file conflict dirty worktree
 - generated-output, source-authority, ours, theirs, merge-base, conflict-marker, unrelated-staged-changes, unstaged-diff, staged-diff, user-changes, overwrite, rollback, ref, protected-branch, history-rewrite, backup-branch, branch-naming, commit-message, commit-splitting, bisect, failure-isolation
 
@@ -51,3 +53,4 @@ Escalate when work ownership is ambiguous, shared or protected history lacks aut
 | [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Merge, rebase, recovery, generated-authority, or conflict strategies need calibration | Only read-only worktree inspection is required | review-agent, analysis-agent, task-agent | option-comparison, selected-approach |
 | [checklist](references/checklist.md) | decision-checklist | Git work affects conflicts, destructive state, remotes, or generated files | No repository state mutation is authorized | review-agent, analysis-agent, task-agent | checklist-result, residual-risk |
 | [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims need current worktree, refs, validation, and rollback evidence | No Git mutation or recovery claim needs proof | review-agent, analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |
+| [review feedback triage](references/review-feedback-triage.md) | targeted | Current PR comments require validity triage implementation mapping or reply decisions | No review feedback needs disposition | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |

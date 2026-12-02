@@ -15,6 +15,7 @@ import sys
 import json
 import tokenize
 import unicodedata
+import expert_panel_contracts as panel_contracts
 from fnmatch import fnmatchcase
 from functools import lru_cache
 from itertools import combinations
@@ -29,6 +30,31 @@ except Exception:  # pragma: no cover - depends on local environment
 
 
 ROOT = Path(__file__).resolve().parents[1]
+def source_skill_inventory(root: Path = ROOT) -> dict[str, tuple[str, ...]]:
+    """Return physical authored identities independently of registry entries."""
+
+    locations = {
+        "control": "src/control-skills",
+        "professional": "src/professional-skills",
+        "foundation": "src/foundation/capabilities",
+        "domain": "src/domain-extensions",
+    }
+    return {
+        layer: tuple(sorted(
+            path.parent.name
+            for path in (root / location).glob("*/SKILL.md")
+            if not path.parent.name.startswith("_")
+        ))
+        for layer, location in locations.items()
+    }
+
+
+SOURCE_SKILL_INVENTORY = source_skill_inventory()
+EXPECTED_PROFESSIONAL_SKILL_COUNT = len(SOURCE_SKILL_INVENTORY["professional"])
+EXPECTED_CONTROL_SKILL_COUNT = 1
+EXPECTED_FOUNDATION_CAPABILITY_COUNT = len(SOURCE_SKILL_INVENTORY["foundation"])
+EXPECTED_DOMAIN_EXTENSION_COUNT = len(SOURCE_SKILL_INVENTORY["domain"])
+
 AFFECTED_CONTEXT_ENV = "CHANGEFORGE_AFFECTED_CONTEXT"
 AFFECTED_SOURCE_REPOSITORY_ENV = "CHANGEFORGE_AFFECTED_SOURCE_REPOSITORY"
 FOUNDATION_DECISION_CARD_MODEL = "foundation-decision-card-v1"
@@ -2966,11 +2992,11 @@ def decision_eval_contract_errors(
         if len({item[3] for item in actual_bindings}) != len(actual_bindings):
             errors.append("Decision Eval failure ids must be unique")
     if contract["compatibility_baseline"] != {
-        "routing_cases": 249,
+        "routing_cases": 324,
         "capability_cases": 62,
     }:
         errors.append(
-            "decision_eval_contract.compatibility_baseline must freeze 249+62 routes"
+            "decision_eval_contract.compatibility_baseline must freeze 324+62 routes"
         )
     if contract["route_once"] != "required":
         errors.append("decision_eval_contract.route_once must be required")
@@ -3630,6 +3656,31 @@ def validate_core_contracts(
         errors.append(
             "authoritative control model must use changeforge.core_contracts schema 1"
         )
+
+    package_count = sum(
+        len(names) for layer, names in source_skill_inventory(root).items()
+        if layer != "control"
+    )
+    vote_count = package_count * panel_contracts.PROFESSIONAL_PANEL_SIZE
+    criterion_count = vote_count * len(panel_contracts.PROFESSIONAL_CRITERIA)
+    formal_counts = {
+        "/content_readiness/expert/professional_completeness/qualification_summary/covered_target_count": package_count,
+        "/content_readiness/expert/professional_completeness/required_target_count": package_count,
+        "/content_readiness/expert/professional_completeness/applied_target_count": package_count,
+        "/content_readiness/expert/professional_completeness/accepted_current_count": package_count,
+        "/professional_review_cost_fixtures/routing_neutral_isolated_material_binding_sensitivity/case_count": package_count,
+        "/content_readiness/expert/professional_completeness/review_cost/effective_vote_count": vote_count,
+        "/content_readiness/expert/professional_completeness/review_cost/effective_criterion_result_count": criterion_count,
+        "/content_readiness/expert/professional_completeness/evidence_summary/criterion_result_count": criterion_count,
+    }
+    for outcome in data.get("principle_acceptance_contract", {}).get("outcomes", []):
+        for predicate in outcome.get("predicates", []):
+            pointer = predicate.get("pointer", "")
+            if pointer in formal_counts and predicate.get("expected") != formal_counts[pointer]:
+                errors.append(
+                    f"formal inventory predicate {pointer} must equal {formal_counts[pointer]} "
+                    f"for all {package_count} authored non-Control packages"
+                )
 
     errors.extend(validate_principle_acceptance_contract(data, root))
     errors.extend(validate_impact_graph_contract(data, root))
@@ -4442,7 +4493,7 @@ def validate_core_contracts(
                 or thresholds["maximum_mean_input_ratio_ppm"]
                 > thresholds["maximum_input_ratio_ppm"]
                 or thresholds["maximum_input_ratio_ppm"] > 1_000_000
-                or thresholds["maximum_fresh_target_count"] > 188
+                or thresholds["maximum_fresh_target_count"] > sum(len(names) for layer, names in source_skill_inventory(root).items() if layer != "control")
             ):
                 valid_thresholds = False
                 errors.append(
@@ -6487,10 +6538,6 @@ _REFERENCE_BROKEN_CONDITION_RES = (
     re.compile(r"^(?:(?:patterns|checklist|evidence):\s*)?or\b", re.IGNORECASE),
 )
 FRONTMATTER_DELIMITER = "---"
-EXPECTED_PROFESSIONAL_SKILL_COUNT = 25
-EXPECTED_CONTROL_SKILL_COUNT = 1
-EXPECTED_FOUNDATION_CAPABILITY_COUNT = 150
-EXPECTED_DOMAIN_EXTENSION_COUNT = 13
 MARKETPLACE_SCHEMA_VERSION = 3
 COMPILED_LAYER3_FORMAT = "ai-consumption-v1"
 REGISTRY_SCHEMA_VERSIONS = {
@@ -6513,6 +6560,7 @@ PROFESSIONAL_AUTOMATIC_ROUTING_FAMILIES = frozenset(
         "platform-infrastructure",
         "test-validation",
         "repository-tooling",
+        "library-tool-product",
     }
 )
 PROFESSIONAL_AUTOMATIC_ROUTING_POLICY = {
@@ -6626,8 +6674,8 @@ def professional_automatic_routing_contract_errors(
                 f"{row_context}.routing_family is allowed only for automatic rows"
             )
     expected_counts = {
-        "automatic": 9,
-        "evidence-only": 16,
+        "automatic": len(PROFESSIONAL_AUTOMATIC_ROUTING_FAMILIES),
+        "evidence-only": EXPECTED_PROFESSIONAL_SKILL_COUNT - len(PROFESSIONAL_AUTOMATIC_ROUTING_FAMILIES),
         "not-automatic": 0,
     }
     if mode_counts != expected_counts:
@@ -6752,9 +6800,9 @@ def domain_registry_contract_errors(
     if not isinstance(entries, list):
         errors.append(f"{context}:domain_skills must be a list")
         return errors
-    if len(entries) != 13:
+    if len(entries) != EXPECTED_DOMAIN_EXTENSION_COUNT:
         errors.append(
-            f"{context}:domain_skills must contain exactly 13 rows, "
+            f"{context}:domain_skills must contain exactly {EXPECTED_DOMAIN_EXTENSION_COUNT} rows, "
             f"found {len(entries)}"
         )
     seen: set[str] = set()
@@ -6807,6 +6855,12 @@ def domain_registry_contract_errors(
                 f"{row_context}.role_support must contain unique supported "
                 "Agent Profile ids"
             )
+    expected = set(SOURCE_SKILL_INVENTORY["domain"])
+    if seen != expected:
+        errors.append(
+            f"{context}: Domain identities differ; "
+            f"missing={sorted(expected - seen)}; extra={sorted(seen - expected)}"
+        )
     return errors
 
 
@@ -6961,6 +7015,13 @@ SKILL_REFERENCE_ARCHITECTURE_TAG = "skill-reference-architecture"
 SKILL_EXPERTISE_TAGS = frozenset(
     {
         "domain-ai-product-extension",
+        "domain-saas-product-extension",
+        "domain-hosted-app-extension",
+        "domain-commerce-fulfillment-extension",
+        "domain-realtime-media-extension",
+        "domain-game-simulation-extension",
+        "domain-graphics-compute-extension",
+        "domain-scientific-computing-extension",
         "domain-bigdata-product-extension",
         "domain-iot-embedded-extension",
         "domain-low-level-systems-extension",
@@ -7445,7 +7506,7 @@ PROFESSIONAL_COVERAGE_STATES = (
 )
 PROFESSIONAL_COVERAGE_DECISION_KIND = "professional-coverage-gate"
 EXPECTED_FOUNDATION_DELIVERY_SCOPE_COUNTS = {
-    "product": 141,
+    "product": EXPECTED_FOUNDATION_CAPABILITY_COUNT - 9,
     "authoring-only": 1,
     "dev-only": 8,
 }
@@ -7454,7 +7515,7 @@ EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT = (
 )
 EXPECTED_RUNTIME_DELIVERY_MODE_COUNTS = {
     "top_level_skill": EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT,
-    "targeted_reference": 154,
+    "targeted_reference": EXPECTED_FOUNDATION_DELIVERY_SCOPE_COUNTS["product"] + EXPECTED_DOMAIN_EXTENSION_COUNT,
     "routing_index_only": 9,
 }
 
@@ -8870,6 +8931,7 @@ _LAYER3_SELECTOR_SOURCE_SYMBOLS = {
         "_build_route_candidates",
         "_implementation_owner_layer3",
         "_language_semantic_layers",
+        "_professional_mechanism_layers",
         "_review_risk_layer3",
     },
     "runtime-matcher": {"foundation_runtime_matcher_authority"},
@@ -9429,6 +9491,41 @@ def layer3_selector_authority(
     }
 
 
+def layer3_selector_validate_exact_selection(
+    exact_layer3: object,
+    *,
+    authorized_layer3: list[str],
+    domain_authorization: list[str],
+    runtime_domains: dict[str, Any],
+) -> list[str]:
+    """Validate an exact list against an already validated owner/profile surface."""
+
+    if (
+        not isinstance(exact_layer3, list)
+        or len(exact_layer3) != len(set(exact_layer3))
+        or not all(isinstance(item, str) and item for item in exact_layer3)
+    ):
+        raise ValidationProblem(
+            "exact Layer 3 must be an ordered unique list; never truncate"
+        )
+    unauthorized = [
+        item for item in exact_layer3 if item not in authorized_layer3
+    ]
+    unauthorized_domains = [
+        item
+        for item in exact_layer3
+        if item in runtime_domains
+        and item not in domain_authorization
+    ]
+    if unauthorized or unauthorized_domains:
+        raise ValidationProblem(
+            "exact Layer 3 contains unauthorized Professional, profile, "
+            "or Domain items: "
+            f"{sorted(set([*unauthorized, *unauthorized_domains]))}"
+        )
+    return list(exact_layer3)
+
+
 def layer3_selector_runtime_projection(
     authority: object,
     *,
@@ -9567,29 +9664,12 @@ def layer3_selector_runtime_projection(
         ),
     }
     if exact_layer3 is not None:
-        if (
-            not isinstance(exact_layer3, list)
-            or len(exact_layer3) != len(set(exact_layer3))
-            or not all(isinstance(item, str) and item for item in exact_layer3)
-        ):
-            raise ValidationProblem(
-                "exact Layer 3 must be an ordered unique list; never truncate"
-            )
-        unauthorized = [
-            item for item in exact_layer3 if item not in authorized_layer3
-        ]
-        unauthorized_domains = [
-            item
-            for item in exact_layer3
-            if item in runtime_domains
-            and item not in domain_authorization
-        ]
-        if unauthorized or unauthorized_domains:
-            raise ValidationProblem(
-                "exact Layer 3 contains unauthorized Professional, profile, "
-                "or Domain items: "
-                f"{sorted(set([*unauthorized, *unauthorized_domains]))}"
-            )
+        selected_layer3 = layer3_selector_validate_exact_selection(
+            exact_layer3,
+            authorized_layer3=authorized_layer3,
+            domain_authorization=domain_authorization,
+            runtime_domains=runtime_domains,
+        )
         return {
             "contract": LAYER3_SELECTOR_RUNTIME_CONTRACT,
             "authority_contract": authority["contract"],
@@ -9604,7 +9684,7 @@ def layer3_selector_runtime_projection(
             "authorized_layer3": authorized_layer3,
             "domain_authorization": list(domain_authorization),
             "selector_loaded": False,
-            "exact_layer3": list(exact_layer3),
+            "exact_layer3": selected_layer3,
             "selectors": [],
             **reference_delivery,
         }
@@ -12485,6 +12565,7 @@ def reference_type_for_path(path: str) -> str:
         "implementation-preparation",
         "diagnosis-only",
         "source-backed-answer",
+        "technical-investigation",
     }:
         return "mode-contract"
     if "checklist" in stem:

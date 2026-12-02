@@ -32,6 +32,7 @@ from typing import Any
 
 from capability_coverage import fixture_ids, validate_capability_coverage
 from validation_utils import (
+    EXPECTED_PROFESSIONAL_SKILL_COUNT,
     AFFECTED_CONTEXT_ENV,
     EXPERT_PANEL_RELEASE_MANIFEST_ARTIFACTS,
     EXPERT_PANEL_RELEASE_MANIFEST_SCHEMA_VERSION,
@@ -687,12 +688,12 @@ def main(argv: list[str] | None = None) -> int:
     skill_report = reports["skill"]
     skill_results = [row for row in skill_report.get("results", []) if isinstance(row, dict)]
     professional = [row for row in skill_results if row.get("kind") == "professional"]
-    if len(professional) != 25:
+    if len(professional) != EXPECTED_PROFESSIONAL_SKILL_COUNT:
         blockers.append(
             Finding(
                 "professional-skill-count",
                 "skill-professionalism-eval.json",
-                f"expected 25 registered Professional Skills, found {len(professional)}",
+                f"expected {EXPECTED_PROFESSIONAL_SKILL_COUNT} registered Professional Skills, found {len(professional)}",
             )
         )
     for row in professional:
@@ -7258,7 +7259,7 @@ def _release_gate(
                 "Completeness round with exact package carry-forward, current "
                 "review contract, plan, bindings, provenance, chain head, and "
                 "review-cost evidence; every fresh Skill needs two qualified "
-                "domain reviewers and one architecture reviewer, and all 188 "
+                f"domain reviewers and one architecture reviewer, and all {expert_panel.PROFESSIONAL_PACKAGE_COUNT} "
                 "effective packages need source evidence, no required corrections, "
                 "and no unresolved domain-critical disagreement; "
                 f"status={status}; applied_target_count={coverage}; "

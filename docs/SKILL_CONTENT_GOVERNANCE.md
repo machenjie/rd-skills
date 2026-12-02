@@ -2,6 +2,12 @@
 
 rd-skills Skills are written for AI execution. The always-loaded root must provide the smallest complete decision contract; detailed or low-frequency material belongs in targeted references.
 
+The product combines an engineering control loop with professional skill
+injection. Main controls routing, decomposition, coordination, and feedback.
+Specialist agents perform the engineering work with bounded context.
+Independent reads may run in parallel. Concurrent writes require Host isolation
+and independent surfaces; shared-workspace writes remain serial.
+
 ## Reader Path
 
 - New authors: read [Required Root Structure](#required-root-structure), [Root
@@ -470,9 +476,23 @@ Template assets are allowed to remain unindexed and may contain multiple H1 or
 empty placeholder headings. Those exceptions remain visible as reported facts;
 a template with no H1 is still invalid.
 
-The strict authoring gates are fixed at 60 lines for a targeted Reference,
-except that the canonical Professional Skill router permits 62 lines for its
-closed route table. Mode-contract References permit 80 lines, and Gate,
+The strict authoring gates are fixed at 60 lines for a targeted Reference.
+The canonical Professional router adds only its independently declared data rows
+to a fixed 14-line non-data allowance. That allowance preserves the prior
+62-line contract minus its 34 Primary and 14 Domain rows at `1b0892b2`.
+Current declarations permit 38 Primary and 26 Domain rows: 78 lines total.
+`routing_scenarios.py` owns the non-release examples and exact Domain family groups.
+Release examples retain their registry authority. Registry and oracle atoms,
+family membership, anti-triggers and Markdown rows must agree exactly.
+Only top-level rendered Markdown tables supply those rows. Commented, fenced,
+indented or quoted content cannot satisfy declarations. Raw HTML containers are
+excluded because they can hide otherwise parsed tables; complete comments outside
+the required rows remain allowed. Extra, duplicate or missing rows cannot raise
+the budget. The collector and routing projections share this pinned parser.
+Each row must match its declared table header and actual rendered column count.
+Authored cells must equal the parser's cell projection; truncated or padded
+columns cannot supply route evidence.
+Mode-contract References permit 80 lines, and Gate,
 Checklist, or Decision headings permit 15 items. Missing effective reference
 type, load condition, and do-not-load condition are also strict gates; literal
 local-only coverage remains reported separately. Strict validation runs
@@ -577,7 +597,7 @@ canonical sentence to its logical document-part context and exact source span.
 Ballots decide every finding exactly once; any nested tightening derives each reviewer
 document disposition before the document two-of-three majority. Professional
 completeness schema-3 evidence binds
-all 188 non-Control Skill packages, including complete root and indexed
+all 203 non-Control Skill packages, including complete root and indexed
 Reference content, Registry responsibility and expertise contracts, source
 anchors, examined failure and omission candidates, independently derived
 adjacency evidence, and proof limits. Adjacency evidence embeds the complete
@@ -596,8 +616,16 @@ References. The selector accepts exact inline-code Skill IDs only in imperative
 route or handoff sentences and routing, owner, risk-gate, verification, or
 handoff table cells. It excludes frontmatter, fenced code, example, history,
 background, and generated Layer 3 sections. Unknown and self relationships
-fail closed. The current per-target and catalog limits are 57 and 4083. Each
-required candidate carries canonical selection reasons. A
+fail closed. Current selector v3 derives each target's bound from its required
+union plus 13 retrieval slots, capped at the other catalog packages.
+The union includes every bound Registry relation, source relation, and recomputed
+negative-route conflict. The 13 slots preserve Top 5 plus Top 2 for four signals.
+The Registry graph is reconstructed from both sides of bound responsibility contracts.
+An embedded declaration cannot grant itself authority.
+The formula is fingerprinted; observed fan-out is not a global review contract.
+The catalog bound remains `floor(3500 * package_count / 162)`, currently 4385.
+Historical selector v2 retains its 57-target limit and prior fingerprints.
+Each required candidate carries canonical selection reasons. A
 reviewer may request another ranked candidate only after inspecting the
 discovery capsule. The immutable candidate request records its discovery reason,
 exact ranking evidence, and candidate-material fingerprint; an empty request is
@@ -616,7 +644,7 @@ Schema-2 ranking and registered earlier schema-3 contracts retain their
 `phrase-aware-v1` token-set comparison for historical audit. The preceding
 schema-3 contract also retains its conservative material bindings. Its old
 contract fingerprint cannot authorize current evidence, carry, or Formal
-Release. Changing the negative-route contract requires all 188 packages fresh.
+Release. Changing the negative-route contract requires all 203 packages fresh.
 Relabeling old ranking metadata as the new version fails validation.
 
 Schema-3 source grounding is stricter than the historical schema-2 structural
@@ -663,7 +691,7 @@ Formal readiness requires current contract/plan/bindings/provenance and recomput
 cost. Formal readiness requires zero `tracked-tightening`, unresolved
 `detector-false-positive`, or `rewrite-required` readability decisions, zero
 professional corrections, and zero unresolved professional disagreements
-across 188 packages. Static qualification claims prove declared tag coverage,
+across 203 packages. Static qualification claims prove declared tag coverage,
 not real-world identity, credentials, or experience.
 
 Professional currentness is built by `professional_review_bindings()` from two
@@ -757,7 +785,7 @@ Compact storage keeps one top-level
 dependency IDs, votes, result, expertise, and direct-origin provenance. It has
 no `source_fingerprints`, per-finding dependency map, or duplicated origin
 material. The tool derives these projections, validates closed fields, and
-requires all 188 packages fresh whenever the Professional review contract
+requires all 203 packages fresh whenever the Professional review contract
 changes.
 
 Professional compact schema-2 bytes use the physical
@@ -821,7 +849,7 @@ professionalism readiness authority and is derived evidence; it does not own or
 override the cost contract.
 The measured fixture must satisfy every current ceiling independently of an
 accepted panel verdict. A non-current fixture keeps the Professional release
-blocker even when all 188 package findings are current and accepted. This
+blocker even when all 203 package findings are current and accepted. This
 static cost result does not replace the final Core formal gate.
 
 Compact carry planning keeps target eligibility separate from the authenticated
@@ -1027,7 +1055,7 @@ independent disclosures and do not redefine the authoring gate. Formal release
 requires both axes and the exact Semantic application binding to be current.
 Readability covers every current
 `REVIEW_DENSITY`, `TIGHTEN_BODY`, and readability advisory target. Professional
-completeness covers all 188 non-Control packages. Neither panel can override an
+completeness covers all 203 non-Control packages. Neither panel can override an
 authoring blocker. The complete release check is
 `python3 scripts/eval-core-principles.py --gate formal-release`; its aggregate
 `professionalism-formal-release-ready` outcome requires the producer process to
@@ -1044,7 +1072,7 @@ bound to the captured `HEAD` and validated locally; Markdown is not a readiness
 authority, and Core authoring refreshes only tracked ordinary JSON.
 
 Canonical fixed-attestation paths, not Readability or Professional policy
-config, select Expert Panel evidence; the formal target remains all 188
+config, select Expert Panel evidence; the formal target remains all 203
 non-Control packages. Formal release requires a current Semantic application
 bound to the exact fixed-attestation bytes. Reuse all three compact attestations
 while their strict current validators pass; replace an axis only after source,

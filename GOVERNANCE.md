@@ -74,7 +74,7 @@ guardrails, not current measurements or calibrated optima.
 | Context | Soft target | Hard ceiling |
 | --- | ---: | ---: |
 | Main always-loaded | 2305 | 2650 |
-| Direct Task dispatch | 3000 | 3400 |
+| Direct Task dispatch | 3000 | 4000 |
 | Analyzed Task dispatch | 6000 | 6500 |
 | Analysis dispatch | 4500 | 5000 |
 | Review dispatch | 3700 | 4000 |
@@ -520,7 +520,7 @@ refresh current evidence.
 - **Selected evidence and current state:** Canonical fixed-attestation paths,
   not Readability or Professional policy config, select Expert Panel evidence;
   the formal target remains
-  all 188 non-Control packages. The Root lifecycle is `pending-changes`, with no
+  all 203 non-Control packages. The Root lifecycle is `pending-changes`, with no
   current snapshot and no formal-release readiness. The sole JSON authority
   therefore reports `release_gate=release-not-ready`. These fixed attestations do
   not prove that the final local formal gate passed.

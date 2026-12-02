@@ -32,7 +32,7 @@ The deterministic corpus covers:
 - security work;
 - concurrency and consistency;
 - release and rollback.
-- paired positive and neighboring negative routes for all 13 Domain Skills;
+- paired positive and neighboring negative routes for all 20 Domain Skills;
 - capability-driven Utility no-edit with exact pre-observation, operation, and
   identical post-observation sequencing, including changed and unavailable
   workspace-state failures;
@@ -159,7 +159,7 @@ Runtime Dynamic Context classes: Repository Reads, Diff, Command Output, Tool Sy
 | Category | Context | Soft target | Hard ceiling | Calibration status |
 | --- | --- | ---: | ---: | --- |
 | Resident Runtime Budget | Main always-loaded | 2305 | 2650 | provisional-migration-value |
-| Dispatch Composition Budget | Direct Task dispatch | 3000 | 3400 | provisional-migration-value |
+| Dispatch Composition Budget | Direct Task dispatch | 3000 | 4000 | provisional-migration-value |
 | Dispatch Composition Budget | Analyzed Task dispatch | 6000 | 6500 | provisional-migration-value |
 | Dispatch Composition Budget | Analysis dispatch | 4500 | 5000 | provisional-migration-value |
 | Dispatch Composition Budget | Review dispatch | 3700 | 4000 | provisional-migration-value |

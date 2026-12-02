@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,7 @@ import zipfile
 from pathlib import Path
 
 from validation_utils import (
+    SOURCE_SKILL_INVENTORY,
     COMPILED_LAYER3_FORMAT,
     CORE_CONTRACTS,
     CORE_CONTRACTS_PATH,
@@ -530,15 +532,14 @@ def _validate_legacy_profile_upgrades(
         "foundation": set(source_manifest.get("foundation_skills") or []),
         "domain": set(source_manifest.get("domain_skills") or []),
     }
-    if {name: len(values) for name, values in inventories.items()} != {
-        "control": 1,
-        "professional": 25,
-        "foundation": 150,
-        "domain": 13,
-    }:
+    if {name: len(values) for name, values in inventories.items()} != {layer: len(names) for layer, names in SOURCE_SKILL_INVENTORY.items()}:
         errors.append("legacy migration smoke: build inventories are incomplete")
         return 0
 
+    sys.path.insert(0, str(ROOT / "installers"))
+    from changeforge_install import PHASE2_LAYER_INVENTORIES
+    current_inventory = inventories
+    inventories = {layer: set(names) for layer, names in PHASE2_LAYER_INVENTORIES.items()}
     passed = 0
     historical_professional = (
         inventories["professional"] | HISTORICAL_RETIRED_PROFESSIONAL_SKILLS
@@ -576,6 +577,8 @@ def _validate_legacy_profile_upgrades(
             legacy_layer3 |= inventories["domain"]
         if legacy_profile == "dev":
             legacy_layer3 |= inventories["foundation"]
+        for name in sorted(current_inventory["professional"] - inventories["professional"]):
+            shutil.rmtree(skills / name)
         retired_skills = legacy_layer3 | HISTORICAL_RETIRED_PROFESSIONAL_SKILLS
         for name in sorted(retired_skills):
             legacy_skill = skills / name
