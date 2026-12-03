@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
 
+from . import expert_panel_source_test_support as source_support
 from .expert_panel_source_test_support import PANEL, ROOT, write_json
 
 SKILL_IDS = ("a", "b", "c", "d")
@@ -626,147 +627,149 @@ def _normalize_historical_reviewer_added_promotions(
 def _current_compact_professional_fixture_bytes(
     targets: list[dict], *, review_contract_fingerprint: str
 ) -> bytes:
-    """Synthesize current schema-2 test data, never repository evidence."""
+    """Build compact test data from the supplied graph and synthetic vote fixtures."""
 
-    bindings, _snapshot = PANEL._professional_v3_binding_state(
-        targets,
-        review_contract_fingerprint=review_contract_fingerprint,
+    bindings, _ = PANEL._professional_v3_binding_state(
+        targets, review_contract_fingerprint=review_contract_fingerprint
     )
-    raw = (
-        PANEL.ROOT
-        / PANEL.panel_attestation.PROFESSIONAL_COMPLETENESS_ATTESTATION_PATH
-    ).read_bytes()
-    preliminary = (
-        PANEL.panel_attestation.parse_attestation_storage_selector_bytes(raw)
-    )
-    current_ids = set(bindings)
-    finding_ids = {
-        row.get("skill_id")
-        for row in preliminary.get("findings", [])
-        if isinstance(row, dict) and isinstance(row.get("skill_id"), str)
+    required = {
+        skill_id: set(binding["adjacency"]["required_candidate_ids"])
+        for skill_id, binding in bindings.items()
     }
-    missing = sorted(current_ids - finding_ids)
-    retired = sorted(finding_ids - current_ids)
-    if missing or not set(retired) <= {"routing-quality-review"}:
-        raise AssertionError(
-            "Professional fixture current/historical finding coverage differs: "
-            f"missing={missing}, retired={retired}"
-        )
-    preliminary["findings"] = [
-        row
-        for row in preliminary["findings"]
-        if row["skill_id"] in current_ids
-    ]
-    preliminary["dependency_material_catalog"] = {
-        skill_id: material_binding
-        for skill_id, material_binding in preliminary[
-            "dependency_material_catalog"
-        ].items()
-        if skill_id in current_ids
+    # Model C explicitly reviewing B. B depends on A, but C never reviewed A.
+    # Only a change to B itself should invalidate C through this relationship.
+    reviewing_skill, added_candidate = next(
+        (reviewer, candidate)
+        for reviewer in sorted(bindings)
+        for candidate in sorted(bindings.keys() - required[reviewer] - {reviewer})
+        if required[candidate] - required[reviewer] - {reviewer}
+    )
+    # Use one synthetic source record for compact protocol facts. No checked-in
+    # reviewer conclusions or real package prose go into this test origin.
+    tags = sorted({
+        tag for binding in bindings.values() for tag in binding["required_expertise_tags"]
+    })
+    seed_id = "compact-fixture-source"
+    seed_targets = _synthetic_schema3_professional_targets(
+        package_identities=[(seed_id, "professional", tags)]
+    )
+    seed = seed_targets[0]
+    packet = {
+        "schema_version": 3,
+        "review_id": "synthetic-compact-origin",
+        "professional_targets": seed_targets,
     }
-    _normalize_historical_reviewer_added_promotions(
-        preliminary, bindings=bindings
-    )
-    claims = PANEL._professional_authenticated_claims_from_findings(
-        preliminary["findings"]
-    )
-    authorities = PANEL._professional_attestation_bindings_from_state(
-        current_bindings=bindings,
-        authenticated_claims=claims,
-    )
-    residual_overlaps = {
-        skill_id: sorted(
-            set(authority["required_candidate_ids"])
-            & set(authority["reviewer_added_candidate_ids_union"])
-        )
-        for skill_id, authority in authorities.items()
-        if set(authority["required_candidate_ids"])
-        & set(authority["reviewer_added_candidate_ids_union"])
-    }
-    if residual_overlaps:
-        raise AssertionError(
-            "Professional fixture retains reviewer-added/required overlap"
-        )
-    preliminary["review_contract_fingerprint"] = (
-        review_contract_fingerprint
-    )
-    normalized_storage = copy.deepcopy(preliminary)
-    PANEL.panel_attestation._encode_professional_storage_in_place(
-        normalized_storage
-    )
-    normalized_raw = (
-        PANEL.panel_attestation._json_body(normalized_storage) + b"\n"
-    )
-    value, _eligible_ids = (
-        PANEL.panel_attestation.parse_professional_baseline_bytes(
-            normalized_raw,
-            expected_path=(
-                PANEL.panel_attestation.PROFESSIONAL_COMPLETENESS_ATTESTATION_PATH
-            ),
-            expected_professional_current_bindings=authorities,
-        )
-    )
-    value["review_contract_fingerprint"] = review_contract_fingerprint
-    for row in value["findings"]:
-        authority = authorities[row["skill_id"]]
-        required_candidate_count = len(authority["required_candidate_ids"])
-        for vote in row["votes"]:
-            adjacency = vote["examined_adjacent_candidates"]
-            adjacency["required_count"] = required_candidate_count
-            adjacency["count"] = required_candidate_count + len(
-                adjacency["reviewer_added_candidate_ids"]
-            )
-        row["package_material_binding"] = authority[
-            "package_material_binding"
-        ]
-        row["review_unit_binding"] = authority["review_unit_binding"]
-        row["required_expertise_tags"] = authority[
-            "required_expertise_tags"
-        ]
-        dependencies = {
-            **authority["required_candidate_material_bindings"],
-            **authority["reviewer_added_candidate_material_bindings"],
+    material = {"root": seed["root"], "indexed_references": seed["indexed_references"]}
+    capsule = {
+        "review_projection": {
+            "targets": [{"skill_id": seed_id, "candidate_material_manifest": []}],
+            "material_catalog": [{"skill_id": seed_id, "own_material": material}],
         }
-        row["dependency_ids"] = sorted(dependencies)
-        value["dependency_material_catalog"].update(dependencies)
-        row["result"]["qualification_coverage"][
-            "required_expertise_tags"
-        ] = authority["required_expertise_tags"]
-        row["result"]["review_dependencies"][
-            "required_candidate_ids"
-        ] = authority["required_candidate_ids"]
-        row["result"]["review_dependencies"][
-            "reviewer_added_candidate_ids_union"
-        ] = authority["reviewer_added_candidate_ids_union"]
-        metrics = row["result"]["evidence_metrics"]
-        metrics["required_adjacency_candidate_count"] = (
-            required_candidate_count
-        )
-        metrics["examined_adjacency_count"] = sum(
-            vote["examined_adjacent_candidates"]["count"]
-            for vote in row["votes"]
-        )
-        metrics["examined_required_adjacency_count"] = sum(
-            vote["examined_adjacent_candidates"]["required_count"]
-            for vote in row["votes"]
-        )
+    }
+    scoped = PANEL._professional_v3_target_scoped_capsule_materials(capsule)[seed_id]
+    assignments = []
+    for voter in range(1, 4):
+        ballot = _professional_ballot(packet, "a" * 64, voter=voter)
+        vote = ballot["professional_votes"][0]
+        _ground_schema3_vote(vote, scoped)
+        assignments.append({"voter": ballot["voter"], "vote": vote, "capsule": capsule})
+    compact_votes = [
+        PANEL._compact_professional_vote_v2(assignment, skill_id=seed_id)
+        for assignment in assignments
+    ]
+    seed_metrics = PANEL._professional_v3_target_evidence_metrics(
+        target=seed, assignments=assignments
+    )
+    vote_count = seed_metrics["target_vote_count"]
+    cost = source_support.full_fresh_professional_cost_input(
+        policy_fingerprint=PANEL.panel_attestation.PROFESSIONAL_REVIEW_FORMAL_ROUND_POLICY_FINGERPRINT,
+    )
+    cost["maximum_reviewer_added_unique_union_to_required_ratio_ppm"] = (
+        1_000_000 // max(1, len(required[reviewing_skill]))
+    )
+    value = {
+        "schema_version": PANEL.panel_attestation.ATTESTATION_SCHEMA_VERSION,
+        "kind": PANEL.panel_attestation.PROFESSIONAL_COMPLETENESS_ATTESTATION_KIND,
+        "axis": PANEL.panel_attestation.PROFESSIONAL_COMPLETENESS_AXIS,
+        "review_id": packet["review_id"],
+        "decided_on": "2026-07-17",
+        "review_contract_fingerprint": review_contract_fingerprint,
+        "reviewers": [
+            PANEL._compact_professional_reviewer(assignment["voter"])
+            for assignment in assignments
+        ],
+        "findings": [],
+        "dependency_material_catalog": {},
+        "review_cost_input": cost,
+        "summary": {},
+        "verdict": "",
+        "rationale": ["Synthetic compact protocol fixture for isolated unit tests."],
+    }
+    domain_voters = [assignment["voter"]["voter_id"] for assignment in assignments[:2]]
+    architecture_voter = assignments[2]["voter"]["voter_id"]
+    for skill_id, binding in sorted(bindings.items()):
+        added = [added_candidate] if skill_id == reviewing_skill else []
+        dependencies = sorted(required[skill_id] | set(added))
+        votes = copy.deepcopy(compact_votes)
+        for vote in votes:
+            vote["examined_adjacent_candidates"] = {
+                "count": len(dependencies),
+                "required_count": len(required[skill_id]),
+                "reviewer_added_candidate_ids": added,
+                "defect_count": 0,
+            }
+            vote["review_evidence_fingerprint"] = _sha({
+                "synthetic_source_vote": vote["review_evidence_fingerprint"],
+                "target": skill_id,
+                "required": sorted(required[skill_id]),
+                "reviewer_added": added,
+            })
+        metrics = {
+            **seed_metrics,
+            "required_adjacency_candidate_count": len(required[skill_id]),
+            "examined_adjacency_count": vote_count * len(dependencies),
+            "examined_required_adjacency_count": vote_count * len(required[skill_id]),
+            "reviewer_added_adjacency_count": vote_count * len(added),
+        }
+        value["findings"].append({
+            "skill_id": skill_id,
+            "package_material_binding": binding["package_material_binding"],
+            "review_unit_binding": binding["review_unit_binding"],
+            "required_expertise_tags": binding["required_expertise_tags"],
+            "dependency_ids": dependencies,
+            "votes": votes,
+            "provenance": {
+                "mode": "fresh",
+                "origin": {
+                    "origin_commit": "d" * 40,
+                    "origin_review_id": packet["review_id"],
+                    "origin_verdict_digest": _sha([skill_id, votes]),
+                },
+            },
+            "result": {
+                "qualification_coverage": {
+                    "domain_voters": domain_voters,
+                    "architecture_voter": architecture_voter,
+                },
+                "review_dependencies": {"reviewer_added_candidate_ids_union": added},
+                "evidence_metrics": metrics,
+            },
+        })
+        value["dependency_material_catalog"].update({
+            candidate: bindings[candidate]["package_material_binding"] for candidate in dependencies
+        })
     value["dependency_material_catalog"] = dict(
         sorted(value["dependency_material_catalog"].items())
     )
-    claims = PANEL._professional_authenticated_claims_from_findings(
-        value["findings"]
-    )
+    claims = PANEL._professional_authenticated_claims_from_findings(value["findings"])
     authorities = PANEL._professional_attestation_bindings_from_state(
-        current_bindings=bindings,
-        authenticated_claims=claims,
+        current_bindings=bindings, authenticated_claims=claims
     )
     value = PANEL.panel_attestation.finalize_attestation(
-        value,
-        expected_professional_current_bindings=authorities,
+        value, expected_professional_current_bindings=authorities
     )
     return PANEL.panel_attestation.canonical_attestation_bytes(
-        value,
-        expected_professional_current_bindings=authorities,
+        value, expected_professional_current_bindings=authorities
     )
 
 

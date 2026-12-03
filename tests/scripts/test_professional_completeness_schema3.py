@@ -1326,7 +1326,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
     def test_compact_fixed_baseline_aggregates_exact_mixed_carry_plan(
         self,
     ) -> None:
-        """Aggregate an exact 56-carry/132-fresh fixture with real dependencies."""
+        """Aggregate 56 carried targets and all remaining targets fresh with authenticated dependencies."""
 
         packet = _protocol_packet()
         base_targets = []

@@ -3097,9 +3097,6 @@ Route current work to `candidate-a`.
         )
         self.assertIn("negative-route-conflict", rank_six["selection_reasons"])
 
-        adjacency["required_candidate_selection"] = (
-            PANEL._professional_adjacency_selection_contract()
-        )
         adjacency["required_candidates"] = required
         adjacency["required_candidates_fingerprint"] = (
             PANEL._canonical_json_sha256(required)
@@ -3408,7 +3405,9 @@ Route current work to `candidate-a`.
             ],
         )
         self.assertEqual(
-            188 * 3 * len(PANEL.PROFESSIONAL_COMPLETENESS_CRITERIA),
+            len(packet["professional_targets"])
+            * 3
+            * len(PANEL.PROFESSIONAL_COMPLETENESS_CRITERIA),
             record["summary"]["evidence"]["criterion_result_count"],
         )
         self.assertEqual(
@@ -3469,11 +3468,13 @@ Route current work to `candidate-a`.
             record["professional_decisions"][0]["domain_critical_defects"],
         )
         self.assertEqual(
-            188,
+            len(packet["professional_targets"]),
             record["summary"]["qualification"]["covered_target_count"],
         )
         self.assertEqual(
-            188 * 3 * len(PANEL.PROFESSIONAL_COMPLETENESS_CRITERIA),
+            len(packet["professional_targets"])
+            * 3
+            * len(PANEL.PROFESSIONAL_COMPLETENESS_CRITERIA),
             record["summary"]["evidence"]["criterion_result_count"],
         )
         self.assertEqual(
