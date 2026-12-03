@@ -362,13 +362,21 @@ class ValidateMarketplaceIndexTests(unittest.TestCase):
         self.assertTrue(any("missing or escapes" in error for error in errors))
 
     def test_item_count_mismatch_names_all_four_layers(self) -> None:
+        from validation_utils import load_yaml_file
+
+        expected_errors = []
+        total = 0
+        for layer in ("control", "professional", "foundation", "domain"):
+            registry = load_yaml_file(ROOT / "src" / "registry" / f"{layer}-skills.yaml")
+            count = len(registry[f"{layer}_skills"])
+            actual = 1 if layer == "foundation" else 0
+            expected_errors.append(
+                f"items must contain {count} {layer}_skill item(s), found {actual}"
+            )
+            total += count
+        expected_errors.append(f"items must contain {total} total item(s), found 1")
         errors = self.module._item_count_errors([_item()])
-        joined = "\n".join(errors)
-        self.assertIn("189 total", joined)
-        self.assertIn("1 control_skill", joined)
-        self.assertIn("25 professional_skill", joined)
-        self.assertIn("150 foundation_skill", joined)
-        self.assertIn("13 domain_skill", joined)
+        self.assertCountEqual(expected_errors, errors)
 
     def test_committed_schema_declares_v3_shape(self) -> None:
         schema = json.loads(

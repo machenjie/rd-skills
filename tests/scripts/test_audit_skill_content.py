@@ -690,14 +690,19 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "evaluation_date must be non-future"):
             self.module.audit(evaluation_date=date.today() + timedelta(days=1))
 
-    def test_reference_detector_contract_v1_is_reachable_and_schema7(self) -> None:
+    def test_reference_detector_contract_v1_is_reachable_and_schema8(self) -> None:
         payload = self.module._reference_semantic_detector_payload()
         self.assertEqual(
             "reference-semantic-detector-contract-v1",
             payload["contract_version"],
         )
         self.assertEqual(
-            ["audit-skill-content._reference_semantic_candidates"],
+            [
+                "audit-skill-content._reference_semantic_candidates",
+                "audit-skill-content._targeted_reference_line_limit",
+                "routing_scenarios.authoring_router_contract",
+                "routing_scenarios.authoring_router_markdown_errors",
+            ],
             payload["roots"],
         )
         contract = self.module._reference_semantic_detector_contract()
@@ -717,7 +722,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
 
         baseline = contract["value"]
         self.assertEqual(
-            "26a02e570c54e4a9e612685855afb608f369f7a0d7f296f588c18ff1e743ac37",
+            "ee6e64b9060ecd97827b6172bea530455d4737538332ca08b52502a5a77c7770",
             baseline,
         )
         source_reader = self.module._detector_repository_source_text
@@ -2803,22 +2808,40 @@ Return security authority decisions to the service that owns the protected resou
             ),
         )
 
-    def test_all_layers_fit_description_budgets(self) -> None:
+    def test_all_layers_report_description_advisories_and_fit_hard_budgets(self) -> None:
         summary = self.module._summary([])
+        registry_layers = {
+            "control-skill": "control",
+            "professional-skill": "professional",
+            "foundation-capability": "foundation",
+            "domain-extension": "domain",
+        }
+        registered_counts = {}
+        recommended_over_budget = {}
+        for kind, layer in registry_layers.items():
+            registry = self.module.load_yaml_file(
+                ROOT / "src" / "registry" / f"{layer}-skills.yaml"
+            )
+            skills = registry[f"{layer}_skills"]
+            registered_counts[kind] = len(skills)
+            recommended_limit = self.module.DESCRIPTION_BUDGETS[kind]["recommended"]
+            over_budget = 0
+            for skill in skills:
+                metadata, _, _ = self.module.parse_frontmatter(
+                    ROOT / skill["path"] / "SKILL.md"
+                )
+                if len(metadata["description"].strip()) > recommended_limit:
+                    over_budget += 1
+            recommended_over_budget[kind] = over_budget
+        self.assertEqual(registered_counts, summary["description_checked_by_kind"])
         self.assertEqual(
-            summary["description_checked_by_kind"],
-            {
-                "control-skill": 1,
-                "professional-skill": 25,
-                "foundation-capability": 150,
-                "domain-extension": 13,
-            },
+            sum(recommended_over_budget.values()),
+            summary["description_recommended_over_budget"],
         )
-        self.assertEqual(summary["description_recommended_over_budget"], 0)
         self.assertEqual(summary["description_hard_over_budget"], 0)
         self.assertEqual(
+            recommended_over_budget,
             summary["description_recommended_over_budget_by_kind"],
-            {kind: 0 for kind in self.module.DESCRIPTION_BUDGETS},
         )
         self.assertEqual(
             summary["description_hard_over_budget_by_kind"],

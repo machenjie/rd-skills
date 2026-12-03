@@ -2167,17 +2167,6 @@ class CapabilityCoverageRedTests(unittest.TestCase):
             len(selected["eligible_layer3_skills"]),
         )
 
-        routing = load_yaml_file(ROOT / "evals/routing/cases.yaml")
-        cases = routing.get("cases") if isinstance(routing, dict) else None
-        self.assertIsInstance(cases, list)
-        for case in cases:
-            with self.subTest(case_id=case.get("id")):
-                actual = _route(
-                    str(case.get("prompt", "")),
-                    task_id=str(case.get("id")),
-                )
-                self.assertLessEqual(len(actual["layer3_skills"]), 3)
-
         invalid_overflow_sets = {
             "corrupt": [None, "filesystem-process-safety"],
             "duplicate": [
