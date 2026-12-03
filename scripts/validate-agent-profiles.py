@@ -15,6 +15,8 @@ from validation_utils import (
     PROFILE_CONTRACT_MODEL,
     PROMPT_CONTRACT_MODEL,
     ROLE_CONTRACT_MODEL,
+    ValidationProblem,
+    parse_frontmatter,
     fail_many,
     validate_ai_readability,
 )
@@ -43,13 +45,14 @@ HOST_ENFORCEMENT_CAPABILITIES = {
     "partial_handoff",
     "isolated_workspace",
 }
-ENFORCEMENT_HOSTS = {"codex", "claude", "copilot", "cline", "openai-api"}
+ENFORCEMENT_HOSTS = {"codex", "claude", "copilot", "antigravity", "cline", "openai-api"}
 COPILOT_SURFACES = {"copilot-cli", "copilot-vscode", "copilot-coding-agent"}
 EXTERNAL_READ_MODEL = CORE_CONTRACTS["external_read_contract"]
 EXTERNAL_READ_HOST_MODES = {
     "codex": "prompt-enforced",
     "claude": "native-enforced",
     "copilot": "prompt-enforced",
+    "antigravity": "native-enforced",
     "cline": "unsupported",
     "openai-api": "unsupported",
 }
@@ -80,11 +83,14 @@ OUTPUTS = (
     ("claude", ROOT / "dist" / "claude" / "user" / ".claude" / "agents", ".md"),
     ("copilot", ROOT / "dist" / "copilot" / "project" / ".github" / "agents", ".agent.md"),
     ("copilot", ROOT / "dist" / "copilot" / "user" / ".copilot" / "agents", ".agent.md"),
+    ("antigravity", ROOT / "dist" / "antigravity/project/.agents" / "agents", ".md"),
+    ("antigravity", ROOT / "dist" / "antigravity/user/.gemini/config" / "agents", ".md"),
 )
 BUILT_MANIFESTS = (
     ROOT / "dist/codex/project/.agents/skills/recommended/.changeforge-build-manifest.json",
     ROOT / "dist/claude/project/.claude/skills/recommended/.changeforge-build-manifest.json",
     ROOT / "dist/copilot/project/.github/skills/recommended/.changeforge-build-manifest.json",
+    ROOT / "dist/antigravity/project/.agents/skills/recommended/.changeforge-build-manifest.json",
 )
 
 
@@ -260,6 +266,8 @@ def _expected_built_instruction_surface(
         sections.append(canonical_prompt)
 
     sections.append(f"Declared tool boundary: {', '.join(tools)}.")
+    if platform == "antigravity" and name == "main-control-agent":
+        sections.append("Dispatch the review-agent role with the Antigravity name rd-skills-review-agent.")
     expected = "\n\n".join(sections)
     return expected if platform == "codex" else expected + "\n"
 
@@ -507,19 +515,19 @@ def main(argv: list[str] | None = None) -> int:
             "copilot:analysis-agent must expose only read, search, execute, and web "
             "as the portable surface union"
         )
-    for host in ("codex", "claude", "copilot"):
+    for host in ("codex", "claude", "copilot", "antigravity"):
         analysis = hosts.get(host, {}).get("roles", {}).get("analysis-agent", {})
-        mode = "sandbox-enforced" if host == "codex" else "prompt-enforced"
+        mode = "prompt-enforced"
         for capability in ("workspace_write_protection", "read_only_command_semantics"):
             if analysis.get(capability) != mode:
                 errors.append(f"{host}:analysis-agent {capability} must be {mode}")
         if host == "codex" and analysis.get("rendered_tools") != ["read", "search", "execute-read-only"]:
             errors.append("codex:analysis-agent must expose read, search, and execute-read-only")
-    for host in ("claude", "copilot"):
+    for host in ("claude", "copilot", "antigravity"):
         review = hosts.get(host, {}).get("roles", {}).get("review-agent", {})
         if review.get("read_only_command_semantics") != "unsupported":
             errors.append(f"{host}:review-agent read-only command semantics must be unsupported")
-        if set(review.get("rendered_tools") or []) & {"Bash", "execute"}:
+        if set(review.get("rendered_tools") or []) & {"Bash", "execute", "run_command"}:
             errors.append(f"{host}:review-agent cannot receive Bash or execute")
     for host in ("cline", "openai-api"):
         entry = hosts.get(host, {})
@@ -601,6 +609,21 @@ def main(argv: list[str] | None = None) -> int:
                     )
             if platform == "codex" and "permission_enforcement" in text:
                 errors.append(f"{platform}:{name}: contains an unsupported Codex TOML field")
+            if platform == "antigravity" and path.is_file():
+                try:
+                    metadata, _, _ = parse_frontmatter(path)
+                except ValidationProblem as exc:
+                    errors.append(f"{platform}:{name}: invalid front matter: {exc}")
+                else:
+                    main_role = name == "main-control-agent"
+                    role = hosts.get(platform, {}).get("roles", {}).get(name, {})
+                    host_name = "rd-skills-review-agent" if name == "review-agent" else name
+                    if (metadata.get("name") != host_name
+                            or metadata.get("tools") != role.get("rendered_tools")
+                            or metadata.get("mainAgent") is not main_role
+                            or metadata.get("subagent") is not (not main_role)
+                            or metadata.get("inheritMcp") is not False):
+                        errors.append(f"{platform}:{name}: unexpected role, tool or MCP configuration")
             if platform == "copilot" and name != "main-control-agent" and "disable-model-invocation: true" in text:
                 errors.append(f"{platform}:{name}: worker Profile cannot disable subagent invocation")
             if platform == "claude" and "tools: " in text and "Skill" not in text.splitlines()[3]:

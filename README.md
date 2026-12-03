@@ -31,7 +31,7 @@ Payment callbacks sometimes create the same order twice.
 Find the cause and fix it. Add the necessary regression test and verify the change.
 ```
 
-Invocation syntax is host-specific. Codex uses `$engineering-control-plane`; see the [Quickstart host invocation table](docs/QUICKSTART.md#host-invocation) for verified Claude Code and Copilot CLI syntax, Cline's current limitation, and OpenAI API packaging.
+In Antigravity CLI, start the session with `agy --agent main-control-agent` and enter `/engineering-control-plane`. See the [Quickstart host invocation table](docs/QUICKSTART.md#host-invocation) for each tool’s entry point.
 
 You can add paths, acceptance criteria, constraints, or a test command when you know them. You do not need to investigate the repository first.
 
@@ -51,13 +51,14 @@ The implementing agent discovers local files, owners, and tests as part of the t
 
 ## Supported hosts
 
-Supported hosts are `codex`, `claude`, `copilot`, `cline`, and `openai-api`.
+Supported hosts are `codex`, `claude`, `copilot`, `antigravity` (alias `agy`), `cline`, and `openai-api`.
 
 | Host or surface | Artifact delivery | Live Skill invocation | Full rd-skills workflow | Limit |
 | --- | --- | --- | --- | --- |
 | Codex | Skills + Agent Profiles | `$engineering-control-plane` | Available | Artifacts checked; live loading not proved |
 | Claude Code | Skills + Agent Profiles | `/engineering-control-plane` | Available | Artifacts checked; live loading not proved |
 | Copilot CLI | Skills + Agent Profiles | `/engineering-control-plane` | Available | Copilot CLI only |
+| Antigravity CLI | Skills + Agent Profiles | `/engineering-control-plane` | Available | Artifacts checked; live loading not proved |
 | Cline | Skills only | Not established | Not established | Artifact delivery only |
 | OpenAI API | Zip packages | Not applicable | API integration owns orchestration | API integration only |
 

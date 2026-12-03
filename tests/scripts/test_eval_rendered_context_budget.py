@@ -1798,7 +1798,9 @@ class RenderedContextBudgetTests(unittest.TestCase):
             if item["role"] == "task-agent"
             and item["loaded_layer3_reference_count"] == 2
         ]
-        self.assertEqual(3, len(measurements))
+        self.assertCountEqual(
+            EVAL.HOST_PROFILE_ROOTS, [row["host"] for row in measurements]
+        )
         for measurement in measurements:
             with self.subTest(
                 host=measurement["host"],

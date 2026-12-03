@@ -12,7 +12,7 @@ labels: bug
 ## Scope
 
 - Affected area:
-- Build/install target: `codex` / `claude` / `copilot` / `cline` / `openai-api` / not applicable
+- Build/install target: `codex` / `claude` / `copilot` / `antigravity` / `cline` / `openai-api` / not applicable
 
 ## Reproduction Steps
 
@@ -31,7 +31,7 @@ labels: bug
 - OS:
 - Python version:
 - Command:
-- Agent target: `codex` / `claude` / `copilot` / `cline` / `openai-api` / not applicable
+- Agent target: `codex` / `claude` / `copilot` / `antigravity` / `cline` / `openai-api` / not applicable
 - Scope: `project` / `user` / `admin` / not applicable
 
 ## Output

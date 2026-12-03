@@ -8,7 +8,12 @@ import sys
 from pathlib import Path
 
 from changeforge_install import (
-    AGENTS,
+    add_agent_argument,
+    project_owners,
+    project_operation,
+    leave_shared_project,
+    changed_artifacts,
+    apply_project_changes,
     SCOPES,
     InstallError,
     classify_installed_manifest,
@@ -22,42 +27,56 @@ from changeforge_install import (
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Uninstall rd-skills-managed artifacts.")
-    parser.add_argument("--agent", choices=AGENTS, required=True)
+    add_agent_argument(parser)
     parser.add_argument("--scope", choices=SCOPES, required=True)
     parser.add_argument("--target", type=Path)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
-        if args.agent == "openai-api":
-            print("uninstall: openai-api uses build output only")
-            return 0
-        targets = resolve_targets(args.agent, args.scope, args.target)
-        manifest = read_manifest(targets.skills)
-        if manifest is None:
-            skills: set[str] = set()
-            profiles: set[str] = set()
-        else:
-            classified = classify_installed_manifest(
-                manifest,
-                agent=args.agent,
-                scope=args.scope,
-                targets=targets,
-            )
-            skills = set(classified.skill_names)
-            profiles = set(classified.profile_files)
-        validate_managed_artifact_paths(targets, skills, profiles)
-        legacy = cleanup_legacy_residue(args.agent, args.scope, args.target, targets.skills, args.dry_run)
-        if args.dry_run:
-            print(f"uninstall: dry run; would remove {len(skills)} Skill(s), {len(profiles)} Profile(s), and {len(legacy)} legacy artifact(s)")
-            return 0
-        remove_installed(targets, skills, profiles, False)
-        print(f"uninstall: removed {len(skills)} Skill(s) and {len(profiles)} Agent Profile(s)")
-        if legacy:
-            print(f"uninstall: removed {len(legacy)} legacy artifact(s)")
-        return 0
-    except InstallError as exc:
+        with project_operation(args.agent, args.scope, args.target, args.dry_run):
+            return _uninstall(args)
+    except (InstallError, OSError) as exc:
         print(f"uninstall: ERROR: {exc}", file=sys.stderr)
         return 1
+
+
+def _uninstall(args: argparse.Namespace) -> int:
+    if args.agent == "openai-api":
+        print("uninstall: openai-api uses build output only")
+        return 0
+    targets = resolve_targets(args.agent, args.scope, args.target)
+    manifest = read_manifest(targets.skills)
+    owners = project_owners(manifest, args.agent, args.scope, args.target)
+    if set(owners) - {args.agent}:
+        leave_shared_project(args.agent, owners, targets, args.dry_run)
+        return 0
+    if manifest is None:
+        skills: set[str] = set()
+        profiles: set[str] = set()
+    else:
+        classified = classify_installed_manifest(
+            manifest,
+            agent=args.agent,
+            scope=args.scope,
+            targets=targets,
+        )
+        skills = set(classified.skill_names)
+        profiles = set(classified.profile_files)
+    validate_managed_artifact_paths(targets, skills, profiles)
+    legacy = cleanup_legacy_residue(args.agent, args.scope, args.target, targets.skills, args.dry_run)
+    if args.dry_run:
+        print(f"uninstall: dry run; would remove {len(skills)} Skill(s), {len(profiles)} Profile(s), and {len(legacy)} legacy artifact(s)")
+        return 0
+    if manifest and (args.agent == "antigravity" or (args.agent == "codex" and args.scope == "project")):
+        files = changed_artifacts(targets.skills, skills, None)
+        files.update(changed_artifacts(targets.profiles, profiles, None))
+        apply_project_changes(targets, files, None)
+    else:
+        remove_installed(targets, skills, profiles, False)
+    print(f"uninstall: removed {len(skills)} Skill(s) and {len(profiles)} Agent Profile(s)")
+    if legacy:
+        print(f"uninstall: removed {len(legacy)} legacy artifact(s)")
+    return 0
 
 
 if __name__ == "__main__":

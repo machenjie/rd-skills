@@ -2,6 +2,15 @@
   "kind": "rd-skills-host-product-surfaces",
   "schema_version": 1,
   "surfaces": {
+    "antigravity": {
+      "artifact_delivery": "skills-and-agent-profiles",
+      "full_workflow": "available",
+      "host_enforcement_id": "antigravity",
+      "invocation": "/engineering-control-plane",
+      "label": "Antigravity CLI",
+      "limitation_code": "artifact-health-only",
+      "live_skill_invocation": "supported"
+    },
     "claude": {
       "artifact_delivery": "skills-and-agent-profiles",
       "full_workflow": "available",

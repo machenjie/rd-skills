@@ -135,7 +135,7 @@ ENFORCEMENT_STATUSES = (
     "prompt-enforced",
     "unsupported",
 )
-ENFORCEMENT_HOSTS = ("codex", "claude", "copilot", "cline", "openai-api")
+ENFORCEMENT_HOSTS = ("codex", "claude", "copilot", "antigravity", "cline", "openai-api")
 COPILOT_SURFACES = ("copilot-cli", "copilot-vscode", "copilot-coding-agent")
 ENFORCEMENT_CAPABILITIES = (
     "tool_allowlist",
@@ -154,6 +154,7 @@ EXTERNAL_READ_HOST_MODES = {
     "codex": "prompt-enforced",
     "claude": "native-enforced",
     "copilot": "prompt-enforced",
+    "antigravity": "native-enforced",
     "cline": "unsupported",
     "openai-api": "unsupported",
 }
@@ -199,6 +200,8 @@ AGENT_SKILL_ROOTS = (
     DIST_DIR / "claude" / "user" / ".claude" / "skills",
     DIST_DIR / "copilot" / "project" / ".github" / "skills",
     DIST_DIR / "copilot" / "user" / ".copilot" / "skills",
+    DIST_DIR / "antigravity/project/.agents" / "skills",
+    DIST_DIR / "antigravity/user/.gemini/config" / "skills",
     DIST_DIR / "cline" / "project" / ".cline" / "skills",
     DIST_DIR / "cline" / "user" / ".cline" / "skills",
 )
@@ -211,6 +214,8 @@ AGENT_PROFILE_OUTPUTS = (
     ("claude", DIST_DIR / "claude" / "user" / ".claude" / "agents"),
     ("copilot", DIST_DIR / "copilot" / "project" / ".github" / "agents"),
     ("copilot", DIST_DIR / "copilot" / "user" / ".copilot" / "agents"),
+    ("antigravity", DIST_DIR / "antigravity/project/.agents" / "agents"),
+    ("antigravity", DIST_DIR / "antigravity/user/.gemini/config" / "agents"),
 )
 
 @dataclass(frozen=True)
@@ -684,6 +689,7 @@ def _preflight_build_plan(
             ("codex", _render_codex_profile),
             ("claude", _render_claude_profile),
             ("copilot", _render_copilot_profile),
+            ("antigravity", _render_antigravity_profile),
         ):
             rendered = renderer(profile_entry, enforcement)
             _validate_rendered_prompt_embedding(
@@ -2057,19 +2063,19 @@ def _load_host_enforcement() -> dict[str, Any]:
         data, "analysis-agent"
     ):
         raise BuildError("copilot:analysis-agent must equal the portable surface union")
-    for host in ("codex", "claude", "copilot"):
+    for host in ("codex", "claude", "copilot", "antigravity"):
         analysis = hosts[host]["roles"]["analysis-agent"]
-        mode = "sandbox-enforced" if host == "codex" else "prompt-enforced"
+        mode = "prompt-enforced"
         for capability in ("workspace_write_protection", "read_only_command_semantics"):
             if analysis[capability] != mode:
                 raise BuildError(f"{host}:analysis-agent {capability} must be {mode}")
         if host == "codex" and analysis["rendered_tools"] != ["read", "search", "execute-read-only"]:
             raise BuildError("codex:analysis-agent must expose read, search, and execute-read-only")
-    for host in ("claude", "copilot"):
+    for host in ("claude", "copilot", "antigravity"):
         review = hosts[host]["roles"]["review-agent"]
         if review["read_only_command_semantics"] != "unsupported":
             raise BuildError(f"{host}: review read-only command semantics must be unsupported")
-        if set(review["rendered_tools"]) & {"Bash", "execute"}:
+        if set(review["rendered_tools"]) & {"Bash", "execute", "run_command"}:
             raise BuildError(f"{host}: review cannot receive a mutable command tool")
     return data
 
@@ -2084,11 +2090,13 @@ def _build_agent_profiles(
                 "codex": ".toml",
                 "claude": ".md",
                 "copilot": ".agent.md",
+                "antigravity": ".md",
             }[platform]
             renderer = {
                 "codex": _render_codex_profile,
                 "claude": _render_claude_profile,
                 "copilot": _render_copilot_profile,
+                "antigravity": _render_antigravity_profile,
             }[platform]
             rendered = renderer(profile, enforcement)
             _validate_rendered_prompt_embedding(platform, profile["name"], rendered)
@@ -2119,6 +2127,7 @@ def _agent_profile_digests(
         "codex": _render_codex_profile,
         "claude": _render_claude_profile,
         "copilot": _render_copilot_profile,
+        "antigravity": _render_antigravity_profile,
     }
     return {
         host: {
@@ -2247,6 +2256,32 @@ def _render_copilot_profile(
         f"tools: {rendered}\n"
         "---\n\n"
         f"{_profile_instructions(profile, 'copilot', matrix)}\n"
+    )
+
+
+def _render_antigravity_profile(
+    profile: dict[str, Any], enforcement: dict[str, Any] | None = None
+) -> str:
+    matrix = enforcement or _load_host_enforcement()
+    name = profile["name"]
+    tools = matrix["hosts"]["antigravity"]["roles"][name]["rendered_tools"]
+    main = name == "main-control-agent"
+    # agy reserves the native name "review-agent". Its loader uses front matter
+    # for dispatch and permits the canonical logical role in the filename.
+    host_name = "rd-skills-review-agent" if name == "review-agent" else name
+    instructions = _profile_instructions(profile, "antigravity", matrix)
+    if main:
+        instructions += "\n\nDispatch the review-agent role with the Antigravity name rd-skills-review-agent."
+    return (
+        "---\n"
+        f"name: {host_name}\n"
+        f"description: {json.dumps(profile['description'], ensure_ascii=False)}\n"
+        f"tools: {json.dumps(tools)}\n"
+        f"mainAgent: {json.dumps(main)}\n"
+        f"subagent: {json.dumps(not main)}\n"
+        "inheritMcp: false\n"
+        "---\n\n"
+        f"{instructions}\n"
     )
 
 

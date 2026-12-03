@@ -31,10 +31,11 @@ irreversible effects remain subject to authorization and Host enforcement.
 Unknown command effects remain Host-enforced; no second sandbox is introduced.
 
 Analysis receives execution for non-mutating observations without editing tools.
-Codex retains its read-only sandbox; its declared tool subset is prompt-enforced.
-Claude exposes Bash and Copilot exposes execute while omitting Edit/Write/edit.
-Those command tools can write, so the no-mutation boundary on those Hosts is
-prompt-enforced, not a native read-only shell guarantee. Commands must respect
+Codex subagents inherit their parent session’s sandbox. Analysis and Review
+must observe their read-only role instructions even when the parent can write.
+Claude exposes Bash, Copilot exposes execute, and Antigravity CLI exposes
+`run_command` to Analysis. These tools can write, so the Analysis role relies
+on instructions restricting commands to non-mutating observations. Commands must respect
 Host permissions and must not bypass the no-edit boundary or cause external
 side effects. Review retains its existing Host tool ceilings.
 

@@ -26,13 +26,14 @@ Use the matching tool name for another personal installation:
 ```bash
 python3 scripts/quickstart.py --agent claude --scope user
 python3 scripts/quickstart.py --agent copilot --scope user
+python3 scripts/quickstart.py --agent agy --scope user
 python3 scripts/quickstart.py --agent cline --scope user
 ```
 
 To keep rd-skills inside one project, provide that project root:
 
 ```bash
-python3 scripts/quickstart.py --agent codex --scope project --target /absolute/path/to/project
+python3 scripts/quickstart.py --agent agy --scope project --target /absolute/path/to/project
 ```
 
 Preview the exact plan without building or writing files:
@@ -43,8 +44,8 @@ python3 scripts/quickstart.py --agent codex --scope user --dry-run
 
 Add `--verbose` when you need the command plan and detailed command output.
 
-Supported hosts are `codex`, `claude`, `copilot`, `cline`, and `openai-api`.
-Codex supports `project`, `user`, and `admin`; Claude, Copilot, and Cline support `project` and `user`.
+Supported hosts are `codex`, `claude`, `copilot`, `antigravity` (alias `agy`), `cline`, and `openai-api`.
+Codex supports `project`, `user`, and `admin`. Claude, Copilot, Antigravity, and Cline support `project` and `user`.
 OpenAI API produces zip files and has no installation scope.
 
 For OpenAI API packages, run:
@@ -57,7 +58,7 @@ For Codex admin scope, non-default targets, exact installed paths, and permissio
 
 ## 3. Verify
 
-Quickstart checks the installation automatically for Codex, Claude, Copilot, and Cline. You can run the check again:
+Quickstart checks the installation automatically for Codex, Claude, Copilot, Antigravity, and Cline. You can run the check again:
 
 ```bash
 python3 installers/doctor.py --agent codex --scope user
@@ -95,8 +96,11 @@ Open a small repository in your AI coding tool. If the table below gives a verif
 | Codex | Skills + Agent Profiles | `$engineering-control-plane` | Available | Artifacts checked; live loading not proved |
 | Claude Code | Skills + Agent Profiles | `/engineering-control-plane` | Available | Artifacts checked; live loading not proved |
 | Copilot CLI | Skills + Agent Profiles | `/engineering-control-plane` | Available | Copilot CLI only |
+| Antigravity CLI | Skills + Agent Profiles | `/engineering-control-plane` | Available | Artifacts checked; live loading not proved |
 | Cline | Skills only | Not established | Not established | Artifact delivery only |
 | OpenAI API | Zip packages | Not applicable | API integration owns orchestration | API integration only |
+
+For Antigravity, open the trusted project and start `agy --agent main-control-agent`. Enter `/engineering-control-plane` and describe the task. Use `agy agents` to check which named agents the CLI discovered. Main dispatches Review as `rd-skills-review-agent`, since Antigravity reserves `review-agent` for a built-in agent.
 
 Other Copilot surfaces are separate surfaces. Do not assume the Copilot CLI invocation or workflow availability applies to them.
 

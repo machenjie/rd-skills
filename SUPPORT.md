@@ -15,7 +15,7 @@ Use GitHub issues for reproducible bugs, documentation gaps, validation failures
 Include:
 
 - the exact command or natural-language request;
-- the selected tool: `codex`, `claude`, `copilot`, `cline`, or `openai-api`;
+- the selected tool: `codex`, `claude`, `copilot`, `antigravity` (`agy`), `cline`, or `openai-api`;
 - the selected scope: `project`, `user`, or `admin` when applicable;
 - whether the target was default or explicit;
 - operating system and Python version;

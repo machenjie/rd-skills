@@ -29,7 +29,7 @@ labels: enhancement
 ## Runtime Delivery and Host Impact
 
 - Runtime delivery impact:
-- Agent impact: `codex` / `claude` / `copilot` / `cline` / `openai-api` / none
+- Agent impact: `codex` / `claude` / `copilot` / `antigravity` / `cline` / `openai-api` / none
 - Compatibility or migration notes:
 
 ## Evidence Or Examples

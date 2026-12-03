@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import hashlib
 import importlib.util
@@ -9,6 +10,8 @@ import os
 import re
 import shutil
 import sys
+import tempfile
+from contextlib import ExitStack, contextmanager
 import zipfile
 import zlib
 from dataclasses import dataclass
@@ -86,7 +89,7 @@ PHASE2_LAYER_SHA256 = {
     "professional": "f5fdc194ab6db5b1a357681e261194663ba863c62c2c873a11876ce796611f44",
 }
 
-AGENTS = ("codex", "claude", "copilot", "cline", "openai-api")
+AGENTS = ("codex", "claude", "copilot", "antigravity", "cline", "openai-api")
 SCOPES = ("project", "user", "admin")
 SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 AGENT_PROFILE_NAMES = (
@@ -217,6 +220,8 @@ MAX_ZIP_FILES = 500
 MAX_ZIP_BYTES = 5 * 1024 * 1024
 MAX_ZIP_FILE_BYTES = 2 * 1024 * 1024
 
+PROFILE_SUFFIXES = {"codex": ".toml", "claude": ".md", "copilot": ".agent.md", "antigravity": ".md"}
+
 SOURCE_SKILL_ROOTS = {
     ("codex", "project"): ROOT / "dist" / "codex" / "project" / ".agents" / "skills",
     ("codex", "user"): ROOT / "dist" / "codex" / "user" / ".agents" / "skills",
@@ -224,7 +229,9 @@ SOURCE_SKILL_ROOTS = {
     ("claude", "project"): ROOT / "dist" / "claude" / "project" / ".claude" / "skills",
     ("claude", "user"): ROOT / "dist" / "claude" / "user" / ".claude" / "skills",
     ("copilot", "project"): ROOT / "dist" / "copilot" / "project" / ".github" / "skills",
+    ("antigravity", "project"): ROOT / "dist/antigravity/project/.agents/skills",
     ("copilot", "user"): ROOT / "dist" / "copilot" / "user" / ".copilot" / "skills",
+    ("antigravity", "user"): ROOT / "dist/antigravity/user/.gemini/config/skills",
     ("cline", "project"): ROOT / "dist" / "cline" / "project" / ".cline" / "skills",
     ("cline", "user"): ROOT / "dist" / "cline" / "user" / ".cline" / "skills",
 }
@@ -235,24 +242,29 @@ SOURCE_PROFILE_ROOTS = {
     ("claude", "project"): ROOT / "dist" / "claude" / "project" / ".claude" / "agents",
     ("claude", "user"): ROOT / "dist" / "claude" / "user" / ".claude" / "agents",
     ("copilot", "project"): ROOT / "dist" / "copilot" / "project" / ".github" / "agents",
+    ("antigravity", "project"): ROOT / "dist/antigravity/project/.agents/agents",
     ("copilot", "user"): ROOT / "dist" / "copilot" / "user" / ".copilot" / "agents",
+    ("antigravity", "user"): ROOT / "dist/antigravity/user/.gemini/config/agents",
 }
 PROJECT_SKILL_SUBPATHS = {
     "codex": Path(".agents") / "skills",
     "claude": Path(".claude") / "skills",
     "copilot": Path(".github") / "skills",
+    "antigravity": Path(".agents") / "skills",
     "cline": Path(".cline") / "skills",
 }
 PROJECT_PROFILE_SUBPATHS = {
     "codex": Path(".codex") / "agents",
     "claude": Path(".claude") / "agents",
     "copilot": Path(".github") / "agents",
+    "antigravity": Path(".agents") / "agents",
 }
 DEFAULT_SKILL_TARGETS = {
     ("codex", "user"): Path.home() / ".agents" / "skills",
     ("codex", "admin"): Path("/etc/codex/skills"),
     ("claude", "user"): Path.home() / ".claude" / "skills",
     ("copilot", "user"): Path.home() / ".copilot" / "skills",
+    ("antigravity", "user"): Path.home() / ".gemini/config/skills",
     ("cline", "user"): Path.home() / ".cline" / "skills",
 }
 DEFAULT_PROFILE_TARGETS = {
@@ -260,6 +272,7 @@ DEFAULT_PROFILE_TARGETS = {
     ("codex", "admin"): Path("/etc/codex/agents"),
     ("claude", "user"): Path.home() / ".claude" / "agents",
     ("copilot", "user"): Path.home() / ".copilot" / "agents",
+    ("antigravity", "user"): Path.home() / ".gemini/config/agents",
 }
 
 
@@ -414,6 +427,16 @@ def utc_stamp() -> str:
 
 def utc_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def add_agent_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--agent",
+        type=lambda value: "antigravity" if value == "agy" else value,
+        choices=AGENTS,
+        required=True,
+        help="Target host (agy is an alias for antigravity).",
+    )
 
 
 def validate_agent_scope(agent: str, scope: str) -> None:
@@ -598,7 +621,7 @@ def profile_role_from_filename(value: str) -> str:
 def profile_file_sha256(root: Path | None, agent: str) -> dict[str, str]:
     if root is None:
         return {}
-    extension = {"codex": ".toml", "claude": ".md", "copilot": ".agent.md"}[agent]
+    extension = PROFILE_SUFFIXES[agent]
     digests: dict[str, str] = {}
     for role in AGENT_PROFILE_NAMES:
         path = root / f"{role}{extension}"
@@ -670,7 +693,7 @@ def validate_built_source(
             ROOT / "dist",
             "built Agent Profile source",
         )
-        extension = {"codex": ".toml", "claude": ".md", "copilot": ".agent.md"}[agent]
+        extension = PROFILE_SUFFIXES[agent]
         expected_files = {f"{name}{extension}" for name in AGENT_PROFILE_NAMES}
         profile_entries = list(source_profiles.iterdir())
         if any(path.is_symlink() for path in profile_entries):
@@ -915,6 +938,298 @@ def read_manifest(target_dir: Path) -> dict[str, Any] | None:
     return load_json(target_dir / MANIFEST_NAME)
 
 
+
+SHARED_PROJECT_AGENTS = frozenset({"codex", "antigravity"})
+SHARED_PROJECT_MANIFEST = "rd-skills-shared-project-v1"
+
+
+@contextmanager
+def project_operation(agent: str, scope: str | None, target: Path | None, dry_run: bool):
+    """Serialize host ownership changes, including the first install into a new project."""
+    if dry_run:
+        yield
+        return
+    if scope == "user" and agent == "antigravity":
+        project = DEFAULT_PROFILE_TARGETS[(agent, scope)].parent.resolve()
+    elif scope == "project" and agent in SHARED_PROJECT_AGENTS and target is not None:
+        project = target.expanduser().resolve()
+    else:
+        yield
+        return
+    if os.name == "nt":
+        # A named kernel mutex serializes even the first install into a missing
+        # project and disappears when the last process releases its handle.
+        import ctypes
+        from ctypes import wintypes
+
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.CreateMutexW.argtypes = (ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR)
+        kernel.CreateMutexW.restype = wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+        kernel.WaitForSingleObject.restype = wintypes.DWORD
+        kernel.ReleaseMutex.argtypes = (wintypes.HANDLE,)
+        kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+        key = hashlib.sha256(os.fsencode(os.path.normcase(str(project)))).hexdigest()
+        handle = kernel.CreateMutexW(None, False, "Global\\rd-skills-project-" + key)
+        if not handle:
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            if kernel.WaitForSingleObject(handle, 0xFFFFFFFF) not in (0, 0x80):
+                raise ctypes.WinError(ctypes.get_last_error())
+            try:
+                yield
+            finally:
+                kernel.ReleaseMutex(handle)
+        finally:
+            kernel.CloseHandle(handle)
+        return
+    import fcntl
+
+    # Lock the real project directory. Before it exists, lock a common ancestor
+    # exclusively so that creation cannot race a process choosing the new root.
+    with ExitStack() as locks:
+        directories = [*reversed(project.parents), project]
+        for index, directory in enumerate(directories):
+            descriptor = os.open(directory, os.O_RDONLY)
+            locks.callback(os.close, descriptor)
+            if directory == project or not directories[index + 1].is_dir():
+                fcntl.flock(descriptor, fcntl.LOCK_EX)
+                break
+            fcntl.flock(descriptor, fcntl.LOCK_SH)
+        yield
+
+
+def project_owners(
+    manifest: dict[str, Any] | None, agent: str, scope: str | None, project: Path | None
+) -> dict[str, dict[str, Any]]:
+    """Decode just the co-located project pair. A singleton keeps the old wire format."""
+    if not manifest or scope != "project" or agent not in SHARED_PROJECT_AGENTS:
+        return {}
+    if manifest.get("architecture") == SHARED_PROJECT_MANIFEST:
+        owners = manifest.get("owners")
+        if (set(manifest) != {"architecture", "owners"} or not isinstance(owners, dict)
+                or set(owners) != SHARED_PROJECT_AGENTS):
+            raise InstallError("invalid shared project manifest owner set")
+    else:
+        host = manifest.get("agent")
+        if not isinstance(host, str) or host not in SHARED_PROJECT_AGENTS:
+            raise InstallError("installed manifest agent does not match the requested agent")
+        owners = {host: manifest}
+    for host, owner in owners.items():
+        if not isinstance(owner, dict):
+            raise InstallError(f"{host}: invalid project owner record")
+        classify_installed_manifest(owner, agent=host, scope="project",
+                                    targets=resolve_targets(host, "project", project))
+    if len(owners) == 2:
+        left, right = owners.values()
+        for field in ("source_version", "core_model", "runtime_asset_bindings", "installed_skills"):
+            if field not in left or left[field] != right.get(field):
+                raise InstallError(f"shared project owners disagree on {field}")
+        snapshots = [owner.get("authoritative_build_inputs") for owner in owners.values()]
+        if not all(isinstance(item, dict) and "sha256" in item for item in snapshots):
+            raise InstallError("invalid shared project build identity")
+        if snapshots[0]["sha256"] != snapshots[1]["sha256"]:
+            raise InstallError("shared project owners disagree on build identity")
+    return owners
+
+
+def _same_skill_payload(source: Path, target: Path, names: set[str]) -> bool:
+    for name in sorted(names):
+        installed = target / name
+        if not installed.is_dir() or _runtime_asset_files(source / name) != _runtime_asset_files(installed):
+            return False
+    return True
+
+
+def require_shared_payload(source: Path, target: Path, owner: dict[str, Any]) -> None:
+    expected = {path.name for path in list_skill_dirs(source)}
+    owned = managed_skill_names(owner)
+    validate_managed_artifact_paths(InstallTargets(target, None), owned | expected, set())
+    build = read_build_manifest(source)
+    try:
+        validate_authoritative_build_inputs(owner)
+    except InstallError as exc:
+        raise InstallError(f"upgrade the existing {owner['agent']} installation before joining: {exc}") from exc
+    if (expected != owned or any(owner.get(field) != build[field] for field in
+                                  ("core_model", "source_version", "runtime_asset_bindings"))
+            or not _same_skill_payload(source, target, expected)):
+        raise InstallError(
+            f"shared Skills differ from this build or have local changes. Preserve local "
+            f"changes, upgrade the existing {owner['agent']} installation first "
+            "(use --all-owners if shared), then retry install"
+        )
+
+
+def apply_project_changes(
+    targets: InstallTargets,
+    files: dict[Path, Path | None],
+    manifest: dict[str, Any] | None,
+) -> None:
+    """Stage payloads first, replace only owned paths, and publish ownership last."""
+    targets.skills.mkdir(parents=True, exist_ok=True)
+    stages: dict[Path, Path] = {}
+
+    def stage_for(root: Path) -> Path:
+        if root not in stages:
+            root.mkdir(parents=True, exist_ok=True)
+            stages[root] = Path(tempfile.mkdtemp(prefix=".rd-skills-install-", dir=root))
+            (stages[root] / "incoming").mkdir()
+            (stages[root] / "previous").mkdir()
+        return stages[root]
+
+    moved: list[tuple[Path, Path | None]] = []
+    preserve_stage = False
+    try:
+        prepared = []
+        for destination, source in files.items():
+            stage = stage_for(destination.parent)
+            incoming = stage / "incoming" / destination.name
+            if source is not None:
+                if source.is_dir():
+                    shutil.copytree(source, incoming)
+                else:
+                    shutil.copy2(source, incoming)
+            prepared.append((destination, incoming if source is not None else None, stage))
+        published = stage_for(targets.skills) / "manifest.json"
+        if manifest is not None:
+            write_json(published, manifest)
+        manifest_path = targets.skills / MANIFEST_NAME
+        _reject_symlink(manifest_path, "install manifest")
+        for destination, incoming, stage in prepared:
+            old = None
+            if _path_lexists(destination):
+                old = stage / "previous" / destination.name
+                destination.replace(old)
+            moved.append((destination, old))
+            if incoming is not None:
+                incoming.replace(destination)
+        if manifest is None:
+            manifest_path.unlink(missing_ok=True)
+        else:
+            published.replace(manifest_path)
+    except BaseException:
+        try:
+            for destination, old in reversed(moved):
+                if destination.is_dir():
+                    shutil.rmtree(destination)
+                else:
+                    destination.unlink(missing_ok=True)
+                if old is not None:
+                    old.replace(destination)
+        except OSError as exc:
+            preserve_stage = True
+            locations = ", ".join(str(path) for path in stages.values())
+            raise InstallError(f"cannot finish rollback; recover saved files from {locations}: {exc}") from exc
+        raise
+    finally:
+        if not preserve_stage:
+            for stage in stages.values():
+                shutil.rmtree(stage)
+
+
+def changed_artifacts(
+    destination: Path, names: set[str], source: Path | None,
+) -> dict[Path, Path | None]:
+    return {
+        destination / name: (source / name if source is not None and (source / name).exists() else None)
+        for name in sorted(names)
+    }
+
+
+def shared_install(
+    agent: str, owners: dict[str, dict[str, Any]], targets: InstallTargets,
+    source: Path, profiles: Path, *, force: bool, backup: bool, dry_run: bool,
+) -> None:
+    """Join or refresh one host without writing a byte to its peer's artifacts."""
+    peer = next(owner for host, owner in owners.items() if host != agent)
+    require_shared_payload(source, targets.skills, peer)
+    project = targets.skills.parent.parent
+    legacy = legacy_residue_paths(agent, "project", project, targets.skills)
+    if legacy:
+        raise InstallError(
+            f"before sharing project Skills, inspect and remove legacy {agent} artifacts: "
+            + ", ".join(map(str, legacy))
+        )
+    names = {path.name for path in list_profile_files(profiles)}
+    assert targets.profiles is not None
+    own_files = managed_profile_files(owners.get(agent))
+    validate_managed_artifact_paths(targets, set(), own_files | names)
+    conflicts = find_unmanaged_conflicts(targets.profiles, names, own_files)
+    if conflicts and not force:
+        raise InstallError("unmanaged Profile conflicts: " + ", ".join(conflicts))
+    saved = backup_existing(targets, set(), names, "install", dry_run) if backup else None
+    owner = make_manifest(agent=agent, scope="project", targets=targets, source_dir=source,
+                          profile_files=sorted(names), backup_path=saved)
+    envelope = {"architecture": SHARED_PROJECT_MANIFEST, "owners": {**owners, agent: owner}}
+    project_owners(envelope, agent, "project", project)
+    if not dry_run:
+        apply_project_changes(targets, changed_artifacts(targets.profiles, names, profiles), envelope)
+    if saved:
+        print(f"install: {'dry run; planned' if dry_run else 'created'} backup {saved}")
+    print(f"install: {'dry run; ' if dry_run else ''}{agent} shares {len(owner['installed_skills'])} project Skills; {len(names)} Agent Profiles")
+
+
+def upgrade_shared_project(
+    owners: dict[str, dict[str, Any]], project: Path, *, force: bool, dry_run: bool,
+) -> None:
+    files: dict[Path, Path | None] = {}
+    manifests = {}
+    saved = {}
+    for host, old in sorted(owners.items()):
+        targets = resolve_targets(host, "project", project)
+        source = resolve_source_profile_dir(host, "project")
+        profiles = resolve_source_profiles(host, "project")
+        assert profiles is not None and targets.profiles is not None
+        validate_install_path_separation(source, profiles, targets)
+        validate_built_source(host, source, profiles)
+        residue = legacy_residue_paths(host, "project", project, targets.skills)
+        if residue:
+            raise InstallError("inspect and remove legacy artifacts before shared upgrade: "
+                               + ", ".join(map(str, residue)))
+        old_skills, old_profiles = managed_skill_names(old), managed_profile_files(old)
+        skills = {path.name for path in list_skill_dirs(source)}
+        roles = {path.name for path in list_profile_files(profiles)}
+        validate_managed_artifact_paths(targets, skills | old_skills, roles | old_profiles)
+        conflicts = (find_unmanaged_conflicts(targets.skills, skills, old_skills)
+                     + find_unmanaged_conflicts(targets.profiles, roles, old_profiles))
+        if conflicts and not force:
+            raise InstallError("unmanaged conflicts: " + ", ".join(conflicts))
+        if not manifests:
+            first_source = source
+            first_skills = skills
+            files.update(changed_artifacts(targets.skills, skills | old_skills, source))
+        elif skills != first_skills or not _same_skill_payload(first_source, source, skills):
+            raise InstallError("the two host builds do not deliver identical shared Skills")
+        files.update(changed_artifacts(targets.profiles, roles | old_profiles, profiles))
+        manifests[host] = make_manifest(agent=host, scope="project", targets=targets,
+                                        source_dir=source, profile_files=sorted(roles), backup_path=None)
+        saved[host] = (targets, skills | old_skills, roles | old_profiles)
+    if not dry_run:
+        for index, (host, (targets, skills, roles)) in enumerate(saved.items()):
+            backup = backup_existing(targets, skills if index == 0 else set(), roles, f"upgrade-{host}", False)
+            if backup is None:
+                raise InstallError(f"cannot back up {host} before shared upgrade")
+            manifests[host]["backup_path"] = str(backup)
+            print(f"upgrade: {host} backup written to {backup}")
+        apply_project_changes(targets, files, {"architecture": SHARED_PROJECT_MANIFEST, "owners": manifests})
+    print(f"upgrade: {'dry run; ' if dry_run else ''}shared Skills and Agent Profiles for antigravity and codex")
+
+
+def leave_shared_project(
+    agent: str, owners: dict[str, dict[str, Any]], targets: InstallTargets, dry_run: bool
+) -> None:
+    if agent not in owners:
+        print(f"uninstall: {agent} has no managed project installation")
+        return
+    peer = next(owner for host, owner in owners.items() if host != agent)
+    files = managed_profile_files(owners[agent])
+    validate_managed_artifact_paths(targets, set(), files)
+    assert targets.profiles is not None
+    if not dry_run:
+        apply_project_changes(targets, changed_artifacts(targets.profiles, files, None), peer)
+    print(f"uninstall: {'dry run; ' if dry_run else ''}removed {agent} Agent Profiles; shared Skills retained for {peer['agent']}")
+
+
 def read_build_manifest(source_dir: Path) -> dict[str, Any]:
     value = load_json(source_dir / BUILD_MANIFEST_NAME)
     if value is None:
@@ -1125,8 +1440,12 @@ def product_next_step_lines(agent: str) -> tuple[str, ...]:
     surface = host_product_surface_for_agent(agent)
     workflow = surface["full_workflow"]
     if workflow == "available":
+        start = (
+            "Run agy --agent main-control-agent in your project."
+            if agent == "antigravity" else f"Open or restart {surface['label']}."
+        )
         return (
-            f"Open or restart {surface['label']}.",
+            start,
             f"Start with {surface['invocation']} and describe the task in natural language.",
             f"The full rd-skills workflow is available on {surface['label']}.",
         )
@@ -1315,11 +1634,7 @@ def _manifest_role_names(manifest: dict[str, Any]) -> set[str]:
 
 
 def expected_agent_profile_files(agent: str) -> set[str]:
-    extension = {
-        "codex": ".toml",
-        "claude": ".md",
-        "copilot": ".agent.md",
-    }.get(agent)
+    extension = PROFILE_SUFFIXES.get(agent)
     if extension is None:
         return set()
     return {f"{role}{extension}" for role in AGENT_PROFILE_NAMES}
@@ -1385,6 +1700,8 @@ def classify_installed_manifest(
     if current_fields is not None and observed_fields == current_fields:
         generation = CURRENT_INVENTORY_GENERATION
         expected_skills = current_profiles[profile]
+    elif agent == "antigravity":
+        raise InstallError("Antigravity requires the current Runtime inventory")
     elif profile == RUNTIME_PROFILE and observed_fields == _expected_manifest_inventory_fields(
         **_phase2_runtime_26_skill_inventories(), profile=profile,
     ):
@@ -1742,7 +2059,8 @@ def cleanup_legacy_residue(
             path.unlink()
     if config_changes and shared_config is not None:
         _remove_changeforge_commands(shared_config)
-    _prune_empty_legacy_directories(agent, scope, project_target, config_root)
+    if agent != "antigravity":
+        _prune_empty_legacy_directories(agent, scope, project_target, config_root)
     return reported
 
 
@@ -1752,6 +2070,8 @@ def _legacy_removal_candidates(
     project_target: Path | None,
     skill_target: Path,
 ) -> list[Path]:
+    if agent == "antigravity":
+        return []
     candidates = [skill_target / ".changeforge-packs", skill_target / ".changeforge-control"]
     config_root = _legacy_config_root(agent, scope, project_target)
     boundaries = _legacy_boundaries(scope, project_target, skill_target, config_root)
