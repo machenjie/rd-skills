@@ -13,7 +13,12 @@ Load this reference when lifecycle legality, concurrent transitions, timeouts, r
 | Liveness | Every in-progress state needs an exit, timeout/deadline, recovery or compensation, and operator owner when applicable. |
 | Evolution | Name old/new stored values, unknown-state behavior, mixed-version readers/writers, backfill, and rollback. |
 
-Use a simple transition table and one enforcing authority by default. Hierarchical/parallel/history statecharts are candidates only when nested or concurrent lifecycle semantics exist; BPMN/workflow engines are candidates only when long waits, timers, compensation, or human work justify their operational cost. Event sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience.
+Use a simple transition table and one enforcing authority by default.
+
+- Consider hierarchical or parallel statecharts when lifecycles nest or run concurrently. A history state can resume a previous substate on re-entry.
+- Consider BPMN or a workflow engine when long waits, timers, compensation, or human work justify the operating cost.
+
+Event sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience.
 
 ## Failure And Proof
 
@@ -27,6 +32,12 @@ Use a simple transition table and one enforcing authority by default. Hierarchic
 - Include timeout, recovery, side-effect ordering and stored-state compatibility wherever that risk applies.
 - Source inspection proves only the entry points searched; local tests do not prove every producer, real scheduler/broker timing, production interleaving, or mixed-version rollout. Name those limits and owners.
 
-Reject scattered status assignments, pre-commit effects without an accepted identity and recovery contract, copied graphs from a similar object, new values without compatibility handling, and recovery paths without authorization/audit.
+| Boundary | Reject the model when |
+| --- | --- |
+| State graph | The graph was copied from a similar object without evidence for this object's transitions. |
+| State writes | Separate status assignments bypass the transition authority. |
+| Commit timing | A pre-commit effect lacks an accepted identity or recovery contract. |
+| Persisted values | A new state leaves supported readers or rollback versions unable to interpret it. |
+| Privileged recovery | The recovery path lacks authorization or an audit trail. |
 
 Route business rules to `business-rule-extraction` and permission guards to `permission-boundary-modeling`. Route commit/effect ordering to `transaction-consistency` or `data-side-effect-flow-tracing`, durable events to `domain-event-modeling`, and async recovery to `async-job-design`. Route migration to `data-migration-design` and executable coverage to `test-strategy` or `quality-test-gate`.

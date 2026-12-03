@@ -23,7 +23,7 @@ Represent applicable idle, loading, stale/revalidating, success, accepted/pendin
 
 ## Cache, Freshness, And Pagination
 
-Cache keys include every response-changing resource, actor/tenant, filter, sort, cursor, projection, and locale dimension. Define freshness, stale display, invalidation after each mutation/event, and reset on logout, 401 failure, user/tenant switch, or permission change. For optimistic updates, preserve the prior-state or operation evidence needed by the selected rollback, inverse-patch, or reconciliation strategy. Restore or derive affected views from their authoritative state, and expose partial or unknown outcomes when they cannot yet be reconciled; do not require duplicate snapshots of every derived view.
+Cache keys include every response-changing resource, actor/tenant, filter, sort, cursor, projection, and locale dimension. Define freshness, stale display, invalidation after each mutation/event, and reset on logout, 401 failure, user/tenant switch, or permission change. For optimistic updates, preserve the prior-state or operation evidence needed by the selected rollback, inverse-patch, or reconciliation strategy. Restore affected views from authoritative state. Show partial or unknown outcomes until reconciliation completes. A view that can be rebuilt needs no separate snapshot.
 
 Choose cursor/keyset, offset, or bounded static pagination from mutation rate, stable ordering/tie-breaker, deep-page access, query/index support, and user expectations. Offset instability is acceptable only with an explicit refresh/duplicate/skip contract.
 
@@ -33,4 +33,12 @@ Inspect current clients, generated schema/types, cache/query wrappers, auth inte
 
 Reject blind mutation retries, refresh loops, unvalidated JSON entering render state, and raw server/provider errors. Also reject caches surviving identity changes, hand-written impossible fixtures, offset paging without an instability decision, and stale responses that can overwrite current UI.
 
-Route missing endpoint/status/pagination contracts to `api-contract-design`, fields to `dto-schema-design`, errors to `error-code-design`, duplicate effects to `idempotency-retry-design`, cache ownership to `state-management-design`, sensitive browser data to `security-privacy-gate`, and executable network/state proof to `frontend-testing`.
+| Unresolved decision | Responsible Skill |
+| --- | --- |
+| Endpoint, status, or pagination contract | `api-contract-design` |
+| Field representation | `dto-schema-design` |
+| Error semantics | `error-code-design` |
+| Duplicate effects and safe retry | `idempotency-retry-design` |
+| Cache ownership | `state-management-design` |
+| Sensitive data in the browser | `security-privacy-gate` |
+| Executable checks for network and UI state | `frontend-testing` |

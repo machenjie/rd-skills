@@ -137,7 +137,7 @@
         "compound_bullets": 0,
         "documents": 157,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 232,
+        "review_as_complex_sentences": 230,
         "tighten_sentences": 0
       },
       "foundation-capability-description": {
@@ -149,11 +149,11 @@
         "tighten_sentences": 0
       },
       "foundation-reference": {
-        "advisory_documents": 170,
+        "advisory_documents": 169,
         "compound_bullets": 0,
         "documents": 412,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 354,
+        "review_as_complex_sentences": 350,
         "tighten_sentences": 9
       },
       "professional-reference": {
@@ -60105,9 +60105,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "21bac3fedce080870e6e26404544cdc71efead3cdc15e9d3b794318fed444f79",
+        "content_fingerprint": "84922b46988fb6e9439527426a30bf1a651bd3d8655fc7a17ba3af733896e7d6",
         "document_context": {
-          "line_count": 49,
+          "line_count": 50,
           "line_offset": 4,
           "lines": [
             {
@@ -60188,127 +60188,131 @@
             },
             {
               "line": 20,
-              "text": "- **Bound the observed failure before explaining it.** Record affected behavior, impact, onset, scope, healthy comparison, and current evidence provenance; distinguish missing evidence from evidence of absence."
+              "text": "- Record the affected behavior, impact, onset, scope, healthy comparison, and source of the observations."
             },
             {
               "line": 21,
-              "text": "- **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation."
+              "text": "- Treat an absent signal as negative evidence when the observation method could reliably detect it within the affected scope."
             },
             {
               "line": 22,
-              "text": "- **Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence."
+              "text": "- **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation."
             },
             {
               "line": 23,
-              "text": "- **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits."
+              "text": "- **Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence."
             },
             {
               "line": 24,
-              "text": "- **Scale diagnostic structure to ambiguity and consequence.** Track competing hypotheses and elimination evidence when several mechanisms remain credible; a dedicated table is optional unless the task or incident policy requires it."
+              "text": "- **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits."
             },
             {
               "line": 25,
-              "text": "- **Require a credible causal boundary before correction.** The smallest correction closes the verified mechanism, includes its regression oracle, and stays separate from broader improvement."
+              "text": "- When several mechanisms remain credible, track the competing hypotheses and what evidence rules each one out. The format can fit the risk unless the task or incident policy specifies a table."
             },
             {
               "line": 26,
-              "text": "- **Preserve uncertainty and freshness.** Cite the timestamp, version, topology, configuration and source identity supporting each causal claim. For an unresolved path, stale evidence or an externally owned mechanism, name who can obtain the next observation and what it must establish."
+              "text": "- **Require a credible causal boundary before correction.** The smallest correction closes the verified mechanism, includes its regression oracle, and stays separate from broader improvement."
             },
             {
               "line": 27,
-              "text": ""
+              "text": "- **Preserve uncertainty and freshness.** Cite the timestamp, version, topology, configuration and source identity supporting each causal claim. For an unresolved path, stale evidence or an externally owned mechanism, name who can obtain the next observation and what it must establish."
             },
             {
               "line": 28,
-              "text": "## Anti-Patterns"
+              "text": ""
             },
             {
               "line": 29,
-              "text": ""
+              "text": "## Anti-Patterns"
             },
             {
               "line": 30,
-              "text": "- Stop at a deployment, request, operator action, or other trigger without explaining the enabling system condition."
+              "text": ""
             },
             {
               "line": 31,
-              "text": "- Treat correlation, a single successful retry, one familiar failure mode, or absence from sampled logs as causal proof."
+              "text": "- Stop at a deployment, request, operator action, or other trigger without explaining the enabling system condition."
             },
             {
               "line": 32,
-              "text": "- Declare a cause after the fix appears to work while the failure mechanism, counterfactual, and residual uncertainty remain untested."
+              "text": "- Treat correlation, a single successful retry, one familiar failure mode, or absence from sampled logs as causal proof."
             },
             {
               "line": 33,
-              "text": ""
+              "text": "- Declare a cause after the fix appears to work while the failure mechanism, counterfactual, and residual uncertainty remain untested."
             },
             {
               "line": 34,
-              "text": "## Stop Conditions"
+              "text": ""
             },
             {
               "line": 35,
-              "text": ""
+              "text": "## Stop Conditions"
             },
             {
               "line": 36,
-              "text": "Escalate financial, safety, security, privacy, regulatory, destructive-data, conflicting-evidence, or harmful-observation consequences under current incident policy. Also escalate unavailable production evidence, unresolved authority, or risk without an accountable owner."
+              "text": ""
             },
             {
               "line": 37,
-              "text": ""
+              "text": "Escalate financial, safety, security, privacy, regulatory, destructive-data, conflicting-evidence, or harmful-observation consequences under current incident policy. Also escalate unavailable production evidence, unresolved authority, or risk without an accountable owner."
             },
             {
               "line": 38,
-              "text": "## Output Contract"
+              "text": ""
             },
             {
               "line": 39,
-              "text": ""
+              "text": "## Output Contract"
             },
             {
               "line": 40,
-              "text": "- bounded diagnosis with symptoms, timeline, evidence provenance, causal hypotheses, discriminating observations, verified or provisional cause, reproduction or equivalent proof, corrective rationale, proof limits, and residual owners"
+              "text": ""
             },
             {
               "line": 41,
-              "text": ""
+              "text": "- bounded diagnosis with symptoms, timeline, evidence provenance, causal hypotheses, discriminating observations, verified or provisional cause, reproduction or equivalent proof, corrective rationale, proof limits, and residual owners"
             },
             {
               "line": 42,
-              "text": "## Targeted References"
-            },
-            {
-              "line": 43,
               "text": ""
             },
             {
+              "line": 43,
+              "text": "## Targeted References"
+            },
+            {
               "line": 44,
-              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
+              "text": ""
             },
             {
               "line": 45,
-              "text": "|---|---|---|---|---|---|"
+              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
             },
             {
               "line": 46,
-              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A real symptom needs competing hypotheses or causal reconstruction | The verified failure mechanism is already established | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |"
+              "text": "|---|---|---|---|---|---|"
             },
             {
               "line": 47,
-              "text": "| [checklist](references/checklist.md) | decision-checklist | Diagnosis spans triggers, contributors, timelines, and falsifying checks | No unresolved symptom or causal question remains | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |"
+              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A real symptom needs competing hypotheses or causal reconstruction | The verified failure mechanism is already established | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |"
             },
             {
               "line": 48,
-              "text": "| [evidence freshness](references/evidence-freshness.md) | evidence-pattern | Cause claims depend on current logs, traces, commands, or source | No diagnostic conclusion awaits freshness review | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
+              "text": "| [checklist](references/checklist.md) | decision-checklist | Diagnosis spans triggers, contributors, timelines, and falsifying checks | No unresolved symptom or causal question remains | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |"
             },
             {
               "line": 49,
+              "text": "| [evidence freshness](references/evidence-freshness.md) | evidence-pattern | Cause claims depend on current logs, traces, commands, or source | No diagnostic conclusion awaits freshness review | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
+            },
+            {
+              "line": 50,
               "text": "| [development environment differential](references/development-environment-differential.md) | targeted | Local CI or developer environments disagree about the same command | The verified failure is independent of the execution environment | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
             }
           ],
-          "sha256": "21bac3fedce080870e6e26404544cdc71efead3cdc15e9d3b794318fed444f79",
-          "text": "\n# failure-diagnosis\n\n## Registry Trigger\n\n**Use when**\n\n- diagnose failures SEV incident response symptoms logs metrics regressions hypotheses root cause and postmortem actions\n\n**Do not use when**\n\n- no task-local failure diagnosis decision is required\n\n## Skill Role\n\nBound symptoms, calibrate hypotheses, establish reproduction or equivalent causal proof, state proof limits, and justify corrective action without claiming downstream ownership.\n\n## High-Value Rules\n\n- **Bound the observed failure before explaining it.** Record affected behavior, impact, onset, scope, healthy comparison, and current evidence provenance; distinguish missing evidence from evidence of absence.\n- **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation.\n- **Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence.\n- **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits.\n- **Scale diagnostic structure to ambiguity and consequence.** Track competing hypotheses and elimination evidence when several mechanisms remain credible; a dedicated table is optional unless the task or incident policy requires it.\n- **Require a credible causal boundary before correction.** The smallest correction closes the verified mechanism, includes its regression oracle, and stays separate from broader improvement.\n- **Preserve uncertainty and freshness.** Cite the timestamp, version, topology, configuration and source identity supporting each causal claim. For an unresolved path, stale evidence or an externally owned mechanism, name who can obtain the next observation and what it must establish.\n\n## Anti-Patterns\n\n- Stop at a deployment, request, operator action, or other trigger without explaining the enabling system condition.\n- Treat correlation, a single successful retry, one familiar failure mode, or absence from sampled logs as causal proof.\n- Declare a cause after the fix appears to work while the failure mechanism, counterfactual, and residual uncertainty remain untested.\n\n## Stop Conditions\n\nEscalate financial, safety, security, privacy, regulatory, destructive-data, conflicting-evidence, or harmful-observation consequences under current incident policy. Also escalate unavailable production evidence, unresolved authority, or risk without an accountable owner.\n\n## Output Contract\n\n- bounded diagnosis with symptoms, timeline, evidence provenance, causal hypotheses, discriminating observations, verified or provisional cause, reproduction or equivalent proof, corrective rationale, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A real symptom needs competing hypotheses or causal reconstruction | The verified failure mechanism is already established | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Diagnosis spans triggers, contributors, timelines, and falsifying checks | No unresolved symptom or causal question remains | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence freshness](references/evidence-freshness.md) | evidence-pattern | Cause claims depend on current logs, traces, commands, or source | No diagnostic conclusion awaits freshness review | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |\n| [development environment differential](references/development-environment-differential.md) | targeted | Local CI or developer environments disagree about the same command | The verified failure is independent of the execution environment | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
+          "sha256": "84922b46988fb6e9439527426a30bf1a651bd3d8655fc7a17ba3af733896e7d6",
+          "text": "\n# failure-diagnosis\n\n## Registry Trigger\n\n**Use when**\n\n- diagnose failures SEV incident response symptoms logs metrics regressions hypotheses root cause and postmortem actions\n\n**Do not use when**\n\n- no task-local failure diagnosis decision is required\n\n## Skill Role\n\nBound symptoms, calibrate hypotheses, establish reproduction or equivalent causal proof, state proof limits, and justify corrective action without claiming downstream ownership.\n\n## High-Value Rules\n\n- Record the affected behavior, impact, onset, scope, healthy comparison, and source of the observations.\n- Treat an absent signal as negative evidence when the observation method could reliably detect it within the affected scope.\n- **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation.\n- **Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence.\n- **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits.\n- When several mechanisms remain credible, track the competing hypotheses and what evidence rules each one out. The format can fit the risk unless the task or incident policy specifies a table.\n- **Require a credible causal boundary before correction.** The smallest correction closes the verified mechanism, includes its regression oracle, and stays separate from broader improvement.\n- **Preserve uncertainty and freshness.** Cite the timestamp, version, topology, configuration and source identity supporting each causal claim. For an unresolved path, stale evidence or an externally owned mechanism, name who can obtain the next observation and what it must establish.\n\n## Anti-Patterns\n\n- Stop at a deployment, request, operator action, or other trigger without explaining the enabling system condition.\n- Treat correlation, a single successful retry, one familiar failure mode, or absence from sampled logs as causal proof.\n- Declare a cause after the fix appears to work while the failure mechanism, counterfactual, and residual uncertainty remain untested.\n\n## Stop Conditions\n\nEscalate financial, safety, security, privacy, regulatory, destructive-data, conflicting-evidence, or harmful-observation consequences under current incident policy. Also escalate unavailable production evidence, unresolved authority, or risk without an accountable owner.\n\n## Output Contract\n\n- bounded diagnosis with symptoms, timeline, evidence provenance, causal hypotheses, discriminating observations, verified or provisional cause, reproduction or equivalent proof, corrective rationale, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A real symptom needs competing hypotheses or causal reconstruction | The verified failure mechanism is already established | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Diagnosis spans triggers, contributors, timelines, and falsifying checks | No unresolved symptom or causal question remains | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence freshness](references/evidence-freshness.md) | evidence-pattern | Cause claims depend on current logs, traces, commands, or source | No diagnostic conclusion awaits freshness review | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |\n| [development environment differential](references/development-environment-differential.md) | targeted | Local CI or developer environments disagree about the same command | The verified failure is independent of the execution environment | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
         },
         "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
         "document_part": "body",
@@ -60317,7 +60321,7 @@
         "line_offset": 4,
         "owner": "failure-diagnosis",
         "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
-        "review_as_complex_count": 5,
+        "review_as_complex_count": 3,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md"
@@ -63475,9 +63479,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "a8bd9b3342123aa75125df4b83dddcbb7af01524f6f4d04a9deec97a92615662",
+        "content_fingerprint": "3fa6b0f8b1a8e613a687322099169c0a510d7e44304ebcd799ad1d50fe3a6deb",
         "document_context": {
-          "line_count": 36,
+          "line_count": 44,
           "line_offset": 0,
           "lines": [
             {
@@ -63582,7 +63586,7 @@
             },
             {
               "line": 26,
-              "text": "Cache keys include every response-changing resource, actor/tenant, filter, sort, cursor, projection, and locale dimension. Define freshness, stale display, invalidation after each mutation/event, and reset on logout, 401 failure, user/tenant switch, or permission change. For optimistic updates, preserve the prior-state or operation evidence needed by the selected rollback, inverse-patch, or reconciliation strategy. Restore or derive affected views from their authoritative state, and expose partial or unknown outcomes when they cannot yet be reconciled; do not require duplicate snapshots of every derived view."
+              "text": "Cache keys include every response-changing resource, actor/tenant, filter, sort, cursor, projection, and locale dimension. Define freshness, stale display, invalidation after each mutation/event, and reset on logout, 401 failure, user/tenant switch, or permission change. For optimistic updates, preserve the prior-state or operation evidence needed by the selected rollback, inverse-patch, or reconciliation strategy. Restore affected views from authoritative state. Show partial or unknown outcomes until reconciliation completes. A view that can be rebuilt needs no separate snapshot."
             },
             {
               "line": 27,
@@ -63622,11 +63626,43 @@
             },
             {
               "line": 36,
-              "text": "Route missing endpoint/status/pagination contracts to `api-contract-design`, fields to `dto-schema-design`, errors to `error-code-design`, duplicate effects to `idempotency-retry-design`, cache ownership to `state-management-design`, sensitive browser data to `security-privacy-gate`, and executable network/state proof to `frontend-testing`."
+              "text": "| Unresolved decision | Responsible Skill |"
+            },
+            {
+              "line": 37,
+              "text": "| --- | --- |"
+            },
+            {
+              "line": 38,
+              "text": "| Endpoint, status, or pagination contract | `api-contract-design` |"
+            },
+            {
+              "line": 39,
+              "text": "| Field representation | `dto-schema-design` |"
+            },
+            {
+              "line": 40,
+              "text": "| Error semantics | `error-code-design` |"
+            },
+            {
+              "line": 41,
+              "text": "| Duplicate effects and safe retry | `idempotency-retry-design` |"
+            },
+            {
+              "line": 42,
+              "text": "| Cache ownership | `state-management-design` |"
+            },
+            {
+              "line": 43,
+              "text": "| Sensitive data in the browser | `security-privacy-gate` |"
+            },
+            {
+              "line": 44,
+              "text": "| Executable checks for network and UI state | `frontend-testing` |"
             }
           ],
-          "sha256": "a8bd9b3342123aa75125df4b83dddcbb7af01524f6f4d04a9deec97a92615662",
-          "text": "# Frontend API Integration Benchmarks And Patterns\n\nLoad this reference when request lifecycle, cancellation, response/error mapping, retry, cache/race behavior, or runtime contract handling changes. Do not load it for server contract design or a synchronous local computation.\n\n## Operation Contract\n\n| Operation | Retry/cancellation decision | Required proof |\n| --- | --- | --- |\n| Read/list/detail | Bounded retry may be safe for transient failures; cancel or ignore superseded work. | Attempt/deadline policy, request identity, timeout, stale-result behavior, and load/error/empty states. |\n| Create/update/delete | Do not auto-retry an unknown outcome unless server idempotency and result replay cover the exact logical operation. | Stable key/scope, conflict semantics, durable status/reconciliation, and duplicate fixture. |\n| Upload/long operation | Resume only through the server/provider\u2019s owned chunk/session/status contract. | Checkpoint identity, expiry, cancellation, partial cleanup, and final-state polling/subscription. |\n| Auth refresh | Coordinate concurrent callers and attempt only within the current session policy. | One refresh owner, loop prevention, replay safety, failure reset, and protected-cache clearing. |\n\nRepresent applicable idle, loading, stale/revalidating, success, accepted/pending, error, cancelled/ignored, timeout, conflict, partial, and unknown-outcome states. Cancellation stops local interest; it does not prove a remote mutation was cancelled.\n\n## Boundary Mapping\n\n- Decode status and error codes through the current contract: validation violations, unauthenticated, denied/non-leaking not-found, conflict/stale version, rate limit, dependency/server failure, network/offline, and malformed response need different recovery only when those distinctions exist.\n- Validate untrusted wire data before render/cache commitment through generated contracts, a runtime schema, or an equivalent checked decoder, not static types alone.\n- At a client-visible untrusted boundary, map server or provider failures to stable safe error fields and an available correlation identifier. Redact stack traces, raw provider or constraint detail, credentials, authorization headers, tokens, and sensitive request bodies.\n- Logs and telemetry exclude tokens, PII, and raw provider payloads. Propagate an approved trace context across each actual client/gateway/service boundary or generate one at the owning boundary. Verify runtime emission, correlation, redaction, and label/cardinality safety.\n- For delayed search/filter/navigation responses, bind identity to the current params/query/cursor and cancel or ignore older results. Appending a page requires the same filter/sort/cursor base that issued it.\n\n## Cache, Freshness, And Pagination\n\nCache keys include every response-changing resource, actor/tenant, filter, sort, cursor, projection, and locale dimension. Define freshness, stale display, invalidation after each mutation/event, and reset on logout, 401 failure, user/tenant switch, or permission change. For optimistic updates, preserve the prior-state or operation evidence needed by the selected rollback, inverse-patch, or reconciliation strategy. Restore or derive affected views from their authoritative state, and expose partial or unknown outcomes when they cannot yet be reconciled; do not require duplicate snapshots of every derived view.\n\nChoose cursor/keyset, offset, or bounded static pagination from mutation rate, stable ordering/tie-breaker, deep-page access, query/index support, and user expectations. Offset instability is acceptable only with an explicit refresh/duplicate/skip contract.\n\n## Evidence And Proof Limits\n\nInspect current clients, generated schema/types, cache/query wrappers, auth interceptors, components/routes, network mocks, and tests. Contract-aligned fixtures establish behavior only for the responses they represent. Local timing tests measure the exercised client path. Production latency, provider retries, browser cancellation, and deployed authentication coordination need evidence from those boundaries. Unknown consumers remain outside the test scope.\n\nReject blind mutation retries, refresh loops, unvalidated JSON entering render state, and raw server/provider errors. Also reject caches surviving identity changes, hand-written impossible fixtures, offset paging without an instability decision, and stale responses that can overwrite current UI.\n\nRoute missing endpoint/status/pagination contracts to `api-contract-design`, fields to `dto-schema-design`, errors to `error-code-design`, duplicate effects to `idempotency-retry-design`, cache ownership to `state-management-design`, sensitive browser data to `security-privacy-gate`, and executable network/state proof to `frontend-testing`.\n"
+          "sha256": "3fa6b0f8b1a8e613a687322099169c0a510d7e44304ebcd799ad1d50fe3a6deb",
+          "text": "# Frontend API Integration Benchmarks And Patterns\n\nLoad this reference when request lifecycle, cancellation, response/error mapping, retry, cache/race behavior, or runtime contract handling changes. Do not load it for server contract design or a synchronous local computation.\n\n## Operation Contract\n\n| Operation | Retry/cancellation decision | Required proof |\n| --- | --- | --- |\n| Read/list/detail | Bounded retry may be safe for transient failures; cancel or ignore superseded work. | Attempt/deadline policy, request identity, timeout, stale-result behavior, and load/error/empty states. |\n| Create/update/delete | Do not auto-retry an unknown outcome unless server idempotency and result replay cover the exact logical operation. | Stable key/scope, conflict semantics, durable status/reconciliation, and duplicate fixture. |\n| Upload/long operation | Resume only through the server/provider\u2019s owned chunk/session/status contract. | Checkpoint identity, expiry, cancellation, partial cleanup, and final-state polling/subscription. |\n| Auth refresh | Coordinate concurrent callers and attempt only within the current session policy. | One refresh owner, loop prevention, replay safety, failure reset, and protected-cache clearing. |\n\nRepresent applicable idle, loading, stale/revalidating, success, accepted/pending, error, cancelled/ignored, timeout, conflict, partial, and unknown-outcome states. Cancellation stops local interest; it does not prove a remote mutation was cancelled.\n\n## Boundary Mapping\n\n- Decode status and error codes through the current contract: validation violations, unauthenticated, denied/non-leaking not-found, conflict/stale version, rate limit, dependency/server failure, network/offline, and malformed response need different recovery only when those distinctions exist.\n- Validate untrusted wire data before render/cache commitment through generated contracts, a runtime schema, or an equivalent checked decoder, not static types alone.\n- At a client-visible untrusted boundary, map server or provider failures to stable safe error fields and an available correlation identifier. Redact stack traces, raw provider or constraint detail, credentials, authorization headers, tokens, and sensitive request bodies.\n- Logs and telemetry exclude tokens, PII, and raw provider payloads. Propagate an approved trace context across each actual client/gateway/service boundary or generate one at the owning boundary. Verify runtime emission, correlation, redaction, and label/cardinality safety.\n- For delayed search/filter/navigation responses, bind identity to the current params/query/cursor and cancel or ignore older results. Appending a page requires the same filter/sort/cursor base that issued it.\n\n## Cache, Freshness, And Pagination\n\nCache keys include every response-changing resource, actor/tenant, filter, sort, cursor, projection, and locale dimension. Define freshness, stale display, invalidation after each mutation/event, and reset on logout, 401 failure, user/tenant switch, or permission change. For optimistic updates, preserve the prior-state or operation evidence needed by the selected rollback, inverse-patch, or reconciliation strategy. Restore affected views from authoritative state. Show partial or unknown outcomes until reconciliation completes. A view that can be rebuilt needs no separate snapshot.\n\nChoose cursor/keyset, offset, or bounded static pagination from mutation rate, stable ordering/tie-breaker, deep-page access, query/index support, and user expectations. Offset instability is acceptable only with an explicit refresh/duplicate/skip contract.\n\n## Evidence And Proof Limits\n\nInspect current clients, generated schema/types, cache/query wrappers, auth interceptors, components/routes, network mocks, and tests. Contract-aligned fixtures establish behavior only for the responses they represent. Local timing tests measure the exercised client path. Production latency, provider retries, browser cancellation, and deployed authentication coordination need evidence from those boundaries. Unknown consumers remain outside the test scope.\n\nReject blind mutation retries, refresh loops, unvalidated JSON entering render state, and raw server/provider errors. Also reject caches surviving identity changes, hand-written impossible fixtures, offset paging without an instability decision, and stale responses that can overwrite current UI.\n\n| Unresolved decision | Responsible Skill |\n| --- | --- |\n| Endpoint, status, or pagination contract | `api-contract-design` |\n| Field representation | `dto-schema-design` |\n| Error semantics | `error-code-design` |\n| Duplicate effects and safe retry | `idempotency-retry-design` |\n| Cache ownership | `state-management-design` |\n| Sensitive data in the browser | `security-privacy-gate` |\n| Executable checks for network and UI state | `frontend-testing` |\n"
         },
         "document_id": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -63635,7 +63671,7 @@
         "line_offset": 0,
         "owner": "frontend-api-integration",
         "path": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md",
-        "review_as_complex_count": 3,
+        "review_as_complex_count": 1,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md"
@@ -108731,9 +108767,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "eeb5752d691f562f5f044e0d5e969e65d5f67832dad6913ca20f3b8419f6bfdf",
+        "content_fingerprint": "e196ffac60fb2fe53dd5567f72f5fdf8fc90147fc50a67f5141431fc9dac729f",
         "document_context": {
-          "line_count": 32,
+          "line_count": 43,
           "line_offset": 0,
           "lines": [
             {
@@ -108798,7 +108834,7 @@
             },
             {
               "line": 16,
-              "text": "Use a simple transition table and one enforcing authority by default. Hierarchical/parallel/history statecharts are candidates only when nested or concurrent lifecycle semantics exist; BPMN/workflow engines are candidates only when long waits, timers, compensation, or human work justify their operational cost. Event sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience."
+              "text": "Use a simple transition table and one enforcing authority by default."
             },
             {
               "line": 17,
@@ -108806,76 +108842,120 @@
             },
             {
               "line": 18,
-              "text": "## Failure And Proof"
+              "text": "- Consider hierarchical or parallel statecharts when lifecycles nest or run concurrently. A history state can resume a previous substate on re-entry."
             },
             {
               "line": 19,
-              "text": ""
+              "text": "- Consider BPMN or a workflow engine when long waits, timers, compensation, or human work justify the operating cost."
             },
             {
               "line": 20,
-              "text": "- For each modeled object and current-scope transition path, route state changes through the authoritative domain or policy transition contract. Deny origins or targets absent from that contract. Record unsearched producers and migration scripts as proof limits."
+              "text": ""
             },
             {
               "line": 21,
-              "text": "- Persist the transition and outbox or audit fact atomically when both must agree."
+              "text": "Event sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience."
             },
             {
               "line": 22,
-              "text": "- Run irreversible external effects after commit through an idempotent boundary or a documented proven alternative. For an accepted remote-success-before-commit sequence, prove effect identity and the applicable rollback, replay, cancellation, or reconciliation path across the failure window."
+              "text": ""
             },
             {
               "line": 23,
-              "text": "- When an in-progress state can fail or stall, distinguish each applicable failure and recovery outcome."
+              "text": "## Failure And Proof"
             },
             {
               "line": 24,
-              "text": "- Give recovery an authorized transition, repair command, compensation, or owned runbook instead of relying only on direct database editing."
+              "text": ""
             },
             {
               "line": 25,
-              "text": "- Test the changed valid transitions and the applicable initial and terminal states."
+              "text": "- For each modeled object and current-scope transition path, route state changes through the authoritative domain or policy transition contract. Deny origins or targets absent from that contract. Record unsearched producers and migration scripts as proof limits."
             },
             {
               "line": 26,
-              "text": "- Use the affected lifecycle risk to select invalid origins, actors or guards and stale-version or duplicate-trigger cases."
+              "text": "- Persist the transition and outbox or audit fact atomically when both must agree."
             },
             {
               "line": 27,
-              "text": "- Include timeout, recovery, side-effect ordering and stored-state compatibility wherever that risk applies."
+              "text": "- Run irreversible external effects after commit through an idempotent boundary or a documented proven alternative. For an accepted remote-success-before-commit sequence, prove effect identity and the applicable rollback, replay, cancellation, or reconciliation path across the failure window."
             },
             {
               "line": 28,
-              "text": "- Source inspection proves only the entry points searched; local tests do not prove every producer, real scheduler/broker timing, production interleaving, or mixed-version rollout. Name those limits and owners."
+              "text": "- When an in-progress state can fail or stall, distinguish each applicable failure and recovery outcome."
             },
             {
               "line": 29,
-              "text": ""
+              "text": "- Give recovery an authorized transition, repair command, compensation, or owned runbook instead of relying only on direct database editing."
             },
             {
               "line": 30,
-              "text": "Reject scattered status assignments, pre-commit effects without an accepted identity and recovery contract, copied graphs from a similar object, new values without compatibility handling, and recovery paths without authorization/audit."
+              "text": "- Test the changed valid transitions and the applicable initial and terminal states."
             },
             {
               "line": 31,
-              "text": ""
+              "text": "- Use the affected lifecycle risk to select invalid origins, actors or guards and stale-version or duplicate-trigger cases."
             },
             {
               "line": 32,
+              "text": "- Include timeout, recovery, side-effect ordering and stored-state compatibility wherever that risk applies."
+            },
+            {
+              "line": 33,
+              "text": "- Source inspection proves only the entry points searched; local tests do not prove every producer, real scheduler/broker timing, production interleaving, or mixed-version rollout. Name those limits and owners."
+            },
+            {
+              "line": 34,
+              "text": ""
+            },
+            {
+              "line": 35,
+              "text": "| Boundary | Reject the model when |"
+            },
+            {
+              "line": 36,
+              "text": "| --- | --- |"
+            },
+            {
+              "line": 37,
+              "text": "| State graph | The graph was copied from a similar object without evidence for this object's transitions. |"
+            },
+            {
+              "line": 38,
+              "text": "| State writes | Separate status assignments bypass the transition authority. |"
+            },
+            {
+              "line": 39,
+              "text": "| Commit timing | A pre-commit effect lacks an accepted identity or recovery contract. |"
+            },
+            {
+              "line": 40,
+              "text": "| Persisted values | A new state leaves supported readers or rollback versions unable to interpret it. |"
+            },
+            {
+              "line": 41,
+              "text": "| Privileged recovery | The recovery path lacks authorization or an audit trail. |"
+            },
+            {
+              "line": 42,
+              "text": ""
+            },
+            {
+              "line": 43,
               "text": "Route business rules to `business-rule-extraction` and permission guards to `permission-boundary-modeling`. Route commit/effect ordering to `transaction-consistency` or `data-side-effect-flow-tracing`, durable events to `domain-event-modeling`, and async recovery to `async-job-design`. Route migration to `data-migration-design` and executable coverage to `test-strategy` or `quality-test-gate`."
             }
           ],
-          "sha256": "eeb5752d691f562f5f044e0d5e969e65d5f67832dad6913ca20f3b8419f6bfdf",
-          "text": "# State Machine Modeling Benchmarks And Patterns\n\nLoad this reference when lifecycle legality, concurrent transitions, timeouts, recovery, or persisted state evolution changes. Do not load it for a stateless rule or a UI-only flag with no meaningful transition contract.\n\n## Transition Record\n\n| Field | Required decision |\n| --- | --- |\n| Object and authority | Name lifecycle owner, persisted/source state, initial state, and terminal states. |\n| Transition | Record origin, target, authoritative trigger, actor, guard/rule owner, and denial reason. |\n| Effects | Separate state mutation, durable event/audit, and external effect; name commit order and idempotency key. |\n| Concurrency | Define stale-version, competing-actor, duplicate-trigger, and retry behavior. |\n| Liveness | Every in-progress state needs an exit, timeout/deadline, recovery or compensation, and operator owner when applicable. |\n| Evolution | Name old/new stored values, unknown-state behavior, mixed-version readers/writers, backfill, and rollback. |\n\nUse a simple transition table and one enforcing authority by default. Hierarchical/parallel/history statecharts are candidates only when nested or concurrent lifecycle semantics exist; BPMN/workflow engines are candidates only when long waits, timers, compensation, or human work justify their operational cost. Event sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience.\n\n## Failure And Proof\n\n- For each modeled object and current-scope transition path, route state changes through the authoritative domain or policy transition contract. Deny origins or targets absent from that contract. Record unsearched producers and migration scripts as proof limits.\n- Persist the transition and outbox or audit fact atomically when both must agree.\n- Run irreversible external effects after commit through an idempotent boundary or a documented proven alternative. For an accepted remote-success-before-commit sequence, prove effect identity and the applicable rollback, replay, cancellation, or reconciliation path across the failure window.\n- When an in-progress state can fail or stall, distinguish each applicable failure and recovery outcome.\n- Give recovery an authorized transition, repair command, compensation, or owned runbook instead of relying only on direct database editing.\n- Test the changed valid transitions and the applicable initial and terminal states.\n- Use the affected lifecycle risk to select invalid origins, actors or guards and stale-version or duplicate-trigger cases.\n- Include timeout, recovery, side-effect ordering and stored-state compatibility wherever that risk applies.\n- Source inspection proves only the entry points searched; local tests do not prove every producer, real scheduler/broker timing, production interleaving, or mixed-version rollout. Name those limits and owners.\n\nReject scattered status assignments, pre-commit effects without an accepted identity and recovery contract, copied graphs from a similar object, new values without compatibility handling, and recovery paths without authorization/audit.\n\nRoute business rules to `business-rule-extraction` and permission guards to `permission-boundary-modeling`. Route commit/effect ordering to `transaction-consistency` or `data-side-effect-flow-tracing`, durable events to `domain-event-modeling`, and async recovery to `async-job-design`. Route migration to `data-migration-design` and executable coverage to `test-strategy` or `quality-test-gate`.\n"
+          "sha256": "e196ffac60fb2fe53dd5567f72f5fdf8fc90147fc50a67f5141431fc9dac729f",
+          "text": "# State Machine Modeling Benchmarks And Patterns\n\nLoad this reference when lifecycle legality, concurrent transitions, timeouts, recovery, or persisted state evolution changes. Do not load it for a stateless rule or a UI-only flag with no meaningful transition contract.\n\n## Transition Record\n\n| Field | Required decision |\n| --- | --- |\n| Object and authority | Name lifecycle owner, persisted/source state, initial state, and terminal states. |\n| Transition | Record origin, target, authoritative trigger, actor, guard/rule owner, and denial reason. |\n| Effects | Separate state mutation, durable event/audit, and external effect; name commit order and idempotency key. |\n| Concurrency | Define stale-version, competing-actor, duplicate-trigger, and retry behavior. |\n| Liveness | Every in-progress state needs an exit, timeout/deadline, recovery or compensation, and operator owner when applicable. |\n| Evolution | Name old/new stored values, unknown-state behavior, mixed-version readers/writers, backfill, and rollback. |\n\nUse a simple transition table and one enforcing authority by default.\n\n- Consider hierarchical or parallel statecharts when lifecycles nest or run concurrently. A history state can resume a previous substate on re-entry.\n- Consider BPMN or a workflow engine when long waits, timers, compensation, or human work justify the operating cost.\n\nEvent sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience.\n\n## Failure And Proof\n\n- For each modeled object and current-scope transition path, route state changes through the authoritative domain or policy transition contract. Deny origins or targets absent from that contract. Record unsearched producers and migration scripts as proof limits.\n- Persist the transition and outbox or audit fact atomically when both must agree.\n- Run irreversible external effects after commit through an idempotent boundary or a documented proven alternative. For an accepted remote-success-before-commit sequence, prove effect identity and the applicable rollback, replay, cancellation, or reconciliation path across the failure window.\n- When an in-progress state can fail or stall, distinguish each applicable failure and recovery outcome.\n- Give recovery an authorized transition, repair command, compensation, or owned runbook instead of relying only on direct database editing.\n- Test the changed valid transitions and the applicable initial and terminal states.\n- Use the affected lifecycle risk to select invalid origins, actors or guards and stale-version or duplicate-trigger cases.\n- Include timeout, recovery, side-effect ordering and stored-state compatibility wherever that risk applies.\n- Source inspection proves only the entry points searched; local tests do not prove every producer, real scheduler/broker timing, production interleaving, or mixed-version rollout. Name those limits and owners.\n\n| Boundary | Reject the model when |\n| --- | --- |\n| State graph | The graph was copied from a similar object without evidence for this object's transitions. |\n| State writes | Separate status assignments bypass the transition authority. |\n| Commit timing | A pre-commit effect lacks an accepted identity or recovery contract. |\n| Persisted values | A new state leaves supported readers or rollback versions unable to interpret it. |\n| Privileged recovery | The recovery path lacks authorization or an audit trail. |\n\nRoute business rules to `business-rule-extraction` and permission guards to `permission-boundary-modeling`. Route commit/effect ordering to `transaction-consistency` or `data-side-effect-flow-tracing`, durable events to `domain-event-modeling`, and async recovery to `async-job-design`. Route migration to `data-migration-design` and executable coverage to `test-strategy` or `quality-test-gate`.\n"
         },
         "document_id": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "state-machine-modeling",
         "path": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md",
-        "review_as_complex_count": 2,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md"
@@ -151479,55 +151559,27 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
-        "finding_id": "a41cefaa2c47e3795d68df0fec52ea06a022e7d2d60782f48f704f0daff25936",
-        "kind": "sentence-length",
-        "line": 20,
-        "preview": "**Bound the observed failure before explaining it.** Record affected behavior, impact, onset, scope, healthy comparison, and current evidence provenance; distinguish missing eviden",
-        "sentence": "**Bound the observed failure before explaining it.** Record affected behavior, impact, onset, scope, healthy comparison, and current evidence provenance; distinguish missing evidence from evidence of absence.",
-        "sentence_fingerprint": "180d53e5e1cae669af4f5cf9d1cc1aef6290f182e4914f323609b6d8a2cc5af7",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 211,
-          "end_line": 20,
-          "end_offset": 681,
-          "lines": [
-            {
-              "line": 20,
-              "text": "- **Bound the observed failure before explaining it.** Record affected behavior, impact, onset, scope, healthy comparison, and current evidence provenance; distinguish missing evidence from evidence of absence."
-            }
-          ],
-          "sha256": "97606eabf879b911ea35bd2430500e945adc96ec1107285547baf982ce7fcb06",
-          "start_column": 3,
-          "start_line": 20,
-          "start_offset": 473
-        },
-        "words": 26
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
         "finding_id": "5c8630f1de7e4f4f3d855deb9a4ccca3b3b4e848316e35ac1354f424c46886a4",
         "kind": "sentence-length",
-        "line": 21,
+        "line": 22,
         "preview": "**Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when ob",
         "sentence": "**Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation.",
         "sentence_fingerprint": "afe5441dfd3d6fdddb44203e130b65e61f2a48919fcade584ee456e96996d2f3",
         "severity": "advisory",
         "source_span": {
           "end_column": 246,
-          "end_line": 21,
-          "end_offset": 927,
+          "end_line": 22,
+          "end_offset": 948,
           "lines": [
             {
-              "line": 21,
+              "line": 22,
               "text": "- **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation."
             }
           ],
           "sha256": "48fcd2a2b3c8a9552162145a0f3ba84e0f57c8811cba8903bb0493c9b6eb42ff",
           "start_column": 3,
-          "start_line": 21,
-          "start_offset": 684
+          "start_line": 22,
+          "start_offset": 705
         },
         "words": 29
       },
@@ -151537,25 +151589,25 @@
         "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
         "finding_id": "67a68ea12d50c18d1c54ec516623b693f88aaac86890cb52f3315674eaf4115a",
         "kind": "sentence-length",
-        "line": 22,
+        "line": 23,
         "preview": "**Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prev",
         "sentence": "**Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence.",
         "sentence_fingerprint": "f6153968e7f192475209a515bde57582ba310da17cfc886587cce187e0175707",
         "severity": "advisory",
         "source_span": {
           "end_column": 220,
-          "end_line": 22,
-          "end_offset": 1147,
+          "end_line": 23,
+          "end_offset": 1168,
           "lines": [
             {
-              "line": 22,
+              "line": 23,
               "text": "- **Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence."
             }
           ],
           "sha256": "e1c5f3746686721b3872db76026b6363d3d09bdb0beece09c2e86be3f2d995e4",
           "start_column": 3,
-          "start_line": 22,
-          "start_offset": 930
+          "start_line": 23,
+          "start_offset": 951
         },
         "words": 29
       },
@@ -151565,55 +151617,27 @@
         "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
         "finding_id": "3720722e93131427152506cebb11165899484da1256b20a8241ecd7287e48942",
         "kind": "sentence-length",
-        "line": 23,
+        "line": 24,
         "preview": "**Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chai",
         "sentence": "**Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits.",
         "sentence_fingerprint": "1b80b88e34c150958a1e5731c52d95f6beb49abee806855a2937084adf8e6cd7",
         "severity": "advisory",
         "source_span": {
           "end_column": 249,
-          "end_line": 23,
-          "end_offset": 1396,
+          "end_line": 24,
+          "end_offset": 1417,
           "lines": [
             {
-              "line": 23,
+              "line": 24,
               "text": "- **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits."
             }
           ],
           "sha256": "7ee7193a18ebd9c1d483261c48d73b962f11fb1896e0e24ab3067c865262f792",
           "start_column": 3,
-          "start_line": 23,
-          "start_offset": 1150
+          "start_line": 24,
+          "start_offset": 1171
         },
         "words": 28
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
-        "finding_id": "f8a7002757e710a32dcf6c0488a3d88089b27578d4fd5cc8d6ce6f6ca749bb0b",
-        "kind": "sentence-length",
-        "line": 24,
-        "preview": "**Scale diagnostic structure to ambiguity and consequence.** Track competing hypotheses and elimination evidence when several mechanisms remain credible; a dedicated table is optio",
-        "sentence": "**Scale diagnostic structure to ambiguity and consequence.** Track competing hypotheses and elimination evidence when several mechanisms remain credible; a dedicated table is optional unless the task or incident policy requires it.",
-        "sentence_fingerprint": "74e753b8d5243cff319b348db05f3ff2f29711edb708e5ee3d213b2250afeef2",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 234,
-          "end_line": 24,
-          "end_offset": 1630,
-          "lines": [
-            {
-              "line": 24,
-              "text": "- **Scale diagnostic structure to ambiguity and consequence.** Track competing hypotheses and elimination evidence when several mechanisms remain credible; a dedicated table is optional unless the task or incident policy requires it."
-            }
-          ],
-          "sha256": "ee8c6f9b170622a4d9582a97abb780c6e902d38c5744e995a82515bb549b12b1",
-          "start_column": 3,
-          "start_line": 24,
-          "start_offset": 1399
-        },
-        "words": 31
       },
       {
         "band": "review-as-complex",
@@ -152538,62 +152562,6 @@
           "start_offset": 1515
         },
         "words": 32
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md#reference",
-        "finding_id": "94c1bc9ddd1a481e7ce8ae0d4d07899dc664d4c91741a3f865a140626f5eed6e",
-        "kind": "sentence-length",
-        "line": 26,
-        "preview": "Restore or derive affected views from their authoritative state, and expose partial or unknown outcomes when they cannot yet be reconciled; do not require duplicate snapshots of ev",
-        "sentence": "Restore or derive affected views from their authoritative state, and expose partial or unknown outcomes when they cannot yet be reconciled; do not require duplicate snapshots of every derived view.",
-        "sentence_fingerprint": "3eefa37e9e0c70e597a4504181e95679e2afc0a721fbd6abd0af53298e4ea509",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 617,
-          "end_line": 26,
-          "end_offset": 3387,
-          "lines": [
-            {
-              "line": 26,
-              "text": "Cache keys include every response-changing resource, actor/tenant, filter, sort, cursor, projection, and locale dimension. Define freshness, stale display, invalidation after each mutation/event, and reset on logout, 401 failure, user/tenant switch, or permission change. For optimistic updates, preserve the prior-state or operation evidence needed by the selected rollback, inverse-patch, or reconciliation strategy. Restore or derive affected views from their authoritative state, and expose partial or unknown outcomes when they cannot yet be reconciled; do not require duplicate snapshots of every derived view."
-            }
-          ],
-          "sha256": "6064c613fe183baaeeb8c54064ce621138447c3e00ce59089e8ce46478840ce3",
-          "start_column": 420,
-          "start_line": 26,
-          "start_offset": 3190
-        },
-        "words": 30
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md#reference",
-        "finding_id": "1e904973857d36d4e38e7db5007a15d6b79990157e3931fdb555e06297d52d13",
-        "kind": "sentence-length",
-        "line": 36,
-        "preview": "Route missing endpoint/status/pagination contracts to `api-contract-design`, fields to `dto-schema-design`, errors to `error-code-design`, duplicate effects to `idempotency-retry-d",
-        "sentence": "Route missing endpoint/status/pagination contracts to `api-contract-design`, fields to `dto-schema-design`, errors to `error-code-design`, duplicate effects to `idempotency-retry-design`, cache ownership to `state-management-design`, sensitive browser data to `security-privacy-gate`, and executable network/state proof to `frontend-testing`.",
-        "sentence_fingerprint": "1ef8092a1735bfb0901124d218ebd58c1a25ac0f3e001176d528d1079612a17b",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 343,
-          "end_line": 36,
-          "end_offset": 4779,
-          "lines": [
-            {
-              "line": 36,
-              "text": "Route missing endpoint/status/pagination contracts to `api-contract-design`, fields to `dto-schema-design`, errors to `error-code-design`, duplicate effects to `idempotency-retry-design`, cache ownership to `state-management-design`, sensitive browser data to `security-privacy-gate`, and executable network/state proof to `frontend-testing`."
-            }
-          ],
-          "sha256": "0b06d4517d0f861b1d97b277928ec1b8787e54a4e86df11557263170d419c0a8",
-          "start_column": 1,
-          "start_line": 36,
-          "start_offset": 4437
-        },
-        "words": 31
       },
       {
         "band": "review-as-complex",
@@ -160566,62 +160534,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md#reference",
-        "finding_id": "d36b07382569aa431c689bd76f78e9ef751913ee2b0b729cadd6f24af5a0cb6c",
-        "kind": "sentence-length",
-        "line": 16,
-        "preview": "Hierarchical/parallel/history statecharts are candidates only when nested or concurrent lifecycle semantics exist; BPMN/workflow engines are candidates only when long waits, timers",
-        "sentence": "Hierarchical/parallel/history statecharts are candidates only when nested or concurrent lifecycle semantics exist; BPMN/workflow engines are candidates only when long waits, timers, compensation, or human work justify their operational cost.",
-        "sentence_fingerprint": "99c6124002a219e4c79dc6dff5d2613394573749fb8aeb703f5fe4917207a5d1",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 312,
-          "end_line": 16,
-          "end_offset": 1339,
-          "lines": [
-            {
-              "line": 16,
-              "text": "Use a simple transition table and one enforcing authority by default. Hierarchical/parallel/history statecharts are candidates only when nested or concurrent lifecycle semantics exist; BPMN/workflow engines are candidates only when long waits, timers, compensation, or human work justify their operational cost. Event sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience."
-            }
-          ],
-          "sha256": "c6cdbf412322cd52df5110ac89548b9cc1134da6377f720220a2c713bddbb5d9",
-          "start_column": 71,
-          "start_line": 16,
-          "start_offset": 1098
-        },
-        "words": 29
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md#reference",
-        "finding_id": "650d3f126a65b62833263f5e03da82f160ef5cc568637a128fe452270ebbe65d",
-        "kind": "sentence-length",
-        "line": 30,
-        "preview": "Reject scattered status assignments, pre-commit effects without an accepted identity and recovery contract, copied graphs from a similar object, new values without compatibility ha",
-        "sentence": "Reject scattered status assignments, pre-commit effects without an accepted identity and recovery contract, copied graphs from a similar object, new values without compatibility handling, and recovery paths without authorization/audit.",
-        "sentence_fingerprint": "51413360313ef19e248320bdb0020ae0f97842497d897c3bd6c29e0b54781d2d",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 236,
-          "end_line": 30,
-          "end_offset": 3140,
-          "lines": [
-            {
-              "line": 30,
-              "text": "Reject scattered status assignments, pre-commit effects without an accepted identity and recovery contract, copied graphs from a similar object, new values without compatibility handling, and recovery paths without authorization/audit."
-            }
-          ],
-          "sha256": "1f46a078648fef8b0b0824b846758b8b94f2f5e6c113f6453b5725d20fb4f139",
-          "start_column": 1,
-          "start_line": 30,
-          "start_offset": 2905
-        },
-        "words": 29
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/foundation/capabilities/state-machine-modeling/references/checklist.md#reference",
         "finding_id": "f3a5d161affbaaf93a6383352ae3312af565e4fd0d21bc47fc7fd9bfa485f307",
         "kind": "sentence-length",
@@ -164964,17 +164876,17 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1077,
-      "value": "2dd9274c94db17f76ec295d1db31ccac296d1dadc5e5b84e5b3ced29bc424c43"
+      "value": "4ead369e56b241b53e777855d6976d5305c2ef44852b402f729d6106b2b6aa05"
     },
     "summary": {
-      "advisory_documents": 311,
-      "advisory_sentences": 700,
+      "advisory_documents": 310,
+      "advisory_sentences": 694,
       "blocker_findings": 0,
       "compound_bullets": 0,
       "documents": 1077,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
-      "review_as_complex_sentences": 690,
+      "review_as_complex_sentences": 684,
       "tighten_sentences": 10
     }
   },
@@ -165057,15 +164969,34 @@
   },
   "gate_status": {
     "authoring": {
-      "blockers": [],
-      "status": "pass"
+      "blockers": [
+        {
+          "id": "root-content-surface-invalid",
+          "message": "root-content deterministic surface validation failed; common_errors=0; failing_surfaces=foundation"
+        },
+        {
+          "id": "reference-content-surface-invalid",
+          "message": "reference-content deterministic surface validation failed; common_errors=0; failing_surfaces=foundation"
+        }
+      ],
+      "status": "fail"
     },
     "formal_release": {
-      "blockers": [],
-      "status": "pass"
+      "blockers": [
+        {
+          "id": "authoring-gate-not-pass",
+          "message": "formal release requires the deterministic authoring gate to pass"
+        },
+        {
+          "id": "semantic-decision-application-invalid",
+          "message": "semantic attestation application entries are stale"
+        }
+      ],
+      "status": "blocked"
     },
     "limitations": [
-      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness."
+      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness.",
+      "Formal release remains blocked: semantic-decision-application-invalid: semantic attestation application entries are stale"
     ],
     "schema_version": 1,
     "selected_gate": "authoring"
@@ -165145,8 +165076,8 @@
         "benchmark-pattern": {
           "existing_indexed": 114,
           "indexed": 114,
-          "indexed_lines": 3725,
-          "indexed_tokens": 74744,
+          "indexed_lines": 3744,
+          "indexed_tokens": 74847,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
@@ -165218,8 +165149,8 @@
         "foundation": {
           "existing_indexed": 411,
           "indexed": 411,
-          "indexed_lines": 11472,
-          "indexed_tokens": 213883,
+          "indexed_lines": 11491,
+          "indexed_tokens": 213986,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -165265,7 +165196,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1050,
-        "value": "5c986b32e9f05466aa75913d799093d155930aebfba1ba18a87285ced47e799a"
+        "value": "2ab50084684f3295797d68f56bb39c9e1a1a511cac691f667ce6e515e995b6f7"
       },
       "source_precedence": [
         "local",
@@ -202095,12 +202026,12 @@
         "invalid_decision_section_headings": [],
         "kind": "benchmark-pattern",
         "layer": "foundation",
-        "line_count": 36,
+        "line_count": 44,
         "max_decision_section_item_count": 0,
         "owner": "frontend-api-integration",
         "path": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 885
+        "token_count": 915
       },
       {
         "advisory_kind": "decision-checklist",
@@ -225125,7 +225056,7 @@
           },
           {
             "level": 2,
-            "line": 18,
+            "line": 23,
             "title": "Failure And Proof"
           }
         ],
@@ -225135,12 +225066,12 @@
         "invalid_decision_section_headings": [],
         "kind": "benchmark-pattern",
         "layer": "foundation",
-        "line_count": 32,
+        "line_count": 43,
         "max_decision_section_item_count": 0,
         "owner": "state-machine-modeling",
         "path": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 661
+        "token_count": 734
       },
       {
         "advisory_kind": "decision-checklist",
@@ -258019,8 +257950,8 @@
               "downgrade_reason": "same_sentence_conditional_language",
               "layer": "foundation",
               "lines": {
-                "end": 21,
-                "start": 21
+                "end": 26,
+                "start": 26
               },
               "owner": "state-machine-modeling",
               "path": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md",
@@ -258041,8 +257972,8 @@
               "downgrade_reason": "scoped_only_restriction",
               "layer": "foundation",
               "lines": {
-                "end": 24,
-                "start": 24
+                "end": 29,
+                "start": 29
               },
               "owner": "state-machine-modeling",
               "path": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md",
@@ -258063,8 +257994,8 @@
               "downgrade_reason": "clause_local_proof_limit",
               "layer": "foundation",
               "lines": {
-                "end": 28,
-                "start": 28
+                "end": 33,
+                "start": 33
               },
               "owner": "state-machine-modeling",
               "path": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md",
@@ -274696,19 +274627,19 @@
         },
         {
           "candidate_id": "6ce917a54fb199708e23765119249e8d5e624c45c06741e5582edba3bddbe9f3",
-          "content_fingerprint": "e64238c09c53c02143c58e33b4efeb57a6b27c722053386f7781f23edc9f63d0",
+          "content_fingerprint": "feb557149ed936e02232f09abfb5c37e4dce26bdf5832e0cd3b220fe3646539a",
           "detector_status": "downgraded",
           "disposition": null,
           "disposition_record": null,
           "downgrade_reasons": [
             "same_sentence_conditional_language"
           ],
-          "evidence_fingerprint": "78f8f8d66b01b9013d883222c2d16cdba672d85ab481286c0d2222d78972e8e6",
+          "evidence_fingerprint": "f2dfcac1b5b5c17d8c363b61db110ee09728123a49aa3ed3b195e37920232c96",
           "finding": "unconditional_absolute_candidate",
-          "fingerprint": "8234cbe87ea5a50bda78b8e5a1cb1ad1fd9b8d6622502888bb3c8f05ead4fdb1",
+          "fingerprint": "c1f04ca561be61b68ed7a6a984006543f35749c5ed38286b902cda87a07a1ce0",
           "governance_status": "detector-downgraded",
           "layer": "foundation",
-          "occurrence_count": 2,
+          "occurrence_count": 1,
           "occurrences": [
             {
               "content_fingerprint": "edf413fc74c89a0b3aef85899f5304babeced786c01f4c70d06f8b23ffcd1ce6",
@@ -274716,15 +274647,14 @@
               "downgrade_reason": "same_sentence_conditional_language",
               "layer": "foundation",
               "lines": {
-                "end": 16,
-                "start": 16
+                "end": 21,
+                "start": 21
               },
               "owner": "state-machine-modeling",
               "path": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md",
               "preview": "Event sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience.",
               "semantic_contexts": [
                 "heading:transition record",
-                "preceding_conditional_language",
                 "reference-kind:benchmark-pattern",
                 "unit-kind:paragraph"
               ],
@@ -274732,28 +274662,6 @@
                 "only"
               ],
               "tokens": 22
-            },
-            {
-              "content_fingerprint": "9c0fb45f09e4b9e74caaa968ea1d57b0c2eeb6ec5cae961bd684d6914ba06424",
-              "detector_status": "downgraded",
-              "downgrade_reason": "same_sentence_conditional_language",
-              "layer": "foundation",
-              "lines": {
-                "end": 16,
-                "start": 16
-              },
-              "owner": "state-machine-modeling",
-              "path": "src/foundation/capabilities/state-machine-modeling/references/benchmarks-and-patterns.md",
-              "preview": "Hierarchical/parallel/history statecharts are candidates only when nested or concurrent lifecycle semantics exist; BPMN/workflow engines are candidates only when long waits, timers, compensation, or human work justify their operational cost.",
-              "semantic_contexts": [
-                "heading:transition record",
-                "reference-kind:benchmark-pattern",
-                "unit-kind:paragraph"
-              ],
-              "signals": [
-                "only"
-              ],
-              "tokens": 42
             }
           ],
           "owner": "state-machine-modeling",
@@ -274780,7 +274688,7 @@
             ]
           },
           "tokens": 22,
-          "total_tokens": 64,
+          "total_tokens": 22,
           "unresolved": false
         },
         {
@@ -303642,51 +303550,19 @@
         },
         {
           "candidate_id": "edff5b3c42a6ffb983fd16da1ae53578be853417a494fee4f8497eec8cb909e1",
-          "content_fingerprint": "c0b49b3798afe082a71ba032bb826d79c0e25c63495632a2de8b1d8c97de9f2f",
+          "content_fingerprint": "b9eb199342b3829730250e3bc57435c98801fcbd0f25bff035026e153a886b34",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
-          "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Frontend caching, optimistic reconciliation or pagination affects returned views. | semantic-contract-scope-v1: Frontend cache and pagination decision | semantic-evidence-reviewer-03: Response reuse, optimistic recovery or mutable offset pagination (benchmarks-and-patterns.md L26)",
-            "candidate_id": "edff5b3c42a6ffb983fd16da1ae53578be853417a494fee4f8497eec8cb909e1",
-            "decision_owner": "sem-action-conditions-01: Frontend data owner | semantic-contract-scope-v1: Frontend integration owner | semantic-evidence-reviewer-03: Frontend API owner",
-            "disposition": "valid-contextual-rule",
-            "evidence": {
-              "content_fingerprint": "c0b49b3798afe082a71ba032bb826d79c0e25c63495632a2de8b1d8c97de9f2f",
-              "fingerprint": "d0ad422469b4174a4ed2ae57c959ce630c9a363b126bc78b10ed21fc3ad60460",
-              "rationale": "panel=semantic-20261203-repair-9f4f33d9; decision_sha256=9346603535d7493de1160af136dc7afafea6a050769a634b0a74d232e43c7892; target_id=reference:edff5b3c42a6ffb983fd16da1ae53578be853417a494fee4f8497eec8cb909e1; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Cache identity follows response variation, rollback follows authoritative state, and unstable offset paging requires an explicit contract. (src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md:26) | semantic-contract-scope-v1: Cache identity follows response dimensions, optimistic recovery uses its selected authority, and unstable pagination requires a caller contract. | semantic-evidence-reviewer-03: The cache and pagination rules limit keys to response-changing dimensions, allow reconciliation without duplicate snapshots and require explicit offset drift semantics.; dissenting_rationales=none"
-            },
-            "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Exercise actor switches, partial mutation outcomes and duplicate or skipped page entries. | semantic-contract-scope-v1: Check identity changes, failed mutations, and page refresh behavior. | semantic-evidence-reviewer-03: Test tenant separation, authoritative recovery and duplicate or skipped pages.",
-            "path": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md",
-            "priority": "P1",
-            "reason": "sem-action-conditions-01: Cache identity follows response variation, rollback follows authoritative state, and unstable offset paging requires an explicit contract. (src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md:26) | semantic-contract-scope-v1: Cache identity follows response dimensions, optimistic recovery uses its selected authority, and unstable pagination requires a caller contract. | semantic-evidence-reviewer-03: The cache and pagination rules limit keys to response-changing dimensions, allow reconciliation without duplicate snapshots and require explicit offset drift semantics.",
-            "record_fingerprint": "95aea3ef544ab7bebcb868e09fdaccebb2d652697e49dcc0b1ebf87b033645f2",
-            "review_after": null,
-            "skill_owner": "frontend-api-integration",
-            "source_selector": {
-              "finding": "unconditional_absolute_candidate",
-              "owner": "frontend-api-integration",
-              "path": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md",
-              "rule_identity": "unconditional_absolute_candidate",
-              "selector_kind": "source-rule",
-              "selector_version": "reference-semantic-source-selector-v2",
-              "semantic_section": [
-                "heading:cache, freshness, and pagination",
-                "reference-kind:benchmark-pattern",
-                "unit-kind:paragraph"
-              ]
-            }
-          },
+          "disposition": null,
+          "disposition_record": null,
           "downgrade_reasons": [
-            "same_sentence_conditional_language",
             "scoped_only_restriction"
           ],
-          "evidence_fingerprint": "d0ad422469b4174a4ed2ae57c959ce630c9a363b126bc78b10ed21fc3ad60460",
+          "evidence_fingerprint": "348cfab561e2946413773b9a5a3a7de19092a7ab39ff761ed4df4c33c4289a90",
           "finding": "unconditional_absolute_candidate",
-          "fingerprint": "84f085022fc555cc6813491d7da67eec99aa2f10a47cd306ba94360dd18dd4bd",
-          "governance_status": "resolved-valid-contextual-rule",
+          "fingerprint": "4980f220ddbdc130db4abfbda8a4de28e2a1b72062071c37cea41d92b3b915a5",
+          "governance_status": "needs-confirmation",
           "layer": "foundation",
-          "occurrence_count": 3,
+          "occurrence_count": 2,
           "occurrences": [
             {
               "content_fingerprint": "080ab3c08929a4e049680337b35a022bda6d75f45d20b508b1d2192f65102c2f",
@@ -303708,28 +303584,6 @@
                 "every"
               ],
               "tokens": 24
-            },
-            {
-              "content_fingerprint": "3299ee1a68067178640ec3fdc6c11bd9fbb0c1def2962fc3ab080f58dae9ee2f",
-              "detector_status": "downgraded",
-              "downgrade_reason": "same_sentence_conditional_language",
-              "layer": "foundation",
-              "lines": {
-                "end": 26,
-                "start": 26
-              },
-              "owner": "frontend-api-integration",
-              "path": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md",
-              "preview": "Restore or derive affected views from their authoritative state, and expose partial or unknown outcomes when they cannot yet be reconciled; do not require duplicate snapshots of every derived view.",
-              "semantic_contexts": [
-                "heading:cache, freshness, and pagination",
-                "reference-kind:benchmark-pattern",
-                "unit-kind:paragraph"
-              ],
-              "signals": [
-                "every"
-              ],
-              "tokens": 34
             },
             {
               "content_fingerprint": "2657438876eb4906110644682d93ebb108547b720815f9c72f7f461be2ac3f5b",
@@ -303758,7 +303612,7 @@
           "path": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md",
           "preview": "Cache keys include every response-changing resource, actor/tenant, filter, sort, cursor, projection, and locale dimension.",
           "priority": "P1",
-          "resolved": true,
+          "resolved": false,
           "scope": "src/foundation/capabilities/frontend-api-integration/references/benchmarks-and-patterns.md",
           "signals": [
             "every",
@@ -303779,8 +303633,8 @@
             ]
           },
           "tokens": 24,
-          "total_tokens": 73,
-          "unresolved": false
+          "total_tokens": 39,
+          "unresolved": true
         },
         {
           "candidate_id": "ef768476538b6eec326a849d7d48f7f3b69cdb6541bcba81aaccbd5b49c65ed1",
@@ -308110,7 +307964,7 @@
         "value": "ee6e64b9060ecd97827b6172bea530455d4737538332ca08b52502a5a77c7770"
       },
       "disposition_contract": {
-        "applied_count": 103,
+        "applied_count": 102,
         "common_errors": [],
         "configured_count": 103,
         "entries": [
@@ -311463,17 +311317,17 @@
           "unconditional_absolute_candidate": {
             "detector_downgraded": 655,
             "false_positive": 20,
-            "needs_confirmation": 0,
+            "needs_confirmation": 1,
             "p0_unresolved": 0,
-            "p1_unresolved": 0,
+            "p1_unresolved": 1,
             "p2_unresolved": 0,
             "raw": 750,
-            "resolved": 95,
+            "resolved": 94,
             "rewrite": 0,
             "time_bounded_exception": 0,
-            "unresolved": 0,
+            "unresolved": 1,
             "untriaged": 0,
-            "valid_contextual_rule": 75
+            "valid_contextual_rule": 74
           }
         },
         "detector_downgraded_candidates": 655,
@@ -311490,23 +311344,23 @@
             "tokens": 477
           }
         },
-        "needs_confirmation_candidates": 0,
+        "needs_confirmation_candidates": 1,
         "p0_unresolved_candidates": 0,
-        "p1_unresolved_candidates": 0,
+        "p1_unresolved_candidates": 1,
         "p2_unresolved_candidates": 0,
         "raw_candidates": 758,
-        "resolved_candidates": 103,
+        "resolved_candidates": 102,
         "rewrite_candidates": 0,
         "strict_unresolved": {
           "fixed_number_candidates": 0,
           "p2_rewrite_advisories": 0,
           "templated_block_groups": 0,
-          "unconditional_absolute_p0_p1_candidates": 0
+          "unconditional_absolute_p0_p1_candidates": 1
         },
         "time_bounded_exception_candidates": 0,
-        "unresolved_candidates": 0,
+        "unresolved_candidates": 1,
         "untriaged_candidates": 0,
-        "valid_contextual_rule_candidates": 77
+        "valid_contextual_rule_candidates": 76
       }
     },
     "summary": {
@@ -311522,9 +311376,9 @@
       "effective_required_output": 659,
       "exactly_one_h1": 659,
       "existing_indexed_references": 659,
-      "indexed_lines": 17708,
+      "indexed_lines": 17727,
       "indexed_reference_entries": 659,
-      "indexed_tokens": 299692,
+      "indexed_tokens": 299795,
       "indexed_unique_paths": 659,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -311543,19 +311397,19 @@
       "physical_markdown_references": 660,
       "reference_type_prefaces": 22,
       "references_with_empty_headings": 0,
-      "semantic_absolute_p0_p1_unresolved": 0,
+      "semantic_absolute_p0_p1_unresolved": 1,
       "semantic_detector_downgraded_candidates": 655,
-      "semantic_disposition_applied": 103,
+      "semantic_disposition_applied": 102,
       "semantic_disposition_configured": 103,
       "semantic_disposition_errors": 0,
       "semantic_fixed_number_unresolved": 0,
-      "semantic_needs_confirmation_candidates": 0,
+      "semantic_needs_confirmation_candidates": 1,
       "semantic_p2_rewrite_advisories": 0,
       "semantic_raw_candidates": 758,
-      "semantic_resolved_candidates": 103,
+      "semantic_resolved_candidates": 102,
       "semantic_rewrite_candidates": 0,
       "semantic_templated_group_unresolved": 0,
-      "semantic_unresolved_candidates": 0,
+      "semantic_unresolved_candidates": 1,
       "semantic_untriaged_candidates": 0,
       "structural_advisory_references": 0,
       "targeted_over_60_lines": 0,
@@ -311593,17 +311447,19 @@
           "status": "pass"
         },
         "foundation": {
-          "disposition_applied_count": 58,
+          "disposition_applied_count": 57,
           "disposition_configured_count": 58,
-          "errors": [],
+          "errors": [
+            "unresolved P0/P1 unconditional-absolute semantic candidate(s): 1"
+          ],
           "existing_reference_count": 411,
           "indexed_reference_count": 411,
-          "semantic_absolute_p0_p1_unresolved_count": 0,
+          "semantic_absolute_p0_p1_unresolved_count": 1,
           "semantic_candidate_count": 443,
           "semantic_fixed_number_unresolved_count": 0,
           "semantic_templated_group_unresolved_count": 0,
-          "semantic_unresolved_count": 0,
-          "status": "pass"
+          "semantic_unresolved_count": 1,
+          "status": "fail"
         },
         "professional": {
           "disposition_applied_count": 17,
@@ -311717,6 +311573,7 @@
         "src/foundation/capabilities/domain-logic-implementation/SKILL.md",
         "src/foundation/capabilities/dto-schema-design/SKILL.md",
         "src/foundation/capabilities/extensibility-design/SKILL.md",
+        "src/foundation/capabilities/failure-diagnosis/SKILL.md",
         "src/foundation/capabilities/file-storage-processing/SKILL.md",
         "src/foundation/capabilities/information-architecture/SKILL.md",
         "src/foundation/capabilities/language-idiom-enforcement/SKILL.md",
@@ -311758,6 +311615,7 @@
         "src/foundation/capabilities/domain-logic-implementation/SKILL.md",
         "src/foundation/capabilities/dto-schema-design/SKILL.md",
         "src/foundation/capabilities/extensibility-design/SKILL.md",
+        "src/foundation/capabilities/failure-diagnosis/SKILL.md",
         "src/foundation/capabilities/file-storage-processing/SKILL.md",
         "src/foundation/capabilities/git-professional-usage/SKILL.md",
         "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
@@ -311797,6 +311655,7 @@
         "src/foundation/capabilities/domain-logic-implementation/SKILL.md",
         "src/foundation/capabilities/dto-schema-design/SKILL.md",
         "src/foundation/capabilities/extensibility-design/SKILL.md",
+        "src/foundation/capabilities/failure-diagnosis/SKILL.md",
         "src/foundation/capabilities/file-storage-processing/SKILL.md",
         "src/foundation/capabilities/git-professional-usage/SKILL.md",
         "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
@@ -315094,11 +314953,11 @@
         "word_count": 16
       },
       {
-        "content_budget_classification": "KEEP",
+        "content_budget_classification": "REVIEW_DENSITY",
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "21bac3fedce080870e6e26404544cdc71efead3cdc15e9d3b794318fed444f79",
+        "content_fingerprint": "84922b46988fb6e9439527426a30bf1a651bd3d8655fc7a17ba3af733896e7d6",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -315106,25 +314965,25 @@
         "decision_density": 1.0,
         "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
         "document_part": "body",
-        "high_value_rule_count": 7,
-        "high_value_rule_decision_count": 7,
+        "high_value_rule_count": 8,
+        "high_value_rule_decision_count": 8,
         "high_value_rule_sentence_max": 2,
         "high_value_rules_over_sentence_limit": 0,
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
-        "line_count": 49,
+        "line_count": 50,
         "max_prose_line_words": 40,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
-        "over_content_target": false,
+        "over_content_target": true,
         "over_content_target_tokens": false,
-        "over_content_target_words": false,
+        "over_content_target_words": true,
         "owner": "failure-diagnosis",
         "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
-        "token_count": 535,
+        "token_count": 538,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 395
+        "word_count": 403
       },
       {
         "content_fingerprint": "6cbff0f58d0fd4e9d55781ba7cdc51cb5c1a0f1328449ef73cf3631c57c273be",
@@ -320796,8 +320655,8 @@
               "document_part": "body",
               "layer": "foundation-capability",
               "lines": {
-                "end": 35,
-                "start": 35
+                "end": 36,
+                "start": 36
               },
               "owner": "failure-diagnosis",
               "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
@@ -323500,56 +323359,25 @@
         },
         {
           "candidate_id": "d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5",
-          "context_fingerprint": "f89e0cdbe90c57dd9884c40245bd52ea7fe18baa0a84c0a1b0a8e624633982f2",
-          "disposition": "valid-contextual-rule",
-          "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: A diagnosis seeks to explain a bounded failure under incomplete or conflicting evidence. | semantic-contract-scope-v1: Failure diagnosis high-value rules | semantic-evidence-reviewer-03: An asserted causal mechanism for a bounded failure (SKILL.md L25)",
-            "candidate_id": "d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5",
-            "decision_owner": "sem-action-conditions-01: Diagnosis owner | semantic-contract-scope-v1: Diagnostic owner | semantic-evidence-reviewer-03: Diagnosis owner",
-            "disposition": "valid-contextual-rule",
-            "document_part": "body",
-            "evidence": {
-              "context_fingerprint": "f89e0cdbe90c57dd9884c40245bd52ea7fe18baa0a84c0a1b0a8e624633982f2",
-              "occurrence_fingerprint": "aeb76ef09a7b6833372697500d80339cfb18ab620afaea7e933444fe55b37351",
-              "rationale": "panel=semantic-20261203-repair-9f4f33d9; decision_sha256=9346603535d7493de1160af136dc7afafea6a050769a634b0a74d232e43c7892; target_id=root:d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The three rules ask for discriminating observations, a causal chain when reproduction is unsafe, and provenance for causal claims. (src/foundation/capabilities/failure-diagnosis/SKILL.md:25) | semantic-contract-scope-v1: Predicted observations, alternative explanations, and version-bound evidence support diagnosis even when reproducing the failure is unsafe. | semantic-evidence-reviewer-03: The three diagnosis rules demand discriminating predictions, permit causal evidence when reproduction is unsafe, and preserve freshness and remaining uncertainty.; dissenting_rationales=none"
-            },
-            "finding": "unconditional_mechanism_candidate",
-            "mitigation": "sem-action-conditions-01: Evaluate alternatives and preserve the identity and timing of decisive evidence. | semantic-contract-scope-v1: State competing hypotheses and the unresolved observation. | semantic-evidence-reviewer-03: Check alternatives and document the next observation for unresolved paths.",
-            "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
-            "priority": "P1",
-            "reason": "sem-action-conditions-01: The three rules ask for discriminating observations, a causal chain when reproduction is unsafe, and provenance for causal claims. (src/foundation/capabilities/failure-diagnosis/SKILL.md:25) | semantic-contract-scope-v1: Predicted observations, alternative explanations, and version-bound evidence support diagnosis even when reproducing the failure is unsafe. | semantic-evidence-reviewer-03: The three diagnosis rules demand discriminating predictions, permit causal evidence when reproduction is unsafe, and preserve freshness and remaining uncertainty.",
-            "record_fingerprint": "ee2bef9b19d5feffe89443de6c45fc32004e474ffbaa6833d75c5a65af43af8c",
-            "review_after": null,
-            "skill_owner": "failure-diagnosis",
-            "source_selector": {
-              "document_part": "body",
-              "finding": "unconditional_mechanism_candidate",
-              "owner": "failure-diagnosis",
-              "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
-              "rule_identity": "unconditional_mechanism_candidate",
-              "selector_kind": "source-rule",
-              "selector_version": "root-semantic-source-selector-v3",
-              "semantic_section": [
-                "heading:high-value rules"
-              ]
-            }
-          },
+          "context_fingerprint": "009c20659240da9e19b321298579ef86bb48f92a3c5e56dc2fe90e5c3ffb7296",
+          "disposition": null,
+          "disposition_record": null,
           "document_part": "body",
           "finding": "unconditional_mechanism_candidate",
           "fingerprint": "a98247f333722a0e0e1e2ac7627d67610ef8a14a3647dc4dc560dea26a8af7a7",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "needs-confirmation",
           "layer": "foundation-capability",
           "occurrence_count": 3,
           "occurrence_fingerprint": "aeb76ef09a7b6833372697500d80339cfb18ab620afaea7e933444fe55b37351",
           "occurrences": [
             {
               "content_fingerprint": "05b6d4a9bc45b6031cf1b42a35e73446a8ff8e0b2fe9ee55f9566a07cb5c2cb6",
-              "context_fingerprint": "b62eb583214490b514386d4124857f2ef1671feb1a8305b75b66ed987215fb36",
+              "context_fingerprint": "acd6de04d87d4155559d6b940ff602547b916b4fc8032b483c4a728e285325b7",
               "document_part": "body",
               "layer": "foundation-capability",
               "lines": {
-                "end": 25,
-                "start": 25
+                "end": 26,
+                "start": 26
               },
               "owner": "failure-diagnosis",
               "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
@@ -323562,12 +323390,12 @@
             },
             {
               "content_fingerprint": "398ad78da7aae956a50ab077322a2b886cfbaa0291c78535d7d2f78ae5c4a850",
-              "context_fingerprint": "e7d647cafa6cb9fc014e084a8861454ecb0053cde656d4edae641e48fa51966c",
+              "context_fingerprint": "bc469ebc8cc5f96fabc6fab9ad72e1da4996d7f2aa265ec83765e61a52b29a10",
               "document_part": "body",
               "layer": "foundation-capability",
               "lines": {
-                "end": 27,
-                "start": 27
+                "end": 28,
+                "start": 28
               },
               "owner": "failure-diagnosis",
               "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
@@ -323580,12 +323408,12 @@
             },
             {
               "content_fingerprint": "7e7e2239144972f738d7de103ebc8e1e99f0c4524b21dae5591a6facc2f8de9b",
-              "context_fingerprint": "ea178f5159ea0744c43b100a554674074d330750055fa4162dc967343270b106",
+              "context_fingerprint": "8638082d64bd53530d0bad449986c342ee6f8474afbfdfc4b2b40d84e9fbef5c",
               "document_part": "body",
               "layer": "foundation-capability",
               "lines": {
-                "end": 30,
-                "start": 30
+                "end": 31,
+                "start": 31
               },
               "owner": "failure-diagnosis",
               "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
@@ -323601,7 +323429,7 @@
           "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
           "preview": "**Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence",
           "priority": "P1",
-          "resolved": true,
+          "resolved": false,
           "signals": [
             "each",
             "mechanism",
@@ -323623,7 +323451,7 @@
           },
           "tokens": 25,
           "total_tokens": 64,
-          "unresolved": false
+          "unresolved": true
         },
         {
           "candidate_id": "97c284f26aa379d0a07ebd53e36068ecd73309c577d450c71efffae58df9e3c2",
@@ -324880,7 +324708,7 @@
         "value": "c3079cbe80dded4e8b81b6560e55b3aa531b54d15a8b393979ab26716cad43ce"
       },
       "disposition_contract": {
-        "applied_count": 49,
+        "applied_count": 48,
         "common_errors": [],
         "configured_count": 49,
         "entries": [
@@ -326550,43 +326378,43 @@
             "untriaged": 0
           },
           "unconditional_mechanism_candidate": {
-            "needs_confirmation": 0,
+            "needs_confirmation": 1,
             "p0_unresolved": 0,
-            "p1_unresolved": 0,
+            "p1_unresolved": 1,
             "p2_unresolved": 0,
             "raw": 33,
-            "resolved": 33,
+            "resolved": 32,
             "rewrite": 0,
-            "unresolved": 0,
+            "unresolved": 1,
             "untriaged": 0
           }
         },
-        "needs_confirmation_candidates": 0,
+        "needs_confirmation_candidates": 1,
         "p0_unresolved_candidates": 0,
-        "p1_unresolved_candidates": 0,
+        "p1_unresolved_candidates": 1,
         "p2_unresolved_candidates": 0,
         "raw_candidates": 49,
-        "resolved_candidates": 49,
+        "resolved_candidates": 48,
         "rewrite_candidates": 0,
         "strict_unresolved": {
           "fixed_number_candidates": 0,
-          "p0_p1_candidates": 0
+          "p0_p1_candidates": 1
         },
-        "unresolved_candidates": 0,
+        "unresolved_candidates": 1,
         "untriaged_candidates": 0
       }
     },
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 409,
-      "value": "333a67e999981dc500c6d220ebbb9e5f5d16ec19386de2e606513de0394196ea"
+      "value": "b79c16d4cd1f7a9a42ead604d043a3bbad06493e9e316e053e2720e54d2ae4ea"
     },
     "summary": {
       "agent_facing_root_documents": 409,
       "agent_facing_root_files": 205,
       "content_blockers": 0,
-      "content_keep": 171,
-      "content_review_density": 24,
+      "content_keep": 170,
+      "content_review_density": 25,
       "content_tighten_body": 8,
       "control_prompts": 1,
       "control_skills": 1,
@@ -326599,7 +326427,7 @@
       "foundation_capabilities": 157,
       "foundation_compact_capabilities": 135,
       "foundation_compact_over_hard_words": 0,
-      "foundation_compact_over_target_words": 31,
+      "foundation_compact_over_target_words": 32,
       "foundation_complex_capabilities": 22,
       "foundation_complex_over_hard_words": 0,
       "foundation_complex_over_target_words": 0,
@@ -326607,7 +326435,7 @@
       "foundation_low_decision_density": 0,
       "foundation_over_hard_tokens": 0,
       "foundation_over_hard_words": 0,
-      "foundation_over_target_words": 31,
+      "foundation_over_target_words": 32,
       "foundation_rule_count_outside_target": 0,
       "foundation_rules_over_sentence_limit": 0,
       "foundation_rules_without_decision_semantics": 0,
@@ -326617,14 +326445,14 @@
       "professional_over_target_tokens": 0,
       "professional_over_target_words": 1,
       "professional_skills": 26,
-      "semantic_disposition_applied": 49,
+      "semantic_disposition_applied": 48,
       "semantic_disposition_configured": 49,
       "semantic_disposition_errors": 0,
       "semantic_fixed_number_unresolved": 0,
-      "semantic_needs_confirmation_candidates": 0,
-      "semantic_p0_p1_unresolved": 0,
+      "semantic_needs_confirmation_candidates": 1,
+      "semantic_p0_p1_unresolved": 1,
       "semantic_raw_candidates": 49,
-      "semantic_unresolved_candidates": 0
+      "semantic_unresolved_candidates": 1
     },
     "surface_validation": {
       "common_errors": [],
@@ -326664,15 +326492,17 @@
           "status": "pass"
         },
         "foundation": {
-          "disposition_applied_count": 27,
+          "disposition_applied_count": 26,
           "disposition_configured_count": 27,
           "document_count": 157,
-          "errors": [],
+          "errors": [
+            "root P0/P1 unresolved semantic candidate(s): 1"
+          ],
           "semantic_candidate_count": 27,
           "semantic_fixed_number_unresolved_count": 0,
-          "semantic_p0_p1_unresolved_count": 0,
-          "semantic_unresolved_count": 0,
-          "status": "pass"
+          "semantic_p0_p1_unresolved_count": 1,
+          "semantic_unresolved_count": 1,
+          "status": "fail"
         },
         "professional": {
           "disposition_applied_count": 7,
@@ -326690,19 +326520,22 @@
   },
   "schema_version": 10,
   "semantic_disposition_application": {
-    "applied_count": 152,
-    "completed_rewrite_count": 2,
+    "applied_count": 0,
+    "completed_rewrite_count": 0,
     "decision": {
       "path": "evals/expert-panel/semantic-disposition.json",
-      "sha256": "3d761bfdec676be5eb9a555def5b49fbad49f140a7c2d51ee56bf5be044dfba7"
+      "sha256": null
     },
     "decision_kind": "changeforge.semantic-disposition-attestation",
-    "error": null,
+    "error": {
+      "id": "semantic-decision-application-invalid",
+      "message": "semantic attestation application entries are stale"
+    },
     "kind": "changeforge.semantic-disposition-application",
-    "review_id": "semantic-20261203-repair-9f4f33d9",
+    "review_id": null,
     "schema_version": 1,
-    "status": "current",
-    "target_count": 154
+    "status": "invalid",
+    "target_count": 0
   },
   "skill_detector": {
     "classification_values": [
@@ -333383,8 +333216,8 @@
       "actionable_repeated_phrase_count": 0,
       "anti_example_section_length": 6,
       "benchmark_section_length": 0,
-      "bullet_count": 13,
-      "classification": "KEEP",
+      "bullet_count": 14,
+      "classification": "REVIEW_DENSITY",
       "code_block_count": 0,
       "content_budget_scope": "governed-body-excluding-registry-targeted-references",
       "content_class": "compact",
@@ -333393,7 +333226,7 @@
       "content_hard_words": 500,
       "content_target_tokens": null,
       "content_target_words": 400,
-      "context_efficiency_score": 100,
+      "context_efficiency_score": 92,
       "control_boilerplate_density": 0.0,
       "control_scaffold_families": [],
       "control_scaffold_findings": [],
@@ -333401,23 +333234,25 @@
       "decision_density": 1.0,
       "description_findings": [],
       "description_length": 166,
-      "findings": [],
-      "front_loaded_action_score": 28,
+      "findings": [
+        "governed body 403 words exceeds target 400"
+      ],
+      "front_loaded_action_score": 32,
       "generic_control_phrase_count": 0,
-      "governed_line_count": 41,
+      "governed_line_count": 42,
       "has_shared_optimality": false,
       "heading_count": 8,
       "high_confidence_control_scaffold": false,
-      "high_value_rule_count": 7,
-      "high_value_rule_decision_count": 7,
+      "high_value_rule_count": 8,
+      "high_value_rule_decision_count": 8,
       "high_value_rule_sentence_max": 2,
       "high_value_rules_over_sentence_limit": 0,
       "high_value_rules_without_decision_semantics": 0,
       "kind": "foundation-capability",
-      "largest_section_lines": 10,
-      "largest_section_title": "Registry Trigger",
+      "largest_section_lines": 11,
+      "largest_section_title": "High-Value Rules",
       "largest_table_rows": 5,
-      "line_count": 49,
+      "line_count": 50,
       "max_prose_line_words": 40,
       "name": "failure-diagnosis",
       "optimality_section_length": 0,
@@ -333425,30 +333260,31 @@
       "over_content_hard": false,
       "over_content_hard_tokens": false,
       "over_content_hard_words": false,
-      "over_content_target": false,
+      "over_content_target": true,
       "over_content_target_tokens": false,
-      "over_content_target_words": false,
+      "over_content_target_words": true,
       "oversized_sections": [],
       "oversized_tables": [],
       "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
       "professionalism_score": 100,
       "projection_overhead_lines": 8,
-      "recommended_phase": "-",
+      "recommended_phase": "P1",
       "reference_link_count": 4,
       "repeated_phrase_count": 0,
       "review_reasons": [
-        "ai_readability_review_as_complex"
+        "ai_readability_review_as_complex",
+        "classification_review_density"
       ],
       "review_state": "REVIEW_READABILITY",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
-      "suggested_action": "Within governed-body targets; no density action is required.",
+      "suggested_action": "Review density and retain the current body only with explicit expert disposition.",
       "table_count": 1,
-      "token_count": 535,
+      "token_count": 538,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 8,
-      "word_count": 395
+      "word_count": 403
     },
     {
       "actionability_applicable": false,
@@ -342343,12 +342179,12 @@
     "actionability_applicable_items": 0,
     "actionable_common_line_count": 9,
     "classifications": {
-      "KEEP": 171,
-      "REVIEW_DENSITY": 24,
+      "KEEP": 170,
+      "REVIEW_DENSITY": 25,
       "TIGHTEN_BODY": 8
     },
     "content_blockers": 0,
-    "content_review_density_candidates": 24,
+    "content_review_density_candidates": 25,
     "content_tighten_candidates": 8,
     "control_boilerplate_risks": 0,
     "description_checked_by_kind": {
@@ -342392,7 +342228,7 @@
       "ai_readability_review_as_complex": 148,
       "ai_readability_tighten": 10,
       "classification_block": 0,
-      "classification_review_density": 24,
+      "classification_review_density": 25,
       "classification_tighten_body": 8,
       "control_boilerplate_risk": 0,
       "description_authoring_advisory": 6,
