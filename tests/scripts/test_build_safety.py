@@ -1778,8 +1778,12 @@ Own the complete domain boundary. Keep this second sentence.
                 "and retained state.",
             ),
             "version-compatibility": (
-                "Select a bridge from each failing producer-consumer or data direction "
-                "using current evidence.",
+                "When a producer, consumer, or data version fails compatibility, "
+                "check the promised support window with the contract owner.",
+                "For a supported combination, choose a bridge, staged migration, "
+                "or version boundary and verify the transition.",
+                "Record an unsupported combination as a limit when the contract "
+                "owner explicitly approves that boundary.",
             ),
             "permission-boundary-modeling": (
                 "Enforce permissions before collection outputs.",
