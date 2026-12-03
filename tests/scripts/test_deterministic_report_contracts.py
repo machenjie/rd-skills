@@ -2623,21 +2623,24 @@ class DeterministicReportContractTests(unittest.TestCase):
                     evaluation_date=date(2026, 7, 14),
                 )
 
+    def _passing_professional_skill_report(self) -> dict:
+        return {
+            "errors": [],
+            "warnings": [],
+            "results": [
+                {
+                    "name": f"fixture-professional-{index:02d}",
+                    "kind": "professional",
+                    "status": "pass",
+                    "missing_sections": [],
+                }
+                for index in range(self.regression.EXPECTED_PROFESSIONAL_SKILL_COUNT)
+            ],
+        }
+
     def test_ordinary_authoring_does_not_claim_formal_release_without_manifest(self) -> None:
         reports = {
-            "skill": {
-                "errors": [],
-                "warnings": [],
-                "results": [
-                    {
-                        "name": f"fixture-professional-{index:02d}",
-                        "kind": "professional",
-                        "status": "pass",
-                        "missing_sections": [],
-                    }
-                    for index in range(25)
-                ],
-            },
+            "skill": self._passing_professional_skill_report(),
             "depth": {"errors": []},
             "coverage": {"errors": []},
             "benchmarks": {
@@ -2684,8 +2687,8 @@ class DeterministicReportContractTests(unittest.TestCase):
         }
         coverage_summary = {
             "status": "pass",
-            "required_skill_count": 25,
-            "pass_count": 25,
+            "required_skill_count": len(reports["skill"]["results"]),
+            "pass_count": len(reports["skill"]["results"]),
             "fail_count": 0,
             "not_required_count": 0,
             "failing_skills": [],
@@ -2807,6 +2810,7 @@ class DeterministicReportContractTests(unittest.TestCase):
 
     def test_release_requirement_changes_exit_only_and_preserves_report_payload(self) -> None:
         reports = self.regression._reports(ROOT / "reports")
+        reports["skill"] = self._passing_professional_skill_report()
         tracked = json.loads(
             (ROOT / "reports/professionalism-regression-report.json").read_text(
                 encoding="utf-8"
@@ -2943,6 +2947,7 @@ class DeterministicReportContractTests(unittest.TestCase):
             )
         )
         reports = self.regression._reports(ROOT / "reports")
+        reports["skill"] = self._passing_professional_skill_report()
         content = self._content_audit_report()
         stale_error = {
             "id": "semantic-decision-application-invalid",
