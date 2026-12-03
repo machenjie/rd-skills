@@ -5,7 +5,7 @@
 - Record rejected mechanisms and why they were too broad, too weak, too slow, or owned by another capability.
 - For each actor that can encounter a concurrency conflict, define the applicable detection and caller-visible terminal outcome; specify retry/backoff or timeout behavior when that actor can retry or wait.
 - When equivalent submissions or workers can overlap, select a control from the actual overlap window, business identity, in-flight behavior, winning-effect authority, loser outcome, result reuse, effect semantics, and storage guarantees.
-- Analyze lock ordering, duration, I/O while held, deadlock paths, hot resources, contention evidence, and cleanup on partial acquisition.
+- For lock-based coordination, inspect hold times, blocking I/O, contended resources and cleanup after partial acquisition. If actors can hold one lock while waiting on another, trace the acquisition order for a possible cycle.
 - When cancellation, timeout, or lease expiry ends ownership, stop renewal. Verify current ownership before release. Fence later side effects from the expired owner.
 - Define cleanup when renewal, cancellation, and completion race.
 - When an event follows a state change, bind publication to committed state with a storage- and topology-supported mechanism. Expose and recover the crash window without allowing rolled-back state to produce a consumer-visible event.
@@ -22,5 +22,5 @@
 ## Execution Checklist
 
 1. Identify resources, invariants, overlap, and atomicity gaps.
-2. Specify mechanism, conflict response, retry/idempotency, lock order, and fencing.
+2. Specify the control and the response to conflicts. Include retry identity, nested lock order or stale-owner fencing where that mechanism relies on it.
 3. Verify deterministic race outcomes and the forbidden stale or duplicate effect.

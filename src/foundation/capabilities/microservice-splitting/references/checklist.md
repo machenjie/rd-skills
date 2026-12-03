@@ -4,13 +4,15 @@ Load this reference only when deciding whether and how to extract, retain, merge
 
 ## Extraction Decision Matrix
 
+Test the benefits the proposal claims. Before approving production deployment, verify the applicable controls, operating capacity and recovery path.
+
 | Axis | Required evidence | Reject/defer condition |
 | --- | --- | --- |
-| Business capability | Bounded language, lifecycle, policy and accountable product owner are separable. | Same rules/owner or unclear domain boundary. |
-| Team/deploy independence | Code, incidents, roadmap and normal releases can be owned without coordinated deployment. | Extraction preserves release coupling or exceeds accepted cognitive/on-call capacity. |
+| Business capability | Bounded language, lifecycle, policy and accountable product owner are separable. | The proposed business boundary has no distinct rules or lifecycle. One team may own both sides. |
+| Team/deploy independence | Code, incidents, roadmap and normal releases can be owned without coordinated deployment. | Production deployment still requires a lockstep release, or the team lacks capacity to support both sides. |
 | Scale/cost | Measured CPU/memory/IO/traffic or unit-cost divergence justifies independent runtime scaling. | Generic scale claim or added network/platform cost lacks evidence/owner. |
 | Fault/latency isolation | When fault or latency isolation is a split force, define a contained failure or degraded outcome for the new boundary and show the call path meets current latency and availability budgets. | The call path violates accepted isolation, latency, or availability limits, or its selected fallback/degradation is unproved. |
-| Compliance/data perimeter | Extraction measurably narrows residency, tenant, audit or regulated scope. | Same classification/control surface remains shared. |
+| Compliance/data perimeter | Show how the boundary enforces required separation or narrows the regulated scope. Preserve applicable protections on both sides. | Required separation is missing, the claimed reduction leaves the perimeter unchanged, or a required safeguard fails. |
 | Data authority | One service owns writes; migration removes shared DB/FK/direct internal reads or explicitly contains them. | Dual authority, unowned reconciliation, or hidden shared-schema contract remains. |
 | Public contract/consumers | API/event contract, consumer inventory, versioning and mixed-version behavior are stable enough to own. | Contract exposes persistence internals or unknown consumers lack an owner. |
 | Transaction/consistency | Atomic work stays local or the transaction owner's supported cross-participant protocol proves required atomicity or recoverable eventual behavior. | Required ordering, duplicate, participant-failure, or recovery behavior is unproved. |

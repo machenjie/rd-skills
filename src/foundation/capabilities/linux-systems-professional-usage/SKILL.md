@@ -30,7 +30,7 @@ Verify Linux runtime behavior against the actual process, supervisor, permission
 - When termination, reload, or child processes are affected, define signal ownership, cleanup, drain, escalation, and observable completion from the caller and supervisor contracts.
 - Validate path, ownership, permission, umask, temporary-file, socket, and lock behavior where concurrent start, restart, or multiple users can change safety.
 - Distinguish host from container evidence for process identity, cgroups, DNS, mounts, capabilities, security policy, and persistence; reject an environment diagnosis without representative command evidence.
-- Derive CPU, memory, descriptor, process, disk, inode, and network limits from observed load, failure consequence, and current budget, then verify the relevant exhaustion path.
+- When resource pressure can affect the outcome, derive the relevant CPU, memory, descriptor, process, disk, inode or network limit from load and budget. Exercise the corresponding exhaustion path.
 - Select logging and privilege controls from the deployed sink and required behavior; minimize authority without breaking the proven runtime contract.
 
 ## Anti-Patterns
@@ -46,7 +46,7 @@ Escalate privilege, secret, public-socket, or security-module changes; restart, 
 
 ## Output Contract
 
-- Return a Linux Systems Record: runtime/environment evidence; service, process, filesystem, permission, resource, and observability contracts; decisions, validation, and residual risk
+- Return a Linux Systems Record with runtime evidence, affected service, process, filesystem, permission, resource or observability contracts, decisions, validation, and residual risk
 
 ## Targeted References
 

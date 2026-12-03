@@ -8,7 +8,9 @@ Use this reference when concurrency closure depends on parallel proof, lock/leas
 - **Idempotency record, when selected:** include its key scope, storage, relevant payload conflict, and retention contract.
 - **Worker parallelism or ordering:** exercise overlapping work against the actual concurrency limit and ordering contract. For a local pool, inspect admission, scheduling and completion. For broker-backed work, check claim or partition ownership, lag, redelivery effects and terminal disposition where applicable.
 - **Distributed lease or leader:** prove provider guarantee, TTL/release, fencing token source, stale-token rejection test, timeout behavior, and advisory-only residual risk when applicable.
-- **Contention or deadlock repair:** prove reproducer, lock-wait or hot-row report, canonical lock order, before/after stress/profile result, same-pattern scan, and watch signal.
+- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. For nested locks, check consistent acquisition order; for a single owner, show it can finish without waiting on work queued behind itself.
+- **Deadlock regression:** replay the formerly failing schedule and verify both completion and the protected invariant.
+- **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal.
 
 ## Evidence Rules
 - For an accepted concurrency claim, name the current command or validator and what it proves and does not prove. Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains.

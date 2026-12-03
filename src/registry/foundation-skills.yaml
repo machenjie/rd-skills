@@ -2641,19 +2641,19 @@ foundation_skills:
     trigger_signals: ["control concurrent writes races locks leases optimistic conflicts and queues"]
     anti_trigger_signals: ["no task-local concurrency control decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
-    output_contract: ["concurrency plan with critical sections locks conflicts and tests, evidence, and proof limits"]
+    output_contract: ["concurrency plan with protected operations, the selected mechanism, conflict and progress tests, evidence, and proof limits"]
     escalation_signals: ["Concurrency defects cause duplicate effects lost updates and intermittent failures"]
     reference_index:
       - path: "references/benchmarks-and-patterns.md"
         type: benchmark-pattern
         load_when: "Lost updates, stale ownership, deadlocks, or contention need mechanism selection."
-        do_not_load_when: "No overlapping actor can mutate the affected invariant."
+        do_not_load_when: "No overlap or unresolved wait cycle requires a concurrency mechanism."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Concurrency spans retries, cancellation or timeout, lease ownership or another time-derived ownership claim, lock order, version reuse or ABA, duplicate effects, or scheduling fairness."
-        do_not_load_when: "The resource has one serialized owner."
+        do_not_load_when: "One serialized owner settles the invariant and no retry, cancellation, expiry, or progress question remains."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
@@ -4533,7 +4533,7 @@ foundation_skills:
     trigger_signals: ["Linux systemd systemd-resolved journald cgroup namespace procfs sysfs signal handling daemon pid file PID 1 ulimit file descriptor socket permission sudo root capability seccomp service restart", "distro kernel init container runtime cgroup v2 unit file EnvironmentFile TimeoutStopSec User Group WorkingDirectory OOM fd exhaustion resolver /etc/hosts /etc/resolv.conf search domain ndots mount tmpfs logrotate privileged port SELinux AppArmor"]
     anti_trigger_signals: ["no task-local linux systems professional usage decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
-    output_contract: ["Return a Linux Systems Record: runtime/environment evidence; service, process, filesystem, permission, resource, and observability contracts; decisions, validation, and residual risk"]
+    output_contract: ["Return a Linux Systems Record with runtime evidence, affected service, process, filesystem, permission, resource or observability contracts, decisions, validation, and residual risk"]
     escalation_signals: ["Linux runtime changes can fail through service lifecycle cgroup limits signals permissions namespaces logs or host/container differences that application tests do not cover"]
     reference_index:
       - path: "references/benchmarks-and-patterns.md"

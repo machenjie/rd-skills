@@ -1,5 +1,7 @@
 # Linux Systems Evidence Patterns
 
+Select evidence for the runtime behavior being changed or claimed. A log-routing check traces each affected stream to its authorized sinks using effective settings and redacted delivery samples.
+
 - Environment: distro, kernel, architecture, init, cgroup version, container/runtime, filesystem, and user.
 - Service: unit file or supervisor config, restart policy, timeouts, env files, limits, and hardening.
 - Process: PID tree, signal handling, child reaping, readiness, sockets, and fd limits.
@@ -16,12 +18,13 @@ Classify commands as read-only (`systemctl status`, `journalctl`, `ps`, `ss`, `l
 Linux Systems Usage Record
 - Runtime surface:
 - Environment evidence:
-- Service/process contract:
-- Filesystem/resource contract:
+- Affected contract and evidence:
 - Validation:
 - Residual risk:
 ```
 
 ## Blocking Conditions
 
-Block completion when a service runs as root without justification, shutdown behavior is unknown, resource limits are not mapped, secret files are broadly readable, or a package/service mutation lacks accepted recovery or an explicitly owned irreversible boundary.
+Block a shutdown claim if signal handling, drain or completion remains unverified. Block a resource or saturation claim if the effective limit or exhaustion behavior is unknown.
+
+Block and escalate observed unjustified root execution or broadly readable secret files. A package or service mutation requires accepted recovery or an explicitly owned irreversible boundary.

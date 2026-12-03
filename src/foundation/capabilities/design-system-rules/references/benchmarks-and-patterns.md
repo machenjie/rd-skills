@@ -1,6 +1,6 @@
 # Design System Rules Benchmarks And Patterns
 
-Load this reference when a shared component, variant, token, interaction, responsive behavior, or accessibility contract is being selected or changed. Do not load it for feature-local layout that neither changes nor challenges the shared system.
+Load this reference when a shared component, variant, token, interaction, responsive behavior, or accessibility contract is being selected or changed. Do not load it for feature-local layout that neither changes nor challenges the shared system. Select the checks that apply to the affected shared property, interaction or consumer contract.
 
 ## Decision Checklist
 
@@ -21,8 +21,8 @@ Load this reference when a shared component, variant, token, interaction, respon
 
 ## Proof Limits And Routes
 
-Automated scans catch only a subset of accessibility failures; snapshots do not prove interaction, responsive task completion, assistive output, or consumer compatibility. Platform libraries and published ratios are evidence inputs, not substitutes for the repository’s declared target and current component behavior.
+A static icon can need a contrast measurement without a focus path or announcement. Automated scans catch only a subset of accessibility failures; snapshots do not prove interaction, responsive task completion, assistive output, or consumer compatibility. Platform libraries and published ratios are evidence inputs, not substitutes for the repository’s declared target and current component behavior.
 
-Reject speculative shared components, feature vocabulary in shared APIs, arbitrary variant combinations, and raw style values that bypass tokens. Also reject color-only state, invisible focus, automation-only accessibility claims, desktop-only proof, and animation without a current need and reduced-motion behavior.
+Reject speculative shared components, feature vocabulary in shared APIs, arbitrary variant combinations, and raw style values that bypass tokens. Reject color-only state and invisible focus. Where an automated check cannot observe an affected interaction, require direct evidence of that behavior. Desktop evidence leaves other supported viewports unverified. Animation needs a current purpose and appropriate reduced-motion behavior.
 
 Route feature/page ownership to `page-component-decomposition`, interaction states to `interaction-state-modeling`, translated/time/money behavior to `i18n-timezone-money-safety`, implementation to `frontend-change-builder`, and executable behavior/accessibility proof to `frontend-testing` or `quality-test-gate`.

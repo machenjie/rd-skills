@@ -48,4 +48,4 @@ microservice_split_evidence_closure:
 
 ## Blocking Conditions
 
-Block completion when the split relies only on code size, shared data ownership is unresolved, public contracts lack compatibility evidence, or cross-service consistency lacks recovery. Also block lockstep release, missing production ownership, stale prior evidence, and artifact-writing commands without write-scope and rollback disclosure.
+Block completion when the split relies only on code size, shared data ownership is unresolved, public contracts lack compatibility evidence, or cross-service consistency lacks recovery. Defer production extraction while both sides must deploy in lockstep. Also block missing production ownership, stale prior evidence, or artifact-writing commands without write-scope and rollback disclosure.

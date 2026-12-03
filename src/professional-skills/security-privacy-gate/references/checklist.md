@@ -7,5 +7,5 @@
 - Check secrets, credentials, token scope, rotation, and logging.
 - Review dependency, supply-chain, and license risk.
 - Review privacy data minimization, retention, consent, access, and deletion.
-- Review AI prompt injection, tool permissions, data exposure, and untrusted output handling.
+- Check tool authority and exposed data for consequential actions. Where a model consumes untrusted input or emits actionable output, check its trust boundaries; where retrieval supplies records, check read permissions.
 - Review Web3 key custody, signing, transaction replay, and asset movement where relevant.
