@@ -8,7 +8,9 @@ Use this reference when concurrency closure depends on parallel proof, lock/leas
 - **Idempotency record, when selected:** include its key scope, storage, relevant payload conflict, and retention contract.
 - **Worker parallelism or ordering:** exercise overlapping work against the actual concurrency limit and ordering contract. For a local pool, inspect admission, scheduling and completion. For broker-backed work, check claim or partition ownership, lag, redelivery effects and terminal disposition where applicable.
 - **Distributed lease or leader:** prove provider guarantee, TTL/release, fencing token source, stale-token rejection test, timeout behavior, and advisory-only residual risk when applicable.
-- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. For nested locks, check consistent acquisition order; for a single owner, show it can finish without waiting on work queued behind itself.
+- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. When lock ordering breaks the cycle, trace the common order across participating paths.
+- **Try-lock repair:** trace release of the held lock when the next nonblocking acquisition fails. Show that retries under contention make progress or reach the specified terminal outcome.
+- **Single-owner repair:** show the owner can finish without waiting on work queued behind itself.
 - **Deadlock regression:** replay the formerly failing schedule and verify both completion and the protected invariant.
 - **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal.
 

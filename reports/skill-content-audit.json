@@ -40671,7 +40671,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "450aa684de021cf169863fc08976b486d3a0f5493f394536fa86865f65a91103",
+        "content_fingerprint": "dbb208a4ddb62f4fbc9fa02bca5546835088af2416c6cb465f1c6b919e33dbc6",
         "document_context": {
           "line_count": 42,
           "line_offset": 4,
@@ -40758,7 +40758,7 @@
             },
             {
               "line": 21,
-              "text": "- Define how each actor handles a conflict under the chosen mechanism. Cover repeat effects for retries, acquisition order for nested locks, and stale-holder rejection for expiring ownership."
+              "text": "- Record each actor's response to conflicts, including repeat effects for retries, actual acquisition sequences for nested locks, and stale-holder rejection for expiring ownership."
             },
             {
               "line": 22,
@@ -40845,8 +40845,8 @@
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims require synchronized overlap or contention artifacts | No interleaving or ownership claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "450aa684de021cf169863fc08976b486d3a0f5493f394536fa86865f65a91103",
-          "text": "\n# concurrency-control\n\n## Registry Trigger\n\n**Use when**\n\n- control concurrent writes races locks leases optimistic conflicts and queues\n\n**Do not use when**\n\n- no task-local concurrency control decision is required\n\n## Skill Role\n\nPreserve named invariants under overlapping writes, retries, leases, redelivery, and stale ownership.\n\n## High-Value Rules\n\n- Select the narrowest current-store control that preserves the named invariant under reachable overlap.\n- Define how each actor handles a conflict under the chosen mechanism. Cover repeat effects for retries, acquisition order for nested locks, and stale-holder rejection for expiring ownership.\n- Prove allowed and forbidden concurrent outcomes.\n\n## Anti-Patterns\n\n- Local success substituted for evidence of the concurrency control contract.\n\n## Stop Conditions\n\nEscalate when money, inventory, permissions, quotas, or cross-service reservations can violate an invariant, a distributed lease lacks fencing, or recovery is unproven.\n\n## Output Contract\n\n- concurrency plan with protected operations, the selected mechanism, conflict and progress tests, evidence, and proof limits\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Lost updates, stale ownership, deadlocks, or contention need mechanism selection | No overlap or unresolved wait cycle requires a concurrency mechanism | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Concurrency spans retries, cancellation or timeout, lease ownership or another time-derived ownership claim, lock order, version reuse or ABA, duplicate effects, or scheduling fairness | One serialized owner settles the invariant and no retry, cancellation, expiry, or progress question remains | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims require synchronized overlap or contention artifacts | No interleaving or ownership claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "dbb208a4ddb62f4fbc9fa02bca5546835088af2416c6cb465f1c6b919e33dbc6",
+          "text": "\n# concurrency-control\n\n## Registry Trigger\n\n**Use when**\n\n- control concurrent writes races locks leases optimistic conflicts and queues\n\n**Do not use when**\n\n- no task-local concurrency control decision is required\n\n## Skill Role\n\nPreserve named invariants under overlapping writes, retries, leases, redelivery, and stale ownership.\n\n## High-Value Rules\n\n- Select the narrowest current-store control that preserves the named invariant under reachable overlap.\n- Record each actor's response to conflicts, including repeat effects for retries, actual acquisition sequences for nested locks, and stale-holder rejection for expiring ownership.\n- Prove allowed and forbidden concurrent outcomes.\n\n## Anti-Patterns\n\n- Local success substituted for evidence of the concurrency control contract.\n\n## Stop Conditions\n\nEscalate when money, inventory, permissions, quotas, or cross-service reservations can violate an invariant, a distributed lease lacks fencing, or recovery is unproven.\n\n## Output Contract\n\n- concurrency plan with protected operations, the selected mechanism, conflict and progress tests, evidence, and proof limits\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Lost updates, stale ownership, deadlocks, or contention need mechanism selection | No overlap or unresolved wait cycle requires a concurrency mechanism | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Concurrency spans retries, cancellation or timeout, lease ownership or another time-derived ownership claim, lock order, version reuse or ABA, duplicate effects, or scheduling fairness | One serialized owner settles the invariant and no retry, cancellation, expiry, or progress question remains | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims require synchronized overlap or contention artifacts | No interleaving or ownership claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/concurrency-control/SKILL.md#body",
         "document_part": "body",
@@ -40898,7 +40898,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "bae7099d68a077d8309c83867483586d0c8df81d1299b5ac8b257feef379f273",
+        "content_fingerprint": "d71dd933d4f53449188af8f2dd3b30ff621714edae44ac221435e0bb9afe133d",
         "document_context": {
           "line_count": 24,
           "line_offset": 0,
@@ -40949,7 +40949,7 @@
             },
             {
               "line": 12,
-              "text": "| Multi-resource invariant | Canonical order, atomic primitive, partition, or single authority. | Prove each participating path preserves the invariant. For ordered locking, trace the shared acquisition order. For atomic or single-owner execution, show competing operations complete without a wait cycle. Bound any external wait with evidence. |"
+              "text": "| Multi-resource invariant | Canonical order, nonblocking try-lock with release on conflict, atomic primitive, partition, or single authority. | Prove each participating path preserves the invariant. For ordered locking, trace the shared acquisition order. For atomic or single-owner execution, show competing operations complete without a wait cycle. Bound any external wait with evidence. |"
             },
             {
               "line": 13,
@@ -41000,8 +41000,8 @@
               "text": "- The checklist owns lock order, cancellation, ABA, time and lifecycle decisions; evidence patterns own overlap, fencing, contention, freshness and proof limits."
             }
           ],
-          "sha256": "bae7099d68a077d8309c83867483586d0c8df81d1299b5ac8b257feef379f273",
-          "text": "# Concurrency Control Benchmarks And Patterns\n\nLoad for a named lost-update, duplicate-work, stale-owner, deadlock, TOCTOU, overlap, or contention mechanism decision. Select from the invariant and current store or protocol.\n\n## Mechanism Selection\n\n| Risk | Candidate control | Required proof and limit |\n| --- | --- | --- |\n| Unique creation | Unique constraint, conditional insert, or idempotency record. | Concurrent attempts leave one owned result and expose conflict safely. |\n| Lost update | Version, CAS, or ETag check. | Conflict preserves caller intent; blind retry cannot overwrite newer state. |\n| Read-modify-write | Row, range, advisory lock, serializable behavior, or atomic store primitive. | Current engine, scope, order, timeout, and retry protect the invariant. |\n| Multi-resource invariant | Canonical order, atomic primitive, partition, or single authority. | Prove each participating path preserves the invariant. For ordered locking, trace the shared acquisition order. For atomic or single-owner execution, show competing operations complete without a wait cycle. Bound any external wait with evidence. |\n| Cross-store workflow | Saga, outbox, compensation, or reconciliation. | Step identity, idempotence, ordering, partial-state owner, and convergence are explicit. |\n| Lease ownership | Linearizable claim plus fencing token. | Authoritative writes reject the former owner's stale token; TTL alone is insufficient. |\n| Queue overlap | Partition, claim, visibility, inbox, or dedupe matched to the broker/store. | Crash, redelivery, expiry, and duplicate-worker outcomes remain recoverable. |\n| Hot aggregate | Atomic update, shard, or explicitly approximate aggregation. | Loss, skew, and reconciliation error are measured. |\n| Collaborative edit | CRDT or OT when concurrent intent must converge. | Causality/conflict fixtures reject unacceptable last-write-wins loss. |\n| Cache stampede | Single-flight, coalescing, admission bound, or staggered refresh. | Failure and recovery do not synchronize callers or overload the source. |\n| Pool or fan-out | Bounded concurrency and backpressure from capacity/deadline. | Connection exhaustion, hidden queues, and unbounded tasks are rejected. |\n\n## Ownership And Proof Limits\n\n- Route isolation to `transaction-consistency`, retries to `idempotency-retry-design`, queue claims to `message-queue-design`, cache coordination to `cache-design`, lifecycle to `dependency-wiring-lifecycle`, and capacity to `performance-budgeting`.\n- The checklist owns lock order, cancellation, ABA, time and lifecycle decisions; evidence patterns own overlap, fencing, contention, freshness and proof limits.\n"
+          "sha256": "d71dd933d4f53449188af8f2dd3b30ff621714edae44ac221435e0bb9afe133d",
+          "text": "# Concurrency Control Benchmarks And Patterns\n\nLoad for a named lost-update, duplicate-work, stale-owner, deadlock, TOCTOU, overlap, or contention mechanism decision. Select from the invariant and current store or protocol.\n\n## Mechanism Selection\n\n| Risk | Candidate control | Required proof and limit |\n| --- | --- | --- |\n| Unique creation | Unique constraint, conditional insert, or idempotency record. | Concurrent attempts leave one owned result and expose conflict safely. |\n| Lost update | Version, CAS, or ETag check. | Conflict preserves caller intent; blind retry cannot overwrite newer state. |\n| Read-modify-write | Row, range, advisory lock, serializable behavior, or atomic store primitive. | Current engine, scope, order, timeout, and retry protect the invariant. |\n| Multi-resource invariant | Canonical order, nonblocking try-lock with release on conflict, atomic primitive, partition, or single authority. | Prove each participating path preserves the invariant. For ordered locking, trace the shared acquisition order. For atomic or single-owner execution, show competing operations complete without a wait cycle. Bound any external wait with evidence. |\n| Cross-store workflow | Saga, outbox, compensation, or reconciliation. | Step identity, idempotence, ordering, partial-state owner, and convergence are explicit. |\n| Lease ownership | Linearizable claim plus fencing token. | Authoritative writes reject the former owner's stale token; TTL alone is insufficient. |\n| Queue overlap | Partition, claim, visibility, inbox, or dedupe matched to the broker/store. | Crash, redelivery, expiry, and duplicate-worker outcomes remain recoverable. |\n| Hot aggregate | Atomic update, shard, or explicitly approximate aggregation. | Loss, skew, and reconciliation error are measured. |\n| Collaborative edit | CRDT or OT when concurrent intent must converge. | Causality/conflict fixtures reject unacceptable last-write-wins loss. |\n| Cache stampede | Single-flight, coalescing, admission bound, or staggered refresh. | Failure and recovery do not synchronize callers or overload the source. |\n| Pool or fan-out | Bounded concurrency and backpressure from capacity/deadline. | Connection exhaustion, hidden queues, and unbounded tasks are rejected. |\n\n## Ownership And Proof Limits\n\n- Route isolation to `transaction-consistency`, retries to `idempotency-retry-design`, queue claims to `message-queue-design`, cache coordination to `cache-design`, lifecycle to `dependency-wiring-lifecycle`, and capacity to `performance-budgeting`.\n- The checklist owns lock order, cancellation, ABA, time and lifecycle decisions; evidence patterns own overlap, fencing, contention, freshness and proof limits.\n"
         },
         "document_id": "src/foundation/capabilities/concurrency-control/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -41152,9 +41152,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "ab631a14004f7c7a0a2e74da7a05bb0bc959cc9818495d120247d44842473565",
+        "content_fingerprint": "fa6fba3259b4fe2bb281ecbc9aaf46501d37fc99fa2243ef9e705ae5d3236a3c",
         "document_context": {
-          "line_count": 17,
+          "line_count": 19,
           "line_offset": 0,
           "lines": [
             {
@@ -41199,35 +41199,43 @@
             },
             {
               "line": 11,
-              "text": "- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. For nested locks, check consistent acquisition order; for a single owner, show it can finish without waiting on work queued behind itself."
+              "text": "- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. When lock ordering breaks the cycle, trace the common order across participating paths."
             },
             {
               "line": 12,
-              "text": "- **Deadlock regression:** replay the formerly failing schedule and verify both completion and the protected invariant."
+              "text": "- **Try-lock repair:** trace release of the held lock when the next nonblocking acquisition fails. Show that retries under contention make progress or reach the specified terminal outcome."
             },
             {
               "line": 13,
-              "text": "- **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal."
+              "text": "- **Single-owner repair:** show the owner can finish without waiting on work queued behind itself."
             },
             {
               "line": 14,
-              "text": ""
+              "text": "- **Deadlock regression:** replay the formerly failing schedule and verify both completion and the protected invariant."
             },
             {
               "line": 15,
-              "text": "## Evidence Rules"
+              "text": "- **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal."
             },
             {
               "line": 16,
-              "text": "- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove. Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains."
+              "text": ""
             },
             {
               "line": 17,
+              "text": "## Evidence Rules"
+            },
+            {
+              "line": 18,
+              "text": "- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove. Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains."
+            },
+            {
+              "line": 19,
               "text": "- Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence."
             }
           ],
-          "sha256": "ab631a14004f7c7a0a2e74da7a05bb0bc959cc9818495d120247d44842473565",
-          "text": "# Concurrency Control Evidence Patterns\n\nUse this reference when concurrency closure depends on parallel proof, lock/lease artifacts, graph-memory freshness, or changed-concurrency-to-validation mapping.\n\n## Evidence Map\n- **Shared-resource invariant:** prove resource, actors, invariant, overlap scenario, mechanism, rejected alternatives, concurrent test command, artifact, exit code, and residual interleaving risk.\n- **Duplicate effect prevention:** prove the selected atomic, conditional, or deduplication boundary and concurrent/replay outcomes.\n- **Idempotency record, when selected:** include its key scope, storage, relevant payload conflict, and retention contract.\n- **Worker parallelism or ordering:** exercise overlapping work against the actual concurrency limit and ordering contract. For a local pool, inspect admission, scheduling and completion. For broker-backed work, check claim or partition ownership, lag, redelivery effects and terminal disposition where applicable.\n- **Distributed lease or leader:** prove provider guarantee, TTL/release, fencing token source, stale-token rejection test, timeout behavior, and advisory-only residual risk when applicable.\n- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. For nested locks, check consistent acquisition order; for a single owner, show it can finish without waiting on work queued behind itself.\n- **Deadlock regression:** replay the formerly failing schedule and verify both completion and the protected invariant.\n- **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal.\n\n## Evidence Rules\n- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove. Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains.\n- Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence.\n"
+          "sha256": "fa6fba3259b4fe2bb281ecbc9aaf46501d37fc99fa2243ef9e705ae5d3236a3c",
+          "text": "# Concurrency Control Evidence Patterns\n\nUse this reference when concurrency closure depends on parallel proof, lock/lease artifacts, graph-memory freshness, or changed-concurrency-to-validation mapping.\n\n## Evidence Map\n- **Shared-resource invariant:** prove resource, actors, invariant, overlap scenario, mechanism, rejected alternatives, concurrent test command, artifact, exit code, and residual interleaving risk.\n- **Duplicate effect prevention:** prove the selected atomic, conditional, or deduplication boundary and concurrent/replay outcomes.\n- **Idempotency record, when selected:** include its key scope, storage, relevant payload conflict, and retention contract.\n- **Worker parallelism or ordering:** exercise overlapping work against the actual concurrency limit and ordering contract. For a local pool, inspect admission, scheduling and completion. For broker-backed work, check claim or partition ownership, lag, redelivery effects and terminal disposition where applicable.\n- **Distributed lease or leader:** prove provider guarantee, TTL/release, fencing token source, stale-token rejection test, timeout behavior, and advisory-only residual risk when applicable.\n- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. When lock ordering breaks the cycle, trace the common order across participating paths.\n- **Try-lock repair:** trace release of the held lock when the next nonblocking acquisition fails. Show that retries under contention make progress or reach the specified terminal outcome.\n- **Single-owner repair:** show the owner can finish without waiting on work queued behind itself.\n- **Deadlock regression:** replay the formerly failing schedule and verify both completion and the protected invariant.\n- **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal.\n\n## Evidence Rules\n- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove. Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains.\n- Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence.\n"
         },
         "document_id": "src/foundation/capabilities/concurrency-control/references/evidence-patterns.md#reference",
         "document_part": "reference",
@@ -148529,25 +148537,25 @@
         "document_id": "src/foundation/capabilities/concurrency-control/references/evidence-patterns.md#reference",
         "finding_id": "6af963a6f3e4f2e67460b2284d43b36a32248f9beec07f6f476593920e9413ab",
         "kind": "sentence-length",
-        "line": 16,
+        "line": 18,
         "preview": "Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains.",
         "sentence": "Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains.",
         "sentence_fingerprint": "0227175774ecec81594043c7dc8b76cdc92edb20dae20a3ea8157c0aa04afa70",
         "severity": "advisory",
         "source_span": {
           "end_column": 285,
-          "end_line": 16,
-          "end_offset": 1996,
+          "end_line": 18,
+          "end_offset": 2233,
           "lines": [
             {
-              "line": 16,
+              "line": 18,
               "text": "- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove. Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains."
             }
           ],
           "sha256": "7d53168ae774249cfb342965b49bf39f13ea9d1fa87bf7d3189ceec3f2cf6c0e",
           "start_column": 115,
-          "start_line": 16,
-          "start_offset": 1826
+          "start_line": 18,
+          "start_offset": 2063
         },
         "words": 28
       },
@@ -148557,25 +148565,25 @@
         "document_id": "src/foundation/capabilities/concurrency-control/references/evidence-patterns.md#reference",
         "finding_id": "18899b49e592d8bf45cea016a638d98ecee64754710040d6c28721089ce72166",
         "kind": "sentence-length",
-        "line": 17,
+        "line": 19,
         "preview": "Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-d",
         "sentence": "Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence.",
         "sentence_fingerprint": "6a461394cce3a9423aab3bbb11aab07e5890376a727d9677af1eda46dc5682ef",
         "severity": "advisory",
         "source_span": {
           "end_column": 215,
-          "end_line": 17,
-          "end_offset": 2211,
+          "end_line": 19,
+          "end_offset": 2448,
           "lines": [
             {
-              "line": 17,
+              "line": 19,
               "text": "- Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence."
             }
           ],
           "sha256": "0b7284b1857486f29d72ccc970de11a81b4842ad4e80c6422ae6e76d76110a9c",
           "start_column": 3,
-          "start_line": 17,
-          "start_offset": 1999
+          "start_line": 19,
+          "start_offset": 2236
         },
         "words": 27
       },
@@ -164896,7 +164904,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1077,
-      "value": "e5a235a2d86ee587f4ddbcdb0cf1fda3fff4fb0fd08191e266a4a5a942152493"
+      "value": "e476d5335875da2fdb860e3af68820ea6f6bea0cf34cf4216ce80aff58d3b85b"
     },
     "summary": {
       "advisory_documents": 309,
@@ -165078,7 +165086,7 @@
           "existing_indexed": 114,
           "indexed": 114,
           "indexed_lines": 3746,
-          "indexed_tokens": 75059,
+          "indexed_tokens": 75068,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
@@ -165091,8 +165099,8 @@
         "evidence-pattern": {
           "existing_indexed": 165,
           "indexed": 165,
-          "indexed_lines": 4540,
-          "indexed_tokens": 81028,
+          "indexed_lines": 4542,
+          "indexed_tokens": 81070,
           "structural_advisory_references": 0
         },
         "index": {
@@ -165150,8 +165158,8 @@
         "foundation": {
           "existing_indexed": 411,
           "indexed": 411,
-          "indexed_lines": 11502,
-          "indexed_tokens": 214481,
+          "indexed_lines": 11504,
+          "indexed_tokens": 214532,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -165197,7 +165205,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1050,
-        "value": "057e5f218f0d824ea51449e47e76c6700b4977da67df1a406053737fd638b27f"
+        "value": "4d85d38db70ab23fc006f8a3830a37e7fe04d69aa7d7e9ef7d76d456c290e3ea"
       },
       "source_precedence": [
         "local",
@@ -189860,7 +189868,7 @@
         "owner": "concurrency-control",
         "path": "src/foundation/capabilities/concurrency-control/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 538
+        "token_count": 547
       },
       {
         "advisory_kind": "decision-checklist",
@@ -190113,7 +190121,7 @@
           },
           {
             "level": 2,
-            "line": 15,
+            "line": 17,
             "title": "Evidence Rules"
           }
         ],
@@ -190123,12 +190131,12 @@
         "invalid_decision_section_headings": [],
         "kind": "evidence-pattern",
         "layer": "foundation",
-        "line_count": 17,
+        "line_count": 19,
         "max_decision_section_item_count": 0,
         "owner": "concurrency-control",
         "path": "src/foundation/capabilities/concurrency-control/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 405
+        "token_count": 447
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -311499,9 +311507,9 @@
       "effective_required_output": 659,
       "exactly_one_h1": 659,
       "existing_indexed_references": 659,
-      "indexed_lines": 17740,
+      "indexed_lines": 17742,
       "indexed_reference_entries": 659,
-      "indexed_tokens": 300361,
+      "indexed_tokens": 300412,
       "indexed_unique_paths": 659,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -313758,7 +313766,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "450aa684de021cf169863fc08976b486d3a0f5493f394536fa86865f65a91103",
+        "content_fingerprint": "dbb208a4ddb62f4fbc9fa02bca5546835088af2416c6cb465f1c6b919e33dbc6",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -313768,12 +313776,12 @@
         "document_part": "body",
         "high_value_rule_count": 3,
         "high_value_rule_decision_count": 3,
-        "high_value_rule_sentence_max": 2,
+        "high_value_rule_sentence_max": 1,
         "high_value_rules_over_sentence_limit": 0,
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
         "line_count": 42,
-        "max_prose_line_words": 27,
+        "max_prose_line_words": 24,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
@@ -313782,9 +313790,9 @@
         "over_content_target_words": false,
         "owner": "concurrency-control",
         "path": "src/foundation/capabilities/concurrency-control/SKILL.md",
-        "token_count": 212,
+        "token_count": 209,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 155
+        "word_count": 151
       },
       {
         "content_fingerprint": "123de9394a77c294deee7e7e8694b5ce51e3ae4b428d6d6d66bf1ec709f9cc38",
@@ -326559,7 +326567,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 409,
-      "value": "01784cc0edbc40a3ac6911b190da572de83d870c272a97c524da381ca079c9ac"
+      "value": "75c097ab4a5e4e9ea970fb1cb0942d1fbdc9794ce78a2efb10d00686594b4de3"
     },
     "summary": {
       "agent_facing_root_documents": 409,
@@ -331161,7 +331169,7 @@
       "high_confidence_control_scaffold": false,
       "high_value_rule_count": 3,
       "high_value_rule_decision_count": 3,
-      "high_value_rule_sentence_max": 2,
+      "high_value_rule_sentence_max": 1,
       "high_value_rules_over_sentence_limit": 0,
       "high_value_rules_without_decision_semantics": 0,
       "kind": "foundation-capability",
@@ -331196,10 +331204,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 212,
+      "token_count": 209,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 5,
-      "word_count": 155
+      "word_count": 151
     },
     {
       "actionability_applicable": false,

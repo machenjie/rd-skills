@@ -22,7 +22,7 @@ Preserve named invariants under overlapping writes, retries, leases, redelivery,
 ## High-Value Rules
 
 - Select the narrowest current-store control that preserves the named invariant under reachable overlap.
-- Define how each actor handles a conflict under the chosen mechanism. Cover repeat effects for retries, acquisition order for nested locks, and stale-holder rejection for expiring ownership.
+- Record each actor's response to conflicts, including repeat effects for retries, actual acquisition sequences for nested locks, and stale-holder rejection for expiring ownership.
 - Prove allowed and forbidden concurrent outcomes.
 
 ## Anti-Patterns
