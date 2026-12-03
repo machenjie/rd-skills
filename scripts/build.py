@@ -2276,7 +2276,7 @@ def _render_antigravity_profile(
         "---\n"
         f"name: {host_name}\n"
         f"description: {json.dumps(profile['description'], ensure_ascii=False)}\n"
-        f"tools: {json.dumps(tools)}\n"
+        f"tools: {json.dumps(tools, separators=(',', ':'))}\n"
         f"mainAgent: {json.dumps(main)}\n"
         f"subagent: {json.dumps(not main)}\n"
         "inheritMcp: false\n"
