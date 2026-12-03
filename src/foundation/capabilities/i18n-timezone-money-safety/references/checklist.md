@@ -5,7 +5,7 @@
 - Define supported locales, BCP 47 tags, negotiation, fallback, and missing translation behavior.
 - Separate canonical API/storage formats from localized display formats.
 - Classify each time value as instant, local date, local datetime, recurring local time, or duration.
-- Define timezone source, DST policy, ambiguous time behavior, and server-time assumptions.
+- For zone-dependent operations, identify the timezone source, applicable gap/overlap policy, and any server-clock assumptions.
 - Represent authoritative amounts as exact decimals or integer units with an explicit ISO or non-ISO currency or asset identity and governing namespace.
 - Name the authoritative scale or exponent source; define precision bounds, operation-specific rounding and timing, overflow behavior, validation and rejection, tax/payment constraints, and display format.
 - Define pluralization, interpolation, collation, normalization, and localized search/sort behavior.

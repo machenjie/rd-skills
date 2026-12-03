@@ -19,7 +19,8 @@ Load this reference when storage fit, source-of-truth ownership, normalization/r
 - Embed only when child data shares owner, lifecycle, write boundary, and access pattern. Separate an entity/relationship when identity, lifecycle, ownership, query path, metadata, ordering, approval, or audit is independent.
 - Model real cardinality and failure states, not UI convenience. Critical relationships use enforceable references where supported; polymorphic references need an explicit integrity/orphan strategy.
 - Recursive relationships name cycle policy, depth/traversal bounds or query plan, and deletion/cascade semantics from current domain behavior.
-- External identifiers are unique within their provider/source scope and remain separate from internal identity; mapping ownership and collision behavior are explicit.
+- Keep external identifiers separate from internal identity and record their issuer, scope, mapping owner and collision behavior.
+- Where the issuer recycles identifiers, bound assignments by interval or version. Reject overlapping active mappings and resolve historical references against their original assignments.
 - Enforce critical invariants at the strongest current boundary: application feedback plus storage constraint where feasible. For cross-row rules, name uniqueness/exclusion/locking/isolation and the residual race.
 - Required fields, lifecycle/state constraints, soft-delete uniqueness, external identifiers, and tenant ownership are introduced only after existing data and mixed-version writers can satisfy them.
 

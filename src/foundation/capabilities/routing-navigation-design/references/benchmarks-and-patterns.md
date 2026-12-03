@@ -7,7 +7,7 @@ Load this reference when URL shape, direct entry, route guards, redirects/histor
 | Condition | Route behavior | Required proof |
 | --- | --- | --- |
 | Loading/readiness | Resolve session, flags, params, and data without exposing protected content or collapsing the whole app. | Route shell/boundary and dependency readiness test. |
-| Allowed | Render stable title, breadcrumb/parent recovery, and canonical URL. | Direct-entry and refresh behavior. |
+| Allowed | Render the stable title and canonical URL. Provide a breadcrumb or parent recovery when the route hierarchy defines one. | Direct-entry and refresh behavior. |
 | Unauthenticated | Reauthenticate and preserve intent only through a validated same-origin/allowlisted return destination. | Missing/expired session plus malicious return target. |
 | Unauthorized | Follow the current disclosure policy without leaking resource, tenant, owner, title, or counts. | Wrong-role/owner/tenant test plus backend denial evidence. |
 | Invalid parameter | Decode once, validate/canonicalize before fetch, and offer safe recovery. | Malformed/reserved/oversized parameter cases. |

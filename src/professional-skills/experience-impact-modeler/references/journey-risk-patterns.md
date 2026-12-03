@@ -17,7 +17,8 @@ Use this reference when `experience-impact-modeler` needs deeper risk review for
 ## State Pattern Requirements
 
 - **Permission-denied**: explain what is safe to reveal, how to request access, and where focus lands.
-- **Timeout**: preserve input, distinguish retryable from terminal state, and avoid duplicate destructive submits.
+- **Timeout**: recover input only while disclosure and retention remain authorized. Session or permission loss requires clearing sensitive or inaccessible fields.
+- On an uncertain submission, distinguish retryable from terminal outcomes and prevent duplicate destructive effects.
 - **Partial success**: show completed work, failed work, recovery action, and whether retry is safe.
 - **Cancel/back**: preserve or discard state intentionally; destructive abandon paths need explicit copy.
 - **Empty**: connect the zero-data state to the user's intent and a next action; avoid blank containers.

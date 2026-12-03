@@ -11,7 +11,7 @@ Use this reference when `microservice-splitting` needs deeper split-force calibr
 | Force | Strong split evidence | Reject or defer when |
 | --- | --- | --- |
 | Business capability | Separate bounded context, policy owner, and lifecycle language | Same business rules, same owner, or unclear domain vocabulary |
-| Team ownership | Different team owns code, incidents, deploys, and roadmap | Same team owns both sides or platform/on-call is missing |
+| Team ownership as a split force | Accountable owners can release and recover each side independently | Shared release or recovery dependencies undermine the claimed autonomy. One team can operate both sides when capacity and coverage support it. |
 | Deploy cadence | One side is blocked by another team's release or freeze window | Releases remain coordinated after extraction |
 | Scaling or cost | Measured CPU/memory/IO/traffic divergence or cost isolation need | Scale claim lacks profile, capacity, or cost evidence |
 | Fault isolation | When fault isolation is a split force, failure on one side has a defined contained or degraded outcome instead of uncontrolled propagation. | Dependency failure violates the accepted isolation, latency, or availability requirement |

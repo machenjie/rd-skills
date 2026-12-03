@@ -23,7 +23,7 @@ Implement transport parsing, structural validation handoff, trusted identity ext
 
 - **Keep the controller at the transport boundary.** Parse protocol input, construct validated application input, pass trusted context, invoke the owned use case, and map its result without embedding product or persistence decisions.
 - **Treat external fields as untrusted until the right owner accepts them.** Bound decoding, coercion, multiplicity, size, format, content type, and malformed-input behavior, then hand business validation to the application or domain boundary.
-- **Preserve identity provenance without deciding entitlement.** Derive subject and tenant context solely from trusted authentication, rejecting conflicting caller fields.
+- Derive the subject from trusted authentication and treat caller-supplied tenant selectors as untrusted. Accept the selected tenant only through verified claims or an authorization-owner membership check, rejecting conflicting caller fields.
 - Pass resource-action decisions to the authoritative authorization owner.
 - **Map responses from the current contract.** Preserve status class, headers, body, content negotiation, pagination or streaming semantics, caching, and no-content behavior without returning persistence or internal domain representations.
 - **Map failures by stable external meaning.** Translate recognized validation, absence, authentication, authorization, conflict, domain, dependency, and unexpected failures according to the current API contract while redacting internal detail.

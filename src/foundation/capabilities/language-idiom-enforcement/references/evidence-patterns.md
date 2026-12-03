@@ -1,6 +1,6 @@
 # Language Idiom Evidence Patterns
 
-Use this reference when idiom-enforcement closure depends on repository convention evidence, validation freshness, prior source or task evidence claims, AI-generated symbol verification, tool permission boundaries, or changed-idiom-to-validation mapping. Keep it as an evidence map, not a language tutorial.
+Use this reference to match a changed idiom to repository conventions and fresh validation. Use its evidence table when a decision depends on a prior task claim or an AI-generated symbol.
 
 ## Changed-Idiom-To-Validation Map
 
@@ -28,10 +28,3 @@ Use this reference when idiom-enforcement closure depends on repository conventi
 - Map every accepted idiom claim to a current command, typecheck, lint, formatter, test, static analysis, local example, owner approval, or explicit not-run residual risk.
 
 - If dependency install, code generation, fixture refresh, or formatter rewrite, record source of truth, generated output owner, diff review, rollback path, and package/version boundary.
-
-For live service, production data, cloud console, package publishing, or security scanner export operations:
-
-- Require permission.
-- Require redaction and a retention limit.
-- Require rollback or no-write proof.
-- Require a stop condition.

@@ -275,7 +275,7 @@ foundation_skills:
     output_contract:
       - "primary scenario with trigger, pre-state, decision, observable postcondition, acceptance mapping, traceable oracle, and proof limits"
       - "applicable task-local failure, abuse, recovery, and operational paths only"
-      - "considered-but-excluded task-local category with cited omission or non-applicability rationale"
+      - "rationale for any task-local category considered and excluded"
       - "residual scenario-risk owners"
     escalation_signals: ["Missing scenarios create false completion and weak regression coverage"]
     reference_index:
@@ -2609,7 +2609,7 @@ foundation_skills:
     trigger_signals: ["profile CPU memory IO database network rendering cloud cost unit economics and bottlenecks"]
     anti_trigger_signals: ["no task-local profiling decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
-    output_contract: ["profiling evidence with symptom and hypothesis, representative comparable workload, measured bottleneck and re-profile, resource/cost transfer, overhead boundary, correctness guard, and owned sensitive-artifact lifecycle", "Report when the dominant constraint moves."]
+    output_contract: ["profiling evidence with symptom and hypothesis, representative comparable workload, measured bottleneck, post-change re-profile when claiming an intervention or improvement, resource/cost transfer, overhead boundary, correctness guard, and owned sensitive-artifact lifecycle", "Report when the dominant constraint moves."]
     escalation_signals: ["Guessing at bottlenecks or cost drivers wastes effort and can worsen real constraints"]
     reference_index:
       - path: "references/benchmarks-and-patterns.md"
@@ -3815,7 +3815,7 @@ foundation_skills:
       - path: "references/pattern-evidence-record.md"
         type: evidence-pattern
         load_when: "A design-pattern candidate needs current-force repository-fit lifecycle IO concurrency or compatibility evidence"
-        do_not_load_when: "No design pattern is selected or direct local structure already resolves the current force"
+        do_not_load_when: "The direct local design resolves the force and no pattern candidate needs evaluation"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["architecture-impact-reviewer", "backend-change-builder", "repository-tooling-change-builder", "ai-code-review-refactor"]
@@ -3867,7 +3867,7 @@ foundation_skills:
       - path: "references/benchmarks-and-patterns.md"
         type: benchmark-pattern
         load_when: "Construction ownership, lifecycle scope, or provider patterns remain open."
-        do_not_load_when: "Existing composition roots already own the changed dependency."
+        do_not_load_when: "The composition root, lifetime scope and provider choice are all settled."
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"

@@ -58,7 +58,7 @@ reversible assumptions and user-owned decisions.
   completion signal, authority, or affected surface is missing.
 - Escalate assumptions that could change contract, data, security, migration,
   rollback, user-visible behavior, or acceptance.
-- Stop solution-first requests when the named implementation is not backed by an outcome, constraint, authority, and rejected simpler option.
+- For a solution-first request, establish the outcome, governing constraint and authority. Accept a mandated mechanism when those facts determine it. Compare a simpler option only when a consequential choice remains open, and pause if the available evidence cannot resolve it.
 - Stop conflict resolution when stakeholders disagree on behavior, priority, rollout, role, date, or acceptance and no decision owner or deadline is named.
 - Escalate when required source channels, issue trackers, production evidence, or stakeholder context cannot be inspected through authorized, redacted, fresh read/search access.
 

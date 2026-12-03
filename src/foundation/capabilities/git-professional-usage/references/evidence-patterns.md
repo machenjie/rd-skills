@@ -8,7 +8,9 @@
 
 ## Tool Permission Boundary
 
-Classify Git commands as read-only, local state-mutating, or remote state-mutating. Read-only commands include `status`, `diff`, `show`, `log`, and `merge-base`. Local state-mutating commands include `add`, `commit`, `merge`, `rebase`, `cherry-pick`, `reset`, `clean`, and worktree changes. Remote state-mutating commands include push, tag push, branch deletion, and force-with-lease.
+Inspect history and refs with commands such as `diff`, `show`, `log`, and `merge-base`. Plain `git status` can lock and refresh the index even when staged contents stay the same. Use `git --no-optional-locks status` to suppress that optional write during read-only inspection.
+
+Local writes include `add`, `commit`, `merge`, `rebase`, `cherry-pick`, `reset`, `clean`, and worktree changes. Remote writes include push, tag push, branch deletion, and force-with-lease.
 
 ## Handoff Shape
 

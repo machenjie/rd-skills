@@ -6,7 +6,7 @@ Use this reference when closure depends on repository inspection, prior task evi
 
 | Decomposition claim | Minimum evidence | What it proves | What it does not prove |
 | --- | --- | --- | --- |
-| Page owner is correct | Route/page source, user task, route params, permission gate, data source, and orchestration responsibility | The inspected page has a named owner for the declared workflow | Navigation IA, backend contract, or every browser behavior is proven |
+| Page owner is correct | Route/page source, user task and component orchestration, plus any parameters, permission gates or data dependencies the page actually uses | The inspected page has a named owner for the declared workflow | Navigation IA, backend contract, or every browser behavior is proven |
 | Component responsibility is single-purpose | Component source, one-sentence responsibility, inputs, callbacks, owned state, side effects, and replacement boundary | The inspected component has a reviewable responsibility | Future feature growth or uninspected siblings stay clean |
 | State owner is nearest correct owner | Readers/writers, validation/reset behavior, sibling coordination, URL/global/server-state decision, and owner component | The inspected state has an explicit ownership rationale | Performance, all rerender paths, or persistence behavior is fully proven |
 | Side effects are correctly placed | Fetch/mutation/navigation/analytics/timer/subscription inventory, hook/container/page owner, cleanup rule, and cache invalidation path | The inspected side effects are not hidden in primitives | External API behavior or all cancellation cases are safe |

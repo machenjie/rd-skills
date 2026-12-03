@@ -5,7 +5,8 @@
 - Verify the selected isolation, lock, conflict, timeout, connection, datastore, and replica-read boundary, including read-your-writes and stale-read recovery derived from replication guarantees and the named invariant.
 - Choose remote-call and commit ordering from the invariant, external protocol, lock and latency evidence, failure window, and available compensation or reconciliation.
 - Choose optimistic checks, locks, constraints, conditional writes, or serialization from anomaly, contention, latency, and storage guarantees, with concurrent uniqueness races, conflict visibility, and recovery covered where relevant.
-- Place selected deadlock or serialization retry at an idempotent outer boundary that can rerun the complete transaction with fresh reads.
+- After a confirmed deadlock or serialization abort, retry at an idempotent outer boundary with fresh reads.
+- If the client loses the COMMIT reply, look up the operation outcome by its durable identity. Replay only with proven deduplication or idempotence. Hand an indeterminate result to the reconciliation owner.
 - Derive the retry budget and delay from contention, deadline, and datastore signals.
 - Return the defined terminal conflict after that budget is exhausted.
 - When an after-commit callback or equivalent hook starts an external effect, treat the committed transaction outcome as fixed. Expose callback failure, assign durable retry or reconciliation ownership, and make replay safe against duplicate effects and stale payloads.

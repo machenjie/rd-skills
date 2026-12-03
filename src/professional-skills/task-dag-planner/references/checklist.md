@@ -1,7 +1,7 @@
 # Task DAG Checklist
 
 - Identify prerequisite decisions and missing information.
-- Place contract and schema compatibility work before consumers.
+- Introduce a compatible field before a consumer starts using it. For removal, wait until deployed consumers and supported rollback versions have stopped depending on the field.
 - Order migration, backfill, code path, and cleanup where real compatibility or data dependencies require it.
 - Create independent slices where parallel work is safe.
 - Attach acceptance criteria and tests to each task.

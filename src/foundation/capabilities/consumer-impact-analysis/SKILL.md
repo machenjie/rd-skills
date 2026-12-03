@@ -17,11 +17,11 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when API, SDK, s
 
 ## Skill Role
 
-Establish known and unknown consumers of a changed contract, then select compatibility, migration, rollout, and validation from current evidence.
+Identify known and unknown consumers of a changed contract. Report the compatibility, migration and rollout constraints each consumer places on its owners, with evidence and proof limits.
 
 ## High-Value Rules
 
-- Own surface, consumers, compatibility/migration/rollout/rollback, and risk.
+- Own the affected surface, consumer inventory and risk evidence. Give the contract owner the failing compatibility directions and the release owner the rollout and rollback constraints.
 - Bound absence/readiness/deprecation/removal to current evidence; retain unknown external risk.
 - Load only the active decision's named Reference.
 
@@ -31,7 +31,7 @@ Establish known and unknown consumers of a changed contract, then select compati
 
 ## Stop Conditions
 
-Route contract, delivery/removal, sensitive scope, and proof gaps to their contract, `delivery-release-gate`, `security-privacy-gate`, and `quality-test-gate` owners. Stop on unowned external risk.
+Hand the mixed-version evidence to `version-compatibility` for bridge selection and the contract owner for the binding transition. Route rollout or removal, sensitive scope, and proof gaps to `delivery-release-gate`, `security-privacy-gate`, and `quality-test-gate` respectively. Stop on unowned external risk.
 
 ## Output Contract
 

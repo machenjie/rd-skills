@@ -34,7 +34,7 @@ Protect broker delivery, acknowledgement, ordering, retry, terminal disposition,
 
 - Broker deduplication windows and exactly-once labels rarely cover downstream side effects, late replay, disaster recovery, or a consumer crash between effect and acknowledgement.
 - Treat a DLQ as hidden failed work unless it has an owner, alert condition, safe inspection, retention, and a replay or repair procedure.
-- Limit broker redelivery attempts because retries can amplify outages and block ordered partitions.
+- Unbounded redelivery of a failing message can amplify an outage or block its ordered partition indefinitely.
 
 ## Execution Checklist
 

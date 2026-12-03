@@ -22,9 +22,9 @@ Design versioned transfer contracts that decouple API, event, form, SDK, view, a
 ## High-Value Rules
 
 - **DTOs are contract boundaries, not internal models.** A database migration, ORM rename, or domain refactor must not automatically rename or expose DTO fields.
-- Validate request DTOs before domain logic with an explicit allowlisted mapper and automatic request binding disabled. The governing protocol, trust boundary, and compatibility policy determine whether unknown fields are rejected or ignored.
+- Validate request DTOs with an allowlisted decoder or explicit mapper before domain logic can consume them. The mapper protects internal fields, and the protocol and compatibility policy govern unknown fields.
 - **Null, absent, empty, and defaulted are different states.** For each nullable or optional field, specify whether `null`, missing, empty string/list/object, and default value mean clear, no-op, unknown, not-applicable, or zero-content.
-- **Required and optional are semantic decisions.** Required means the DTO cannot be interpreted without the field. Optional fields still need absence semantics, examples, and compatibility rules.
+- Require a field whenever the protocol mandates its presence, including audit or routing fields that the business logic could otherwise omit. Specify absence, default and compatibility behavior for optional fields.
 - **Serialization format drives field conventions.** JSON and GraphQL normally use `camelCase`; Protobuf uses `snake_case`; XML/SOAP may use `PascalCase`. Mixed conventions in one DTO require a migration rationale.
 - Choose each field's representation from its meaning and how consumers use it.
   | Field | Representation and validation |

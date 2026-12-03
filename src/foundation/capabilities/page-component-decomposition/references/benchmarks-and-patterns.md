@@ -17,7 +17,7 @@ For local component state, choose the nearest owner containing its current reade
 
 ## Failure And Proof
 
-Reject visual-box-only splitting, shared “utils/components” without a semantic owner, and primitives that import router/store/API/analytics/env. Also reject custom hooks returning UI, duplicate server truth in local state, and state placed so high that resetting it requires unrelated unmounting.
+Reject visual-box-only splitting, shared “utils/components” without a semantic owner, and primitives that import router/store/API/analytics/env. A hook can return a view bound to its controller when one owner manages their lifecycle. Split responsibilities when that view hides unrelated policy or side effects. Reject duplicate server truth in local state and state whose reset requires unrelated unmounting.
 
 Inspect current components, imports, effects, stories/tests, design-system candidates, and actual consumers. Source structure cannot prove runtime render cost, subscription behavior, accessibility, or future reuse. A second consumer is evidence only when the semantic contract really matches.
 

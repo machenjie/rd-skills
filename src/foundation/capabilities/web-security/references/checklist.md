@@ -11,8 +11,8 @@ Load this reference when one change spans several reachable rendering, browser-s
 - For server fetches, record the input owner’s accepted destination representation, canonical form, external-response bounds, resolution-to-connect owner, and redirect re-evaluation.
 - Define egress authority, web failure behavior, and safe diagnostics.
 - For uploads, require input-owner byte and parser-bound proof.
-- Own storage identity, tenant binding, required inspection or transformation state, and active-content behavior.
-- Define the publication-state transition and serving context after obtaining permission-owner actor, resource, and action evidence.
+- Obtain the exact object version, tenant binding, and approved publication state from the storage owner.
+- Before serving, enforce that approval and the permission owner’s actor, resource, and action decision. Verify that unapproved bytes stay inaccessible and that active content receives the intended browser treatment.
 - Derive redirect, cross-origin, embedding, and response policy from trusted clients and effective-result evidence after middleware, proxy, cache, or hosting transforms.
 - Map protected routes to authenticated-subject provenance and an owned resource/action decision before disclosure or effect.
 - Select applicable hostile render, unintended browser action, destination-change, redirect/resolution, upload-before-publish, cross-origin, embedding, wrong-subject, and wrong-tenant cases.

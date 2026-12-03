@@ -44,4 +44,4 @@ Select one relationship for an accepted variation, lifecycle, protocol, concurre
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [pattern evidence record](references/pattern-evidence-record.md) | evidence-pattern | A design-pattern candidate needs current-force repository-fit lifecycle IO concurrency or compatibility evidence | No design pattern is selected or direct local structure already resolves the current force | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |
+| [pattern evidence record](references/pattern-evidence-record.md) | evidence-pattern | A design-pattern candidate needs current-force repository-fit lifecycle IO concurrency or compatibility evidence | The direct local design resolves the force and no pattern candidate needs evaluation | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |

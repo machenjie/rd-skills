@@ -15,7 +15,7 @@
 | cgroup limits | Applicable CPU, memory, and process-count budgets | Effective cgroup controller values and runtime configuration |
 | file-descriptor limits | Effective per-process descriptor budget | Process limits plus applicable supervisor/container configuration and exhaustion evidence |
 | permissions | least privilege and explicit ownership | `stat`, unit user, install script |
-| logs | single intended sink and redaction | journald/stdout/syslog sample |
+| logs | authorized destinations per stream, redaction and intended duplication | effective stdout/stderr routing and a redacted delivery sample per configured sink |
 | package script | idempotent upgrade and accepted recovery or explicit irreversible limits | install/remove dry run or test of the selected path |
 
 ## systemd Review

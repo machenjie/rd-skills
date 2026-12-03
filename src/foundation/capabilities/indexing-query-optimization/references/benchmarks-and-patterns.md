@@ -35,18 +35,19 @@ After adding an index:
 - Confirm the new plan uses the intended access path for the named query.
 - Compare applicable estimated or observed rows, access and sort behavior, runtime, buffer/cache or IO, and scanned rows; label unobserved runtime effects explicitly.
 - Monitor usage with `pg_stat_user_indexes`, equivalent MySQL usage data, or application query telemetry.
-- Treat unused indexes after an agreed observation window as removal candidates, especially on write-heavy tables.
+- Confirm that the low-use observation window represents the workload.
+- Before retiring the index, identify the uniqueness rules, partial predicates, and dependent constraints with the relational owner.
 ## Pagination Comparison
 | Method | Query pattern | Performance at depth | Stability | Use when |
 | --- | --- | --- | --- | --- |
 | Offset | `LIMIT 20 OFFSET N` | O(N), degrades as page depth grows | Unstable under inserts/deletes | Small tables or required page-number navigation. |
 | Keyset or seek | `WHERE (ts, id) < ($last_ts, $last_id)` | O(log N) with matching index | Deterministic order requires a tie-breaker; cross-page consistency also needs immutable ordering keys, a snapshot/as-of boundary, or explicit update/dedup/refresh semantics | Large tables, infinite scroll, API cursors. |
 | Keyset-backed opaque cursor | Opaque token carries accepted keyset state; other opaque cursors may encode offset or snapshot state | Depends on the actual predicate and index, not token opacity | Inherits the underlying keyset and mutation/snapshot contract; opacity and a tie-breaker alone do not prevent repeated or omitted rows | Public APIs that should hide physical columns. |
-| Deferred join | Join full rows after selecting ordered ids | Better than plain offset | Still unstable under writes | Legacy page-number UX when keyset is not feasible. |
+| Deferred join | Join full rows after selecting ordered ids | Compare plans and row fetches at the same depth and workload. Narrow keys can defer wide-row fetches, but a covered projection may gain only extra lookups. | Still unstable under writes | Legacy page-number UX when keyset is not feasible. |
 ## Evidence Patterns
-- Slow-query repair: telemetry identifies the normalized query, plan shows scan/sort cost, proposed index maps to one query, and before/after plan proves the improvement.
+- Slow-query repair: map the proposed index to the normalized query and compare its before/after access and sort plans. A latency or resource gain needs comparable execution measurements or attributable workload telemetry.
 - New read path: repository method or SQL builder is inspected, query predicates and sort order are stable, index plan is justified, and pagination semantics are compatible with callers.
-- Index drop: usage evidence covers a sufficient window, undocumented callers are searched, rollback path is documented, and post-drop monitoring is defined.
+- Index drop: check read usage, undocumented callers, recovery and monitoring. Before retiring a unique index, prove replacement enforcement covers the same keys and predicate throughout cutover, including rejection of a concurrent conflicting write.
 - For an N+1 repair, trace query counts per request before and after applying eager loading or batching at the ORM call site. Justify any remaining index proposal with evidence from its query.
 - Write-heavy table: read benefit is compared with write rate, storage growth, maintenance/vacuum overhead, build risk, and SLO budget.
 ## Anti-Patterns To Reject

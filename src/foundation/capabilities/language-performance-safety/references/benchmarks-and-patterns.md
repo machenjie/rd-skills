@@ -9,7 +9,7 @@ Use this reference when `language-performance-safety` needs deeper tool selectio
 | CPU hot path or parser/serializer cost | CPU profile, trace, flame graph, representative benchmark/load run, and before/after metric | Microbenchmark-only approval when caller frequency is unknown |
 | Allocation or GC pressure | Allocation profile, heap diff, bytes/op, allocs/op, retained heap, GC log, RSS soak trend | GC tuning without a measured bottleneck, objective, and verified latency, capacity, memory, and correctness tradeoffs |
 | Event-loop or scheduler blocking | Event-loop lag, async profiler, thread dump, bounded executor proof, cancellation test, and load/stress result | Moving work blindly between threads without queue and timeout bounds |
-| Lock, worker, pool, or queue saturation | Contention profile, pool wait metric, queue depth, Little's Law sizing, saturation alert, and rejection/defer behavior | Pool size guessed from CPU count or local developer data |
+| Lock, worker, pool, or queue saturation | Contention profile, pool wait metric, queue depth, Little's Law occupancy estimate, saturation alert, and rejection/defer behavior | Pool size guessed from CPU count or local developer data |
 | Input growth, fan-out, or buffer expansion | Count/byte ceiling, streaming/chunking/page rule, oversized-input test, backpressure metric, and downstream capacity | Preallocation from untrusted length/page/count fields |
 | Unsafe, FFI, native, atomics, or lock-free path | Safety invariant, language memory-model check, sanitizer/race/stress output, ABI/platform matrix, and qualified review | Normal unit tests as proof of memory safety |
 | Client, handle, stream, cursor, or timer lifecycle | Construction scope, reuse rule, close/shutdown path, idle/lifetime settings, leak check, and pool/handle metric | Per-operation construction hidden behind factories or repositories |
@@ -18,7 +18,7 @@ Use this reference when `language-performance-safety` needs deeper tool selectio
 
 - **Amdahl's Law:** Prioritize the fraction whose measured contribution can materially move the named end-to-end latency or throughput objective; treat correctness, safety, cost, memory, and tail-risk work as separate justified objectives.
 - **Universal Scalability Law:** model contention and coherency when concurrency gains flatten or reverse.
-- **Little's Law:** align in-flight work, queue depth, and pool size with throughput and service time.
+- **Little's Law:** use throughput and mean residence time for the same stable boundary. Mean queue depth equals throughput × mean waiting time. Mean work in the system equals throughput × mean total residence time. With one worker per job, throughput × mean service time estimates busy workers. Pool capacity also depends on observed saturation and latency targets.
 - **USE and RED methods:** separate utilization, saturation, errors, rate, and duration before changing code.
 - **Latency percentiles:** compare p95/p99/p99.9 and GC pause distributions to the user-visible budget.
 - **Language memory models:** treat atomics, locks, unsafe pointers, FFI ownership, and data races as safety contracts, not style choices.

@@ -16,7 +16,7 @@
 
 ## Anti-Patterns
 
-- A `read → decide → act` sequence is unsafe unless the store enforces the decision atomically.
+- Protect the whole `read → decide → act` sequence with a store-enforced atomic operation or synchronization shared by every participating writer. Check lock scope against the process, replica and failure boundaries; a process-local lock cannot serialize an independent writer.
 - Enqueue deduplication does not make consumer side effects exactly once.
 
 ## Execution Checklist

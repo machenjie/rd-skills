@@ -4,7 +4,7 @@
 - Inventory each read and write invoked by the changed UI, including operations discovered at runtime. Inaccessible operations remain explicit residual scope for lifecycle, retry, authentication, pagination, cache, and optimistic-update decisions.
 - Define timeout, cancellation, request identity, current input/cursor binding, and stale response handling.
 - Define retry policy per operation class and confirm unsafe mutations require idempotency plus unknown-timeout handling.
-- Handle authentication expiry, refresh-once, refresh failure, protected cache clearing, sign-out, and permission changes.
+- On authentication expiry, follow the session owner’s recovery policy. Bound refresh attempts when refresh is supported, otherwise request sign-in directly. Exercise failed recovery, protected cache clearing, sign-out, and permission changes.
 - Map 401, 403, 404, 409, 422, 429, timeout, network, and 5xx responses to frontend states and safe recovery actions.
 - Define pagination model, stable ordering, tiebreaker, empty page, filtered empty, and end-of-list behavior.
 - Define cache keys, freshness or stale allowance, retention or eviction lifetime, invalidation triggers, session reset, background refresh, and stale-data presentation.

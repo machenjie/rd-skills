@@ -3,12 +3,13 @@
 - Tool and target: command, target name, package/module, and config file.
 - Graph evidence: declared inputs, outputs, dependencies, generated sources, and affected consumers.
 - Generator evidence: source spec, generator version, generated output, and drift command.
-- Cache evidence: local/remote cache mode, action-key inputs, nondeterminism review, and cache bypass when needed.
+- Record local or remote cache mode, action-key inputs and sources of nondeterminism.
+- For a shared cache, identify authorized readers and writers and verify the publisher of reused outputs. Resolve doubts about cache integrity by comparing digests with an isolated, trusted, cache-bypassed build.
 - Artifact evidence: path, checksum/digest, build command, source ref, and provenance/signing status when relevant.
 
 ## Tool Permission Boundary
 
-Classify build commands as read-only analysis, generated-output write, cache write, artifact write, package download, or release publish. State whether the command writes to HOME, global caches, network resources, `dist/`, or source directories.
+Classify build commands as read-only analysis, generated-output write, cache write, artifact write, package download, or release publish. Before running one, check authorization for its actual destinations, including HOME, global caches, network resources, `dist/`, and source directories. Redirect writes to an allowed location or obtain specific authorization first.
 
 ## Handoff Shape
 
@@ -25,7 +26,7 @@ Build Tool Usage Record
 
 ## Blocking Conditions
 
-Block completion when generated outputs lack authority, a target depends on undeclared inputs, CI/local commands differ without explanation, release artifacts lack path/digest evidence, or validation writes outside the allowed sandbox without disclosure.
+Block completion for generated outputs without authority, undeclared inputs, unexplained local/CI differences, or release artifacts without a path and digest. Stop execution before a write outside the authorized scope. If an unexpected write occurs, disclose the destination and effect and escalate to its owner.
 
 ## Anti-Patterns
 

@@ -32,7 +32,7 @@ Protect access, resources, untrusted content, lifecycle, and cleanup across file
 
 ## Anti-Patterns
 
-- Direct client upload still needs constrained issuance and server-side post-upload validation before the object becomes trusted or referenceable.
+- Constrain direct upload and approve only the generation actually validated. Authorize reads and derivatives against that immutable version or a write-once copy, with fresh validation for replacements.
 - Browser content type is advisory; polyglot, archive traversal, expansion, and parser risk require controls selected for the accepted formats.
 - Processing isolation without bounded resources, credentials, network authority, and failure cleanup leaves the storage boundary exposed.
 - Signed access may remain valid until expiry; incident handling needs a credible containment path for the chosen storage system.

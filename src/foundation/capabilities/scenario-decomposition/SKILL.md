@@ -44,7 +44,7 @@ Escalate when changed behavior, authoritative rule, initial state, consequential
 
 - primary scenario with trigger, pre-state, decision, observable postcondition, acceptance mapping, traceable oracle, and proof limits
 - applicable task-local failure, abuse, recovery, and operational paths only
-- considered-but-excluded task-local category with cited omission or non-applicability rationale
+- rationale for any task-local category considered and excluded
 - residual scenario-risk owners
 
 ## Targeted References

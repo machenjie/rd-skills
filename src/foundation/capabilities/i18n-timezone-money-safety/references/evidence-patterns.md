@@ -2,7 +2,7 @@
 
 - Source boundary: translation catalogs, locale negotiation code, formatter helpers, API/schema fields, database columns, reports/exports, generated clients, tests, runtime image, and owner.
 - Locale/text evidence: supported BCP 47 tags, CLDR/ICU version, fallback chain, missing-key behavior, ICU MessageFormat usage, bidi handling, normalization, and collation fixture.
-- Time evidence: field classification, timezone source, storage/API shape, DST gap/overlap policy, recurrence rule, tzdata floor, and old/new client impact.
+- Time evidence: temporal kind, storage/API shape, and old/new client impact. Zone resolution also needs a timezone source, applicable gap/overlap policy and tzdata baseline. Record recurrence rules for repeating schedules.
 - Money identity evidence: exact representation, ISO or non-ISO currency or asset identity, and namespace.
 - Parser syntax evidence: governing input contract, accepted numeric syntax, and canonical/display boundary.
 - Locale parser evidence: contract-specific decimal and grouping separators plus whitespace, sign, and exponent-notation policies.
@@ -36,6 +36,6 @@ I18n Time Money Evidence Record
 
 - Block completion when canonical and display formats are mixed.
 - Block money completion when identity, scale or exponent authority, precision, rounding, overflow, or validation proof is missing.
-- Block civil-time completion when timezone or DST policy is missing.
+- Block conversion from a local datetime to an instant when the zone or applicable DST gap/overlap policy is unknown. A date-only value should round-trip as the same calendar day.
 - Block compatibility completion when historical data is unmapped.
 - Block stale prior evidence and artifact-writing validation that omits write scope or rollback disclosure.

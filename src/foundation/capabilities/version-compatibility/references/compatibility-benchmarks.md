@@ -26,6 +26,6 @@ Use this benchmark-pattern Reference only when a mixed-version migration mechani
 
 ## Selection And Limits
 
-- Choose additive change, bridge/alias, expand-migrate-contract, version, adapter/upcaster, opt-in, dual publish/write, or config bridge from the failing path.
+- Use the affected consumers and failed directions supplied by `consumer-impact-analysis`. With the contract owner, choose the compatible transition, such as a bridge, staged expansion, version boundary, or upcaster. Give the release owner the adoption and retirement conditions.
 - Record precedence, reconciliation, unknown handling, rollout, rollback, telemetry, and cleanup owner for the selected mechanism.
 - When unsafe shortcuts are considered, reject optional/enum safety assumptions, calendar-only removal, redeploy-only rollback, happy-path-only contract proof, unbridged config renames, and registry defaults chosen without producer/consumer direction.

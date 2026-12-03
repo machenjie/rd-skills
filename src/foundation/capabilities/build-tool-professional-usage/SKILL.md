@@ -25,7 +25,7 @@ Define build graph, source/generated authority, inputs, toolchain identity, cach
 
 - Define graph, generated authority, cache/action identity, and affected-test proof.
 - Route enforcement constraints to `architecture-enforcement-tooling`.
-- Define inputs, outputs, dependencies, generated policy, toolchain, and cache identity.
+- Define inputs, outputs, dependencies, generated policy, toolchain, and cache identity. Before consuming a shared hit, verify its publisher belongs to the trust domain authorized for that build.
 - Prove clean, incremental, parallel, and hermetic behavior.
 - Bound environment dependence.
 - Compare source-bound artifacts rather than command success.

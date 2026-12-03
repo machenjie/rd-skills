@@ -12,7 +12,7 @@ Load this reference when input scale/distribution, time or memory complexity, or
 | Range/prefix/interval | Ordered tree/map, trie, interval structure, or database/search index. | Query/update frequency, range semantics, selectivity, and storage alternative. |
 | Graph/tree traversal | BFS/DFS/priority/topological traversal as correctness requires. | Cycle guarantee, visited behavior, depth/frontier/node/edge bounds, and disconnected cases. |
 | Stream/large input | Iterator/cursor/chunked or external algorithm. | Batch/byte ceiling, order, checkpoint/retry, partial failure, and whole-input dependency. |
-| Approximate result | Bloom/sketch/sampling or equivalent. | Error/false-positive bound, exact fallback, decision consequence, monitoring, and owner acceptance. |
+| Approximate result | Bloom filter, sketch, sampling, or equivalent. | Agree the error bound, decision consequence and monitoring with the owner. If the bound is exceeded, use an exact fallback where required and feasible, or withhold the result under the agreed policy. |
 
 ## Complexity And Failure Record
 
@@ -28,7 +28,7 @@ Parallelize only with independent partitions, bounded coordination or contention
 
 Use correctness cases for edges, ties, cycles, duplicates, ordering, overflow, and approximation. Use profile, benchmark, or load evidence on final code with representative scale and distribution. Big-O omits constants and skew. Byte estimates omit runtime overhead. Unit fixtures, query plans, and local benchmarks have environment-specific proof limits.
 
-Reject “the list is small” without an owned bound, Big-O without memory, and habitual full sort, cache, or parallelism. Also reject application indexes over source-owned data, benchmark evidence predating final edits, and small fixtures reported as capacity proof.
+Reject unbounded claims about small inputs, Big-O estimates that omit memory, and habitual use of a full sort, cache, or parallelism. Reject duplicate indexes with no freshness owner. A derived index can serve a pinned source snapshot when its version, rebuild, and invalidation rules keep lookups consistent. Use measurements from the final edits and disclose the capacity limits of small fixtures.
 
 Route query and index ownership to `indexing-query-optimization`.
 Route cache semantics to `cache-design` and concurrency or coordination to `concurrency-control`.

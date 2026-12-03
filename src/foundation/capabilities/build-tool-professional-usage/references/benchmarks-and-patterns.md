@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | Undeclared dependency | Strict deps or isolated package build | failing/passing target output |
 | Generated output | Source/generator/output policy | codegen and drift check |
-| Remote cache | Hermetic inputs and deterministic output | cache key input review |
+| Remote cache | Hermetic inputs, deterministic output and authorized publishers for each consuming trust domain | Review action-key inputs and writer permissions. Reject a hit of unverifiable origin and compare against a trusted cache-bypassed build. |
 | Artifact release | Reproducible command and digest | checksum/provenance record |
 | Monorepo affected graph | Transitive generated consumers included | affected target list |
 | Environment input | Pin or declare env var | config and command output |

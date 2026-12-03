@@ -28,7 +28,7 @@ Load this reference when a system-wide style, runtime boundary, migration path o
 | Added surface | Evidence needed |
 | --- | --- |
 | Runtime/deployable | Capable code/release owner; select on-call, health/degradation/rollback, telemetry/runbook, capacity, and cost evidence from service level, failure consequence, and platform policy. Record why unrelated controls do not apply. |
-| Data boundary | Single writer, migration/coexistence, consistency/reconciliation, backup/restore and privacy classification. |
+| Data boundary | Name the authoritative owner and how writers preserve invariants, through a single writer, a shared transaction protocol, or a defined merge rule. Cover migration, coexistence, reconciliation, backup, restore and privacy classification. |
 | Public/event contract | Consumer inventory, compatibility/versioning, schema/generated evidence and deprecation owner. |
 | Network/dependency | Latency/timeout/failure budget, identity/authorization, retry/idempotency and blast-radius behavior where required. |
 
@@ -36,4 +36,4 @@ ADRs, diagrams, repository graphs and prior incidents are discovery evidence; th
 
 Route module shape to `module-boundary-design`, extraction to `microservice-splitting`, events to `event-driven-architecture`, layer rules to `layered-architecture-design`, operability to `reliability-observability-gate`, and regulated perimeters to `security-privacy-gate`.
 
-Reject style-by-fashion, one-team/one-file-count heuristics as gates, distributed monoliths, and shared data with multiple writers. Also reject events without consumers/replay ownership, added runtimes without operators, migration without retirement, and “cloud agnostic” abstractions without a plausible exit force.
+Reject style-by-fashion, team or file counts as gates, and distributed monoliths. For shared data, reject writers that can bypass the invariant. Exercise concurrent updates or merge convergence under the chosen protocol. Reject events without consumer or replay ownership, runtimes without operators, migrations without retirement, and portability layers without a plausible exit need.

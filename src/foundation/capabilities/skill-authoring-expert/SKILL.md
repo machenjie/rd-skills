@@ -1,6 +1,6 @@
 ---
 name: skill-authoring-expert
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when authoring SKILL.md, triggers, decisions, references, registry, routing, or validation; skip when no Skill content changes."
+description: "`analysis-agent`/`task-agent`/`review-agent`: use to audit or change Skills, routing, registries, Profiles, Runtime, or validators. Skip ordinary product work."
 ---
 
 # skill-authoring-expert
@@ -59,7 +59,8 @@ machinery.
 3. Keep the root concise and move only conditional depth to targeted references.
 4. Update the Registry only when its contract changes; add or repair a
    routing/behavior fixture only when current evidence misses the changed behavior.
-5. Run source, content, routing, build, installation, and link validation.
+5. Run both Development Affected selectors on the clean change commit.
+6. Run the declared Full Regression on the final material tree before integration handoff or release-candidate decision.
 
 ## Stop Conditions
 

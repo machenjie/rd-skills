@@ -29,7 +29,7 @@ Map acceptance and failure paths to proving signals.
 - observable acceptance and non-goals
 - validation entry points material risks and execution constraints
 - **Analysis mode (`analysis-agent`):** current behavior, existing tests, and uncovered acceptance risks.
-- **Task mode (`task-agent`):** changed paths, regression mechanism, and repository validation entry points.
+- **Task mode (`task-agent`):** changed paths, behavior or failure hypothesis, and repository validation entry points. A recurrence test also needs the accepted prior failure mechanism.
 - **Review mode (`review-agent`):** changed behavior, supplied proof, and freshness marker.
 
 ## Professional Decision Rules

@@ -24,7 +24,7 @@ Load for a named versioning, generated-client, compatibility, adoption, or publi
 
 ## Adoption And Handoff
 
-- Classify patch, minor, major, or internal-only from exported, binary, wire, behavioral, packaging, runtime, and ecosystem evidence.
+- Assess compatibility from exported, binary, wire, behavioral, packaging, and runtime evidence. Use patch, minor, or major under SemVer. For a date-versioned release, record its identifier and the adoption action for affected consumers.
 - Select mixed-version adoption, removal timing, rollback, or yank only from current consumer and persisted/wire compatibility evidence.
 - Route server semantics to `api-contract-design`.
 - Route rollout windows to `version-compatibility`.

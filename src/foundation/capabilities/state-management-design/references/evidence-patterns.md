@@ -17,7 +17,7 @@ Use this reference when state-management closure depends on state-to-validation 
 
 - **Strong evidence**: current store/hook/query/auth/persistence/test paths inspected, command or review artifact named, final-edit freshness stated, and proof limits named.
 - **Weak evidence**: "use React Query" statement, framework default citation, old prior task evidence, happy-path component test, or graph proximity.
-- **Missing evidence**: no state inventory, no cache invalidation map, no logout/401 clearing proof, no persisted-key classification, no optimistic failure/recovery test, or no residual owner.
+- **Missing evidence**: an unowned state or residual risk, or a missing check for its lifecycle. Check invalidation for caches and scope for persisted keys. Check logout or 401 clearing for protected state and recovery for optimistic updates. A device-wide preference can survive logout under its own retention policy.
 - **Invalid evidence**: client-writable permission treated as authority, sensitive token in localStorage without security decision, copied server truth with no invalidation, or stale store memory accepted as proof.
 
 ## Tool Permission Boundary
