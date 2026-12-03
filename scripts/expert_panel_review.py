@@ -18,7 +18,7 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from types import ModuleType
-from typing import Any, Callable, Iterable
+from typing import Any, BinaryIO, Callable, Iterable
 
 try:
     from validation_utils import (
@@ -3149,6 +3149,7 @@ def prepare_professional_completeness_ballot_template(
     capsule_path: Path | None = None,
     validation_root: Path = ROOT,
     negative_route_match_version: str = PROFESSIONAL_HISTORICAL_NEGATIVE_ROUTE_MATCH_VERSION,
+    _batch: _ProfessionalBallotBatch | None = None,
 ) -> dict[str, Any]:
     """Create an unfilled completeness ballot for one assigned Skill subset."""
 
@@ -3164,6 +3165,7 @@ def prepare_professional_completeness_ballot_template(
             packet=packet,
             packet_sha256=packet_sha256,
             capsule_path=capsule_path,
+            _batch=_batch,
             voter_id=voter_id,
             agent_id=agent_id,
             role=role,
@@ -3309,9 +3311,12 @@ def build_ballot_template(
     skill_ids: list[str] | None = None,
     capsule_path: Path | None = None,
     validation_root: Path = ROOT,
+    _batch: _ProfessionalBallotBatch | None = None,
 ) -> dict[str, Any]:
     """Dispatch one immutable packet to its kind-specific empty ballot schema."""
 
+    if _batch is not None:
+        _ProfessionalBallotBatch.require_packet(_batch, packet, packet_sha256, validation_root)
     if skill_ids and packet.get("kind") != PROFESSIONAL_COMPLETENESS_PACKET_KIND:
         raise PanelReviewError(
             "Skill assignments require a professional-completeness packet"
@@ -3333,6 +3338,7 @@ def build_ballot_template(
             expertise_tags=expertise_tags,
             skill_ids=skill_ids,
             capsule_path=capsule_path,
+            _batch=_batch,
             validation_root=validation_root,
         )
     elif packet.get("kind") == SEMANTIC_DISPOSITION_PACKET_KIND:
@@ -3352,6 +3358,7 @@ def validate_ballot_template(
     *,
     packet_sha256: str,
     validation_root: Path = ROOT,
+    _batch: _ProfessionalBallotBatch | None = None,
 ) -> dict[str, Any]:
     """Validate canonical full coverage while requiring every vote to stay empty."""
 
@@ -3372,6 +3379,7 @@ def validate_ballot_template(
         packet=packet,
         packet_sha256=packet_sha256,
         voter_id=voter.get("voter_id"),
+        _batch=_batch,
         agent_id=voter.get("agent_id"),
         role=voter.get("role"),
         expertise=voter.get("expertise"),
@@ -3760,6 +3768,9 @@ def _professional_v3_cached_json_artifact(
         expected_review_id=expected_review_id,
         forbidden_paths=forbidden_paths,
     )
+    if observe := cache.get("observe_batch_input"):
+        path, reference, _ = result
+        observe(path, reference["sha256"])
     cache["artifacts"][key] = result
     cache["artifacts_by_path"][artifact_path_key] = result
     return result
@@ -3888,6 +3899,8 @@ def _professional_v3_bind_json_artifact_path(
         **seed,
         "sha256": hashlib.sha256(payload).hexdigest(),
     }
+    if observe := cache.get("observe_batch_input"):
+        observe(canonical_after, reference["sha256"])
     result = (canonical_after, reference, parsed)
     cache["path_artifacts"][path_key] = result
     artifact_key = (
@@ -7847,6 +7860,7 @@ def _validate_professional_completeness_ballot(
     validation_root: Path = ROOT,
     artifact_path: Path | None = None,
     validation_mode: str = VALIDATION_MODE_CURRENT,
+    _batch: _ProfessionalBallotBatch | None = None,
 ) -> dict[str, Any]:
     schema_version = ballot.get("schema_version")
     if schema_version == SCHEMA_VERSION:
@@ -7882,6 +7896,7 @@ def _validate_professional_completeness_ballot(
             packet_sha256=packet_sha256,
             validation_root=validation_root,
             artifact_path=artifact_path,
+            packet_state=_batch.state if _batch is not None else None,
             validation_mode=validation_mode,
         )
     raise PanelReviewError(
@@ -8021,8 +8036,11 @@ def validate_ballot(
     validation_root: Path = ROOT,
     artifact_path: Path | None = None,
     validation_mode: str = VALIDATION_MODE_CURRENT,
+    _batch: _ProfessionalBallotBatch | None = None,
 ) -> dict[str, Any]:
     validation_mode = _closed_validation_mode(validation_mode)
+    if _batch is not None:
+        _ProfessionalBallotBatch.require_packet(_batch, packet, packet_sha256, validation_root, validation_mode)
     if packet.get("kind") == PACKET_KIND:
         return _validate_readability_ballot(
             packet,
@@ -8037,6 +8055,7 @@ def validate_ballot(
             packet_sha256=packet_sha256,
             validation_root=validation_root,
             artifact_path=artifact_path,
+            _batch=_batch,
             validation_mode=validation_mode,
         )
     if packet.get("kind") == SEMANTIC_DISPOSITION_PACKET_KIND:
@@ -11479,6 +11498,8 @@ def _professional_v3_packet_state(
                     baseline["attestation"],
                     label="schema-3 review_plan baseline attestation",
                 )
+                if observe := cache.get("observe_batch_input"):
+                    observe(validation_root / reference["path"], reference["sha256"])
                 baseline_state = _load_professional_attestation_baseline(
                     validation_root / reference["path"],
                     current_bindings=bindings,
@@ -12848,15 +12869,18 @@ def prepare_professional_completeness_ballot_template_v3(
     skill_ids: list[str] | None,
     created_on: str,
     validation_root: Path = ROOT,
+    _batch: _ProfessionalBallotBatch | None = None,
 ) -> dict[str, Any]:
     """Create one schema-3 fresh-only template from a validated capsule."""
 
-    _professional_v3_packet_state(
-        packet,
-        validation_root=validation_root,
-        artifact_path=None,
-        validate_baseline=True,
-    )
+    if _batch is None:
+        _professional_v3_packet_state(
+            packet, validation_root=validation_root, artifact_path=None,
+            validate_baseline=True,
+        )
+    else:
+        _ProfessionalBallotBatch.require_packet(_batch, packet, packet_sha256, validation_root)
+        _batch.bind_capsule(capsule_path, voter_id)
     capsule_ref = _artifact_reference(
         capsule_path,
         validation_root=validation_root,
@@ -12871,6 +12895,7 @@ def prepare_professional_completeness_ballot_template_v3(
             reference=capsule_ref,
             validation_root=validation_root,
             expected_voter_id=voter_id,
+            packet_state=_batch.state if _batch is not None else None,
         )
     )
     assigned_ids = capsule["review_projection"]["assigned_fresh_target_ids"]
@@ -15783,6 +15808,7 @@ def _canonical_materialization_template(
     template: dict[str, Any],
     *,
     packet_sha256: str,
+    _batch: _ProfessionalBallotBatch | None = None,
 ) -> dict[str, Any]:
     """Rebuild the validated template to recover builder-owned key ordering."""
 
@@ -15812,6 +15838,7 @@ def _canonical_materialization_template(
         packet=packet,
         packet_sha256=packet_sha256,
         voter_id=voter.get("voter_id"),
+        _batch=_batch,
         agent_id=voter.get("agent_id"),
         role=voter.get("role"),
         expertise=voter.get("expertise"),
@@ -15823,14 +15850,18 @@ def _canonical_materialization_template(
     )
 
 
-def _materialize_ballot(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
+def _materialize_ballot(args: argparse.Namespace, *, _batch: _ProfessionalBallotBatch | None = None,
+    _manifest_stream: BinaryIO | None = None,
+) -> tuple[Path, dict[str, Any]]:
     """Materialize one transient reviewer manifest through existing validators."""
 
     _require_materialization_argument_bounds(args)
     packet_path = _cli_path(args.packet)
     schema3_layout = _is_round_packet_path(packet_path)
     packet_ref: dict[str, str] | None = None
-    if schema3_layout:
+    if _batch is not None:
+        packet_ref, packet = _batch.bound_packet(packet_path)
+    elif schema3_layout:
         cache = _professional_v3_invocation_cache()
         packet_path, packet_ref, packet = _professional_v3_bind_json_artifact_path(
             packet_path,
@@ -16022,12 +16053,14 @@ def _materialize_ballot(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]
         packet,
         template,
         packet_sha256=packet_sha256,
+        _batch=_batch,
         validation_root=ROOT,
     )
     canonical_template = _canonical_materialization_template(
         packet,
         template,
         packet_sha256=packet_sha256,
+        _batch=_batch,
     )
     canonical_template_raw = reviewer_manifest.canonical_ballot_bytes(
         canonical_template,
@@ -16039,15 +16072,16 @@ def _materialize_ballot(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]
         )
 
     if args.manifest == "-":
+        source = sys.stdin.buffer if _manifest_stream is None else _manifest_stream
         if args.stdin_framing == "raw":
             manifest_raw = reviewer_manifest.read_raw_manifest_stream(
-                sys.stdin.buffer,
+                source,
                 expected_size=args.manifest_size,
                 expected_sha256=args.manifest_sha256,
             )
         else:
             manifest_raw = reviewer_manifest.read_framed_manifest_stream(
-                sys.stdin.buffer,
+                source,
                 expected_size=args.manifest_size,
                 expected_sha256=args.manifest_sha256,
             )
@@ -16070,13 +16104,19 @@ def _materialize_ballot(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]
     candidate = reviewer_manifest.materialize_manifest(template, records)
 
     def validate_candidate(value: dict[str, Any]) -> object:
-        return validate_ballot(
+        if _batch is not None:
+            _batch.recheck()
+        validated = validate_ballot(
             packet,
             value,
             packet_sha256=packet_sha256,
             validation_root=ROOT,
             artifact_path=(output_path if professional_schema3 else None),
+            _batch=_batch,
         )
+        if _batch is not None:
+            _batch.recheck()
+        return validated
 
     validate_candidate(candidate)
     final_bytes = reviewer_manifest.canonical_ballot_bytes(
@@ -16095,6 +16135,7 @@ def _materialize_ballot(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]
             bound_template,
             final_bytes,
             validate_final=validate_candidate,
+            before_replace=_batch.recheck if _batch is not None else None,
         )
     return output_path, candidate
 
@@ -18011,6 +18052,297 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+_ProfessionalBatchFile = tuple[reviewer_manifest.FileIdentity, tuple[int, int], str]
+
+
+def _professional_batch_file_binding(
+    root: Path, path: Path, expected: str | None, prior: _ProfessionalBatchFile | None,
+    *, content: bool = False, capture: bytearray | None = None,
+) -> _ProfessionalBatchFile:
+    """Bind exact bytes and POSIX identities without retaining file contents."""
+    relative = path.relative_to(root).as_posix()
+    path = _canonical_artifact_path(relative, validation_root=root, label="Professional batch input")
+    current = path.lstat()
+    identity = reviewer_manifest._file_identity(current)
+    parent = path.parent.stat()
+    if prior is not None and expected is None:
+        expected = prior[2]
+    parent_id = (parent.st_dev, parent.st_ino)
+    if not stat.S_ISREG(current.st_mode) or (prior is not None and prior != (identity, parent_id, expected)):
+        raise PanelReviewError(f"Professional batch input changed: {relative}")
+    if prior is not None and not content and capture is None:
+        return prior
+
+    parent_fd, name = reviewer_manifest._open_parent_no_follow(path)
+    try:
+        parent = os.fstat(parent_fd)
+        if parent_id != (parent.st_dev, parent.st_ino):
+            raise PanelReviewError(f"Professional batch input parent changed: {relative}")
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        with os.fdopen(os.open(name, flags, dir_fd=parent_fd), "rb") as handle:
+            if identity != reviewer_manifest._file_identity(os.fstat(handle.fileno())):
+                raise PanelReviewError(f"Professional batch input was replaced: {relative}")
+            digest = hashlib.sha256()
+            for block in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(block)
+                if capture is not None:
+                    capture.extend(block)
+            after = reviewer_manifest._file_identity(os.fstat(handle.fileno()))
+    finally:
+        os.close(parent_fd)
+
+    path = _canonical_artifact_path(relative, validation_root=root, label="Professional batch input")
+    parent = path.parent.stat()
+    actual = digest.hexdigest()
+    if (after != identity or identity != reviewer_manifest._file_identity(path.lstat())
+            or (parent.st_dev, parent.st_ino) != parent_id or (expected is not None and actual != expected)):
+        raise PanelReviewError(f"Professional batch input bytes or identity changed: {relative}")
+    return identity, parent_id, actual
+
+
+class _ProfessionalBallotBatch:
+    """One call's verified current packet and the immutable inputs it read."""
+
+    def __init__(
+        self, packet_path: Path, packet_sha256: str, expected_head: str,
+        capsules: Iterable[tuple[Path, str]] = (),
+    ):
+        self.root = ROOT.resolve()
+        self.head = expected_head
+        self.files: dict[Path, _ProfessionalBatchFile] = {}
+        self._check_head()
+        self.packet_path = _require_schema3_cli_artifact_path(
+            packet_path, review_id=packet_path.parent.name,
+            kind=PROFESSIONAL_COMPLETENESS_PACKET_KIND,
+        )
+        self.observe(self.packet_path, _lowercase_sha256(packet_sha256, label="batch packet digest"))
+        cache = _professional_v3_invocation_cache()
+        cache["observe_batch_input"] = self.observe
+        _, self.reference, packet = _professional_v3_bind_json_artifact_path(
+            self.packet_path, cache=cache, validation_root=ROOT, label="batch packet",
+            expected_kind=PROFESSIONAL_COMPLETENESS_PACKET_KIND,
+            expected_review_id=self.packet_path.parent.name,
+        )
+        if self.reference["sha256"] != packet_sha256 or (
+            packet.get("kind") != PROFESSIONAL_COMPLETENESS_PACKET_KIND
+            or packet.get("schema_version") != PROFESSIONAL_COMPLETENESS_INCREMENTAL_SCHEMA_VERSION
+            or packet.get("review_id") != self.packet_path.parent.name
+        ):
+            raise PanelReviewError("batch requires its declared current Professional schema-3 packet")
+        for capsule_path, voter_id in capsules:
+            self.bind_capsule(capsule_path, voter_id)
+        for _, relative, _ in REGISTRY_SOURCES:
+            path = _canonical_artifact_path(relative, validation_root=ROOT, label="batch registry")
+            self.observe(path, None)
+        live_targets = _professional_package_targets(root=ROOT)
+        if _professional_v3_base_targets(packet.get("professional_targets")) != live_targets:
+            raise PanelReviewError("batch packet differs from the current Professional sources")
+        for target in live_targets:
+            for document in [target["root"], *target["indexed_references"]]:
+                path = _canonical_artifact_path(document["path"], validation_root=ROOT, label="batch source")
+                self.observe(path, document["sha256"])
+        self.state = _professional_v3_canonical_packet_state(
+            packet, supplied_state=None, validation_root=ROOT, artifact_path=self.packet_path,
+            validate_baseline=True, invocation_cache=cache, validation_mode=VALIDATION_MODE_CURRENT,
+        )
+        self.recheck(content=True)
+
+    def _check_head(self) -> None:
+        if self.root != ROOT.resolve() or self.head != _professional_attestation_clean_stable_head():
+            raise PanelReviewError("Professional batch requires its original clean HEAD")
+
+    def observe(self, path: Path, expected: str | None, *, content: bool = False,
+                capture: bytearray | None = None) -> None:
+        self.files[path] = _professional_batch_file_binding(
+            self.root, path, expected, self.files.get(path), content=content, capture=capture,
+        )
+
+    def recheck(self, *, content: bool = False) -> None:
+        self._check_head()
+        for path, (_, _, expected) in self.files.items():
+            self.observe(path, expected, content=content)
+        self._check_head()
+
+    def require_packet(
+        self, packet: dict[str, Any], digest: str, root: Path,
+        mode: str = VALIDATION_MODE_CURRENT,
+    ) -> None:
+        if (type(self) is not _ProfessionalBallotBatch or packet is not self.state.packet
+                or digest != self.reference["sha256"]
+                or root.resolve() != self.root or mode != VALIDATION_MODE_CURRENT):
+            raise PanelReviewError("Professional batch state belongs to another validation")
+
+    def bound_packet(self, path: Path) -> tuple[dict[str, str], dict[str, Any]]:
+        if path.absolute() != self.packet_path:
+            raise PanelReviewError("Professional batch command names another packet")
+        self.recheck()
+        return self.reference, self.state.packet
+
+    def bind_capsule(self, path: Path, voter_id: str) -> None:
+        path = _require_schema3_cli_artifact_path(
+            path, review_id=self.reference["review_id"],
+            kind=PROFESSIONAL_COMPLETENESS_CAPSULE_KIND, voter_id=voter_id,
+        )
+        raw = bytearray()
+        self.observe(path, None, capture=raw)
+        try:
+            capsule = json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise PanelReviewError("Professional batch capsule is not readable JSON") from exc
+        if not isinstance(capsule, dict):
+            raise PanelReviewError("Professional batch capsule must be an object")
+        for name, kind in (("discovery_capsule", PROFESSIONAL_COMPLETENESS_DISCOVERY_CAPSULE_KIND),
+                           ("candidate_request", PROFESSIONAL_COMPLETENESS_CANDIDATE_REQUEST_KIND)):
+            ref = _artifact_reference_shape(
+                capsule.get(name), label=f"Professional batch {name}", require_review_id=True,
+                expected_kind=kind, expected_axis=PROFESSIONAL_COMPLETENESS_ARTIFACT_AXIS,
+            )
+            if ref["review_id"] != self.reference["review_id"]:
+                raise PanelReviewError(f"Professional batch {name} belongs to another review")
+            source = _require_schema3_cli_artifact_path(
+                ROOT / ref["path"], review_id=ref["review_id"], kind=kind, voter_id=voter_id,
+            )
+            self.observe(source, ref["sha256"])
+
+
+def run_professional_ballot_batch(
+    *, packet_path: Path, packet_sha256: str, expected_head: str,
+    commands: Iterable[tuple[list[str], BinaryIO | None]],
+) -> list[Path]:
+    """Run native template/materialize argv with one fully validated schema-3 baseline.
+
+    Each command supplies its own stdin stream when its manifest argument is '-'.
+    One failed command aborts the batch. Previously written immutable artifacts and
+    the ordinary per-ballot CAS recovery semantics remain authoritative.
+    """
+    operations = []
+    capsules = set()
+    streams = set()
+    destinations = set()
+    batch_path = _cli_path(str(packet_path))
+    for argv, stream in commands:
+        args = _parse_args(argv)
+        if args.command not in {"template", "materialize-ballot"} or _cli_path(args.packet) != batch_path:
+            raise PanelReviewError("Professional batch expects template or materialize for this packet")
+        if (stream is not None) != (args.command == "materialize-ballot" and args.manifest == "-"):
+            raise PanelReviewError("Professional batch requires each stdin manifest's own input stream")
+        if stream is not None:
+            if id(stream) in streams:
+                raise PanelReviewError("Professional batch repeats a manifest stream")
+            streams.add(id(stream))
+        destination = (args.command, _cli_path(args.out))
+        if destination in destinations:
+            raise PanelReviewError("Professional batch repeats a destination")
+        voter_id = args.voter_id if args.command == "template" else destination[1].stem
+        if not VOTER_ID_PATTERN.fullmatch(voter_id):
+            raise PanelReviewError("Professional batch voter ID is invalid")
+        _require_schema3_cli_artifact_path(
+            destination[1], review_id=batch_path.parent.name,
+            kind=PROFESSIONAL_COMPLETENESS_BALLOT_KIND, voter_id=voter_id,
+        )
+        if args.command == "template" and args.capsule is None:
+            raise PanelReviewError("Professional batch template requires its capsule")
+        capsule = (_cli_path(args.capsule) if args.command == "template" else
+                   _ephemeral_review_path(batch_path.parent.name, "capsules", f"{voter_id}.json"))
+        capsules.add((capsule, voter_id))
+        destinations.add(destination)
+        operations.append((args, stream))
+    if not operations:
+        raise PanelReviewError("Professional batch requires at least one command")
+    batch = _ProfessionalBallotBatch(batch_path, packet_sha256, expected_head, sorted(capsules))
+    outputs = []
+    for args, stream in operations:
+        if _cli_path(args.out) in batch.files:
+            raise PanelReviewError("Professional batch output aliases an immutable dependency")
+        if args.command == "template":
+            output, _ = _write_ballot_template(args, _batch=batch)
+        else:
+            output, _ = _materialize_ballot(args, _batch=batch, _manifest_stream=stream)
+        batch.recheck()
+        outputs.append(output)
+    batch.recheck(content=True)
+    return outputs
+
+
+def _write_ballot_template(
+    args: argparse.Namespace, *, _batch: _ProfessionalBallotBatch | None = None
+) -> tuple[Path, dict[str, Any]]:
+    packet_path = _cli_path(args.packet)
+    cache = _professional_v3_invocation_cache()
+    canonical_schema3_packet = _is_round_packet_path(packet_path)
+    if _batch is not None:
+        packet_ref, packet = _batch.bound_packet(packet_path)
+        packet_sha256 = packet_ref["sha256"]
+    elif canonical_schema3_packet:
+        packet_path, packet_ref, packet = (
+            _professional_v3_bind_json_artifact_path(
+                packet_path,
+                cache=cache,
+                validation_root=ROOT,
+                label="schema-3 template packet",
+                expected_kind=PROFESSIONAL_COMPLETENESS_PACKET_KIND,
+                expected_review_id=packet_path.parent.name,
+            )
+        )
+        packet_sha256 = packet_ref["sha256"]
+    else:
+        packet = _json_object(packet_path, label="panel packet")
+        packet_sha256 = _sha256(packet_path)
+    if packet.get("schema_version") == (
+        PROFESSIONAL_COMPLETENESS_INCREMENTAL_SCHEMA_VERSION
+    ) and not canonical_schema3_packet:
+        raise PanelReviewError(
+            "schema-3 template requires the canonical packet layout"
+        )
+    ballot = build_ballot_template(
+        packet=packet,
+        packet_sha256=packet_sha256,
+        voter_id=args.voter_id,
+        agent_id=args.agent_id,
+        role=args.role,
+        expertise=args.expertise,
+        created_on=args.created_on,
+        expertise_tags=args.expertise_tag,
+        skill_ids=args.skill_id,
+        capsule_path=(
+            _cli_path(args.capsule) if args.capsule else None
+        ),
+        validation_root=ROOT,
+        _batch=_batch,
+    )
+    output = _cli_path(args.out)
+    if packet.get("schema_version") == (
+        PROFESSIONAL_COMPLETENESS_INCREMENTAL_SCHEMA_VERSION
+    ):
+        output = _require_schema3_cli_artifact_path(
+            output,
+            review_id=packet["review_id"],
+            kind=PROFESSIONAL_COMPLETENESS_BALLOT_KIND,
+            voter_id=args.voter_id,
+        )
+        if output.exists():
+            raise PanelReviewError(
+                "schema-3 canonical ballot/template already exists"
+            )
+    else:
+        output = _require_same_ephemeral_run_path(
+            output,
+            review_id=packet["review_id"],
+            label="ballot template output",
+        )
+        if output.exists():
+            raise PanelReviewError("ballot template output already exists")
+    if _batch is not None:
+        _batch.recheck()
+    _write_json(
+        output,
+        ballot,
+        create_only=True,
+        validation_root=ROOT,
+    )
+    return output, ballot
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
     try:
@@ -18367,73 +18699,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
         if args.command == "template":
-            packet_path = _cli_path(args.packet)
-            cache = _professional_v3_invocation_cache()
-            canonical_schema3_packet = _is_round_packet_path(packet_path)
-            if canonical_schema3_packet:
-                packet_path, packet_ref, packet = (
-                    _professional_v3_bind_json_artifact_path(
-                        packet_path,
-                        cache=cache,
-                        validation_root=ROOT,
-                        label="schema-3 template packet",
-                        expected_kind=PROFESSIONAL_COMPLETENESS_PACKET_KIND,
-                        expected_review_id=packet_path.parent.name,
-                    )
-                )
-                packet_sha256 = packet_ref["sha256"]
-            else:
-                packet = _json_object(packet_path, label="panel packet")
-                packet_sha256 = _sha256(packet_path)
-            if packet.get("schema_version") == (
-                PROFESSIONAL_COMPLETENESS_INCREMENTAL_SCHEMA_VERSION
-            ) and not canonical_schema3_packet:
-                raise PanelReviewError(
-                    "schema-3 template requires the canonical packet layout"
-                )
-            ballot = build_ballot_template(
-                packet=packet,
-                packet_sha256=packet_sha256,
-                voter_id=args.voter_id,
-                agent_id=args.agent_id,
-                role=args.role,
-                expertise=args.expertise,
-                created_on=args.created_on,
-                expertise_tags=args.expertise_tag,
-                skill_ids=args.skill_id,
-                capsule_path=(
-                    _cli_path(args.capsule) if args.capsule else None
-                ),
-                validation_root=ROOT,
-            )
-            output = _cli_path(args.out)
-            if packet.get("schema_version") == (
-                PROFESSIONAL_COMPLETENESS_INCREMENTAL_SCHEMA_VERSION
-            ):
-                output = _require_schema3_cli_artifact_path(
-                    output,
-                    review_id=packet["review_id"],
-                    kind=PROFESSIONAL_COMPLETENESS_BALLOT_KIND,
-                    voter_id=args.voter_id,
-                )
-                if output.exists():
-                    raise PanelReviewError(
-                        "schema-3 canonical ballot/template already exists"
-                    )
-            else:
-                output = _require_same_ephemeral_run_path(
-                    output,
-                    review_id=packet["review_id"],
-                    label="ballot template output",
-                )
-                if output.exists():
-                    raise PanelReviewError("ballot template output already exists")
-            _write_json(
-                output,
-                ballot,
-                create_only=True,
-                validation_root=ROOT,
-            )
+            output, ballot = _write_ballot_template(args)
             display_output = (
                 output.relative_to(ROOT) if output.is_relative_to(ROOT) else output
             )

@@ -462,6 +462,21 @@ commit that records the fixed artifact may be `P` while the authenticated
 origin remains `C`. Currentness and Formal Release validate that preserved
 origin authority and do not require `origin_commit == P`.
 
+A recorder working on one frozen Professional schema-3 round can call
+`expert_panel_review.run_professional_ballot_batch(packet_path=..., packet_sha256=..., expected_head=..., commands=...)`
+from the repository’s `scripts/` module. Supply the canonical packet path, its
+SHA-256 and the full clean commit. Each command is a pair of native `template`
+or `materialize-ballot` argv and an optional binary input stream. For
+`--manifest -`, pass that reviewer’s own raw or framed stream, together with the
+native size and digest arguments. File-based manifests use `None` for the stream.
+
+The batch validates the current packet and its baseline once, then validates
+each reviewer’s capsule, template and completed ballot independently. A changed
+source, baseline artifact or commit stops the batch. Each template is create-only
+and each completed ballot retains the native compare-and-swap and recovery
+rules. Earlier successful items can remain on disk when a later command fails.
+Run a fresh batch for the remaining authorized items once their inputs are ready.
+
 The authorized developer-coverage expansion replaces the Phase 2 baseline.
 The current formal target is all 203 non-Control packages. Historical counts
 are audit identities, not expansion ceilings. The tracked Expert Panel inventory is exactly

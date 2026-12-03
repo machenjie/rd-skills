@@ -2364,6 +2364,39 @@ class ExpertPanelManifestTransportAndFinalizeTests(unittest.TestCase):
                     validate_final=lambda _value: None,
                 )
 
+    def test_snapshot_check_cannot_hide_a_concurrent_template_replacement(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            directory = Path(raw)
+            template = directory / "voter.json"
+            replacement = directory / "replacement"
+            template.write_bytes(b"original template")
+            replacement.write_bytes(b"concurrent template")
+            bound = MANIFEST.read_bound_regular_file(template, label="test template")
+            with self.assertRaises(MANIFEST.ManifestError):
+                MANIFEST.replace_bound_ballot_once(
+                    bound, b'{"kind":"final"}\n', validate_final=lambda _value: None,
+                    before_replace=lambda: replacement.replace(template),
+                )
+            self.assertEqual(template.read_bytes(), b"concurrent template")
+            self.assertFalse((directory / ".voter.json.materialize.lock").exists())
+
+    def test_failed_post_replace_verification_keeps_recovery_lock(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            directory = Path(raw)
+            template = directory / "voter.json"
+            template.write_bytes(b"original template")
+            bound = MANIFEST.read_bound_regular_file(template, label="test template")
+            final = b'{"kind":"final"}\n'
+            def reject_after_write(value):
+                self.assertEqual(value, {"kind": "final"})
+                self.assertEqual(template.read_bytes(), final)
+                raise ValueError("input changed during final verification")
+
+            with self.assertRaisesRegex(ValueError, "input changed"):
+                MANIFEST.replace_bound_ballot_once(bound, final, validate_final=reject_after_write)
+            self.assertEqual(template.read_bytes(), final)
+            self.assertTrue((directory / ".voter.json.materialize.lock").is_file())
+
     def test_concurrent_template_swap_is_detected_before_replace(self) -> None:
         final_raw = b'{"kind":"final"}\n'
         with tempfile.TemporaryDirectory() as raw:
