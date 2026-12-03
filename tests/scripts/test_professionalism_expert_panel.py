@@ -60,13 +60,15 @@ def _formal_release_manifest_fixture() -> dict:
 
 def _full_fresh_review_cost() -> dict:
     _policy, fingerprint = REGRESSION._professional_review_formal_round_policy()
+    votes = PANEL.PROFESSIONAL_PACKAGE_COUNT * PANEL.PANEL_SIZE
+    criterion_results = votes * len(PANEL.PROFESSIONAL_COMPLETENESS_CRITERIA)
     return {
-        "fresh_vote_count": 564,
+        "fresh_vote_count": votes,
         "carried_forward_vote_count": 0,
-        "effective_vote_count": 564,
-        "fresh_criterion_result_count": 5640,
+        "effective_vote_count": votes,
+        "fresh_criterion_result_count": criterion_results,
         "carried_forward_criterion_result_count": 0,
-        "effective_criterion_result_count": 5640,
+        "effective_criterion_result_count": criterion_results,
         "canonical_capsule_input_bytes_proxy": 1010,
         "full_rereview_deduplicated_capsule_input_bytes_proxy": 1000,
         "input_ratio_ppm": 1_010_000,
@@ -95,9 +97,11 @@ def _all_carry_review_cost() -> dict:
     cost.update(
         {
             "fresh_vote_count": 0,
-            "carried_forward_vote_count": 564,
+            "carried_forward_vote_count": cost["effective_vote_count"],
             "fresh_criterion_result_count": 0,
-            "carried_forward_criterion_result_count": 5640,
+            "carried_forward_criterion_result_count": cost[
+                "effective_criterion_result_count"
+            ],
             "canonical_capsule_input_bytes_proxy": 0,
             "input_ratio_ppm": 0,
             "required_only_capsule_input_bytes_proxy": 0,
@@ -2839,6 +2843,10 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
                 )
 
     def _formal_reviews(self) -> dict:
+        cost = _full_fresh_review_cost()
+        votes = cost["effective_vote_count"]
+        criterion_results = cost["effective_criterion_result_count"]
+        required_adjacencies = 905
         return {
             "deprecated_expert_content_review_complete": False,
             "readability": {
@@ -2897,23 +2905,23 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
                     "required_architecture_experts_per_target": 1,
                     "per_target_panel_size": 3,
                     "fresh_reviewer_pool_size": 3,
-                    "effective_domain_vote_count": 376,
-                    "effective_architecture_vote_count": 188,
+                    "effective_domain_vote_count": 2 * PANEL.PROFESSIONAL_PACKAGE_COUNT,
+                    "effective_architecture_vote_count": PANEL.PROFESSIONAL_PACKAGE_COUNT,
                 },
                 "evidence_summary": {
-                    "target_vote_count": 564,
-                    "required_adjacency_candidate_count": 905,
-                    "criterion_result_count": 5640,
-                    "criterion_anchor_binding_count": 5640,
-                    "criterion_assertion_count": 5640,
-                    "evidence_anchor_count": 1128,
-                    "examined_failure_mode_count": 1128,
-                    "examined_omission_candidate_count": 1128,
-                    "examined_adjacency_count": 2715,
-                    "examined_required_adjacency_count": 2715,
+                    "target_vote_count": votes,
+                    "required_adjacency_candidate_count": required_adjacencies,
+                    "criterion_result_count": criterion_results,
+                    "criterion_anchor_binding_count": criterion_results,
+                    "criterion_assertion_count": criterion_results,
+                    "evidence_anchor_count": 2 * votes,
+                    "examined_failure_mode_count": 2 * votes,
+                    "examined_omission_candidate_count": 2 * votes,
+                    "examined_adjacency_count": PANEL.PANEL_SIZE * required_adjacencies,
+                    "examined_required_adjacency_count": PANEL.PANEL_SIZE * required_adjacencies,
                     "reviewer_added_adjacency_count": 0,
-                    "proof_limit_count": 564,
-                    "qualification_claim_count": 564,
+                    "proof_limit_count": votes,
+                    "qualification_claim_count": votes,
                 },
                 "review_contract_current": True,
                 "review_plan_current": True,
@@ -2921,7 +2929,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
                 "provenance_current": True,
                 "round_lifecycle_current": True,
                 "review_cost_current": True,
-                "review_cost": _full_fresh_review_cost(),
+                "review_cost": cost,
             },
         }
 
@@ -3032,7 +3040,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
         completeness.update(
             {
                 "fresh_target_count": 0,
-                "carried_forward_target_count": 188,
+                "carried_forward_target_count": PANEL.PROFESSIONAL_PACKAGE_COUNT,
                 "reviewer_pool_size": 0,
                 "review_cost": _all_carry_review_cost(),
             }
@@ -3044,12 +3052,14 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
             )
         )
         completeness["reviewer_pool_size"] = 3
+        completeness["qualification_summary"]["fresh_reviewer_pool_size"] = 3
         self.assertFalse(
             REGRESSION._professional_completeness_review_formal_ready(
                 completeness
             )
         )
         completeness["reviewer_pool_size"] = 0
+        completeness["qualification_summary"]["fresh_reviewer_pool_size"] = 0
         completeness["review_cost"]["canonical_capsule_input_bytes_proxy"] = 1
         self.assertFalse(
             REGRESSION._professional_completeness_review_formal_ready(
@@ -3072,7 +3082,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
         self.assertTrue(
             REGRESSION._professional_review_cost_policy_satisfied(
                 cost,
-                fresh_target_count=188,
+                fresh_target_count=PANEL.PROFESSIONAL_PACKAGE_COUNT,
                 carried_forward_target_count=0,
             )
         )
@@ -3090,7 +3100,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
         self.assertTrue(
             REGRESSION._professional_review_cost_policy_satisfied(
                 boundary,
-                fresh_target_count=188,
+                fresh_target_count=PANEL.PROFESSIONAL_PACKAGE_COUNT,
                 carried_forward_target_count=0,
             )
         )
@@ -3107,7 +3117,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
         self.assertFalse(
             REGRESSION._professional_review_cost_policy_satisfied(
                 plus_one,
-                fresh_target_count=188,
+                fresh_target_count=PANEL.PROFESSIONAL_PACKAGE_COUNT,
                 carried_forward_target_count=0,
             )
         )
@@ -3130,7 +3140,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
         self.assertFalse(
             REGRESSION._professional_review_cost_policy_satisfied(
                 floor_collision,
-                fresh_target_count=188,
+                fresh_target_count=PANEL.PROFESSIONAL_PACKAGE_COUNT,
                 carried_forward_target_count=0,
             )
         )
@@ -3146,6 +3156,10 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
         )
 
         mutations = {
+            "misassigned-carried-vote": lambda cost: cost.update(
+                fresh_vote_count=cost["fresh_vote_count"] + 1,
+                carried_forward_vote_count=cost["carried_forward_vote_count"] - 1,
+            ),
             "required-not-reduced": lambda cost: cost.update(
                 {
                     "full_rereview_deduplicated_capsule_input_bytes_proxy": cost[
@@ -3259,6 +3273,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
             if skill_id != target_id
         ][:39]
         fresh_set = set(fresh_ids)
+        carried_count = len(all_skill_ids) - len(fresh_ids)
         reason = (
             "Reviewer independently found a plausible responsibility boundary "
             "outside the machine-required candidate set."
@@ -3380,13 +3395,11 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
                 "summary": {
                     "review_cost": {
                         "fresh_vote_count": 3 * len(fresh_ids),
-                        "avoided_vote_count": 3 * (188 - len(fresh_ids)),
+                        "avoided_vote_count": 3 * carried_count,
                         "fresh_criterion_result_count": 30 * len(fresh_ids),
-                        "carried_criterion_result_count": 30
-                        * (188 - len(fresh_ids)),
-                        "effective_criterion_result_count": 5640,
-                        "avoided_criterion_result_count": 30
-                        * (188 - len(fresh_ids)),
+                        "carried_criterion_result_count": 30 * carried_count,
+                        "effective_criterion_result_count": 30 * len(all_skill_ids),
+                        "avoided_criterion_result_count": 30 * carried_count,
                         "canonical_capsule_input_bytes_proxy": actual_bytes,
                         "full_rereview_deduplicated_capsule_input_bytes_proxy": full_bytes,
                         "input_ratio_ppm": actual_bytes * 1_000_000 // full_bytes,
@@ -3526,7 +3539,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
             REGRESSION._professional_review_cost_policy_satisfied(
                 cost,
                 fresh_target_count=len(fresh_ids),
-                carried_forward_target_count=188 - len(fresh_ids),
+                carried_forward_target_count=carried_count,
             )
         )
         self.assertEqual(
@@ -3598,7 +3611,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
                 self.assertFalse(
                     REGRESSION._professional_review_cost_policy_satisfied(
                         cost,
-                        fresh_target_count=188,
+                        fresh_target_count=PANEL.PROFESSIONAL_PACKAGE_COUNT,
                         carried_forward_target_count=0,
                     )
                 )
