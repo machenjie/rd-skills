@@ -462,7 +462,11 @@ PROFESSIONAL_ADJACENCY_DISPOSITIONS = {
 }
 
 PROFESSIONAL_ADJACENCY_ALGORITHM = "catalog-semantic-overlap-v3"
-PROFESSIONAL_ADJACENCY_SELECTION_VERSION = "layered-required-candidates-v3"
+PROFESSIONAL_ADJACENCY_SELECTION_VERSION = "layered-required-candidates-v4"
+PROFESSIONAL_REGISTRY_ADJACENCY_CONTRACT = {
+    "registry_dependencies": "consumer-reviews-modifier-material",
+    "registry_neighbors": "both-directions-visible-and-membership-bound",
+}
 PROFESSIONAL_SOURCE_DECLARED_SELECTION_VERSION = (
     "directional-decision-bearing-code-span-v1"
 )
@@ -498,7 +502,7 @@ PROFESSIONAL_ADJACENCY_LAYERED_SIGNALS = tuple(
 PROFESSIONAL_ADJACENCY_TARGET_BUDGET_FORMULA = {
     "formula": "min(catalog-size-minus-one, mandatory-union-size-plus-retrieval-allowance)",
     "mandatory_union": ["registry-declared", "source-declared", "negative-route-conflict"],
-    "registry_authority": "bidirectional-bound-responsibility-contracts",
+    "registry_authority": "consumer-to-modifier-from-either-bound-declaration",
     "source_authority": "re-extracted-decision-bearing-source-ids",
     "conflict_authority": "recomputed-canonical-catalog-ranking",
     "retrieval_allowance": (
@@ -829,6 +833,7 @@ PROFESSIONAL_MATERIAL_RECORD_FIELDS = {
 }
 PROFESSIONAL_ADJACENCY_REVIEW_BINDING_FIELDS = {
     "required_candidate_ids",
+    "registry_neighbor_ids",
     "selection_contract_version",
 }
 PROFESSIONAL_SEMANTIC_RESPONSIBILITY_FIELDS = {
@@ -1676,7 +1681,7 @@ def _semantic_contract_projection() -> dict[str, Any]:
                 "total-score-desc",
                 "skill-id-asc",
             ],
-            "require_all_registry_declared": True,
+            **PROFESSIONAL_REGISTRY_ADJACENCY_CONTRACT,
             "require_all_source_declared": True,
             "source_declared_version": (
                 PROFESSIONAL_SOURCE_DECLARED_SELECTION_VERSION

@@ -173,6 +173,9 @@ PROFESSIONAL_HISTORICAL_V2_REVIEW_CONTRACT_FINGERPRINT = (
 PROFESSIONAL_HISTORICAL_ORDERLESS_REVIEW_CONTRACT_FINGERPRINT = (
     "da14d27a602cc1bc26cd200d2cf9f4093800600a82a25cf64189a28f3c2c5daf"
 )
+PROFESSIONAL_HISTORICAL_BIDIRECTIONAL_REVIEW_CONTRACT_FINGERPRINT = (
+    "89464c8c0a88dcd3f09dc7b3e6dba40f78593b2a1baf184bd6016dd243463f43"
+)
 PROFESSIONAL_HISTORICAL_BOUNDED_REVIEW_CONTRACT_FINGERPRINT = (
     "9943ec77eb92175c55350d8ddfdf673f089b54bbcd692e2c39876069317e9e3d"
 )
@@ -1844,10 +1847,27 @@ def _professional_adjacency_selection_contract(
         target_count=target_count, include_derivation=include_derivation,
     )
     contract["version"] = PROFESSIONAL_ADJACENCY_SELECTION_VERSION
+    del contract["require_all_registry_declared"]
+    contract.update(panel_contracts.PROFESSIONAL_REGISTRY_ADJACENCY_CONTRACT)
     contract.pop("maximum_required_candidates_per_target")
     contract["per_target_budget"] = copy.deepcopy(
         panel_contracts.PROFESSIONAL_ADJACENCY_TARGET_BUDGET_FORMULA
     )
+    return contract
+
+
+def _professional_adjacency_selection_contract_v3(
+    *, target_count: int, include_derivation: bool,
+) -> dict[str, Any]:
+    contract = _professional_adjacency_selection_contract_v2(
+        target_count=target_count, include_derivation=include_derivation,
+    )
+    contract["version"] = "layered-required-candidates-v3"
+    del contract["maximum_required_candidates_per_target"]
+    contract["per_target_budget"] = {
+        **panel_contracts.PROFESSIONAL_ADJACENCY_TARGET_BUDGET_FORMULA,
+        "registry_authority": "bidirectional-bound-responsibility-contracts",
+    }
     return contract
 
 
@@ -1965,6 +1985,7 @@ def _professional_required_adjacency_candidates(
     *,
     registry_declared_skills: list[str],
     source_declared_skills: list[str],
+    required_registry_skills: set[str] | None = None,
     overall_top_k: int | None = None,
     per_signal_top_k: int | None = None,
 ) -> list[dict[str, Any]]:
@@ -1994,7 +2015,12 @@ def _professional_required_adjacency_candidates(
             )
         reasons.setdefault(skill_id, set()).add(reason)
 
-    for skill_id in registry_declared_skills:
+    registry_neighbors = set(registry_declared_skills)
+    if required_registry_skills is None:
+        required_registry_skills = registry_neighbors
+    if not required_registry_skills <= registry_neighbors:
+        raise PanelReviewError("required Registry candidate is not a declared neighbor")
+    for skill_id in required_registry_skills:
         require(skill_id, "registry-declared")
     for skill_id in source_declared_skills:
         require(skill_id, "source-declared")
@@ -2019,7 +2045,7 @@ def _professional_required_adjacency_candidates(
         for row in positive[:per_signal_top_k]:
             require(row["skill_id"], f"signal-top-k:{signal_name}")
 
-    declared = set(registry_declared_skills) | set(source_declared_skills)
+    declared = registry_neighbors | set(source_declared_skills)
     return [
         {
             **ranking_by_id[skill_id],
@@ -2031,9 +2057,9 @@ def _professional_required_adjacency_candidates(
 
 
 def _professional_registry_adjacency(
-    targets: list[dict[str, Any]],
+    targets: list[dict[str, Any]], *, dependencies_only: bool = False,
 ) -> dict[str, set[str]]:
-    """Reconstruct both directions from bound responsibility contracts."""
+    """Resolve composition from either endpoint's bound declaration."""
     graph = {target["skill_id"]: set() for target in targets}
     for target in targets:
         name = target["skill_id"]
@@ -2042,16 +2068,21 @@ def _professional_registry_adjacency(
             for adjacent in _string_list(responsibility[field], label=f"{name}.{field}"):
                 if adjacent not in graph or adjacent == name:
                     raise PanelReviewError(f"{name}.{field} names unknown or self package: {adjacent}")
-                graph[name].add(adjacent)
-                graph[adjacent].add(name)
+                if field == "layer3_candidates":
+                    consumer, modifier = name, adjacent
+                else:
+                    consumer, modifier = adjacent, name
+                graph[consumer].add(modifier)
+                if not dependencies_only:
+                    graph[modifier].add(consumer)
     return graph
 
 
 def _professional_adjacency_target_limits(
-    targets: list[dict[str, Any]],
+    targets: list[dict[str, Any]], *, dependencies_only: bool = True,
 ) -> dict[str, int]:
     """Use bound declarations and already-validated canonical rankings."""
-    graph = _professional_registry_adjacency(targets)
+    graph = _professional_registry_adjacency(targets, dependencies_only=dependencies_only)
     known = set(graph)
     allowance = PROFESSIONAL_ADJACENCY_TOP_K + (
         PROFESSIONAL_ADJACENCY_PER_SIGNAL_TOP_K * len(PROFESSIONAL_ADJACENCY_LAYERED_SIGNALS)
@@ -2070,7 +2101,7 @@ def _professional_adjacency_target_limits(
 
 
 def _enforce_professional_adjacency_candidate_budget(
-    targets: list[dict[str, Any]], *, historical: bool = False,
+    targets: list[dict[str, Any]], *, historical: bool = False, dependencies_only: bool = True,
 ) -> None:
     counts = [
         len(target["routing_adjacency"]["required_candidates"])
@@ -2079,7 +2110,9 @@ def _enforce_professional_adjacency_candidate_budget(
     limits = (
         [PROFESSIONAL_ADJACENCY_MAX_REQUIRED_CANDIDATES_PER_TARGET] * len(targets)
         if historical else [
-            limit for _name, limit in _professional_adjacency_target_limits(targets).items()
+            limit for _name, limit in _professional_adjacency_target_limits(
+                targets, dependencies_only=dependencies_only,
+            ).items()
         ]
     )
     if any(count > limit for count, limit in zip(counts, limits, strict=True)):
@@ -2245,6 +2278,10 @@ def _professional_package_targets(
         targets.append(target)
     targets.sort(key=lambda item: item["skill_id"])
     direct_relationships = _professional_registry_adjacency(targets)
+    dependencies = (
+        direct_relationships if historical_schema2
+        else _professional_registry_adjacency(targets, dependencies_only=True)
+    )
     negative_route_match_version = (
         PROFESSIONAL_HISTORICAL_NEGATIVE_ROUTE_MATCH_VERSION
         if historical_schema2
@@ -2273,6 +2310,7 @@ def _professional_package_targets(
             ranking,
             registry_declared_skills=registry_declared_skills,
             source_declared_skills=source_declared_skills,
+            required_registry_skills=dependencies[name],
         )
         target["routing_adjacency"] = {
             "algorithm": PROFESSIONAL_ADJACENCY_ALGORITHM,
@@ -5718,11 +5756,22 @@ def _validate_professional_completeness_packet_v2(
         )
 
     target_names = set(skill_ids)
-    current_formula = (
+    registered_formula = (
         isinstance(packet_selection, _ProfessionalSchema3RegisteredSelection)
-        and packet_selection.get("version") == PROFESSIONAL_ADJACENCY_SELECTION_VERSION
+        and packet_selection.get("version") in {
+            "layered-required-candidates-v3",
+            PROFESSIONAL_ADJACENCY_SELECTION_VERSION,
+        }
     )
-    registry_graph = _professional_registry_adjacency(targets) if current_formula else {}
+    directional = (
+        registered_formula
+        and packet_selection["version"] == PROFESSIONAL_ADJACENCY_SELECTION_VERSION
+    )
+    registry_graph = _professional_registry_adjacency(targets) if registered_formula else {}
+    composition = (
+        _professional_registry_adjacency(targets, dependencies_only=True)
+        if directional else {}
+    )
     historical_aliases = all(
         "entry_fingerprint" in target["registry"] for target in targets
     ) and all(
@@ -5804,7 +5853,7 @@ def _validate_professional_completeness_packet_v2(
             raise PanelReviewError(
                 f"{label} declarations must be sorted, unique, and exclude self"
             )
-        if current_formula and registry_declared != sorted(registry_graph[target["skill_id"]]):
+        if registered_formula and registry_declared != sorted(registry_graph[target["skill_id"]]):
             raise PanelReviewError(f"{label}.registry_declared_skills differs from bound responsibility graph")
         declared_union = sorted(
             set(registry_declared) | set(source_declared)
@@ -5854,6 +5903,7 @@ def _validate_professional_completeness_packet_v2(
             ranking,
             registry_declared_skills=registry_declared,
             source_declared_skills=source_declared,
+            required_registry_skills=composition.get(target["skill_id"]),
             overall_top_k=selection_contract.get("overall_top_k"),
             per_signal_top_k=selection_contract.get("per_signal_top_k"),
         )
@@ -5906,7 +5956,9 @@ def _validate_professional_completeness_packet_v2(
                         f"{ranking_label}.signals.{signal_name} is invalid"
                     )
 
-    _enforce_professional_adjacency_candidate_budget(targets, historical=not current_formula)
+    _enforce_professional_adjacency_candidate_budget(
+        targets, historical=not registered_formula, dependencies_only=directional,
+    )
     historical_budget = expected_contract["adjacency_contract"][
         "required_candidate_selection"
     ]["maximum_required_candidates_total"]
@@ -10430,6 +10482,7 @@ def _professional_v3_registered_v2_projection(
         )
         registered_contracts = {
             current_registered_contract,
+            PROFESSIONAL_HISTORICAL_BIDIRECTIONAL_REVIEW_CONTRACT_FINGERPRINT,
             PROFESSIONAL_HISTORICAL_ORDERLESS_REVIEW_CONTRACT_FINGERPRINT,
             PROFESSIONAL_HISTORICAL_BOUNDED_REVIEW_CONTRACT_FINGERPRINT,
             PROFESSIONAL_HISTORICAL_V2_REVIEW_CONTRACT_FINGERPRINT,
@@ -10453,23 +10506,30 @@ def _professional_v3_registered_v2_projection(
         ).get("required_candidate_selection")
         if packet_contract_fingerprint in {
             current_registered_contract,
+            PROFESSIONAL_HISTORICAL_BIDIRECTIONAL_REVIEW_CONTRACT_FINGERPRINT,
             PROFESSIONAL_HISTORICAL_ORDERLESS_REVIEW_CONTRACT_FINGERPRINT,
             PROFESSIONAL_HISTORICAL_BOUNDED_REVIEW_CONTRACT_FINGERPRINT,
             PROFESSIONAL_HISTORICAL_V2_REVIEW_CONTRACT_FINGERPRINT,
         }:
             registered_schema3_selection = True
-            expected_historical_selection = (
-                (_professional_adjacency_selection_contract
-                 if packet_contract_fingerprint == current_registered_contract
-                 else _professional_adjacency_selection_contract_v2)(
-                    target_count=target_count,
-                    include_derivation=not legacy_selection,
-                )
+            selection_contract = {
+                current_registered_contract: _professional_adjacency_selection_contract,
+                PROFESSIONAL_HISTORICAL_BIDIRECTIONAL_REVIEW_CONTRACT_FINGERPRINT: _professional_adjacency_selection_contract_v3,
+            }.get(packet_contract_fingerprint, _professional_adjacency_selection_contract_v2)
+            expected_historical_selection = selection_contract(
+                target_count=target_count, include_derivation=not legacy_selection,
             )
             if historical_selection != expected_historical_selection:
                 raise PanelReviewError(
                     "professional completeness historical selection contract is invalid"
                 )
+            if packet_contract_fingerprint == PROFESSIONAL_HISTORICAL_BIDIRECTIONAL_REVIEW_CONTRACT_FINGERPRINT:
+                predecessor = _professional_v3_panel_contract(
+                    target_count=target_count, include_selection_derivation=not legacy_selection,
+                )
+                predecessor["adjacency_contract"]["required_candidate_selection"] = expected_historical_selection
+                if historical_panel_contract != predecessor:
+                    raise PanelReviewError("historical bidirectional panel contract is invalid")
         elif not isinstance(
             historical_selection, _ProfessionalHistoricalV1Selection
         ):
@@ -11369,6 +11429,7 @@ def _professional_v3_packet_state(
             PROFESSIONAL_NEGATIVE_ROUTE_MATCH_VERSION
             if packet_contract_fingerprint in {
                 panel_contracts.professional_review_contract_fingerprint(),
+                PROFESSIONAL_HISTORICAL_BIDIRECTIONAL_REVIEW_CONTRACT_FINGERPRINT,
                 PROFESSIONAL_HISTORICAL_BOUNDED_REVIEW_CONTRACT_FINGERPRINT,
             }
             else PROFESSIONAL_HISTORICAL_NEGATIVE_ROUTE_MATCH_VERSION
@@ -11383,8 +11444,9 @@ def _professional_v3_packet_state(
             and packet_contract_fingerprint
             not in {
                 panel_contracts.professional_review_contract_fingerprint(),
+                PROFESSIONAL_HISTORICAL_BIDIRECTIONAL_REVIEW_CONTRACT_FINGERPRINT,
                 PROFESSIONAL_HISTORICAL_ORDERLESS_REVIEW_CONTRACT_FINGERPRINT,
-            PROFESSIONAL_HISTORICAL_BOUNDED_REVIEW_CONTRACT_FINGERPRINT,
+                PROFESSIONAL_HISTORICAL_BOUNDED_REVIEW_CONTRACT_FINGERPRINT,
             }
         ),
     )

@@ -1261,18 +1261,28 @@ def professional_adjacency_review_binding(
     required_ids = [
         candidate["skill_id"] for candidate in context["required_candidates"]
     ]
-    return _canonical_adjacency_review_binding(
-        {
-            "required_candidate_ids": required_ids,
-            "selection_contract_version": version,
-        }
-    )
+    binding = {
+        "required_candidate_ids": required_ids,
+        "selection_contract_version": version,
+    }
+    if version == panel_contracts.PROFESSIONAL_ADJACENCY_SELECTION_VERSION:
+        # A consumer joining or leaving is a change to the modifier's
+        # relationship, even when its full material was never requested.
+        binding["registry_neighbor_ids"] = target["routing_adjacency"].get("registry_declared_skills")
+    return _canonical_adjacency_review_binding(binding)
 
 
 def _canonical_adjacency_review_binding(value: object) -> dict[str, Any]:
-    if not isinstance(value, Mapping) or set(value) != (
-        _ADJACENCY_REVIEW_BINDING_FIELDS
-    ):
+    if not isinstance(value, Mapping):
+        raise ProfessionalCarryForwardError(
+            "target adjacency carry fields are not canonical"
+        )
+    directional = (
+        value.get("selection_contract_version")
+        == panel_contracts.PROFESSIONAL_ADJACENCY_SELECTION_VERSION
+    )
+    fields = _ADJACENCY_REVIEW_BINDING_FIELDS
+    if set(value) != (fields if directional else fields - {"registry_neighbor_ids"}):
         raise ProfessionalCarryForwardError(
             "target adjacency carry fields are not canonical"
         )
@@ -1285,10 +1295,15 @@ def _canonical_adjacency_review_binding(value: object) -> dict[str, Any]:
         raise ProfessionalCarryForwardError(
             "target adjacency selection_contract_version must be non-empty"
         )
-    return {
+    result = {
         "required_candidate_ids": required_ids,
         "selection_contract_version": version,
     }
+    if directional:
+        result["registry_neighbor_ids"] = _sorted_unique_strings(
+            value["registry_neighbor_ids"], label="target adjacency registry_neighbor_ids"
+        )
+    return result
 
 
 def professional_fresh_adjacency_review_context(
@@ -1621,6 +1636,11 @@ def _validate_binding_catalog(
         adjacency = _canonical_adjacency_review_binding(
             binding.get("adjacency")
         )
+        neighbors = set(adjacency.get("registry_neighbor_ids", []))
+        if key in neighbors or not neighbors.issubset(bindings):
+            raise ProfessionalCarryForwardError(
+                f"binding {key} contains an unknown or self Registry neighbor"
+            )
         content_projection: dict[str, Any] = {
             "skill_id": key,
             "layer": binding["layer"],

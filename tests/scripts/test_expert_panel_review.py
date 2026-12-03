@@ -506,7 +506,7 @@ class ExpertPanelReviewTests(unittest.TestCase):
         packet = professional_support._bootstrap_packet()
         targets = PANEL._professional_v3_base_targets(packet["professional_targets"])
         limits = PANEL._professional_adjacency_target_limits(targets)
-        graph = PANEL._professional_registry_adjacency(targets)
+        graph = PANEL._professional_registry_adjacency(targets, dependencies_only=True)
         contract = PANEL._professional_adjacency_selection_contract()
         self.assertEqual(13, contract["per_target_budget"]["retrieval_allowance"])
         self.assertNotIn("maximum_required_candidates_per_target", contract)
@@ -529,13 +529,17 @@ class ExpertPanelReviewTests(unittest.TestCase):
         # exceeds the unchanged catalog ceiling. This isolates that guard.
         professionals = [target["skill_id"] for target in excessive if target["layer"] == "professional"]
         modifiers = [target["skill_id"] for target in excessive if target["layer"] != "professional"]
-        count = PANEL.PROFESSIONAL_ADJACENCY_MAX_REQUIRED_CANDIDATES_TOTAL // len(excessive) + 1
         for target in excessive:
             responsibility = target["registry"]["responsibility_contract"]
             responsibility["layer3_candidates"] = modifiers if target["layer"] == "professional" else []
             responsibility["used_by"] = [] if target["layer"] == "professional" else professionals
+            count = len(modifiers) if target["layer"] == "professional" else 0
             target["routing_adjacency"]["required_candidates"] = [{}] * count
-        self.assertTrue(all(count <= limit for limit in PANEL._professional_adjacency_target_limits(excessive).values()))
+        limits = PANEL._professional_adjacency_target_limits(excessive)
+        self.assertTrue(all(
+            len(target["routing_adjacency"]["required_candidates"]) <= limits[target["skill_id"]]
+            for target in excessive
+        ))
         with self.assertRaisesRegex(PANEL.PanelReviewError, "catalog budget exceeded"):
             PANEL._enforce_professional_adjacency_candidate_budget(excessive)
 
@@ -567,6 +571,44 @@ class ExpertPanelReviewTests(unittest.TestCase):
                 projected["source_fingerprints"]["professional_packages"] = PANEL._canonical_json_sha256(projected["professional_targets"])
                 with self.assertRaises(PANEL.PanelReviewError):
                     PANEL._validate_professional_completeness_packet_v2(projected, negative_route_match_version=PANEL.PROFESSIONAL_NEGATIVE_ROUTE_MATCH_VERSION)
+
+    def test_composition_from_either_endpoint_preserves_discovery_and_independent_selection(self) -> None:
+        targets = [
+            {"skill_id": name, "registry": {"responsibility_contract": {
+                "layer3_candidates": [], "used_by": [],
+            }}} for name in ("consumer", "modifier")
+        ]
+        for origin, field, neighbor in ((0, "layer3_candidates", "modifier"), (1, "used_by", "consumer")):
+            with self.subTest(field=field):
+                one_sided = copy.deepcopy(targets)
+                one_sided[origin]["registry"]["responsibility_contract"][field] = [neighbor]
+                self.assertEqual(
+                    {"consumer": {"modifier"}, "modifier": {"consumer"}},
+                    PANEL._professional_registry_adjacency(one_sided),
+                )
+                self.assertEqual(
+                    {"consumer": {"modifier"}, "modifier": set()},
+                    PANEL._professional_registry_adjacency(one_sided, dependencies_only=True),
+                )
+
+        packet = professional_support._bootstrap_packet()
+        by_id = {target["skill_id"]: target for target in packet["professional_targets"]}
+        modifier = by_id["beam-professional-usage"]["routing_adjacency"]
+        consumer = "engineering-change-analysis"
+        self.assertIn(consumer, modifier["declared_skills"])
+        self.assertIn(consumer, {row["skill_id"] for row in modifier["full_catalog_ranking"]})
+        self.assertNotIn(consumer, {row["skill_id"] for row in modifier["required_candidates"]})
+        selected = PANEL._professional_required_adjacency_candidates(
+            modifier["full_catalog_ranking"], registry_declared_skills=modifier["registry_declared_skills"],
+            required_registry_skills=set(), source_declared_skills=[consumer],
+        )
+        entry = next(row for row in selected if row["skill_id"] == consumer)
+        self.assertTrue(entry["declared"])
+        self.assertEqual(["source-declared"], entry["selection_reasons"])
+        forward = by_id[consumer]["routing_adjacency"]["required_candidates"]
+        self.assertIn("registry-declared", next(
+            row["selection_reasons"] for row in forward if row["skill_id"] == "beam-professional-usage"
+        ))
 
     def test_current_adjacency_formula_and_old_contract_cannot_be_interchanged(self) -> None:
         packet = professional_support._bootstrap_packet()
@@ -979,14 +1021,9 @@ class ExpertPanelReviewTests(unittest.TestCase):
             },
             actual_graph["implementation-structure-design"],
         )
-        self.assertEqual(48, len(domain_declarations))
-        self.assertEqual(
-            48,
-            sum(
-                source_id in actual_graph[adjacent_id]
-                for source_id, adjacent_id in domain_declarations
-            ),
-        )
+        self.assertTrue(domain_declarations)
+        for source_id, consumer_id in domain_declarations:
+            self.assertIn(source_id, actual_graph[consumer_id])
 
     def test_professional_source_declared_adjacency_covers_reviewed_directional_gaps(
         self,
@@ -1168,7 +1205,7 @@ Route current work to `candidate-a`.
             PANEL.PROFESSIONAL_ADJACENCY_ALGORITHM,
         )
         self.assertEqual(
-            "layered-required-candidates-v3",
+            "layered-required-candidates-v4",
             PANEL.PROFESSIONAL_ADJACENCY_SELECTION_VERSION,
         )
         self.assertEqual(5, PANEL.PROFESSIONAL_ADJACENCY_TOP_K)
@@ -1225,6 +1262,7 @@ Route current work to `candidate-a`.
                 for signal_name in PANEL.PROFESSIONAL_ADJACENCY_LAYERED_SIGNALS
             },
         }
+        composition = PANEL._professional_registry_adjacency(targets, dependencies_only=True)
         for target in targets:
             adjacency = target["routing_adjacency"]
             ranking = adjacency["full_catalog_ranking"]
@@ -1233,7 +1271,7 @@ Route current work to `candidate-a`.
                 for candidate in adjacency["required_candidates"]
             }
             declared_by_reason = {
-                "registry-declared": set(adjacency["registry_declared_skills"]),
+                "registry-declared": composition[target["skill_id"]],
                 "source-declared": set(adjacency["source_declared_skills"]),
             }
             for reason, declared_ids in declared_by_reason.items():
@@ -1251,7 +1289,7 @@ Route current work to `candidate-a`.
                 self.assertEqual(
                     candidate_id
                     in (
-                        declared_by_reason["registry-declared"]
+                        set(adjacency["registry_declared_skills"])
                         | declared_by_reason["source-declared"]
                     ),
                     candidate["declared"],
@@ -1885,6 +1923,7 @@ Route current work to `candidate-a`.
                 for layer in ("professional", "foundation", "domain")
             },
         )
+        composition = PANEL._professional_registry_adjacency(packet["professional_targets"], dependencies_only=True)
         for target in packet["professional_targets"]:
             self.assertTrue(target["required_expertise_tags"])
             self.assertEqual(
@@ -1900,7 +1939,8 @@ Route current work to `candidate-a`.
                 row["skill_id"]: row
                 for row in adjacency["required_candidates"]
             }
-            self.assertTrue(set(adjacency["declared_skills"]) <= set(candidates))
+            self.assertLessEqual(composition[target["skill_id"]] | set(adjacency["source_declared_skills"]), set(candidates))
+            self.assertLessEqual(set(adjacency["declared_skills"]), {row["skill_id"] for row in adjacency["full_catalog_ranking"]})
             self.assertEqual(
                 PANEL._professional_adjacency_selection_contract(),
                 adjacency["required_candidate_selection"],
@@ -2432,6 +2472,7 @@ Route current work to `candidate-a`.
     def test_orderless_schema3_is_auditable_but_cannot_authorize_current_or_carry(self) -> None:
         legacy = PANEL.PROFESSIONAL_HISTORICAL_NEGATIVE_ROUTE_MATCH_VERSION
         old_contract = PANEL.PROFESSIONAL_HISTORICAL_ORDERLESS_REVIEW_CONTRACT_FINGERPRINT
+        old_selection = PANEL._professional_adjacency_selection_contract_v2()
         targets = professional_support._synthetic_schema3_professional_targets()
         for target, field, text in (
             (targets[0], "trigger_signals", "runtime user and artifact provenance"),
@@ -2451,6 +2492,7 @@ Route current work to `candidate-a`.
                 ranking, registry_declared_skills=[], source_declared_skills=[]
             )
             adjacency.update(
+                required_candidate_selection=copy.deepcopy(old_selection),
                 document_frequency_filter=copy.deepcopy(filter_contract),
                 full_catalog_ranking=ranking,
                 full_catalog_ranking_fingerprint=PANEL._canonical_json_sha256(ranking),
@@ -2486,6 +2528,7 @@ Route current work to `candidate-a`.
             ),
             "limitations": PANEL._professional_v3_packet_limitations(),
         }
+        packet["panel_contract"]["adjacency_contract"]["required_candidate_selection"] = old_selection
         before = PANEL._canonical_json_sha256(packet)
         PANEL._professional_v3_packet_state(
             packet, validation_root=ROOT, artifact_path=None,
@@ -2513,6 +2556,9 @@ Route current work to `candidate-a`.
             )
         relabeled = copy.deepcopy(packet)
         relabeled["review_contract_fingerprint"] = PANEL._professional_evidence_review_contract_fingerprint()
+        relabeled["panel_contract"] = PANEL._professional_v3_panel_contract()
+        for target in relabeled["professional_targets"]:
+            target["routing_adjacency"]["required_candidate_selection"] = PANEL._professional_adjacency_selection_contract()
         with self.assertRaisesRegex(PANEL.PanelReviewError, "document_frequency_filter is stale"):
             PANEL._professional_v3_packet_state(
                 relabeled, validation_root=ROOT, artifact_path=None,

@@ -1535,6 +1535,32 @@ class ProfessionalCarryForwardTests(unittest.TestCase):
         )
         self.assertEqual([], plan["reasons_by_target"]["c"])
 
+    def test_reverse_consumer_membership_and_material_have_distinct_carry_effects(self) -> None:
+        targets = _catalog()
+        for target in targets:
+            adjacency = target["routing_adjacency"]
+            adjacency["required_candidate_selection"]["version"] = CONTRACTS.PROFESSIONAL_ADJACENCY_SELECTION_VERSION
+            neighbors = {"b": ["d"], "d": ["b"]}.get(target["skill_id"], [])
+            adjacency["registry_declared_skills"] = neighbors
+            adjacency["declared_skills"] = neighbors
+        bindings = CARRY.professional_review_bindings(targets)
+        snapshot = CARRY.professional_carry_snapshot(
+            bindings, review_contract_fingerprint=CONTRACT_FINGERPRINT
+        )
+        modified = copy.deepcopy(targets)
+        consumer = next(row for row in modified if row["skill_id"] == "b")
+        consumer["root"] = _material("b", "SKILL", "# b\n\nRequire two signatures before dispatch.\n")
+        plan = self._plan(modified, prior_snapshot=snapshot)
+        self.assertEqual(["a", "b"], plan["fresh_target_ids"])  # a's prior reviewer requested b.
+        self.assertIn("d", plan["carry_target_ids"])
+
+        modifier = next(row for row in targets if row["skill_id"] == "d")
+        modifier["routing_adjacency"]["registry_declared_skills"] = []
+        modifier["routing_adjacency"]["declared_skills"] = []
+        plan = self._plan(targets, prior_snapshot=snapshot)
+        self.assertEqual(["d"], plan["fresh_target_ids"])
+        self.assertEqual(["review-unit-binding-changed"], plan["reasons_by_target"]["d"])
+
     def test_duplicate_ballot_identity_cannot_form_complete_evidence(self) -> None:
         packet, ballots, decision = _prior_artifacts(self.targets)
         with self.assertRaisesRegex(
