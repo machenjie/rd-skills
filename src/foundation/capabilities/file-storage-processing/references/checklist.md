@@ -1,7 +1,7 @@
 # File Storage Processing Checklist
 
 - Select mode: upload intake, signed URL/download, large-file streaming, media/archive processing, lifecycle cleanup, or storage policy/encryption.
-- Inspect current upload/download routes, storage policy, processors, scanners, cleanup jobs, tests, repository inspection, prior task evidence, and validation freshness, recording source/diff/validation assumptions only after current source and fresh validation confirm them.
+- Inspect current upload and download routes, storage policy, processors, scanners, cleanup jobs, and tests. Earlier inspection results and task assumptions need confirmation from the current source, diff, and fresh validation.
 - Define allowed file classes, size limits, business purpose, retention, and privacy class.
 - Define object storage layout for raw, processed, quarantine, rejected, and deleted states.
 - Enforce authorization on upload, download, metadata, processing, and signed URL creation.

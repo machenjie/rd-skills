@@ -27,7 +27,7 @@ Define job identity, acceptance and commit boundaries, lifecycle, scheduling, co
 - **Bound concurrency and scheduling.** Derive worker, tenant, key, dependency, priority, fairness, deadline, and overlap controls from current side effects, capacity, and ordering requirements.
 - **Classify retry and cancellation outcomes.** Distinguish transient, permanent, unknown, and partial outcomes.
 - **Coordinate retry and cancellation with effects.** Preserve idempotency, aggregate retry budget, cancellation races, cleanup, and late completion behavior.
-- **Expose progress and terminal recovery.** Make status meaningful, monotonic where promised, attributable to current attempts, and connected to reconciliation, compensation, quarantine, manual repair, or accepted loss with an owner.
+- Tie each progress update to the current attempt and completed work, preserving monotonicity where promised. The owner of a terminal outcome chooses reconciliation, compensation, quarantine, manual repair, or accepted loss.
 - **Prove crash and overload paths.** Exercise duplicate acceptance, worker death, timeout, cancellation, retry exhaustion, poison input, queue saturation, and recovery relevant to the changed job.
 
 ## Anti-Patterns

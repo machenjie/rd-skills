@@ -27,7 +27,7 @@ Bound symptoms, calibrate hypotheses, establish reproduction or equivalent causa
 - **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits.
 - **Scale diagnostic structure to ambiguity and consequence.** Track competing hypotheses and elimination evidence when several mechanisms remain credible; a dedicated table is optional unless the task or incident policy requires it.
 - **Require a credible causal boundary before correction.** The smallest correction closes the verified mechanism, includes its regression oracle, and stays separate from broader improvement.
-- **Preserve uncertainty and freshness.** Tie claims to timestamps, versions, topology, configuration, and source identity; leave unresolved paths, stale evidence, and externally owned mechanisms with accountable next evidence.
+- **Preserve uncertainty and freshness.** Cite the timestamp, version, topology, configuration and source identity supporting each causal claim. For an unresolved path, stale evidence or an externally owned mechanism, name who can obtain the next observation and what it must establish.
 
 ## Anti-Patterns
 

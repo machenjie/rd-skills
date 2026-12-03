@@ -24,4 +24,6 @@ Use this reference when file-storage closure depends on validation freshness, pr
 
 - For a cloud bucket/IAM/KMS/CDN policy read, scanner update, or telemetry query, treat the operation as external or credential-scoped. Use bounded approved credentials where required for that operation.
 - Record scope, timestamp, redaction, and evidence owner for that policy read, scanner update, or telemetry query.
-- If bucket policy change, deletion, quarantine release, CDN purge, key rotation, scanner signature update, or production cleanup run, require explicit permission, rollback/containment path, stop condition, owner, and redaction rule.
+- Obtain explicit owner permission before changing a bucket policy, deleting objects, releasing quarantined files, or purging a CDN.
+- Key rotations, scanner signature updates, and production cleanup also require explicit owner permission.
+- For the proposed operation, record the stop condition, redaction rule, and rollback or containment path.

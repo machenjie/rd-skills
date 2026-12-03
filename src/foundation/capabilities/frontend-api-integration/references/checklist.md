@@ -1,7 +1,7 @@
 # Frontend API Integration Checklist
 
 - Select the integration mode and list current source evidence, including API client, schema, mocks, tests, current source, tests, and validation freshness limits.
-- For the changed UI surface, inventory each invoked read and write operation, including dynamically discovered or inaccessible operations recorded as residual scope for bounded lifecycle, retry, authentication, pagination, cache, and optimistic-update decisions.
+- Inventory each read and write invoked by the changed UI, including operations discovered at runtime. Inaccessible operations remain explicit residual scope for lifecycle, retry, authentication, pagination, cache, and optimistic-update decisions.
 - Define timeout, cancellation, request identity, current input/cursor binding, and stale response handling.
 - Define retry policy per operation class and confirm unsafe mutations require idempotency plus unknown-timeout handling.
 - Handle authentication expiry, refresh-once, refresh failure, protected cache clearing, sign-out, and permission changes.

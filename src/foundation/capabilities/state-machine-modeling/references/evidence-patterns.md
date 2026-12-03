@@ -18,7 +18,9 @@ Use this reference when state-machine closure depends on lifecycle graph freshne
 - **Strong evidence**: current domain/writer/event/migration/test paths inspected, command or review artifact named, exit code or status recorded, final-edit freshness stated, and proof limits named.
 - **Weak evidence**: diagram only, enum diff only, prior task evidence, happy-path transition test, or local search without writer/consumer coverage.
 - **Missing evidence**: no transition table, no illegal-transition proof, no timeout/recovery proof, no side-effect commit boundary, no migration mapping, or no owner for unverified writers.
-- **Invalid evidence**: pre-commit effect without proof of its accepted identity, ordering, and applicable rollback/replay/cancellation/reconciliation contract, terminal state can mutate through ordinary path, stale lifecycle memory accepted as fact, or stored state renamed without supported-reader and selected-recovery interpretation.
+- **Invalid evidence** includes a pre-commit effect whose identity, ordering or applicable recovery contract is unproved. Check the accepted rollback, replay, cancellation or reconciliation path for that effect.
+- Reject a model that permits ordinary writes to a terminal state, or treats a stale recollection of lifecycle rules as current fact.
+- For a renamed stored state, reject a mapping that omits how a supported reader or the selected recovery path interprets it.
 
 ## Tool Permission Boundary
 

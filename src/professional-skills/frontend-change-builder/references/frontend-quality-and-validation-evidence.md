@@ -4,7 +4,9 @@ Use this evidence-pattern Reference only for the named frontend-quality-and-vali
 
 ## Evidence Contract
 
-Record each loading, empty, success, error, validation, disabled, permission-denied, timeout, or partial state with its component or route, visible behavior, validator or test, artifact, result, proof, non-proof, and owner.
+Identify the affected states for each component or route. Check loading, empty, success, error, validation, disabled, permission-denied, timeout and partial states where applicable.
+
+For each state, describe what the user sees. Name the validator or test, link the resulting artifact and record its result. State what the evidence proves, what remains unverified and who owns the state.
 
 - Exercise public behavior through accessible queries; do not make private hooks, CSS selectors, snapshots, or mock counts the primary proof.
 - Bind cache, render, bundle, Core Web Vitals, request fan-out, memory cleanup, reliability, and performance claims to measurement or an explicit not-run risk.

@@ -23,7 +23,7 @@ Use only the checks relevant to the requested document or affected audience. A l
 
 - Stale examples are worse than missing examples.
 - Generated docs must be changed at their source.
-- A migration guide without version boundaries and an executable recovery path is incomplete; explain rollback limits and any validated restore, forward repair, or containment alternative.
+- Identify the versions covered by the migration guide. Document an executable recovery path and the limits of rollback. Where rollback cannot restore service, give the validated restore, forward repair, or containment procedure.
 
 ## Execution Checklist
 

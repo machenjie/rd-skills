@@ -10,7 +10,7 @@ Record these fields before approving an event flow:
 - `graph_claims`: producer-consumer edges, topic bindings, consumer groups, generated artifacts, or dependency paths accepted, rejected, or unknown; include command or report path.
 - `memory_claims`: prior topology, incident, migration, owner, SLA, or product consistency note accepted or rejected; include source/date when available.
 - `execution_claims`: tests, contract checks, replay drills, DLQ checks, lag/backpressure simulations, dashboard checks, logs, traces, or benchmarks used; include command, exit code, and report path.
-- `stale_evidence`: any scan, generated contract, runbook, dashboard screenshot, benchmark, validator, or memory note that predates a producer, consumer, topic, schema, partition key, DLQ, replay, observability, or rollout edit.
+- `stale_evidence` records which evidence predates a relevant change. Check scans, generated contracts, runbooks, dashboard screenshots, benchmarks, validators, and memory notes. Identify the invalidating change to a producer, consumer, topic, schema, partition key, dead-letter queue, replay, observability, or rollout.
 - `closure_decision`: approved, blocked, or approved only for inspected boundary, with unknown consumers, untested replay/lag scale, rollback note, and residual owner.
 
 ## Reconciliation Rules

@@ -9,7 +9,8 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when build graph
 
 **Use when**
 
-- Makefile make Ant Bazel Buck Pants Gradle Maven npm script pnpm yarn Turborepo Nx build graph generated artifact codegen strict deps remote cache remote execution hermetic build
+- A build graph or tool configuration changes. Examples include a Makefile for make, an Ant, Bazel, Buck, Pants, Gradle or Maven build, and npm scripts, pnpm, yarn, Turborepo or Nx.
+- The decision affects codegen or a generated artifact, strict dependency declarations, remote caching or execution, or build hermeticity.
 - undeclared dependency, generated source, generated source declaration, generator output source of truth, reproducible artifact, checksum, digest, build cache, action key, toolchain pin, local CI mismatch, make parallel, phony target, order-only dependency, bazel sandbox, classpath, sourcepath, output directory
 
 **Do not use when**

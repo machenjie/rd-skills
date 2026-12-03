@@ -23,5 +23,7 @@ Use this reference when relational database closure depends on validation freshn
 - Add unverified-consumer or recovery risk when material.
 - Add a handoff when closure crosses an owner boundary.
 
-- If production DDL, live backfill, index build, destructive migration, or report consumer change, record environment, owner approval, stop condition, rollback or containment path, and redaction rule.
+- Identify the environment and obtain owner approval before applying production DDL, running a live backfill, or building an index.
+- Destructive migrations and changes to report consumers also require approval for the identified environment.
+- Record the stop condition, rollback or containment path, and redaction rule for the proposed operation.
 - If production query, telemetry, or warehouse/report inspection, keep access read-only or approved-connector-scoped, aggregate sensitive labels, and redact tenant/user/secret-bearing fields.

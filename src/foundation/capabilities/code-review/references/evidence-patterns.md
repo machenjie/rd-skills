@@ -17,7 +17,7 @@ Use this reference when code-review closure depends on finding-to-fix traceabili
 
 - **Strong evidence**: current requirement, final diff or fixed snapshot, source/config/lock/generated files inspected, command or artifact named, exit code or manual status recorded, final-edit freshness stated, and proof limits named.
 - **Weak evidence**: old CI output, one-file diff glance, unverified memory, generic checklist statement, typecheck without behavior mapping, or style-only comments on a behavior change.
-- **Missing evidence**: no requirement, no scoped-code-to-evidence map, no high-risk non-findings, no validation command/status, no line evidence, no fresh affected validation after fix or an unresolved required independent judgment, or no owner for accepted risk.
+- **Missing evidence** includes a missing requirement, code-to-evidence map, line citation, or account of high-risk paths inspected without findings. Check that the validation command and its status are recorded. After a fix, look for a fresh check of the affected behavior. Record any outstanding required independent judgment and any accepted risk without an owner.
 - **Invalid evidence**: "LGTM", author-only self-review for high-risk change, hallucinated API accepted without source proof, stale validation after final edit, or inaccessible report.
 
 ## Handoff Evidence Shape

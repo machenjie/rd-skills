@@ -1065,7 +1065,7 @@ foundation_skills:
       matcher_evidence: [analysis-action, service-split-open, independent-ownership, operational-cost]
       negative_families: [lexical-near-miss, explicit-anti-or-adjacent, alternate-professional-owner, analysis-authority-invalid]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
-    output_contract: ["service split decision to approve, reject, or defer with business and runtime boundaries; code, data, contract, release, and incident ownership; source-of-truth and consistency authority; and dependency and contract transitions. The decision includes phased migration, mixed-version behavior, rollback, retirement, and exit conditions; failure-isolation and operability readiness; validation evidence and proof limits; rejection/defer reasons; and residual owners"]
+    output_contract: ["State the split decision (approve, reject, or defer), business and runtime boundaries, and reasons for rejection or deferral.", "Identify code, data, contract, release, and incident owners, the source of truth, and consistency authority.", "Map dependency and contract changes by phase, including mixed-version behavior, rollback, retirement, and exit conditions.", "Cite failure-isolation and operational-readiness evidence, its proof limits, and owners of residual risks."]
     escalation_signals: ["Poor splits create distributed transactions and coordination overhead"]
     reference_index:
       - path: "references/benchmarks-and-patterns.md"

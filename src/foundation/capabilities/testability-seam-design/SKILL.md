@@ -11,7 +11,9 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when behavior ne
 
 - testability seam planning
 - testability seam
-- testability seam public behavior boundary dependency injection fake stub mock spy characterization private helper not exported deterministic clock randomness UUID external IO reset observation contract
+- The task needs a testability seam at a public behavior boundary using dependency injection, a fake, stub, mock, or spy.
+- The task calls for a characterization test of behavior behind a private helper that is not exported. Observe that behavior through the public boundary.
+- The test needs a deterministic clock, controlled randomness or UUID generation, or isolation from external I/O. The seam defines its reset and observation contract.
 
 **Do not use when**
 

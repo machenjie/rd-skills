@@ -33,7 +33,8 @@ Load this reference when delivery, ordering, replay, consistency, backpressure, 
 
 ## Operability, Limits, And Routing
 
-- Bound telemetry labels and expose publish/consume rate, age/lag, retries, duplicates/conflicts, failure/DLQ class, processing duration and replay progress only for the changed path; map signals to an owner/runbook action.
+- Instrument the changed path with bounded label values. Track publish and consume rates, event age, consumer lag, retries, and duplicates or conflicts. Include failure or dead-letter classes, processing duration, and replay progress where relevant.
+- Assign each signal an owner and specify the runbook action it should trigger.
 - Inspect current producers, schemas, brokers/config, consumers, offsets/inboxes, effects, tests and runbooks. Static source cannot prove hidden consumers, broker/provider guarantees, production ordering, irreversible replay or recovery capacity.
 - Route fact semantics to `domain-event-modeling`, commit order to `transaction-consistency`, idempotency to `idempotency-retry-design`, broker topology to `message-queue-design`, consumers to `consumer-impact-analysis`, signals to `observability`, and public schema change to `data-api-contract-changer`.
 

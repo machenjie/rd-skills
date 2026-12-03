@@ -14,11 +14,9 @@ Dev/evaluation-only reference for `skill-efficacy-benchmark`. Load only for an e
 | Validation freshness | When the benchmark changes a body, reference, registry, Agent Profile, fixture, report, or Runtime build output, map that surface to a post-final-edit validator or residual owner. |
 | Context cost | Record measured token/turn/elapsed values or `not_collected`; proxy tokens and turn counts are not live user experience. |
 
-Use the Core-owned behavior metric set and directions. It covers routing path,
-Agent Profile, primary and Layer 3 selection, Domain false positives/negatives,
-fallback and boundary stability, justified Review routing, independent
-judgment, required-specialist recall/FNR, concrete defects and reachable
-mechanisms, fresh validation, unnecessary repeat review, and context cost. A score without a negative case or behavior difference is not
+Use the Core-owned behavior metric set and directions. Evaluate routing with the selected path, Agent Profile, primary Skill, Layer 3 choices, Domain false positives and negatives, and fallback and boundary stability.
+
+For Review, assess routing justification, independent judgment, required-specialist recall and false-negative rate. Verify that reported defects have reachable mechanisms and fresh validation. Track unnecessary repeat reviews and context cost. A score without a negative case or behavior difference is not
 efficacy evidence. Preserve per-case outcomes: no aggregate improvement can
 offset a NEW regression, and partial success is not demonstrated improvement.
 

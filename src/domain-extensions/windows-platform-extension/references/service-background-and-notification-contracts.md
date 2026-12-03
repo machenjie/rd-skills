@@ -27,6 +27,8 @@ Official Microsoft Learn pages below were accessed on 2026-07-24.
 
 ## Source Limits
 
-These rolling pages do not select the service Professional, establish repository
-service topology, accounts, recovery policy, package identity, notification
-consent, production availability, or release approval.
+The linked pages describe Windows APIs. Main selects the service Professional
+from the task and its owner. Claims about service topology, accounts or recovery
+policy need repository or deployment evidence. Claims about package identity or
+notification consent need target-environment evidence. Use operational evidence
+for production availability and the release owner’s decision for approval.

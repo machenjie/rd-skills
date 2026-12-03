@@ -22,8 +22,8 @@ Define stable external error identity, classification, safe detail, retry and re
 ## High-Value Rules
 
 - **Give each code one stable decision meaning.** Bind it to a caller-relevant condition, scope, authoritative source, and expected handling rather than an implementation exception or free-text message.
-- **Separate classification dimensions.** Model validation, absence, conflict, permission, dependency, transient, permanent, unknown, and partial outcomes plus retryability, user action, and support action independently where consumers need them.
-- **Keep messages safe and adaptable.** Preserve machine identity outside localized text, expose only detail needed for correction or correlation, and avoid secrets, object existence, internal identifiers, stack data, and topology.
+- Classify validation, absence, conflict, permission, and dependency conditions, distinguishing transient, permanent, unknown, or partial outcomes where relevant. Model retryability, user action, and support action independently where consumers need those decisions.
+- Preserve machine-readable identity across translations and limit displayed detail to what the caller needs for correction or correlation. Exclude secrets, disclosures of object existence, internal identifiers, stack data, and topology.
 - **Map at the owning boundary.** Translate internal causes to domain or external meaning once the necessary context is available, then apply transport semantics from the current protocol contract without leaking implementation categories.
 - **Handle aggregate and field errors deterministically.** Define ordering, duplicates, paths, nested causes, partial success, and truncation so clients can render and act without parsing prose.
 - **Preserve compatibility and unknown handling.** Treat code removal, reuse, changed retry meaning, changed field association, and newly introduced values as consumer contract changes with a mixed-version path.

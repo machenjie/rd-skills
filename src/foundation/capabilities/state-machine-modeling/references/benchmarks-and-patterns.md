@@ -22,7 +22,9 @@ Use a simple transition table and one enforcing authority by default. Hierarchic
 - Run irreversible external effects after commit through an idempotent boundary or a documented proven alternative. For an accepted remote-success-before-commit sequence, prove effect identity and the applicable rollback, replay, cancellation, or reconciliation path across the failure window.
 - When an in-progress state can fail or stall, distinguish each applicable failure and recovery outcome.
 - Give recovery an authorized transition, repair command, compensation, or owned runbook instead of relying only on direct database editing.
-- For state-machine behavior changed by the current task, test applicable initial/terminal states and the changed valid transitions; select invalid origin/actor/guard, stale-version/duplicate-trigger, timeout/recovery, side-effect-ordering, and stored-state-compatibility cases from the affected lifecycle risk.
+- Test the changed valid transitions and the applicable initial and terminal states.
+- Use the affected lifecycle risk to select invalid origins, actors or guards and stale-version or duplicate-trigger cases.
+- Include timeout, recovery, side-effect ordering and stored-state compatibility wherever that risk applies.
 - Source inspection proves only the entry points searched; local tests do not prove every producer, real scheduler/broker timing, production interleaving, or mixed-version rollout. Name those limits and owners.
 
 Reject scattered status assignments, pre-commit effects without an accepted identity and recovery contract, copied graphs from a similar object, new values without compatibility handling, and recovery paths without authorization/audit.

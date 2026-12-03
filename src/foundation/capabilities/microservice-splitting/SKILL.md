@@ -17,7 +17,7 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when a service s
 
 ## Skill Role
 
-Approve, reject, or defer a service split from business/data ownership, contract stability, failure isolation, deployability, rollback, and operating capacity. Own the integrated decision and transition exit criteria while named specialists retain their mechanisms. Evaluate the selected benefit, such as coupling reduction, fault or resource isolation, against distributed-system and operating cost; honor proven hard compliance or data-boundary constraints without requiring coupling reduction as a universal benefit.
+Approve, reject, or defer a service split from business/data ownership, contract stability, failure isolation, deployability, rollback, and operating capacity. Own the integrated decision and transition exit criteria while named specialists retain their mechanisms. Compare the selected benefit, such as reduced coupling or improved fault or resource isolation, with distributed-system and operating costs. A proven compliance or data-boundary constraint can require separation independently of those benefits.
 
 ## High-Value Rules
 
@@ -25,10 +25,10 @@ Approve, reject, or defer a service split from business/data ownership, contract
 - Extract only behind a versioned API, gRPC, or event contract that excludes ORM and domain internals.
 - An independently deployed service names accountable service, release, and incident owners before production. Accepted service levels, failure modes, or platform policy determine its SLO, alert, dashboard, runbook, capacity, and escalation artifacts.
 - Select transaction boundaries through `transaction-consistency`: keep work local or prove the accepted atomic or recoverable cross-participant protocol, including identity, ordering, timeout, participant failure, and recovery limits.
-- A new synchronous call defines timeout, failure, cancellation, and observability behavior; add retry, circuit breaking, bulkheads, or degradation only when dependency criticality, overload, and failure tests justify them.
+- Define timeout, failure, cancellation, and observability behavior for every new synchronous call. Add retries, circuit breaking, bulkheads, or degradation only when dependency criticality, overload, and failure tests justify the mechanism.
 - Approve a split only when current evidence rejects viable in-process alternatives.
 - Integrate accepted outputs from `module-boundary-design`, `data-api-contract-changer`, `transaction-consistency`, `reliability-observability-gate`, `security-privacy-gate`, and `delivery-release-gate`, with each specialist retaining its mechanism.
-- Define a reviewable transition covering current/target authority, phases, old/new reads, writes, traffic, mixed-version proof, rollback/forward-fix triggers, retirement, per-phase validation, observable exit conditions, evidence links, proof limits, and residual owners.
+- Plan the transfer of read, write, and traffic authority between the old and new paths for each migration phase. Define the mixed-version checks, observable exit conditions, and triggers for rollback, forward repair, or retirement.
 
 ## Anti-Patterns
 
@@ -44,7 +44,10 @@ Escalate splits crossing financial, entitlement, inventory, identity, regulated-
 
 ## Output Contract
 
-- service split decision to approve, reject, or defer with business and runtime boundaries; code, data, contract, release, and incident ownership; source-of-truth and consistency authority; and dependency and contract transitions. The decision includes phased migration, mixed-version behavior, rollback, retirement, and exit conditions; failure-isolation and operability readiness; validation evidence and proof limits; rejection/defer reasons; and residual owners
+- State the split decision (approve, reject, or defer), business and runtime boundaries, and reasons for rejection or deferral.
+- Identify code, data, contract, release, and incident owners, the source of truth, and consistency authority.
+- Map dependency and contract changes by phase, including mixed-version behavior, rollback, retirement, and exit conditions.
+- Cite failure-isolation and operational-readiness evidence, its proof limits, and owners of residual risks.
 
 ## Targeted References
 

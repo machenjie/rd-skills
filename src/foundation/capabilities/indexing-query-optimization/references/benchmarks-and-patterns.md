@@ -47,7 +47,7 @@ After adding an index:
 - Slow-query repair: telemetry identifies the normalized query, plan shows scan/sort cost, proposed index maps to one query, and before/after plan proves the improvement.
 - New read path: repository method or SQL builder is inspected, query predicates and sort order are stable, index plan is justified, and pagination semantics are compatible with callers.
 - Index drop: usage evidence covers a sufficient window, undocumented callers are searched, rollback path is documented, and post-drop monitoring is defined.
-- N+1 repair: trace shows query count per request, ORM call site is fixed through eager loading or batching, and any remaining index need is separately justified.
+- For an N+1 repair, trace query counts per request before and after applying eager loading or batching at the ORM call site. Justify any remaining index proposal with evidence from its query.
 - Write-heavy table: read benefit is compared with write rate, storage growth, maintenance/vacuum overhead, build risk, and SLO budget.
 ## Anti-Patterns To Reject
 - Index on every filterable column with no named query.

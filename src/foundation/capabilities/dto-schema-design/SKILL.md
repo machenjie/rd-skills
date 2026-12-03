@@ -22,18 +22,24 @@ Design versioned transfer contracts that decouple API, event, form, SDK, view, a
 ## High-Value Rules
 
 - **DTOs are contract boundaries, not internal models.** A database migration, ORM rename, or domain refactor must not automatically rename or expose DTO fields.
-- **Request DTOs validate before domain logic.** An explicit allowlisted mapper forbids request autobinding and derives unknown-field rejection or ignoring from the governing protocol, trust boundary, and compatibility policy.
+- Validate request DTOs before domain logic with an explicit allowlisted mapper and automatic request binding disabled. The governing protocol, trust boundary, and compatibility policy determine whether unknown fields are rejected or ignored.
 - **Null, absent, empty, and defaulted are different states.** For each nullable or optional field, specify whether `null`, missing, empty string/list/object, and default value mean clear, no-op, unknown, not-applicable, or zero-content.
 - **Required and optional are semantic decisions.** Required means the DTO cannot be interpreted without the field. Optional fields still need absence semantics, examples, and compatibility rules.
 - **Serialization format drives field conventions.** JSON and GraphQL normally use `camelCase`; Protobuf uses `snake_case`; XML/SOAP may use `PascalCase`. Mixed conventions in one DTO require a migration rationale.
-- **Field types must be exact enough for the risk.** Money uses exact decimals or scaled integers with ISO/non-ISO currency or asset identity, authoritative scale, and explicit precision, rounding, overflow, and validation. Time fields preserve instant, future local date/time with zone/DST policy, or date-only meaning; identifiers stay stable/opaque and enums define unknown handling.
+- Choose each field's representation from its meaning and how consumers use it.
+  | Field | Representation and validation |
+  | --- | --- |
+  | Money | Exact decimal or scaled integer with ISO currency, non-ISO currency, or other asset identity. Authoritative scale and validation rules for precision, rounding, and overflow |
+  | Time | Instant, date only, or future local time with a specified time zone and daylight-saving policy |
+  | Identifier | Stable, opaque value |
+  | Enum | Explicit consumer behavior for unknown values |
 - **Schema evolution is compatibility-first.** Add optional fields safely; treat removal, rename, type change, optional-to-required, validation tightening, and semantic change as breaking until proven otherwise.
 - **Sensitive and permission-dependent fields are explicit.** Define allowed consumers, redaction or filtering, and denied-case validation for tenant, permission, PII, financial, health, token, and audit fields.
 
 ## Anti-Patterns
 
-- DTO stability is a client contract commitment; a storage or domain rename is not proof that a public DTO may change.
-- Distinguish missing, `null`, empty, and defaulted values before compatibility or validation decisions.
+- Renaming a public DTO field solely because its storage or domain counterpart changed exposes clients to an unreviewed contract change.
+- Treating a missing field as an explicit `null`, empty value, or default collapses distinct client operations.
 
 ## Stop Conditions
 

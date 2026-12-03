@@ -11,7 +11,9 @@ Use when the logging/error mechanism remains unresolved; skip when current polic
 - **Minimize sensitive content.** Exclude secrets and raw bodies by default, and transform personal or regulated fields according to current policy.
 - **Bound content expansion.** Bound message, stack, collection, key, and payload expansion.
 - **Control volume and cardinality at the source.** Derive event rate, level, sampling, aggregation, dynamic labels, and hot-path detail from current diagnostic need, cost, and incident consequence.
-- **Separate diagnostics from audit records.** Identify the security-relevant outcome, accepted audit dependency, unresolved semantics, integrity, retention, access, sink, or durability, named specialist handoff, and gap without claiming protected-record closure.
+- **Separate diagnostics from audit records.** Name the security-relevant outcome and the accepted audit dependency.
+- Record unresolved audit requirements for semantics, integrity, retention, access, sink, or durability.
+- Hand each open gap to a named specialist. A protected-record claim stays open until its requirements are verified.
 - Reject logging the same exception at each layer when it produces duplicate noise without additional ownership or action.
 - Reject storing raw requests, tokens, personal data, stack detail, or dynamic high-cardinality values merely because they might help later.
 - Reject treating a fallback or retry as success while the original failure, final disposition, or lost effect cannot be reconstructed.

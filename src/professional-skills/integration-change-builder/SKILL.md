@@ -31,7 +31,7 @@ description: "Use `analysis-agent` or `task-agent` for shared-contract or delive
 ## Professional Decision Rules
 
 - Keep integration decisions within declared owners, inputs, stops, and outputs.
-- Align producer, consumer, provider, version, and applicable credential contracts; when the provider/protocol uses signing, bind its exact signed representation before changing the adapter or resolving implementation conflicts.
+- Align the producer, consumer, and provider contracts, including versions and applicable credential requirements. If the provider or protocol uses signing, bind its exact signed representation before changing the adapter or resolving implementation conflicts.
 - Define timeout, retry, idempotency, ordering, verification, replay, unknown-outcome, partial-failure, compensation, and reconciliation behavior at the owning boundary.
 - Validate the integrated diff, credential containment, mapping compatibility, and recovery behavior across affected consumers; isolated component success is insufficient.
 

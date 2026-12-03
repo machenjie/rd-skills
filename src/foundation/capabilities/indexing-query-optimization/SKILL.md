@@ -28,7 +28,7 @@ Define beneficiary-query identity, plan evidence, data distribution, index or qu
 - **Account for write and lifecycle cost.** Compare each candidate's insert and update amplification, storage, cache pressure, lock or build behavior, replication, maintenance, backup, and removal ownership.
 - **Make pagination stable under change.** Define deterministic ordering, tie breakers, cursor meaning, visibility, duplicates, omissions, and behavior when rows are inserted, deleted, or updated between pages.
 - **Challenge plan stability.** Validate relevant cardinality skew, hot tenants, parameter sensitivity, stale statistics, range extremes, cold cache, and supported engine variations.
-- **Roll out with observable comparison.** Capture before and after plans and workload evidence, regression signals, fallback or removal path, and limits separating local measurement from production capacity.
+- Compare plans and workload evidence before and after rollout, noting regression signals and the limits on production capacity claims. The rollout plan also specifies how to fall back or remove the index.
 
 ## Anti-Patterns
 

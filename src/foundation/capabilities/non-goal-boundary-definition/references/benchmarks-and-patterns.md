@@ -20,6 +20,6 @@ Version boundaries name current and future actors, clients, and data plus old an
 
 Reject schedule-only non-goals, “security/performance/rollback later” when required for current correctness, speculative shared scaffolding, hidden TODOs, and deferred work with no owner/trigger. A not-present check proves only the inspected current diff/build; it cannot guarantee future work stays excluded. Repository topology does not prove scope authority, and a roadmap note is not an accepted requirement.
 
-Record conflict resolution when a non-goal contradicts acceptance, policy, data/contract compatibility, or an invariant; escalate to the owner rather than silently choosing the narrower scope.
+When a proposed non-goal conflicts with acceptance criteria, policy, data or contract compatibility, or an invariant, escalate the conflict to the scope owner. Record the owner's resolution before narrowing the scope.
 
 Route blocking scope authority to `requirement-clarification` and traceable brief updates to `requirement-structuring`. Route pass/fail exclusion checks to `acceptance-standard-definition` and `quality-test-gate`. Route consumer/version boundaries to `version-compatibility`, data/release exclusions to their Professional owners, and accepted sequencing to `task-dag-planner`.

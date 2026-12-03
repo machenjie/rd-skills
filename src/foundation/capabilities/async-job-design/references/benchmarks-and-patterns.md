@@ -50,4 +50,7 @@ Retries preserve the original job/message identity plus trace, correlation and c
 
 Route broker topology to message-queue-design and key/retry math to idempotency-retry-design. Route commit/effect order to transaction-consistency or data-side-effect-flow-tracing, and event semantics to domain-event-modeling. Route capacity to performance-budgeting and telemetry/runbooks to observability or reliability-observability-gate. Route sensitive payload/identity risk to security-privacy-gate.
 
-Reject fire-and-forget durable outcomes, success before enqueue commit, unversioned long-lived payloads, cross-tenant priority starvation, unowned DLQs, process-kill cancellation, latest-code-only workflow replay, overlapping side-effecting ticks, and full-speed bulk replay.
+- Confirm the enqueue has committed before reporting success for durable work. A fire-and-forget submission gives the caller no durable outcome. Version long-lived payloads.
+- Prevent cross-tenant priority starvation and overlapping scheduled runs with side effects.
+- Assign an owner to dead-letter queues. Confirm cancellation from durable job state even when the worker process has stopped.
+- Replay workflows against compatible code versions and pace bulk replay.

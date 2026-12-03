@@ -39,7 +39,9 @@ Define the symptom, hypothesis, profiler selection, representative comparison, m
 
 ## Stop Conditions
 
-Escalate unrepresentative comparison, unknown overhead, unauthorized or unstoppable production capture, unresolved artifact sensitivity/lifecycle, non-dominant bottlenecks, weakened protections, or changes to public contracts, schemas, external boundaries, capacity controls, or restart policy.
+Escalate an unrepresentative comparison, unknown profiling overhead or a proposed optimization that misses the dominant bottleneck. Escalate a production capture that lacks authorization or a stop mechanism, and any unresolved sensitivity or lifecycle question about its artifacts.
+
+Escalate any proposal that weakens existing protections. Involve the responsible owner before changing a public contract, schema, external boundary, capacity control or restart policy.
 
 ## Output Contract
 

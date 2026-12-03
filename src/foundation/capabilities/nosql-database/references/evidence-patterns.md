@@ -22,5 +22,5 @@ Use this reference when NoSQL closure depends on validation freshness, prior sou
 - For each final NoSQL decision, cite current command, query, test, report, or owner-review evidence.
 - Otherwise, mark the decision not run and name its residual risk.
 
-- If live table change, backfill, TTL enablement, index creation, replay, or repair job, record environment, owner approval, stop condition, rollback or pause path, and redaction rule.
+- Before changing a live table, running a backfill, enabling TTL or creating an index, record the environment and owner approval. Include the stop condition, rollback or pause path, and redaction rule. Apply the same controls before running a replay or repair job.
 - If production telemetry, cloud console, or data query, keep access read-only or approved-connector-scoped, aggregate sensitive labels, and redact tenant/user/secret-bearing fields.

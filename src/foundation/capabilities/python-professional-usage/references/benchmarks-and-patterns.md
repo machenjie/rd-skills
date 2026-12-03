@@ -16,7 +16,8 @@ This reference isolates Python import, async, resource, typing, mutability, seri
 
 ## Decision Limits
 
-- Repository conventions select mechanisms; prior task evidence may identify a fragile boundary, while current source and post-edit checks determine whether the selected claim remains supportable.
+- Select the Python mechanism using current repository conventions.
+- Treat prior evidence as a pointer to fragile boundaries. Current source and post-edit checks establish what the changed code supports.
 - Type-checker results apply to the configured program and accepted suppressions; they do not establish runtime input or serialization safety.
 - An async test establishes the exercised schedule and cancellation point, not arbitrary scheduler interleavings or hidden library behavior.
 - Import, fork/spawn, and reload behavior depends on actual process entrypoints and deployment configuration.

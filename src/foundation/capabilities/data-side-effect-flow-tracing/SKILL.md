@@ -27,7 +27,7 @@ Trace data authority and side effects through validation, mapping, decisions, st
 - **Bind repeat behavior to logical identity.** Define duplicate requests, retries, replay, concurrent writers, late results, and whether each side effect is idempotent, deduplicated, compensated, reconciled, or prohibited.
 - **Preserve unknown outcomes.** Treat timeout, cancellation, crash, and lost acknowledgement as unresolved when commit status is not proven, and locate the authority that can reconcile before repeat action.
 - **Include negative and cleanup effects.** Trace denied and failed paths, resource release, rollback, compensating actions, tombstones, deletion, and observation so failure cannot leave hidden durable state.
-- **Prove the flow with current evidence.** Combine source and configuration reachability, focused tests or fault injection, persisted-state checks, emitted effects, and unverified external paths with residual owners.
+- Trace reachable source and configuration paths, then verify persisted state and emitted effects with focused tests or fault injection. Assign a residual owner to each external path that remains unverified.
 
 ## Anti-Patterns
 

@@ -6,7 +6,7 @@ Use this reference when object-identification closure depends on validation fres
 
 ## Ownership And Writer Scan
 
-Inspect defining, creating, mutating, merging, splitting, renaming, exposing, and translating paths: handlers, jobs, migrations, support tools, persistence hooks/SQL, replayers, schemas, events, provider/UI/read models, policies, tenant filters, audits, docs, and generated clients. Record accepted/rejected writers, translation-only boundaries, and unsearched external or generated writers.
+Identify where the object is defined, created, changed, merged, split or renamed. Trace writes through handlers, jobs, migrations, support tools, persistence hooks, SQL and replayers. Follow exposure and translation through schemas, events, provider models, UI models, read models and generated clients. Check policies, tenant filters, audits and documentation for competing claims. Record accepted/rejected writers, translation-only boundaries, and unsearched external or generated writers.
 
 ## Object-Claim-To-Validation Map
 
@@ -25,7 +25,10 @@ Inspect defining, creating, mutating, merging, splitting, renaming, exposing, an
 - Treat repository inspection, prior task evidence, old incidents, prior naming decisions, generated schemas, and docs as selectors until current source and fresh validation confirm them.
 - Accept prior "this table is the object", "resource equals aggregate", "term owner is known", or "writer path is unique" claims only when current source, schemas, tests, events, and owners still match.
 - Mark evidence stale after edits to object names, identity fields, lifecycle states, writer paths, schemas, generated clients, events, docs, reports, or validation outputs.
-- For each final object-identification claim, cite current command, test, report, or owner-review evidence. Coverage includes the selected classification, rejected alternatives, identity or value equality and immutability, lifecycle, aggregate/invariants, writer authority, relationship, mappings, and downstream handoff; unsupported claims retain `not_run` and residual risk.
+- For each final object-identification claim, cite current command, test, report, or owner-review evidence.
+- Record the selected classification and the rejected alternatives. Explain identity or value equality and the applicable immutability rules.
+- Trace the lifecycle, aggregate invariants, writer authority, relationships and mappings to the downstream handoff.
+- Mark each unsupported claim `not_run` and state its residual risk.
 - After final object/schema edits, validate mapping, permission, persistence, event, generated-client, and read-model surfaces; skipped adjacent consumers and unknown writers remain explicit proof limits.
 
 - If data migration, object merge/split, production writer disablement, or event replay, record environment, owner approval, stop condition, rollback plan, and redaction rule.

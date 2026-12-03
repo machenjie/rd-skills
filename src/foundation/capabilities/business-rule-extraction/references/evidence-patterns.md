@@ -10,5 +10,6 @@ Use this reference when business-rule closure depends on rule-to-validation mapp
 - **Rule change readiness:** prove rule-to-validation map, owner review, implementation location, release blocker, stale command status, and residual risk owner.
 
 ## Evidence Rules
-- For each accepted rule claim, record its authoritative source or owner, freshness, and exact proof; add validator/report evidence, material proof limits, and a next step when validation or closure remains incomplete.
+- For each accepted rule, cite the authoritative source or owner, when the evidence was current, and the exact observation supporting the claim.
+- If validation or closure remains incomplete, cite the available validator or report, state what it leaves unproved, and name the next check.
 - prior task evidence, repository inspection, old tickets, support notes, spreadsheets, and generated summaries are discovery inputs only until current source, owner review, or validation confirms the rule.

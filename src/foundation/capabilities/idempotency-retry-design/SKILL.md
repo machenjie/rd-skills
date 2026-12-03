@@ -32,7 +32,9 @@ Define operation identity, record/effect coordination, unknown outcomes, late re
 
 ## Stop Conditions
 
-Escalate ambiguous identity, uncoordinated record/effect, unresolved unknown outcomes, protection shorter than replay, unproved tenant/principal binding, or unowned terminal work involving money, permissions, inventory, legal records, or irreversible effects.
+Escalate if the retry identity is ambiguous or its tenant or principal binding is unproved. Escalate if the idempotency record and business effect are uncoordinated, the outcome remains unknown, or the protection expires before replay ends.
+
+Escalate unowned terminal work when it affects money, permissions, inventory or legal records, or when its effects are irreversible.
 
 ## Output Contract
 

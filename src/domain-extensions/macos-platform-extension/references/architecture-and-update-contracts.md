@@ -7,9 +7,8 @@ Official Apple Developer pages below were accessed on 2026-07-24.
 
 ## Architecture Decision
 
-- Read claimed architectures and deployment target from repository build and
-  release configuration; inspect every app, framework, plug-in, XPC service,
-  helper, and bundled executable in the final artifact.
+- Read the supported architectures and deployment target from the repository's build and release configuration.
+- Check every app, framework, plug-in, XPC service, helper, and bundled executable in the shipped artifact against those claims.
 
 ## Update and Compatibility Decision
 

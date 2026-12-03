@@ -16,7 +16,9 @@ Load for a named choice among model separation, mapping placement, semantic pres
 
 ## Selection Rules
 
-- Compare DDD evidence that transport, domain, persistence, event, and view models represent different facts with CQRS intent, anti-corruption mapping, and direct reuse for the active boundary.
+- Use domain-driven design to compare the business facts represented by transport, domain, persistence, event, and view models.
+- Check whether CQRS read and write models serve different intents. Direct reuse fits only where meaning and intent match.
+- Where they diverge, compare an explicit boundary mapper with an anti-corruption layer based on the translation required.
 - Assign translation, allowlisted fields, boundary defaults, validation, policy, serialization, and persistence to named owners.
 - Preserve null, absent, empty, zero, false, unknown, not-applicable, server-default, client-omitted, enum, and value-object meaning.
 - Keep generated models reproducible and handwritten policy outside generated output.

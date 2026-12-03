@@ -16,7 +16,8 @@ Load this Reference for a named fixture ownership, isolation, privacy, determini
 ## Isolation, Privacy, And Determinism
 
 - Inventory created rows, documents, keys, queue/DLQ items, files, notifications, sessions, and external records. Clean only an owned transaction, namespace, resource, or TTL scope. Prove or disclose residue.
-- Control clocks, zones, locales, randomness, IDs, prefixes, ordering, timers, workers, and environment state when the oracle depends on them; a repeated seed proves only that seed.
+- Control the inputs the oracle relies on. Fix the clock, time zone, locale, randomness, IDs, and prefixes where relevant. Control ordering, timers, workers, and environment state when they affect the result.
+- Report which seed was exercised. Repeating it establishes reproducibility for that seed alone.
 - Use synthetic reserved-domain identities and provider-approved values.
 - Label inert secret/cookie fixtures and preserve tested parsing, expiry, signature, `SameSite`, domain, or path semantics.
 - Keep usable credentials and production samples out. Any protected-data exception needs approved purpose, de-identification, minimization, access/encryption, retention/deletion, mapping-risk review, and owner.

@@ -9,8 +9,11 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when Linux proce
 
 **Use when**
 
-- Linux systemd systemd-resolved journald cgroup namespace procfs sysfs signal handling daemon pid file PID 1 ulimit file descriptor socket permission sudo root capability seccomp service restart
-- distro kernel init container runtime cgroup v2 unit file EnvironmentFile TimeoutStopSec User Group WorkingDirectory OOM fd exhaustion resolver /etc/hosts /etc/resolv.conf search domain ndots mount tmpfs logrotate privileged port SELinux AppArmor
+- Linux service behavior depends on systemd, journald or service restart. Process lifecycle depends on signal handling, a daemon, a PID file or PID 1.
+- Isolation and resource access depend on cgroups, namespaces, procfs, sysfs, ulimit, file descriptors or socket permissions. Check privilege boundaries involving sudo, root, capabilities or seccomp.
+- A distro, kernel, init system, container runtime or cgroup v2 changes execution. Inspect relevant unit file settings such as EnvironmentFile, TimeoutStopSec, User, Group and WorkingDirectory.
+- Runtime failures involve OOM, file descriptor exhaustion, mounts, tmpfs or logrotate. Name resolution depends on systemd-resolved, /etc/hosts or /etc/resolv.conf settings such as the search domain and ndots.
+- Access depends on a privileged port or on SELinux or AppArmor policy.
 
 **Do not use when**
 

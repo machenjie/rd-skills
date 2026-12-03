@@ -4,7 +4,7 @@
 
 **Do not load when:** the provider contract and accepted task already determine a bounded adapter change with no material delivery or failure-mode choice.
 
-Derive thresholds from the current repository/provider baseline, representative workload, user/business objective, platform policy, and measured evidence; queues, retries, circuit breakers, throttles, shadowing, and reconciliation are candidates, not defaults.
+Derive thresholds from repository and provider baselines, a representative workload, and the user or business objective. Check them against platform policy and measured evidence. Consider queues, retries, circuit breakers, or throttles for the identified constraint. Select shadowing or reconciliation only when the integration evidence justifies it.
 
 ## Decision Questions
 

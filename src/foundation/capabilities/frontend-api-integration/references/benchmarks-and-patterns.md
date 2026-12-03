@@ -29,7 +29,7 @@ Choose cursor/keyset, offset, or bounded static pagination from mutation rate, s
 
 ## Evidence And Proof Limits
 
-Inspect current clients, generated schema/types, cache/query wrappers, auth interceptors, components/routes, network mocks, and tests. Contract-aligned fixtures prove only represented responses; local timing tests do not prove production latency, provider retry behavior, browser cancellation, deployed auth coordination, or unknown consumers.
+Inspect current clients, generated schema/types, cache/query wrappers, auth interceptors, components/routes, network mocks, and tests. Contract-aligned fixtures establish behavior only for the responses they represent. Local timing tests measure the exercised client path. Production latency, provider retries, browser cancellation, and deployed authentication coordination need evidence from those boundaries. Unknown consumers remain outside the test scope.
 
 Reject blind mutation retries, refresh loops, unvalidated JSON entering render state, and raw server/provider errors. Also reject caches surviving identity changes, hand-written impossible fixtures, offset paging without an instability decision, and stale responses that can overwrite current UI.
 

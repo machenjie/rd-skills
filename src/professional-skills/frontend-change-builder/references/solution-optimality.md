@@ -4,7 +4,7 @@
 
 **Do not load when:** the change has no experience/runtime tradeoff, or current design-system and repository patterns already determine the bounded implementation.
 
-Derive thresholds from the current repository baseline, representative device/network/workload, user/business objective, platform policy, and measured evidence; bundle budgets, Core Web Vitals, memoization, workers, and code splitting are not universal defaults.
+Derive thresholds from the repository baseline, a representative device, network and workload, the user or business objective, and platform policy. Use measurements to justify any bundle budget or Core Web Vitals target. Use the measured constraint to decide whether memoization, workers or code splitting would help.
 
 ## Decision Questions
 

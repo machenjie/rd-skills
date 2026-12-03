@@ -9,7 +9,9 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when deleting de
 
 **Use when**
 
-- cleanup deletion governance deletion path dead code caller search runtime generated reflection references feature flag removal fallback expiry compatibility branch deprecated API expand contract cleanup telemetry unused rollback cleanup issue
+- Retire dead code, deprecated APIs, feature flags, expired fallbacks, or compatibility branches after an expand-contract migration.
+- Trace callers, including runtime, generated, and reflection-based references that can reach the deletion path.
+- Use telemetry to check disuse and rollback needs before closing the cleanup issue.
 
 **Do not use when**
 

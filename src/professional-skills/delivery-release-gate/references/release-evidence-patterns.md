@@ -8,7 +8,8 @@ Use this reference when a release plan needs concrete proof for approval, rollba
 - **Migration or backfill:** record forward command, rollback command or forward-fix decision, old/new version compatibility, lock/runtime impact, reconciliation signal, and owner.
 - **Helm, Kubernetes, or IaC:** record rendered diff or plan, policy/security review boundary, state lock or GitOps sync status, apply command, rollback scope, drift check, and unowned external state.
 - **Canary or post-release watch:** record promotion and abort thresholds, request volume, SLO/error/latency signal, watch owner, duration, dashboard/report artifact, and rollback trigger.
-- **Incident or regulated release:** record approval, incident role split, mitigation versus resolution, customer communication owner, deploy audit event, SBOM/scan evidence, retention owner, and freshness date.
+- **Incident release.** Record who owns each incident role and who communicates with customers. Distinguish mitigation from resolution.
+- **Incident or regulated release.** Record approval and the deployment audit event. Add SBOM or scan evidence where policy requires it. Name the retention owner and date the release evidence.
 
 ## Closure Rules
 - Every accepted release proof names command or pipeline, validator when available, output/report artifact, exit code or status, evidence freshness, and evidence limit.

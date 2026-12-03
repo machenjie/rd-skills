@@ -11,7 +11,9 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when constructio
 
 - dependency wiring lifecycle
 - dependency wiring lifecycle checks
-- dependency wiring lifecycle composition root constructor injection factory provider service locator lifecycle scope singleton reusable client pool startup validation shutdown cleanup test override circular dependency configuration driven wiring
+- Dependency wiring decisions involve the composition root, constructor injection, a factory or provider, or a service locator.
+- Lifecycle scope determines whether to use a singleton or a reusable client pool.
+- Startup validation, shutdown cleanup, a test override, or a circular dependency depends on configuration-driven wiring.
 
 **Do not use when**
 

@@ -9,8 +9,10 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when Protobuf sc
 
 **Use when**
 
-- JSON Schema YAML XML TOML CSV CPE Protobuf Avro Parquet schema registry parser compatibility parser serializer deserializer serialization wire format storage format field evolution compatibility generated model golden fixture
-- protobuf field number reserved field enum value wire type breaking change old reader new writer YAML safe loader YAML 1.1 YAML 1.2 scalar coercion TOML type strictness
+- A change touches a schema registry or the format contract for JSON Schema, YAML, XML, TOML, CSV, CPE, Protobuf, Avro or Parquet.
+- A change affects parser, serializer or deserializer compatibility with the wire or storage format. Field evolution may also affect generated models or golden fixtures.
+- A Protobuf change alters a field number, reserved field, enum value or wire type. Check for a breaking change when an old reader consumes a new writer’s output.
+- YAML behavior depends on safe loading or on scalar coercion in YAML 1.1 and 1.2. TOML changes may depend on type strictness.
 - duplicate key unknown field boolean timestamp XML canonicalization size depth limit parser differential CPE normalization version matching
 
 **Do not use when**

@@ -13,7 +13,9 @@ Use this benchmark-pattern Reference only when multiple exposure paths or rotati
 
 ## Exposure Comparison
 
-- **Source/history, CI/build, and client artifacts:** bind searched/history scope, runner trust, permissions, representative logs, caches/artifacts/images, public-prefix rules, bundles/source maps/CDN, credential authority, containment, rotation, rebuild, and version retirement.
+- **Source and history.** Record which source paths and history the search covered.
+- **CI and client exposure.** Check runner trust and permissions. Trace possible copies in representative logs, caches, build artifacts and images. Check public-prefix rules and what reached client bundles, source maps or the CDN.
+- **Recovery.** Identify who controls the credential. For exposed copies, record containment, credential rotation, rebuild and retirement of affected versions.
 - **Observability/support and secret stores:** bind safe fields, representative payloads, sink audience/retention/deletion, principal/operation scope, audit source, recovery window, and break-glass authority.
 - **Backups/offline consumers:** bind consumer inventory, copy policy, job cadence, adoption/revoke criteria, recovery, and residual usable copies.
 

@@ -23,4 +23,6 @@ Use this reference when side-effect flow closure depends on validation freshness
 - For reachable side-effect edges changed in the traced flow, map the effect and ordering claims to fresh evidence and state proof limits. Add hidden-effect or same-pattern scans, validation commands, prior-claim decisions, tool-output artifacts, and residual risks when the selected inputs and flow risk trigger them.
 
 - If staging replay, integration sandbox, failure injection, queue/cache/file cleanup rehearsal, record data class, stop condition, cleanup, accepted recovery or irreversible limits, and applicable redaction.
-- If production replay, live provider call, queue mutation, cache purge, file delete, admin/support action, or connector write, require actual authority, a bounded effect and stop condition, and applicable data protection. Bind recovery to the accepted rollback, compensation, reconciliation, forward repair, containment, or explicit irreversible outcome.
+- Confirm authority before a production replay, live provider call, or admin or support action. Queue mutations, cache purges, file deletions, and connector writes require the same check.
+- Define the authorized effect, its stop condition, and the applicable data protections.
+- Bind recovery to the accepted rollback, compensation, reconciliation, forward repair, containment, or explicit irreversible outcome.

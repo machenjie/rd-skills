@@ -21,5 +21,6 @@ Use this reference when integration-testing closure depends on repository inspec
 - **Missing evidence**: no boundary map, accepted test-data decision, seam cleanup verification, failure path, relevant auth denial, command/status, or owner for not-run validation.
 - **Invalid evidence**: mocked primary seam presented as integration proof, catch-all HTTP stub, shared uncontrolled production/staging dependency, stale generated fixture, or inaccessible report.
 
-- If shared sandbox, cloud emulator, connector, credential-backed provider, staging dependency, destructive cleanup, or migration-backed integration run, require explicit scope, redaction, rollback/cleanup, stop condition, and retained-output boundary.
+- Before an integration run uses a shared sandbox, cloud emulator, connector, credential-backed provider, or staging dependency, define its scope and stop condition. Apply the same checks before running migrations or destructive cleanup.
+- Specify redaction, what output may be retained, and how to roll back or clean up the run.
 - Classify the mapped risk as real boundary, accepted data lifecycle, disposable non-data infrastructure, failure path, calibrated substitute, auth scope, or freshness.
