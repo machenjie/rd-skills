@@ -154,6 +154,7 @@ IMPACT_004_SCRIPT_CASES = {
         "direct_producer_ids": ["eval-skill-professionalism"],
         "test_modules": [
             "tests/scripts/test_affected_professionalism.py",
+            "tests/scripts/test_affected_professionalism_chain.py",
             "tests/scripts/test_capability_coverage_red.py",
             "tests/scripts/test_deterministic_report_contracts.py",
             "tests/scripts/test_eval_skill_professionalism.py",
@@ -769,14 +770,17 @@ class ImpactGraphResolutionTests(unittest.TestCase):
         )
 
     def test_affected_professionalism_tests_follow_every_exact_source_owner(self) -> None:
-        test_module = "tests/scripts/test_affected_professionalism.py"
+        test_modules = {
+            "tests/scripts/test_affected_professionalism.py",
+            "tests/scripts/test_affected_professionalism_chain.py",
+        }
         for path in (
             "scripts/eval-core-principles.py",
             "scripts/eval-skill-professionalism.py",
         ):
             with self.subTest(path=path):
                 result = self._resolve([("M", path)])
-                self.assertIn(test_module, result["selected_test_modules"])
+                self.assertLessEqual(test_modules, set(result["selected_test_modules"]))
 
     def test_skill_and_reference_are_strict_subsets_without_full_professionalism(self) -> None:
         total = len(CORE_CONTRACTS["principle_acceptance_contract"]["producers"])
@@ -1150,6 +1154,7 @@ class ImpactGraphResolutionTests(unittest.TestCase):
                 [],
                 [
                     "tests/scripts/test_affected_professionalism.py",
+                    "tests/scripts/test_affected_professionalism_chain.py",
                     "tests/scripts/test_eval_core_affected.py",
                     "tests/scripts/test_eval_core_principles.py",
                 ],
@@ -1343,6 +1348,7 @@ class ImpactGraphResolutionTests(unittest.TestCase):
         self.assertEqual(
             [
                 "tests/scripts/test_affected_professionalism.py",
+                "tests/scripts/test_affected_professionalism_chain.py",
                 "tests/scripts/test_eval_core_affected.py",
                 "tests/scripts/test_impact_graph_git.py",
             ],
@@ -1357,7 +1363,8 @@ class ImpactGraphResolutionTests(unittest.TestCase):
                 ],
                 "contract": [],
                 "governance": [
-                    "tests/scripts/test_affected_professionalism.py"
+                    "tests/scripts/test_affected_professionalism.py",
+                    "tests/scripts/test_affected_professionalism_chain.py",
                 ],
                 "release": [],
             },
