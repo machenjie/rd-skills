@@ -173,28 +173,63 @@ class ContextAdmissibilityTests(unittest.TestCase):
                     self._authority(professional=document)
 
     def test_uncapped_selected_union_measures_four_or_more_independent_files(self) -> None:
-        report = CONTEXT_EVAL.evaluate()["admissible_context_compositions"]
-        self.assertGreaterEqual(
-            report["inventory"]["maximum_selected_reference_count"],
-            4,
+        owner = "backend-change-builder"
+        row = self._row(self.professional, "professional_skills", owner)
+        selected = {
+            (owner, "references/backend-output-and-gates.md"),
+            (owner, "references/proactive-triggers.md"),
+            (owner, "references/professional-modes.md"),
+            (owner, "references/solution-optimality.md"),
+        }
+        entries = [
+            (owner, entry)
+            for entry in CONTEXT_EVAL._eligible_reference_entries(row, "task-agent")
+            if (owner, entry["path"]) in selected
+        ]
+        authority = self._authority()
+        envelopes, *_ = CONTEXT_EVAL._reference_envelopes(entries, authority)
+        self.assertEqual(1, len(envelopes))
+        references = [(name, entry["path"]) for name, entry in envelopes[0]]
+        self.assertCountEqual(selected, references)
+
+        plan = VALIDATION.reference_context_staged_plan(
+            authority,
+            references=references,
+            path="direct",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            available_carrier_fields=[],
+            receipt_replayed=True,
+            brief_current=False,
+            review_fresh=False,
         )
-        self.assertEqual(
-            1, report["inventory"]["maximum_loaded_reference_count"]
-        )
-        self.assertGreater(
-            report["inventory"]["required_output_receipt_count"], 0
-        )
-        self.assertEqual(
-            0, report["inventory"]["required_output_receipt_failure_count"]
-        )
-        self.assertEqual(0, report["inventory"]["dropped_reference_obligation_count"])
-        self.assertEqual([], report["errors"])
-        self.assertTrue(
-            all(
-                maximum is not None
-                for maximum in report["max_by_budget_class"].values()
+        self.assertTrue(plan["reachable"], plan["failure_id"])
+        self.assertCountEqual(selected, map(tuple, plan["selected_union"]))
+        self.assertCountEqual(selected, map(tuple, plan["loaded_union"]))
+        required_outputs = {
+            (name, entry["path"]): entry["required_output"] for name, entry in entries
+        }
+        measured = []
+        receipts = []
+        for stage in plan["stages"]:
+            self.assertEqual(1, len(stage["loaded_references"]))
+            reference = tuple(stage["loaded_references"][0])
+            receipt = {
+                "reference": list(reference),
+                "required_outputs": required_outputs[reference],
+            }
+            self.assertEqual([receipt], stage["required_output_receipts"])
+            receipts.append(receipt)
+            component = CONTEXT_EVAL._file_component(
+                "targeted_reference", ROOT / row["path"] / reference[1]
             )
-        )
+            measurement = CONTEXT_EVAL._measure_context(
+                [component], budget_class="task"
+            )
+            self.assertGreater(measurement["total_tokens"], 0)
+            measured.append(reference)
+        self.assertCountEqual(selected, measured)
+        self.assertCountEqual(receipts, plan["required_output_receipts"])
 
     def test_v3_authority_projects_named_problems_sequences_and_co_triggers(self) -> None:
         authority = self._authority()
