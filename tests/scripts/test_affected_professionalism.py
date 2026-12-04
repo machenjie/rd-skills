@@ -16,6 +16,9 @@ from unittest import mock
 from tests.scripts.affected_test_support import core_fixture_symbols
 
 
+FULL_TEST_RESOURCE_CLASS = "heavy"
+
+
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
 if str(SCRIPTS) not in sys.path:
