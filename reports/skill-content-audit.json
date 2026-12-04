@@ -25583,9 +25583,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "17b9f78f774ab3aa932314ce609d61a736288d2c87f58d1adef465dc18e9509b",
+        "content_fingerprint": "5574a8f0983aa70b4b156770f66ff2ccdb41e0b3063f38b0e4f54a0551742e73",
         "document_context": {
-          "line_count": 12,
+          "line_count": 15,
           "line_offset": 0,
           "lines": [
             {
@@ -25614,31 +25614,43 @@
             },
             {
               "line": 7,
-              "text": "- Pair static rules, semantic-tree, and contrast checks with manual keyboard, focus, scaling, motion, and representative assistive-technology journeys."
+              "text": "- Pair automated checks with manual verification of the affected property, interaction, or journey."
             },
             {
               "line": 8,
-              "text": "- Record requirement authority, tools and versions, journeys, findings, unresolved scope, supported presentation settings, and explicit proof limits."
+              "text": "- For contrast, measure the rendered foreground and background pair in affected states and themes. When color conveys meaning, verify its non-color cue."
             },
             {
               "line": 9,
-              "text": "- Treat WCAG 2.2 as web-content criteria, APG as informative, and rolling W3C mobile and Windows guidance within their recorded version and platform limits."
+              "text": "- Inspect affected semantics in the accessibility tree. Exercise any affected assistive-technology journey with a representative tool."
             },
             {
               "line": 10,
-              "text": "- Do not infer native-client certification from WCAG or usability from an accessibility tree, automated scan, contrast result, screenshot, or one screen-reader run."
+              "text": "- Exercise affected keyboard and focus paths. For scaling or motion changes, test the relevant supported settings."
             },
             {
               "line": 11,
-              "text": ""
+              "text": "- Record requirement authority, tools and versions, journeys, findings, unresolved scope, supported presentation settings, and explicit proof limits."
             },
             {
               "line": 12,
+              "text": "- Treat WCAG 2.2 as web-content criteria, APG as informative, and rolling W3C mobile and Windows guidance within their recorded version and platform limits."
+            },
+            {
+              "line": 13,
+              "text": "- Do not infer native-client certification from WCAG or usability from an accessibility tree, automated scan, contrast result, screenshot, or one screen-reader run."
+            },
+            {
+              "line": 14,
+              "text": ""
+            },
+            {
+              "line": 15,
               "text": "Return automated and human evidence, validation plan, findings, proof limits, and residual risk."
             }
           ],
-          "sha256": "17b9f78f774ab3aa932314ce609d61a736288d2c87f58d1adef465dc18e9509b",
-          "text": "# Accessibility Verification Evidence\n\nUse this evidence-pattern Reference only for the named accessibility-verification-evidence decision.\n\n## Evidence Contract\n\n- Pair static rules, semantic-tree, and contrast checks with manual keyboard, focus, scaling, motion, and representative assistive-technology journeys.\n- Record requirement authority, tools and versions, journeys, findings, unresolved scope, supported presentation settings, and explicit proof limits.\n- Treat WCAG 2.2 as web-content criteria, APG as informative, and rolling W3C mobile and Windows guidance within their recorded version and platform limits.\n- Do not infer native-client certification from WCAG or usability from an accessibility tree, automated scan, contrast result, screenshot, or one screen-reader run.\n\nReturn automated and human evidence, validation plan, findings, proof limits, and residual risk.\n"
+          "sha256": "5574a8f0983aa70b4b156770f66ff2ccdb41e0b3063f38b0e4f54a0551742e73",
+          "text": "# Accessibility Verification Evidence\n\nUse this evidence-pattern Reference only for the named accessibility-verification-evidence decision.\n\n## Evidence Contract\n\n- Pair automated checks with manual verification of the affected property, interaction, or journey.\n- For contrast, measure the rendered foreground and background pair in affected states and themes. When color conveys meaning, verify its non-color cue.\n- Inspect affected semantics in the accessibility tree. Exercise any affected assistive-technology journey with a representative tool.\n- Exercise affected keyboard and focus paths. For scaling or motion changes, test the relevant supported settings.\n- Record requirement authority, tools and versions, journeys, findings, unresolved scope, supported presentation settings, and explicit proof limits.\n- Treat WCAG 2.2 as web-content criteria, APG as informative, and rolling W3C mobile and Windows guidance within their recorded version and platform limits.\n- Do not infer native-client certification from WCAG or usability from an accessibility tree, automated scan, contrast result, screenshot, or one screen-reader run.\n\nReturn automated and human evidence, validation plan, findings, proof limits, and residual risk.\n"
         },
         "document_id": "src/foundation/capabilities/accessibility-inclusive-design/references/accessibility-verification-evidence.md#reference",
         "document_part": "reference",
@@ -40671,7 +40683,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "dbb208a4ddb62f4fbc9fa02bca5546835088af2416c6cb465f1c6b919e33dbc6",
+        "content_fingerprint": "d670aefc0a43b4a9400cd9cd71fb86a22cf1499cef8971f5d1270ec87d840307",
         "document_context": {
           "line_count": 42,
           "line_offset": 4,
@@ -40842,11 +40854,11 @@
             },
             {
               "line": 42,
-              "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims require synchronized overlap or contention artifacts | No interleaving or ownership claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+              "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | A safety or progress claim needs evidence for overlapping work, ownership, contention, or a repaired wait cycle | No interleaving, ownership, contention, or progress claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "dbb208a4ddb62f4fbc9fa02bca5546835088af2416c6cb465f1c6b919e33dbc6",
-          "text": "\n# concurrency-control\n\n## Registry Trigger\n\n**Use when**\n\n- control concurrent writes races locks leases optimistic conflicts and queues\n\n**Do not use when**\n\n- no task-local concurrency control decision is required\n\n## Skill Role\n\nPreserve named invariants under overlapping writes, retries, leases, redelivery, and stale ownership.\n\n## High-Value Rules\n\n- Select the narrowest current-store control that preserves the named invariant under reachable overlap.\n- Record each actor's response to conflicts, including repeat effects for retries, actual acquisition sequences for nested locks, and stale-holder rejection for expiring ownership.\n- Prove allowed and forbidden concurrent outcomes.\n\n## Anti-Patterns\n\n- Local success substituted for evidence of the concurrency control contract.\n\n## Stop Conditions\n\nEscalate when money, inventory, permissions, quotas, or cross-service reservations can violate an invariant, a distributed lease lacks fencing, or recovery is unproven.\n\n## Output Contract\n\n- concurrency plan with protected operations, the selected mechanism, conflict and progress tests, evidence, and proof limits\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Lost updates, stale ownership, deadlocks, or contention need mechanism selection | No overlap or unresolved wait cycle requires a concurrency mechanism | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Concurrency spans retries, cancellation or timeout, lease ownership or another time-derived ownership claim, lock order, version reuse or ABA, duplicate effects, or scheduling fairness | One serialized owner settles the invariant and no retry, cancellation, expiry, or progress question remains | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims require synchronized overlap or contention artifacts | No interleaving or ownership claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "d670aefc0a43b4a9400cd9cd71fb86a22cf1499cef8971f5d1270ec87d840307",
+          "text": "\n# concurrency-control\n\n## Registry Trigger\n\n**Use when**\n\n- control concurrent writes races locks leases optimistic conflicts and queues\n\n**Do not use when**\n\n- no task-local concurrency control decision is required\n\n## Skill Role\n\nPreserve named invariants under overlapping writes, retries, leases, redelivery, and stale ownership.\n\n## High-Value Rules\n\n- Select the narrowest current-store control that preserves the named invariant under reachable overlap.\n- Record each actor's response to conflicts, including repeat effects for retries, actual acquisition sequences for nested locks, and stale-holder rejection for expiring ownership.\n- Prove allowed and forbidden concurrent outcomes.\n\n## Anti-Patterns\n\n- Local success substituted for evidence of the concurrency control contract.\n\n## Stop Conditions\n\nEscalate when money, inventory, permissions, quotas, or cross-service reservations can violate an invariant, a distributed lease lacks fencing, or recovery is unproven.\n\n## Output Contract\n\n- concurrency plan with protected operations, the selected mechanism, conflict and progress tests, evidence, and proof limits\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Lost updates, stale ownership, deadlocks, or contention need mechanism selection | No overlap or unresolved wait cycle requires a concurrency mechanism | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Concurrency spans retries, cancellation or timeout, lease ownership or another time-derived ownership claim, lock order, version reuse or ABA, duplicate effects, or scheduling fairness | One serialized owner settles the invariant and no retry, cancellation, expiry, or progress question remains | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | A safety or progress claim needs evidence for overlapping work, ownership, contention, or a repaired wait cycle | No interleaving, ownership, contention, or progress claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/concurrency-control/SKILL.md#body",
         "document_part": "body",
@@ -41152,7 +41164,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "fa6fba3259b4fe2bb281ecbc9aaf46501d37fc99fa2243ef9e705ae5d3236a3c",
+        "content_fingerprint": "b47ad54324552f1349e266c31ac9c818937f761c871abda45b5934a06d762f36",
         "document_context": {
           "line_count": 19,
           "line_offset": 0,
@@ -41167,7 +41179,7 @@
             },
             {
               "line": 3,
-              "text": "Use this reference when concurrency closure depends on parallel proof, lock/lease artifacts, graph-memory freshness, or changed-concurrency-to-validation mapping."
+              "text": "Use this reference for overlap, contention, lock or lease evidence, or progress after a deadlock repair. A single-owner repair may require replaying a known serial schedule. It also covers graph-memory freshness and validation of changed concurrency behavior."
             },
             {
               "line": 4,
@@ -41234,8 +41246,8 @@
               "text": "- Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence."
             }
           ],
-          "sha256": "fa6fba3259b4fe2bb281ecbc9aaf46501d37fc99fa2243ef9e705ae5d3236a3c",
-          "text": "# Concurrency Control Evidence Patterns\n\nUse this reference when concurrency closure depends on parallel proof, lock/lease artifacts, graph-memory freshness, or changed-concurrency-to-validation mapping.\n\n## Evidence Map\n- **Shared-resource invariant:** prove resource, actors, invariant, overlap scenario, mechanism, rejected alternatives, concurrent test command, artifact, exit code, and residual interleaving risk.\n- **Duplicate effect prevention:** prove the selected atomic, conditional, or deduplication boundary and concurrent/replay outcomes.\n- **Idempotency record, when selected:** include its key scope, storage, relevant payload conflict, and retention contract.\n- **Worker parallelism or ordering:** exercise overlapping work against the actual concurrency limit and ordering contract. For a local pool, inspect admission, scheduling and completion. For broker-backed work, check claim or partition ownership, lag, redelivery effects and terminal disposition where applicable.\n- **Distributed lease or leader:** prove provider guarantee, TTL/release, fencing token source, stale-token rejection test, timeout behavior, and advisory-only residual risk when applicable.\n- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. When lock ordering breaks the cycle, trace the common order across participating paths.\n- **Try-lock repair:** trace release of the held lock when the next nonblocking acquisition fails. Show that retries under contention make progress or reach the specified terminal outcome.\n- **Single-owner repair:** show the owner can finish without waiting on work queued behind itself.\n- **Deadlock regression:** replay the formerly failing schedule and verify both completion and the protected invariant.\n- **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal.\n\n## Evidence Rules\n- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove. Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains.\n- Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence.\n"
+          "sha256": "b47ad54324552f1349e266c31ac9c818937f761c871abda45b5934a06d762f36",
+          "text": "# Concurrency Control Evidence Patterns\n\nUse this reference for overlap, contention, lock or lease evidence, or progress after a deadlock repair. A single-owner repair may require replaying a known serial schedule. It also covers graph-memory freshness and validation of changed concurrency behavior.\n\n## Evidence Map\n- **Shared-resource invariant:** prove resource, actors, invariant, overlap scenario, mechanism, rejected alternatives, concurrent test command, artifact, exit code, and residual interleaving risk.\n- **Duplicate effect prevention:** prove the selected atomic, conditional, or deduplication boundary and concurrent/replay outcomes.\n- **Idempotency record, when selected:** include its key scope, storage, relevant payload conflict, and retention contract.\n- **Worker parallelism or ordering:** exercise overlapping work against the actual concurrency limit and ordering contract. For a local pool, inspect admission, scheduling and completion. For broker-backed work, check claim or partition ownership, lag, redelivery effects and terminal disposition where applicable.\n- **Distributed lease or leader:** prove provider guarantee, TTL/release, fencing token source, stale-token rejection test, timeout behavior, and advisory-only residual risk when applicable.\n- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. When lock ordering breaks the cycle, trace the common order across participating paths.\n- **Try-lock repair:** trace release of the held lock when the next nonblocking acquisition fails. Show that retries under contention make progress or reach the specified terminal outcome.\n- **Single-owner repair:** show the owner can finish without waiting on work queued behind itself.\n- **Deadlock regression:** replay the formerly failing schedule and verify both completion and the protected invariant.\n- **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal.\n\n## Evidence Rules\n- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove. Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains.\n- Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence.\n"
         },
         "document_id": "src/foundation/capabilities/concurrency-control/references/evidence-patterns.md#reference",
         "document_part": "reference",
@@ -148545,7 +148557,7 @@
         "source_span": {
           "end_column": 285,
           "end_line": 18,
-          "end_offset": 2233,
+          "end_offset": 2330,
           "lines": [
             {
               "line": 18,
@@ -148555,7 +148567,7 @@
           "sha256": "7d53168ae774249cfb342965b49bf39f13ea9d1fa87bf7d3189ceec3f2cf6c0e",
           "start_column": 115,
           "start_line": 18,
-          "start_offset": 2063
+          "start_offset": 2160
         },
         "words": 28
       },
@@ -148573,7 +148585,7 @@
         "source_span": {
           "end_column": 215,
           "end_line": 19,
-          "end_offset": 2448,
+          "end_offset": 2545,
           "lines": [
             {
               "line": 19,
@@ -148583,7 +148595,7 @@
           "sha256": "0b7284b1857486f29d72ccc970de11a81b4842ad4e80c6422ae6e76d76110a9c",
           "start_column": 3,
           "start_line": 19,
-          "start_offset": 2236
+          "start_offset": 2333
         },
         "words": 27
       },
@@ -164904,7 +164916,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1077,
-      "value": "e476d5335875da2fdb860e3af68820ea6f6bea0cf34cf4216ce80aff58d3b85b"
+      "value": "ca3dbb2b7230e80627e96be3feb426550c35bc988adc13ff41aa62686056543f"
     },
     "summary": {
       "advisory_documents": 309,
@@ -165099,8 +165111,8 @@
         "evidence-pattern": {
           "existing_indexed": 165,
           "indexed": 165,
-          "indexed_lines": 4542,
-          "indexed_tokens": 81070,
+          "indexed_lines": 4545,
+          "indexed_tokens": 81147,
           "structural_advisory_references": 0
         },
         "index": {
@@ -165158,8 +165170,8 @@
         "foundation": {
           "existing_indexed": 411,
           "indexed": 411,
-          "indexed_lines": 11504,
-          "indexed_tokens": 214532,
+          "indexed_lines": 11507,
+          "indexed_tokens": 214609,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -165205,7 +165217,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1050,
-        "value": "4d85d38db70ab23fc006f8a3830a37e7fe04d69aa7d7e9ef7d76d456c290e3ea"
+        "value": "507dbfda9622d94621e0dd2bcc2ea1163b8682e21f382ef3b77bf9d1dccfaeaf"
       },
       "source_precedence": [
         "local",
@@ -181647,12 +181659,12 @@
         "invalid_decision_section_headings": [],
         "kind": "evidence-pattern",
         "layer": "foundation",
-        "line_count": 12,
+        "line_count": 15,
         "max_decision_section_item_count": 0,
         "owner": "accessibility-inclusive-design",
         "path": "src/foundation/capabilities/accessibility-inclusive-design/references/accessibility-verification-evidence.md",
         "reference_type": null,
-        "token_count": 163
+        "token_count": 221
       },
       {
         "advisory_kind": "targeted",
@@ -190045,12 +190057,12 @@
                 "line": 2662,
                 "path": "src/registry/foundation-skills.yaml",
                 "source": "reference-index",
-                "value": "No interleaving or ownership claim awaits proof."
+                "value": "No interleaving, ownership, contention, or progress claim awaits proof."
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "No interleaving or ownership claim awaits proof."
+            "value": "No interleaving, ownership, contention, or progress claim awaits proof."
           },
           "load_when": {
             "evidence": [
@@ -190059,12 +190071,12 @@
                 "line": 2661,
                 "path": "src/registry/foundation-skills.yaml",
                 "source": "reference-index",
-                "value": "Safety claims require synchronized overlap or contention artifacts."
+                "value": "A safety or progress claim needs evidence for overlapping work, ownership, contention, or a repaired wait cycle."
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "Safety claims require synchronized overlap or contention artifacts."
+            "value": "A safety or progress claim needs evidence for overlapping work, ownership, contention, or a repaired wait cycle."
           },
           "reference_type": {
             "evidence": [
@@ -190136,7 +190148,7 @@
         "owner": "concurrency-control",
         "path": "src/foundation/capabilities/concurrency-control/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 447
+        "token_count": 466
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -311507,9 +311519,9 @@
       "effective_required_output": 659,
       "exactly_one_h1": 659,
       "existing_indexed_references": 659,
-      "indexed_lines": 17742,
+      "indexed_lines": 17745,
       "indexed_reference_entries": 659,
-      "indexed_tokens": 300412,
+      "indexed_tokens": 300489,
       "indexed_unique_paths": 659,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -313766,7 +313778,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "dbb208a4ddb62f4fbc9fa02bca5546835088af2416c6cb465f1c6b919e33dbc6",
+        "content_fingerprint": "d670aefc0a43b4a9400cd9cd71fb86a22cf1499cef8971f5d1270ec87d840307",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -326567,7 +326579,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 409,
-      "value": "75c097ab4a5e4e9ea970fb1cb0942d1fbdc9794ce78a2efb10d00686594b4de3"
+      "value": "c890d64658db1baf5271c1018002701beba832c9509d55ff838c7ed19b3aa446"
     },
     "summary": {
       "agent_facing_root_documents": 409,
@@ -331161,7 +331173,7 @@
       "description_findings": [],
       "description_length": 178,
       "findings": [],
-      "front_loaded_action_score": 28,
+      "front_loaded_action_score": 32,
       "generic_control_phrase_count": 0,
       "governed_line_count": 35,
       "has_shared_optimality": false,

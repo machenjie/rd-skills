@@ -2658,8 +2658,8 @@ foundation_skills:
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
-        load_when: "Safety claims require synchronized overlap or contention artifacts."
-        do_not_load_when: "No interleaving or ownership claim awaits proof."
+        load_when: "A safety or progress claim needs evidence for overlapping work, ownership, contention, or a repaired wait cycle."
+        do_not_load_when: "No interleaving, ownership, contention, or progress claim awaits proof."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["engineering-change-analysis", "domain-impact-modeler", "backend-change-builder", "data-middleware-change-builder", "reliability-observability-gate"]

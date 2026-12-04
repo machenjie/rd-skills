@@ -1,6 +1,6 @@
 # Concurrency Control Evidence Patterns
 
-Use this reference when concurrency closure depends on parallel proof, lock/lease artifacts, graph-memory freshness, or changed-concurrency-to-validation mapping.
+Use this reference for overlap, contention, lock or lease evidence, or progress after a deadlock repair. A single-owner repair may require replaying a known serial schedule. It also covers graph-memory freshness and validation of changed concurrency behavior.
 
 ## Evidence Map
 - **Shared-resource invariant:** prove resource, actors, invariant, overlap scenario, mechanism, rejected alternatives, concurrent test command, artifact, exit code, and residual interleaving risk.
