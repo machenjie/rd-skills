@@ -17,7 +17,11 @@ Load this reference when current input and consumer evidence leaves multiple aut
 ## Boundary Guardrails
 
 - Derive constraints and representation order from the actual transport, consumer, storage, and effect; the same field can require distinct forms for authenticity, comparison, display, or persistence.
-- Keep browser/server exploit paths with `web-security`; subject-resource-action policy with `permission-boundary-modeling`; cross-graph protected outcomes, abuse reachability/prioritization, and candidate control placement with `threat-modeling`; authenticated-subject authority/derivation/propagation/handoff with `authentication-authorization`; and credential/session/token lifecycle/replay/recovery/assurance/compromise with `authentication-security`.
+- Route browser or server exploit-path analysis to `web-security`.
+- Route subject-resource-action policy to `permission-boundary-modeling`.
+- Use `threat-modeling` to trace protected outcomes across boundaries, prioritize reachable abuse, and locate candidate controls.
+- Use `authentication-authorization` for the authenticated subject’s authority, including its derivation, propagation, and handoff.
+- Use `authentication-security` for credential, session, and token lifecycle decisions, including replay, recovery, assurance, and compromise.
 - Validate replay/duplicate indicators against the owning command semantics, while `idempotency-retry-design` owns business uniqueness, key/result reuse, retry budget, and duplicate side-effect outcomes. Revalidate after transformations, state changes, retries, replays, merges, provider mapping, or generated-code changes when they can invalidate earlier evidence.
 
 ## Proof Limits

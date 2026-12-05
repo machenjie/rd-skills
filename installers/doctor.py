@@ -13,7 +13,10 @@ from pathlib import Path
 
 from changeforge_install import (
     AGENT_PROFILE_NAMES,
-    AGENTS,
+    PROFILE_SUFFIXES,
+    add_agent_argument,
+    project_owners,
+    project_operation,
     HOST_ENFORCEMENT_SOURCE,
     RUNTIME_SKILL_COUNT,
     SCOPES,
@@ -88,7 +91,7 @@ def _profile_projection_issues(
     expected_build_digests: dict[str, str],
 ) -> list[str]:
     issues: list[str] = []
-    suffix = {"codex": ".toml", "claude": ".md", "copilot": ".agent.md"}[agent]
+    suffix = PROFILE_SUFFIXES[agent]
     payloads: dict[str, bytes] = {}
     for role in AGENT_PROFILE_NAMES:
         path = profile_root / f"{role}{suffix}"
@@ -155,13 +158,13 @@ def _profile_projection_issues(
             except json.JSONDecodeError:
                 actual_tools = []
             if actual_tools != expected_tools:
-                issues.append(f"{path.name}: Copilot tools differ from the declared default")
+                issues.append(f"{path.name}: {agent.title()} tools differ from the declared default")
     return issues
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check rd-skills installation health.")
-    parser.add_argument("--agent", choices=AGENTS, required=True)
+    add_agent_argument(parser)
     parser.add_argument("--scope", choices=SCOPES, required=True)
     parser.add_argument("--target", type=Path)
     parser.add_argument(
@@ -171,123 +174,131 @@ def main() -> int:
     )
     args = parser.parse_args()
     try:
-        expected_enforcement = host_enforcement_for_agent(args.agent)
-        next_step = product_next_step_lines(args.agent)
-        if args.agent == "openai-api":
-            source = resolve_source_profile_dir(args.agent, args.scope)
-            validate_openai_bundles(source)
-            if args.verbose:
-                print(f"doctor: source binding package_root={source}")
-                _print_enforcement(args.agent, expected_enforcement)
-            _print_success(args.agent, next_step)
-            return 0
-        targets = resolve_targets(args.agent, args.scope, args.target)
-        manifest = read_manifest(targets.skills)
-        issues: list[str] = []
-        if manifest is None:
-            issues.append(f"missing install manifest in {targets.skills}")
-        else:
-            classified = classify_installed_manifest(
-                manifest,
-                agent=args.agent,
-                scope=args.scope,
-                targets=targets,
-            )
-            installed_skills = set(classified.skill_names)
-            installed_files = set(classified.profile_files)
-            validate_managed_artifact_paths(
-                targets,
-                installed_skills,
-                installed_files,
-            )
-            if classified.migration_required:
-                print("doctor: issues")
-                print(
-                    f"- migration required: installed legacy {classified.profile} "
-                    "profile must be upgraded to the single runtime"
-                )
-                return 1
-            validate_runtime_asset_bundles(targets.skills, manifest)
-            if manifest.get("source_version") != source_version():
-                issues.append("installed source version differs from current source")
-            if manifest.get("installed_agent_profile_enforcement") != expected_enforcement:
-                issues.append("installed Agent Profile enforcement matrix is stale or invalid")
-            enforcement_source = manifest.get("agent_profile_enforcement_source")
-            expected_digest = hashlib.sha256(HOST_ENFORCEMENT_SOURCE.read_bytes()).hexdigest()
-            if not isinstance(enforcement_source, dict) or enforcement_source.get("sha256") != expected_digest:
-                issues.append("installed Agent Profile enforcement source digest is stale or invalid")
-            expected_core_model = validated_built_core_model(
-                args.agent, args.scope
-            )
-            if manifest.get("core_model") != expected_core_model:
-                issues.append(
-                    "installed core model digest does not match the validated build"
-                )
-            if len(installed_skills) != RUNTIME_SKILL_COUNT:
-                issues.append(
-                    f"installed manifest must contain {RUNTIME_SKILL_COUNT} Skills, "
-                    f"found {len(installed_skills)}"
-                )
-            for name in sorted(installed_skills):
-                if not (targets.skills / name / "SKILL.md").is_file():
-                    issues.append(f"missing installed Skill {name}")
-            if targets.profiles is not None:
-                expected_build_digests = validated_built_profile_sha256(
-                    args.agent, args.scope
-                )
-                extension = {"codex": ".toml", "claude": ".md", "copilot": ".agent.md"}[args.agent]
-                expected_files = {f"{name}{extension}" for name in AGENT_PROFILE_NAMES}
-                if installed_files != expected_files:
-                    issues.append("installed Agent Profile files are not the exact four-role set")
-                for name in sorted(installed_files):
-                    if not (targets.profiles / name).is_file():
-                        issues.append(f"missing installed Agent Profile file {name}")
-                installed_names = set(manifest.get("installed_agent_profiles") or [])
-                if installed_names != set(AGENT_PROFILE_NAMES):
-                    issues.append("installed Agent Profile set is not the four-role model")
-                issues.extend(
-                    _profile_projection_issues(
-                        args.agent,
-                        targets.profiles,
-                        manifest,
-                        expected_enforcement,
-                        expected_build_digests,
-                    )
-                )
-        for path in legacy_residue_paths(args.agent, args.scope, args.target, targets.skills):
-            issues.append(f"legacy pre-hookless residue remains: {path}")
-        if issues:
-            print("doctor: issues")
-            for issue in issues:
-                print(f"- {issue}")
-            return 1
-        if args.verbose:
-            print(
-                "doctor: installed inventory "
-                f"Skills={len(installed_skills)} Agent Profiles={len(installed_files)}"
-            )
-            core_model = manifest.get("core_model") if manifest is not None else None
-            core_digest = (
-                core_model.get("sha256", "missing")
-                if isinstance(core_model, dict)
-                else "missing"
-            )
-            print(
-                "doctor: source binding "
-                f"source_version={manifest.get('source_version') if manifest else 'missing'} "
-                f"core_model_sha256={core_digest}"
-            )
-            _print_enforcement(args.agent, expected_enforcement)
-            if targets.profiles is not None:
-                print(
-                    "doctor: observed-installed Profile files match declared "
-                    "digests and critical fields"
-                )
-        _print_success(args.agent, next_step)
-        return 0
-    except InstallError as exc:
+        with project_operation(args.agent, args.scope, args.target, False):
+            return _doctor(args)
+    except (InstallError, OSError) as exc:
         print(f"doctor: ERROR: {exc}", file=sys.stderr)
         return 1
+
+
+def _doctor(args: argparse.Namespace) -> int:
+    expected_enforcement = host_enforcement_for_agent(args.agent)
+    next_step = product_next_step_lines(args.agent)
+    if args.agent == "openai-api":
+        source = resolve_source_profile_dir(args.agent, args.scope)
+        validate_openai_bundles(source)
+        if args.verbose:
+            print(f"doctor: source binding package_root={source}")
+            _print_enforcement(args.agent, expected_enforcement)
+        _print_success(args.agent, next_step)
+        return 0
+    targets = resolve_targets(args.agent, args.scope, args.target)
+    manifest = read_manifest(targets.skills)
+    owners = project_owners(manifest, args.agent, args.scope, args.target)
+    if owners:
+        manifest = owners.get(args.agent)
+    issues: list[str] = []
+    if manifest is None:
+        issues.append(f"missing install manifest in {targets.skills}")
+    else:
+        classified = classify_installed_manifest(
+            manifest,
+            agent=args.agent,
+            scope=args.scope,
+            targets=targets,
+        )
+        installed_skills = set(classified.skill_names)
+        installed_files = set(classified.profile_files)
+        validate_managed_artifact_paths(
+            targets,
+            installed_skills,
+            installed_files,
+        )
+        if classified.migration_required:
+            print("doctor: issues")
+            print(
+                f"- migration required: installed legacy {classified.profile} "
+                "profile must be upgraded to the single runtime"
+            )
+            return 1
+        validate_runtime_asset_bundles(targets.skills, manifest)
+        if manifest.get("source_version") != source_version():
+            issues.append("installed source version differs from current source")
+        if manifest.get("installed_agent_profile_enforcement") != expected_enforcement:
+            issues.append("installed Agent Profile enforcement matrix is stale or invalid")
+        enforcement_source = manifest.get("agent_profile_enforcement_source")
+        expected_digest = hashlib.sha256(HOST_ENFORCEMENT_SOURCE.read_bytes()).hexdigest()
+        if not isinstance(enforcement_source, dict) or enforcement_source.get("sha256") != expected_digest:
+            issues.append("installed Agent Profile enforcement source digest is stale or invalid")
+        expected_core_model = validated_built_core_model(
+            args.agent, args.scope
+        )
+        if manifest.get("core_model") != expected_core_model:
+            issues.append(
+                "installed core model digest does not match the validated build"
+            )
+        if len(installed_skills) != RUNTIME_SKILL_COUNT:
+            issues.append(
+                f"installed manifest must contain {RUNTIME_SKILL_COUNT} Skills, "
+                f"found {len(installed_skills)}"
+            )
+        for name in sorted(installed_skills):
+            if not (targets.skills / name / "SKILL.md").is_file():
+                issues.append(f"missing installed Skill {name}")
+        if targets.profiles is not None:
+            expected_build_digests = validated_built_profile_sha256(
+                args.agent, args.scope
+            )
+            extension = PROFILE_SUFFIXES[args.agent]
+            expected_files = {f"{name}{extension}" for name in AGENT_PROFILE_NAMES}
+            if installed_files != expected_files:
+                issues.append("installed Agent Profile files are not the exact four-role set")
+            for name in sorted(installed_files):
+                if not (targets.profiles / name).is_file():
+                    issues.append(f"missing installed Agent Profile file {name}")
+            installed_names = set(manifest.get("installed_agent_profiles") or [])
+            if installed_names != set(AGENT_PROFILE_NAMES):
+                issues.append("installed Agent Profile set is not the four-role model")
+            issues.extend(
+                _profile_projection_issues(
+                    args.agent,
+                    targets.profiles,
+                    manifest,
+                    expected_enforcement,
+                    expected_build_digests,
+                )
+            )
+    for path in legacy_residue_paths(args.agent, args.scope, args.target, targets.skills):
+        issues.append(f"legacy pre-hookless residue remains: {path}")
+    if issues:
+        print("doctor: issues")
+        for issue in issues:
+            print(f"- {issue}")
+        return 1
+    if args.verbose:
+        print(
+            "doctor: installed inventory "
+            f"Skills={len(installed_skills)} Agent Profiles={len(installed_files)}"
+        )
+        core_model = manifest.get("core_model") if manifest is not None else None
+        core_digest = (
+            core_model.get("sha256", "missing")
+            if isinstance(core_model, dict)
+            else "missing"
+        )
+        print(
+            "doctor: source binding "
+            f"source_version={manifest.get('source_version') if manifest else 'missing'} "
+            f"core_model_sha256={core_digest}"
+        )
+        _print_enforcement(args.agent, expected_enforcement)
+        if targets.profiles is not None:
+            print(
+                "doctor: observed-installed Profile files match declared "
+                "digests and critical fields"
+            )
+    _print_success(args.agent, next_step)
+    return 0
 
 
 if __name__ == "__main__":

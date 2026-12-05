@@ -871,8 +871,7 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             "postcondition, acceptance mapping, traceable oracle, and proof limits",
             "applicable task-local failure, abuse, recovery, and operational "
             "paths only",
-            "considered-but-excluded task-local category with cited omission "
-            "or non-applicability rationale",
+            "rationale for any task-local category considered and excluded",
             "residual scenario-risk owners",
         ]
         foundation = load_yaml_file(ROOT / "src/registry/foundation-skills.yaml")

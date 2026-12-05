@@ -1,6 +1,6 @@
 # Frontend Change Builder Reference Index
 
-Load only one named decision Reference selected from the task-local authoritative decision and reference-selection context; never preload this index or the Reference set.
+Consult this index only if the task-local selection leaves competing References unresolved. For each open decision, select the named Reference that supplies the missing evidence. Open another only for an independently triggered decision.
 
 | Reference | Named decision |
 |---|---|
@@ -14,3 +14,6 @@ Load only one named decision Reference selected from the task-local authoritativ
 | `references/solution-optimality.md` | material implementation alternative |
 | `references/visual-quality-and-redesign.md` | explicit visual-quality target |
 | `references/visual-reference-reconstruction.md` | supplied visual reference fidelity |
+| `references/react-render-effects-and-identity.md` | React rendering, identity, captured dependencies and effect cleanup |
+| `references/server-client-rendering-contracts.md` | server rendering, hydration, streaming, data transfer and server actions |
+| `references/vue-reactivity-and-effect-lifetime.md` | Vue reactive tracking, watcher timing, identity and effect disposal |

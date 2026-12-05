@@ -45,7 +45,7 @@ Own evidenced data and public-contract transitions.
 
 1. Inventory the authoritative contract, producers, consumers, deployed versions, and generated surfaces.
 2. Choose one transition and state coexistence, migration, validation, and recovery or irreversibility limits.
-3. Limit loading to the active decision's named Reference, with index/catalog paths excluded.
+3. Load the Reference named for the active decision. Consult the declared index only to resolve competing dependencies, conflicts or required outputs.
 4. Prove producer and known-consumer behavior after the final material edit.
 5. Record unknown consumers, external authority, and irreversible limits.
 6. **Analysis mode:** Return the selected transition and proof limits.

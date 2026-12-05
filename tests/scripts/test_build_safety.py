@@ -345,6 +345,8 @@ class BuildSafetyTests(unittest.TestCase):
             dist_root / "claude/user/.claude/skills",
             dist_root / "copilot/project/.github/skills",
             dist_root / "copilot/user/.copilot/skills",
+            dist_root / "antigravity/project/.agents/skills",
+            dist_root / "antigravity/user/.gemini/config/skills",
             dist_root / "cline/project/.cline/skills",
             dist_root / "cline/user/.cline/skills",
         )
@@ -356,6 +358,8 @@ class BuildSafetyTests(unittest.TestCase):
             ("claude", dist_root / "claude/user/.claude/agents"),
             ("copilot", dist_root / "copilot/project/.github/agents"),
             ("copilot", dist_root / "copilot/user/.copilot/agents"),
+            ("antigravity", dist_root / "antigravity/project/.agents/agents"),
+            ("antigravity", dist_root / "antigravity/user/.gemini/config/agents"),
         )
         with mock.patch.multiple(
             BUILD,
@@ -859,11 +863,13 @@ Own one bounded decision.
                     "codex": BUILD._render_codex_profile,
                     "claude": BUILD._render_claude_profile,
                     "copilot": BUILD._render_copilot_profile,
+                    "antigravity": BUILD._render_antigravity_profile,
                 }
                 suffixes = {
                     "codex": ".toml",
                     "claude": ".md",
                     "copilot": ".agent.md",
+                    "antigravity": ".md",
                 }
                 expected_digests = BUILD._agent_profile_digests(
                     profiles,
@@ -892,7 +898,7 @@ Own one bounded decision.
                             hashlib.sha256(raw).hexdigest(),
                         )
                         observed_files += 1
-                self.assertEqual(28, observed_files)
+                self.assertEqual(36, observed_files)
 
                 for skills_root in manifest_roots:
                     manifest = BUILD.json.loads(
@@ -1087,6 +1093,7 @@ Own one bounded decision.
             ("codex", BUILD._render_codex_profile),
             ("claude", BUILD._render_claude_profile),
             ("copilot", BUILD._render_copilot_profile),
+            ("antigravity", BUILD._render_antigravity_profile),
         ):
             rendered = renderer(main)
             self.assertEqual(1, rendered.count("# Main Control Agent"))
@@ -1141,6 +1148,7 @@ Own one bounded decision.
             ("codex", BUILD._render_codex_profile),
             ("claude", BUILD._render_claude_profile),
             ("copilot", BUILD._render_copilot_profile),
+            ("antigravity", BUILD._render_antigravity_profile),
         ):
             rendered = renderer(profiles["main-control-agent"], enforcement)
             key = f"{host}:recommended"
@@ -1148,7 +1156,7 @@ Own one bounded decision.
                 rendered.rstrip() + "\n\n" + control_text.rstrip()
             )
 
-        self.assertEqual(3, len(observed))
+        self.assertEqual(4, len(observed))
         self.assertLessEqual(max(observed.values()), gate, observed)
 
 
@@ -1241,6 +1249,7 @@ Own one bounded decision.
             BUILD._render_codex_profile: "codex",
             BUILD._render_claude_profile: "claude",
             BUILD._render_copilot_profile: "copilot",
+            BUILD._render_antigravity_profile: "antigravity",
         }
         for renderer, host in renderer_hosts.items():
             rendered = renderer(profiles["main-control-agent"], matrix)
@@ -1260,12 +1269,13 @@ Own one bounded decision.
         profiles = {
             profile["name"]: profile for profile in BUILD._load_agent_profiles()
         }
-        for host in ("codex", "claude", "copilot"):
+        for host in ("codex", "claude", "copilot", "antigravity"):
             with self.subTest(host=host):
                 rendered = {
                     "codex": BUILD._render_codex_profile,
                     "claude": BUILD._render_claude_profile,
                     "copilot": BUILD._render_copilot_profile,
+                    "antigravity": BUILD._render_antigravity_profile,
                 }[host](profiles["main-control-agent"], matrix)
                 self.assertNotIn("Current capability facts:", rendered)
                 self.assertNotIn("CAPABILITY_MISMATCH", rendered)
@@ -1768,8 +1778,12 @@ Own the complete domain boundary. Keep this second sentence.
                 "and retained state.",
             ),
             "version-compatibility": (
-                "Select a bridge from each failing producer-consumer or data direction "
-                "using current evidence.",
+                "When a producer, consumer, or data version fails compatibility, "
+                "check the promised support window with the contract owner.",
+                "For a supported combination, choose a bridge, staged migration, "
+                "or version boundary and verify the transition.",
+                "Record an unsupported combination as a limit when the contract "
+                "owner explicitly approves that boundary.",
             ),
             "permission-boundary-modeling": (
                 "Enforce permissions before collection outputs.",

@@ -13,7 +13,12 @@ Load this reference when lifecycle legality, concurrent transitions, timeouts, r
 | Liveness | Every in-progress state needs an exit, timeout/deadline, recovery or compensation, and operator owner when applicable. |
 | Evolution | Name old/new stored values, unknown-state behavior, mixed-version readers/writers, backfill, and rollback. |
 
-Use a simple transition table and one enforcing authority by default. Hierarchical/parallel/history statecharts are candidates only when nested or concurrent lifecycle semantics exist; BPMN/workflow engines are candidates only when long waits, timers, compensation, or human work justify their operational cost. Event sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience.
+Use a simple transition table and one enforcing authority by default.
+
+- Consider hierarchical or parallel statecharts when lifecycles nest or run concurrently. A history state can resume a previous substate on re-entry.
+- Consider BPMN or a workflow engine when long waits, timers, compensation, or human work justify the operating cost.
+
+Event sourcing is appropriate only when durable fact history is the chosen source of truth, not merely for audit convenience.
 
 ## Failure And Proof
 
@@ -22,9 +27,17 @@ Use a simple transition table and one enforcing authority by default. Hierarchic
 - Run irreversible external effects after commit through an idempotent boundary or a documented proven alternative. For an accepted remote-success-before-commit sequence, prove effect identity and the applicable rollback, replay, cancellation, or reconciliation path across the failure window.
 - When an in-progress state can fail or stall, distinguish each applicable failure and recovery outcome.
 - Give recovery an authorized transition, repair command, compensation, or owned runbook instead of relying only on direct database editing.
-- For state-machine behavior changed by the current task, test applicable initial/terminal states and the changed valid transitions; select invalid origin/actor/guard, stale-version/duplicate-trigger, timeout/recovery, side-effect-ordering, and stored-state-compatibility cases from the affected lifecycle risk.
+- Test the changed valid transitions and the applicable initial and terminal states.
+- Use the affected lifecycle risk to select invalid origins, actors or guards and stale-version or duplicate-trigger cases.
+- Include timeout, recovery, side-effect ordering and stored-state compatibility wherever that risk applies.
 - Source inspection proves only the entry points searched; local tests do not prove every producer, real scheduler/broker timing, production interleaving, or mixed-version rollout. Name those limits and owners.
 
-Reject scattered status assignments, pre-commit effects without an accepted identity and recovery contract, copied graphs from a similar object, new values without compatibility handling, and recovery paths without authorization/audit.
+| Boundary | Reject the model when |
+| --- | --- |
+| State graph | The graph was copied from a similar object without evidence for this object's transitions. |
+| State writes | Separate status assignments bypass the transition authority. |
+| Commit timing | A pre-commit effect lacks an accepted identity or recovery contract. |
+| Persisted values | A new state leaves supported readers or rollback versions unable to interpret it. |
+| Privileged recovery | The recovery path lacks authorization or an audit trail. |
 
 Route business rules to `business-rule-extraction` and permission guards to `permission-boundary-modeling`. Route commit/effect ordering to `transaction-consistency` or `data-side-effect-flow-tracing`, durable events to `domain-event-modeling`, and async recovery to `async-job-design`. Route migration to `data-migration-design` and executable coverage to `test-strategy` or `quality-test-gate`.

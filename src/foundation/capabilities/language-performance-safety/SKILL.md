@@ -24,7 +24,7 @@ Define measured runtime cost, allocation and retention shape, scheduler interact
 
 - **Measure the risk-carrying workload before optimizing.** Bind each claim to the current workload, metric, profile or trace, environment, versions, and before/after comparison; label unmeasured expectations as hypotheses.
 - **Trace allocation through retention and collection.** Distinguish allocation rate, retained memory, copying, fragmentation, and collection effects, then compare them with task-specific latency and capacity objectives.
-- **Protect scheduler and blocking boundaries.** Move blocking or CPU-heavy work away from latency-sensitive executors where current runtime semantics require it, and define bounded admission, cancellation, and overload behavior.
+- **Protect scheduler and blocking boundaries.** If the runtime requires it, move blocking or CPU-heavy work off latency-sensitive executors. Define the receiving executor’s admission limits, cancellation behavior and overload response.
 - **Bound growth and fan-out.** Derive limits for buffers, batches, queues, caches, retries, tasks, and per-request work from trusted inputs, observed distribution, capacity evidence, and failure consequence.
 - **Own reusable resource lifecycle.** Define client, pool, stream, cursor, subscription, timer, file, and lock ownership across success, error, timeout, cancellation, and shutdown, including refresh and cleanup behavior.
 - **Prove concurrency outcomes.** Exercise races, contention, cancellation, queue saturation, and allowed terminal states with current stress or fault evidence; reasoning alone does not establish scheduler behavior.

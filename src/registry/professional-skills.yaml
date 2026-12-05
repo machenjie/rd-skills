@@ -803,7 +803,7 @@ professional_skills:
     required_inputs: ["observable acceptance and non-goals", "validation entry points material risks and execution constraints"]
     required_inputs_by_role:
       analysis-agent: ["current behavior", "existing tests", "uncovered acceptance risks"]
-      task-agent: ["changed paths", "regression mechanism", "repository validation entry points"]
+      task-agent: ["changed paths", "behavior or failure hypothesis", "repository validation entry points", "A recurrence test also needs the accepted prior failure mechanism"]
       review-agent: ["changed behavior", "supplied proof", "freshness marker"]
     output_contract: ["validation strategy", "covered behavior", "coverage verdict"]
     output_contract_by_role:

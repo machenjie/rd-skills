@@ -9,7 +9,9 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when API/DTO, do
 
 **Use when**
 
-- model boundary mapping API DTO command query domain object value object persistence model ORM event payload view model mapper assembler null default optional schema version serialization validation generated handwritten leakage
+- Model boundary mapping covers an API DTO, command, query, domain object, value object, persistence model, ORM entity, event payload, or view model.
+- A mapper or assembler must preserve null, default, or optional behavior across schema version changes, serialization, and validation.
+- Generated and handwritten representations need ownership boundaries to prevent leakage.
 
 **Do not use when**
 

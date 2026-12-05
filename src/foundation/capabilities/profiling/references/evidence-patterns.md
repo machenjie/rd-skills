@@ -16,4 +16,6 @@ Load this reference when closing hypothesis, representative-comparison, bottlene
 
 Treat old incidents, dashboards, profiles, traces, plans, billing exports, prior claims, and generated reports as selectors until current source, workload, settings, final measurement, and owner evidence match. Mark evidence stale after changes to hot paths, data shape, dependencies, cache, concurrency, retries, runtime, instrumentation, pricing, or build artifacts.
 
-For production capture or state-changing capacity/restart actions, require owner authority, blast-radius and stop limits, redaction, rollback or containment, and cleanup. Block closure when comparison is not representative, overhead is unknown, the bottleneck is not measured and re-profiled, correctness regresses, or artifact lifecycle is unowned.
+For production capture or state-changing capacity/restart actions, require owner authority, blast-radius and stop limits, redaction, rollback or containment, and cleanup. A diagnosis needs a representative measurement of the dominant cost or wait and a comparison that could disprove it. Record overhead and artifact ownership before accepting the result.
+
+An intervention or an improvement claim also needs a matched re-profile. Check for displaced cost and correctness regressions before crediting the change.

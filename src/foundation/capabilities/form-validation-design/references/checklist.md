@@ -9,7 +9,7 @@
 - Cancel or ignore stale async validation results.
 - Prevent duplicate submits and define idempotency where side effects are possible.
 - Specify CSRF/session protection for browser mutation forms.
-- Preserve user input on validation failure, timeout, or retryable error.
+- After failure or timeout, recover non-sensitive input that the current identity and retention policy still permit. Exercise recovery across session or permission loss and verify credentials and newly inaccessible fields are cleared.
 - Map backend errors to field-level or form-level messages.
 - Define partial failure behavior for batch or multi-step submissions.
 - Map every field rule, async check, submit state, backend error, CSRF/idempotency control, and partial-failure path to validation evidence or residual risk.

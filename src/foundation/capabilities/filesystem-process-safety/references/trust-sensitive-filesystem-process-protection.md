@@ -41,7 +41,7 @@ Escalate only when less-trusted influence reaches a privileged or sensitive cons
 | Less-trusted writer feeds a privileged consumer | Separate writable inputs from the privileged consumption boundary | Privileged behavior consumes substituted content |
 | Untrusted executable lookup can select the child | Bind program identity and allowed lookup directories before invocation | Search order selects a less-trusted program |
 | Credential or sandbox authority changes child access | Minimize and bind credentials, environment authority, working directory, and sandbox policy | The child receives unintended authority |
-| Secret handle exposure can cross process inheritance | When secret handles could be inherited, allowlist them and verify closure on termination | A child retains a secret-bearing handle or token |
+| Secret handle exposure can cross process inheritance | Disable inheritance by default or close secret handles before launch. When the child needs a handle, obtain child-specific authorization and constrain its access. At spawn, verify the child lacks other secret handles. Close permitted handles at end of use. | A child can read a secret through an unintended inherited handle even if it closes on termination |
 
 ## Failure Rules
 

@@ -2230,6 +2230,7 @@ def replace_bound_ballot_once(
     raw: bytes,
     *,
     validate_final: Callable[[dict[str, Any]], object],
+    before_replace: Callable[[], None] | None = None,
 ) -> None:
     """Atomically replace one bound schema-3 template exactly once."""
 
@@ -2272,6 +2273,8 @@ def replace_bound_ballot_once(
             or _sha256_bytes(stored_temp) != _sha256_bytes(raw)
         ):
             raise ManifestError("schema-3 ballot temporary output verification failed")
+        if before_replace is not None:
+            before_replace()
         _recheck_bound_at(
             bound_template,
             directory_fd,

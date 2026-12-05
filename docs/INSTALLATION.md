@@ -21,15 +21,17 @@ Install only generated artifacts under `dist/`. Never copy `src/`, source regist
 | Claude | `user` | `~/.claude/skills` | `~/.claude/agents` |
 | Copilot | `project` | `<project>/.github/skills` | `<project>/.github/agents` |
 | Copilot | `user` | `~/.copilot/skills` | `~/.copilot/agents` |
+| Antigravity | `project` | `<project>/.agents/skills` | `<project>/.agents/agents` |
+| Antigravity | `user` | `~/.gemini/config/skills` | `~/.gemini/config/agents` |
 | Cline | `project` | `<project>/.cline/skills` | none |
 | Cline | `user` | `~/.cline/skills` | none |
 | OpenAI API | zip output only | `dist/openai-api/zips/recommended/` | none |
 
-Codex, Claude, and Copilot install the four static Agent Profiles. Cline installs Skills without native Agent Profile files. OpenAI API produces zip files only and has no runtime target.
+Codex, Claude, Copilot, and Antigravity install the four static Agent Profiles. The installer accepts both `--agent agy` and `--agent antigravity`. Cline installs Skills without native Agent Profile files. OpenAI API produces zip files only and has no runtime target.
 
 For `project`, `--target` means the project root and is required. For `user` or Codex `admin`, `--target` means an explicit Skill directory, not a project root. An explicit user/admin Skill target does not relocate the host's default Agent Profile target. Omit `--target` to use the user or admin defaults above.
 
-Codex `admin` writes below `/etc/codex`; preview it first and use only an approved privilege boundary. Claude, Copilot, and Cline reject `admin` scope.
+Codex `admin` writes below `/etc/codex`; preview it first and use only an approved privilege boundary. Use project or user scope for Claude, Copilot, Antigravity, and Cline.
 
 ## Build
 
@@ -63,6 +65,17 @@ A user installation uses its default target unless you provide an explicit Skill
 python3 installers/install.py --agent claude --scope user --dry-run
 python3 installers/install.py --agent claude --scope user
 ```
+
+### Codex and Antigravity in one project
+
+Both tools discover Skills in `.agents/skills/`. To use both, run the project quickstart once for each tool from the same rd-skills checkout. Pass the same project root to both commands:
+
+```bash
+python3 scripts/quickstart.py --agent codex --scope project --target /absolute/path/to/project
+python3 scripts/quickstart.py --agent agy --scope project --target /absolute/path/to/project
+```
+
+The second installation checks that the managed Skills match its build, records both owners, and adds the second tool's Agent Profiles. Either installation order works. If the installed Skills are from an older build, upgrade the existing owner before adding the second. For user scope each tool has its own target and lifecycle. Antigravity's project and personal discovery rules are documented by [Google](https://antigravity.google/docs/customization-discovery?tab=cli).
 
 ### Conflicts and `--force`
 
@@ -103,6 +116,15 @@ python3 installers/upgrade.py --agent codex --scope user
 python3 installers/doctor.py --agent codex --scope user
 ```
 
+For a project owned by both Codex and Antigravity, use `--all-owners` to update the shared Skills and both sets of Agent Profiles together. You can name either installed host:
+
+```bash
+python3 installers/upgrade.py --agent agy --scope project --target /absolute/path/to/project --all-owners --dry-run
+python3 installers/upgrade.py --agent agy --scope project --target /absolute/path/to/project --all-owners
+```
+
+A joint upgrade prints two backup paths. Keep them together. The Antigravity backup contains the shared Skills and Antigravity Profiles, and the Codex backup contains the Codex Profiles. Both include the prior ownership manifest.
+
 Do not uninstall an existing `full` or `dev` installation first. Upgrade accepts only an exact supported current or historical manifest. Extra, missing, replacement, duplicate, unsafe, or hybrid inventory fails before target mutation, and `--force` does not bypass ownership validation.
 
 Before any live cleanup or replacement, upgrade must create a complete backup of the currently managed Skill directories, managed Agent Profile files, manifest, and bounded known legacy paths. If backup cannot complete, upgrade stops before mutation. The path is printed and recorded in the new manifest.
@@ -122,7 +144,9 @@ python3 installers/uninstall.py --agent codex --scope user --dry-run
 python3 installers/uninstall.py --agent codex --scope user
 ```
 
-Uninstall accepts the current and exact supported historical manifests. Unrelated top-level content is preserved. Every manifest-managed Skill directory is deleted as a whole, so files mixed into that directory are deleted with it. Managed Agent Profile files, the manifest, and bounded known legacy artifacts are also removed. Uninstall creates no automatic backup or recovery copy.
+In a project shared by Codex and Antigravity, uninstalling one tool removes its Agent Profiles and leaves the shared Skills and the other tool’s Profiles in place.
+
+Uninstall accepts the current and exact supported historical manifests. Unrelated top-level content is preserved. When the last owner uninstalls, every manifest-managed Skill directory is deleted as a whole, so files mixed into that directory are deleted with it. Managed Agent Profile files, the manifest, and bounded known legacy artifacts are also removed. Uninstall creates no automatic backup or recovery copy.
 
 ## OpenAI API Zip Output
 
@@ -150,7 +174,7 @@ These files are not evidence of marketplace publication, provider behavior, or a
 | Unsupported scope | Use the matrix above. Only Codex supports `admin`; project scope requires a project-root `--target`; OpenAI API uses zip output. |
 | Doctor reports stale or missing files or bindings | Preserve the output, rebuild, preview upgrade, run it only with a valid manifest, then rerun doctor. |
 | Unmanaged-name conflict | Inspect exact paths and ownership. Move or back up user content, or use `--force` only after confirming replacement of those exact names. |
-| An upgrade was interrupted | Stop writes. Inspect the newest `upgrade-*` backup and compare its contents with the target before restoring any path. |
+| An upgrade was interrupted | Stop writes. Check the backup paths printed by this upgrade. For a joint upgrade, locate both the Antigravity and Codex backups. Compare their contents with the targets before restoring any path. |
 
 Backups live below the Skill target's `.changeforge-backups/` directory. Compare the backup's `skills/`, `profiles/`, and optional `legacy/` contents with the intended target. Restore only verified managed paths through the normal filesystem or configuration-management process.
 

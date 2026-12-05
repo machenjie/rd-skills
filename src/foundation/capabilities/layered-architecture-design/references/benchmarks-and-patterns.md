@@ -15,9 +15,12 @@ Load this reference when layer ownership, dependency direction, transaction/effe
 ## Dependency, Transaction, And Failure Contract
 
 - Define allowed dependency direction from the current architecture and enforce public-only cross-boundary imports. Domain/policy does not depend on UI/framework/database/SDK details; adapters implement contracts rather than owning them.
-- The use case owns transaction/Unit of Work when state must commit together. External effects occur after commit or through an outbox/owned relay unless a documented atomicity model proves another order.
+- The use case owns the transaction/Unit of Work when state must commit together. After-commit delivery can use an outbox with an owned relay.
+- The transaction or workflow owner defines the order for effects that precede commit. An atomic ordering needs evidence of its cross-participant guarantee.
 - Translate infrastructure/provider errors at the adapter/repository boundary, application outcomes at the use case, and protocol status/body at presentation. Preserve cause internally without leaking secrets or implementation details.
 - Query/read paths state permission, consistency, projection and side-effect behavior; command paths state invariant, persistence, event/effect and rollback behavior.
+
+A reservation before commit can use durable identity and owned expiry or compensation. Reconcile its actual state if the commit or confirmation fails.
 
 ## Placement, Exceptions, And Enforcement
 

@@ -16,10 +16,23 @@ SCRIPTS_DIR = str(ROOT / "scripts")
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 
-from validation_utils import extract_section_body, heading_entries  # noqa: E402
+from expert_panel_contracts import PROFESSIONAL_CRITERIA  # noqa: E402
+from validation_utils import (  # noqa: E402
+    SOURCE_SKILL_INVENTORY,
+    extract_section_body,
+    heading_entries,
+)
 
 
 SCRIPT = ROOT / "scripts" / "validate-productization-assets.py"
+# The panel covers every Professional, Foundation, and Domain Skill.
+PACKAGE_COUNT = sum(
+    len(SOURCE_SKILL_INVENTORY[layer]) for layer in ("professional", "foundation", "domain")
+)
+VOTE_COUNT = 3 * PACKAGE_COUNT
+CRITERION_RESULTS_PER_PACKAGE = 3 * len(PROFESSIONAL_CRITERIA)
+CRITERION_RESULT_COUNT = PACKAGE_COUNT * CRITERION_RESULTS_PER_PACKAGE
+
 PROFESSIONAL_REVIEW_COST_AUTHORITY_TITLE = "Professional Review Cost Authority"
 PROFESSIONAL_REVIEW_COST_NUMERIC_PATTERNS = (
     r"min/sum/mean-milli/p95/max\s+`[0-9/]+`",
@@ -101,9 +114,9 @@ def _incremental_review_cost(cost: dict) -> dict:
     cost.update(
         {
             "fresh_vote_count": 3,
-            "carried_forward_vote_count": 561,
-            "fresh_criterion_result_count": 30,
-            "carried_forward_criterion_result_count": 5610,
+            "carried_forward_vote_count": VOTE_COUNT - 3,
+            "fresh_criterion_result_count": CRITERION_RESULTS_PER_PACKAGE,
+            "carried_forward_criterion_result_count": CRITERION_RESULT_COUNT - CRITERION_RESULTS_PER_PACKAGE,
             "reviewer_added_request_count": 3,
             "reviewer_added_unique_relationship_count": 1,
             "maximum_reviewer_added_unique_union_to_required_ratio_ppm": 1_000_000,
@@ -136,6 +149,8 @@ def _load_module():
 
 
 def _content_readiness_payload() -> dict:
+    fresh_count_sum = 3240
+    input_ratio_sum = 18_900_000
     cost_authority = json.loads(
         (ROOT / "src/control-model/core-contracts.json").read_text(encoding="utf-8")
     )["final_goal_contract"]["professional_review_cost_fixtures"]
@@ -288,7 +303,7 @@ def _content_readiness_payload() -> dict:
             },
             "review_cost_current": False,
             "review_cost": None,
-            "required_target_count": 188,
+            "required_target_count": PACKAGE_COUNT,
             "fresh_target_count": 0,
             "carried_forward_target_count": 0,
             "applied_target_count": 0,
@@ -308,7 +323,7 @@ def _content_readiness_payload() -> dict:
         "baseline_comparison": "not-numerically-comparable",
         "content_audit_summary": {
             "skill_detector_fingerprint": "7" * 64,
-            "review_states": {"KEEP": 188},
+            "review_states": {"KEEP": PACKAGE_COUNT},
             "review_reasons": {
                 "classification_block": 0,
                 "ai_readability_hard_fail": 0,
@@ -365,16 +380,16 @@ def _content_readiness_payload() -> dict:
             "status": "pass",
             "unchanged": {
                 "fresh_target_count": 0,
-                "carried_forward_target_count": 188,
+                "carried_forward_target_count": PACKAGE_COUNT,
                 "input_ratio_ppm": 0,
             },
             "routing_neutral_isolated_material_binding_sensitivity": {
-                "case_count": 188,
+                "case_count": PACKAGE_COUNT,
                 "full_rereview_deduplicated_capsule_input_bytes_proxy": 100_000_000,
                 "fresh_target_count": {
                     "min": 3,
-                    "sum": 3240,
-                    "mean_milli": 17234,
+                    "sum": fresh_count_sum,
+                    "mean_milli": fresh_count_sum * 1000 // PACKAGE_COUNT,
                     "p95": 35,
                     "max": cost_authority["thresholds"][
                         "maximum_fresh_target_count"
@@ -382,15 +397,15 @@ def _content_readiness_payload() -> dict:
                 },
                 "input_ratio_ppm": {
                     "min": 1000,
-                    "sum": 18_900_000,
-                    "mean": 100_531,
+                    "sum": input_ratio_sum,
+                    "mean": input_ratio_sum // PACKAGE_COUNT,
                     "p95": 150_000,
                     "max": 200_000,
                 },
                 "named_isolated_case": {
                     "skill_id": "acceptance-criteria-builder",
                     "fresh_target_count": 8,
-                    "carried_forward_target_count": 180,
+                    "carried_forward_target_count": PACKAGE_COUNT - 8,
                     "canonical_capsule_input_bytes_proxy": 10_000_000,
                     "input_ratio_ppm": 100_000,
                 },
@@ -398,12 +413,12 @@ def _content_readiness_payload() -> dict:
             "representative_routing_adjacency_mutation": {
                 "skill_id": "acceptance-criteria-builder",
                 "fresh_target_ids": ["acceptance-criteria-builder"],
-                "carried_forward_target_count": 187,
+                "carried_forward_target_count": PACKAGE_COUNT - 1,
                 "reason_codes": ["adjacency-review-binding-changed"],
                 "cost_threshold_applied": False,
             },
             "review_contract_change": {
-                "fresh_target_count": 188,
+                "fresh_target_count": PACKAGE_COUNT,
                 "carried_forward_target_count": 0,
                 "input_ratio_ppm": 1_000_000,
             },
@@ -523,7 +538,7 @@ def _set_completeness_decision(
     report: dict,
     *,
     corrections: int = 0,
-    applied: int = 188,
+    applied: int = PACKAGE_COUNT,
     status: str | None = None,
 ) -> None:
     axis = report["content_readiness"]["expert"]["professional_completeness"]
@@ -592,9 +607,9 @@ def _set_completeness_decision(
                 "evidence_metrics": {
                     "target_vote_count": 3,
                     "required_adjacency_candidate_count": 5,
-                    "criterion_result_count": 30,
-                    "criterion_anchor_binding_count": 30,
-                    "criterion_assertion_count": 30,
+                    "criterion_result_count": CRITERION_RESULTS_PER_PACKAGE,
+                    "criterion_anchor_binding_count": CRITERION_RESULTS_PER_PACKAGE,
+                    "criterion_assertion_count": CRITERION_RESULTS_PER_PACKAGE,
                     "evidence_anchor_count": 6,
                     "examined_failure_mode_count": 6,
                     "examined_omission_candidate_count": 6,
@@ -615,7 +630,7 @@ def _set_completeness_decision(
                 "target_decision_fingerprint": f"{index + 400:064x}"[-64:],
             }
         )
-    formal = corrections == 0 and applied == 188 and status in {
+    formal = corrections == 0 and applied == PACKAGE_COUNT and status in {
         None,
         "panel-majority-current",
     }
@@ -643,28 +658,28 @@ def _set_completeness_decision(
             "panel_artifact_schema_version": 3,
             "evidence_contract_satisfied": True,
             "qualification_summary": {
-                "covered_target_count": 188,
+                "covered_target_count": PACKAGE_COUNT,
                 "required_domain_experts_per_target": 2,
                 "required_architecture_experts_per_target": 1,
                 "per_target_panel_size": 3,
                 "fresh_reviewer_pool_size": 3,
-                "effective_domain_vote_count": 376,
-                "effective_architecture_vote_count": 188,
+                "effective_domain_vote_count": 2 * PACKAGE_COUNT,
+                "effective_architecture_vote_count": PACKAGE_COUNT,
             },
             "evidence_summary": {
-                "target_vote_count": 564,
-                "required_adjacency_candidate_count": 940,
-                "criterion_result_count": 5640,
-                "criterion_anchor_binding_count": 5640,
-                "criterion_assertion_count": 5640,
-                "evidence_anchor_count": 1128,
-                "examined_failure_mode_count": 1128,
-                "examined_omission_candidate_count": 1128,
-                "examined_adjacency_count": 2820,
-                "examined_required_adjacency_count": 2820,
+                "target_vote_count": VOTE_COUNT,
+                "required_adjacency_candidate_count": 5 * PACKAGE_COUNT,
+                "criterion_result_count": CRITERION_RESULT_COUNT,
+                "criterion_anchor_binding_count": CRITERION_RESULT_COUNT,
+                "criterion_assertion_count": CRITERION_RESULT_COUNT,
+                "evidence_anchor_count": 2 * VOTE_COUNT,
+                "examined_failure_mode_count": 2 * VOTE_COUNT,
+                "examined_omission_candidate_count": 2 * VOTE_COUNT,
+                "examined_adjacency_count": 5 * VOTE_COUNT,
+                "examined_required_adjacency_count": 5 * VOTE_COUNT,
                 "reviewer_added_adjacency_count": 0,
-                "proof_limit_count": 564,
-                "qualification_claim_count": 564,
+                "proof_limit_count": VOTE_COUNT,
+                "qualification_claim_count": VOTE_COUNT,
             },
             "review_contract_fingerprint": "7" * 64,
             "current_review_contract_fingerprint": "7" * 64,
@@ -688,12 +703,12 @@ def _set_completeness_decision(
             },
             "review_cost_current": True,
             "review_cost": {
-                "fresh_vote_count": 564,
+                "fresh_vote_count": VOTE_COUNT,
                 "carried_forward_vote_count": 0,
-                "effective_vote_count": 564,
-                "fresh_criterion_result_count": 5640,
+                "effective_vote_count": VOTE_COUNT,
+                "fresh_criterion_result_count": CRITERION_RESULT_COUNT,
                 "carried_forward_criterion_result_count": 0,
-                "effective_criterion_result_count": 5640,
+                "effective_criterion_result_count": CRITERION_RESULT_COUNT,
                 "canonical_capsule_input_bytes_proxy": 303,
                 "full_rereview_deduplicated_capsule_input_bytes_proxy": 300,
                 "input_ratio_ppm": 1_010_000,
@@ -719,7 +734,7 @@ def _set_completeness_decision(
                     "Static round-tree validation cannot prove that historical schema-3 rounds were not deleted.",
                 ],
             },
-            "fresh_target_count": 188,
+            "fresh_target_count": PACKAGE_COUNT,
             "carried_forward_target_count": 0,
             "applied_target_count": applied,
             "accepted_current_count": applied - corrections,
@@ -773,13 +788,13 @@ def _set_compact_completeness_decision(
         axis["reviewer_pool_size"] = 0
         axis["qualification_summary"]["fresh_reviewer_pool_size"] = 0
         axis["fresh_target_count"] = 0
-        axis["carried_forward_target_count"] = 188
+        axis["carried_forward_target_count"] = PACKAGE_COUNT
         axis["review_cost"].update(
             {
                 "fresh_vote_count": 0,
-                "carried_forward_vote_count": 564,
+                "carried_forward_vote_count": VOTE_COUNT,
                 "fresh_criterion_result_count": 0,
-                "carried_forward_criterion_result_count": 5640,
+                "carried_forward_criterion_result_count": CRITERION_RESULT_COUNT,
                 "canonical_capsule_input_bytes_proxy": 0,
                 "input_ratio_ppm": 0,
                 "required_only_capsule_input_bytes_proxy": 0,
@@ -937,39 +952,39 @@ class StaticProductizationReportTests(unittest.TestCase):
 
         def set_qualification(axis: dict) -> None:
             axis["qualification_summary"] = {
-                "covered_target_count": 188,
+                "covered_target_count": PACKAGE_COUNT,
                 "required_domain_experts_per_target": 2,
                 "required_architecture_experts_per_target": 1,
                 "per_target_panel_size": 3,
                 "fresh_reviewer_pool_size": 0,
-                "effective_domain_vote_count": 376,
-                "effective_architecture_vote_count": 188,
+                "effective_domain_vote_count": 2 * PACKAGE_COUNT,
+                "effective_architecture_vote_count": PACKAGE_COUNT,
             }
 
         def set_evidence(axis: dict) -> None:
             axis["evidence_summary"] = {
-                "target_vote_count": 564,
+                "target_vote_count": VOTE_COUNT,
                 "required_adjacency_candidate_count": 0,
-                "criterion_result_count": 5640,
-                "criterion_anchor_binding_count": 5640,
-                "criterion_assertion_count": 5640,
-                "evidence_anchor_count": 1128,
-                "examined_failure_mode_count": 1128,
-                "examined_omission_candidate_count": 1128,
+                "criterion_result_count": CRITERION_RESULT_COUNT,
+                "criterion_anchor_binding_count": CRITERION_RESULT_COUNT,
+                "criterion_assertion_count": CRITERION_RESULT_COUNT,
+                "evidence_anchor_count": 2 * VOTE_COUNT,
+                "examined_failure_mode_count": 2 * VOTE_COUNT,
+                "examined_omission_candidate_count": 2 * VOTE_COUNT,
                 "examined_adjacency_count": 0,
                 "examined_required_adjacency_count": 0,
                 "reviewer_added_adjacency_count": 0,
-                "proof_limit_count": 564,
-                "qualification_claim_count": 564,
+                "proof_limit_count": VOTE_COUNT,
+                "qualification_claim_count": VOTE_COUNT,
             }
 
         mutations = {
             "current": lambda axis: axis.__setitem__("source_current", True),
             "schema-three": set_schema_three,
             "qualification": set_qualification,
-            "evidence-564-5640": set_evidence,
+            "complete-vote-and-criterion-evidence": set_evidence,
             "applied-evidence": lambda axis: axis.__setitem__(
-                "applied_target_count", 188
+                "applied_target_count", PACKAGE_COUNT
             ),
         }
         for label, mutate in mutations.items():
@@ -1587,6 +1602,15 @@ class StaticProductizationReportTests(unittest.TestCase):
         report = _content_readiness_payload()
         _set_completeness_decision(report)
         axis = report["content_readiness"]["expert"]["professional_completeness"]
+        # Schema 2 froze ten criteria per vote before the schema 3 catalog.
+        legacy_criterion_results = 10 * VOTE_COUNT
+        legacy_evidence = axis["evidence_summary"].copy()
+        del legacy_evidence["target_vote_count"]
+        legacy_evidence.update(
+            criterion_result_count=legacy_criterion_results,
+            criterion_anchor_binding_count=legacy_criterion_results,
+            criterion_assertion_count=legacy_criterion_results,
+        )
         axis.update(
             {
                 "accepted_for_formal": False,
@@ -1599,7 +1623,7 @@ class StaticProductizationReportTests(unittest.TestCase):
                     "per-skill-qualified-reviewer-pool-domain-critical-fail-closed"
                 ),
                 "qualification_summary": {
-                    "covered_target_count": 188,
+                    "covered_target_count": PACKAGE_COUNT,
                     "required_domain_experts_per_target": 2,
                     "required_architecture_experts_per_target": 1,
                     "per_target_panel_size": 3,
@@ -1607,11 +1631,7 @@ class StaticProductizationReportTests(unittest.TestCase):
                     "domain_reviewer_count": 2,
                     "architecture_reviewer_count": 1,
                 },
-                "evidence_summary": {
-                    key: value
-                    for key, value in axis["evidence_summary"].items()
-                    if key != "target_vote_count"
-                },
+                "evidence_summary": legacy_evidence,
                 "evidence_contract_satisfied": True,
                 "review_contract_fingerprint": None,
                 "review_contract_current": False,
@@ -1674,23 +1694,16 @@ class StaticProductizationReportTests(unittest.TestCase):
         _set_completeness_decision(report)
         valid = report["content_readiness"]["expert"]["professional_completeness"]
         self.assertTrue(self.module._professional_v3_evidence_ready(valid))
-        cases = (
-            ("qualification_summary", "covered_target_count", (187, 189)),
-            (
-                "qualification_summary",
-                "effective_domain_vote_count",
-                (375, 377),
-            ),
-            (
-                "qualification_summary",
-                "effective_architecture_vote_count",
-                (187, 189),
-            ),
-            ("evidence_summary", "target_vote_count", (563, 565)),
-            ("evidence_summary", "criterion_result_count", (5639, 5641)),
+        fields = (
+            ("qualification_summary", "covered_target_count"),
+            ("qualification_summary", "effective_domain_vote_count"),
+            ("qualification_summary", "effective_architecture_vote_count"),
+            ("evidence_summary", "target_vote_count"),
+            ("evidence_summary", "criterion_result_count"),
         )
-        for section, field, neighbors in cases:
-            for value in neighbors:
+        for section, field in fields:
+            expected = valid[section][field]
+            for value in (expected - 1, expected + 1):
                 with self.subTest(section=section, field=field, value=value):
                     axis = copy.deepcopy(valid)
                     axis[section][field] = value
@@ -1717,14 +1730,14 @@ class StaticProductizationReportTests(unittest.TestCase):
             {
                 "reviewer_pool_size": 0,
                 "fresh_target_count": 0,
-                "carried_forward_target_count": 188,
+                "carried_forward_target_count": PACKAGE_COUNT,
                 "review_cost": {
                     "fresh_vote_count": 0,
-                    "carried_forward_vote_count": 564,
-                    "effective_vote_count": 564,
+                    "carried_forward_vote_count": VOTE_COUNT,
+                    "effective_vote_count": VOTE_COUNT,
                     "fresh_criterion_result_count": 0,
-                    "carried_forward_criterion_result_count": 5640,
-                    "effective_criterion_result_count": 5640,
+                    "carried_forward_criterion_result_count": CRITERION_RESULT_COUNT,
+                    "effective_criterion_result_count": CRITERION_RESULT_COUNT,
                     "canonical_capsule_input_bytes_proxy": 0,
                     "full_rereview_deduplicated_capsule_input_bytes_proxy": 300,
                     "input_ratio_ppm": 0,
@@ -1820,7 +1833,7 @@ class StaticProductizationReportTests(unittest.TestCase):
         _set_completeness_decision(report)
         axis = report["content_readiness"]["expert"]["professional_completeness"]
         axis["fresh_target_count"] = 1
-        axis["carried_forward_target_count"] = 187
+        axis["carried_forward_target_count"] = PACKAGE_COUNT - 1
         valid = _incremental_review_cost(axis["review_cost"])
         self.assertTrue(self.module._professional_review_cost_ready(axis))
 
@@ -1894,7 +1907,7 @@ class StaticProductizationReportTests(unittest.TestCase):
         _set_completeness_decision(report)
         axis = report["content_readiness"]["expert"]["professional_completeness"]
         axis["fresh_target_count"] = 0
-        axis["carried_forward_target_count"] = 188
+        axis["carried_forward_target_count"] = PACKAGE_COUNT
         axis["reviewer_pool_size"] = 0
         axis["qualification_summary"]["fresh_reviewer_pool_size"] = 0
         errors = self.module._professional_completeness_axis_errors(
@@ -2382,7 +2395,7 @@ case is `9` fresh
 
         mutations = {
             "partition": lambda axis: axis.__setitem__(
-                "carried_forward_target_count", 189
+                "carried_forward_target_count", PACKAGE_COUNT + 1
             ),
             "origin-current-review": lambda axis: axis[
                 "professional_dispositions"
@@ -2393,7 +2406,7 @@ case is `9` fresh
                 "reviewer_pool_size", 3
             ),
             "cost": lambda axis: axis["review_cost"].__setitem__(
-                "carried_forward_vote_count", 565
+                "carried_forward_vote_count", VOTE_COUNT + 1
             ),
             "cost-currentness": lambda axis: axis.__setitem__(
                 "review_cost_current", False
@@ -2469,7 +2482,7 @@ case is `9` fresh
         report = _content_readiness_payload()
         _set_completeness_decision(
             report,
-            applied=187,
+            applied=PACKAGE_COUNT - 1,
             status="panel-majority-incomplete-coverage",
         )
         axis = report["content_readiness"]["expert"]["professional_completeness"]
@@ -2481,7 +2494,7 @@ case is `9` fresh
         errors = self.module._professional_completeness_axis_errors(
             "fixture.json", axis
         )
-        self.assertTrue(any("188-package zero-correction" in item for item in errors), errors)
+        self.assertTrue(any(f"{PACKAGE_COUNT}-package zero-correction" in item for item in errors), errors)
         self.assertFalse(self.module._professional_completeness_formal_ready(axis))
 
     def test_dual_axis_aggregate_and_release_blockers_are_independent(self) -> None:
@@ -2590,9 +2603,9 @@ case is `9` fresh
                 "source_current": False,
                 "accepted_for_formal": False,
                 "attestation_status": "panel-majority-stale",
-                "required_target_count": 187,
-                "applied_target_count": 187,
-                "accepted_current_count": 187,
+                "required_target_count": PACKAGE_COUNT - 1,
+                "applied_target_count": PACKAGE_COUNT - 1,
+                "accepted_current_count": PACKAGE_COUNT - 1,
             },
         }
         for axis_name, axis_flips in flips.items():
@@ -2678,7 +2691,7 @@ case is `9` fresh
             ),
             "professional-count-mismatch": (
                 "professional_completeness",
-                lambda axis: axis.__setitem__("accepted_current_count", 187),
+                lambda axis: axis.__setitem__("accepted_current_count", PACKAGE_COUNT - 1),
                 "do not sum",
             ),
         }

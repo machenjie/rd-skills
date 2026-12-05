@@ -22,7 +22,7 @@ Preserve named invariants under overlapping writes, retries, leases, redelivery,
 ## High-Value Rules
 
 - Select the narrowest current-store control that preserves the named invariant under reachable overlap.
-- Define conflict outcomes, retry and idempotence, lock or lease lifecycle, order, and fencing for affected actors.
+- Record each actor's response to conflicts, including repeat effects for retries, actual acquisition sequences for nested locks, and stale-holder rejection for expiring ownership.
 - Prove allowed and forbidden concurrent outcomes.
 
 ## Anti-Patterns
@@ -35,12 +35,12 @@ Escalate when money, inventory, permissions, quotas, or cross-service reservatio
 
 ## Output Contract
 
-- concurrency plan with critical sections locks conflicts and tests, evidence, and proof limits
+- concurrency plan with protected operations, the selected mechanism, conflict and progress tests, evidence, and proof limits
 
 ## Targeted References
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Lost updates, stale ownership, deadlocks, or contention need mechanism selection | No overlapping actor can mutate the affected invariant | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | Concurrency spans retries, cancellation or timeout, lease ownership or another time-derived ownership claim, lock order, version reuse or ABA, duplicate effects, or scheduling fairness | The resource has one serialized owner | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims require synchronized overlap or contention artifacts | No interleaving or ownership claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Lost updates, stale ownership, deadlocks, or contention need mechanism selection | No overlap or unresolved wait cycle requires a concurrency mechanism | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | Concurrency spans retries, cancellation or timeout, lease ownership or another time-derived ownership claim, lock order, version reuse or ABA, duplicate effects, or scheduling fairness | One serialized owner settles the invariant and no retry, cancellation, expiry, or progress question remains | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | A safety or progress claim needs evidence for overlapping work, ownership, contention, or a repaired wait cycle | No interleaving, ownership, contention, or progress claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |

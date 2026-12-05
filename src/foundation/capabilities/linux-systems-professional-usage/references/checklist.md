@@ -1,5 +1,7 @@
 # Linux Systems Professional Usage Checklist
 
+Use the entries relevant to the runtime change or claim. For a log-routing change, trace each affected stream to its authorized sinks and check redaction and intended duplication.
+
 - Identify the runtime surface: distro, kernel, init system, architecture, package manager, container runtime, cgroup version, namespace boundary, user/group, filesystem, and host policy.
 - Record the service contract: unit or supervisor, `User`, `Group`, `WorkingDirectory`, `EnvironmentFile`, `Restart`, `TimeoutStopSec`, `KillSignal`, `Limit*`, hardening options, and log sink.
 - Record the process contract: PID 1 behavior, signals, child reaping, pid/socket files, readiness, graceful shutdown, reload behavior, and timeout escalation.

@@ -33,11 +33,11 @@ Define token semantics, component and variant fit, interaction-state consistency
 
 - Add a token, component, or variant because a single screen looks different without proving reusable semantic meaning.
 - Encode product-specific business state into a generic primitive or expose unrestricted styling that bypasses system contracts.
-- Treat a static happy-path screenshot as proof for interaction, accessibility, responsive, theme, or localization behavior.
+- Infer keyboard, focus, announcement, responsive or localization behavior from one static screenshot. A contrast claim needs measured color pairs for the affected states and themes.
 
 ## Stop Conditions
 
-Escalate when current design-system authority is unclear, reuse would change consumer semantics, a new primitive lacks ownership, or accessibility behavior cannot be specified. Also escalate when responsive or localized content cannot be exercised, or a broad shared-surface change lacks regression evidence.
+Escalate unclear system authority, reuse that changes consumer semantics, or an unowned primitive. Escalate when an affected accessibility, responsive or localization behavior lacks a testable contract, or a broad shared change lacks regression evidence.
 
 ## Output Contract
 

@@ -27,7 +27,7 @@ Define lifecycle state meaning, transition authority, guards, concurrency, side 
 - **Control concurrency and repeat delivery.** Define optimistic or pessimistic coordination, idempotency, duplicate and out-of-order triggers, stale writes, and allowed terminal results under concurrent attempts.
 - **Coordinate transition and side effects.** Define compensation or reconciliation from mapped persistence, effect, acknowledgement, and crash boundaries.
 - **Model time and recovery as state semantics.** Treat expiry, timeout, delayed work, cancellation, retry exhaustion, pause, resume, repair, and rollback according to authoritative clock and outcome evidence.
-- **Prove transitions and forbidden paths.** Exercise valid, denied, duplicate, stale, concurrent, partial, recovery, and terminal cases, and identify legacy or external paths not represented by current evidence.
+- **Prove transitions and forbidden paths.** Exercise valid, denied, duplicate, stale, concurrent, partial, recovery and terminal cases. Name any legacy or external path that the evidence leaves unverified.
 
 ## Anti-Patterns
 

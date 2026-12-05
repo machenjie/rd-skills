@@ -22,7 +22,7 @@ multi-phase process.
 - Test the brief as four connected dimensions: problem and acceptance; ownership and invariants; placement, contract, and failure design; acceptance-to-validation mapping.
 - Require decisions only when they change downstream work, risk, rollback, or user-visible behavior.
 - Confirm the First Executable Slice remains safe, verifiable, and reversible.
-- Reject dependency cycles, conflicting writes, unowned shared contracts, and rollback claims without an executable path.
+- Reject dependency cycles, conflicting writes, unowned shared contracts, and recovery claims without an executable path. An authorized irreversible transition needs verified forward repair and a stated rollback limit.
 
 ## High-Value Gotchas
 

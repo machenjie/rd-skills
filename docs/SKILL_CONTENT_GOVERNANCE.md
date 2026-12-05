@@ -616,15 +616,20 @@ References. The selector accepts exact inline-code Skill IDs only in imperative
 route or handoff sentences and routing, owner, risk-gate, verification, or
 handoff table cells. It excludes frontmatter, fenced code, example, history,
 background, and generated Layer 3 sections. Unknown and self relationships
-fail closed. Current selector v3 derives each target's bound from its required
+fail closed. Current selector v4 derives each target's bound from its required
 union plus 13 retrieval slots, capped at the other catalog packages.
-The union includes every bound Registry relation, source relation, and recomputed
-negative-route conflict. The 13 slots preserve Top 5 plus Top 2 for four signals.
-The Registry graph is reconstructed from both sides of bound responsibility contracts.
+The union includes every modifier the target consumes, each explicit source
+relation, and each recomputed negative-route conflict. The 13 slots preserve
+Top 5 plus Top 2 for four signals. Both `layer3_candidates` and `used_by`
+establish the consumer-to-modifier relationship. The reviewer sees both ends
+in discovery. Reviewing a consumer requires the modifier's material. A modifier's
+reviewer receives the consumer's material when a separate selection reason
+requires it or the reviewer requests it from the ranking.
 An embedded declaration cannot grant itself authority.
 The formula is fingerprinted; observed fan-out is not a global review contract.
 The catalog bound remains `floor(3500 * package_count / 162)`, currently 4385.
-Historical selector v2 retains its 57-target limit and prior fingerprints.
+Historical selector v3 required full material in both directions. Historical
+selector v2 retains its 57-target limit and prior fingerprints.
 Each required candidate carries canonical selection reasons. A
 reviewer may request another ranked candidate only after inspecting the
 discovery capsule. The immutable candidate request records its discovery reason,
@@ -752,8 +757,10 @@ prose compression, or any other possibly semantic change therefore changes the
 material projection and requires affected review; Professional source must not
 be rewritten to fit the projection.
 
-`professional_adjacency_review_binding()` binds required candidate IDs and the
-selection-contract version. `review_unit_binding` combines the target material,
+`professional_adjacency_review_binding()` binds required candidate IDs, all
+Registry neighbor IDs, and the selection-contract version. A consumer joining
+or leaving therefore reopens the modifier's review even if the reviewer never
+requested that consumer's material. `review_unit_binding` combines the target material,
 that adjacency, and direct required-candidate material bindings. When a package
 material projection changes, `plan_exact_professional_carry_forward()` marks
 that target `target-material-changed`; targets that directly required it become

@@ -9,7 +9,9 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when typed confi
 
 **Use when**
 
-- configuration runtime policy typed config default validation fail fast hot reload feature flag owner expiry cleanup kill switch stale flag mode kind switch tenant user experiment rollout rollback config observability
+- Configuration runtime policy affects typed config, default validation, fail-fast behavior, or hot reload.
+- Feature flag decisions concern the owner, expiry, cleanup, kill switch, or handling of a stale flag.
+- A mode or kind switch, tenant or user experiment, rollout, rollback, or config observability depends on that policy.
 
 **Do not use when**
 

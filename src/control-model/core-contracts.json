@@ -956,6 +956,7 @@
       "default_layer": "unit",
       "module_overrides": [
         {"module":"tests/scripts/test_affected_professionalism.py","layer":"governance"},
+        {"module":"tests/scripts/test_affected_professionalism_chain.py","layer":"governance"},
         {"module":"tests/scripts/test_audit_skill_content.py","layer":"contract"},
         {"module":"tests/scripts/test_build_input_freshness.py","layer":"integration"},
         {"module":"tests/scripts/test_build_safety.py","layer":"integration"},
@@ -1065,7 +1066,7 @@
     "rules": [
       {"id":"impact-graph-resolver","path_patterns":["scripts/impact_graph.py"],"producer_ids":[],"test_modules":["tests/scripts/test_impact_graph.py","tests/scripts/test_impact_graph_git.py"]},
       {"id":"affected-test-runner","path_patterns":["scripts/run-ci-tests.py"],"producer_ids":[],"test_modules":["tests/scripts/test_run_ci_tests.py"]},
-      {"id":"core-evaluator","path_patterns":["scripts/eval-core-principles.py"],"producer_ids":[],"test_modules":["tests/scripts/test_affected_professionalism.py","tests/scripts/test_eval_core_affected.py","tests/scripts/test_eval_core_principles.py"]},
+      {"id":"core-evaluator","path_patterns":["scripts/eval-core-principles.py"],"producer_ids":[],"test_modules":["tests/scripts/test_affected_professionalism.py","tests/scripts/test_affected_professionalism_chain.py","tests/scripts/test_eval_core_affected.py","tests/scripts/test_eval_core_principles.py"]},
       {
         "id": "core-schema-and-validation",
         "path_patterns": ["scripts/validation_utils.py", "src/control-model/core-contracts.json"],
@@ -1077,7 +1078,7 @@
         "id": "affected-test-support",
         "path_patterns": ["tests/scripts/affected_test_support.py"],
         "producer_ids": [],
-        "test_modules": ["tests/scripts/test_affected_professionalism.py", "tests/scripts/test_eval_core_affected.py", "tests/scripts/test_impact_graph_git.py"]
+        "test_modules": ["tests/scripts/test_affected_professionalism.py", "tests/scripts/test_affected_professionalism_chain.py", "tests/scripts/test_eval_core_affected.py", "tests/scripts/test_impact_graph_git.py"]
       },
       {
         "id": "expert-panel-source-test-support",
@@ -1122,7 +1123,7 @@
         "id": "skill-professionalism-evaluator",
         "path_patterns": ["scripts/eval-skill-professionalism.py"],
         "producer_ids": ["eval-skill-professionalism"],
-        "test_modules": ["tests/scripts/test_affected_professionalism.py", "tests/scripts/test_capability_coverage_red.py", "tests/scripts/test_deterministic_report_contracts.py", "tests/scripts/test_eval_skill_professionalism.py", "tests/test_hookless_evaluations.py"]
+        "test_modules": ["tests/scripts/test_affected_professionalism.py", "tests/scripts/test_affected_professionalism_chain.py", "tests/scripts/test_capability_coverage_red.py", "tests/scripts/test_deterministic_report_contracts.py", "tests/scripts/test_eval_skill_professionalism.py", "tests/test_hookless_evaluations.py"]
       },
       {"id":"expert-panel-attestation-tooling","path_patterns":["scripts/expert_panel_attestation.py"],"producer_ids":[],"test_modules":["tests/scripts/test_expert_panel_actionability.py","tests/scripts/test_expert_panel_attestation.py"]},
       {
@@ -1213,7 +1214,7 @@
         "id": "pressure-behavior-evaluator",
         "path_patterns": ["evals/pressure/**", "scripts/eval-pressure-behavior.py"],
         "producer_ids": ["eval-pressure-behavior"],
-        "test_modules": ["tests/scripts/test_affected_professionalism.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/test_hookless_architecture.py"]
+        "test_modules": ["tests/scripts/test_affected_professionalism.py", "tests/scripts/test_affected_professionalism_chain.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/test_hookless_architecture.py"]
       },
       {
         "id": "authoring-router-declarations",

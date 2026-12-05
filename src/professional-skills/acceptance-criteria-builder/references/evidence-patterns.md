@@ -5,7 +5,7 @@ Use this reference when acceptance closure depends on proving that criteria are 
 ## Evidence Map
 
 - **Behavior criterion:** map criterion ID to actor, precondition, action, observable outcome, rejection condition, test level, validator or manual procedure, and owner.
-- **Permission or security criterion:** map allowed and denied cases to access matrix row, audit/log expectation, abuse case, and security gate handoff when server-side denial is not verified.
+- **Permission or security criterion.** Map allowed and denied cases to the applicable access matrix row, expected audit or log evidence, and abuse case. Hand off to the security gate when server-side denial remains unverified.
 - **Non-functional criterion:** map threshold to environment, percentile or duration, command/dashboard/report, pass/fail bound, and what production scale remains unproven.
 - **Experiment criterion:** map primary metric, guardrail, exposure event, assignment unit, SRM check, decision owner, and rollback/rejection threshold.
 - **Manual or stakeholder sign-off:** name reviewer, reviewed artifact, date or run path, scope accepted, and criteria not covered by sign-off.

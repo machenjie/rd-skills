@@ -24,4 +24,4 @@ Use this reference when closure depends on repository inspection, prior task evi
 - For each final scale-confidence claim, cite a current command, representative benchmark or profile, query plan, test path, source path, or owner review. Otherwise, mark the claim unverified and name the residual scale risk and unexercised production skew.
 
 - If local database/query-plan or large-fixture benchmark, record dataset, generated-input source, cleanup, credential boundary, timeout, and redaction rule.
-- If production telemetry, profiling artifact, billing export, database plan, or controlled production-scale benchmark, require owner, bounded scope, timestamp, redaction, retention limit, and not-unit-test residual risk.
+- When a scale claim relies on production telemetry, a profile, a billing export, a database plan, or a controlled production-scale benchmark, identify the evidence owner. Record the scope, timestamp, redaction rule, and retention limit. Explain which production risks remain beyond unit-test coverage.

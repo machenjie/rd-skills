@@ -21,13 +21,14 @@ Bound symptoms, calibrate hypotheses, establish reproduction or equivalent causa
 
 ## High-Value Rules
 
-- **Bound the observed failure before explaining it.** Record affected behavior, impact, onset, scope, healthy comparison, and current evidence provenance; distinguish missing evidence from evidence of absence.
+- Record the affected behavior, impact, onset, scope, healthy comparison, and source of the observations.
+- Treat an absent signal as negative evidence when the observation method could reliably detect it within the affected scope.
 - **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation.
 - **Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence.
 - **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits.
-- **Scale diagnostic structure to ambiguity and consequence.** Track competing hypotheses and elimination evidence when several mechanisms remain credible; a dedicated table is optional unless the task or incident policy requires it.
+- When several mechanisms remain credible, track the competing hypotheses and what evidence rules each one out. The format can fit the risk unless the task or incident policy specifies a table.
 - **Require a credible causal boundary before correction.** The smallest correction closes the verified mechanism, includes its regression oracle, and stays separate from broader improvement.
-- **Preserve uncertainty and freshness.** Tie claims to timestamps, versions, topology, configuration, and source identity; leave unresolved paths, stale evidence, and externally owned mechanisms with accountable next evidence.
+- **Preserve uncertainty and freshness.** Cite the timestamp, version, topology, configuration and source identity supporting each causal claim. For an unresolved path, stale evidence or an externally owned mechanism, name who can obtain the next observation and what it must establish.
 
 ## Anti-Patterns
 

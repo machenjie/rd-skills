@@ -27,7 +27,7 @@ Define field meaning, client and authoritative validation handoff, async orderin
 - **Give submission a stable operation boundary.** Prevent accidental duplicates, preserve unknown outcomes, coordinate cancellation and retry with idempotency, and distinguish accepted, pending, completed, rejected, and failed states. Retain safe user input during error recovery.
 - **Route ambient-credential mutations to security review.** When browsers attach credentials without an explicit per-request authorization act, require `web-security` and the selected security owners. Their decision defines request-integrity controls and proves cross-site denial.
 - **Map errors to actionable recovery.** Preserve field, form, conflict, permission, dependency, and unexpected meanings. Focus or announce relevant feedback.
-- **Handle cross-field and server changes.** Re-evaluate dependent fields when inputs change and reconcile stale drafts, concurrent updates, expired state, and server-normalized values without silently discarding user intent.
+- Revalidate dependent fields after an edit. Reconcile stale drafts, concurrent changes and server normalization by retaining authorized edits, surfacing conflicts and clearing inaccessible fields.
 - **Prove representative interaction paths.** Exercise keyboard and assistive use, invalid and boundary values, async races, duplicate submission, timeout, server rejection, recovery, and preserved-input behavior relevant to the task.
 
 ## Anti-Patterns

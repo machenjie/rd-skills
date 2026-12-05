@@ -37,11 +37,13 @@ Support `task-agent` inside the accepted installed-client boundary.
 
 ## High-Value Gotchas
 
-- Keep the selected installed client change builder decision within its declared owner, inputs, stops, and output contract.
+- A development launch can bypass packaged link registration or host grants. A working shared-code path alone leaves that target entry point unverified.
 
 ## Execution Checklist
 
-1. Apply the decision rules above in order.
+1. Trace the affected entry point into the client, including its native registration or host declaration when relevant.
+2. Exercise the affected behavior on its declared target. A packaging, host grant or lifecycle change needs a check through that boundary.
+3. Record the target, version, artifact, observed result and any untested device or host behavior.
 
 ## Stop / Escalation Conditions
 

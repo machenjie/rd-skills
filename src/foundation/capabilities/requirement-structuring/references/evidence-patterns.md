@@ -41,4 +41,4 @@ Use not-present checks when a non-goal, deferred decision, compatibility promise
 | Docs, support macro, runbook, or release note that promises excluded behavior | Docs diff, support path review, changelog/release-note check. |
 
 - If connector, telemetry, owner record, or production-data lookup, record account, data boundary, redaction, retention, and unavailable evidence.
-- If cleanup, migration, deploy, destructive filesystem, or external write, require owner approval, dry-run where available, accepted recovery or containment and explicit irreversible limits, and stop condition.
+- Obtain owner approval before cleanup, migration, or deployment, and before any destructive filesystem operation or external write. Use a dry run when available. Agree on recovery or containment, identify any irreversible effects, and set the stop condition before acting.

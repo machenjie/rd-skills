@@ -289,6 +289,145 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
         targets = self.helper.resolve_targets(agent, "project", project)
         return targets.skills, targets.profiles
 
+    def _run_lifecycle_cli(
+        self, command: str, agent: str, fixture: Path, *options: str,
+        project: bool = True, succeeds: bool = True,
+    ) -> str:
+        args = [sys.executable, f"installers/{command}.py", "--agent", agent]
+        if project:
+            args.extend(["--scope", "project", "--target", str(fixture / "project")])
+        else:
+            args.extend(["--scope", "user"])
+        result = subprocess.run(
+            [*args, *options],
+            cwd=self.runtime_root,
+            env={**os.environ, "HOME": str(fixture), "USERPROFILE": str(fixture)},
+            text=True, capture_output=True,
+        )
+        output = result.stdout + result.stderr
+        if succeeds:
+            self.assertEqual(0, result.returncode, output)
+        else:
+            self.assertNotEqual(0, result.returncode, output)
+        return output
+
+    def test_antigravity_user_lifecycle_accepts_both_names(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            fixture = Path(raw)
+            config = fixture / ".gemini/config"
+            manifest = config / "skills" / self.helper.MANIFEST_NAME
+            user_agent = config / "agents/personal.md"
+            user_agent.parent.mkdir(parents=True)
+            user_agent.write_bytes(b"personal agent")
+
+            self._run_lifecycle_cli("install", "agy", fixture, project=False)
+            sole_owner = json.loads(manifest.read_text(encoding="utf-8"))
+            self.assertEqual("antigravity", sole_owner["agent"])
+            self.assertEqual("user", sole_owner["scope"])
+            self.assertEqual(self.helper.RUNTIME_SKILL_COUNT, len(sole_owner["installed_skills"]))
+            for filename in sole_owner["installed_agent_profile_files"]:
+                self.assertTrue((config / "agents" / filename).is_file(), filename)
+            self.assertEqual(4, len(sole_owner["installed_agent_profile_files"]))
+            self._run_lifecycle_cli("doctor", "antigravity", fixture, project=False)
+            self._run_lifecycle_cli("upgrade", "agy", fixture, project=False)
+            self._run_lifecycle_cli("uninstall", "antigravity", fixture, project=False)
+            self.assertFalse(manifest.exists())
+            self.assertFalse((config / "skills/engineering-control-plane").exists())
+            self.assertEqual([user_agent], list(user_agent.parent.iterdir()))
+            self.assertEqual(b"personal agent", user_agent.read_bytes())
+
+    def test_shared_project_lifecycle_preserves_each_surviving_owner(self) -> None:
+        for first, joined in (("codex", "agy"), ("agy", "codex")):
+            with self.subTest(first=first), tempfile.TemporaryDirectory() as raw:
+                fixture = Path(raw)
+                project = fixture / "project"
+                skills = project / ".agents/skills"
+                manifest = skills / self.helper.MANIFEST_NAME
+                main_skill = skills / "engineering-control-plane/SKILL.md"
+                profile = {
+                    "codex": project / ".codex/agents/main-control-agent.toml",
+                    "agy": project / ".agents/agents/main-control-agent.md",
+                }
+                personal = skills / "personal/SKILL.md"
+                personal.parent.mkdir(parents=True)
+                personal.write_bytes(b"personal skill")
+                user_agent = profile[joined].with_name("personal.md")
+                user_agent.parent.mkdir(parents=True, exist_ok=True)
+                user_agent.write_bytes(b"personal agent")
+
+                self._run_lifecycle_cli("install", first, fixture)
+                single_manifest = manifest.read_bytes()
+                original_skill = main_skill.read_bytes()
+                # An extra file deep in a managed package must survive a refused join.
+                extra = main_skill.parent / "references/local-note.md"
+                extra.write_bytes(b"local note")
+                self._run_lifecycle_cli("install", joined, fixture, "--force", succeeds=False)
+                self.assertEqual(single_manifest, manifest.read_bytes())
+                self.assertFalse(profile[joined].exists())
+                self.assertEqual(b"local note", extra.read_bytes())
+                extra.unlink()
+
+                self._run_lifecycle_cli("install", joined, fixture)
+                for owner in (first, joined):
+                    self.assertTrue(profile[owner].is_file())
+                    self._run_lifecycle_cli("doctor", owner, fixture)
+                self.assertEqual(original_skill, main_skill.read_bytes())
+                self._run_lifecycle_cli("install", joined, fixture)
+                dual_manifest = manifest.read_bytes()
+                dual = json.loads(dual_manifest)
+                self.assertNotIn(dual.get("agent"), ("codex", "antigravity"))
+                self.assertEqual({"codex", "antigravity"}, set(dual["owners"]))
+                refused = self._run_lifecycle_cli("upgrade", first, fixture, succeeds=False)
+                self.assertIn("--all-owners", refused)
+                self.assertEqual(dual_manifest, manifest.read_bytes())
+                self.assertEqual(original_skill, main_skill.read_bytes())
+                self._run_lifecycle_cli("upgrade", first, fixture, "--all-owners")
+                for owner in (first, joined):
+                    self._run_lifecycle_cli("doctor", owner, fixture)
+
+                self._run_lifecycle_cli("uninstall", first, fixture)
+                self.assertFalse(profile[first].exists())
+                self.assertTrue(profile[joined].is_file())
+                self.assertEqual(original_skill, main_skill.read_bytes())
+                survivor = json.loads(manifest.read_bytes())
+                self.assertEqual("codex" if joined == "codex" else "antigravity", survivor["agent"])
+                self._run_lifecycle_cli("doctor", joined, fixture)
+                self._run_lifecycle_cli("uninstall", joined, fixture)
+                self.assertFalse(manifest.exists())
+                self.assertFalse(main_skill.parent.exists())
+                self.assertFalse(profile[joined].exists())
+                self.assertEqual(b"personal skill", personal.read_bytes())
+                self.assertEqual(b"personal agent", user_agent.read_bytes())
+
+    def test_failed_project_publication_restores_profiles_and_can_retry(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            targets = self.helper.InstallTargets(root / "skills", root / "agents")
+            targets.skills.mkdir()
+            targets.profiles.mkdir()
+            manifest = targets.skills / self.helper.MANIFEST_NAME
+            manifest.write_bytes(b'{"previous": true}')
+            profile = targets.profiles / "review-agent.md"
+            profile.write_bytes(b"previous")
+            source = root / "built.md"
+            source.write_bytes(b"updated")
+            replace = Path.replace
+
+            def fail_manifest(path, destination):
+                if destination == manifest:
+                    raise OSError("simulated publish failure")
+                return replace(path, destination)
+
+            updated = {"updated": True}
+            with mock.patch.object(Path, "replace", fail_manifest), self.assertRaises(OSError):
+                self.helper.apply_project_changes(targets, {profile: source}, updated)
+            self.assertEqual(b"previous", profile.read_bytes())
+            self.assertEqual(b'{"previous": true}', manifest.read_bytes())
+            self.assertEqual([profile], list(targets.profiles.iterdir()))
+            self.helper.apply_project_changes(targets, {profile: source}, updated)
+            self.assertEqual(b"updated", profile.read_bytes())
+            self.assertEqual(updated, json.loads(manifest.read_bytes()))
+
     def _make_legacy_install(
         self,
         project: Path,
@@ -1439,7 +1578,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                     dirs_exist_ok=True,
                     ignore=ignored,
                 )
-                for name in ("tests", "evals"):
+                for name in ("installers", "tests", "evals"):
                     shutil.copytree(
                         SOURCE_ROOT / name,
                         root / name,

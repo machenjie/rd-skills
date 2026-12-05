@@ -7,7 +7,8 @@ Use this reference when API contract closure depends on generated artifacts, con
 - **Operation shape evidence:** include applicable examples, validation outcomes, and generated artifact or client diffs.
 - **Error, auth, or permission contract:** prove the applicable status/code matrix, denied examples, retryability, redaction, and negative contract tests.
 - Require a `security-privacy-gate` outcome only for a proved security boundary or privacy lifecycle impact requiring that owner's judgment.
-- **Pagination, filtering, sorting, or idempotency:** prove deterministic ordering, max bounds, replay/conflict behavior, generated examples, and client-visible compatibility.
+- **Collection traversal:** check tied sort keys and page-size bounds. Between pages, insert, delete and move a row in sort order. Compare omission and repetition with the documented snapshot or live contract, and reject a cursor reused with another query or authorization scope.
+- **Idempotent operations:** exercise replay and conflicting reuse of a key. Check generated examples and client-visible compatibility for each affected contract.
 - **Generated client or SDK:** prove generator command, checked-in diff, representative client compile/test, versioning note, and release owner.
 - **Deprecation or breaking change:** prove consumer inventory, telemetry, migration guide, sunset/deprecation headers, rollout gate, and rollback or containment path.
 

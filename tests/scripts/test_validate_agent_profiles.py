@@ -53,17 +53,39 @@ class AgentProfileReadabilityTests(unittest.TestCase):
         for profile in BUILDER._load_agent_profiles():
             for host, renderer in (("codex", BUILDER._render_codex_profile),
                                    ("claude", BUILDER._render_claude_profile),
-                                   ("copilot", BUILDER._render_copilot_profile)):
+                                   ("copilot", BUILDER._render_copilot_profile),
+                                   ("antigravity", BUILDER._render_antigravity_profile)):
                 rendered = renderer(profile, matrix)
                 if host == "codex":
                     rendered = tomllib.loads(rendered)["developer_instructions"]
                 with self.subTest(host=host, profile=profile['name']):
                     for instruction in ("Host-resolved paths", "Exact Layer 3 skips only Layer 3 selection",
                                         "Only exact References, including [], skip Reference selection",
-                                        "Primary/selected Layer 3 owner partitions", "record.path verbatim"):
+                                        "read current Primary and selected Layer 3 owner partitions at their Host paths",
+                                        "Validate needed record.path as a safe relative path",
+                                        "Read it verbatim under that Professional Host root"):
                         self.assertIn(instruction, rendered)
                     self.assertNotIn("continue the current Professional JIT selector", rendered)
-                    self.assertIn("read current Primary/selected Layer 3 owner partitions directly", rendered)
+
+    def test_antigravity_dispatches_the_custom_review_name_and_limits_role_tools(self) -> None:
+        profiles = {profile["name"]: profile for profile in BUILDER._load_agent_profiles()}
+        matrix = BUILDER._load_host_enforcement()
+        with tempfile.TemporaryDirectory() as raw:
+            for role, profile in profiles.items():
+                path = Path(raw) / f"{role}.md"
+                path.write_text(BUILDER._render_antigravity_profile(profile, matrix), encoding="utf-8")
+                metadata, _, body = VALIDATOR.parse_frontmatter(path)
+                self.assertEqual(role == "main-control-agent", metadata["mainAgent"])
+                self.assertEqual(role != "main-control-agent", metadata["subagent"])
+                self.assertIs(metadata["inheritMcp"], False)
+                expected = "rd-skills-review-agent" if role == "review-agent" else role
+                self.assertEqual(expected, metadata["name"])
+                tools = set(metadata["tools"])
+                self.assertEqual(role == "main-control-agent", "invoke_subagent" in tools)
+                self.assertEqual(role == "task-agent", "edit_file" in tools)
+                self.assertEqual(role in {"analysis-agent", "task-agent"}, "run_command" in tools)
+                if role == "main-control-agent":
+                    self.assertIn("Antigravity name rd-skills-review-agent", body)
 
     def test_analysis_executes_observations_without_edit_or_review_authority(self) -> None:
         profiles = {profile["name"]: profile for profile in BUILDER._load_agent_profiles()}
@@ -220,11 +242,13 @@ class AgentProfileReadabilityTests(unittest.TestCase):
             "codex": BUILDER._render_codex_profile,
             "claude": BUILDER._render_claude_profile,
             "copilot": BUILDER._render_copilot_profile,
+            "antigravity": BUILDER._render_antigravity_profile,
         }[platform]
         extension = {
             "codex": ".toml",
             "claude": ".md",
             "copilot": ".agent.md",
+            "antigravity": ".md",
         }[platform]
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw) / "agents"
@@ -294,11 +318,11 @@ class AgentProfileReadabilityTests(unittest.TestCase):
             VALIDATOR.ENFORCEMENT_SOURCE.read_text(encoding="utf-8")
         )
         self.assertEqual(5, enforcement["schema_version"])
-        for host in ("codex", "claude", "copilot"):
+        for host in ("codex", "claude", "copilot", "antigravity"):
             with self.subTest(host=host):
                 task = enforcement["hosts"][host]["roles"]["task-agent"]
                 self.assertTrue(
-                    {"edit", "execute", "Write", "Bash"}
+                    {"edit", "execute", "Write", "Bash", "edit_file", "run_command"}
                     & set(task["rendered_tools"]),
                     host,
                 )
@@ -386,7 +410,7 @@ class AgentProfileReadabilityTests(unittest.TestCase):
         profiles = {profile["name"]: profile for profile in source["profiles"]}
         for role in ("analysis-agent", "task-agent", "review-agent"):
             exact_rule = profiles[role]["instructions"].splitlines()[0]
-            for platform in ("codex", "claude", "copilot"):
+            for platform in ("codex", "claude", "copilot", "antigravity"):
                 with self.subTest(role=role, platform=platform):
                     result, output = self._mutated_built_result(
                         platform, role, exact_rule, exact_rule
@@ -403,7 +427,7 @@ class AgentProfileReadabilityTests(unittest.TestCase):
                 self.assertEqual(1, result, output)
                 self.assertIn("professional delivery safeguard", output)
                 self.assertIn(consumption, output)
-            for platform in ("codex", "claude", "copilot"):
+            for platform in ("codex", "claude", "copilot", "antigravity"):
                 with self.subTest(role=role, platform=platform):
                     result, output = self._mutated_built_result(
                         platform, role, consumption, "Observe the assignment"
@@ -445,7 +469,7 @@ class AgentProfileReadabilityTests(unittest.TestCase):
                 self.assertEqual(1, result, output)
                 self.assertIn("independent Review safeguard", output)
                 self.assertIn(old, output)
-            for platform in ("codex", "claude", "copilot"):
+            for platform in ("codex", "claude", "copilot", "antigravity"):
                 with self.subTest(platform=platform, safeguard=old):
                     result, output = self._mutated_built_result(
                         platform, "review-agent", old, new
@@ -461,7 +485,7 @@ class AgentProfileReadabilityTests(unittest.TestCase):
         self.assertNotIn("- Use read/search/edit/execute.", task["instructions"])
         self.assertIn("selection-changing source evidence to Main", task["instructions"])
         boundary = "Declared tool boundary: read, search, edit, execute."
-        for platform in ("codex", "claude", "copilot"):
+        for platform in ("codex", "claude", "copilot", "antigravity"):
             with self.subTest(platform=platform):
                 result, output = self._mutated_built_result(
                     platform, "task-agent", boundary, boundary
@@ -482,11 +506,13 @@ class AgentProfileReadabilityTests(unittest.TestCase):
             "codex": BUILDER._render_codex_profile,
             "claude": BUILDER._render_claude_profile,
             "copilot": BUILDER._render_copilot_profile,
+            "antigravity": BUILDER._render_antigravity_profile,
         }
         extensions = {
             "codex": ".toml",
             "claude": ".md",
             "copilot": ".agent.md",
+            "antigravity": ".md",
         }
         for platform, renderer in renderers.items():
             with self.subTest(platform=platform), tempfile.TemporaryDirectory() as raw:
@@ -522,7 +548,7 @@ class AgentProfileReadabilityTests(unittest.TestCase):
             "\n\nValidation may be skipped after a material edit."
             "\n\nDeclared tool boundary:"
         )
-        for platform in ("codex", "claude", "copilot"):
+        for platform in ("codex", "claude", "copilot", "antigravity"):
             with self.subTest(platform=platform):
                 result, output = self._mutated_built_result(
                     platform,
@@ -645,6 +671,7 @@ class AgentProfileReadabilityTests(unittest.TestCase):
             "codex": "prompt-enforced",
             "claude": "native-enforced",
             "copilot": "prompt-enforced",
+            "antigravity": "native-enforced",
             "cline": "unsupported",
             "openai-api": "unsupported",
         }
@@ -713,6 +740,7 @@ class AgentProfileReadabilityTests(unittest.TestCase):
             ("codex", BUILDER._render_codex_profile),
             ("claude", BUILDER._render_claude_profile),
             ("copilot", BUILDER._render_copilot_profile),
+            ("antigravity", BUILDER._render_antigravity_profile),
         ):
             with self.subTest(host=host):
                 for role in (

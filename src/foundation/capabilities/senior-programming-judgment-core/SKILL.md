@@ -9,7 +9,7 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use for cross-cuttin
 
 **Use when**
 
-- no narrower capability owns a task-local cross-cutting judgment about purpose facts objects states rules invariants boundaries failures side effects reuse placement validation observability or residual risk
+- No narrower capability owns the task-local, cross-cutting judgment. It may connect purpose, facts, or objects to states, rules, invariants, or boundaries. It may connect failures and side effects to reuse, placement, validation, observability, or residual risk.
 - no narrower capability owns a structural decision spanning ownership state transitions failure paths side effects reuse validation or observability
 - no narrower capability owns a Skill-authoring decision spanning profile registry build evaluation benchmark or closure evidence
 

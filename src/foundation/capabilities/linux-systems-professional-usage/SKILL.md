@@ -9,8 +9,11 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when Linux proce
 
 **Use when**
 
-- Linux systemd systemd-resolved journald cgroup namespace procfs sysfs signal handling daemon pid file PID 1 ulimit file descriptor socket permission sudo root capability seccomp service restart
-- distro kernel init container runtime cgroup v2 unit file EnvironmentFile TimeoutStopSec User Group WorkingDirectory OOM fd exhaustion resolver /etc/hosts /etc/resolv.conf search domain ndots mount tmpfs logrotate privileged port SELinux AppArmor
+- Linux service behavior depends on systemd, journald or service restart. Process lifecycle depends on signal handling, a daemon, a PID file or PID 1.
+- Isolation and resource access depend on cgroups, namespaces, procfs, sysfs, ulimit, file descriptors or socket permissions. Check privilege boundaries involving sudo, root, capabilities or seccomp.
+- A distro, kernel, init system, container runtime or cgroup v2 changes execution. Inspect relevant unit file settings such as EnvironmentFile, TimeoutStopSec, User, Group and WorkingDirectory.
+- Runtime failures involve OOM, file descriptor exhaustion, mounts, tmpfs or logrotate. Name resolution depends on systemd-resolved, /etc/hosts or /etc/resolv.conf settings such as the search domain and ndots.
+- Access depends on a privileged port or on SELinux or AppArmor policy.
 
 **Do not use when**
 
@@ -27,7 +30,7 @@ Verify Linux runtime behavior against the actual process, supervisor, permission
 - When termination, reload, or child processes are affected, define signal ownership, cleanup, drain, escalation, and observable completion from the caller and supervisor contracts.
 - Validate path, ownership, permission, umask, temporary-file, socket, and lock behavior where concurrent start, restart, or multiple users can change safety.
 - Distinguish host from container evidence for process identity, cgroups, DNS, mounts, capabilities, security policy, and persistence; reject an environment diagnosis without representative command evidence.
-- Derive CPU, memory, descriptor, process, disk, inode, and network limits from observed load, failure consequence, and current budget, then verify the relevant exhaustion path.
+- When resource pressure can affect the outcome, derive the relevant CPU, memory, descriptor, process, disk, inode or network limit from load and budget. Exercise the corresponding exhaustion path.
 - Select logging and privilege controls from the deployed sink and required behavior; minimize authority without breaking the proven runtime contract.
 
 ## Anti-Patterns
@@ -43,7 +46,7 @@ Escalate privilege, secret, public-socket, or security-module changes; restart, 
 
 ## Output Contract
 
-- Return a Linux Systems Record: runtime/environment evidence; service, process, filesystem, permission, resource, and observability contracts; decisions, validation, and residual risk
+- Return a Linux Systems Record with runtime evidence, affected service, process, filesystem, permission, resource or observability contracts, decisions, validation, and residual risk
 
 ## Targeted References
 

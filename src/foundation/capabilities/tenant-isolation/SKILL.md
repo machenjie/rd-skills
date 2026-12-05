@@ -15,7 +15,7 @@ description: "Use for cross-layer tenant isolation. Skip policy-only and SaaS-pr
 **Do not use when**
 
 - Route policy-only changes to `permission-boundary-modeling`.
-- Treat SaaS lifecycle, billing, entitlements, customization, and control-plane product lifecycle as a deferred or unsupported Domain candidate. Retain only a proven tenant-isolation subproblem and escalate unresolved lifecycle ownership to `engineering-change-analysis`; do not select a nonexistent Domain Skill.
+- For a subscription, entitlement, usage, or seat decision, use the `saas-product-extension` modifier under the selected Professional. Keep the cross-tenant isolation decision here when both boundaries change.
 
 ## Skill Role
 
@@ -41,7 +41,7 @@ Select cross-layer tenant isolation from trusted context; permission policy rema
 ## Stop Conditions
 
 - Stop on unknown tenant authority, scope, provenance, privileged bypass, or deletion/restore owner.
-- Keep authorization policy with its owner; escalate unsupported SaaS lifecycle ownership to `engineering-change-analysis`.
+- Keep authorization policy with its owner. Escalate unresolved product or control-plane ownership to `engineering-change-analysis` when the SaaS modifier and established product authority leave it open.
 
 ## Output Contract
 

@@ -2,20 +2,20 @@
 Use this reference when `microservice-splitting` needs deeper split-force calibration, extraction patterns, distributed-consistency choices, operability readiness, or anti-pattern review. Keep `SKILL.md` focused on selection, evidence, output, and gates.
 ## Benchmark Anchors
 - **DDD / monolith-first:** align deployable boundaries with bounded context, language, aggregate, and a hard independence/scale/ownership/fault/compliance force; otherwise repair the modular monolith.
-- **Team Topologies / DORA:** Treat independent code, deployment, and incident ownership plus reduced routine coordination as service-split evidence. Reject or revisit the split when normal delivery or recovery still requires synchronized ownership across its proposed boundary.
+- **Team Topologies / DORA:** Treat independent code, deployment, and incident ownership plus reduced routine coordination as service-split evidence. Revisit an autonomy claim if normal releases or recovery must stay synchronized across the boundary. Defer production extraction while release requires lockstep deployment.
 - **Strangler / branch by abstraction / consumer contracts:** phase behind routing or internal seams and prove mixed-version compatibility before traffic and releases move.
 - **Outbox/inbox and Saga:** preserve event identity and the selected protocol's duplicate, failure, and recovery behavior.
 - **Compensation and reconciliation:** require these mechanisms when the selected recovery protocol uses them.
 - **SRE:** for an independently deployed runtime, derive ownership, service levels, alerts, dashboard/runbook, capacity, cost, and security artifacts from its actual failure modes and operating policy; omit untriggered artifacts with rationale.
 ## Split Force Calibration
-| Force | Strong split evidence | Reject or defer when |
+| Force or readiness condition | Supporting evidence | Reject the claimed benefit or defer an unsafe split when |
 | --- | --- | --- |
-| Business capability | Separate bounded context, policy owner, and lifecycle language | Same business rules, same owner, or unclear domain vocabulary |
-| Team ownership | Different team owns code, incidents, deploys, and roadmap | Same team owns both sides or platform/on-call is missing |
-| Deploy cadence | One side is blocked by another team's release or freeze window | Releases remain coordinated after extraction |
+| Business capability | Separate bounded context, policy owner, and lifecycle language | The claimed business boundary lacks distinct rules or language |
+| Team ownership as a split force | Accountable owners can release and recover each side independently | Shared release or recovery dependencies undermine the claimed autonomy. One team can operate both sides when capacity and coverage support it. |
+| Deploy cadence | One side is blocked by another team's release or freeze window | A release dependency still forces both units to deploy in lockstep |
 | Scaling or cost | Measured CPU/memory/IO/traffic divergence or cost isolation need | Scale claim lacks profile, capacity, or cost evidence |
 | Fault isolation | When fault isolation is a split force, failure on one side has a defined contained or degraded outcome instead of uncontrolled propagation. | Dependency failure violates the accepted isolation, latency, or availability requirement |
-| Compliance or data perimeter | Regulated scope, residency, tenant, or audit boundary shrinks | Same data classification and controls remain shared |
+| Compliance or data perimeter | Show how extraction enforces required separation or narrows the relevant residency, tenant or audit scope | The claimed reduction leaves the same data and systems in scope, or required protections fail |
 | Contract stability | Public API/event schema is stable and versioned | Contract exposes persistence/domain internals or unknown consumers |
 | Operational capacity | Accountable owners and capacity for operating artifacts required by service risks and platform policy exist | Another service would exceed team support capacity |
 
@@ -28,7 +28,7 @@ Use this reference when `microservice-splitting` needs deeper split-force calibr
 | Parallel run or shadow traffic | New service can compare outputs safely before serving users | Divergence metric, sample scope, cost owner, privacy boundary, stop condition |
 | Expand-contract migration | Schema/API compatibility is required during split | Old/new schema support, backfill, dual-read/write decision, cleanup plan |
 | Controlled full cutover | Stateless extraction fits an accepted stop-traffic window and needs no persistent-state migration | In-flight drain, compatibility tests, proven non-overlap, reversible traffic routing, recovery rehearsal, and retirement criteria |
-| Merge or recombine | Independence never materialized or cost exceeds isolation value | Deployment coupling evidence, owner agreement, migration/rollback plan |
+| Merge or recombine | Independence never materialized or cost exceeds isolation value | Deployment coupling evidence, remaining split benefits, owner agreement, migration/rollback plan |
 
 ## Distributed Consistency Patterns
 - Keep a workflow in-process when required atomicity or recovery cannot be established across the actual participants; missing compensation alone does not reject a supported atomic protocol.
@@ -51,7 +51,7 @@ Before production approval, inventory the risks introduced by the independently 
 | Anti-pattern | Why it fails |
 | --- | --- |
 | Splitting because a folder is large | Size is not deploy, scale, ownership, fault-isolation, or compliance evidence |
-| Shared database after extraction | Keeps release and data coupling while adding network and operational cost |
+| Unowned shared writes or direct access to another service's tables | Keeps release and data coupling while adding network and operational cost |
 | New service lacks accountable production owners or a required runbook | Leaves incident responsibility or required recovery instructions unproven |
 | Synchronous chain violates accepted latency, availability, or failure-isolation limits | Leaves latency or dependency failure outside the accepted budget |
 | Full cutover without evidence for compatibility, in-flight handling, acceptance of any required interruption, or recovery | Uncontrolled overlap, unaccepted downtime, or unproved recovery can break consumers |

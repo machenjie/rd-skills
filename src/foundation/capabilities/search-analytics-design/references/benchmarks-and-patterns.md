@@ -32,7 +32,9 @@ After cutover, monitor lag, errors, drift, result or metric deltas, capacity, an
 
 When closure uses repository inspection, limit search or analytics claims to inspected mappings and consumers. Treat production behavior as unverified until named live or owner evidence covers it. Synthetic corpus and load tests do not prove real traffic or decision accuracy. State these limits and owners.
 
-Reject engine-by-fashion, global facet counts, UI-only permissions, and analyzer changes without current token/index compatibility and judged-query evidence, including rebuild proof when existing indexed terms require it. Also reject metrics without grain/dedupe, deletion postponed to periodic reindex, manual-only drift checks, and derived state presented as authoritative without revalidation.
+Choose the search engine for the workload. Scope facet counts to the caller's permissions and enforce access beyond the UI.
+
+For analyzer changes, compare current tokens with the index and test judged queries. Prove that the rebuild handles existing terms when their indexing must change. Also reject metrics without grain/dedupe, deletion postponed to periodic reindex, manual-only drift checks, and derived state presented as authoritative without revalidation.
 
 Route relational query alternatives to `indexing-query-optimization` and source ownership to `data-model-design`.
 Route non-relational primary design to `nosql-database`.

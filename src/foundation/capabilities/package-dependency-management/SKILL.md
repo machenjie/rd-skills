@@ -9,7 +9,9 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when package man
 
 **Use when**
 
-- package manager lockfile workspace monorepo dependency upgrade dependency removal new package license provenance transitive dependency supply chain generated files native extension SDK library public API
+- Change a dependency, package manager, lockfile, or workspace in a project or monorepo.
+- Check license, provenance, and transitive dependencies when adding, upgrading, or removing a package.
+- Assess changes to generated files, native extensions, or a library or SDK's public API.
 
 **Do not use when**
 

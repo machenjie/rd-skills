@@ -507,6 +507,25 @@ class ProfessionalIndependenceReportTests(unittest.TestCase):
             ),
         )
 
+    def test_control_role_is_distinct_from_core_web_vitals(self) -> None:
+        cases = (
+            ("Measure Core Web Vitals. Use the results to decide on code splitting.", False),
+            ("Route the measurements to Core Web Vitals dashboards.", False),
+            ("Core decides which Core Web Vitals measurements to collect.", True),
+            ("Route the Core Web Vitals review to Main.", True),
+            ("Return the decision to Core.", True),
+        )
+        for text, is_control_dependency in cases:
+            with self.subTest(text=text):
+                findings = self.module.professional_independence_findings(
+                    [{"path": "example.md", "owner": "example", "text": text}],
+                    registered_skill_names={"example"},
+                )
+                self.assertEqual(
+                    ["control-role-dependency"] if is_control_dependency else [],
+                    [finding["category"] for finding in findings],
+                )
+
     def test_known_sibling_asserted_as_owner_is_a_finding_even_when_autoload_is_denied(
         self,
     ) -> None:

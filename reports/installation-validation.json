@@ -12,13 +12,13 @@
   "schema_version": 2,
   "status": "pass",
   "summary": {
-    "agent_profile_files": 28,
-    "agent_profile_roots": 7,
-    "built_skill_directories": 270,
+    "agent_profile_files": 36,
+    "agent_profile_roots": 9,
+    "built_skill_directories": 324,
     "error_count": 0,
     "legacy_profile_migrations": 3,
     "obsolete_runtime_artifacts": 0,
-    "skill_roots": 10,
+    "skill_roots": 12,
     "zip_count": 27
   }
 }

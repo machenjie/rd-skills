@@ -21,6 +21,10 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 from validation_utils import (  # noqa: E402
+    EXPECTED_FOUNDATION_DELIVERY_SCOPE_COUNTS,
+    EXPECTED_PROFESSIONAL_SKILL_COUNT,
+    EXPECTED_RUNTIME_DELIVERY_MODE_COUNTS,
+    EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT,
     authoritative_build_input_snapshot_errors,
     count_o200k_base_tokens,
     runtime_asset_build_identity,
@@ -83,6 +87,8 @@ def _build_layout(root: Path) -> dict[str, object]:
             dist / "claude/user/.claude/skills",
             dist / "copilot/project/.github/skills",
             dist / "copilot/user/.copilot/skills",
+            dist / "antigravity/project/.agents/skills",
+            dist / "antigravity/user/.gemini/config/skills",
             dist / "cline/project/.cline/skills",
             dist / "cline/user/.cline/skills",
         ),
@@ -94,6 +100,8 @@ def _build_layout(root: Path) -> dict[str, object]:
             ("claude", dist / "claude/user/.claude/agents"),
             ("copilot", dist / "copilot/project/.github/agents"),
             ("copilot", dist / "copilot/user/.copilot/agents"),
+            ("antigravity", dist / "antigravity/project/.agents/agents"),
+            ("antigravity", dist / "antigravity/user/.gemini/config/agents"),
         ),
     }
 
@@ -134,10 +142,10 @@ def setUpModule() -> None:
         result = BUILD.build_profile(BUILD.RUNTIME_PROFILE)
         if result != {
             "profile": "recommended",
-            "top_level_count": 26,
-            "compiled_layer3_reference_count": 154,
+            "top_level_count": EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT,
+            "compiled_layer3_reference_count": EXPECTED_RUNTIME_DELIVERY_MODE_COUNTS["targeted_reference"],
             "agent_profile_count": 4,
-            "zip_count": 26,
+            "zip_count": EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT,
         }:
             raise AssertionError(f"unexpected canonical Runtime build result: {result}")
     except BaseException:
@@ -187,10 +195,10 @@ def assert_build_profile_artifact_semantics(
     )
     test_case.assertEqual(
         Counter(manifest["foundation_delivery_scopes"].values()),
-        {"product": 141, "authoring-only": 1, "dev-only": 8},
+        EXPECTED_FOUNDATION_DELIVERY_SCOPE_COUNTS,
     )
     test_case.assertEqual(
-        141,
+        EXPECTED_FOUNDATION_DELIVERY_SCOPE_COUNTS["product"],
         len(manifest["compiled_foundation_skills"]),
     )
     return manifest
@@ -422,7 +430,7 @@ class HooklessBuildInstallTests(unittest.TestCase):
         profile = "recommended"
         root = ROOT / "dist/universal/skills" / profile
         manifest = assert_build_profile_artifact_semantics(
-            self, root, profile, 26
+            self, root, profile, EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT
         )
         for retired in ("full", "dev"):
             self.assertFalse((ROOT / "dist/universal/skills" / retired).exists())
@@ -470,7 +478,7 @@ class HooklessBuildInstallTests(unittest.TestCase):
         root = ROOT / "dist/universal/skills/recommended"
         names = {path.name for path in root.iterdir() if (path / "SKILL.md").is_file()}
         self.assertIn("engineering-control-plane", names)
-        self.assertEqual(25, len(names - {"engineering-control-plane"}))
+        self.assertEqual(EXPECTED_PROFESSIONAL_SKILL_COUNT, len(names - {"engineering-control-plane"}))
         self.assertTrue((root / "backend-change-builder/references/layer3/transaction-consistency.md").is_file())
 
 
@@ -810,6 +818,7 @@ class HooklessBuildInstallTests(unittest.TestCase):
         built_profile_roots = {
             "codex": (ROOT / "dist/codex/project/.codex/agents", ".toml"),
             "claude": (ROOT / "dist/claude/project/.claude/agents", ".md"),
+            "antigravity": (ROOT / "dist/antigravity/project/.agents/agents", ".md"),
             "copilot": (
                 ROOT / "dist/copilot/project/.github/agents",
                 ".agent.md",
@@ -842,6 +851,7 @@ class HooklessBuildInstallTests(unittest.TestCase):
                     "codex": BUILD._render_codex_profile,
                     "claude": BUILD._render_claude_profile,
                     "copilot": BUILD._render_copilot_profile,
+                    "antigravity": BUILD._render_antigravity_profile,
                 }[host](profile, BUILD._load_host_enforcement())
                 built_lines = rendered.splitlines()
                 for rule in rules:
@@ -874,11 +884,13 @@ class HooklessBuildInstallTests(unittest.TestCase):
             "codex": ROOT / "dist/codex/project/.codex/agents",
             "claude": ROOT / "dist/claude/project/.claude/agents",
             "copilot": ROOT / "dist/copilot/project/.github/agents",
+            "antigravity": ROOT / "dist/antigravity/project/.agents/agents",
         }
         expected_suffixes = {
             "codex": ".toml",
             "claude": ".md",
             "copilot": ".agent.md",
+            "antigravity": ".md",
         }
         for root in roots.values():
             self.assertEqual(4, len([path for path in root.iterdir() if path.is_file()]))
@@ -942,7 +954,7 @@ class HooklessBuildInstallTests(unittest.TestCase):
         plan = quickstart.build_plan(args)
         command_text = " ".join(" ".join(command) for command in plan.commands)
         self.assertFalse(hasattr(plan, "selected_profile"))
-        self.assertEqual(26, plan.expected_skill_count)
+        self.assertEqual(EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT, plan.expected_skill_count)
         for token in (
             "--profile",
             "--with-hooks",
@@ -974,9 +986,9 @@ class HooklessBuildInstallTests(unittest.TestCase):
                 (target / ".agents/skills/.changeforge-install-manifest.json").read_text()
             )
             self.assertEqual("recommended", manifest["profile"])
-            self.assertEqual(26, len(manifest["installed_skills"]))
+            self.assertEqual(EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT, len(manifest["installed_skills"]))
             self.assertEqual(1, len(manifest["installed_control_skills"]))
-            self.assertEqual(25, len(manifest["installed_professional_skills"]))
+            self.assertEqual(EXPECTED_PROFESSIONAL_SKILL_COUNT, len(manifest["installed_professional_skills"]))
             self.assertEqual([], manifest["installed_foundation_skills"])
             self.assertEqual([], manifest["installed_domain_skills"])
             self.assertEqual(4, len(manifest["installed_agent_profiles"]))

@@ -49,45 +49,45 @@
       "roles": {
         "main-control-agent": {
           "tool_allowlist": "prompt-enforced",
-          "workspace_write_protection": "sandbox-enforced",
+          "workspace_write_protection": "prompt-enforced",
           "read_only_command_semantics": "unsupported",
           "external_source_read": "unsupported",
           "rendered_tools": ["dispatch"],
           "limitations": [
-            "Codex Agent Profile TOML has no supported tool allowlist field; dispatch-only behavior is prompt-enforced.",
-            "The read-only sandbox prevents workspace writes but does not turn the declared tools into a native allowlist.",
+            "The generated Codex profile sets sandbox_mode and developer_instructions. Dispatch-only behavior relies on those instructions.",
+            "Subagents inherit the parent sandbox. The Profile requests read-only behavior through instructions.",
             "A parent-agent or invocation-level tool override can expose additional tools; the Semantic Role and Task Contract still bound execution."
           ]
         },
         "analysis-agent": {
           "tool_allowlist": "prompt-enforced",
-          "workspace_write_protection": "sandbox-enforced",
-          "read_only_command_semantics": "sandbox-enforced",
+          "workspace_write_protection": "prompt-enforced",
+          "read_only_command_semantics": "prompt-enforced",
           "external_source_read": "prompt-enforced",
           "rendered_tools": ["read", "search", "execute-read-only"],
           "limitations": [
-            "The read-only sandbox protects the workspace; the exact read/search/execute-read-only tool subset remains prompt-enforced. Commands must not cause external or production side effects.",
+            "Analysis inherits the parent sandbox. Its instructions restrict tools and commands to non-mutating observations.",
             "External read is prompt-enforced and usable only when the invocation exposes an explicitly read-only Web or Connector capability; otherwise it is unsupported."
           ]
         },
         "task-agent": {
           "tool_allowlist": "prompt-enforced",
-          "workspace_write_protection": "sandbox-enforced",
+          "workspace_write_protection": "prompt-enforced",
           "read_only_command_semantics": "unsupported",
           "external_source_read": "unsupported",
           "rendered_tools": ["read", "search", "edit", "execute"],
           "limitations": [
-            "The workspace-write sandbox bounds filesystem writes; the exact tool subset remains prompt-enforced."
+            "The parent sandbox bounds available writes. The Task Profile instructs the agent to use only its assigned tools and write scope."
           ]
         },
         "review-agent": {
           "tool_allowlist": "prompt-enforced",
-          "workspace_write_protection": "sandbox-enforced",
-          "read_only_command_semantics": "sandbox-enforced",
+          "workspace_write_protection": "prompt-enforced",
+          "read_only_command_semantics": "prompt-enforced",
           "external_source_read": "unsupported",
           "rendered_tools": ["read", "search", "execute-read-only"],
           "limitations": [
-            "Read-only command use relies on the host read-only sandbox and still forbids external or production side effects by prompt contract."
+            "Review inherits the parent sandbox. Its instructions restrict commands to read-only checks and forbid external or production side effects."
           ]
         }
       }
@@ -183,6 +183,53 @@
           "rendered_tools": ["read", "search"],
           "limitations": [
             "Copilot has no rd-skills-verified read-only execute projection, so review receives no execute and consumes the supplied diff and validation artifacts."
+          ]
+        }
+      }
+    },
+    "antigravity": {
+      "profile_delivery": "native-enforced",
+      "skill_loading": "native-enforced",
+      "subagent_dispatch": "native-enforced",
+      "partial_handoff": "unsupported",
+      "isolated_workspace": "unsupported",
+      "roles": {
+        "main-control-agent": {
+          "tool_allowlist": "native-enforced",
+          "workspace_write_protection": "native-enforced",
+          "read_only_command_semantics": "unsupported",
+          "external_source_read": "unsupported",
+          "rendered_tools": ["invoke_subagent", "send_message", "manage_subagents"],
+          "limitations": []
+        },
+        "analysis-agent": {
+          "tool_allowlist": "native-enforced",
+          "workspace_write_protection": "prompt-enforced",
+          "read_only_command_semantics": "prompt-enforced",
+          "external_source_read": "native-enforced",
+          "rendered_tools": ["read_file", "find_by_name", "grep_search", "list_dir", "run_command", "search_web", "read_url_content"],
+          "limitations": [
+            "The native allowlist omits editing tools but exposes run_command for analysis. Non-mutating command use, including no shell-based file writes or external side effects, remains prompt-enforced and subject to Host permissions."
+          ]
+        },
+        "task-agent": {
+          "tool_allowlist": "native-enforced",
+          "workspace_write_protection": "prompt-enforced",
+          "read_only_command_semantics": "unsupported",
+          "external_source_read": "unsupported",
+          "rendered_tools": ["read_file", "find_by_name", "grep_search", "list_dir", "edit_file", "write_file", "run_command"],
+          "limitations": [
+            "The host allowlist exposes the intended tools, but bounded write scope inside run_command remains prompt-enforced."
+          ]
+        },
+        "review-agent": {
+          "tool_allowlist": "native-enforced",
+          "workspace_write_protection": "native-enforced",
+          "read_only_command_semantics": "unsupported",
+          "external_source_read": "unsupported",
+          "rendered_tools": ["read_file", "find_by_name", "grep_search", "list_dir"],
+          "limitations": [
+            "Antigravity registers the Review role as rd-skills-review-agent. Review uses file and search tools to inspect the supplied diff and validation artifacts."
           ]
         }
       }

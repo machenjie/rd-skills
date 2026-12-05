@@ -11,8 +11,12 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when merges, reb
 
 - PR review feedback needs current-commit triage, even when Git history remains unchanged.
 
-- git merge rebase cherry-pick conflict worktree index branch upstream reflog reset revert stash force-with-lease tag signed tag release tag submodule sparse checkout generated file conflict dirty worktree
-- generated-output, source-authority, ours, theirs, merge-base, conflict-marker, unrelated-staged-changes, unstaged-diff, staged-diff, user-changes, overwrite, rollback, ref, protected-branch, history-rewrite, backup-branch, branch-naming, commit-message, commit-splitting, bisect, failure-isolation
+- Resolve merge, rebase, or cherry-pick conflicts. Use the merge base, ours/theirs, conflict markers, and the source of generated outputs to identify the correct result.
+- Separate user changes, unrelated staged changes, and unstaged work in a dirty worktree. Check the index, staged diff, submodules, and sparse checkout.
+- Choose branch names, commit messages, or commit boundaries.
+- Isolate a failure by bisecting the relevant history.
+- Verify the upstream ref and protected-branch policy before a history rewrite or force-with-lease update. Check release tags and signed tags.
+- Assess overwrite and rollback risk before a reset or revert. Identify recovery options from a stash, reflog, or backup branch.
 
 **Do not use when**
 

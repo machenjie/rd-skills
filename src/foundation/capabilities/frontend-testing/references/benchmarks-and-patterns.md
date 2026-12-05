@@ -27,6 +27,6 @@ Automated accessibility checks catch a subset of structural defects. Manual or b
 
 A component test does not prove browser layout or history. A browser test does not prove complete backend-policy coverage. A visual diff does not prove semantics. A mocked API does not prove deployed compatibility or provider behavior. Record browsers/viewports, roles, locales, assistive checks, mocked boundaries, and states not exercised.
 
-Reject implementation-detail mocks, low-level events when user behavior matters, happy-path-only dynamic views, stale fixtures, snapshots without semantic assertions, automation-only accessibility claims, and large E2E suites used to avoid choosing narrower proof.
+Use fixtures that reflect the current contract and reject mocks tied to implementation details. Exercise user actions and relevant failure states when testing dynamic views. Low-level events alone cannot prove user behavior. Pair snapshots with semantic assertions and state the limits of automated accessibility checks. Choose the narrowest level that proves the behavior before expanding the E2E suite.
 
 Route test-level sufficiency to `test-strategy`, form rules to `form-validation-design`, API lifecycle to `frontend-api-integration`, route behavior to `routing-navigation-design`, design-system state/accessibility to `design-system-rules`, and final command/freshness selection to `quality-test-gate`.

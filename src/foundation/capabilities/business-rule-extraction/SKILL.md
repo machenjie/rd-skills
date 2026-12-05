@@ -26,7 +26,8 @@ Extract decisions from current policy, contracts, code, data, examples, and owne
 - **Distinguish invariant from workflow.** Preserve conditions that protect valid business state while treating UI order, approvals, handoffs, and operational habits as mechanisms unless an authoritative rule makes them consequential.
 - **Resolve overlap and precedence explicitly.** Show how general, product, tenant, jurisdiction, temporal, and exception rules interact; do not infer precedence from file order or the last code branch inspected.
 - **Preserve precision and uncertainty.** Carry units, currency, timezone, rounding, effective dates, subject scope, and unknown or contradictory terms into the extracted result instead of silently choosing a convenient interpretation.
-- **Trace rule to enforcement and observation.** Locate current writers, validators, readers, bypasses, stored state, and externally enforced boundaries; identify duplicated or missing enforcement without assigning architecture prematurely.
+- **Locate rule enforcement.** Inspect where writers, validators and readers enforce, observe or bypass the rule, including stored state and external enforcement points.
+- **Identify coverage gaps.** Record missing or duplicated enforcement and leave architectural decisions to the owner.
 - **Test the decision surface.** Derive positive, boundary, negative, conflicting, stale, and exception cases that can falsify the normalized rule. Hand implementation and final acceptance to the relevant owners.
 
 ## Anti-Patterns

@@ -33,8 +33,8 @@ def evaluate(reports_dir: Path) -> dict:
     errors = []
     if {row['id'] for row in source['cases']} != {row['id'] for row in rendered['cases']}:
         errors.append('rendered and behavior fixtures differ')
-    if rendered.get('tokenizer') != 'o200k_base' or rendered.get('hosts') != ['codex', 'claude', 'copilot']:
-        errors.append('exact tokens across all three built Hosts are required')
+    if rendered.get('tokenizer') != 'o200k_base' or rendered.get('hosts') != ['codex', 'claude', 'copilot', 'antigravity']:
+        errors.append('exact tokens across all built Profile hosts are required')
     if rendered.get('fixture_schema_version') != source.get('fixture_schema_version'):
         errors.append('fixture schema mismatch')
     by_id = {row['id']: row for row in source['cases']}
@@ -51,7 +51,7 @@ def evaluate(reports_dir: Path) -> dict:
     if not negatives or any(not row.get('errors') or not row.get('matches_expected') for row in negatives):
         errors.append('independent negative controls must reject concrete defects')
     host = json.loads((ROOT / 'src/agent-profiles/host-enforcement.json').read_text())
-    if any(host['hosts'][name].get('isolated_workspace') != 'unsupported' for name in ('codex', 'claude', 'copilot')):
+    if any(host['hosts'][name].get('isolated_workspace') != 'unsupported' for name in ('codex', 'claude', 'copilot', 'antigravity')):
         errors.append('declared Hosts must not claim unobserved write isolation')
     core = json.loads((ROOT / 'src/control-model/core-contracts.json').read_text())
     producer = next(row for row in core['principle_acceptance_contract']['producers'] if row['id'] == 'eval-context-control')

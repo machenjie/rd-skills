@@ -1020,20 +1020,9 @@ def _review_cost_input(mode: str) -> dict:
             "policy_status": "all-carry-zero-input",
         }
     if mode == "full-fresh":
-        return {
-            "canonical_capsule_input_bytes_proxy": 1_050_200,
-            "full_rereview_deduplicated_capsule_input_bytes_proxy": 1_000_200,
-            "required_only_capsule_input_bytes_proxy": 1_000_200,
-            "required_only_source_material_input_bytes_proxy": 200,
-            "source_material_input_bytes_proxy": 200,
-            "full_rereview_source_material_input_bytes_proxy": 200,
-            "reviewer_added_request_count": 3,
-            "reviewer_added_unique_relationship_count": 1,
-            "maximum_reviewer_added_unique_union_to_required_ratio_ppm": 500_000,
-            "formal_round_policy_fingerprint": FORMAL_ROUND_POLICY_FINGERPRINT,
-            "plan_lineage_depth": 0,
-            "policy_status": "bootstrap-full-review",
-        }
+        return source_support.full_fresh_professional_cost_input(
+            policy_fingerprint=FORMAL_ROUND_POLICY_FINGERPRINT
+        )
     if mode != "incremental":
         raise AssertionError(f"unknown review-cost fixture mode: {mode}")
     return {

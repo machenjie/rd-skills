@@ -182,6 +182,7 @@ def setUpModule() -> None:
 
     def cleanup() -> None:
         global ROOT
+        RenderedContextBudgetTests._rendered_report_cache = None
         ROOT = SOURCE_ROOT
         evaluation_context.__exit__(None, None, None)
         runtime.cleanup()
@@ -844,15 +845,18 @@ class RenderedContextBudgetTests(unittest.TestCase):
 
 
 
-    _admissible_report_cache: dict[str, object] | None = None
+    _rendered_report_cache: dict[str, object] | None = None
+
+    @classmethod
+    def _rendered_report(cls) -> dict[str, object]:
+        """Evaluate the unmodified module Runtime once for its read-only assertions."""
+        if cls._rendered_report_cache is None:
+            cls._rendered_report_cache = EVAL.evaluate()
+        return cls._rendered_report_cache
 
     @classmethod
     def _admissible_report(cls) -> dict[str, object]:
-        if cls._admissible_report_cache is None:
-            cls._admissible_report_cache = EVAL.evaluate()[
-                "admissible_context_compositions"
-            ]
-        return cls._admissible_report_cache
+        return cls._rendered_report()["admissible_context_compositions"]
 
 
 
@@ -1781,7 +1785,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         self.assertTrue(recommended_domain.is_file())
 
     def test_task_context_loads_two_foundation_references_without_an_index(self) -> None:
-        report = EVAL.evaluate()
+        report = self._rendered_report()
         catalog = {item["id"]: item for item in report["component_catalog"]}
         foundation = EVAL.load_yaml_file(
             ROOT / "src/registry/foundation-skills.yaml"
@@ -1798,7 +1802,9 @@ class RenderedContextBudgetTests(unittest.TestCase):
             if item["role"] == "task-agent"
             and item["loaded_layer3_reference_count"] == 2
         ]
-        self.assertEqual(3, len(measurements))
+        self.assertCountEqual(
+            EVAL.HOST_PROFILE_ROOTS, [row["host"] for row in measurements]
+        )
         for measurement in measurements:
             with self.subTest(
                 host=measurement["host"],
@@ -1827,7 +1833,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 )
 
     def test_domain_root_and_checklist_use_runtime_compiled_delivery(self) -> None:
-        report = EVAL.evaluate()
+        report = self._rendered_report()
         catalog = {item["id"]: item for item in report["component_catalog"]}
         case = next(
             item

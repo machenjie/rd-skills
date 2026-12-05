@@ -32,5 +32,5 @@ Do not load without runtime reliability impact or when root/checklist closes the
 - Require demand, saturation, headroom, overload, cost, and containment evidence only for material shape or exposure.
 - Require current recovery and incident-readiness evidence proportional to harm.
 - Select the mechanism from policy, impact, change rate, and prior failures rather than a universal cadence.
-- Bind incident closure to verified cause, customer impact, corrective-action owner, and a current watch signal.
+- End active response on verified service recovery, documented customer impact and an owned watch signal. If the cause remains open, assign the investigation and corrective follow-up. A causal conclusion needs verified evidence.
 - Choose runbook, tabletop, failover/restore test, status workflow, on-call route, or post-incident review only when the named risk and policy require it.

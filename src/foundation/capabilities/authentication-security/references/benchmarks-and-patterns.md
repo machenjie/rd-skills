@@ -11,7 +11,10 @@ Use current threat model, assurance target, IdP/client/browser capability, deplo
 1. **Local password storage:** use a maintained platform-supported password hashing/KDF with unique salts and policy-plus-capacity-derived parameters instead of fast hashes, reversible storage, or custom cryptography.
 2. **MFA and step-up:** select assurance and factor properties from action impact, phishing/replay threat, IdP/client capability, accessibility, recovery, and policy. WebAuthn/passkeys or hardware factors are phishing-resistant candidates; TOTP, push, SMS, or email may be bounded fallback candidates when the accepted assurance and takeover controls permit them.
 3. **Session cookies:** protect the actual browser flow from script, transport, cross-site, and scope exposure through an attribute set derived from credentials, SSO or embedding needs, browser support, and CSRF evidence.
-4. **Refresh and revocation:** define replay containment, authoritative session or token state, compromise detection, logout, and privilege-change behavior through mechanisms derived from IdP support, client type, revocation latency, storage, and replay threat.
+4. **Refresh and revocation**
+   - Identify which session or token state controls access after logout, revocation, or a privilege change.
+   - Define how compromise will be detected and how replay will be contained.
+   - Select mechanisms supported by the identity provider, client, and storage. Check them against the replay threat and required revocation latency.
 5. **Recovery and federation:** treat reset, email change, account linking, social/federated callback, device trust, and service credentials as alternate authentication paths. Require explicit identity binding, callback/request integrity, least authority, compromise recovery, and notification/audit outcomes proportional to risk.
 6. **Password and authenticator policy:** Derive length/screening, rate controls, factor enrollment, fallback, reset, and lifecycle from current policy and threat evidence. Avoid fixed values that ignore IdP behavior, user population, performance, or regulatory constraints.
 

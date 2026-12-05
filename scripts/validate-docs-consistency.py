@@ -1918,7 +1918,7 @@ def _installation_contract_errors(root: Path) -> list[str]:
             f"{INSTALL_CONTRACT_SOURCE}: runtime host set diverges from installer agents"
         )
     profile_hosts = {agent for agent, _scope in SOURCE_PROFILE_ROOTS}
-    if profile_hosts != {"codex", "claude", "copilot"}:
+    if profile_hosts != {"codex", "claude", "copilot", "antigravity"}:
         errors.append(
             f"{INSTALL_CONTRACT_SOURCE}: static Agent Profile host set changed; "
             "update the documentation contract"

@@ -23,6 +23,8 @@ Record dependency image/emulator/stub and schema/migration version, fixture owne
 
 Integration evidence does not prove a full user journey, production capacity/distribution, managed-service/IAM configuration, every external-provider behavior, or compatibility with unknown consumers. Transaction rollback may hide separate transactions and async effects; an emulator may omit consistency, limits, or failure modes.
 
-Reject shared mutable infrastructure, sleeps as synchronization, stale recorded payloads, rollback-only isolation for independently committed work, positive-only auth tests, container success reported as production proof, and stubs that are not contract-calibrated.
+- Isolate mutable infrastructure. If work commits independently, clean up its effects explicitly. Synchronize on observable conditions in place of timed sleeps.
+- Check recorded payloads against the current protocol and calibrate stubs to the real contract. Exercise both allowed and denied authorization paths.
+- Limit conclusions from a successful container test to the environment and behavior it exercised.
 
 Route local rules to `unit-testing`, wire compatibility to `contract-testing`, full journeys to `e2e-testing`, data/cleanup ownership to `test-data-management`, provider risk to `integration-change-builder`, and final layer/freshness sufficiency to `quality-test-gate`.

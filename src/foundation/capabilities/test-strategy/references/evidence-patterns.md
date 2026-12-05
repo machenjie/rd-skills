@@ -1,6 +1,8 @@
 # Test Strategy Evidence Patterns
 
-Use this evidence map for a named changed-code-to-test, freshness, omission, command-signal, affected-test, or admissibility claim; keep stale, partial, flaky, retried, and skipped evidence explicit for `quality-test-gate`.
+Use this map to link changed code to tests, justify an omission or select affected tests. It also supports claims about what a command proves and whether its result is fresh and admissible.
+
+Report stale, partial, flaky, retried and skipped evidence explicitly to `quality-test-gate`.
 
 ## Changed-Code-To-Test Map
 

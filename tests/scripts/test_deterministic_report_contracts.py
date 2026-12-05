@@ -727,10 +727,10 @@ def _incomplete_expert_review_fixture() -> dict:
 
 
 def _formal_professional_dispositions_fixture(
-    *, panel_review_id: str
+    *, panel_review_id: str, target_count: int
 ) -> list[dict]:
     rows = []
-    for index in range(188):
+    for index in range(target_count):
         skill_id = f"fixture-skill-{index:03d}"
         target_digest = hashlib.sha256(
             f"fixture-decision:{skill_id}".encode("utf-8")
@@ -811,9 +811,10 @@ def _formal_expert_reviews_fixture() -> dict:
     _policy, policy_fingerprint = (
         regression._professional_review_formal_round_policy()
     )
+    target_count = regression.expert_panel.PROFESSIONAL_PACKAGE_COUNT
     panel_review_id = "fixture-professional-current"
     professional_dispositions = _formal_professional_dispositions_fixture(
-        panel_review_id=panel_review_id
+        panel_review_id=panel_review_id, target_count=target_count
     )
     evidence_summary = {
         field: sum(
@@ -873,22 +874,22 @@ def _formal_expert_reviews_fixture() -> dict:
                     "sha256": "d" * 64,
                 }
             ],
-            "required_target_count": 188,
-            "fresh_target_count": 188,
+            "required_target_count": target_count,
+            "fresh_target_count": target_count,
             "carried_forward_target_count": 0,
-            "applied_target_count": 188,
-            "accepted_current_count": 188,
+            "applied_target_count": target_count,
+            "accepted_current_count": target_count,
             "correction_count": 0,
             "unresolved_professional_disagreement_count": 0,
             "evidence_contract_satisfied": True,
             "qualification_summary": {
-                "covered_target_count": 188,
+                "covered_target_count": target_count,
                 "required_domain_experts_per_target": 2,
                 "required_architecture_experts_per_target": 1,
                 "per_target_panel_size": 3,
                 "fresh_reviewer_pool_size": 3,
-                "effective_domain_vote_count": 376,
-                "effective_architecture_vote_count": 188,
+                "effective_domain_vote_count": 2 * target_count,
+                "effective_architecture_vote_count": target_count,
             },
             "evidence_summary": evidence_summary,
             "review_contract_fingerprint": "e" * 64,
@@ -913,12 +914,12 @@ def _formal_expert_reviews_fixture() -> dict:
             },
             "review_cost_current": True,
             "review_cost": {
-                "fresh_vote_count": 564,
+                "fresh_vote_count": evidence_summary["target_vote_count"],
                 "carried_forward_vote_count": 0,
-                "effective_vote_count": 564,
-                "fresh_criterion_result_count": 5640,
+                "effective_vote_count": evidence_summary["target_vote_count"],
+                "fresh_criterion_result_count": evidence_summary["criterion_result_count"],
                 "carried_forward_criterion_result_count": 0,
-                "effective_criterion_result_count": 5640,
+                "effective_criterion_result_count": evidence_summary["criterion_result_count"],
                 "canonical_capsule_input_bytes_proxy": 303,
                 "full_rereview_deduplicated_capsule_input_bytes_proxy": 300,
                 "input_ratio_ppm": 1_010_000,
@@ -2622,21 +2623,24 @@ class DeterministicReportContractTests(unittest.TestCase):
                     evaluation_date=date(2026, 7, 14),
                 )
 
+    def _passing_professional_skill_report(self) -> dict:
+        return {
+            "errors": [],
+            "warnings": [],
+            "results": [
+                {
+                    "name": f"fixture-professional-{index:02d}",
+                    "kind": "professional",
+                    "status": "pass",
+                    "missing_sections": [],
+                }
+                for index in range(self.regression.EXPECTED_PROFESSIONAL_SKILL_COUNT)
+            ],
+        }
+
     def test_ordinary_authoring_does_not_claim_formal_release_without_manifest(self) -> None:
         reports = {
-            "skill": {
-                "errors": [],
-                "warnings": [],
-                "results": [
-                    {
-                        "name": f"fixture-professional-{index:02d}",
-                        "kind": "professional",
-                        "status": "pass",
-                        "missing_sections": [],
-                    }
-                    for index in range(25)
-                ],
-            },
+            "skill": self._passing_professional_skill_report(),
             "depth": {"errors": []},
             "coverage": {"errors": []},
             "benchmarks": {
@@ -2683,8 +2687,8 @@ class DeterministicReportContractTests(unittest.TestCase):
         }
         coverage_summary = {
             "status": "pass",
-            "required_skill_count": 25,
-            "pass_count": 25,
+            "required_skill_count": len(reports["skill"]["results"]),
+            "pass_count": len(reports["skill"]["results"]),
             "fail_count": 0,
             "not_required_count": 0,
             "failing_skills": [],
@@ -2806,6 +2810,7 @@ class DeterministicReportContractTests(unittest.TestCase):
 
     def test_release_requirement_changes_exit_only_and_preserves_report_payload(self) -> None:
         reports = self.regression._reports(ROOT / "reports")
+        reports["skill"] = self._passing_professional_skill_report()
         tracked = json.loads(
             (ROOT / "reports/professionalism-regression-report.json").read_text(
                 encoding="utf-8"
@@ -2942,6 +2947,7 @@ class DeterministicReportContractTests(unittest.TestCase):
             )
         )
         reports = self.regression._reports(ROOT / "reports")
+        reports["skill"] = self._passing_professional_skill_report()
         content = self._content_audit_report()
         stale_error = {
             "id": "semantic-decision-application-invalid",

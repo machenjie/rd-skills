@@ -16,9 +16,11 @@ INSTALLER_DIR = ROOT / "installers"
 if str(INSTALLER_DIR) not in sys.path:
     sys.path.insert(0, str(INSTALLER_DIR))
 
-from changeforge_install import InstallError, product_next_step_lines  # noqa: E402
+from changeforge_install import (  # noqa: E402
+    AGENT_PROFILE_NAMES, SOURCE_PROFILE_ROOTS, InstallError, add_agent_argument,
+    product_next_step_lines, validate_agent_scope,
+)
 
-AGENTS = ("codex", "claude", "copilot", "cline", "openai-api")
 SCOPES = ("project", "user", "admin")
 from validation_utils import EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT
 
@@ -43,6 +45,7 @@ def build_plan(args: argparse.Namespace) -> QuickstartPlan:
     scope = args.scope or ("project" if args.agent == "openai-api" else None)
     if scope is None:
         raise ValueError("--scope is required for runtime installs")
+    validate_agent_scope(args.agent, scope)
     if scope == "project" and args.agent != "openai-api" and args.target is None:
         raise ValueError("--target is required for project installs")
     build = ("python3", "scripts/build.py")
@@ -69,8 +72,7 @@ def build_plan(args: argparse.Namespace) -> QuickstartPlan:
         commands=tuple(commands),
         doctor_expected=doctor_expected,
         agent_profiles=(
-            ("main-control-agent", "analysis-agent", "task-agent", "review-agent")
-            if args.agent in {"codex", "claude", "copilot"}
+            AGENT_PROFILE_NAMES if (args.agent, scope) in SOURCE_PROFILE_ROOTS
             else ()
         ),
     )
@@ -152,7 +154,7 @@ def _print_next_step(lines: tuple[str, ...]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="One-command hookless rd-skills setup.")
-    parser.add_argument("--agent", choices=AGENTS, required=True)
+    add_agent_argument(parser)
     parser.add_argument("--scope", choices=SCOPES)
     parser.add_argument("--target", type=Path)
     parser.add_argument("--dry-run", action="store_true")

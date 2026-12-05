@@ -3,7 +3,7 @@
 - Identify the page or screen owner and its orchestration responsibilities.
 - List child components and the single primary responsibility of each.
 - Assign state ownership and reset behavior to the nearest correct owner.
-- Separate presentational rendering from data fetching, route context, and side effects.
+- Keep fetches, route context and side effects out of presentational primitives. A container may render its bound view while owning subscription setup, updates and cleanup.
 - Confirm shared components have stable contracts and real reuse pressure.
 - Check for giant components that mix workflow, data, validation, and rendering.
 - Check for premature micro-components that add indirection without clarity.

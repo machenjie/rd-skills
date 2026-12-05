@@ -21,5 +21,6 @@ Use this reference when search or analytics closure depends on validation freshn
 - Mark evidence stale after edits to indexed fields, analyzers, query builders, permissions, ingestion jobs, freshness objectives, metrics, dashboards, reindex scripts, generated clients, tests, reports, or build outputs.
 - Map each changed search or analytics decision to a command, query, dashboard, report, owner review, or explicit not-run residual risk. Material decisions include engine, schema, query, ingestion, freshness, permission, erasure, fallback, metric or relevance, tool output, and handoff.
 
-- If live reindex, backfill, warehouse export, support search, dashboard mutation, or connector write, record environment, owner approval, stop condition, rollback or containment path, and redaction rule.
+- Before running a live reindex, backfill, warehouse export, or support search, identify the environment and obtain owner approval. Apply the same prerequisite before modifying a dashboard or writing through a connector.
+- Record the stop condition, rollback or containment path, and redaction rule for the planned operation.
 - If production search/admin query, telemetry, warehouse, or dashboard export, keep access read-only or approved-connector-scoped, aggregate sensitive labels, and redact tenant/user/PII/secret-bearing fields.

@@ -396,7 +396,7 @@ or consume the tracked ordinary producer reports.
 | Agent behavior comparison | `src/control-model/core-contracts.json#/behavior_eval_contract` and `eval-agent-behavior.py` | Captured handoffs retain their deterministic oracle. The optional blind OLD/NEW mode validates physically separated packet/oracle/observations/caller-supplied-capture/reveal artifacts, opaque agent-visible identifiers, exact same-run bindings, capture byte/provenance integrity, Core-derived routing and Review metrics, and Main-owned pre-dispatch zero-review gates with an explicit decision actor, review candidate, zero dispatch count, and `reviewer_executed=false`. Caller-supplied captures have no Host/verifier-owned receipt trust channel, so effective live evidence remains `not_collected`; behavior improvement, host execution, and elapsed time are never inferred. |
 | Implementation and repair behavior | `eval-agent-lightweight.py` | Adjacent positive and negative traces distinguish bounded discovery from important unresolved decisions, optional review from ceremony, reachable effects from keywords, justified structure from speculation, and fresh validation from stale or contradicted proof. Owner fixtures grade source-backed search, candidate rejection, binding/generator authority, multiple enforcement points, unresolved conflicts and minimum impact closure against an evaluator-only oracle; reading every file cannot excuse a wrong owner. Fixture-source execution and binding/input mutations check the oracle. Read/search budgets and ordinary no-Analysis/no-Review controls bound structural overhead. Selected reviewers need actual current diff and source. These are simulated fixtures, not live model quality, token usage or Host performance evidence. |
 | Capability coverage | `evals/capability-coverage/matrix.yaml` and deterministic coverage validators | All 125 entries classify as 81 covered, 39 partial, 0 missing, and 5 intentionally unsupported; covered means catalog/routing evidence, not Professional Completeness. |
-| Build and installation | [Runtime build](BUILD_PROFILES.md) and [Installation](INSTALLATION.md) | The Runtime contains 27 top-level Skills, Foundation/Domain never enter Host discovery, supported hosts receive the declared four Agent Profiles, and manifests, migration, package, and doctor checks match. |
+| Build and installation | [Runtime build](BUILD_PROFILES.md) and [Installation](INSTALLATION.md) | The Runtime contains 27 top-level Skills, Foundation/Domain never enter Host discovery, supported hosts receive the declared four Agent Profiles, and manifests, migration, package, and doctor checks match. Codex and Antigravity project lifecycle tests cover shared Skills and separate native Agent Profiles. |
 | Code generation | [Benchmarks](BENCHMARKS.md) | Definitions, harnesses, and starter negative controls pass; candidate claims require an explicit candidate input. |
 | Open-source publication | [Open-source readiness](OPEN_SOURCE_READINESS.md) | Root license, metadata, contribution, security, and publication checks pass together. |
 
@@ -461,6 +461,21 @@ reattests and performs exact promotion validation at the same `C`; the later
 commit that records the fixed artifact may be `P` while the authenticated
 origin remains `C`. Currentness and Formal Release validate that preserved
 origin authority and do not require `origin_commit == P`.
+
+A recorder working on one frozen Professional schema-3 round can call
+`expert_panel_review.run_professional_ballot_batch(packet_path=..., packet_sha256=..., expected_head=..., commands=...)`
+from the repository’s `scripts/` module. Supply the canonical packet path, its
+SHA-256 and the full clean commit. Each command is a pair of native `template`
+or `materialize-ballot` argv and an optional binary input stream. For
+`--manifest -`, pass that reviewer’s own raw or framed stream, together with the
+native size and digest arguments. File-based manifests use `None` for the stream.
+
+The batch validates the current packet and its baseline once, then validates
+each reviewer’s capsule, template and completed ballot independently. A changed
+source, baseline artifact or commit stops the batch. Each template is create-only
+and each completed ballot retains the native compare-and-swap and recovery
+rules. Earlier successful items can remain on disk when a later command fails.
+Run a fresh batch for the remaining authorized items once their inputs are ready.
 
 The authorized developer-coverage expansion replaces the Phase 2 baseline.
 The current formal target is all 203 non-Control packages. Historical counts

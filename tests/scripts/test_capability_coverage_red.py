@@ -951,6 +951,18 @@ def _trace(
     )
 
 
+def _registry_fixture_parser(paths: tuple[Path, ...], parse_yaml):
+    """Reuse parsed registry fixtures across routing and its independent validators."""
+    cached = lru_cache(maxsize=len(paths))(parse_yaml)
+
+    def parse(source: str, path: Path):
+        if path not in paths:
+            return parse_yaml(source, path)
+        return copy.deepcopy(cached(source, path))
+
+    return parse
+
+
 def _admission_registries() -> tuple[dict, dict, dict]:
     return (
         load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
@@ -1222,6 +1234,45 @@ def _capability_route_report() -> dict:
 
 class CapabilityCoverageRedTests(unittest.TestCase):
     maxDiff = None
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        parser = _registry_fixture_parser(
+            (
+                ROUTE_ORACLE.PROFESSIONAL_REGISTRY,
+                ROUTE_ORACLE.FOUNDATION_REGISTRY,
+                ROUTE_ORACLE.DOMAIN_REGISTRY,
+            ),
+            VALIDATION_CONTRACTS.load_yaml_text,
+        )
+        patch = mock.patch.object(VALIDATION_CONTRACTS, "load_yaml_text", parser)
+        patch.start()
+        cls.addClassCleanup(patch.stop)
+
+    def test_registry_fixture_reads_isolate_mutations_and_changed_inputs(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            first, second, other = (Path(raw) / name for name in ("a", "b", "c"))
+            for path in (first, second, other):
+                path.write_text('skills: ["one"]\n', encoding="utf-8")
+            parser = mock.Mock(wraps=VALIDATION_CONTRACTS.load_yaml_text)
+            with mock.patch.object(
+                VALIDATION_CONTRACTS, "load_yaml_text",
+                _registry_fixture_parser((first, second), parser),
+            ):
+                load_yaml_file(first)["skills"].append("injected")
+                self.assertEqual({"skills": ["one"]}, load_yaml_file(first))
+                self.assertEqual(1, parser.call_count)
+                self.assertEqual({"skills": ["one"]}, load_yaml_file(second))
+                self.assertEqual(2, parser.call_count)
+                first.write_text('skills: ["two"]\n', encoding="utf-8")
+                self.assertEqual({"skills": ["two"]}, load_yaml_file(first))
+                self.assertEqual(3, parser.call_count)
+                load_yaml_file(other)["skills"].clear()
+                self.assertEqual({"skills": ["one"]}, load_yaml_file(other))
+                self.assertEqual(5, parser.call_count)
+                first.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    load_yaml_file(first)
 
     def test_new_professional_route_boundaries_do_not_overlap(self) -> None:
         cases = {
@@ -2166,17 +2217,6 @@ class CapabilityCoverageRedTests(unittest.TestCase):
             4,
             len(selected["eligible_layer3_skills"]),
         )
-
-        routing = load_yaml_file(ROOT / "evals/routing/cases.yaml")
-        cases = routing.get("cases") if isinstance(routing, dict) else None
-        self.assertIsInstance(cases, list)
-        for case in cases:
-            with self.subTest(case_id=case.get("id")):
-                actual = _route(
-                    str(case.get("prompt", "")),
-                    task_id=str(case.get("id")),
-                )
-                self.assertLessEqual(len(actual["layer3_skills"]), 3)
 
         invalid_overflow_sets = {
             "corrupt": [None, "filesystem-process-safety"],

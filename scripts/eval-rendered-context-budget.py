@@ -104,6 +104,7 @@ HOST_PROFILE_ROOTS = {
     "codex": ROOT / "dist" / "codex" / "project" / ".codex" / "agents",
     "claude": ROOT / "dist" / "claude" / "project" / ".claude" / "agents",
     "copilot": ROOT / "dist" / "copilot" / "project" / ".github" / "agents",
+    "antigravity": ROOT / "dist/antigravity/project/.agents/agents",
 }
 
 
@@ -111,6 +112,7 @@ HOST_PROFILE_SUFFIXES = {
     "codex": ".toml",
     "claude": ".md",
     "copilot": ".agent.md",
+    "antigravity": ".md",
 }
 
 
@@ -157,6 +159,7 @@ def _subject_configuration(
         "codex": ROOT / "dist/codex/project/.codex/agents",
         "claude": ROOT / "dist/claude/project/.claude/agents",
         "copilot": ROOT / "dist/copilot/project/.github/agents",
+        "antigravity": ROOT / "dist/antigravity/project/.agents/agents",
     }
     try:
         yield

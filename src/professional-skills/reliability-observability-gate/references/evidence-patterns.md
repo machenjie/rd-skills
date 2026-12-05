@@ -12,7 +12,8 @@ Use this reference when reliability closure depends on runtime evidence, operati
 - **Cost or capacity guardrail:** prove the selected cost/capacity dimensions, forecast or measured bound, owner, and cap or approval.
 - **Applicable cost/capacity evidence:** include storage, egress, autoscaling, or anomaly alerts only where the actual exposure and response policy require them.
 - **Cost/capacity proof limits:** state residual limits.
-- **Incident or production diagnosis closure:** prove timeline, verified cause, false hypotheses ruled out, bounded command output, redaction rule, corrective action, and watch signal.
+- **Incident recovery:** capture impact, timeline, recovery evidence and an owned watch signal. Identify the owner of any outstanding investigation or corrective action.
+- **Production diagnosis closure:** support the causal conclusion and ruled-out hypotheses with bounded, redacted evidence.
 
 ## Evidence Rules
 - Every accepted evidence item names command or validator, report/dashboard/log artifact, exit code when runnable, freshness, and the exact reliability claim it proves.

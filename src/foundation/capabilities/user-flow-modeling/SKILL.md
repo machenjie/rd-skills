@@ -35,7 +35,7 @@ Model ordered journeys through actor goal, preconditions, reachable entries, bra
 
 - A happy path is complete while direct entry, interruption, unknown outcome, partial completion, or re-entry remains implicit.
 - Input or draft preservation and sensitive-value cleanup are selected by convention without a current owner and lifecycle rule.
-- Retry, back, refresh, or duplicate actions can replay a side effect, while the flow invents a client key or transport status instead of routing the contract.
+- A retry, back navigation, refresh, or duplicate action can repeat a side effect. Flag the missing server contract for idempotency or transport status when the flow invents a client key or status to cover that gap.
 - Hidden, disabled, or omitted UI is presented as authorization, or denial reveals protected state without a disclosure decision.
 
 ## Stop Conditions

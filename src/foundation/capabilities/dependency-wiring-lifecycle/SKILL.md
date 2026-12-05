@@ -11,7 +11,9 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when constructio
 
 - dependency wiring lifecycle
 - dependency wiring lifecycle checks
-- dependency wiring lifecycle composition root constructor injection factory provider service locator lifecycle scope singleton reusable client pool startup validation shutdown cleanup test override circular dependency configuration driven wiring
+- Dependency wiring decisions involve the composition root, constructor injection, a factory or provider, or a service locator.
+- Lifecycle scope determines whether to use a singleton or a reusable client pool.
+- Startup validation, shutdown cleanup, a test override, or a circular dependency depends on configuration-driven wiring.
 
 **Do not use when**
 
@@ -49,6 +51,6 @@ Escalate ambiguous construction, cross-trust lifetime leaks, unowned refresh or 
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Construction ownership, lifecycle scope, or provider patterns remain open | Existing composition roots already own the changed dependency | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Construction ownership, lifecycle scope, or provider patterns remain open | The composition root, lifetime scope and provider choice are all settled | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |
 | [checklist](references/checklist.md) | decision-checklist | Wiring changes clients, pools, shutdown, cancellation, or test overrides | No dependency edge or resource lifecycle changes | task-agent, review-agent, analysis-agent | checklist-result, validation-plan |
 | [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Lifecycle claims require fresh graph, startup, or cleanup proof | No reuse, scope, or shutdown claim needs validation | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |

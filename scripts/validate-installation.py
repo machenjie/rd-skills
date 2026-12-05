@@ -47,6 +47,8 @@ SKILL_ROOTS = (
     ROOT / "dist" / "claude" / "user" / ".claude" / "skills",
     ROOT / "dist" / "copilot" / "project" / ".github" / "skills",
     ROOT / "dist" / "copilot" / "user" / ".copilot" / "skills",
+    ROOT / "dist" / "antigravity/project/.agents" / "skills",
+    ROOT / "dist" / "antigravity/user/.gemini/config" / "skills",
     ROOT / "dist" / "cline" / "project" / ".cline" / "skills",
     ROOT / "dist" / "cline" / "user" / ".cline" / "skills",
 )
@@ -58,6 +60,8 @@ PROFILE_ROOTS = (
     (ROOT / "dist" / "claude" / "user" / ".claude" / "agents", ".md"),
     (ROOT / "dist" / "copilot" / "project" / ".github" / "agents", ".agent.md"),
     (ROOT / "dist" / "copilot" / "user" / ".copilot" / "agents", ".agent.md"),
+    (ROOT / "dist" / "antigravity/project/.agents" / "agents", ".md"),
+    (ROOT / "dist" / "antigravity/user/.gemini/config" / "agents", ".md"),
 )
 AGENT_PROFILES = {
     "main-control-agent",

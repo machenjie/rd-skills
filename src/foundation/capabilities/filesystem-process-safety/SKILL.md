@@ -33,7 +33,8 @@ Define portable application-runtime safety for local mutation and direct child p
 - When local creation, replacement, durability, containment, link, permission, ownership, or cleanup semantics are active, load the `atomic-filesystem-commit-and-containment` Reference.
 - When direct executable, argv, environment, working-directory, inherited-resource, stdio, exit, timeout, cancellation, descendant, result, or cleanup semantics are active, load the `child-process-invocation-and-completion` Reference.
 - Load `trust-sensitive-filesystem-process-protection` only for current related concrete reachable trust evidence or a complete related `critical_unknown`.
-- Ordinary mutability, path difference, future replacement, or generic unknown does not create a less-trusted writer or replace an independent concurrency, durability, retry, or recovery decision.
+- Identify a reachable writer whose authority crosses the resource's trust boundary. Mutability, a different path, possible replacement, or an unspecified unknown cannot establish a less-trusted writer.
+- Assess concurrency, durability, retry, and recovery on their own evidence even when all writers share the same trust level.
 
 ## Anti-Patterns
 

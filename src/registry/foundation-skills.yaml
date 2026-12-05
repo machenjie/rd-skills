@@ -275,7 +275,7 @@ foundation_skills:
     output_contract:
       - "primary scenario with trigger, pre-state, decision, observable postcondition, acceptance mapping, traceable oracle, and proof limits"
       - "applicable task-local failure, abuse, recovery, and operational paths only"
-      - "considered-but-excluded task-local category with cited omission or non-applicability rationale"
+      - "rationale for any task-local category considered and excluded"
       - "residual scenario-risk owners"
     escalation_signals: ["Missing scenarios create false completion and weak regression coverage"]
     reference_index:
@@ -1065,7 +1065,7 @@ foundation_skills:
       matcher_evidence: [analysis-action, service-split-open, independent-ownership, operational-cost]
       negative_families: [lexical-near-miss, explicit-anti-or-adjacent, alternate-professional-owner, analysis-authority-invalid]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
-    output_contract: ["service split decision to approve, reject, or defer with business and runtime boundaries; code, data, contract, release, and incident ownership; source-of-truth and consistency authority; and dependency and contract transitions. The decision includes phased migration, mixed-version behavior, rollback, retirement, and exit conditions; failure-isolation and operability readiness; validation evidence and proof limits; rejection/defer reasons; and residual owners"]
+    output_contract: ["State the split decision (approve, reject, or defer), business and runtime boundaries, and reasons for rejection or deferral.", "Identify code, data, contract, release, and incident owners, the source of truth, and consistency authority.", "Map dependency and contract changes by phase, including mixed-version behavior, rollback, retirement, and exit conditions.", "Cite failure-isolation and operational-readiness evidence, its proof limits, and owners of residual risks."]
     escalation_signals: ["Poor splits create distributed transactions and coordination overhead"]
     reference_index:
       - path: "references/benchmarks-and-patterns.md"
@@ -2609,7 +2609,7 @@ foundation_skills:
     trigger_signals: ["profile CPU memory IO database network rendering cloud cost unit economics and bottlenecks"]
     anti_trigger_signals: ["no task-local profiling decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
-    output_contract: ["profiling evidence with symptom and hypothesis, representative comparable workload, measured bottleneck and re-profile, resource/cost transfer, overhead boundary, correctness guard, and owned sensitive-artifact lifecycle", "Report when the dominant constraint moves."]
+    output_contract: ["profiling evidence with symptom and hypothesis, representative comparable workload, measured bottleneck, post-change re-profile when claiming an intervention or improvement, resource/cost transfer, overhead boundary, correctness guard, and owned sensitive-artifact lifecycle", "Report when the dominant constraint moves."]
     escalation_signals: ["Guessing at bottlenecks or cost drivers wastes effort and can worsen real constraints"]
     reference_index:
       - path: "references/benchmarks-and-patterns.md"
@@ -2641,25 +2641,25 @@ foundation_skills:
     trigger_signals: ["control concurrent writes races locks leases optimistic conflicts and queues"]
     anti_trigger_signals: ["no task-local concurrency control decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
-    output_contract: ["concurrency plan with critical sections locks conflicts and tests, evidence, and proof limits"]
+    output_contract: ["concurrency plan with protected operations, the selected mechanism, conflict and progress tests, evidence, and proof limits"]
     escalation_signals: ["Concurrency defects cause duplicate effects lost updates and intermittent failures"]
     reference_index:
       - path: "references/benchmarks-and-patterns.md"
         type: benchmark-pattern
         load_when: "Lost updates, stale ownership, deadlocks, or contention need mechanism selection."
-        do_not_load_when: "No overlapping actor can mutate the affected invariant."
+        do_not_load_when: "No overlap or unresolved wait cycle requires a concurrency mechanism."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Concurrency spans retries, cancellation or timeout, lease ownership or another time-derived ownership claim, lock order, version reuse or ABA, duplicate effects, or scheduling fairness."
-        do_not_load_when: "The resource has one serialized owner."
+        do_not_load_when: "One serialized owner settles the invariant and no retry, cancellation, expiry, or progress question remains."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
-        load_when: "Safety claims require synchronized overlap or contention artifacts."
-        do_not_load_when: "No interleaving or ownership claim awaits proof."
+        load_when: "A safety or progress claim needs evidence for overlapping work, ownership, contention, or a repaired wait cycle."
+        do_not_load_when: "No interleaving, ownership, contention, or progress claim awaits proof."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["engineering-change-analysis", "domain-impact-modeler", "backend-change-builder", "data-middleware-change-builder", "reliability-observability-gate"]
@@ -3815,7 +3815,7 @@ foundation_skills:
       - path: "references/pattern-evidence-record.md"
         type: evidence-pattern
         load_when: "A design-pattern candidate needs current-force repository-fit lifecycle IO concurrency or compatibility evidence"
-        do_not_load_when: "No design pattern is selected or direct local structure already resolves the current force"
+        do_not_load_when: "The direct local design resolves the force and no pattern candidate needs evaluation"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["architecture-impact-reviewer", "backend-change-builder", "repository-tooling-change-builder", "ai-code-review-refactor"]
@@ -3867,7 +3867,7 @@ foundation_skills:
       - path: "references/benchmarks-and-patterns.md"
         type: benchmark-pattern
         load_when: "Construction ownership, lifecycle scope, or provider patterns remain open."
-        do_not_load_when: "Existing composition roots already own the changed dependency."
+        do_not_load_when: "The composition root, lifetime scope and provider choice are all settled."
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
@@ -4533,7 +4533,7 @@ foundation_skills:
     trigger_signals: ["Linux systemd systemd-resolved journald cgroup namespace procfs sysfs signal handling daemon pid file PID 1 ulimit file descriptor socket permission sudo root capability seccomp service restart", "distro kernel init container runtime cgroup v2 unit file EnvironmentFile TimeoutStopSec User Group WorkingDirectory OOM fd exhaustion resolver /etc/hosts /etc/resolv.conf search domain ndots mount tmpfs logrotate privileged port SELinux AppArmor"]
     anti_trigger_signals: ["no task-local linux systems professional usage decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
-    output_contract: ["Return a Linux Systems Record: runtime/environment evidence; service, process, filesystem, permission, resource, and observability contracts; decisions, validation, and residual risk"]
+    output_contract: ["Return a Linux Systems Record with runtime evidence, affected service, process, filesystem, permission, resource or observability contracts, decisions, validation, and residual risk"]
     escalation_signals: ["Linux runtime changes can fail through service lifecycle cgroup limits signals permissions namespaces logs or host/container differences that application tests do not cover"]
     reference_index:
       - path: "references/benchmarks-and-patterns.md"

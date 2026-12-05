@@ -6,9 +6,9 @@ Use this reference when file-storage closure depends on validation freshness, pr
 
 | File-storage claim | Minimum evidence | What it proves | What it does not prove |
 | --- | --- | --- | --- |
-| File intake gates untrusted content | Upload/import route, file class, size limit, MIME and magic-byte checks, applicable scanning policy, and risk-representative malicious fixture proof | The inspected path blocks the tested unsafe files before availability | New file classes, scanner signature quality, or all malware variants |
+| File intake gates untrusted content | Intake path, size/type limits, format checks, applicable scan policy and rejected fixture. After validating version A, replace its upload key with harmless version B and request a read and a derivative. | The operation returns bytes or a derivative from A, or denies access. Serving or processing B before its own approval fails the check. | Untested file classes, scanner coverage, or unexercised access paths |
 | Tenant access is enforced | Actor/object matrix, upload/download/signed-URL issuance path, denied cross-tenant test, and policy review artifact | The inspected access path respects tenant boundaries | Every CDN, cache, admin, or backup access path is covered |
-| Signed URL scope is bounded | URL issuance source, key/method/content-type/content-length/TTL constraints, cache headers, and containment plan | The inspected URL policy limits common overbroad access | Early revocation, leaked URLs, or provider console drift |
+| Signed URL scope is bounded | URL issuance source, approved generation, key/method/content-type/content-length/TTL constraints, cache headers, and containment plan | The inspected URL policy limits common overbroad access | Early revocation, leaked URLs, or provider console drift |
 | Streaming and large-file limits hold | Streaming implementation path, size/throughput budget, memory/temp disk ceiling, cancellation/timeout rule, and load or not-run evidence | The inspected design has explicit resource bounds | Production throughput, pod scheduling, or all client retry behavior |
 | Processing sandbox contains untrusted parsers | Processor path, selected isolation and network policy, resource/time limits, applicable metadata handling, and malicious fixture results | The inspected processor is constrained under tested cases | Parser zero-days or every media fixture edge case |
 | Lifecycle and cleanup are owned | State machine, retention class, quarantine/deletion/expired/export cleanup owner, cleanup job or lifecycle policy, and metric/report | The inspected terminal states have an owner and validation path | Legal approval, backups, CDN propagation, or all historical objects |
@@ -24,4 +24,6 @@ Use this reference when file-storage closure depends on validation freshness, pr
 
 - For a cloud bucket/IAM/KMS/CDN policy read, scanner update, or telemetry query, treat the operation as external or credential-scoped. Use bounded approved credentials where required for that operation.
 - Record scope, timestamp, redaction, and evidence owner for that policy read, scanner update, or telemetry query.
-- If bucket policy change, deletion, quarantine release, CDN purge, key rotation, scanner signature update, or production cleanup run, require explicit permission, rollback/containment path, stop condition, owner, and redaction rule.
+- Obtain explicit owner permission before changing a bucket policy, deleting objects, releasing quarantined files, or purging a CDN.
+- Key rotations, scanner signature updates, and production cleanup also require explicit owner permission.
+- For the proposed operation, record the stop condition, redaction rule, and rollback or containment path.

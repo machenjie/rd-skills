@@ -5,6 +5,7 @@ import functools
 import hashlib
 import json
 import linecache
+import os
 import sys
 import tempfile
 import threading
@@ -400,6 +401,88 @@ def _protocol_packet_cached() -> dict:
 
 def _protocol_packet() -> dict:
     return copy.deepcopy(_protocol_packet_cached())
+
+
+class ProfessionalBatchBoundaryTests(unittest.TestCase):
+    def test_file_binding_rejects_replacement_mutation_and_symlink(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw).resolve()
+            source = root / "bound-source"
+            payload = b"initial source"
+            source.write_bytes(payload)
+            expected = hashlib.sha256(payload).hexdigest()
+            bind = PANEL._professional_batch_file_binding
+            initial = bind(root, source, expected, None)
+            self.assertEqual(bind(root, source, expected, initial, content=True), initial)
+            with self.assertRaises(PANEL.PanelReviewError):
+                bind(root, source, "0" * 64, None)
+            source.write_bytes(b"changed source")
+            with self.assertRaises(PANEL.PanelReviewError):
+                bind(root, source, expected, initial)
+            replacement = root / "replacement"
+            replacement.write_bytes(payload)
+            replacement.replace(source)
+            with self.assertRaises(PANEL.PanelReviewError):
+                bind(root, source, expected, initial)
+            source.rename(replacement)
+            source.symlink_to(replacement)
+            with self.assertRaises(PANEL.PanelReviewError):
+                bind(root, source, expected, initial)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires a POSIX FIFO")
+    def test_initial_batch_input_requires_a_regular_file_before_read(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw).resolve()
+            fifo = root / "capsule.json"
+            os.mkfifo(fifo)
+            with self.assertRaises(PANEL.PanelReviewError):
+                PANEL._professional_batch_file_binding(root, fifo, None, None, capture=bytearray())
+
+    def test_observed_dependency_must_pass_native_round_and_cycle_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw).resolve()
+            path = root / "prior-round" / "packet.json"
+            path.parent.mkdir()
+            path.write_bytes(b'{"kind":"fixture"}')
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            kind = PANEL.PROFESSIONAL_COMPLETENESS_PACKET_KIND
+            axis = PANEL.PROFESSIONAL_COMPLETENESS_ARTIFACT_AXIS
+            reference = {"kind": kind, "axis": axis, "review_id": "prior-round",
+                         "path": "prior-round/packet.json", "sha256": digest}
+            observed = []
+            cache = PANEL._professional_v3_invocation_cache()
+            cache["observe_batch_input"] = lambda path, sha: observed.append((path, sha))
+            opts = dict(cache=cache, validation_root=root, label="batch dependency",
+                        expected_kind=kind, expected_axis=axis, expected_review_id="prior-round")
+            with self.assertRaises(PANEL.PanelReviewError):
+                PANEL._professional_v3_cached_json_artifact(
+                    {**reference, "path": "unrelated/file"}, **opts)
+            with self.assertRaises(PANEL.PanelReviewError):
+                PANEL._professional_v3_cached_json_artifact(
+                    {**reference, "review_id": "wrong-round"}, **opts)
+            self.assertEqual(observed, [])
+            PANEL._professional_v3_cached_json_artifact(reference, **opts)
+            self.assertEqual(observed, [(path, digest)])
+            with self.assertRaises(PANEL.PanelReviewError):
+                PANEL._professional_v3_cached_json_artifact(reference, forbidden_paths={path}, **opts)
+
+    def test_duplicate_or_cross_packet_batch_is_rejected_before_any_write(self) -> None:
+        run = Path(".rd-skills/expert-panel/batch-test")
+        packet = run / "packet.json"
+        args = ["template", "--packet", str(packet), "--capsule", str(run / "capsules/fixture.json"),
+                "--voter-id", "fixture", "--agent-id", "fixture-agent", "--role", "test",
+                "--expertise", "test", "--created-on", "2026-12-03", "--out", str(run / "panel/fixture.json")]
+        options = dict(packet_path=packet, expected_head="0" * 40, packet_sha256="0" * 64)
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "repeats a destination"):
+            PANEL.run_professional_ballot_batch(**options, commands=[(args, None), (args, None)])
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "for this packet"):
+            PANEL.run_professional_ballot_batch(**options, commands=[(args[:2] + ["other.json"] + args[3:], None)])
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "input stream"):
+            PANEL.run_professional_ballot_batch(**options, commands=[(args, object())])
+
+    def test_unissued_batch_cannot_authorize_another_axis(self) -> None:
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "another validation"):
+            PANEL.validate_ballot({}, {}, packet_sha256="0" * 64, _batch=object())
 
 
 class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
@@ -1243,7 +1326,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
     def test_compact_fixed_baseline_aggregates_exact_mixed_carry_plan(
         self,
     ) -> None:
-        """Aggregate an exact 56-carry/132-fresh fixture with real dependencies."""
+        """Aggregate 56 carried targets and all remaining targets fresh with authenticated dependencies."""
 
         packet = _protocol_packet()
         base_targets = []

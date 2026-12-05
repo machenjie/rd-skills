@@ -4,7 +4,9 @@ Before applying this checklist, derive checks from the current route's transport
 
 ## Scope And Boundaries
 
-- Identify route, method, operation owner, API contract and generated-artifact sources, including the middleware/auth chain, request-context and correlation-id sources, validator/schema path, service and mapper boundaries, and error catalog.
+- Find the route, method and operation owner. Identify the authoritative sources for the API contract and generated artifacts.
+- Follow the request through the middleware and auth chain. Locate the sources of the request context and correlation ID, then find the validator or schema for the operation.
+- Trace the handoff to the service and mapper, and find the error catalog used by the endpoint.
 - Parse transport inputs without embedding business decisions, persistence calls, transaction control, or provider calls.
 - Delegate workflow, transactions, domain decisions, object authorization, and idempotency execution outside the controller.
 - Reject raw request binding, controller-owned ownership decisions, repository calls, domain-object responses, and raw exception responses.

@@ -26,7 +26,8 @@ Define explicit CLI and daemon behavior for human use, automation, side effects,
 - For commands with remote, destructive, credential, or out-of-workspace effects, choose truthful preview, scoped confirmation, idempotency, or reconciliation controls from the effect and available authority. Do not label a partial simulation as dry-run.
 - Define non-idempotent rerun and partial-result behavior that prevents harmful silent repetition.
 - When a process handles termination or reload, define cleanup, lock and child ownership, in-flight work, observable completion, and exit behavior from the supervisor and caller contracts.
-- Require explicit production targets and credential input channels protected from history and process listings.
+- When a command can reach production, require an explicit production target.
+- When a command accepts credentials, use a protected input channel that keeps them out of shell history and process listings.
 
 ## Anti-Patterns
 

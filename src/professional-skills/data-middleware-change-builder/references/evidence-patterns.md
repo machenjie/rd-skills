@@ -3,9 +3,10 @@
 Use this reference when a data or middleware plan needs proof beyond an unverified code-reading judgment. Keep evidence proportional to risk. Load only the rows, plans, logs, metrics, or reports needed to prove the claim.
 
 ## Evidence Map
-- **Query or index change:** capture the validator or command, representative dataset size, `EXPLAIN` or plan output artifact, exit code, latency/cardinality judgment, and whether production distribution is still assumed.
-- **Cache change:** prove key shape, tenant isolation, TTL, invalidation, stampede control, cache-down fallback, and stale-read behavior with deterministic tests or bounded integration evidence.
-- **Queue or stream change:** prove delivery semantics, offset/ack timing, duplicate handling, retry/backoff, poison-message routing, the selected terminal disposition and required alerting, replay safety, and ordering limits.
+- **Query or index change:** identify the operation, dataset or observation window and command outcome. A safe representative plan or bounded normalized telemetry can supply evidence when execution is unsafe or unavailable.
+- Distinguish estimated and measured cardinality or latency, state distribution assumptions and escalate claims neither source supports.
+- **Cache change:** exercise key scope, invalidation, allowed staleness and cache-down behavior. Conditional checks cover shared tenant isolation, configured expiry and concurrent refresh that can overload the origin.
+- **Queue or stream change:** verify delivery semantics, offsets or acknowledgements, duplicate effects and required ordering. Exercise bounded retries and backoff for retryable failures. For permanent or unsafe-to-repeat effects, prove the selected terminal disposition, alerting and who may reconcile or replay.
 - **Migration or backfill:** prove forward path, accepted recovery or containment path and irreversible limits, lock behavior, batching, resumability, reconciliation, execution window, and release watch signals.
 - **Search or derived store:** prove the selected in-place or versioned transition, mapping compatibility, required replay or reindex progress, applicable recovery or containment, and drift reconciliation.
 

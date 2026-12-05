@@ -9,7 +9,9 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when idioms for 
 
 **Use when**
 
-- language idioms error handling type modeling resource management module boundaries naming casing visibility exports public API naming predicate boolean names collection names concurrency formatting standard library hallucinated APIs non idiomatic code
+- Choose language idioms for error handling, type modeling, resource management, concurrency, or module boundaries.
+- Resolve naming and casing for exported APIs, visibility, boolean predicates, and collections.
+- Check formatting and standard-library usage when code uses an unverified API or departs from language conventions.
 
 **Do not use when**
 

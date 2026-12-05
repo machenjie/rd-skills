@@ -1,7 +1,7 @@
 # SDK Library Contract Design Checklist
 
 - Define exported symbols, public types, configuration keys, errors, lifecycle hooks, and generated operations.
-- Classify the change as patch, minor, major, or internal-only with compatibility rationale.
+- Record the public compatibility impact or explain why the change is internal. Apply the release label defined by the package’s version policy.
 - Pin generation source and generator version for generated clients.
 - Review the affected public surface diff and any generated code diff.
 - Define supported runtimes, package managers, server/API versions, and dependency floors.

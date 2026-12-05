@@ -76,6 +76,7 @@ GENERIC_PERMISSION_PATTERNS = {
 }
 PROFESSIONAL_INDEPENDENCE_REPORT_FLAG = "--professional-independence-report"
 _CONTENT_AUDIT_MODULE: ModuleType | None = None
+_CONTROL_ROLE_NAME = r"\b(?:Main|Core(?!\s+Web\s+Vitals\b))\b"
 
 _INDEPENDENCE_RAW_LINE_PATTERNS = (
     (
@@ -143,11 +144,11 @@ _INDEPENDENCE_UNIT_PATTERNS = (
         "control-role-dependency",
         re.compile(
             r"(?:"
-            r"\b(?:Main|Core)\b.{0,80}\b(?:analyzed|authority|decides?|discipline|"
+            rf"{_CONTROL_ROLE_NAME}.{{0,80}}\b(?:analyzed|authority|decides?|discipline|"
             r"dispatch|guard|handoff|owns?|projection|relation|rerout\w*|rout\w*|"
             r"selects?)\b|"
             r"\b(?:[Ee]scalate|[Hh]andoff|[Rr]eroute|[Rr]eturn|[Rr]oute)\w*\b.{0,80}"
-            r"\b(?:through|to)\s+(?:Main|Core)\b"
+            rf"\b(?:through|to)\s+{_CONTROL_ROLE_NAME}"
             r")"
         ),
     ),

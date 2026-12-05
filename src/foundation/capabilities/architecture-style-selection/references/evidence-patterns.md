@@ -3,7 +3,7 @@
 Use this reference when architecture-style closure depends on current topology proof, force-to-evidence mapping, migration evidence, or operational readiness.
 
 ## Evidence Map
-- **Baseline style decision:** prove current architecture, ownership, deploy topology, force scorecard, rejected simpler option, ADR artifact, and review owner.
+- **Baseline style decision:** name the current architecture, ownership, deployment topology, forces and rejected simpler option. Link the governance-accepted decision record and its review owner. Use an ADR where the project requires one.
 - **Distributed complexity escalation:** prove deploy/scale/fault/compliance/team force, operational readiness gaps, cost/reliability impact, and why modular monolith is insufficient.
 - **Style migration:** prove migration pattern, phases, freeze point, dual-run owner, rollback or containment, retirement trigger, and validation artifact.
 - **Org/compliance boundary:** prove team map, data classification, compliance perimeter, trust boundary, approval owner, and skipped specialist gates.

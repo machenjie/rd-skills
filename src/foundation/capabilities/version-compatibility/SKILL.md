@@ -23,7 +23,9 @@ Define consumers, compatibility dimensions, mixed-version behavior, retirement, 
 
 - Inventory evidence-backed consumers, retained state/messages, and version skew.
 - Classify mixed-version behavior, migration, rollback readability, and retirement across the affected structural and semantic compatibility dimensions.
-- Select a bridge from each failing producer-consumer or data direction using current evidence.
+- When a producer, consumer, or data version fails compatibility, check the promised support window with the contract owner.
+- For a supported combination, choose a bridge, staged migration, or version boundary and verify the transition.
+- Record an unsupported combination as a limit when the contract owner explicitly approves that boundary.
 
 ## Anti-Patterns
 

@@ -109,7 +109,7 @@ The single Runtime exposes 27 top-level Skills: 1 Control and 26 Professional.
 Its delivery is 27/168/9 top-level/targeted/routing-only. The internal
 `recommended` directory and manifest identity is retained only for
 compatibility; `full` and `dev` are retired build, install, package, doctor, and
-discovery surfaces. All supported Codex, Claude, and Copilot builds contain the
+discovery surfaces. All supported Codex, Claude, Copilot, and Antigravity CLI builds contain the
 four static Agent Profiles; Runtime is not an Agent Profile dimension.
 
 Foundation is a capability-modifier layer and Domain is `modifier-only`.

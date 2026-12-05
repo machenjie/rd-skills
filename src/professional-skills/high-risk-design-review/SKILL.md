@@ -24,7 +24,7 @@ decisions affect multiple downstream tasks. Reject phase-pipeline expansion.
 ## Required Inputs
 
 - Source-backed Engineering Brief and observable acceptance.
-- Ownership, invariants, placement, contract/data/failure impact, validation, rollback, and First Executable Slice.
+- Ownership, invariants, placement, contract/data/failure impact, validation, recovery path, and First Executable Slice.
 
 ## Professional Decision Rules
 
@@ -50,7 +50,8 @@ decisions affect multiple downstream tasks. Reject phase-pipeline expansion.
 
 ## Stop / Escalation Conditions
 
-- Stop when source evidence, acceptance, owner, rollback, or a user-owned decision is missing.
+- Stop when source evidence, acceptance, an accountable owner, or a required user decision is missing.
+- Stop when a material consequence lacks executable recovery. For an authorized irreversible transition, verify forward repair and its rollback limit.
 - Escalate destructive, production, privileged, irreversible, security, privacy, or financial choices.
 
 ## Output Contract

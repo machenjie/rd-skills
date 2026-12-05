@@ -4,7 +4,7 @@
 
 **Do not load when:** no owned objective or operational decision is affected, or current platform policy and evidence already determine the bounded control.
 
-Derive thresholds from the current repository baseline, representative workload, user/business objective, platform policy, and measured evidence; percentiles, burn windows, headroom, autoscaling, sampling, and failure exercises are candidates, not defaults.
+Derive thresholds from the current repository baseline, a representative workload, and the user or business objective. Check them against platform policy and measured evidence. Evaluate percentiles, burn windows, and headroom against the reliability objective. Select autoscaling, sampling, or failure exercises only when they address the observed risk.
 
 ## Decision Questions
 

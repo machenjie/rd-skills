@@ -23,7 +23,7 @@ Return one mode closure plus triggered risk fields:
 - Choose privacy controls from the evidenced lifecycle obligation and consequence; an attacker is not a prerequisite.
 - Verify denied cases, tenant isolation, secret handling, and residual exposure where triggered.
 - Enforce server-side authorization; UI hiding is not authorization.
-- Request-integrity proof is required only when ambient browser authority has not been excluded.
+- Select the integrity proof for each affected request boundary from the cases below.
 - Require sink-specific neutralization for hostile SQL, shell, template, HTML, fetch, file, prompt, retrieval, or tool paths.
 - Secret work requires an owner, policy, containment, and rotation path.
 - A Critical or High dependency finding requires a repair, remediation, exception, or block decision.
@@ -32,6 +32,14 @@ Return one mode closure plus triggered risk fields:
 - Risky tool execution requires authority, isolation, recovery, and redaction evidence.
 - When dynamic proof is unavailable, record explicit residual exposure.
 - Bind the verdict to inspected assets, paths, environments, controls, current negative evidence, proof limits, residual exposure, and next owner.
+
+## Request Integrity Evidence
+
+| Boundary | Accepted request | Denied case |
+| --- | --- | --- |
+| Browser action with ambient credentials | The request carries the trusted origin or transaction signal. | An unintended cross-site request produces no protected effect. |
+| Sign-in or federation, including in a fresh browser | The callback matches the pending transaction and intended account. | A mismatched callback establishes no session. |
+| Signed service callback | The verified signature binds the received message before its trusted effect. | An altered message is rejected without that effect. |
 
 ## Professional Decision Rules
 

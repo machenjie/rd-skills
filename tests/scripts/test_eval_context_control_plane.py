@@ -29,7 +29,7 @@ def reports():
     rendered = dict(schema_version=2, fixture_schema_version=2, status='pass', errors=[],
                     evidence_scope='deterministic-rendered-artifacts', fixture_count=len(ids),
                     cases=[dict(id=id) for id in ids], tokenizer='o200k_base',
-                    hosts=['codex', 'claude', 'copilot'], aggregate={'max_main': {'tokens': 1000}},
+                    hosts=['codex', 'claude', 'copilot', 'antigravity'], aggregate={'max_main': {'tokens': 1000}},
                     limitations=['Measured artifact tokens do not prove wall-clock performance.'])
     return source, rendered
 

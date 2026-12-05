@@ -24,7 +24,7 @@ Define test-runner and runtime execution semantics through discovery, scheduling
 ## High-Value Rules
 
 - Verify runner version, configuration, discovery filters, shards, environment, and local/CI invocation from current repository sources before comparing results.
-- Match test concurrency to the affected runtime model; shared module, class, process, database, port, or global state has an isolation owner, and a serial pass is not concurrency proof.
+- Match test concurrency to the runtime model and assign isolation owners for shared module, class, process, database, port, or global state. Support concurrency claims with a concurrent run because a serial pass exercises only serial behavior.
 - Distinguish a runner timeout from the system deadline under test; cancellation reaches the subject, owned work terminates, and cleanup becomes observable before the harness exits.
 - Await or join owned async work and surface background panics, rejected promises, task exceptions, and subprocess failures instead of letting the test finish first.
 - Invalidate watch, incremental, test-result, transform, coverage, and build caches when their source, config, environment, generated input, or instrumentation key changes.

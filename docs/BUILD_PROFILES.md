@@ -97,7 +97,7 @@ rollback remain delivery-gate decisions.
 
 Runtime is the Skill-discovery and JIT-delivery surface described above. Agent
 Profiles are the four fixed execution roles: main control, analysis, task, and
-review. Codex, Claude, and Copilot builds emit those four host-native files.
+review. Codex, Claude, Copilot, and Antigravity CLI builds emit those four host-native files.
 Cline and OpenAI API receive the Runtime Skills without a claim of native Agent
 Profile enforcement. A change to Runtime composition must not add an Agent
 Profile, Execution Level, or runtime state machine.
