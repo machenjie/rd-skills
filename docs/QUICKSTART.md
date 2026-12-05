@@ -1,19 +1,23 @@
 # Quickstart
 
-This guide starts at a fresh checkout and ends with your first successful rd-skills task. Run commands from the repository root.
+This guide starts at a fresh checkout and ends with your first successful rd-skills task. Run the Python commands from the repository root.
 
 ## 1. Install
 
-You need Python 3.11 or newer. Install the repository's declared dependencies:
+With Python 3.11 or newer on `PATH`, run `./install.sh` on macOS or Linux, or `.\install.bat` on Windows from the checkout.
 
-```bash
-python3 --version
-python3 -m pip install .
-```
+1. Use Up and Down to highlight global for the current user or project for the current working directory. Global is highlighted by default. Press Enter to confirm the highlighted scope.
+2. Use Up and Down to highlight a client and Space to toggle its checkbox. The menu preselects each supported CLI command found on `PATH`. Press Enter to apply the checked clients.
 
-Do not copy `src/` into an AI coding tool. The setup command builds and installs the supported artifacts for you.
+Press Esc at either step to cancel. If your terminal input or output is redirected or the terminal lacks cursor controls, follow the numbered prompts.
 
-## 2. Choose your AI coding tool
+The installer builds the current checkout once, removes managed rd-skills files for the selected clients, and installs the new build. Use `./uninstall.sh` or `.\uninstall.bat` to remove managed files. The uninstall menu preselects the clients with managed rd-skills files in the chosen scope.
+
+For project scope, first open a terminal in the target project, then invoke the script in the checkout. For example, run `/path/to/rd-skills/install.sh` on macOS or Linux, or `& 'C:\path\to\rd-skills\install.bat'` in Windows PowerShell. Use the same approach for the uninstall script.
+
+## 2. Scripted setup
+
+For the Python setup commands, first install the repository's declared dependencies with `python3 -m pip install .`.
 
 For a personal Codex installation:
 
@@ -58,7 +62,7 @@ For Codex admin scope, non-default targets, exact installed paths, and permissio
 
 ## 3. Verify
 
-Quickstart checks the installation automatically for Codex, Claude, Copilot, Antigravity, and Cline. You can run the check again:
+The Python quickstart checks the installation automatically for Codex, Claude, Copilot, Antigravity, and Cline. After interactive setup, or whenever you want to check again, run doctor with your selected client and scope:
 
 ```bash
 python3 installers/doctor.py --agent codex --scope user

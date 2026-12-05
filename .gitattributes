@@ -1,2 +1,3 @@
-# Force LF line endings for all text files
+# Use LF for text and native CRLF for the Windows launchers.
 * text=auto eol=lf
+/*.bat text eol=crlf

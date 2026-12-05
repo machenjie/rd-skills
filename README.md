@@ -11,14 +11,12 @@ when your request or a concrete unresolved question calls for them.
 
 ## Install
 
-Requirements: Python 3.11 or newer and a checkout of this repository. From the repository root:
+You need Python 3.11 or newer and a checkout of this repository. Start the interactive installer from the repository root.
 
-```bash
-python3 -m pip install .
-python3 scripts/quickstart.py --agent codex --scope user
-```
+- On macOS or Linux, run `./install.sh`.
+- On Windows, run `.\install.bat`.
 
-That command builds the current checkout, installs it for Codex, and checks the installed files. Other tools and project-local installation are covered in [Quickstart](docs/QUICKSTART.md).
+Use Up or Down to move, Space to toggle clients, Enter to confirm, or Esc to cancel. Global for the current user is the default, and detected CLI clients are preselected. For a project installation, run the script from that project's directory using the script's path in the checkout. Use `./uninstall.sh` or `.\uninstall.bat` to remove rd-skills. See [Quickstart](docs/QUICKSTART.md) for project examples and verification.
 
 ## First task
 
@@ -62,7 +60,7 @@ Supported hosts are `codex`, `claude`, `copilot`, `antigravity` (alias `agy`), `
 | Cline | Skills only | Not established | Not established | Artifact delivery only |
 | OpenAI API | Zip packages | Not applicable | API integration owns orchestration | API integration only |
 
-Project scope requires `--target` with the project root. Exact paths, scopes, and recovery rules live in [Advanced Installation & Recovery](docs/INSTALLATION.md).
+The advanced Python commands take an explicit `--target` for project scope. Exact paths, scopes, and recovery rules live in [Advanced Installation & Recovery](docs/INSTALLATION.md).
 
 ## Reading path
 

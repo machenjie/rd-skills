@@ -399,6 +399,59 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 self.assertEqual(b"personal skill", personal.read_bytes())
                 self.assertEqual(b"personal agent", user_agent.read_bytes())
 
+    def _load_interactive_installer(self):
+        terminal_menu = load_cli(self.helper, "terminal_menu")
+        with mock.patch.dict(sys.modules, {
+            "install": self.install_cli,
+            "terminal_menu": terminal_menu,
+            "uninstall": self.uninstall_cli,
+        }):
+            return load_cli(self.helper, "interactive")
+
+    def test_interactive_pair_conflict_preserves_unrelated_selected_installation(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            fixture = Path(raw).resolve()
+            project = fixture / "project"
+            self._run_lifecycle_cli("install", "claude", fixture)
+            self._run_lifecycle_cli("install", "agy", fixture)
+            conflict = project / ".codex/agents/analysis-agent.toml"
+            conflict.parent.mkdir(parents=True)
+            conflict.write_bytes(b"user-owned profile")
+            before = self._tree_snapshot(project)
+            interactive = self._load_interactive_installer()
+            run_step = interactive.run_step
+
+            def use_existing_build(label, command, **options):
+                if command != ["scripts/build.py"]:
+                    run_step(label, command, **options)
+
+            with (
+                mock.patch.object(interactive, "run_step", side_effect=use_existing_build),
+                redirect_stdout(io.StringIO()),
+                self.assertRaisesRegex(self.helper.InstallError, "unmanaged rd-skills-named artifacts"),
+            ):
+                interactive.apply("install", "project", project, ["claude", "codex", "antigravity"])
+            self.assertEqual(before, self._tree_snapshot(project))
+
+    def test_interactive_pair_uninstall_checks_last_owner_before_first_removal(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            fixture = Path(raw).resolve()
+            project = fixture / "project"
+            for agent in ("codex", "agy"):
+                self._run_lifecycle_cli("install", agent, fixture)
+            skill = project / ".agents/skills/engineering-control-plane"
+            shutil.rmtree(skill)
+            skill.write_bytes(b"unexpected file in managed Skill path")
+            before = self._tree_snapshot(project)
+            interactive = self._load_interactive_installer()
+
+            with (
+                redirect_stdout(io.StringIO()),
+                self.assertRaisesRegex(self.helper.InstallError, "managed Skill path is not a directory"),
+            ):
+                interactive.apply("uninstall", "project", project, ["codex", "antigravity"])
+            self.assertEqual(before, self._tree_snapshot(project))
+
     def test_failed_project_publication_restores_profiles_and_can_retry(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
@@ -715,6 +768,115 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             manifest["installed_skills"].append("unknown-package")
             with self.assertRaises(self.helper.InstallError):
                 self.helper.classify_installed_manifest(manifest, agent="codex", scope="project", targets=targets)
+
+    def _runtime_23_copilot_manifest(self, profile: str, home: Path) -> dict:
+        # Exact layer differences between the e5436893 and Phase 2 registries.
+        phase2 = self.helper.PHASE2_LAYER_INVENTORIES
+        professional = phase2["professional"] - {
+            "incident-response-coordinator", "installed-client-change-builder",
+            "platform-infrastructure-change-builder", "repository-tooling-change-builder",
+        } | {"routing-quality-review"}
+        foundation = phase2["foundation"] - {
+            "accessibility-inclusive-design", "audit-evidence-integrity",
+            "client-application-testing", "client-lifecycle-state-restoration",
+            "cryptography-key-lifecycle", "csharp-dotnet-professional-usage",
+            "distributed-workflow-consistency", "filesystem-process-safety",
+            "infrastructure-as-code-safety", "kotlin-professional-usage",
+            "nodejs-runtime-professional-usage", "offline-sync-conflict-resolution",
+            "powershell-professional-usage", "privacy-data-lifecycle",
+            "swift-professional-usage", "tenant-isolation", "web-platform-professional-usage",
+        } if profile == "dev" else set()
+        domain = {
+            "ai-product-extension", "bigdata-product-extension", "iot-embedded-extension",
+            "low-level-systems-extension", "mobile-product-extension",
+            "payment-trading-extension", "web3-product-extension",
+        } if profile in {"full", "dev"} else set()
+        return {
+            "architecture": "hookless-control-plane-v1",
+            "compiled_layer3_format": "ai-consumption-v1",
+            "agent": "copilot",
+            "scope": "user",
+            "profile": profile,
+            "target_path": str(home / ".copilot/skills"),
+            "agent_profile_target": str(home / ".copilot/agents"),
+            "installed_skills": sorted(phase2["control"] | professional | foundation | domain),
+            "installed_control_skills": sorted(phase2["control"]),
+            "installed_professional_skills": sorted(professional),
+            "installed_foundation_skills": sorted(foundation),
+            "installed_domain_skills": sorted(domain),
+            "installed_agent_profiles": list(self.helper.AGENT_PROFILE_NAMES),
+            "installed_agent_profile_files": sorted(self.helper.expected_agent_profile_files("copilot")),
+        }
+
+    def test_runtime_23_manifests_require_exact_layers_and_total(self) -> None:
+        home = Path("/unused/runtime-23-home")
+        targets = self.helper.InstallTargets(home / ".copilot/skills", home / ".copilot/agents")
+        for profile, count, layer, owned, replacement in (
+            ("recommended", 23, "professional", "routing-quality-review", "repository-tooling-change-builder"),
+            ("full", 30, "domain", "mobile-product-extension", "android-platform-extension"),
+            ("dev", 163, "foundation", "ci-cd", "audit-evidence-integrity"),
+        ):
+            with self.subTest(profile=profile):
+                manifest = self._runtime_23_copilot_manifest(profile, home)
+                classified = self.helper.classify_installed_manifest(
+                    manifest, agent="copilot", scope="user", targets=targets,
+                )
+                self.assertEqual(count, len(classified.skill_names))
+                self.assertTrue(classified.migration_required)
+                total = manifest["installed_skills"]
+                manifest["installed_skills"] = sorted(set(total) - {owned} | {replacement})
+                with self.assertRaisesRegex(self.helper.InstallError, f"supported {profile} generation"):
+                    self.helper.classify_installed_manifest(
+                        manifest, agent="copilot", scope="user", targets=targets,
+                    )
+                layer_field = f"installed_{layer}_skills"
+                manifest[layer_field] = sorted(set(manifest[layer_field]) - {owned} | {replacement})
+                with self.assertRaisesRegex(self.helper.InstallError, f"supported {profile} generation"):
+                    self.helper.classify_installed_manifest(
+                        manifest, agent="copilot", scope="user", targets=targets,
+                    )
+
+    def test_copilot_user_install_migrates_runtime_23_full(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            home = Path(raw).resolve()
+            manifest = self._runtime_23_copilot_manifest("full", home)
+            skills = Path(manifest["target_path"])
+            agents = Path(manifest["agent_profile_target"])
+            agents.mkdir(parents=True)
+            for name in manifest["installed_agent_profile_files"]:
+                (agents / name).write_text("legacy Agent Profile\n", encoding="utf-8")
+            for name in manifest["installed_skills"]:
+                (skills / name).mkdir(parents=True)
+                (skills / name / "SKILL.md").write_text(f"# {name}\n", encoding="utf-8")
+            manifest_path = skills / self.helper.MANIFEST_NAME
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            mixed = skills / "mobile-product-extension/user-note.txt"
+            mixed.write_bytes(b"mixed-in bytes\n")
+            unrelated = skills / "personal-skill/SKILL.md"
+            unrelated.parent.mkdir()
+            unrelated.write_bytes(b"unrelated Skill\n")
+            before = self._tree_snapshot(home)
+
+            self._run_lifecycle_cli("install", "copilot", home, "--dry-run", project=False)
+            self.assertIn("migration required", self._run_lifecycle_cli(
+                "doctor", "copilot", home, project=False, succeeds=False,
+            ))
+            self._run_lifecycle_cli("upgrade", "copilot", home, "--dry-run", project=False)
+            self.assertIn("would remove 30 Skill(s)", self._run_lifecycle_cli(
+                "uninstall", "copilot", home, "--dry-run", project=False,
+            ))
+            self.assertEqual(before, self._tree_snapshot(home))
+
+            self._run_lifecycle_cli("install", "copilot", home, "--backup", project=False)
+            updated = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(self.helper.RUNTIME_PROFILE, updated["profile"])
+            self.assertEqual(self.helper.RUNTIME_SKILL_COUNT, len(updated["installed_skills"]))
+            retired = set(manifest["installed_skills"]) - set(updated["installed_skills"])
+            self.assertTrue(all(not (skills / name).exists() for name in retired))
+            self.assertEqual(b"unrelated Skill\n", unrelated.read_bytes())
+            backup = Path(updated["backup_path"])
+            self.assertEqual(b"mixed-in bytes\n", (backup / "skills" / mixed.relative_to(skills)).read_bytes())
+            self._run_lifecycle_cli("doctor", "copilot", home, project=False)
 
     def test_phase2_upgrade_preserves_unowned_content_and_rejects_snapshot_drift(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -1931,6 +2093,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 self.assertIn("invalid Professional-local Runtime bundle", output.getvalue())
 
     def test_project_user_mixed_roots_and_subdirectory_cwd_never_cross_compose(self) -> None:
+        expected_professional_count = len(self._authoritative_layer_names()["professional"])
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
             project = root / "project"
@@ -1966,13 +2129,13 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 (user_skills / self.helper.MANIFEST_NAME).read_text(encoding="utf-8")
             )
             self.assertEqual(
-                25,
+                expected_professional_count,
                 self.helper.validate_runtime_asset_bundles(
                     project_skills, project_manifest
                 ),
             )
             self.assertEqual(
-                25,
+                expected_professional_count,
                 self.helper.validate_runtime_asset_bundles(user_skills, user_manifest),
             )
 
@@ -2019,7 +2182,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(
-                25,
+                expected_professional_count,
                 self.helper.validate_runtime_asset_bundles(
                     project_skills, project_manifest
                 ),

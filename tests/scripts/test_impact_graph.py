@@ -100,6 +100,7 @@ IMPACT_004_SCRIPT_CASES = {
         "rule_id": "installer-tooling",
         "direct_producer_ids": ["validate-installation"],
         "test_modules": [
+            "tests/scripts/test_interactive_installer.py",
             "tests/test_hookless_build_install.py",
             "tests/test_hookless_installer_safety.py",
         ],
@@ -1423,6 +1424,13 @@ class ImpactGraphResolutionTests(unittest.TestCase):
         self.assertEqual("resolved", result["status"])
         self.assertEqual("affected-targets", result["reason"])
         self.assertNotIn("fallback", result)
+
+    def test_root_launchers_select_interactive_installer_coverage(self) -> None:
+        for path in ("install.sh", "install.bat", "uninstall.sh", "uninstall.bat"):
+            with self.subTest(path=path):
+                result = self._resolve([("M", path)])
+                self.assertIn("validate-installation", result["selected_producer_ids"])
+                self.assertIn("tests/scripts/test_interactive_installer.py", result["selected_test_modules"])
 
     def test_profile_build_quickstart_and_codegen_select_declared_targets_only(self) -> None:
         cases = {

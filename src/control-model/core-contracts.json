@@ -1157,7 +1157,7 @@
         "producer_ids": ["validate-installation"],
         "test_modules": ["tests/scripts/test_build_input_freshness.py", "tests/scripts/test_deterministic_report_contracts.py", "tests/scripts/test_report_directory_cli.py"]
       },
-      {"id":"installer-tooling","path_patterns":["installers/**"],"producer_ids":["validate-installation"],"test_modules":["tests/test_hookless_build_install.py","tests/test_hookless_installer_safety.py"]},
+      {"id":"installer-tooling","path_patterns":["installers/**","install.sh","install.bat","uninstall.sh","uninstall.bat"],"producer_ids":["validate-installation"],"test_modules":["tests/scripts/test_interactive_installer.py","tests/test_hookless_build_install.py","tests/test_hookless_installer_safety.py"]},
       {"id":"productization-assets-validator","path_patterns":["scripts/validate-productization-assets.py"],"producer_ids":[],"test_modules":["tests/scripts/test_validate_productization_assets.py"]},
       {
         "id": "professional-routing-validator",

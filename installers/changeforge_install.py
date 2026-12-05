@@ -42,6 +42,15 @@ HISTORICAL_PROFILE_COUNTS = {"recommended": 27, "full": 40, "dev": 190}
 CURRENT_INVENTORY_GENERATION = "runtime-coverage-v1"
 PHASE2_INVENTORY_GENERATION = "runtime-26"
 HISTORICAL_INVENTORY_GENERATION = "runtime-27"
+HISTORICAL_RUNTIME_23_PROFILE_COUNTS = {"recommended": 23, "full": 30, "dev": 163}
+HISTORICAL_RUNTIME_23_INVENTORY_GENERATION = "runtime-23"
+# Exact source identities at e543689323b862e7908cc8746b62c5e7d96cc442.
+HISTORICAL_RUNTIME_23_LAYER_SHA256 = {
+    "control": "46f66196a4887257b390bbd6302c1160dab50b6c078b4afacac520b8ee3c04e4",
+    "professional": "be402b15b2c12e4ecde145fea35e0aea19f959642c2f23c504de46e1a949c433",
+    "foundation": "cbae9bde24e8b38eefdd6bf9eef8433646807297d0e8894153a58d63873876cd",
+    "domain": "2b2d4c23f30569022660cb7f8e0136179b08738ad8091efd2d90fc8f4cfb8789",
+}
 HISTORICAL_UNCHANGED_LAYER_SHA256 = {
     "control": "46f66196a4887257b390bbd6302c1160dab50b6c078b4afacac520b8ee3c04e4",
     "foundation": "bed21019ab7e9e802252638fde77d90b850904620031460f0d6499b01defee66",
@@ -1607,6 +1616,27 @@ def _phase2_runtime_26_skill_inventories() -> dict[str, Any]:
     }
 
 
+def _matches_historical_runtime_23_inventory(
+    observed_fields: dict[str, set[str]], profile: str,
+) -> bool:
+    """Match a published profile's frozen layer identities and their exact union."""
+
+    installed = observed_fields["installed_skills"]
+    if len(installed) != HISTORICAL_RUNTIME_23_PROFILE_COUNTS[profile]:
+        return False
+    expected_digests = HISTORICAL_RUNTIME_23_LAYER_SHA256.copy()
+    if profile != "dev":
+        expected_digests["foundation"] = _inventory_sha256(set())
+    if profile == "recommended":
+        expected_digests["domain"] = _inventory_sha256(set())
+    layers = {
+        layer: observed_fields[f"installed_{layer}_skills"] for layer in expected_digests
+    }
+    return installed == set().union(*layers.values()) and all(
+        _inventory_sha256(names) == expected_digests[layer] for layer, names in layers.items()
+    )
+
+
 def _expected_manifest_inventory_fields(
     layers: dict[str, set[str]],
     profiles: dict[str, set[str]],
@@ -1702,6 +1732,9 @@ def classify_installed_manifest(
         expected_skills = current_profiles[profile]
     elif agent == "antigravity":
         raise InstallError("Antigravity requires the current Runtime inventory")
+    elif _matches_historical_runtime_23_inventory(observed_fields, profile):
+        generation = HISTORICAL_RUNTIME_23_INVENTORY_GENERATION
+        expected_skills = observed_fields["installed_skills"]
     elif profile == RUNTIME_PROFILE and observed_fields == _expected_manifest_inventory_fields(
         **_phase2_runtime_26_skill_inventories(), profile=profile,
     ):

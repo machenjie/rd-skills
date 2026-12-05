@@ -26,6 +26,8 @@ from changeforge_install import (
     legacy_managed_profile_files,
     legacy_residue_paths,
     make_manifest,
+    managed_profile_files,
+    managed_skill_names,
     read_manifest,
     replace_profiles,
     replace_skills,
@@ -58,7 +60,13 @@ def main() -> int:
         return 1
 
 
-def _install(args: argparse.Namespace) -> int:
+def preview_shared_project_reinstall(agent: str, target: Path) -> None:
+    """Check a project reinstall whose two known owners will both be removed."""
+    args = argparse.Namespace(agent=agent, scope="project", target=target, dry_run=True, force=False, backup=False)
+    _install(args, replace_shared_project=True)
+
+
+def _install(args: argparse.Namespace, *, replace_shared_project: bool = False) -> int:
     scope = args.scope or ("project" if args.agent == "openai-api" else None)
     if scope is None:
         raise InstallError("--scope is required for runtime installs")
@@ -75,11 +83,15 @@ def _install(args: argparse.Namespace) -> int:
     profile_files = {path.name for path in list_profile_files(source_profiles)}
     old = read_manifest(targets.skills)
     owners = project_owners(old, args.agent, scope, args.target)
-    if set(owners) - {args.agent}:
+    if replace_shared_project and owners:
+        # The shared manifest already proves that both owners claim the same Skills.
+        old_skills = managed_skill_names(next(iter(owners.values())))
+        old_profiles = managed_profile_files(owners.get(args.agent))
+    elif set(owners) - {args.agent}:
         shared_install(args.agent, owners, targets, source, source_profiles,
                        force=args.force, backup=args.backup, dry_run=args.dry_run)
         return 0
-    if old is None:
+    elif old is None:
         old_skills: set[str] = set()
         old_profiles: set[str] = set()
     else:

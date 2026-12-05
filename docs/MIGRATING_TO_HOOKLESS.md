@@ -6,13 +6,13 @@ Current rd-skills installs generated Skill files, four static Agent Profile file
 
 ## Historical installations
 
-The upgrader recognizes only these closed historical generations:
+The upgrader recognizes three historical inventory generations.
 
-- the earlier 27-Skill `recommended` manifest;
-- the retired 40-Skill `full` manifest; and
-- the retired 190-Skill `dev` manifest.
+- The 23-Skill `recommended`, 30-Skill `full`, and 163-Skill `dev` manifests.
+- The 27-Skill `recommended`, 40-Skill `full`, and 190-Skill `dev` manifests.
+- The Phase 2 26-Skill `recommended` manifest.
 
-Every recognized historical generation contains the retired managed `routing-quality-review` Skill. Historical `full` also contains managed top-level Domain Skills. Historical `dev` contains managed top-level Foundation and Domain Skills.
+Both generations that offered `full` and `dev` contain the retired managed `routing-quality-review` Skill. Historical `full` also contains managed top-level Domain Skills. Historical `dev` contains managed top-level Foundation and Domain Skills.
 
 These identities are migration inputs, not supported build, install, or discovery choices. The historical bridge is embedded installation metadata with fixed layer fingerprints. It does not read Git history or infer ownership from arbitrary current registries.
 

@@ -40,14 +40,22 @@ def main() -> int:
         return 1
 
 
-def _uninstall(args: argparse.Namespace) -> int:
+def preview_last_shared_project_removal(agent: str, target: Path) -> None:
+    """Check the final removal after the other selected owner has left."""
+    args = argparse.Namespace(agent=agent, scope="project", target=target, dry_run=True)
+    _uninstall(args, remove_shared_peer=True)
+
+
+def _uninstall(args: argparse.Namespace, *, remove_shared_peer: bool = False) -> int:
     if args.agent == "openai-api":
         print("uninstall: openai-api uses build output only")
         return 0
     targets = resolve_targets(args.agent, args.scope, args.target)
     manifest = read_manifest(targets.skills)
     owners = project_owners(manifest, args.agent, args.scope, args.target)
-    if set(owners) - {args.agent}:
+    if remove_shared_peer:
+        manifest = owners.get(args.agent)
+    elif set(owners) - {args.agent}:
         leave_shared_project(args.agent, owners, targets, args.dry_run)
         return 0
     if manifest is None:
