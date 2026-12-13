@@ -873,7 +873,23 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
                     self.assertIn("Paths are relative to this Professional root", jit)
                     self.assertIn("Exact References: reuse bodies or read assigned Host paths", jit)
                     self.assertNotIn("read this selector", jit)
-                    self.assertIn("Keep Main's route; no catalog preload", jit)
+                    self.assertIn("Honor assignments", jit)
+                    self.assertIn("choose and switch roles by goal and combine available Skills as needed", jit)
+                    self.assertIn("Fill the relevant prompt", jit)
+                    self.assertIn("Work here or delegate if authorized", jit)
+                    roles = item.registry["role_support"]
+                    self.assertEqual(
+                        {f"{role}.md" for role in roles},
+                        {path.name for path in (root / "references").glob("*-agent.md")},
+                    )
+                    for role in roles:
+                        self.assertIn(f"](references/{role}.md)", jit)
+                        prompt = root / "references" / f"{role}.md"
+                        self.assertEqual(
+                            (ROOT / "src/control-prompts" / prompt.name).read_bytes(),
+                            prompt.read_bytes(),
+                        )
+                        self.assertNotIn("{{objective}}", rendered)
                     for heading in BUILD.PROFESSIONAL_BUILT_KERNEL_HEADINGS:
                         self.assertIn(f"## {heading}", rendered)
                     self.assertEqual(

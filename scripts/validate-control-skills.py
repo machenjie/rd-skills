@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path, PurePosixPath
 
@@ -28,7 +27,6 @@ from validation_utils import (
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / CONTROL_SKILL_CONTRACT_MODEL["path"]
 PROMPT = ROOT / CONTROL_SKILL_CONTRACT_MODEL["prompt_path"]
-HOST_ENFORCEMENT_SOURCE = ROOT / "src/agent-profiles/host-enforcement.json"
 CONTROL_SKILL_MAX_NONBLANK_LINES = 35
 CONTROL_SKILL_MAX_O200K_BASE_TOKENS = 500
 DECISION_RULES_MAX_NONBLANK_LINES = 6
@@ -38,10 +36,6 @@ REFERENCES = tuple(
     PurePosixPath(path).name
     for path in REFERENCE_CONTRACT_MODEL["control_required_by"]
 )
-try:
-    _HOST_ENFORCEMENT = json.loads(HOST_ENFORCEMENT_SOURCE.read_text(encoding="utf-8"))
-except (OSError, json.JSONDecodeError):
-    _HOST_ENFORCEMENT = {}
 FORBIDDEN_HOST_MODE_BRANCH_LITERALS = (
     "native-enforced",
     "sandbox-enforced",
@@ -212,25 +206,12 @@ def _validate_no_host_mode_branches(body: str, errors: list[str]) -> None:
         if re.search(pattern, normalized):
             errors.append(
                 f"control Skill must defer host branch value {literal!r} "
-                "to the host projection adapter"
+                "to the host"
             )
-
-
-def _validate_host_enforcement_status_owner(errors: list[str]) -> None:
-    if (
-        _HOST_ENFORCEMENT.get("schema_version") != 5
-        or tuple(_HOST_ENFORCEMENT.get("status_values") or ())
-        != FORBIDDEN_HOST_MODE_BRANCH_LITERALS
-    ):
-        errors.append(
-            "host-enforcement schema v5 status_values must match the non-empty "
-            "control Skill host-branch exclusion enum"
-        )
 
 
 def main() -> int:
     errors: list[str] = []
-    _validate_host_enforcement_status_owner(errors)
     if not SKILL.is_file():
         errors.append("missing engineering-control-plane/SKILL.md")
         return fail_many("validate-control-skills", errors)

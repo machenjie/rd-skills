@@ -4,7 +4,7 @@ Codex must treat this repository as a rd-skills Skill-authoring repository.
 
 ## Repository Purpose
 
-This repository exists only to author, validate, build, package, install, upgrade, and uninstall rd-skills Skills and Agent Profile artifacts. It is not a runtime user-specific content corpus and must not become one.
+This repository exists only to author, validate, build, package, install, upgrade, and uninstall rd-skills Skills with portable role prompts. It is not a runtime user-specific content corpus and must not become one.
 
 ## Non-Negotiable Boundaries
 
@@ -13,7 +13,7 @@ This repository exists only to author, validate, build, package, install, upgrad
 - Do not assume a user-specific content corpus is available.
 - Do not install `src/` or source registries directly.
 - Do not add executable interception, an internal task state engine, private evidence storage, hidden Skill packaging, or a second workspace/sandbox manager.
-- Keep the product architecture limited to the control prompt, four Agent Profiles, and three Skill layers.
+- Keep the product architecture limited to the control prompt, four role prompt templates, and three Skill layers.
 
 ## Change Discipline
 
@@ -86,7 +86,7 @@ leave the tracked tree clean.
 
 Release evidence is limited to static contracts, deterministic fixtures,
 code-generation definitions and harness/negative-control checks, builds, and
-simulated installation. It does not prove real-host Profile startup, wall-clock
+simulated installation. It does not prove real-host Skill loading, wall-clock
 performance, production accuracy, provider behavior, or the installed user
 experience. State those limits in every release handoff.
 
@@ -109,15 +109,25 @@ The single Runtime exposes 27 top-level Skills: 1 Control and 26 Professional.
 Its delivery is 27/168/9 top-level/targeted/routing-only. The internal
 `recommended` directory and manifest identity is retained only for
 compatibility; `full` and `dev` are retired build, install, package, doctor, and
-discovery surfaces. All supported Codex, Claude, Copilot, and Antigravity CLI builds contain the
-four static Agent Profiles; Runtime is not an Agent Profile dimension.
+discovery surfaces. The optional control Skill serves Main only. It includes
+`references/main-control-agent.md`, the global router, and coordination
+materials. Main reads the worker template from the selected Professional
+Skill and reports unavailable packages or templates. Every Professional
+Skill includes the full templates for its declared `role_support` under
+`references/`. Never generate or install native agent definitions.
+
+The Skills CLI consumes tracked packages in `skills/`. Refresh them from the build with `python3 scripts/sync-skills.py`
+and verify them with `python3 scripts/sync-skills.py --check`. Keep only the
+27 generated Skill directories there. Never edit those copies by hand.
 
 Foundation is a capability-modifier layer and Domain is `modifier-only`.
 Neither may become a Runtime top-level Skill. Runtime selection remains Primary
-Professional -> selector -> needed Layer 3 -> required References. Task and Review
-consume Main's Route Once result, do not rerun global routing, and load only
-capsule-named Layer 3 and necessary Targeted References. Never load the complete
-Foundation/Domain catalog.
+Professional -> selector -> needed Layer 3 -> required References. Direct use
+lets the AI choose and combine visible Skills according to the goal. Use each
+Skill's local role prompts, selector, and References. Installation alone never
+activates Main. For explicit assignments, preserve Main's Route Once result and
+scope without rerouting. Load only the named Layer 3 and necessary Targeted
+References. Never load the complete Foundation/Domain catalog.
 
 Retiring the development Runtime does not retire its validation obligations.
 Source/registry/selector/projection/nested-link completeness, routing and
@@ -221,6 +231,14 @@ review contracts, byte-equal to `HEAD`, and clean. Stale evidence cannot satisfy
 Formal Release and must be replaced in place after a fresh review. The
 final-tree Core formal gate must pass.
 
-Use the four Profile boundaries defined in `src/agent-profiles/role-agents.json`. The main agent dispatches only; analysis reads, searches, and executes non-mutating commands without edit; task agents implement bounded work; review agents perform independent non-modifying review. Shared-workspace writes are serial unless the host supplies isolated workspaces and the tasks have no dependency or shared write surface.
+Use the role prompts in `src/control-prompts/`. Main selects expertise and
+coordinates when invoked. Analysis reads, searches, and runs non-mutating observations.
+Task implements and validates bounded work. Review examines evidence without
+editing. Supply a general-purpose agent with the selected prompt, task scope,
+readable Skill paths and expected result. When delegation is unavailable,
+apply the role in the current session and disclose unavailable independence.
+An implementer's self-check never counts as independent review.
+Shared-workspace writes are serial unless the host supplies isolated workspaces
+and the tasks have no dependency or shared write surface.
 
 Do not add entertainment rhetoric, corporate-flavor narration, user-shaming language, private prompts, secrets, full command logs, personal archives, or user-specific mappings to generated artifacts.

@@ -1,6 +1,6 @@
 ---
 name: data-api-contract-changer
-description: "Analyze an API, schema, migration, or compatibility decision with `analysis-agent`, or implement its bounded contract change with `task-agent`. Do not select it when no data or public-contract surface is affected."
+description: "Analyze an API, schema, migration, or compatibility decision with the `analysis-agent` role, or implement its bounded contract change with the `task-agent` role. Do not select it when no data or public-contract surface is affected."
 ---
 
 # data-api-contract-changer

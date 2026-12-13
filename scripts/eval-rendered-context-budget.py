@@ -100,20 +100,20 @@ DOMAIN_REGISTRY = ROOT / "src" / "registry" / "domain-skills.yaml"
 RUNTIME_NAME = "recommended"
 
 
-HOST_PROFILE_ROOTS = {
-    "codex": ROOT / "dist" / "codex" / "project" / ".codex" / "agents",
-    "claude": ROOT / "dist" / "claude" / "project" / ".claude" / "agents",
-    "copilot": ROOT / "dist" / "copilot" / "project" / ".github" / "agents",
-    "antigravity": ROOT / "dist/antigravity/project/.agents/agents",
-}
+def _host_prompt_roots(root: Path) -> dict[str, Path]:
+    return {
+        host: root / "dist" / host / "project" / config / "skills"
+        / RUNTIME_NAME
+        for host, config in (
+            ("codex", ".agents"),
+            ("claude", ".claude"),
+            ("copilot", ".github"),
+            ("antigravity", ".agents"),
+        )
+    }
 
 
-HOST_PROFILE_SUFFIXES = {
-    "codex": ".toml",
-    "claude": ".md",
-    "copilot": ".agent.md",
-    "antigravity": ".md",
-}
+HOST_PROMPT_ROOTS = _host_prompt_roots(ROOT)
 
 
 @contextmanager
@@ -125,7 +125,7 @@ def _subject_configuration(
     global ROOT, FIXTURES, DIST_SKILLS, CONTROL_PROMPT, LIGHTWEIGHT_REPORT
     global IMPLEMENTATION_HANDOFF_TEMPLATE, REVIEW_HANDOFF_TEMPLATE
     global PROFESSIONAL_REGISTRY, FOUNDATION_REGISTRY, DOMAIN_REGISTRY
-    global HOST_PROFILE_ROOTS
+    global HOST_PROMPT_ROOTS
     names = (
         "ROOT",
         "FIXTURES",
@@ -137,7 +137,7 @@ def _subject_configuration(
         "PROFESSIONAL_REGISTRY",
         "FOUNDATION_REGISTRY",
         "DOMAIN_REGISTRY",
-        "HOST_PROFILE_ROOTS",
+        "HOST_PROMPT_ROOTS",
     )
     saved = {name: globals()[name] for name in names}
     ROOT = root.resolve()
@@ -155,12 +155,7 @@ def _subject_configuration(
     PROFESSIONAL_REGISTRY = ROOT / "src/registry/professional-skills.yaml"
     FOUNDATION_REGISTRY = ROOT / "src/registry/foundation-skills.yaml"
     DOMAIN_REGISTRY = ROOT / "src/registry/domain-skills.yaml"
-    HOST_PROFILE_ROOTS = {
-        "codex": ROOT / "dist/codex/project/.codex/agents",
-        "claude": ROOT / "dist/claude/project/.claude/agents",
-        "copilot": ROOT / "dist/copilot/project/.github/agents",
-        "antigravity": ROOT / "dist/antigravity/project/.agents/agents",
-    }
+    HOST_PROMPT_ROOTS = _host_prompt_roots(ROOT)
     try:
         yield
     finally:
@@ -212,8 +207,8 @@ LIMITATIONS = (
     "Assignment paths use the fixed simulated Host installation /rd-skills-fixture/skills; each Professional-relative asset is read and validated from the actual subject dist/universal/skills/recommended tree. Counts do not measure a real Host's path lengths or dispatch bytes.",
     "Counts cover deterministic rendered rd-skills instructions and canonical Capsules rendered from versioned checked-in fixture data, not a host-observed model request.",
     "Counts exclude host system prompts, tool schemas, user conversation history, repository reads, diffs, command output, and other dynamic evidence.",
-    "Host loaders may transform Profile or Skill files and may expose discovery metadata differently; this report does not prove real-host accuracy.",
-    "Token counts do not prove wall-clock performance, production accuracy, Profile startup, or the installed user experience.",
+    "Host loaders may transform prompt or Skill files and may expose discovery metadata differently; this report does not prove real-host accuracy.",
+    "Token counts do not prove wall-clock performance, production accuracy, prompt execution, or the installed user experience.",
     "Duplicate-token measurement detects exact normalized Markdown rule blocks, not semantic paraphrases.",
     "Reference body counts include only explicitly named fixture files. Unresolved selections count only current Primary/selected Layer 3 owner indexes and remain incomplete until body selection is supplied; catalogs and recursively linked files are never loaded.",
 )
@@ -490,8 +485,8 @@ def evaluate_route_obligation_context(
     }
 
 
-def _profile_path(host: str, role: str) -> Path:
-    return HOST_PROFILE_ROOTS[host] / f"{role}{HOST_PROFILE_SUFFIXES[host]}"
+def _profile_path(host: str, skill: str, role: str) -> Path:
+    return HOST_PROMPT_ROOTS[host] / skill / "references" / f"{role}.md"
 
 
 def _load_runtime_manifest(errors: list[str]) -> dict[str, Any] | None:
@@ -543,19 +538,11 @@ def _validate_profile_digest(
     host: str,
     role: str,
     profile_path: Path,
-    manifest: dict[str, Any],
     errors: list[str],
 ) -> None:
-    expected = (
-        manifest.get("agent_profile_sha256", {})
-        .get(host, {})
-        .get(role)
-    )
-    actual = hashlib.sha256(profile_path.read_bytes()).hexdigest()
-    if expected != actual:
-        errors.append(
-            f"{_relative(profile_path)} digest does not match the {manifest.get('profile')} build manifest"
-        )
+    source = CONTROL_PROMPT.with_name(f"{role}.md")
+    if profile_path.is_symlink() or source.read_bytes() != profile_path.read_bytes():
+        errors.append(f"{_relative(profile_path)} differs from the {host} role prompt source")
 
 
 def _layer3_path(
@@ -1883,16 +1870,17 @@ def _evaluate_admissible_context_compositions(
             component_cache[key] = _file_component(kind, path)
         return component_cache[key]
 
-    profile_variants: dict[str, tuple[str, Path]] = {}
-    for profile in ("analysis-agent", "task-agent", "review-agent"):
-        profile_variants[profile] = max(
-            (
-                (host, _profile_path(host, profile))
-                for host in HOST_PROFILE_ROOTS
-            ),
+    def largest_prompt(professional: str, role: str) -> tuple[str, Path]:
+        variants = []
+        for host in HOST_PROMPT_ROOTS:
+            path = _profile_path(host, professional, role)
+            _validate_profile_digest(host, role, path, errors)
+            variants.append((host, path))
+        return max(
+            variants,
             key=lambda item: (
-                file_component("worker_profile", item[1])["tokens"],
-                file_component("worker_profile", item[1])["sha256"],
+                file_component("worker_prompt", item[1])["tokens"],
+                file_component("worker_prompt", item[1])["sha256"],
                 item[0],
             ),
         )
@@ -1960,6 +1948,7 @@ def _evaluate_admissible_context_compositions(
     for projection_document in control_projections.values():
         professional = projection_document["professional_skill"]
         professional_row = professional_rows[professional]
+        variants = {role: largest_prompt(professional, role) for role in professional_row["role_support"]}
         for projection in projection_document["selection_surfaces"]:
             surface_count += 1
             profile = projection["profile"]
@@ -2159,8 +2148,7 @@ def _evaluate_admissible_context_compositions(
                         for envelope in nested_envelopes
                     ]
 
-                    for host in (profile_variants[profile][0],):
-                        profile_path = profile_variants[profile][1]
+                    for host, profile_path in (variants[profile],):
                         for professional_envelope in professional_envelopes:
                             for nested_envelope, nested_source_envelope in zip(
                                 nested_component_envelopes,
@@ -2339,7 +2327,7 @@ def _evaluate_admissible_context_compositions(
                                     }
                                     components = [
                                         file_component(
-                                            "worker_profile",
+                                            "worker_prompt",
                                             profile_path,
                                         ),
                                         file_component("primary_skill", primary_path),
@@ -2371,10 +2359,10 @@ def _evaluate_admissible_context_compositions(
                                     components.append(capsule)
                                     loaded_paths.append(capsule["path"])
                                     inventory["candidate_composition_count"] += len(
-                                        HOST_PROFILE_ROOTS
+                                        HOST_PROMPT_ROOTS
                                     )
                                     inventory["host_variant_dominated_count"] += (
-                                        len(HOST_PROFILE_ROOTS) - 1
+                                        len(HOST_PROMPT_ROOTS) - 1
                                     )
                                     inventory["stage_measurement_count"] += 1
                                     component_score = sum(
@@ -2851,17 +2839,16 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
 
     prompt_tokens = count_o200k_base_tokens(CONTROL_PROMPT.read_text(encoding="utf-8"))
     main_contexts: list[dict[str, Any]] = []
-    for host in HOST_PROFILE_ROOTS:
-        profile_path = _profile_path(host, "main-control-agent")
+    for host in HOST_PROMPT_ROOTS:
+        profile_path = _profile_path(host, "engineering-control-plane", "main-control-agent")
         if not profile_path.is_file():
-            errors.append(f"missing rendered Profile {_relative(profile_path)}")
+            errors.append(f"missing role prompt {_relative(profile_path)}")
             continue
         for runtime_name in (RUNTIME_NAME,):
             _validate_profile_digest(
                 host,
                 "main-control-agent",
                 profile_path,
-                runtime_manifest,
                 errors,
             )
             control_skill = DIST_SKILLS / runtime_name / "engineering-control-plane" / "SKILL.md"
@@ -2870,7 +2857,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                 continue
             measurement = _measure_context(
                 [
-                    _file_component("rendered_main_profile", profile_path),
+                    _file_component("control_prompt", profile_path),
                     _file_component("control_skill", control_skill),
                 ],
                 budget_class="main",
@@ -2879,9 +2866,9 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                 {
                     "host": host,
                     "runtime": runtime_name,
-                    "embedded_control_prompt_tokens": prompt_tokens,
+                    "control_prompt_tokens": prompt_tokens,
                     "control_prompt_accounting": (
-                        "included in rendered_main_profile and not added as a separate component"
+                        "counted once from the built control prompt"
                     ),
                 }
             )
@@ -2950,20 +2937,19 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                 str(case.get("kind") or ""),
                 steps,
             )
-            for host in HOST_PROFILE_ROOTS:
-                profile_path = _profile_path(host, role)
+            for host in HOST_PROMPT_ROOTS:
+                profile_path = _profile_path(host, primary, role)
                 if not profile_path.is_file():
-                    errors.append(f"missing rendered Profile {_relative(profile_path)}")
+                    errors.append(f"missing role prompt {_relative(profile_path)}")
                     continue
                 for runtime_name in (RUNTIME_NAME,):
                     _validate_profile_digest(
                         host,
                         role,
                         profile_path,
-                        runtime_manifest,
                         errors,
                     )
-                    components = [_file_component("worker_profile", profile_path)]
+                    components = [_file_component("worker_prompt", profile_path)]
                     manifest = runtime_manifest
                     if primary:
                         primary_path = DIST_SKILLS / runtime_name / primary / "SKILL.md"
@@ -3178,7 +3164,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
         "tokenizer": "o200k_base",
         "limitations": list(LIMITATIONS),
         "runtime": RUNTIME_NAME,
-        "hosts": list(HOST_PROFILE_ROOTS),
+        "hosts": list(HOST_PROMPT_ROOTS),
         "budget_governance": budget_governance,
         "fixture_count": len(case_results),
         "fixture_schema_version": document.get("schema_version"),

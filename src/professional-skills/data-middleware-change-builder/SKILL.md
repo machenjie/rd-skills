@@ -1,6 +1,6 @@
 ---
 name: data-middleware-change-builder
-description: "Use `analysis-agent` or `task-agent` for database, cache, queue, search, consistency, or source-of-truth work; skip unrelated work."
+description: "Use the `analysis-agent` or `task-agent` role for database, cache, queue, search, consistency, or source-of-truth work; skip unrelated work."
 ---
 
 # data-middleware-change-builder

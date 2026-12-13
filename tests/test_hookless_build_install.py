@@ -27,8 +27,10 @@ from validation_utils import (  # noqa: E402
     EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT,
     authoritative_build_input_snapshot_errors,
     count_o200k_base_tokens,
+    role_prompt_asset_errors,
     runtime_asset_build_identity,
     runtime_asset_bundle_metadata_errors,
+    strip_semantic_identity_markers,
 )
 
 
@@ -67,10 +69,6 @@ def _build_layout(root: Path) -> dict[str, object]:
         "DIST_DIR": dist,
         "UNIVERSAL_SKILLS_ROOT": dist / "universal/skills",
         "OPENAI_ZIP_DIR": dist / "openai-api/zips",
-        "PROFILE_SOURCE": source / "agent-profiles/role-agents.json",
-        "HOST_ENFORCEMENT_SOURCE": (
-            source / "agent-profiles/host-enforcement.json"
-        ),
         "CONTROL_PROMPT_SOURCE": source / "control-prompts/main-control-agent.md",
         "CORE_CONTRACTS_PATH": source / "control-model/core-contracts.json",
         "LAYER_SOURCE_ROOTS": {
@@ -91,17 +89,6 @@ def _build_layout(root: Path) -> dict[str, object]:
             dist / "antigravity/user/.gemini/config/skills",
             dist / "cline/project/.cline/skills",
             dist / "cline/user/.cline/skills",
-        ),
-        "AGENT_PROFILE_OUTPUTS": (
-            ("codex", dist / "codex/project/.codex/agents"),
-            ("codex", dist / "codex/user/.codex/agents"),
-            ("codex", dist / "codex/admin/agents"),
-            ("claude", dist / "claude/project/.claude/agents"),
-            ("claude", dist / "claude/user/.claude/agents"),
-            ("copilot", dist / "copilot/project/.github/agents"),
-            ("copilot", dist / "copilot/user/.copilot/agents"),
-            ("antigravity", dist / "antigravity/project/.agents/agents"),
-            ("antigravity", dist / "antigravity/user/.gemini/config/agents"),
         ),
     }
 
@@ -144,7 +131,6 @@ def setUpModule() -> None:
             "profile": "recommended",
             "top_level_count": EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT,
             "compiled_layer3_reference_count": EXPECTED_RUNTIME_DELIVERY_MODE_COUNTS["targeted_reference"],
-            "agent_profile_count": 4,
             "zip_count": EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT,
         }:
             raise AssertionError(f"unexpected canonical Runtime build result: {result}")
@@ -435,19 +421,7 @@ class HooklessBuildInstallTests(unittest.TestCase):
         for retired in ("full", "dev"):
             self.assertFalse((ROOT / "dist/universal/skills" / retired).exists())
             self.assertFalse((ROOT / "dist/openai-api/zips" / retired).exists())
-        self.assertEqual(
-            "prompt-enforced",
-            manifest["agent_profile_enforcement"]["codex"]["roles"]
-            ["main-control-agent"]["tool_allowlist"],
-        )
-        self.assertEqual(
-            "src/agent-profiles/host-enforcement.json",
-            manifest["agent_profile_enforcement_source"]["path"],
-        )
-        self.assertEqual(
-                5,
-                manifest["agent_profile_enforcement_source"]["schema_version"],
-        )
+        self.assertFalse(any("agent_profile" in key for key in manifest))
         self.assertEqual(
             {
                 "path": "src/control-model/core-contracts.json",
@@ -459,18 +433,6 @@ class HooklessBuildInstallTests(unittest.TestCase):
             },
             manifest["core_model"],
         )
-        enforcement_source = json.loads(
-            (ROOT / "src/agent-profiles/host-enforcement.json").read_text()
-        )
-        self.assertEqual(
-            enforcement_source["hosts"],
-            manifest["agent_profile_enforcement"],
-        )
-        for host, expected in enforcement_source["hosts"].items():
-            enforcement = manifest["agent_profile_enforcement"][host]
-            self.assertEqual(expected, enforcement)
-            self.assertNotIn("diff_inspection", enforcement)
-            self.assertNotIn("validation_execution", enforcement)
         for obsolete in ("runtime_engine", "hidden_role_packs", "executable_interception"):
             self.assertNotIn(obsolete, manifest)
 
@@ -488,9 +450,15 @@ class HooklessBuildInstallTests(unittest.TestCase):
             destination = Path(raw) / "engineering-control-plane"
             prompt = destination / "references/main-control-agent.md"
             prompt.parent.mkdir(parents=True)
-            prompt.write_text("stale prompt", encoding="utf-8")
-            build._copy_control_prompt(destination)
-            self.assertEqual(build.CONTROL_PROMPT_SOURCE.read_bytes(), prompt.read_bytes())
+            prompt.write_text("authored reference", encoding="utf-8")
+            with self.assertRaisesRegex(build.BuildError, "role prompt conflicts"):
+                build._copy_role_prompts(destination)
+            self.assertEqual("authored reference", prompt.read_text(encoding="utf-8"))
+            destination = Path(raw) / "clean-control"
+            build._copy_role_prompts(destination)
+            references = destination / "references"
+            self.assertEqual([prompt.name], [path.name for path in references.iterdir()])
+            self.assertEqual(build.CONTROL_PROMPT_SOURCE.read_bytes(), (references / prompt.name).read_bytes())
 
     def test_compiled_layer3_is_selectively_reachable_from_professional_root(self) -> None:
         root = ROOT / "dist/universal/skills/recommended"
@@ -806,71 +774,50 @@ class HooklessBuildInstallTests(unittest.TestCase):
                         for value in forbidden:
                             self.assertNotIn(value, rendered)
 
-    def test_source_profiles_use_compact_role_and_generated_delivery_rules(self) -> None:
-        data = json.loads((ROOT / "src/agent-profiles/role-agents.json").read_text())
-        core = json.loads((ROOT / "src/control-model/core-contracts.json").read_text())
-        roles = core["roles"]
-        profile_contract = core["profile_contract"]
-        limits = core["profile_contract"]["instruction_rule_count"]
-        profiles = {item["name"]: item for item in data["profiles"]}
-        self.assertEqual(set(roles), set(profiles))
-
-        built_profile_roots = {
-            "codex": (ROOT / "dist/codex/project/.codex/agents", ".toml"),
-            "claude": (ROOT / "dist/claude/project/.claude/agents", ".md"),
-            "antigravity": (ROOT / "dist/antigravity/project/.agents/agents", ".md"),
-            "copilot": (
-                ROOT / "dist/copilot/project/.github/agents",
-                ".agent.md",
-            ),
-        }
-        for name, profile in profiles.items():
-            role = roles[name]
-            expected_fields = set(profile_contract["profile_fields"]) | set(
-                profile_contract["optional_fields_by_role"][name]
-            )
-            self.assertEqual(expected_fields, set(profile))
-            self.assertEqual(role["sandbox"], profile["sandbox"])
-            self.assertEqual(role["tools"], profile["tools"])
-            tools = set(profile["tools"])
-            self.assertEqual("dispatch" in tools, role["may_dispatch"])
-            self.assertEqual({"edit", "execute"} <= tools, role["may_edit"])
-            self.assertEqual(name == "review-agent", role["may_review"])
-            self.assertEqual(name in {"analysis-agent", "review-agent"}, "execute-read-only" in tools)
-
-            rules = profile["instructions"].splitlines()
-            maximum = limits["maximum"]
-            self.assertGreaterEqual(len(rules), limits["minimum"])
-            self.assertLessEqual(len(rules), maximum)
-            self.assertTrue(all(rule.startswith("- ") for rule in rules))
-            for forbidden in profile_contract["forbidden_instruction_terms"]:
-                self.assertNotIn(forbidden, profile["instructions"])
-
-            for host, (root, suffix) in built_profile_roots.items():
-                rendered = {
-                    "codex": BUILD._render_codex_profile,
-                    "claude": BUILD._render_claude_profile,
-                    "copilot": BUILD._render_copilot_profile,
-                    "antigravity": BUILD._render_antigravity_profile,
-                }[host](profile, BUILD._load_host_enforcement())
-                built_lines = rendered.splitlines()
-                for rule in rules:
-                    self.assertIn(rule, built_lines, (host, name, rule))
-
+    def test_role_prompts_are_available_in_all_delivery_roots(self) -> None:
+        sources = BUILD.role_prompt_sources()
         self.assertEqual(
-            core["prompt_contract"]["path"],
-            profiles["main-control-agent"]["prompt"],
+            {"main-control-agent", "analysis-agent", "task-agent", "review-agent"},
+            {path.stem for path in sources},
         )
-        external = core["external_read_contract"]
-        self.assertEqual("analysis-agent", external["exclusive_role"])
-        self.assertEqual("external-source-read", external["operation"])
-        for name, profile in profiles.items():
-            self.assertEqual(
-                name == external["exclusive_role"],
-                external["operation"] in profile["tools"],
-            )
-        for name in ("task-agent", "review-agent"):
-            self.assertNotIn(external["operation"], profiles[name]["tools"])
+        templates = {
+            source.stem: strip_semantic_identity_markers(source.read_text(encoding="utf-8")).encode()
+            for source in sources
+        }
+        delivery = {
+            row["name"]: set(row["role_support"])
+            for row in BUILD._load_registries()["professional"]
+        }
+        self.assertEqual(EXPECTED_PROFESSIONAL_SKILL_COUNT, len(delivery))
+        delivery["engineering-control-plane"] = {"main-control-agent"}
+        for root in (BUILD.UNIVERSAL_SKILLS_ROOT, *BUILD.AGENT_SKILL_ROOTS):
+            runtime = root / BUILD.RUNTIME_PROFILE
+            for name, roles in delivery.items():
+                with self.subTest(root=root, skill=name):
+                    package = runtime / name
+                    entry = (package / "SKILL.md").read_text(encoding="utf-8")
+                    for role, expected in templates.items():
+                        relative = f"references/{role}.md"
+                        self.assertEqual(role in roles, (package / relative).is_file(), relative)
+                        if role in roles:
+                            self.assertEqual(expected, (package / relative).read_bytes(), relative)
+                            self.assertIn(f"]({relative})", entry)
+                        else:
+                            self.assertNotIn(relative, entry)
+        for name, roles in delivery.items():
+            bundle = BUILD.OPENAI_ZIP_DIR / BUILD.RUNTIME_PROFILE / f"{name}.zip"
+            with self.subTest(bundle=name), zipfile.ZipFile(bundle) as archive:
+                files = {
+                    path.removeprefix(f"{name}/"): archive.read(path)
+                    for path in archive.namelist() if not path.endswith("/")
+                }
+                # A single archive has no neighbouring control or Professional package.
+                self.assertEqual([], role_prompt_asset_errors(name, files, roles=tuple(sorted(roles))))
+                for role, expected in templates.items():
+                    relative = f"references/{role}.md"
+                    self.assertEqual(role in roles, relative in files, relative)
+                    if role in roles:
+                        self.assertEqual(expected, files[relative], relative)
 
     def test_no_built_runtime_or_hidden_delivery(self) -> None:
         forbidden_names = {".changeforge-packs", ".changeforge-control", "hooks", "runtime_governance"}
@@ -879,71 +826,18 @@ class HooklessBuildInstallTests(unittest.TestCase):
         self.assertFalse(list((ROOT / "dist").rglob("changeforge_*.py")))
         self.assertFalse(list((ROOT / "dist").rglob("hooks.json")))
 
-    def test_platform_profiles_are_generated_for_supported_hosts(self) -> None:
-        roots = {
-            "codex": ROOT / "dist/codex/project/.codex/agents",
-            "claude": ROOT / "dist/claude/project/.claude/agents",
-            "copilot": ROOT / "dist/copilot/project/.github/agents",
-            "antigravity": ROOT / "dist/antigravity/project/.agents/agents",
-        }
-        expected_suffixes = {
-            "codex": ".toml",
-            "claude": ".md",
-            "copilot": ".agent.md",
-            "antigravity": ".md",
-        }
-        for root in roots.values():
-            self.assertEqual(4, len([path for path in root.iterdir() if path.is_file()]))
-        for host, root in roots.items():
-            suffix = expected_suffixes[host]
-            main = (root / f"main-control-agent{suffix}").read_text()
-            self.assertNotIn("Current host modes:", main)
-            self.assertNotIn("diff_input_mode=", main)
-            self.assertNotIn("validation_mode=", main)
-            for name in (
-                "main-control-agent",
-                "analysis-agent",
-                "task-agent",
-                "review-agent",
-            ):
-                profile = (root / f"{name}{suffix}").read_text()
-                self.assertIn("Declared tool boundary:", profile)
-                self.assertNotIn("Current capability facts:", profile)
-                self.assertNotIn("Current external-read mode:", profile)
-                self.assertNotIn("external_source_read=", profile)
-        for path in (ROOT / "dist/codex/project/.codex/agents").glob("*.toml"):
-            self.assertNotIn("permission_enforcement", path.read_text())
-        copilot = ROOT / "dist/copilot/project/.github/agents"
-        for name in ("analysis-agent", "task-agent", "review-agent"):
-            self.assertNotIn("disable-model-invocation: true", (copilot / f"{name}.agent.md").read_text())
-        self.assertEqual(4, len(list(copilot.glob("*.agent.md"))))
-        copilot_analysis = (copilot / "analysis-agent.agent.md").read_text()
-        copilot_analysis_frontmatter = copilot_analysis.split("---", 2)[1]
-        self.assertIn(
-            'tools: ["read","search","execute","web"]',
-            copilot_analysis_frontmatter,
-        )
-        self.assertNotIn("Current external-read mode:", copilot_analysis)
-        self.assertIn(
-            "Declared tool boundary: read, search, execute-read-only, external-source-read.",
-            copilot_analysis,
-        )
-        for forbidden in ("edit", "agent", "*", "mcp"):
-            with self.subTest(copilot_analysis_forbidden=forbidden):
-                self.assertNotIn(f'"{forbidden}"', copilot_analysis_frontmatter)
-        self.assertEqual(
-            (copilot / "analysis-agent.agent.md").read_bytes(),
-            (
-                ROOT
-                / "dist/copilot/user/.copilot/agents/analysis-agent.agent.md"
-            ).read_bytes(),
-        )
-        for path in (ROOT / "dist/claude/project/.claude/agents").glob("*.md"):
-            self.assertIn("Skill", path.read_text().splitlines()[3])
-        self.assertFalse((ROOT / "dist/copilot/project/.github/copilot/agents").exists())
+    def test_no_host_agent_directories_or_registrations(self) -> None:
+        self.assertFalse(list((ROOT / "dist").rglob("agents")))
+        for manifest in (ROOT / "dist").rglob(".changeforge-build-manifest.json"):
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            self.assertFalse(any("agent_profile" in key for key in data), manifest)
 
     def test_quickstart_plan_has_no_obsolete_flags(self) -> None:
-        quickstart = load_script("hookless_quickstart", "scripts/quickstart.py")
+        # The fixture is deleted at module teardown. Do not leak its installer
+        # module or source paths into other Quickstart tests in this process.
+        with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", sys.path.copy()):
+            sys.modules.pop("changeforge_install", None)
+            quickstart = load_script("hookless_quickstart", "scripts/quickstart.py")
         args = argparse.Namespace(
             agent="codex",
             scope="project",
@@ -972,7 +866,7 @@ class HooklessBuildInstallTests(unittest.TestCase):
                 dry_run=True,
                 no_doctor=False,
             )
-            self.assertEqual((), quickstart.build_plan(host_args).agent_profiles)
+            self.assertFalse(hasattr(quickstart.build_plan(host_args), "agent_profiles"))
 
     def test_real_project_install_doctor_and_uninstall(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -991,16 +885,11 @@ class HooklessBuildInstallTests(unittest.TestCase):
             self.assertEqual(EXPECTED_PROFESSIONAL_SKILL_COUNT, len(manifest["installed_professional_skills"]))
             self.assertEqual([], manifest["installed_foundation_skills"])
             self.assertEqual([], manifest["installed_domain_skills"])
-            self.assertEqual(4, len(manifest["installed_agent_profiles"]))
-            self.assertEqual(4, len(manifest["installed_agent_profile_files"]))
+            self.assertFalse(any("agent_profile" in key for key in manifest))
+            self.assertFalse((target / ".codex/agents").exists())
             self.assertEqual(
                 "ai-consumption-v1",
                 manifest["compiled_layer3_format"],
-            )
-            self.assertEqual(
-                "prompt-enforced",
-                manifest["installed_agent_profile_enforcement"]["roles"]
-                ["main-control-agent"]["tool_allowlist"],
             )
             self.assertEqual(
                 {
@@ -1048,12 +937,8 @@ class HooklessBuildInstallTests(unittest.TestCase):
                 verbose_doctor.returncode,
                 verbose_doctor.stderr or verbose_doctor.stdout,
             )
-            self.assertIn(
-                "doctor: declared-default profile enforcement "
-                "host=codex delivery=native-enforced",
-                verbose_doctor.stdout,
-            )
-            self.assertIn("tool_allowlist=prompt-enforced", verbose_doctor.stdout)
+            self.assertIn("installed role prompts match current sources", verbose_doctor.stdout)
+            self.assertNotIn("tool_allowlist=", verbose_doctor.stdout)
             self.assertNotIn("diff_input_mode=", verbose_doctor.stdout)
             self.assertNotIn("validation_mode=", verbose_doctor.stdout)
             self.assertNotIn("utility_no_edit=", verbose_doctor.stdout)
@@ -1116,220 +1001,36 @@ class HooklessBuildInstallTests(unittest.TestCase):
                 doctor.stdout,
             )
 
-    def test_doctor_rejects_tampered_profile_projection_for_every_host(self) -> None:
-        mutations = {
-            "codex": (
-                Path(".codex/agents/main-control-agent.toml"),
-                'sandbox_mode = "read-only"',
-                'sandbox_mode = "workspace-write"',
-                "sandbox_mode is not the declared default",
-            ),
-            "claude": (
-                Path(".claude/agents/review-agent.md"),
-                "tools: Skill, Read, Grep, Glob",
-                "tools: Skill, Read, Grep, Glob, Bash",
-                "Claude tools differ from the declared default",
-            ),
-            "copilot": (
-                Path(".github/agents/review-agent.agent.md"),
-                'tools: ["read","search"]',
-                'tools: ["read","search","execute"]',
-                "Copilot tools differ from the declared default",
-            ),
-        }
-        for agent, (relative, before, after, projection_error) in mutations.items():
-            with self.subTest(agent=agent), tempfile.TemporaryDirectory() as raw:
+    def test_doctor_rejects_missing_or_tampered_role_prompts(self) -> None:
+        for host, relative, skill, role in (
+            ("codex", ".agents/skills", "engineering-control-plane", "main-control-agent"),
+            ("claude", ".claude/skills", "engineering-change-analysis", "analysis-agent"),
+            ("copilot", ".github/skills", "backend-change-builder", "task-agent"),
+            ("antigravity", ".agents/skills", "ai-code-review-refactor", "review-agent"),
+            ("cline", ".cline/skills", "quality-test-gate", "task-agent"),
+        ):
+            with self.subTest(host=host), tempfile.TemporaryDirectory() as raw:
                 target = Path(raw) / "project"
+                args = ["--agent", host, "--scope", "project", "--target", str(target)]
                 install = subprocess.run(
-                    [
-                        sys.executable,
-                        "installers/install.py",
-                        "--agent",
-                        agent,
-                        "--scope",
-                        "project",
-                        "--target",
-                        str(target),
-                    ],
-                    cwd=ROOT,
-                    text=True,
-                    capture_output=True,
-                    check=False,
+                    [sys.executable, "installers/install.py", *args],
+                    cwd=ROOT, text=True, capture_output=True, check=False,
                 )
-                self.assertEqual(0, install.returncode, install.stderr or install.stdout)
-                profile_path = target / relative
-                original = profile_path.read_text(encoding="utf-8")
-                self.assertIn(before, original)
-                profile_path.write_text(original.replace(before, after, 1), encoding="utf-8")
-
+                self.assertEqual(0, install.returncode, install.stderr)
+                self.assertFalse(list(target.rglob("agents")))
+                skills = target / relative
+                prompt = skills / skill / "references" / f"{role}.md"
+                if host == "cline":
+                    prompt.unlink()
+                else:
+                    prompt.write_text("user-modified prompt", encoding="utf-8")
                 doctor = subprocess.run(
-                    [
-                        sys.executable,
-                        "installers/doctor.py",
-                        "--agent",
-                        agent,
-                        "--scope",
-                        "project",
-                        "--target",
-                        str(target),
-                    ],
-                    cwd=ROOT,
-                    text=True,
-                    capture_output=True,
-                    check=False,
+                    [sys.executable, "installers/doctor.py", *args],
+                    cwd=ROOT, text=True, capture_output=True, check=False,
                 )
-                self.assertNotEqual(0, doctor.returncode, doctor.stderr or doctor.stdout)
-                self.assertIn(
-                    "installed Agent Profile file digests do not match the install manifest",
-                    doctor.stdout,
-                )
-                self.assertIn(projection_error, doctor.stdout)
-
-    def test_doctor_rejects_profile_and_synchronously_forged_install_manifest(self) -> None:
-        layouts = {
-            "codex": (
-                Path(".codex/agents/main-control-agent.toml"),
-                Path(".agents/skills/.changeforge-install-manifest.json"),
-                "\n# forged but valid TOML\n",
-            ),
-            "claude": (
-                Path(".claude/agents/main-control-agent.md"),
-                Path(".claude/skills/.changeforge-install-manifest.json"),
-                "\n<!-- forged but valid Markdown -->\n",
-            ),
-            "copilot": (
-                Path(".github/agents/main-control-agent.agent.md"),
-                Path(".github/skills/.changeforge-install-manifest.json"),
-                "\n<!-- forged but valid Markdown -->\n",
-            ),
-        }
-        for agent, (profile_relative, manifest_relative, suffix) in layouts.items():
-            with self.subTest(agent=agent), tempfile.TemporaryDirectory() as raw:
-                target = Path(raw) / "project"
-                install = subprocess.run(
-                    [
-                        sys.executable,
-                        "installers/install.py",
-                        "--agent",
-                        agent,
-                        "--scope",
-                        "project",
-                        "--target",
-                        str(target),
-                    ],
-                    cwd=ROOT,
-                    text=True,
-                    capture_output=True,
-                    check=False,
-                )
-                self.assertEqual(0, install.returncode, install.stderr or install.stdout)
-                profile_path = target / profile_relative
-                profile_path.write_text(
-                    profile_path.read_text(encoding="utf-8") + suffix,
-                    encoding="utf-8",
-                )
-                manifest_path = target / manifest_relative
-                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-                manifest["installed_agent_profile_sha256"]["main-control-agent"] = (
-                    hashlib.sha256(profile_path.read_bytes()).hexdigest()
-                )
-                manifest_path.write_text(
-                    json.dumps(manifest, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8",
-                )
-                doctor = subprocess.run(
-                    [
-                        sys.executable,
-                        "installers/doctor.py",
-                        "--agent",
-                        agent,
-                        "--scope",
-                        "project",
-                        "--target",
-                        str(target),
-                    ],
-                    cwd=ROOT,
-                    text=True,
-                    capture_output=True,
-                    check=False,
-                )
-                self.assertNotEqual(0, doctor.returncode, doctor.stderr or doctor.stdout)
-                self.assertIn(
-                    "install manifest Agent Profile digests do not match the validated build",
-                    doctor.stdout,
-                )
-                self.assertIn(
-                    "installed Agent Profile files do not match the validated build",
-                    doctor.stdout,
-                )
-
-    def test_doctor_rejects_static_runtime_capability_projection_for_every_profile(self) -> None:
-        layouts = {
-            "codex": (Path(".codex/agents"), ".toml"),
-            "claude": (Path(".claude/agents"), ".md"),
-            "copilot": (Path(".github/agents"), ".agent.md"),
-        }
-        roles = (
-            "main-control-agent",
-            "analysis-agent",
-            "task-agent",
-            "review-agent",
-        )
-        marker = "Current capability facts: invocation-scoped value must not be static."
-        for agent, (relative, suffix) in layouts.items():
-            with self.subTest(agent=agent), tempfile.TemporaryDirectory() as raw:
-                target = Path(raw) / "project"
-                install = subprocess.run(
-                    [
-                        sys.executable,
-                        "installers/install.py",
-                        "--agent",
-                        agent,
-                        "--scope",
-                        "project",
-                        "--target",
-                        str(target),
-                    ],
-                    cwd=ROOT,
-                    text=True,
-                    capture_output=True,
-                    check=False,
-                )
-                self.assertEqual(0, install.returncode, install.stderr or install.stdout)
-                for role in roles:
-                    with self.subTest(agent=agent, role=role):
-                        profile = target / relative / f"{role}{suffix}"
-                        original = profile.read_text(encoding="utf-8")
-                        profile.write_text(
-                            original + f"\n# {marker}\n",
-                            encoding="utf-8",
-                        )
-                        doctor = subprocess.run(
-                            [
-                                sys.executable,
-                                "installers/doctor.py",
-                                "--agent",
-                                agent,
-                                "--scope",
-                                "project",
-                                "--target",
-                                str(target),
-                            ],
-                            cwd=ROOT,
-                            text=True,
-                            capture_output=True,
-                            check=False,
-                        )
-                        self.assertNotEqual(
-                            0,
-                            doctor.returncode,
-                            doctor.stderr or doctor.stdout,
-                        )
-                        self.assertIn(
-                            "static runtime capability projection is forbidden",
-                            doctor.stdout,
-                        )
-                        profile.write_text(original, encoding="utf-8")
+                self.assertNotEqual(0, doctor.returncode)
+                self.assertIn("missing or stale role prompt", doctor.stderr)
+                self.assertIn(f"{role}.md", doctor.stderr)
 
     def test_doctor_ignores_unrelated_user_profile(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -1339,6 +1040,7 @@ class HooklessBuildInstallTests(unittest.TestCase):
                 cwd=ROOT, text=True, capture_output=True, check=False,
             )
             self.assertEqual(0, install.returncode, install.stderr or install.stdout)
+            (target / ".codex/agents").mkdir(parents=True)
             (target / ".codex/agents/user-owned.toml").write_text(
                 'name = "user-owned"\n', encoding="utf-8"
             )

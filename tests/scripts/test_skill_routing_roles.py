@@ -132,12 +132,12 @@ class SkillRoutingRoleTests(unittest.TestCase):
         )
         rows = table_lines[header_index:next(i for i, line in enumerate(table_lines) if "Active mechanism" in line)]
         self.assertEqual(
-            ["Task signal", "Start profile", "Primary Professional Skill", "Review expertise when selected"],
+            ["Task signal", "Start role", "Primary Professional Skill", "Review expertise when selected"],
             [cell.strip() for cell in rows[0].strip("|").split("|")],
         )
         self.assertNotIn("Optional Layer 3 Skills", router)
         self.assertIn(
-            "Validate each selected item against the Professional, Profile, and reciprocal Domain authorization",
+            "Validate each selected item against the Professional, selected role, and reciprocal Domain authorization",
             router,
         )
         self.assertIn(

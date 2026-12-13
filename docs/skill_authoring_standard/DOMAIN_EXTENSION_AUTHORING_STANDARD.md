@@ -38,9 +38,9 @@ triggered hard limit. A hard overage is `BLOCK`. Keep Domain checklists at 12 to
 Domain Skills are loaded only when a concrete domain signal affects the current
 decision. They are compiled behind the selected Professional owner and are
 never exposed at the Runtime top level. Domain routing must not trigger merely
-because a word appears in unrelated prose. Task and Review consume the Primary
-Route fixed by Main; they do not bypass the Professional route or globally
-reroute from a Domain signal.
+because a word appears in unrelated prose. Direct use selects Domains through
+the active Professional's selector. Keep any explicit assignment from Main.
+A Domain signal never overrides the Professional route.
 
 ## Review
 

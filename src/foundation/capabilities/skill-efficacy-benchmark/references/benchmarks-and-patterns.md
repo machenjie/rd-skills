@@ -1,20 +1,20 @@
 # Skill Efficacy Benchmark Patterns
 
-Dev/evaluation-only reference for `skill-efficacy-benchmark`. Load only for an explicit Skill/Agent Profile/routing/reference/evaluation change; never route it into ordinary product tasks or claim live efficacy from static repository evidence.
+Dev/evaluation-only reference for `skill-efficacy-benchmark`. Load only for an explicit Skill/role prompt/routing/reference/evaluation change; never route it into ordinary product tasks or claim live efficacy from static repository evidence.
 
 ## Comparable Case Contract
 
 | Element | Required decision |
 | --- | --- |
 | Claim and case | Name changed surface, bounded task, route risk, expected behavior delta, and defect/overhead consequence. |
-| Baseline/treatment | Same task, Agent Profile, unique Runtime build identity, source-vs-dist boundary, fixtures, evidence availability, and metric definitions. |
-| Blind execution | Use opaque arms and neutral agent-visible identifiers. Keep the agent packet, evaluator-only oracle, observations, verifier-owned captures, and post-capture reveal in separate artifacts. Bind task, Host, Model, Agent Profile, repository state, evidence boundary, evaluator, and expected-definition digest identically; verify capture bytes, SHA-256, ordered treatment source, and provenance before a live claim. |
+| Baseline/treatment | Same task, role prompt, unique Runtime build identity, source-vs-dist boundary, fixtures, evidence availability, and metric definitions. |
+| Blind execution | Use opaque arms and neutral agent-visible identifiers. Keep the agent packet, evaluator-only oracle, observations, verifier-owned captures, and post-capture reveal in separate artifacts. Bind task, Host, Model, role prompt, repository state, evidence boundary, evaluator, and expected-definition digest identically; verify capture bytes, SHA-256, ordered treatment source, and provenance before a live claim. |
 | Missing baseline or treatment | Comparison is incomplete, has no evidence class, and supports no efficacy claim. A complete structural comparison without live behavior is `structural_only` with verdict `not_enough_evidence`. |
-| Routing/reference guard | Record selected and skipped Agent Profiles/Skills/references with task-specific reasons plus trivial over-routing and hidden-risk under-routing cases. |
-| Validation freshness | When the benchmark changes a body, reference, registry, Agent Profile, fixture, report, or Runtime build output, map that surface to a post-final-edit validator or residual owner. |
+| Routing/reference guard | Record selected and skipped role prompts/Skills/references with task-specific reasons plus trivial over-routing and hidden-risk under-routing cases. |
+| Validation freshness | When the benchmark changes a body, reference, registry, role prompt, fixture, report, or Runtime build output, map that surface to a post-final-edit validator or residual owner. |
 | Context cost | Record measured token/turn/elapsed values or `not_collected`; proxy tokens and turn counts are not live user experience. |
 
-Use the Core-owned behavior metric set and directions. Evaluate routing with the selected path, Agent Profile, primary Skill, Layer 3 choices, Domain false positives and negatives, and fallback and boundary stability.
+Use the Core-owned behavior metric set and directions. Evaluate routing with the selected path, role prompt, primary Skill, Layer 3 choices, Domain false positives and negatives, and fallback and boundary stability.
 
 For Review, assess routing justification, independent judgment, required-specialist recall and false-negative rate. Verify that reported defects have reachable mechanisms and fresh validation. Track unnecessary repeat reviews and context cost. A score without a negative case or behavior difference is not
 efficacy evidence. Preserve per-case outcomes: no aggregate improvement can

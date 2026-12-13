@@ -3,11 +3,56 @@
 Describe the engineering outcome you want. You do not need to choose a specialist,
 name a workflow, or investigate the repository before asking.
 
-The examples use Codex and `$engineering-control-plane`. Use the
-[host invocation table](QUICKSTART.md#host-invocation) for other hosts. Cline has
+The examples use Codex. Use the [host invocation table](QUICKSTART.md#host-invocation)
+for the optional coordinator on other hosts. Cline has
 Skills artifacts only; live invocation and the full workflow are not established.
 OpenAI API packages need an API integration. Copilot CLI support does not extend
 automatically to other Copilot surfaces.
+
+## Choose how to work
+
+**Use a single Skill.** Each Professional Skill includes the role prompts it
+supports. For example, install `quality-test-gate` alone.
+
+```bash
+npx skills add machenjie/rd-skills --skill quality-test-gate --agent codex -y
+```
+
+```text
+$quality-test-gate
+
+Which test would prove that two simultaneous retries create one order?
+Explain what the existing tests miss. Do not edit files.
+```
+
+The outcome you ask for determines which role applies. These are separate
+requests you can make with the same Skill.
+
+| Request | Role | Expected behavior |
+| --- | --- | --- |
+| Which test would prove the retry behavior? | Analysis | Inspect existing coverage and propose a test without editing. |
+| Add the missing concurrency test and run it. | Task | Change the test within scope and report the result. |
+| Review this test diff for missed failure paths. No edits. | Review | Inspect the diff and report gaps without making changes. |
+
+A separate reviewer is needed for independent review. Changing prompts in
+the implementing session gives you a self-check.
+
+**Combine installed Skills.** With `backend-change-builder` and
+`quality-test-gate` available, you can leave coordination to your AI. For
+example, give it a goal and a boundary.
+
+```text
+Use the backend and testing Skills to make retries safe and check whether
+our integration tests cover concurrent callbacks. Keep the public API stable.
+```
+
+The AI can choose the relevant guidance from each Skill, work in the current
+session, or delegate when the host permits it. It only needs the installed
+Skills relevant to the request.
+
+**Ask rd-skills to coordinate.** Invoke `engineering-control-plane` to have it
+select expertise and pass the scope and evidence to workers. The examples
+below use that option.
 
 ## Describe the task
 
@@ -84,7 +129,7 @@ Return blocking findings first with file and line evidence, then list what you c
 ```
 
 Make the actual diff and changed files accessible. A summary alone is insufficient.
-A review-only request ends with findings and limits; it does not authorize repairs.
+A review-only request ends with findings and limits. If the tool cannot provide a separate reviewer, it should report that gap. An implementer's self-check cannot establish independent review.
 
 ## What to expect
 
@@ -124,7 +169,7 @@ production correctness. The result should state those limits when relevant.
 | Problem | What to do |
 | --- | --- |
 | The host rejects the invocation | Check the [host invocation table](QUICKSTART.md#host-invocation). In Codex, use `$engineering-control-plane`, not a leading Slash command. |
-| The tool ignores the request after installation | Restart it, confirm the installed tool and scope, then rerun doctor. Doctor checks installed files, not live loading. |
+| The tool ignores the request after installation | Restart it, confirm the installed tool and scope, and check `npx skills list` or `npx skills list -g`. Use doctor only for the Python installer. |
 | The task stops for a decision | Answer the concrete scope, behavior, compatibility, or authority question. |
 | The task edits too broadly | Restate the allowed scope and preserved behavior. |
 | The same failure happens twice | Expect a changed hypothesis or new evidence before another attempt. |
@@ -133,7 +178,7 @@ production correctness. The result should state those limits when relevant.
 | An installation or upgrade check fails | Use [Advanced Installation & Recovery](INSTALLATION.md#troubleshooting-and-recovery). |
 
 For reproducible problems, include the command, host, scope, operating system,
-Python version, and redacted output described in [Support](../SUPPORT.md).
+Node.js or Python version, and redacted output described in [Support](../SUPPORT.md).
 
 Continue with [How it works](HOW_IT_WORKS.md) for the minimal mental model and
 examples of when each mechanism is useful.

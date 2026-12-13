@@ -19,6 +19,7 @@ if str(SCRIPTS) not in sys.path:
 
 import validation_utils as VALIDATION  # noqa: E402
 import build as BUILD  # noqa: E402
+import skills_distribution as DISTRIBUTION  # noqa: E402
 
 
 def load_package_module():
@@ -77,6 +78,7 @@ class PackageSafetyTests(unittest.TestCase):
                 source_snapshot["sha256"]
             )
             runtime_version = BUILD._source_version()
+            role_map = VALIDATION.role_prompt_delivery()
             for name in [*names["control"], *names["professional"]]:
                 skill = source / name
                 skill.mkdir(parents=True)
@@ -89,6 +91,10 @@ class PackageSafetyTests(unittest.TestCase):
                     "Layer 3 selector: `references/runtime/selector.json`.\n",
                     encoding="utf-8",
                 )
+                BUILD._copy_role_prompts(skill, role_map[name])
+                with (skill / "SKILL.md").open("a", encoding="utf-8") as entry:
+                    for role in role_map[name]:
+                        entry.write(f"[{role}](references/{role}.md)\n")
                 if name in names["professional"]:
                     selector = skill / "references/runtime/selector.json"
                     selector.parent.mkdir(parents=True)
@@ -140,12 +146,6 @@ class PackageSafetyTests(unittest.TestCase):
                 "compiled_layer3_references": compiled,
                 "foundation_mode": "targeted-product-references",
                 "domain_mode": "targeted-references",
-                "agent_profiles": [
-                    "main-control-agent",
-                    "analysis-agent",
-                    "task-agent",
-                    "review-agent",
-                ],
             }
             manifest_path.write_text(
                 json.dumps(manifest, indent=2, sort_keys=True) + "\n",
@@ -178,6 +178,35 @@ class PackageSafetyTests(unittest.TestCase):
                 {f"{path.name}.zip" for path in source.iterdir() if path.is_dir()},
                 {path.name for path in output.glob("*.zip")},
             )
+
+    def test_missing_or_altered_prompt_blocks_both_package_formats(self) -> None:
+        with self._runtime_layout() as (root, source, zip_root):
+            prompt = source / "engineering-control-plane/references/main-control-agent.md"
+            prompt.unlink()
+            output = root / "skills"
+            with mock.patch.multiple(DISTRIBUTION, SOURCE=source, OUTPUT=output):
+                for missing in (True, False):
+                    if not missing:
+                        prompt.write_text("changed")
+                    with self.assertRaisesRegex(PACKAGE.PackageError, "missing or stale role prompt"):
+                        PACKAGE.package_profile()
+                    with self.assertRaisesRegex(ValueError, "missing or stale role prompt"):
+                        DISTRIBUTION.publish_distribution()
+                    self.assertFalse(output.exists())
+                    self.assertFalse(zip_root.exists())
+
+    def test_incomplete_standalone_prompt_blocks_zip_and_distribution(self) -> None:
+        with self._runtime_layout() as (root, source, zip_root):
+            target = source / "backend-change-builder/references/task-agent.md"
+            target.unlink()
+            output = root / "skills"
+            with mock.patch.multiple(DISTRIBUTION, SOURCE=source, OUTPUT=output):
+                with self.assertRaisesRegex(PACKAGE.PackageError, "missing or stale role prompt"):
+                    PACKAGE.package_profile()
+                with self.assertRaisesRegex(ValueError, "missing or stale role prompt"):
+                    DISTRIBUTION.publish_distribution()
+            self.assertFalse(output.exists())
+            self.assertFalse(zip_root.exists())
 
     def test_cli_rejects_profile_and_arbitrary_source_before_mutation(self) -> None:
         with self._runtime_layout() as (_root, _source, zip_root):

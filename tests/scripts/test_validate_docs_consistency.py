@@ -98,6 +98,7 @@ class DocsCoreProjectionTests(unittest.TestCase):
             "non_control": 7,
             "runtime_top_level_count": 3,
             "runtime_delivery": {"targeted": 4, "routing_only": 1},
+            "worker_prompts": {"analysis-agent": 1, "task-agent": 2, "review-agent": 1},
             "routing_case_count": 5,
             "capability_routing_case_count": 2,
             "admission_case_count": 4,
@@ -774,12 +775,74 @@ class DocsCoreProjectionTests(unittest.TestCase):
                 errors,
             )
 
+    def test_stale_worker_prompt_totals_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            authority = self._synthetic_volatile_authority()
+            self._volatile_fact_inputs(root, authority)
+            authority["worker_prompts"]["review-agent"] += 1
+            with mock.patch.object(
+                self.validator, "_volatile_fact_authority", return_value=authority
+            ):
+                errors = self.validator._volatile_fact_errors(root)
+            self.assertTrue(any("worker templates" in error for error in errors), errors)
+            self.assertTrue(any("role prompt files" in error for error in errors), errors)
+
+    def test_direct_invocations_accept_only_published_top_level_skills(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            self._copy_paths(
+                root,
+                (
+                    "docs/USAGE.md",
+                    "src/host-product-surfaces.json",
+                    "src/registry/professional-skills.yaml",
+                ),
+            )
+            usage = root / "docs/USAGE.md"
+            for token, valid in (
+                ("$quality-test-gate", True),
+                ("$backend-change-builder", True),
+                ("$python-professional-usage", False),
+                ("$task-agent", False),
+                ("/quality-test-gate", False),
+            ):
+                with self.subTest(token=token):
+                    usage.write_text(f"```text\n{token}\n\nCheck coverage.\n```\n", encoding="utf-8")
+                    errors = self.validator._host_product_surface_errors(root)
+                    if valid:
+                        self.assertEqual([], errors)
+                    else:
+                        self.assertTrue(any("invocation token" in error for error in errors), errors)
+
     def test_host_specific_skill_invocation_is_current(self) -> None:
         self.assertEqual([], self.validator._host_product_surface_errors(ROOT))
 
+    def test_onboarding_requires_direct_cli_and_rejects_native_agent_dependency(self) -> None:
+        for relative in ("README.md", "docs/QUICKSTART.md"):
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as raw:
+                root = Path(raw)
+                self._copy_paths(
+                    root,
+                    (relative, "src/host-product-surfaces.json", "src/registry/professional-skills.yaml"),
+                )
+                target = root / relative
+                text = target.read_text(encoding="utf-8")
+                target.write_text(
+                    text.replace(
+                        "npx skills add machenjie/rd-skills\n",
+                        "agy --agent main-control-agent\n",
+                        1,
+                    ),
+                    encoding="utf-8",
+                )
+                errors = self.validator._host_product_surface_errors(root)
+                self.assertTrue(any("direct Skills CLI" in error for error in errors), errors)
+                self.assertTrue(any("unsupported Host" in error for error in errors), errors)
+
     def test_copilot_user_label_projects_from_host_authority(self) -> None:
         authority = json.loads(
-            (ROOT / "src/agent-profiles/host-product-surfaces.json").read_text(
+            (ROOT / "src/host-product-surfaces.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -787,7 +850,7 @@ class DocsCoreProjectionTests(unittest.TestCase):
         for relative in ("README.md", "docs/QUICKSTART.md"):
             with self.subTest(relative=relative):
                 self.assertIn(
-                    "| Copilot CLI | Skills + Agent Profiles |",
+                    "| Copilot CLI | Skills only |",
                     (ROOT / relative).read_text(encoding="utf-8"),
                 )
 
@@ -801,7 +864,8 @@ class DocsCoreProjectionTests(unittest.TestCase):
                         "README.md",
                         "docs/QUICKSTART.md",
                         "docs/USAGE.md",
-                        "src/agent-profiles/host-product-surfaces.json",
+                        "src/host-product-surfaces.json",
+                        "src/registry/professional-skills.yaml",
                     ),
                 )
                 target = root / relative
@@ -833,7 +897,8 @@ class DocsCoreProjectionTests(unittest.TestCase):
                     "README.md",
                     "docs/QUICKSTART.md",
                     "docs/USAGE.md",
-                    "src/agent-profiles/host-product-surfaces.json",
+                    "src/host-product-surfaces.json",
+                    "src/registry/professional-skills.yaml",
                 ),
             )
             readme = root / "README.md"
@@ -873,7 +938,8 @@ class DocsCoreProjectionTests(unittest.TestCase):
                     "README.md",
                     "docs/QUICKSTART.md",
                     "docs/USAGE.md",
-                    "src/agent-profiles/host-product-surfaces.json",
+                    "src/host-product-surfaces.json",
+                    "src/registry/professional-skills.yaml",
                 ),
             )
             target = root / "docs/QUICKSTART.md"
@@ -902,7 +968,8 @@ class DocsCoreProjectionTests(unittest.TestCase):
                     "README.md",
                     "docs/QUICKSTART.md",
                     "docs/USAGE.md",
-                    "src/agent-profiles/host-product-surfaces.json",
+                    "src/host-product-surfaces.json",
+                    "src/registry/professional-skills.yaml",
                 ),
             )
             usage = root / "docs/USAGE.md"
@@ -925,7 +992,8 @@ class DocsCoreProjectionTests(unittest.TestCase):
                     "README.md",
                     "docs/QUICKSTART.md",
                     "docs/USAGE.md",
-                    "src/agent-profiles/host-product-surfaces.json",
+                    "src/host-product-surfaces.json",
+                    "src/registry/professional-skills.yaml",
                 ),
             )
             quickstart = root / "docs/QUICKSTART.md"
@@ -961,7 +1029,8 @@ class DocsCoreProjectionTests(unittest.TestCase):
                         "README.md",
                         "docs/QUICKSTART.md",
                         "docs/USAGE.md",
-                        "src/agent-profiles/host-product-surfaces.json",
+                        "src/host-product-surfaces.json",
+                        "src/registry/professional-skills.yaml",
                     ),
                 )
                 target = root / relative
@@ -996,7 +1065,8 @@ class DocsCoreProjectionTests(unittest.TestCase):
                     "README.md",
                     "docs/QUICKSTART.md",
                     "docs/USAGE.md",
-                    "src/agent-profiles/host-product-surfaces.json",
+                    "src/host-product-surfaces.json",
+                    "src/registry/professional-skills.yaml",
                 ),
             )
             usage = root / "docs/USAGE.md"
@@ -1377,12 +1447,12 @@ class DocsCoreProjectionTests(unittest.TestCase):
             self._installation_docs(root)
             target = root / "docs/INSTALLATION.md"
             text = target.read_text(encoding="utf-8")
-            original = "| Claude | `user` | `~/.claude/skills` | `~/.claude/agents` |"
+            original = "| Claude | `user` | `~/.claude/skills` |"
             self.assertIn(original, text)
             target.write_text(
                 text.replace(
                     original,
-                    "| Claude | `admin` | `~/.claude/skills` | `~/.claude/agents` |",
+                    "| Claude | `admin` | `~/.claude/skills` |",
                     1,
                 ),
                 encoding="utf-8",
@@ -1398,12 +1468,12 @@ class DocsCoreProjectionTests(unittest.TestCase):
             self._installation_docs(root)
             target = root / "docs/INSTALLATION.md"
             text = target.read_text(encoding="utf-8")
-            original = "| Cline | `project` | `<project>/.cline/skills` | none |"
+            original = "| Cline | `project` | `<project>/.cline/skills` |"
             self.assertIn(original, text)
             target.write_text(
                 text.replace(
                     original,
-                    "| Cline | `project` | `<project>/.cline/rules` | none |",
+                    "| Cline | `project` | `<project>/.cline/rules` |",
                     1,
                 ),
                 encoding="utf-8",
@@ -1686,6 +1756,7 @@ class DocsCoreProjectionTests(unittest.TestCase):
     def test_governance_volatile_current_evidence_snapshots_are_rejected(self) -> None:
         snapshots = (
             "The Core contract projects through 8 exact rules.",
+            "The Task prompt has 25 action-first rules.",
             "The Task Profile has 25 action-first rules.",
             "The Task Profile remains at 25 rules.",
             "The Task Profile contains 25 rules.",
@@ -1712,8 +1783,8 @@ class DocsCoreProjectionTests(unittest.TestCase):
     def test_governance_freshness_authority_links_are_required(self) -> None:
         authority_targets = (
             "src/control-model/core-contracts.json",
-            "src/agent-profiles/role-agents.json",
-            "tests/scripts/test_validate_agent_profiles.py",
+            "src/control-prompts/task-agent.md",
+            "tests/scripts/test_validate_role_prompts.py",
             "tests/scripts/test_eval_agent_lightweight.py",
             "reports/installation-validation.json",
         )

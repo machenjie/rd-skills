@@ -1,6 +1,6 @@
 ---
 name: reliability-observability-gate
-description: "Use `analysis-agent` to analyze recovery, SLO, capacity, degradation, and observability; `task-agent` to change resilience or telemetry; and `review-agent` to assess evidence. Skip self-review and no-runtime-impact work."
+description: "Use the `analysis-agent` role to analyze recovery, SLO, capacity, degradation, and observability; the `task-agent` role to change resilience or telemetry; and the `review-agent` role to assess evidence. Skip self-review and no-runtime-impact work."
 ---
 
 # reliability-observability-gate

@@ -66,6 +66,6 @@ Professional quality and AI readability have separate owners:
 - [Code of Conduct](../CODE_OF_CONDUCT.md)
 - [Changelog](../CHANGELOG.md)
 
-This repository installs generated artifacts from `dist/`; `src/` is never an installation source.
+The Skills CLI installs generated packages from `skills/`. The Python installer consumes `dist/`. Never install `src/` directly.
 
-Static panel evidence does not prove real-host Profile startup, wall-clock performance, provider behavior, production accuracy, or installed user experience.
+Static panel evidence does not prove real-host Skill loading, wall-clock performance, provider behavior, production accuracy, or installed user experience.

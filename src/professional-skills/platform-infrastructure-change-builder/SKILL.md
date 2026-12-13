@@ -1,6 +1,6 @@
 ---
 name: platform-infrastructure-change-builder
-description: "`task-agent` infrastructure source changes within authority, excluding production mutation and review."
+description: "Use the `task-agent` role for infrastructure source changes within authority, excluding production mutation and review."
 ---
 
 # platform-infrastructure-change-builder

@@ -1,6 +1,6 @@
 ---
 name: experience-impact-modeler
-description: "Use `analysis-agent` to map user-flow, interaction-state, accessibility, content, and recovery impact when experience behavior changes. Skip backend-only work with no experience effect and question-only requests."
+description: "Use the `analysis-agent` role to map user-flow, interaction-state, accessibility, content, and recovery impact when experience behavior changes. Skip backend-only work with no experience effect and question-only requests."
 ---
 
 # experience-impact-modeler

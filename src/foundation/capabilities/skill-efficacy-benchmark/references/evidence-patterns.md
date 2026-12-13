@@ -21,14 +21,14 @@ Use this reference when closure depends on current source, a baseline/treatment 
 | Skill `SKILL.md` | Body, trigger, output, stop condition, or loading rule changes. | Body links, content size, professionalism evaluation, and audit as applicable. |
 | Targeted reference | File added, renamed, linked, or materially changed. | Authored links, content size, build, and built-Skill reference validation. |
 | Registry or router | Role support, trigger, anti-trigger, candidates, or route fixture changes. | Registry, deterministic routing, and routing coverage validation. |
-| Agent Profile or control prompt | Permission boundary, responsibility, dispatch, progress, or closure behavior changes. | Profile validation, control-prompt validation, observable action sequence fixtures, and behavior samples. |
+| role prompt or control prompt | Permission boundary, responsibility, dispatch, progress, or closure behavior changes. | Role prompt validation, control-prompt validation, observable action sequence fixtures, and behavior samples. |
 | Benchmark fixture or evaluator | Case, expected result, assertion, report shape, or promoted sample changes. | Fixture validator and matching evaluation command. |
 | Generated report or `dist/` output | Source or generator changes after generation. | Fresh generator/evaluation/build command plus installation or built-reference validation. |
 
 ## Current Evidence Reconciliation
 
 - Confirm every prior note against current source, registries, reports, or validator output before using it as evidence.
-- Mark validation stale when any material source, reference, registry, Agent Profile prompt, fixture, report, Runtime build output, or owner decision changes after the command.
+- Mark validation stale when any material source, reference, registry, role prompt, fixture, report, Runtime build output, or owner decision changes after the command.
 - Preserve repaired failures as evidence only when a later validator covers the failed scope.
 - Treat a summary of prior validation as a locator; confirm the current result or rerun the command.
 

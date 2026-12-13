@@ -1,6 +1,6 @@
 ---
 name: frontend-change-builder
-description: "Use `task-agent` for bounded frontend component or browser changes involving interaction, accessibility, API failures, security, or regression proof. Skip backend-only work and design exploration without implementation."
+description: "Use the `task-agent` role for bounded frontend component or browser changes involving interaction, accessibility, API failures, security, or regression proof. Skip backend-only work and design exploration without implementation."
 ---
 
 # frontend-change-builder

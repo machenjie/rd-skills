@@ -3,8 +3,9 @@
 rd-skills Skills are written for AI execution. The always-loaded root must provide the smallest complete decision contract; detailed or low-frequency material belongs in targeted references.
 
 The product combines an engineering control loop with professional skill
-injection. Main controls routing, decomposition, coordination, and feedback.
-Specialist agents perform the engineering work with bounded context.
+injection. Direct use lets the AI select and combine visible Skills. The
+optional Main prompt handles routing and coordination when invoked.
+The selected roles perform the engineering work with bounded context.
 Independent reads may run in parallel. Concurrent writes require Host isolation
 and independent surfaces; shared-workspace writes remain serial.
 
@@ -60,7 +61,7 @@ Description discovery budgets are:
 | Domain | 180 characters | 260 characters |
 
 A description names when to select the Skill, when not to select it, and the
-consuming profile or owner-Skill boundary. The recommended budget is reported
+consuming role or owner-Skill boundary. The recommended budget is reported
 as a content-efficiency advisory. The hard budget fails
 `validate-skill-content-size.py` and cannot be excepted.
 
@@ -72,7 +73,7 @@ failure. Every list item carries one primary decision; independent obligations
 must be separate items.
 
 The gate reads wrapped Markdown as logical units. It applies to the Main
-Control Prompt, Agent Profile instructions, descriptions, Skill roots,
+Control Prompt, role template instructions, descriptions, Skill roots,
 References, and compiled Layer 3 projections. Fenced code, standalone commands,
 schema fields, table cells, and pure term enumerations are exempt. Inline code
 is one atom, while links count their visible labels.
@@ -108,7 +109,7 @@ in the content audit; it is not allowlisted merely because many Skills share it.
 A Professional Skill must pass the transplant test: place its governed content
 in an ordinary code repository whose agents know nothing about rd-skills, and
 its professional judgments must still be valid. Professional content declares
-capability and authority boundaries. Registry, Agent Profile, and control-plane
+capability and authority boundaries. Registry, role prompt, and control-plane
 owners supply runtime routing, dispatch, and adaptation without changing that
 domain knowledge.
 
@@ -166,7 +167,7 @@ suffixes are rejected before serialization. At source EOF the section ends in
 exactly one newline; before another H2 it ends in exactly two. A parsed
 frontmatter body may reconstruct that terminator only when the original source
 proves exact one-newline EOF and exact fragment provenance.
-`Required by` names the exact consuming Agent Profiles; it is not an audience
+`Required by` names the exact consuming roles; it is not an audience
 hint. `Required output` names the observable decision or evidence the consumer
 must return before that Reference has completed its task-local purpose.
 Suitable content includes deep failure matrices, technology-specific
@@ -956,7 +957,7 @@ judgment questions:
 6. What observable evidence completes the task?
 
 Place each rule in its single owning layer or triggered reference. Do not copy
-the same rule across layers, preload catalogs, create Profiles for thinking
+the same rule across layers, preload catalogs, create roles for thinking
 dimensions, or add private protocol fields. Add guidance only when it changes a
 concrete decision, prevents a costly failure, improves defect discovery,
 shortens a critical path, or unblocks downstream work. General background stays
@@ -984,7 +985,7 @@ owned coherently by an existing Professional Skill.
 Foundation is a capability-modifier layer and Domain is `modifier-only`.
 Neither becomes a Runtime top-level Skill. Layer 3 selection is an ordered unique list for the current engineering need.
 Duplicates and unauthorized items fail closed; never truncate necessary knowledge.
-Skill count does not change Primary, Profile, decomposition, or Review.
+Skill count does not change Primary, role, decomposition, or Review.
 Select knowledge for confirmation, invariants, concrete failure modes, and relevant
 uncertainty; it need not change the final decision. Skip sufficiently covered
 duplicates, background associations, and unsupported future risks. Keywords or
@@ -994,17 +995,19 @@ before affected design or edits; defer only later-operation Reference detail.
 New source evidence may make Main add, remove, or replace affected selections
 through the existing handoff, without automatic Analysis, redesign, or Review.
 Authoring render budgets are not live Host capacity; batching does not unload
-prior context or authorize silently dropping required knowledge. Each task receives one Primary
-Professional Skill, the selected Layer 3 items, then only the necessary Targeted
-References. Task and Review consume the route fixed by Main and do not globally
-reroute.
+prior context or authorize silently dropping required knowledge. Each
+Professional Skill includes the role prompts it supports and loads only
+needed Layer 3 items and Targeted References from its own package. Main
+selects one Primary Professional per coordinated assignment. An explicitly
+assigned worker preserves that route and scope without rerunning global
+routing.
 Multi-role Professional Skills declare role-neutral inputs once and
 role-specific inputs through `required_inputs_by_role`; analysis cannot require
 a future diff, and review cannot be dispatched without an actual diff or named
 artifact appropriate to its mode.
 They also declare role-specific outputs through `output_contract_by_role` while
 keeping `output_contract` as the common union exposed by discovery surfaces.
-Role-labelled output blocks must match their own profile and cannot be swapped.
+Role-labelled output blocks must match their own role and cannot be swapped.
 
 ## Validation
 

@@ -3286,7 +3286,7 @@ def behavior_eval_contract_errors(
     if contract["scalar_authority_contract"] != {
         "path_values_source": "route_decision_contract.path_values",
         "path_profile_mapping_source": "route_decision_contract.path_start_profiles",
-        "profile_source": "profile_contract.source_path",
+        "profile_source": "roles",
         "professional_registry_path": "src/registry/professional-skills.yaml",
         "professional_role_field": "role_support",
         "review_boundary_by_dispatch": {
@@ -3645,7 +3645,7 @@ def validate_core_contracts(
         "route_decision_contract",
         "layer3_selector_contract",
         "prompt_contract",
-        "profile_contract",
+        "role_prompt_contract",
         "control_skill_contract",
         "docs_contract",
     }
@@ -5186,7 +5186,74 @@ def exact_change_evidence_accessible(
 CONTEXT_BUDGET_MODEL = CORE_CONTRACTS["context_budget_contract"]
 BEHAVIOR_EVAL_MODEL = behavior_eval_authority(CORE_CONTRACTS)
 PROMPT_CONTRACT_MODEL = CORE_CONTRACTS["prompt_contract"]
-PROFILE_CONTRACT_MODEL = CORE_CONTRACTS["profile_contract"]
+ROLE_PROMPT_CONTRACT_MODEL = CORE_CONTRACTS["role_prompt_contract"]
+
+
+def role_prompt_delivery() -> dict[str, tuple[str, ...]]:
+    """Derive package roles from the same routing authority as the selectors."""
+    by_role = professional_routing_authority()["primary_skills_by_profile"]
+    delivery = {"engineering-control-plane": ("main-control-agent",)}
+    for name in SOURCE_SKILL_INVENTORY["professional"]:
+        supported = tuple(role for role, names in by_role.items() if name in names)
+        if not supported:
+            raise ValidationProblem(f"{name}: no professional role prompt is authorized")
+        delivery[name] = supported
+    return delivery
+
+
+def role_prompt_asset_errors(
+    skill_name: str, files: dict[str, bytes], *, roles: tuple[str, ...] | None = None,
+) -> list[str]:
+    """Check one directory or ZIP payload without relying on any sibling Skill."""
+    if roles is None:
+        roles = role_prompt_delivery().get(skill_name)
+    if not roles:
+        return [f"{skill_name}: no role prompt authority"]
+    errors = []
+    expected_paths = {f"references/{role}.md" for role in roles}
+    for path in files:
+        if not _runtime_asset_safe_path(path):
+            errors.append(f"{skill_name}/{path}: unsafe role prompt path")
+            continue
+        if re.fullmatch(r"references/[^/]+-agent\.md", path) and path not in expected_paths:
+            errors.append(f"{skill_name}/{path}: unsupported role prompt")
+    for path in sorted(expected_paths):
+        source = ROOT / ROLE_PROMPT_CONTRACT_MODEL["source_root"] / Path(path).name
+        if source.is_symlink() or not source.is_file():
+            errors.append(f"{source}: missing or unsafe role prompt source")
+            continue
+        expected = strip_semantic_identity_markers(source.read_text(encoding="utf-8"))
+        if files.get(path) != expected.encode():
+            errors.append(f"{skill_name}/{path}: missing or stale role prompt")
+    body = files.get("SKILL.md", b"").decode("utf-8", errors="replace")
+    links = re.findall(r"\]\(([^()\s]*-agent\.md)\)", body)
+    if sorted(links) != sorted(expected_paths):
+        errors.append(
+            f"{skill_name}/SKILL.md: expected local role prompt links "
+            f"{sorted(expected_paths)!r}, got {links!r}"
+        )
+    return errors
+
+
+def role_prompt_projection_errors(runtime: Path) -> list[str]:
+    """Bind every package to exactly its authorized portable role templates."""
+    errors = []
+    for name, roles in role_prompt_delivery().items():
+        root = runtime / name
+        references = root / "references"
+        if root.is_symlink() or references.is_symlink() or not references.is_dir():
+            errors.append(f"{references}: missing or unsafe role prompt directory")
+            continue
+        files = {}
+        for path in (root / "SKILL.md", *references.glob("*-agent.md")):
+            if path.is_symlink() or not path.is_file():
+                errors.append(f"{path}: missing or unsafe role prompt asset")
+            else:
+                files[path.relative_to(root).as_posix()] = path.read_bytes()
+        errors.extend(role_prompt_asset_errors(name, files, roles=roles))
+    return errors
+
+
 CONTROL_SKILL_CONTRACT_MODEL = CORE_CONTRACTS["control_skill_contract"]
 DOCS_CONTRACT_MODEL = CORE_CONTRACTS["docs_contract"]
 
@@ -6853,7 +6920,7 @@ def domain_registry_contract_errors(
         ):
             errors.append(
                 f"{row_context}.role_support must contain unique supported "
-                "Agent Profile ids"
+                "role ids"
             )
     expected = set(SOURCE_SKILL_INVENTORY["domain"])
     if seen != expected:
@@ -10557,7 +10624,7 @@ LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE = (
     "after safe relative-path validation. Deliver each needed body with its directly readable Host path."
 )
 LAYER3_SELECTOR_AI_GUIDANCE = (
-    "Use only the current Profile's Layer 3 needed for the task. Each when group "
+    "Use only the current role's Layer 3 needed for the task. Each when group "
     "needs a match; any unless match excludes that rule. additional_layer3 is also "
     "authorized when the task needs its expertise. "
 ) + LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE
@@ -11730,6 +11797,52 @@ def _parse_targeted_reference_projection(
     return validated if core == expected_core else None
 
 
+@lru_cache(maxsize=1024)
+def _reference_condition_pair_error(load_when: str, do_not_load_when: str) -> str | None:
+    """Check the same immutable JIT conditions once across owner projections."""
+    conditions = (("load_when", load_when), ("do_not_load_when", do_not_load_when))
+    for field, condition in conditions:
+        projection_error = _reference_condition_projection_error(condition)
+        if projection_error is not None:
+            return f".{field} {projection_error}"
+        normalized = " ".join(re.findall(r"[a-z0-9]+", condition.casefold()))
+        if (
+            len(re.findall(r"[A-Za-z0-9]+", condition)) < 4
+            or len(condition) > 240
+            or _REFERENCE_CONDITION_GENERIC_RE.fullmatch(normalized)
+            or re.search(
+                r"\b(?:when|if)\s+(?:needed|required|relevant|applicable)\b|\bas needed\b",
+                condition,
+                re.IGNORECASE,
+            )
+        ):
+            return f".{field} must be concise and task-specific, not generic"
+    if re.search(
+        r"\bclosure\s+needs?\b.*\bchecklist\b"
+        r"|\bclaims?\s+needs?\s+(?:the\s+)?evidence\s+patterns?\b"
+        r"|\bdecisions?\s+needs?\s+(?:the\s+)?(?:benchmarks?\s+(?:and\s+)?patterns?|patterns?)\b",
+        load_when,
+        re.IGNORECASE,
+    ):
+        return ".load_when uses a forbidden generic role template"
+    if re.search(
+        r"\broot\s+(?:already\s+)?(?:resolves?|closes?|bounds?|defines?)\b",
+        do_not_load_when,
+        re.IGNORECASE,
+    ):
+        return ".do_not_load_when must state a real anti-condition"
+    for field, condition in conditions:
+        if _REFERENCE_MECHANICAL_TRIPLET_RE.fullmatch(condition):
+            return f".{field} uses a forbidden mechanical JIT template"
+        if any(pattern.search(condition) for pattern in _REFERENCE_BROKEN_CONDITION_RES):
+            return f".{field} contains a truncated or malformed JIT condition"
+    if _normalized_contract_condition(load_when) == _normalized_contract_condition(
+        do_not_load_when
+    ):
+        return ".load_when and do_not_load_when must express different boundaries"
+    return None
+
+
 def reference_contracts(
     value: Any,
     label: str,
@@ -11824,61 +11937,11 @@ def reference_contracts(
                 f"{context}.required_output must include {missing_minimum} for type "
                 f"{output_type!r}"
             )
-        for field in ("load_when", "do_not_load_when"):
-            condition = contract[field]
-            projection_error = _reference_condition_projection_error(condition)
-            if projection_error is not None:
-                raise ValidationProblem(
-                    f"{context}.{field} {projection_error}"
-                )
-            normalized = " ".join(re.findall(r"[a-z0-9]+", condition.casefold()))
-            if (
-                len(re.findall(r"[A-Za-z0-9]+", condition)) < 4
-                or len(condition) > 240
-                or _REFERENCE_CONDITION_GENERIC_RE.fullmatch(normalized)
-                or re.search(
-                    r"\b(?:when|if)\s+(?:needed|required|relevant|applicable)\b|\bas needed\b",
-                    condition,
-                    re.IGNORECASE,
-                )
-            ):
-                raise ValidationProblem(
-                    f"{context}.{field} must be concise and task-specific, not generic"
-                )
-        if re.search(
-            r"\bclosure\s+needs?\b.*\bchecklist\b"
-            r"|\bclaims?\s+needs?\s+(?:the\s+)?evidence\s+patterns?\b"
-            r"|\bdecisions?\s+needs?\s+(?:the\s+)?(?:benchmarks?\s+(?:and\s+)?patterns?|patterns?)\b",
-            contract["load_when"],
-            re.IGNORECASE,
-        ):
-            raise ValidationProblem(
-                f"{context}.load_when uses a forbidden generic role template"
-            )
-        if re.search(
-            r"\broot\s+(?:already\s+)?(?:resolves?|closes?|bounds?|defines?)\b",
-            contract["do_not_load_when"],
-            re.IGNORECASE,
-        ):
-            raise ValidationProblem(
-                f"{context}.do_not_load_when must state a real anti-condition"
-            )
-        for field in ("load_when", "do_not_load_when"):
-            condition = contract[field]
-            if _REFERENCE_MECHANICAL_TRIPLET_RE.fullmatch(condition):
-                raise ValidationProblem(
-                    f"{context}.{field} uses a forbidden mechanical JIT template"
-                )
-            if any(pattern.search(condition) for pattern in _REFERENCE_BROKEN_CONDITION_RES):
-                raise ValidationProblem(
-                    f"{context}.{field} contains a truncated or malformed JIT condition"
-                )
-        if _normalized_contract_condition(contract["load_when"]) == _normalized_contract_condition(
-            contract["do_not_load_when"]
-        ):
-            raise ValidationProblem(
-                f"{context}.load_when and do_not_load_when must express different boundaries"
-            )
+        condition_error = _reference_condition_pair_error(
+            contract["load_when"], contract["do_not_load_when"]
+        )
+        if condition_error:
+            raise ValidationProblem(f"{context}{condition_error}")
         if owner == "engineering-control-plane":
             expected_by = REFERENCE_CONTRACT_MODEL["control_required_by"].get(path)
             expected_output = REFERENCE_CONTRACT_MODEL["control_required_output"].get(path)
@@ -12932,15 +12995,33 @@ def _parse_yaml_list(
     return items, index
 
 
-def load_yaml_text(text: str, path: Path) -> Any:
-    if _yaml is not None:
-        try:
-            loaded = _yaml.safe_load(text)
-        except Exception as exc:  # pragma: no cover - parser-specific
-            raise ValidationProblem(f"invalid YAML in {path}: {exc}") from exc
-        return {} if loaded is None else loaded
+_ROUTE_REGISTRY_NAMES = frozenset({
+    "domain-skills.yaml", "foundation-skills.yaml", "professional-skills.yaml",
+})
 
-    return _simple_yaml_load(text)
+
+@lru_cache(maxsize=len(_ROUTE_REGISTRY_NAMES))
+def _parsed_registry(text: str, path: Path, parser: Any) -> Any:
+    return parser(text)
+
+
+def load_yaml_text(text: str, path: Path) -> Any:
+    registry = (
+        path.name in _ROUTE_REGISTRY_NAMES and path.parent == ROOT / "src" / "registry"
+    )
+    parser = _yaml.safe_load if _yaml is not None else _simple_yaml_load
+    try:
+        # Routes reread the same registries many times. Key by the actual text,
+        # path and parser, then isolate every caller, including the first one.
+        loaded = (
+            copy.deepcopy(_parsed_registry(text, path, parser))
+            if registry else parser(text)
+        )
+    except Exception as exc:
+        if _yaml is None:
+            raise
+        raise ValidationProblem(f"invalid YAML in {path}: {exc}") from exc
+    return {} if loaded is None else loaded
 
 
 def load_yaml_file(path: Path) -> Any:

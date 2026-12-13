@@ -51,7 +51,7 @@ Use this ordered core in every Foundation root:
 
 1. `Registry Trigger` — one `Use when` and one `Do not use when` block that
    includes the registry signals.
-2. `Skill Role` — the supported Profiles and the narrow Layer 3 ownership
+2. `Skill Role` — the supported roles and the narrow Layer 3 ownership
    boundary.
 3. `High-Value Rules` — three to eight rules that materially change a decision.
    Move low-frequency depth to an existing targeted Reference.
@@ -90,7 +90,7 @@ The Runtime compiles only `product` Foundation Skills selected by a
 Professional task route. No Foundation scope is exposed at the Host top level.
 For every `product` entry, `used_by` must exactly equal the
 Professional Skills that name it in `layer3_candidates`; their supported Agent
-Profiles must intersect. `authoring-only` and `dev-only` entries have no
+Roles must intersect. `authoring-only` and `dev-only` entries have no
 Professional owner and must not enter a Runtime task candidate list. Complete
 all-Foundation projection is permitted only in cleaned test-temporary storage,
 never in `dist`, packages, or Host discovery.

@@ -34,7 +34,7 @@ def evaluate(reports_dir: Path) -> dict:
     if {row['id'] for row in source['cases']} != {row['id'] for row in rendered['cases']}:
         errors.append('rendered and behavior fixtures differ')
     if rendered.get('tokenizer') != 'o200k_base' or rendered.get('hosts') != ['codex', 'claude', 'copilot', 'antigravity']:
-        errors.append('exact tokens across all built Profile hosts are required')
+        errors.append('exact tokens across all built prompt hosts are required')
     if rendered.get('fixture_schema_version') != source.get('fixture_schema_version'):
         errors.append('fixture schema mismatch')
     by_id = {row['id']: row for row in source['cases']}
@@ -50,9 +50,9 @@ def evaluate(reports_dir: Path) -> dict:
     negatives = source.get('negative_cases', [])
     if not negatives or any(not row.get('errors') or not row.get('matches_expected') for row in negatives):
         errors.append('independent negative controls must reject concrete defects')
-    host = json.loads((ROOT / 'src/agent-profiles/host-enforcement.json').read_text())
-    if any(host['hosts'][name].get('isolated_workspace') != 'unsupported' for name in ('codex', 'claude', 'copilot', 'antigravity')):
-        errors.append('declared Hosts must not claim unobserved write isolation')
+    main = (ROOT / 'src/control-prompts/main-control-agent.md').read_text()
+    if 'Parallel writes require Host-provided isolation and independent write surfaces' not in main:
+        errors.append('role prompts must not assume workspace isolation')
     core = json.loads((ROOT / 'src/control-model/core-contracts.json').read_text())
     producer = next(row for row in core['principle_acceptance_contract']['producers'] if row['id'] == 'eval-context-control')
     if producer['depends_on'] != ['eval-agent-lightweight', 'eval-rendered-context']:

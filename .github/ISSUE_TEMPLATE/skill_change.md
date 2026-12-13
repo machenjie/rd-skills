@@ -10,7 +10,7 @@ labels: skill-change
 
 - [ ] Control or Professional Skill
 - [ ] Foundation or Domain Skill
-- [ ] Agent Profile or control prompt
+- [ ] Role prompt or control prompt
 - [ ] Task routing rule
 - [ ] Evaluation fixture
 - [ ] Code generation benchmark

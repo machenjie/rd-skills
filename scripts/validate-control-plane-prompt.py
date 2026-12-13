@@ -7,9 +7,13 @@ ROOT = Path(__file__).resolve().parents[1]
 PROMPT = ROOT / "src/control-prompts/main-control-agent.md"
 PROMPT_MAX_O200K_BASE_TOKENS = 1750
 REQUIRED_BEHAVIOR = (
+    "Treat role IDs as prompts, never as custom agent types",
+    "general-purpose worker",
+    "Otherwise apply it in this session within Host permissions",
+    "Self-checks do not constitute independent review",
     "Implementation requests default to task-agent with read/search/edit/execute",
     "Unknown local owner, files, tests, or callers require bounded discovery",
-    "Select one Primary Professional Skill and authorized Layer 3 Skills under the Core selection contract",
+    "Select the Primary Professional Skill and authorized Layer 3 Skills under the Core selection contract",
     "Preserve positive triggers, anti-triggers, Domain authorization",
     "Direct analysis-agent, task-agent, and review-agent to apply the assigned Primary Professional Skill and selected Layer 3",
     "Reuse supplied content. Read missing bodies at those paths when relevant",

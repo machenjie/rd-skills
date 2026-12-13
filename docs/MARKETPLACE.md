@@ -25,7 +25,7 @@ The payload retains `profile: recommended` only as fixed compatibility metadata.
 | Type | Runtime delivery |
 | --- | --- |
 | Control Skill | top-level; one entry |
-| Professional Skill | top-level; 25 Primary Route owners |
+| Professional Skill | top-level; 26 independently usable Skills |
 | `product` Foundation Skill | capability modifier, compiled only behind a Professional selector |
 | `authoring-only` / internal Foundation Skill | source and routing-validation metadata only |
 | Domain Skill | `modifier-only`, compiled only behind a Professional selector |
@@ -50,8 +50,9 @@ Every registry entry provides:
 
 Professional entries name Layer 3 candidates, but a concrete selector signal
 decides which candidate is loaded. Product Foundation and every Domain owner
-mapping must agree with the Professional registry. Task and Review agents
-consume Main's fixed Primary Route; neither reruns global routing.
+mapping must agree with the Professional registry. Each Professional Skill
+carries local templates for its declared `role_support`. An explicit assignment
+from Main binds the Primary Route. Direct use needs no global routing.
 
 ## Export And Validate
 

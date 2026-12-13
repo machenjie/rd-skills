@@ -12,15 +12,19 @@ an actual question. They are not mandatory stages around every edit.
 
 ## Professional Skill routing
 
-You describe the outcome; the main agent selects the relevant Professional
-Skill, such as backend implementation, frontend implementation, or migration
-review. A Professional Skill supplies guidance about ownership, rules, failure
-modes, and verification. Supporting knowledge is loaded only when the task needs
-it. You do not have to learn the Skill catalog.
+You can call a Professional Skill directly or let your AI combine the Skills
+it can see. Each Skill selects a supported role for the requested outcome and
+loads the relevant prompt and guidance from its own files. For example,
+`quality-test-gate` can propose a testing strategy, implement a test, or
+review existing coverage. The requested outcome determines which role to use.
 
-Routing chooses expertise. It does not decide that every task needs a planning
-round or an independent reviewer. The main agent coordinates; the assigned
-agents inspect source, implement, or review within their respective roles.
+The optional `engineering-control-plane` Skill chooses expertise and coordinates
+work when invoked. An explicit assignment preserves its route, scope, and
+evidence. A direct request stays direct even if the coordinator is installed.
+
+Your tool can apply the role prompt in the current session or send it to a
+general-purpose agent within host permissions. Independent review requires a
+separate reviewer.
 
 ## Four different questions
 

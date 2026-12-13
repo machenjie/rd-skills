@@ -573,7 +573,7 @@ def _validate_role_contract(
     for finding in _generic_permission_scaffold_findings(body):
         errors.append(
             f"{context}: generic Profile permission scaffold {finding!r} belongs in "
-            "the Agent Profile, not the Professional Skill"
+            "the role prompt"
         )
 
 

@@ -62,7 +62,7 @@ class QuickstartPlanTests(unittest.TestCase):
             )
         )
 
-        self.assertEqual((), plan.agent_profiles)
+        self.assertFalse(hasattr(plan, "agent_profiles"))
 
     def test_explicit_options_preserve_exact_command_plan(self) -> None:
         plan = self.quickstart.build_plan(
@@ -152,7 +152,6 @@ class QuickstartPlanTests(unittest.TestCase):
             expected_skill_count=26,
             commands=(("python3", "scripts/build.py"),),
             doctor_expected=False,
-            agent_profiles=(),
         )
         stdout = io.StringIO()
         with (
@@ -186,7 +185,6 @@ class QuickstartPlanTests(unittest.TestCase):
             expected_skill_count=26,
             commands=(("python3", "installers/install.py"),),
             doctor_expected=False,
-            agent_profiles=(),
         )
         stdout = io.StringIO()
         stderr = io.StringIO()
@@ -236,7 +234,6 @@ class QuickstartPlanTests(unittest.TestCase):
                 ("python3", "installers/doctor.py", "--scope", "user"),
             ),
             doctor_expected=True,
-            agent_profiles=(),
         )
         stdout = io.StringIO()
         stderr = io.StringIO()

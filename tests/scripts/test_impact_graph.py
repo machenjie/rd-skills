@@ -1402,7 +1402,7 @@ class ImpactGraphResolutionTests(unittest.TestCase):
                 "eval-rendered-context",
                 "eval-routing",
                 "eval-skill-professionalism",
-                "validate-agent-profiles",
+                "validate-role-prompts",
                 "validate-built-links",
                 "validate-installation",
                 "validate-professional-routing",
@@ -1434,9 +1434,9 @@ class ImpactGraphResolutionTests(unittest.TestCase):
 
     def test_profile_build_quickstart_and_codegen_select_declared_targets_only(self) -> None:
         cases = {
-            "src/agent-profiles/role-agents.json": {
+            "src/control-prompts/task-agent.md": {
                 "build-recommended",
-                "validate-agent-profiles",
+                "validate-role-prompts",
                 "validate-built-links",
                 "eval-agent-lightweight",
                 "eval-context-control",
@@ -1451,6 +1451,19 @@ class ImpactGraphResolutionTests(unittest.TestCase):
             with self.subTest(path=path):
                 result = self._resolve([("M", path)])
                 self.assertEqual(expected, set(result["selected_producer_ids"]))
+
+    def test_prompt_migration_and_cli_distribution_select_current_validation(self) -> None:
+        for status, path in (
+            ("M", "src/control-prompts/main-control-agent.md"),
+            ("A", "src/control-prompts/review-agent.md"),
+            ("D", "src/agent-profiles/role-agents.json"),
+            ("D", "scripts/validate-agent-profiles.py"),
+            ("M", "skills/engineering-control-plane/SKILL.md"),
+        ):
+            with self.subTest(path=path):
+                selection = self._resolve([(status, path)])
+                self.assertIn("validate-role-prompts", selection["selected_producer_ids"])
+                self.assertIn("build-recommended", selection["selected_producer_ids"])
 
     def test_build_tooling_uses_one_direct_owner_without_build_producer_duplication(self) -> None:
         result = self._resolve([("M", "scripts/build.py")])
@@ -1568,7 +1581,7 @@ class ImpactGraphResolutionTests(unittest.TestCase):
                 "eval-context-control",
                 "eval-rendered-context",
             },
-            "src/agent-profiles/role-agents.json": {
+            "src/control-prompts/task-agent.md": {
                 "eval-agent-lightweight",
                 "eval-context-control",
                 "eval-rendered-context",

@@ -1213,10 +1213,10 @@ ROOT_LAYER_SURFACES = {
     "foundation-capability": "foundation",
     "domain-extension": "domain",
 }
-ROOT_AGENT_DOCUMENTS = (
-    ("control-prompt", ROOT / "src/control-prompts/main-control-agent.md"),
+ROOT_AGENT_DOCUMENTS = tuple(
+    ("control-prompt", ROOT / "src/control-prompts" / f"{role}.md")
+    for role in _validation_utils.ROLE_CONTRACT_MODEL
 )
-AGENT_PROFILES_FILE = ROOT / "src" / "agent-profiles" / "role-agents.json"
 ROOT_UNCONDITIONAL_RE = re.compile(
     r"\b(?:must|require|requires|required|mandatory|always|never|all|each|any|"
     r"every|exactly|non[- ]negotiable)\b",
@@ -9283,55 +9283,6 @@ def _ai_readability_documents() -> list[dict]:
                 "check_bullets": part != "description",
             }
         )
-
-    _require_safe_source_path(
-        AGENT_PROFILES_FILE,
-        allowed_root=AGENT_PROFILES_FILE.parent,
-        source="local",
-        expect_directory=False,
-    )
-    try:
-        profile_data = json.loads(AGENT_PROFILES_FILE.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        raise ValidationProblem(
-            f"{_repository_relative_path(AGENT_PROFILES_FILE)}: invalid JSON: {exc}"
-        ) from exc
-    profiles = profile_data.get("profiles") if isinstance(profile_data, dict) else None
-    if not isinstance(profiles, list):
-        raise ValidationProblem(
-            f"{_repository_relative_path(AGENT_PROFILES_FILE)}: profiles must be a list"
-        )
-    profile_path = _repository_relative_path(AGENT_PROFILES_FILE)
-    for index, profile in enumerate(profiles):
-        if not isinstance(profile, dict):
-            raise ValidationProblem(f"{profile_path}: profiles[{index}] must be a mapping")
-        name = profile.get("name")
-        if not isinstance(name, str) or not name.strip():
-            raise ValidationProblem(f"{profile_path}: profiles[{index}].name must be non-blank")
-        for part, check_bullets in (("description", False), ("instructions", True)):
-            text = profile.get(part)
-            if not isinstance(text, str) or not text.strip():
-                raise ValidationProblem(
-                    f"{profile_path}: {name}.{part} must be a non-blank string"
-                )
-            documents.append(
-                {
-                    "document_id": f"{profile_path}#{name}#{part}",
-                    "path": profile_path,
-                    "document_part": part,
-                    "surface": f"agent-profile-{part}",
-                    "owner": name,
-                    "text": text,
-                    "line_offset": 0,
-                    "source_selector": {
-                        "kind": "json-profile-field",
-                        "path": profile_path,
-                        "profile_name": name,
-                        "field": part,
-                    },
-                    "check_bullets": check_bullets,
-                }
-            )
 
     physical, markdown_by_path, _physical_errors = _physical_references()
     for item in physical:

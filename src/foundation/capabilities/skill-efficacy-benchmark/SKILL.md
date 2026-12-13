@@ -18,7 +18,7 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when Skill chang
 
 ## Skill Role
 
-Evaluate whether a Skill, Profile, route, Reference, or benchmark improves agent behavior. Compare the same task under baseline and treatment using defects, routing, evidence quality, and overhead.
+Evaluate whether a Skill, role prompt, route, Reference, or benchmark improves agent behavior. Compare the same task under baseline and treatment using defects, routing, evidence quality, and overhead.
 
 ## High-Value Rules
 
@@ -26,10 +26,10 @@ Evaluate whether a Skill, Profile, route, Reference, or benchmark improves agent
 - A comparison missing its baseline or treatment is incomplete, has no evidence class, and supports no efficacy claim.
 - A complete structural baseline/treatment comparison with live behavior not collected has evidence class `structural_only` and final verdict `not_enough_evidence`.
 - A valid complete live comparison has evidence class `live_agent` and uses the Core behavior-evaluation verdict mapping.
-- Define each benchmark's task, baseline, treatment, metrics, verdict, caveats, and reproducible input boundary.
+- Define the benchmark's task, baseline, treatment, metrics, verdict, caveats, and reproducible input boundary.
 - Measure token and turn overhead or record them as not collected rather than omitting the limitation.
 - Separate structural fixture validation from empirical agent behavior when stating what the evidence proves.
-- Classify changed Skill, Profile, routing, reference, validation, and benchmark surfaces as behavioral unless current evidence proves docs-only impact.
+- Classify changed Skill, role prompt, routing, reference, validation, and benchmark surfaces as behavioral unless current evidence proves docs-only impact.
 
 ## Anti-Patterns
 

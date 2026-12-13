@@ -205,7 +205,7 @@ freshness, skipped checks, Unverified scope, and Residual risk.
 Release evidence covers static contracts, deterministic routing and behavior
 fixtures, professional-quality checks, code-generation definitions and
 harness/negative controls, builds, package structure, and simulated
-installation. It does not prove real-host Profile startup, host enforcement,
+installation. It does not prove real-host Skill loading, host enforcement,
 wall-clock performance, production accuracy, provider behavior, official
 marketplace publication, or installed user experience.
 The local formal gate also does not prove hosted GitHub execution, remote

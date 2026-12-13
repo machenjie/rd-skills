@@ -136,8 +136,8 @@ No language package creates a new Primary Professional.
 
 | Requirement | Placement | Observable boundary |
 |---|---|---|
-| AI reader and concise decisions | Main prompt, Profiles, authoring standard | Short action sentences; professional detail loads conditionally |
-| Main controls only | Main prompt and four Profiles | No target-code inspection, implementation, business execution or self-review |
+| AI reader and concise decisions | Role prompts and authoring standard | Short action sentences; professional detail loads conditionally |
+| Role selection | Four role prompts | Main coordinates, Task implements, and self-checks cannot count as independent review |
 | Context isolation | Main coordination rules | Assignment contains its objective, evidence, constraints, paths and expected result |
 | Parallel collaboration | Main coordination rules | Parallel independent reads; isolated independent writes; serial shared writes; one integration owner |
 | Efficient professional loading | Registry six-column Reference contracts | Exact versus unresolved References, Host roots, load/skip, legal roles and outputs |
@@ -145,6 +145,9 @@ No language package creates a new Primary Professional.
 | Open AI judgment | Authoring base standard | No mandatory ledger, DAG or ceremony without a real consumer or boundary |
 
 ## Integration Evidence
+
+Historical build and validation results below describe the commits listed here.
+They predate the switch from host-specific files to portable role prompts.
 
 Selected base: `1b0892b2b19d2f150aa068128685f0840be11660`.
 Implementation checkpoints: `51542191`, `128a3120`, `8c60d079`, and `f8ab5ea3`.

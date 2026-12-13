@@ -7,7 +7,7 @@ rd-skills is a non-intercepting, host-native control plane for AI engineering
 work:
 
 ```text
-Control Plane Prompt + four Agent Profiles + three Skill layers
+four role prompt templates (Control Plane Prompt and three worker prompts) + three Skill layers
 ```
 
 It uses bounded dispatch, selectively loaded Skills, optional visible Markdown handoffs,
@@ -17,13 +17,16 @@ internal task-state engine.
 
 There is one Runtime Skill surface: 1 Control plus 26 Professional top-level
 Skills. Foundation and modifier-only Domain knowledge is selected JIT behind a
-Professional owner. Runtime composition is distinct from the four Agent
-Profiles shown in the architecture line above.
+Professional owner. Each Professional Skill carries its supported role
+templates and local selection rules. An AI can coordinate a set of these
+Skills or use just one. The optional control Skill carries only the Main
+prompt and coordination resources, including the global router. Main
+selects the target Professional Skill and uses that package's role prompt.
+The host supplies all tools, permissions, and isolation.
 
 This shape keeps control decisions inspectable and makes host-enforcement limits
 explicit. It authors, builds, packages, installs, upgrades, and removes standard
-Skill and Profile artifacts; it is not a runtime content corpus or a personal
-archive system.
+Skill packages. Personal archives stay outside the product boundary.
 
 Continue to [AI control boundaries](AI_CONTROL_BOUNDARIES.md) for authority,
 permissions, evidence, and host enforcement. Use [Operating

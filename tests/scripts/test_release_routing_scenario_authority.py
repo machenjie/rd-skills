@@ -53,7 +53,7 @@ class ReleaseRoutingScenarioAuthorityTests(unittest.TestCase):
     def test_primary_fields_discarded_by_table_width_cannot_pass(self):
         text = ROUTING.ROUTER.read_text()
         changed = text.replace(
-            '| Task signal | Start profile | Primary Professional Skill | Review expertise when selected |\n| --- | --- | --- | --- |',
+            '| Task signal | Start role | Primary Professional Skill | Review expertise when selected |\n| --- | --- | --- | --- |',
             '| Active mechanism | Domain modifier |\n| --- | --- |', 1,
         )
         self.assertNotEqual(text, changed)

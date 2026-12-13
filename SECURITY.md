@@ -20,7 +20,7 @@ Use GitHub private vulnerability reporting when it is enabled for this repositor
 Include:
 
 - A concise description of the issue.
-- Affected files, commands, profiles, agents, or generated outputs.
+- Affected files, commands, prompts, hosts, or generated outputs.
 - Reproduction steps using non-sensitive sample data.
 - Expected impact and any known workaround.
 - Whether the report includes installer behavior, generated runtime artifacts, or agent-routing behavior.

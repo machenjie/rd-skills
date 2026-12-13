@@ -60,7 +60,6 @@ class HooklessArchitectureTests(unittest.TestCase):
 
     def test_source_boundary_contains_only_authoring_assets(self) -> None:
         expected = {
-            "agent-profiles",
             "control-model",
             "control-prompts",
             "control-skills",
@@ -86,20 +85,13 @@ class HooklessArchitectureTests(unittest.TestCase):
         self.assertFalse([path for path in forbidden if (ROOT / path).exists()])
         self.assertEqual([ROOT / "schemas" / "marketplace-index.schema.json"], list((ROOT / "schemas").glob("*.json")))
 
-    def test_four_profiles_have_exact_tool_boundaries(self) -> None:
-        data = json.loads((ROOT / "src/agent-profiles/role-agents.json").read_text())
-        profiles = {item["name"]: item for item in data["profiles"]}
-        self.assertEqual(
-            {name: role["tools"] for name, role in CORE_CONTRACTS["roles"].items()},
-            {name: item["tools"] for name, item in profiles.items()},
-        )
-        self.assertEqual(
-            {name: role["sandbox"] for name, role in CORE_CONTRACTS["roles"].items()},
-            {name: item["sandbox"] for name, item in profiles.items()},
-        )
-
-
-
+    def test_role_templates_match_core_logical_roles(self) -> None:
+        prompts = ROOT / "src/control-prompts"
+        self.assertEqual(set(CORE_CONTRACTS["roles"]), {p.stem for p in prompts.glob("*.md")})
+        self.assertFalse((ROOT / "src/agent-profiles").exists())
+        for role in ("analysis-agent", "review-agent"):
+            self.assertIn("Remain read-only", (prompts / f"{role}.md").read_text())
+        self.assertIn("authorized write scope", (prompts / "task-agent.md").read_text())
 
     def test_control_skill_rejects_any_seventh_link(self) -> None:
         links = "\n".join(
@@ -122,7 +114,7 @@ class HooklessArchitectureTests(unittest.TestCase):
 
     def test_control_skill_rejects_raw_host_branch_value_mutations(self) -> None:
         self.assertEqual(
-            tuple(CONTROL_SKILL_VALIDATOR._HOST_ENFORCEMENT["status_values"]),
+            ("native-enforced", "sandbox-enforced", "prompt-enforced", "unsupported"),
             CONTROL_SKILL_VALIDATOR.FORBIDDEN_HOST_MODE_BRANCH_LITERALS,
         )
         self.assertTrue(CONTROL_SKILL_VALIDATOR.FORBIDDEN_HOST_MODE_BRANCH_LITERALS)
@@ -153,9 +145,9 @@ class HooklessArchitectureTests(unittest.TestCase):
     def test_four_registries_have_required_ai_contract_fields(self) -> None:
         specs = {
             "control-skills.yaml": ("control_skills", 1),
-            "professional-skills.yaml": ("professional_skills", 25),
-            "foundation-skills.yaml": ("foundation_skills", 150),
-            "domain-skills.yaml": ("domain_skills", 13),
+            "professional-skills.yaml": ("professional_skills", 26),
+            "foundation-skills.yaml": ("foundation_skills", 157),
+            "domain-skills.yaml": ("domain_skills", 20),
         }
         fields = {
             "name",
@@ -203,11 +195,11 @@ class HooklessArchitectureTests(unittest.TestCase):
             if file_name == "foundation-skills.yaml":
                 self.assertEqual(
                     Counter(item["delivery_scope"] for item in items),
-                    {"product": 141, "authoring-only": 1, "dev-only": 8},
+                    {"product": 148, "authoring-only": 1, "dev-only": 8},
                 )
                 self.assertEqual(
                     Counter(item["content_class"] for item in items),
-                    {"compact": 128, "complex": 22},
+                    {"compact": 135, "complex": 22},
                 )
                 self.assertTrue(
                     all(

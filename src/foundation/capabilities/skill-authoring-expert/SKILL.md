@@ -1,6 +1,6 @@
 ---
 name: skill-authoring-expert
-description: "`analysis-agent`/`task-agent`/`review-agent`: use to audit or change Skills, routing, registries, Profiles, Runtime, or validators. Skip ordinary product work."
+description: "`analysis-agent`/`task-agent`/`review-agent`: use to audit or change Skills, routing, registries, role prompts, Runtime, or validators. Skip ordinary product work."
 ---
 
 # skill-authoring-expert
@@ -11,7 +11,7 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use to audit or chan
 
 - add, rename, split, slim, audit, or remove a Control, Professional, Foundation,
   or Domain Skill
-- change routing, references, registries, Agent Profile artifacts, Runtime
+- change routing, references, registries, role prompt artifacts, Runtime
   delivery, or Skill validation
 
 **Do not use when**
@@ -21,7 +21,7 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use to audit or chan
 
 ## Skill Role
 
-Keep rd-skills source Skills and registries aligned with Agent Profile
+Keep rd-skills source Skills and registries aligned with role prompt
 projections, the unique Runtime build identity, Marketplace output, routing,
 and validators. When an authoring contract changes, evaluate the affected
 prompts and fixtures for synchronized updates. Do not add runtime control
@@ -30,7 +30,7 @@ machinery.
 ## Inputs
 
 - requested behavior and affected Skill layer
-- adjacent Skills, four registry entries, routing fixtures, four Agent Profile
+- adjacent Skills, four registry entries, routing fixtures, four role prompt
   artifacts, and the unique Runtime build identity
 - current validation and generated-output boundaries
 
@@ -65,7 +65,7 @@ machinery.
 ## Stop Conditions
 
 - Stop new structure when an existing Skill or reference owns the decision.
-- Escalate public Agent Profile, Runtime delivery, installation, security, or
+- Escalate public role prompt, Runtime delivery, installation, security, or
   Marketplace compatibility changes.
 - Reject any user-specific corpus behavior, source installation, hidden delivery,
   interception, persistent task state, or unsupported efficacy claim.

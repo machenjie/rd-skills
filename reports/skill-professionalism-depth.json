@@ -25,6 +25,7 @@
       "authentication-security",
       "backend-change-builder",
       "backup-recovery",
+      "beam-professional-usage",
       "bigdata-product-extension",
       "build-tool-professional-usage",
       "business-invariant-analysis",
@@ -41,6 +42,7 @@
       "code-clarity-maintainability",
       "code-element-professionalism",
       "code-review",
+      "commerce-fulfillment-extension",
       "concurrency-control",
       "configuration-runtime-policy",
       "consumer-impact-analysis",
@@ -51,6 +53,7 @@
       "cross-platform-client-extension",
       "cryptography-key-lifecycle",
       "csharp-dotnet-professional-usage",
+      "dart-professional-usage",
       "data-api-contract-changer",
       "data-format-contract-usage",
       "data-middleware-change-builder",
@@ -85,9 +88,12 @@
       "frontend-api-integration",
       "frontend-change-builder",
       "frontend-testing",
+      "game-simulation-extension",
       "git-professional-usage",
       "go-professional-usage",
+      "graphics-compute-extension",
       "high-risk-design-review",
+      "hosted-app-extension",
       "i18n-timezone-money-safety",
       "idempotency-retry-design",
       "implementation-structure-design",
@@ -103,6 +109,7 @@
       "ios-ipados-platform-extension",
       "iot-embedded-extension",
       "java-jvm-professional-usage",
+      "julia-professional-usage",
       "kotlin-professional-usage",
       "kubernetes-gateway",
       "language-idiom-enforcement",
@@ -110,6 +117,7 @@
       "language-runtime-selection",
       "language-testing-strategy",
       "layered-architecture-design",
+      "library-tool-product-builder",
       "linux-desktop-platform-extension",
       "linux-systems-professional-usage",
       "logging-design-gate",
@@ -125,6 +133,7 @@
       "nodejs-runtime-professional-usage",
       "non-goal-boundary-definition",
       "nosql-database",
+      "numerical-correctness",
       "observability",
       "observable-action-sequence-analysis",
       "offline-sync-conflict-resolution",
@@ -133,6 +142,7 @@
       "payment-trading-extension",
       "performance-budgeting",
       "permission-boundary-modeling",
+      "php-professional-usage",
       "plan-execution-consistency",
       "platform-infrastructure-change-builder",
       "powershell-professional-usage",
@@ -142,6 +152,8 @@
       "prototype-description",
       "python-professional-usage",
       "quality-test-gate",
+      "r-professional-usage",
+      "realtime-media-extension",
       "refactoring",
       "regression-testing",
       "relational-database",
@@ -155,8 +167,11 @@
       "requirement-clarification",
       "requirement-structuring",
       "routing-navigation-design",
+      "ruby-professional-usage",
       "rust-professional-usage",
+      "saas-product-extension",
       "scenario-decomposition",
+      "scientific-computing-extension",
       "sdk-library-contract-design",
       "search-analytics-design",
       "secret-configuration-security",
@@ -257,6 +272,9 @@
       "backup-recovery": [
         "full-evaluation"
       ],
+      "beam-professional-usage": [
+        "full-evaluation"
+      ],
       "bigdata-product-extension": [
         "full-evaluation"
       ],
@@ -305,6 +323,9 @@
       "code-review": [
         "full-evaluation"
       ],
+      "commerce-fulfillment-extension": [
+        "full-evaluation"
+      ],
       "concurrency-control": [
         "full-evaluation"
       ],
@@ -333,6 +354,9 @@
         "full-evaluation"
       ],
       "csharp-dotnet-professional-usage": [
+        "full-evaluation"
+      ],
+      "dart-professional-usage": [
         "full-evaluation"
       ],
       "data-api-contract-changer": [
@@ -437,13 +461,22 @@
       "frontend-testing": [
         "full-evaluation"
       ],
+      "game-simulation-extension": [
+        "full-evaluation"
+      ],
       "git-professional-usage": [
         "full-evaluation"
       ],
       "go-professional-usage": [
         "full-evaluation"
       ],
+      "graphics-compute-extension": [
+        "full-evaluation"
+      ],
       "high-risk-design-review": [
+        "full-evaluation"
+      ],
+      "hosted-app-extension": [
         "full-evaluation"
       ],
       "i18n-timezone-money-safety": [
@@ -491,6 +524,9 @@
       "java-jvm-professional-usage": [
         "full-evaluation"
       ],
+      "julia-professional-usage": [
+        "full-evaluation"
+      ],
       "kotlin-professional-usage": [
         "full-evaluation"
       ],
@@ -510,6 +546,9 @@
         "full-evaluation"
       ],
       "layered-architecture-design": [
+        "full-evaluation"
+      ],
+      "library-tool-product-builder": [
         "full-evaluation"
       ],
       "linux-desktop-platform-extension": [
@@ -557,6 +596,9 @@
       "nosql-database": [
         "full-evaluation"
       ],
+      "numerical-correctness": [
+        "full-evaluation"
+      ],
       "observability": [
         "full-evaluation"
       ],
@@ -579,6 +621,9 @@
         "full-evaluation"
       ],
       "permission-boundary-modeling": [
+        "full-evaluation"
+      ],
+      "php-professional-usage": [
         "full-evaluation"
       ],
       "plan-execution-consistency": [
@@ -606,6 +651,12 @@
         "full-evaluation"
       ],
       "quality-test-gate": [
+        "full-evaluation"
+      ],
+      "r-professional-usage": [
+        "full-evaluation"
+      ],
+      "realtime-media-extension": [
         "full-evaluation"
       ],
       "refactoring": [
@@ -647,10 +698,19 @@
       "routing-navigation-design": [
         "full-evaluation"
       ],
+      "ruby-professional-usage": [
+        "full-evaluation"
+      ],
       "rust-professional-usage": [
         "full-evaluation"
       ],
+      "saas-product-extension": [
+        "full-evaluation"
+      ],
       "scenario-decomposition": [
+        "full-evaluation"
+      ],
+      "scientific-computing-extension": [
         "full-evaluation"
       ],
       "sdk-library-contract-design": [
@@ -796,7 +856,7 @@
       "status": "pass",
       "decision_rule_count": 2,
       "gotcha_count": 1,
-      "line_count": 68
+      "line_count": 72
     },
     {
       "name": "acceptance-criteria-builder",
@@ -814,9 +874,9 @@
       "path": "src/professional-skills/task-dag-planner/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 16,
+      "decision_rule_count": 17,
       "gotcha_count": 2,
-      "line_count": 89
+      "line_count": 92
     },
     {
       "name": "high-risk-design-review",
@@ -826,7 +886,7 @@
       "status": "pass",
       "decision_rule_count": 5,
       "gotcha_count": 3,
-      "line_count": 67
+      "line_count": 68
     },
     {
       "name": "engineering-artifact-review",
@@ -886,7 +946,7 @@
       "status": "pass",
       "decision_rule_count": 2,
       "gotcha_count": 4,
-      "line_count": 71
+      "line_count": 74
     },
     {
       "name": "backend-change-builder",
@@ -896,7 +956,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 68
+      "line_count": 69
     },
     {
       "name": "data-middleware-change-builder",
@@ -916,7 +976,7 @@
       "status": "pass",
       "decision_rule_count": 4,
       "gotcha_count": 3,
-      "line_count": 67
+      "line_count": 68
     },
     {
       "name": "quality-test-gate",
@@ -926,7 +986,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 2,
-      "line_count": 73
+      "line_count": 74
     },
     {
       "name": "security-privacy-gate",
@@ -976,7 +1036,7 @@
       "status": "pass",
       "decision_rule_count": 5,
       "gotcha_count": 3,
-      "line_count": 64
+      "line_count": 68
     },
     {
       "name": "change-documentation-gate",
@@ -984,9 +1044,9 @@
       "path": "src/professional-skills/change-documentation-gate/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 6,
       "gotcha_count": 3,
-      "line_count": 74
+      "line_count": 75
     },
     {
       "name": "installed-client-change-builder",
@@ -994,9 +1054,9 @@
       "path": "src/professional-skills/installed-client-change-builder/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 3,
+      "decision_rule_count": 5,
       "gotcha_count": 1,
-      "line_count": 63
+      "line_count": 68
     },
     {
       "name": "platform-infrastructure-change-builder",
@@ -1004,9 +1064,9 @@
       "path": "src/professional-skills/platform-infrastructure-change-builder/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 3,
+      "decision_rule_count": 4,
       "gotcha_count": 3,
-      "line_count": 67
+      "line_count": 70
     },
     {
       "name": "repository-tooling-change-builder",
@@ -1014,7 +1074,7 @@
       "path": "src/professional-skills/repository-tooling-change-builder/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 4,
+      "decision_rule_count": 5,
       "gotcha_count": 3,
       "line_count": 68
     },
@@ -1027,6 +1087,16 @@
       "decision_rule_count": 8,
       "gotcha_count": 7,
       "line_count": 89
+    },
+    {
+      "name": "library-tool-product-builder",
+      "kind": "professional",
+      "path": "src/professional-skills/library-tool-product-builder/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 5,
+      "gotcha_count": 3,
+      "line_count": 66
     },
     {
       "name": "requirement-clarification",
@@ -1154,9 +1224,9 @@
       "path": "src/foundation/capabilities/business-rule-extraction/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 52
+      "line_count": 53
     },
     {
       "name": "state-machine-modeling",
@@ -1236,7 +1306,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 5,
-      "line_count": 55
+      "line_count": 58
     },
     {
       "name": "event-driven-architecture",
@@ -1244,9 +1314,9 @@
       "path": "src/foundation/capabilities/event-driven-architecture/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 52
+      "line_count": 53
     },
     {
       "name": "architecture-tradeoff-analysis",
@@ -1296,7 +1366,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 2,
-      "line_count": 52
+      "line_count": 58
     },
     {
       "name": "error-code-design",
@@ -1314,9 +1384,9 @@
       "path": "src/foundation/capabilities/version-compatibility/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 3,
+      "decision_rule_count": 5,
       "gotcha_count": 1,
-      "line_count": 47
+      "line_count": 49
     },
     {
       "name": "data-migration-design",
@@ -1374,9 +1444,9 @@
       "path": "src/foundation/capabilities/frontend-api-integration/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 52
+      "line_count": 53
     },
     {
       "name": "frontend-testing",
@@ -1446,7 +1516,7 @@
       "status": "pass",
       "decision_rule_count": 4,
       "gotcha_count": 1,
-      "line_count": 47
+      "line_count": 49
     },
     {
       "name": "async-job-design",
@@ -1454,9 +1524,9 @@
       "path": "src/foundation/capabilities/async-job-design/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 52
+      "line_count": 53
     },
     {
       "name": "logging-error-handling",
@@ -1536,7 +1606,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 59
+      "line_count": 60
     },
     {
       "name": "threat-modeling",
@@ -1606,7 +1676,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 46
+      "line_count": 47
     },
     {
       "name": "unit-testing",
@@ -1616,7 +1686,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 53
+      "line_count": 54
     },
     {
       "name": "integration-testing",
@@ -1684,9 +1754,9 @@
       "path": "src/foundation/capabilities/profiling/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
-      "gotcha_count": 3,
-      "line_count": 52
+      "decision_rule_count": 8,
+      "gotcha_count": 4,
+      "line_count": 57
     },
     {
       "name": "concurrency-control",
@@ -1796,7 +1866,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 4,
-      "line_count": 72
+      "line_count": 73
     },
     {
       "name": "code-review",
@@ -1816,7 +1886,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 48
+      "line_count": 49
     },
     {
       "name": "documentation-generation",
@@ -1834,9 +1904,9 @@
       "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 52
+      "line_count": 54
     },
     {
       "name": "solution-optimality-evaluation",
@@ -1876,7 +1946,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 53
+      "line_count": 55
     },
     {
       "name": "language-testing-strategy",
@@ -1906,7 +1976,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 49
+      "line_count": 52
     },
     {
       "name": "go-professional-usage",
@@ -1926,7 +1996,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 4,
-      "line_count": 58
+      "line_count": 60
     },
     {
       "name": "typescript-professional-usage",
@@ -1946,7 +2016,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 4,
-      "line_count": 55
+      "line_count": 58
     },
     {
       "name": "rust-professional-usage",
@@ -2004,9 +2074,9 @@
       "path": "src/foundation/capabilities/cli-daemon-interface-design/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 6,
+      "decision_rule_count": 7,
       "gotcha_count": 4,
-      "line_count": 55
+      "line_count": 56
     },
     {
       "name": "file-storage-processing",
@@ -2056,7 +2126,7 @@
       "status": "pass",
       "decision_rule_count": 6,
       "gotcha_count": 5,
-      "line_count": 86
+      "line_count": 87
     },
     {
       "name": "code-clarity-maintainability",
@@ -2086,7 +2156,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 56
+      "line_count": 58
     },
     {
       "name": "dependency-wiring-lifecycle",
@@ -2096,7 +2166,7 @@
       "status": "pass",
       "decision_rule_count": 7,
       "gotcha_count": 3,
-      "line_count": 54
+      "line_count": 56
     },
     {
       "name": "algorithm-data-structure-selection",
@@ -2126,7 +2196,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 46
+      "line_count": 48
     },
     {
       "name": "model-boundary-mapping",
@@ -2136,7 +2206,7 @@
       "status": "pass",
       "decision_rule_count": 4,
       "gotcha_count": 1,
-      "line_count": 47
+      "line_count": 49
     },
     {
       "name": "data-side-effect-flow-tracing",
@@ -2176,7 +2246,7 @@
       "status": "pass",
       "decision_rule_count": 7,
       "gotcha_count": 3,
-      "line_count": 52
+      "line_count": 54
     },
     {
       "name": "minimal-correct-implementation",
@@ -2296,7 +2366,7 @@
       "status": "pass",
       "decision_rule_count": 7,
       "gotcha_count": 3,
-      "line_count": 53
+      "line_count": 60
     },
     {
       "name": "build-tool-professional-usage",
@@ -2306,7 +2376,7 @@
       "status": "pass",
       "decision_rule_count": 7,
       "gotcha_count": 1,
-      "line_count": 51
+      "line_count": 52
     },
     {
       "name": "linux-systems-professional-usage",
@@ -2316,7 +2386,7 @@
       "status": "pass",
       "decision_rule_count": 7,
       "gotcha_count": 4,
-      "line_count": 54
+      "line_count": 57
     },
     {
       "name": "network-protocol-gateway-usage",
@@ -2336,7 +2406,7 @@
       "status": "pass",
       "decision_rule_count": 7,
       "gotcha_count": 3,
-      "line_count": 54
+      "line_count": 57
     },
     {
       "name": "business-invariant-analysis",
@@ -2474,9 +2544,9 @@
       "path": "src/foundation/capabilities/filesystem-process-safety/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 6,
       "gotcha_count": 2,
-      "line_count": 61
+      "line_count": 62
     },
     {
       "name": "nodejs-runtime-professional-usage",
@@ -2529,6 +2599,76 @@
       "line_count": 52
     },
     {
+      "name": "numerical-correctness",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/numerical-correctness/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 8,
+      "gotcha_count": 4,
+      "line_count": 54
+    },
+    {
+      "name": "php-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/php-professional-usage/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "line_count": 53
+    },
+    {
+      "name": "ruby-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/ruby-professional-usage/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "line_count": 53
+    },
+    {
+      "name": "dart-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/dart-professional-usage/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "line_count": 53
+    },
+    {
+      "name": "beam-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/beam-professional-usage/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 8,
+      "gotcha_count": 4,
+      "line_count": 54
+    },
+    {
+      "name": "r-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/r-professional-usage/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "line_count": 53
+    },
+    {
+      "name": "julia-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/julia-professional-usage/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "line_count": 53
+    },
+    {
       "name": "web3-product-extension",
       "kind": "domain",
       "path": "src/domain-extensions/web3-product-extension/SKILL.md",
@@ -2546,7 +2686,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 55
+      "line_count": 59
     },
     {
       "name": "bigdata-product-extension",
@@ -2564,9 +2704,9 @@
       "path": "src/domain-extensions/iot-embedded-extension/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 6,
+      "decision_rule_count": 7,
       "gotcha_count": 1,
-      "line_count": 63
+      "line_count": 66
     },
     {
       "name": "payment-trading-extension",
@@ -2657,6 +2797,76 @@
       "decision_rule_count": 5,
       "gotcha_count": 1,
       "line_count": 75
+    },
+    {
+      "name": "saas-product-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/saas-product-extension/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 6,
+      "gotcha_count": 2,
+      "line_count": 63
+    },
+    {
+      "name": "hosted-app-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/hosted-app-extension/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 6,
+      "gotcha_count": 2,
+      "line_count": 64
+    },
+    {
+      "name": "commerce-fulfillment-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/commerce-fulfillment-extension/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 7,
+      "gotcha_count": 2,
+      "line_count": 63
+    },
+    {
+      "name": "realtime-media-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/realtime-media-extension/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 7,
+      "gotcha_count": 2,
+      "line_count": 64
+    },
+    {
+      "name": "game-simulation-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/game-simulation-extension/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 7,
+      "gotcha_count": 2,
+      "line_count": 64
+    },
+    {
+      "name": "graphics-compute-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/graphics-compute-extension/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 9,
+      "gotcha_count": 2,
+      "line_count": 68
+    },
+    {
+      "name": "scientific-computing-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/scientific-computing-extension/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 7,
+      "gotcha_count": 2,
+      "line_count": 63
     }
   ]
 }

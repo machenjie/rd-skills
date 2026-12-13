@@ -1,6 +1,6 @@
 ---
 name: logging-design-gate
-description: "Use `task-agent` for bounded logging changes or `review-agent` to independently assess placement, schema, severity, redaction, correlation, and signal tradeoffs. Skip work with no logging impact and self-review requests."
+description: "Use the `task-agent` role for bounded logging changes or the `review-agent` role to independently assess placement, schema, severity, redaction, correlation, and signal tradeoffs. Skip work with no logging impact and self-review requests."
 ---
 
 # logging-design-gate

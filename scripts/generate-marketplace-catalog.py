@@ -189,7 +189,7 @@ def render_catalog(payload: dict[str, Any]) -> str:
         "",
         "1. Start with Professional Skills when selecting a complete engineering judgment.",
         "   Use Foundation and Domain sections only for concrete Layer 3 signals.",
-        "2. Search by exact Skill name, Agent Profile, trigger signal, or delivery mode.",
+        "2. Search by exact Skill name, role, trigger signal, or delivery mode.",
         "   Discovery does not authorize loading a full catalog into one task.",
         "3. Confirm routing and install behavior in the source registries and generated manifest.",
         "   Use the owning documentation before making a product claim.",
@@ -201,7 +201,7 @@ def render_catalog(payload: dict[str, Any]) -> str:
         "- [Professional Skills](#professional-skills)",
         "- [Foundation Skills By Group](#foundation-skills-by-group)",
         "- [Domain Skills](#domain-skills)",
-        "- [Browse By Agent Profile](#browse-by-agent-profile)",
+        "- [Browse By Role](#browse-by-role)",
         "- [Browse By Trigger Signal](#browse-by-trigger-signal)",
         "- [Browse By Runtime Delivery](#browse-by-runtime-delivery)",
         "",
@@ -237,7 +237,7 @@ def render_catalog(payload: dict[str, Any]) -> str:
     for item in _items(payload, "control_skill"):
         lines.extend([f"### `{item['name']}`", ""])
         _append_text_field(lines, "Summary", item["summary"])
-        _append_name_field(lines, "Agent Profiles", item["role_support"])
+        _append_name_field(lines, "Roles", item["role_support"])
         _append_delivery_field(lines, index, str(item["name"]))
         lines.append("")
 
@@ -251,7 +251,7 @@ def render_catalog(payload: dict[str, Any]) -> str:
     for item in _items(payload, "professional_skill"):
         lines.extend([f"### `{item['name']}`", ""])
         _append_text_field(lines, "Summary", item["summary"])
-        _append_name_field(lines, "Agent Profiles", item["role_support"])
+        _append_name_field(lines, "Roles", item["role_support"])
         lines.append(f"- Task routable: `{str(item['task_routable']).lower()}`")
         _append_text_values(lines, "Trigger signals", item["trigger_signals"])
         _append_name_field(
@@ -273,7 +273,7 @@ def render_catalog(payload: dict[str, Any]) -> str:
         for item in skills:
             lines.extend([f"#### `{item['name']}`", ""])
             lines.append(f"- Delivery scope: `{item['delivery_scope']}`")
-            _append_name_field(lines, "Agent Profiles", item["role_support"])
+            _append_name_field(lines, "Roles", item["role_support"])
             _append_name_field(lines, "Used by", item["used_by"])
             _append_text_values(lines, "Trigger signals", item["trigger_signals"])
             lines.append("")
@@ -287,12 +287,12 @@ def render_catalog(payload: dict[str, Any]) -> str:
     for item in _items(payload, "domain_skill"):
         lines.extend([f"### `{item['name']}`", ""])
         _append_text_field(lines, "Summary", item["summary"])
-        _append_name_field(lines, "Agent Profiles", item["role_support"])
+        _append_name_field(lines, "Roles", item["role_support"])
         _append_name_field(lines, "Used by", item["used_by"])
         _append_delivery_field(lines, index, str(item["name"]))
         lines.append("")
 
-    lines.extend(["", "## Browse By Agent Profile", ""])
+    lines.extend(["", "## Browse By Role", ""])
     for role, names in _browse_by(all_items, "role_support").items():
         _render_name_group(lines, f"`{role}`", names)
 

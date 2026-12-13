@@ -59,8 +59,6 @@ def _build_runtime_subject(subject: Path) -> Path:
         DIST_DIR=subject / "dist",
         UNIVERSAL_SKILLS_ROOT=rebased(build.UNIVERSAL_SKILLS_ROOT),
         OPENAI_ZIP_DIR=rebased(build.OPENAI_ZIP_DIR),
-        PROFILE_SOURCE=rebased(build.PROFILE_SOURCE),
-        HOST_ENFORCEMENT_SOURCE=rebased(build.HOST_ENFORCEMENT_SOURCE),
         CONTROL_PROMPT_SOURCE=rebased(build.CONTROL_PROMPT_SOURCE),
         CORE_CONTRACTS_PATH=rebased(build.CORE_CONTRACTS_PATH),
         LAYER_SOURCE_ROOTS={
@@ -68,17 +66,13 @@ def _build_runtime_subject(subject: Path) -> Path:
             for layer, path in build.LAYER_SOURCE_ROOTS.items()
         },
         AGENT_SKILL_ROOTS=tuple(rebased(path) for path in build.AGENT_SKILL_ROOTS),
-        AGENT_PROFILE_OUTPUTS=tuple(
-            (platform, rebased(path))
-            for platform, path in build.AGENT_PROFILE_OUTPUTS
-        ),
     ):
         result = build.build_profile(build.RUNTIME_PROFILE)
 
     if (
         result["top_level_count"] != 27
         or result["compiled_layer3_reference_count"] != 168
-        or result["agent_profile_count"] != 4
+        or {p.stem for p in (subject / "dist/universal/skills/recommended/engineering-control-plane/references").glob("*-agent.md")} != {"main-control-agent"}
     ):
         raise AssertionError(f"temporary Runtime build is incomplete: {result}")
 

@@ -407,7 +407,7 @@ def validate_payload(
         errors.extend(_role_map_errors(item, "output_contract_by_role", label))
         roles = item.get("role_support")
         if isinstance(roles, list) and not set(roles).issubset(ALLOWED_ROLES):
-            errors.append(f"{label}.role_support contains a non-static Agent Profile")
+            errors.append(f"{label}.role_support contains an unknown role ID")
         group = item.get("group")
         if group is not None and (not isinstance(group, str) or not group.strip()):
             errors.append(f"{label}.group must be a non-empty string or null")

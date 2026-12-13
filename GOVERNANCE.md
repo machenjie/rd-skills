@@ -42,8 +42,8 @@ A maintainer should recuse themselves from final decisions when they have a dire
 ## License Decision
 
 The root [LICENSE](LICENSE) is the repository's MIT legal grant for source,
-tooling, validation, build, package, installer, and generated Skill or Agent
-Profile artifacts unless a file states otherwise. Repository license metadata
+tooling, validation, build, package, installer, and generated Skill and role
+prompt artifacts unless a file states otherwise. Repository license metadata
 and generated Skill frontmatter are separate contracts; build and installation
 preserve the generated frontmatter.
 
@@ -105,7 +105,7 @@ refresh current evidence.
   and the Direct pressure fixtures.
 - **Closure evidence:** Direct eligibility is explicit, local, and known; six
   unresolved boundaries route to Analyzed Work, with four distinct negative
-  fixtures. Supported Profiles and the showcase are current; the canonical Main
+  fixtures. Supported roles and the showcase are current; the canonical Main
   prompt remains within its source budget. The current rendered-budget
   conclusion is `pass` under the
   [budget authority](#rendered-context-budget-authority); current totals,
@@ -125,8 +125,8 @@ refresh current evidence.
   pre-edit inspection, measurable acceptance, bugfix same-pattern scan,
   reuse/placement check, and minimal-correct-change guards.
 - **Authoritative owner / scope:** the common control contract in
-  `src/control-model/core-contracts.json`, Task Profile instructions in
-  `src/agent-profiles/role-agents.json`, control templates, and every
+  `src/control-model/core-contracts.json`, Task prompt instructions in
+  `src/control-prompts/task-agent.md`, control templates, and every
   task-routable Professional Skill in `src/registry/professional-skills.yaml`.
 - **Acceptance:** Before editing, every Direct route verifies the owning
   implementation, relevant existing tests, minimum caller/consumer path,
@@ -137,17 +137,17 @@ refresh current evidence.
   contract requires reuse before new structure, owner-local placement, no
   public API created only for testing, and the smallest complete change; it
   stops or returns to analysis when any required fact or boundary is unknown.
-- **Targeted validation:** `python3 scripts/validate-agent-profiles.py`,
+- **Targeted validation:** `python3 scripts/validate-role-prompts.py`,
   `python3 scripts/validate-task-contracts.py`,
   `python3 scripts/validate-professional-routing-coverage.py`, and
   `python3 scripts/eval-agent-lightweight.py`.
 - **Closure evidence:** The authoritative
-  [implementation-discipline Core profile projection](src/control-model/core-contracts.json)
+  [implementation-discipline Core role projection](src/control-model/core-contracts.json)
   projects only to `task-agent`. The same Core source owns the role-specific
-  Profile instruction maximum, so Governance does not repeat either current
+  prompt instruction maximum, so Governance does not repeat either current
   count. The
-  [Profile validation test module](tests/scripts/test_validate_agent_profiles.py)
-  is authoritative for the current profile projection and maximum result, and
+  [Role prompt validation test module](tests/scripts/test_validate_role_prompts.py)
+  is authoritative for the current prompt projection and maximum result, and
   the
   [lightweight evaluator test module](tests/scripts/test_eval_agent_lightweight.py)
   is authoritative for the current normal-route and guard-mutation result.
@@ -174,7 +174,7 @@ refresh current evidence.
   available oracle, and current proof follows the final material edit.
 - **Authoritative owner / scope:** the schema-2 implementation-discipline Core
   contract in `src/control-model/core-contracts.json` is the single Guard G
-  owner. The Task Profile, task-routable Skills, control templates, validators,
+  owner. The Task prompt, task-routable Skills, control templates, validators,
   and full-trajectory fixtures are validated projections and consumers.
 - **Acceptance:** The contract records one approach, its reason, oracle,
   evidence, and proof boundary, and rejects fixed test-layer recipes. Valid Red
@@ -183,7 +183,7 @@ refresh current evidence.
   that merely turn Red Green. Existing-proof-only requires fresh mechanism
   coverage; non-test validation is limited to named non-testable change kinds.
   Derived high-risk inputs cannot be omitted, misreported, or downgraded.
-- **Targeted validation:** `python3 scripts/validate-agent-profiles.py`,
+- **Targeted validation:** `python3 scripts/validate-role-prompts.py`,
   `python3 scripts/validate-task-contracts.py`,
   `python3 scripts/validate-capabilities.py`, and
   `python3 scripts/eval-agent-lightweight.py`.
@@ -196,10 +196,10 @@ refresh current evidence.
   material edit. Derived high-risk bindings fail closed against missing or
   downgraded risk. Fifteen adaptive-testing controls and the full-path negative
   fixtures pass. The
-  [Core role-specific Profile instruction maximum](src/control-model/core-contracts.json),
-  [Task Profile source](src/agent-profiles/role-agents.json), and
-  [Profile validation test module](tests/scripts/test_validate_agent_profiles.py)
-  are authoritative for the current profile limit, projection, and validation
+  [Core role-specific prompt instruction maximum](src/control-model/core-contracts.json),
+  [Task prompt source](src/control-prompts/task-agent.md), and
+  [Role prompt validation test module](tests/scripts/test_validate_role_prompts.py)
+  are authoritative for the current prompt limit, projection, and validation
   result; Governance does not copy the current rule count. Independent
   re-review is `PASS`.
 - **Dependency:** RDS-002 and RDS-005.
@@ -254,14 +254,14 @@ refresh current evidence.
   independent review obligations remain explicit for L5.
 - **Authoritative owner / scope:** execution-level and visible-evidence data
   in `src/control-model/core-contracts.json`, the main control prompt, the four
-  Agent Profiles, control templates, and their validators/evals.
+  role prompts, control templates, and their validators/evals.
 - **Acceptance:** The heavy execution-level manifest, identity, adapter, path,
   history, transition, and validation-attempt state system is removed. The
   `Level` / `Basis` projection, conditional L5 evidence, nine-field Evidence
   Ledger, lightweight `retry_policy`, and non-bypassable formal-release
   evidence remain.
 - **Targeted validation:** `python3 scripts/validate-control-plane-prompt.py`,
-  `python3 scripts/validate-agent-profiles.py`,
+  `python3 scripts/validate-role-prompts.py`,
   `python3 scripts/validate-task-contracts.py`,
   `python3 scripts/eval-agent-lightweight.py`, and
   `python3 scripts/eval-rendered-context-budget.py`.
@@ -277,7 +277,7 @@ refresh current evidence.
 - **Status:** `resolved`
 - **Sections:** authoritative final requirements §3; prior
   audit category: layer ownership and duplication.
-- **Requirement:** Remove or narrow the duplicated Control/Profile/general
+- **Requirement:** Remove or narrow the duplicated Control/role/general
   rules in `agent-execution-discipline`, `agent-tool-permission-sandbox`,
   `task-context-selection`, `task-handoff-context`,
   `task-dag-decomposition`, and `targeted-validation-selection`.
@@ -286,7 +286,7 @@ refresh current evidence.
   `src/registry/foundation-skills.yaml`, and Professional owners that compile
   them.
 - **Acceptance:** Each surviving package owns a distinct professional decision;
-  Control/Profile rules have one authority, registry routes and output
+  Control/role rules have one authority, registry routes and output
   contracts remain complete, and normal builds contain no duplicate control
   instruction under a Foundation name.
 - **Targeted validation:** `python3 scripts/validate-capabilities.py`,
@@ -327,7 +327,7 @@ refresh current evidence.
     semantic-anchor, and direct-projection contract passes 6/6 tests, and
     independent review is `PASS`.
 - **Closure evidence:** All six exact subitems are resolved, and every retained
-  package owns a distinct professional decision. Control/Profile ownership was
+  package owns a distinct professional decision. Control/role ownership was
   removed while registry ownership, routing, and output contracts remained
   intact; all focused independent reviews are `PASS`. A post-closure capability
   drift repair restored canonical trigger boundaries for
@@ -379,7 +379,7 @@ refresh current evidence.
 - **Sections:** authoritative final requirements §§2 and 3; prior
   audit category: AI readability and compound decisions.
 - **Requirement:** Split compound decision bullets in the payment and Web3
-  Domain Skills without moving domain authority into Control or Profiles.
+  Domain Skills without moving domain authority into Control or role prompts.
 - **Authoritative owner / scope:**
   `src/domain-extensions/payment-trading-extension/SKILL.md`,
   `src/domain-extensions/web3-product-extension/SKILL.md`, and their registries.

@@ -6,19 +6,19 @@
 
 ## Scope
 
-- Affected Skill layers, Agent Profiles, registries, docs, installers, scripts, tests, or evals:
+- Affected Skill layers, role prompts, registries, docs, installers, scripts, tests, or evals:
 - Fixed Runtime affected: yes / no; if yes, describe the top-level or JIT delivery change
-- Four Agent Profiles affected: main control / analysis / task / review / none
+- Four role prompts affected: main control / analysis / task / review / none
 - Agent hosts affected: `codex` / `claude` / `copilot` / `antigravity` / `cline` / `openai-api` / none
 - Non-goals:
 
 ## Architecture Boundary
 
-- [ ] Preserves one control prompt, four Agent Profiles, and three Skill layers.
+- [ ] Preserves four role prompts (one control and three worker prompts) and three Skill layers.
 - [ ] Does not install `src/` or source registries.
 - [ ] Does not add executable interception, internal task/evidence state, hidden Skill packaging, or a second sandbox/workspace manager.
 - [ ] Does not add personal-content ingestion or toolbox mappings.
-- [ ] Routes one primary Professional Skill per task and only triggered Layer 3 guidance.
+- [ ] Selects one primary Professional Skill per coordinated assignment. Direct use may combine available Skills. Loads only triggered Layer 3 guidance and needed References.
 
 ## Validation
 

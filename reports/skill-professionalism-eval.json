@@ -26,6 +26,7 @@
       "authentication-security",
       "backend-change-builder",
       "backup-recovery",
+      "beam-professional-usage",
       "bigdata-product-extension",
       "build-tool-professional-usage",
       "business-invariant-analysis",
@@ -42,6 +43,7 @@
       "code-clarity-maintainability",
       "code-element-professionalism",
       "code-review",
+      "commerce-fulfillment-extension",
       "concurrency-control",
       "configuration-runtime-policy",
       "consumer-impact-analysis",
@@ -52,6 +54,7 @@
       "cross-platform-client-extension",
       "cryptography-key-lifecycle",
       "csharp-dotnet-professional-usage",
+      "dart-professional-usage",
       "data-api-contract-changer",
       "data-format-contract-usage",
       "data-middleware-change-builder",
@@ -86,9 +89,12 @@
       "frontend-api-integration",
       "frontend-change-builder",
       "frontend-testing",
+      "game-simulation-extension",
       "git-professional-usage",
       "go-professional-usage",
+      "graphics-compute-extension",
       "high-risk-design-review",
+      "hosted-app-extension",
       "i18n-timezone-money-safety",
       "idempotency-retry-design",
       "implementation-structure-design",
@@ -104,6 +110,7 @@
       "ios-ipados-platform-extension",
       "iot-embedded-extension",
       "java-jvm-professional-usage",
+      "julia-professional-usage",
       "kotlin-professional-usage",
       "kubernetes-gateway",
       "language-idiom-enforcement",
@@ -111,6 +118,7 @@
       "language-runtime-selection",
       "language-testing-strategy",
       "layered-architecture-design",
+      "library-tool-product-builder",
       "linux-desktop-platform-extension",
       "linux-systems-professional-usage",
       "logging-design-gate",
@@ -126,6 +134,7 @@
       "nodejs-runtime-professional-usage",
       "non-goal-boundary-definition",
       "nosql-database",
+      "numerical-correctness",
       "observability",
       "observable-action-sequence-analysis",
       "offline-sync-conflict-resolution",
@@ -134,6 +143,7 @@
       "payment-trading-extension",
       "performance-budgeting",
       "permission-boundary-modeling",
+      "php-professional-usage",
       "plan-execution-consistency",
       "platform-infrastructure-change-builder",
       "powershell-professional-usage",
@@ -143,6 +153,8 @@
       "prototype-description",
       "python-professional-usage",
       "quality-test-gate",
+      "r-professional-usage",
+      "realtime-media-extension",
       "refactoring",
       "regression-testing",
       "relational-database",
@@ -156,8 +168,11 @@
       "requirement-clarification",
       "requirement-structuring",
       "routing-navigation-design",
+      "ruby-professional-usage",
       "rust-professional-usage",
+      "saas-product-extension",
       "scenario-decomposition",
+      "scientific-computing-extension",
       "sdk-library-contract-design",
       "search-analytics-design",
       "secret-configuration-security",
@@ -258,6 +273,9 @@
       "backup-recovery": [
         "full-evaluation"
       ],
+      "beam-professional-usage": [
+        "full-evaluation"
+      ],
       "bigdata-product-extension": [
         "full-evaluation"
       ],
@@ -306,6 +324,9 @@
       "code-review": [
         "full-evaluation"
       ],
+      "commerce-fulfillment-extension": [
+        "full-evaluation"
+      ],
       "concurrency-control": [
         "full-evaluation"
       ],
@@ -334,6 +355,9 @@
         "full-evaluation"
       ],
       "csharp-dotnet-professional-usage": [
+        "full-evaluation"
+      ],
+      "dart-professional-usage": [
         "full-evaluation"
       ],
       "data-api-contract-changer": [
@@ -438,13 +462,22 @@
       "frontend-testing": [
         "full-evaluation"
       ],
+      "game-simulation-extension": [
+        "full-evaluation"
+      ],
       "git-professional-usage": [
         "full-evaluation"
       ],
       "go-professional-usage": [
         "full-evaluation"
       ],
+      "graphics-compute-extension": [
+        "full-evaluation"
+      ],
       "high-risk-design-review": [
+        "full-evaluation"
+      ],
+      "hosted-app-extension": [
         "full-evaluation"
       ],
       "i18n-timezone-money-safety": [
@@ -492,6 +525,9 @@
       "java-jvm-professional-usage": [
         "full-evaluation"
       ],
+      "julia-professional-usage": [
+        "full-evaluation"
+      ],
       "kotlin-professional-usage": [
         "full-evaluation"
       ],
@@ -511,6 +547,9 @@
         "full-evaluation"
       ],
       "layered-architecture-design": [
+        "full-evaluation"
+      ],
+      "library-tool-product-builder": [
         "full-evaluation"
       ],
       "linux-desktop-platform-extension": [
@@ -558,6 +597,9 @@
       "nosql-database": [
         "full-evaluation"
       ],
+      "numerical-correctness": [
+        "full-evaluation"
+      ],
       "observability": [
         "full-evaluation"
       ],
@@ -580,6 +622,9 @@
         "full-evaluation"
       ],
       "permission-boundary-modeling": [
+        "full-evaluation"
+      ],
+      "php-professional-usage": [
         "full-evaluation"
       ],
       "plan-execution-consistency": [
@@ -607,6 +652,12 @@
         "full-evaluation"
       ],
       "quality-test-gate": [
+        "full-evaluation"
+      ],
+      "r-professional-usage": [
+        "full-evaluation"
+      ],
+      "realtime-media-extension": [
         "full-evaluation"
       ],
       "refactoring": [
@@ -648,10 +699,19 @@
       "routing-navigation-design": [
         "full-evaluation"
       ],
+      "ruby-professional-usage": [
+        "full-evaluation"
+      ],
       "rust-professional-usage": [
         "full-evaluation"
       ],
+      "saas-product-extension": [
+        "full-evaluation"
+      ],
       "scenario-decomposition": [
+        "full-evaluation"
+      ],
+      "scientific-computing-extension": [
         "full-evaluation"
       ],
       "sdk-library-contract-design": [
@@ -771,12 +831,12 @@
     "Scores measure source and registry completeness, not engineering accuracy.",
     "Efficiency and adoption thresholds are not evaluated by this command."
   ],
-  "skills_checked": 189,
+  "skills_checked": 204,
   "counts_by_kind": {
     "control": 1,
-    "professional": 25,
-    "foundation": 150,
-    "domain": 13
+    "professional": 26,
+    "foundation": 157,
+    "domain": 20
   },
   "error_count": 0,
   "warning_count": 0,
@@ -827,7 +887,7 @@
       ],
       "anti_trigger_signals": [
         "task already belongs to one dispatched analysis, task, or review agent",
-        "request requires the current agent to implement or review directly"
+        "the current assignment already specifies the role prompt and route"
       ],
       "layer3_candidates": [],
       "line_count": 39,
@@ -915,11 +975,12 @@
       "trigger_signals": [
         "implementation-preparation when the user requests design or evidence leaves an important implementation decision unresolved",
         "diagnosis-only for verified cause analysis",
-        "source-backed-answer for a repository-dependent engineering question"
+        "source-backed-answer for a repository-dependent engineering question",
+        "technical-investigation for external facts, version compatibility, options, or feasibility"
       ],
       "anti_trigger_signals": [
         "implementation whose remaining unknowns are local owner, file, test, or caller discovery",
-        "source-free question",
+        "question fully answered by supplied facts",
         "accepted Engineering Brief already exists and the user explicitly requests one narrow artifact analysis",
         "module-boundary placement decision",
         "dependency-direction placement decision"
@@ -971,13 +1032,29 @@
         "java-jvm-professional-usage",
         "kotlin-professional-usage",
         "csharp-dotnet-professional-usage",
-        "swift-professional-usage"
+        "swift-professional-usage",
+        "numerical-correctness",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "dart-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage",
+        "saas-product-extension",
+        "hosted-app-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "search-analytics-design",
+        "data-format-contract-usage"
       ],
-      "line_count": 68,
+      "line_count": 72,
       "decision_rule_count": 2,
       "gotcha_count": 1,
-      "reference_count": 7,
-      "routing_coverage_count": 98,
+      "reference_count": 9,
+      "routing_coverage_count": 96,
       "benchmark_coverage_count": 2
     },
     {
@@ -1067,8 +1144,8 @@
         "task-dag-decomposition",
         "release-rollback"
       ],
-      "line_count": 89,
-      "decision_rule_count": 16,
+      "line_count": 92,
+      "decision_rule_count": 17,
       "gotcha_count": 2,
       "reference_count": 4,
       "routing_coverage_count": 1,
@@ -1118,7 +1195,7 @@
         "technology-stack-selection",
         "module-boundary-design"
       ],
-      "line_count": 67,
+      "line_count": 68,
       "decision_rule_count": 5,
       "gotcha_count": 3,
       "reference_count": 1,
@@ -1265,13 +1342,16 @@
         "business-invariant-analysis",
         "domain-event-modeling",
         "use-case-modeling",
-        "windows-platform-extension"
+        "windows-platform-extension",
+        "payment-trading-extension",
+        "saas-product-extension",
+        "commerce-fulfillment-extension"
       ],
       "line_count": 70,
       "decision_rule_count": 4,
       "gotcha_count": 3,
       "reference_count": 4,
-      "routing_coverage_count": 3,
+      "routing_coverage_count": 4,
       "benchmark_coverage_count": 1
     },
     {
@@ -1386,7 +1466,7 @@
       "decision_rule_count": 5,
       "gotcha_count": 2,
       "reference_count": 4,
-      "routing_coverage_count": 4,
+      "routing_coverage_count": 7,
       "benchmark_coverage_count": 2
     },
     {
@@ -1437,13 +1517,24 @@
         "web-platform-professional-usage",
         "ai-product-extension",
         "configuration-runtime-policy",
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "offline-sync-conflict-resolution",
+        "project-initialization",
+        "git-professional-usage",
+        "build-tool-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "failure-diagnosis",
+        "numerical-correctness",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension"
       ],
-      "line_count": 71,
+      "line_count": 74,
       "decision_rule_count": 2,
       "gotcha_count": 4,
-      "reference_count": 11,
-      "routing_coverage_count": 10,
+      "reference_count": 14,
+      "routing_coverage_count": 21,
       "benchmark_coverage_count": 2
     },
     {
@@ -1475,7 +1566,8 @@
       ],
       "trigger_signals": [
         "backend behavior change",
-        "service or worker change"
+        "service or worker change",
+        "local native or firmware runtime implementation"
       ],
       "anti_trigger_signals": [
         "frontend only",
@@ -1521,13 +1613,34 @@
         "dependency-vulnerability-scanning",
         "typescript-professional-usage",
         "rust-professional-usage",
-        "cpp-professional-usage"
+        "cpp-professional-usage",
+        "iot-embedded-extension",
+        "swift-professional-usage",
+        "project-initialization",
+        "git-professional-usage",
+        "build-tool-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "numerical-correctness",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage",
+        "saas-product-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "data-format-contract-usage",
+        "dart-professional-usage"
       ],
-      "line_count": 68,
+      "line_count": 69,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 6,
-      "routing_coverage_count": 28,
+      "routing_coverage_count": 70,
       "benchmark_coverage_count": 11
     },
     {
@@ -1587,13 +1700,16 @@
         "search-analytics-design",
         "distributed-workflow-consistency",
         "configuration-runtime-policy",
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "message-queue-design",
+        "saas-product-extension",
+        "commerce-fulfillment-extension"
       ],
       "line_count": 65,
       "decision_rule_count": 3,
       "gotcha_count": 3,
       "reference_count": 4,
-      "routing_coverage_count": 7,
+      "routing_coverage_count": 8,
       "benchmark_coverage_count": 5
     },
     {
@@ -1625,12 +1741,12 @@
         "task-agent"
       ],
       "trigger_signals": [
-        "cross worker merge",
-        "external integration change",
-        "shared contract alignment"
+        "internal runtime component or external provider integration change",
+        "producer-consumer shared contract or delivery boundary alignment"
       ],
       "anti_trigger_signals": [
         "isolated change with no integration edge",
+        "merging AI task or worker outputs without a runtime integration boundary",
         "unrelated source inspection"
       ],
       "layer3_candidates": [
@@ -1643,13 +1759,19 @@
         "web3-product-extension",
         "ai-product-extension",
         "configuration-runtime-policy",
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "payment-trading-extension",
+        "saas-product-extension",
+        "hosted-app-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "data-format-contract-usage"
       ],
-      "line_count": 67,
+      "line_count": 68,
       "decision_rule_count": 4,
       "gotcha_count": 3,
-      "reference_count": 3,
-      "routing_coverage_count": 3,
+      "reference_count": 4,
+      "routing_coverage_count": 7,
       "benchmark_coverage_count": 2
     },
     {
@@ -1682,11 +1804,12 @@
         "review-agent"
       ],
       "trigger_signals": [
-        "changed behavior needs proof",
-        "validation freshness required"
+        "standalone test implementation or validation strategy",
+        "test fixtures, mocks, or validation infrastructure are the changed owner",
+        "explicit proof coverage or current validation, even without production edits"
       ],
       "anti_trigger_signals": [
-        "no material change",
+        "tests or fresh validation are supporting obligations of a production implementation",
         "validation already fresh and complete"
       ],
       "layer3_candidates": [
@@ -1701,13 +1824,23 @@
         "testability-seam-design",
         "targeted-validation-selection",
         "client-application-testing",
-        "bigdata-product-extension"
+        "bigdata-product-extension",
+        "ai-product-extension",
+        "numerical-correctness",
+        "saas-product-extension",
+        "hosted-app-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "search-analytics-design"
       ],
-      "line_count": 73,
+      "line_count": 74,
       "decision_rule_count": 3,
       "gotcha_count": 2,
       "reference_count": 4,
-      "routing_coverage_count": 2,
+      "routing_coverage_count": 7,
       "benchmark_coverage_count": 5
     },
     {
@@ -1771,7 +1904,8 @@
         "cloud-platform-extension",
         "tenant-isolation",
         "cryptography-key-lifecycle",
-        "audit-evidence-integrity"
+        "audit-evidence-integrity",
+        "hosted-app-extension"
       ],
       "line_count": 78,
       "decision_rule_count": 4,
@@ -1833,7 +1967,8 @@
         "linux-systems-professional-usage",
         "network-protocol-gateway-usage",
         "profiling",
-        "cloud-platform-extension"
+        "cloud-platform-extension",
+        "ai-product-extension"
       ],
       "line_count": 75,
       "decision_rule_count": 3,
@@ -1979,10 +2114,12 @@
       ],
       "trigger_signals": [
         "implementation diff ready",
-        "repair diff ready for re-review"
+        "repair diff ready for re-review",
+        "snapshot-audit with a fixed commit or snapshot, paths, questions, and depth"
       ],
       "anti_trigger_signals": [
-        "no actual diff",
+        "no bounded diff or code snapshot",
+        "module explanation without an audit question",
         "reviewer implemented changed scope"
       ],
       "layer3_candidates": [
@@ -2017,13 +2154,28 @@
         "java-jvm-professional-usage",
         "kotlin-professional-usage",
         "csharp-dotnet-professional-usage",
-        "swift-professional-usage"
+        "swift-professional-usage",
+        "numerical-correctness",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "dart-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage",
+        "saas-product-extension",
+        "hosted-app-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "data-format-contract-usage"
       ],
-      "line_count": 64,
+      "line_count": 68,
       "decision_rule_count": 5,
       "gotcha_count": 3,
-      "reference_count": 5,
-      "routing_coverage_count": 14,
+      "reference_count": 6,
+      "routing_coverage_count": 18,
       "benchmark_coverage_count": 5
     },
     {
@@ -2055,11 +2207,11 @@
         "review-agent"
       ],
       "trigger_signals": [
-        "public behavior or operator workflow changed",
-        "documentation impact"
+        "standalone documentation creation, editing, or review",
+        "documentation impact from public behavior or operator workflow changes"
       ],
       "anti_trigger_signals": [
-        "no audience facing change",
+        "implementation-only work with no documentation task",
         "self review request"
       ],
       "layer3_candidates": [
@@ -2067,10 +2219,10 @@
         "consumer-impact-analysis",
         "api-contract-design"
       ],
-      "line_count": 74,
-      "decision_rule_count": 5,
+      "line_count": 75,
+      "decision_rule_count": 6,
       "gotcha_count": 3,
-      "reference_count": 4,
+      "reference_count": 5,
       "routing_coverage_count": 4,
       "benchmark_coverage_count": 0
     },
@@ -2104,10 +2256,11 @@
       "trigger_signals": [
         "installed client implementation",
         "Android iOS iPadOS Windows macOS or Linux desktop application change",
-        "Flutter React Native Electron Tauri Qt .NET MAUI or Kotlin Multiplatform client change"
+        "Flutter React Native Electron Tauri Qt .NET MAUI or Kotlin Multiplatform client change",
+        "hosted-client implementation for browser extension IDE extension or mini-program lifecycle and capability contracts"
       ],
       "anti_trigger_signals": [
-        "browser or PWA-only change",
+        "ordinary browser or PWA-only change without an extension host contract",
         "backend or infrastructure change",
         "documentation-only change or multi-task planning",
         "production release store approval rollback approval or independent review"
@@ -2135,13 +2288,25 @@
         "typescript-professional-usage",
         "nodejs-runtime-professional-usage",
         "rust-professional-usage",
-        "cpp-professional-usage"
+        "cpp-professional-usage",
+        "project-initialization",
+        "git-professional-usage",
+        "build-tool-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "failure-diagnosis",
+        "numerical-correctness",
+        "dart-professional-usage",
+        "hosted-app-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension"
       ],
-      "line_count": 63,
-      "decision_rule_count": 3,
+      "line_count": 68,
+      "decision_rule_count": 5,
       "gotcha_count": 1,
       "reference_count": 8,
-      "routing_coverage_count": 10,
+      "routing_coverage_count": 14,
       "benchmark_coverage_count": 1
     },
     {
@@ -2187,13 +2352,14 @@
         "powershell-professional-usage",
         "cloud-platform-extension",
         "configuration-runtime-policy",
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "ai-product-extension"
       ],
-      "line_count": 67,
-      "decision_rule_count": 3,
+      "line_count": 70,
+      "decision_rule_count": 4,
       "gotcha_count": 3,
       "reference_count": 2,
-      "routing_coverage_count": 3,
+      "routing_coverage_count": 5,
       "benchmark_coverage_count": 0
     },
     {
@@ -2224,15 +2390,14 @@
         "task-agent"
       ],
       "trigger_signals": [
-        "one bounded repository code generator, compiler plugin, linter, formatter, harness, internal CLI, build or monorepo automation, or maintenance utility change",
-        "a direct task whose primary consumers are repository developers, tests, builds, or local automation"
+        "Tool source: generators, compiler plugins, harnesses, internal CLIs, and automation",
+        "Workspace/build: bootstrap, toolchains, build graphs, dependencies, and CI compilation configuration",
+        "Git collaboration: branches, rebase, conflicts, and authorized history recovery"
       ],
       "anti_trigger_signals": [
-        "backend service, product behavior, or business logic",
-        "build-graph or build-configuration-only work with no repository-tool source change",
-        "documentation-only work",
-        "production mutation, deployment, release, or rollback",
-        "independent review, task decomposition, planning, routing, or control"
+        "Product behavior, cloud resources, or runner infrastructure",
+        "Production release, promotion, or rollback decisions",
+        "An incidental build or Git operation inside an already owned feature task"
       ],
       "layer3_candidates": [
         "build-tool-professional-usage",
@@ -2253,13 +2418,24 @@
         "kotlin-professional-usage",
         "csharp-dotnet-professional-usage",
         "swift-professional-usage",
-        "low-level-systems-extension"
+        "low-level-systems-extension",
+        "project-initialization",
+        "git-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "failure-diagnosis",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "dart-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage"
       ],
       "line_count": 68,
-      "decision_rule_count": 4,
+      "decision_rule_count": 5,
       "gotcha_count": 3,
-      "reference_count": 3,
-      "routing_coverage_count": 8,
+      "reference_count": 4,
+      "routing_coverage_count": 15,
       "benchmark_coverage_count": 0
     },
     {
@@ -2310,6 +2486,87 @@
       "gotcha_count": 7,
       "reference_count": 2,
       "routing_coverage_count": 1,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "library-tool-product-builder",
+      "kind": "professional",
+      "path": "src/professional-skills/library-tool-product-builder/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "task-agent"
+      ],
+      "trigger_signals": [
+        "Library algorithms, SDK internals, public CLI features, and developer tool defects",
+        "Resource or lifecycle repairs that preserve the agreed public contract"
+      ],
+      "anti_trigger_signals": [
+        "Repository-only generators, plugins, harnesses, or automation",
+        "Services, workers, native runtimes, or firmware",
+        "Public API, cancellation, compatibility, or schema contract changes",
+        "Production release, promotion, or rollback decisions"
+      ],
+      "layer3_candidates": [
+        "project-initialization",
+        "git-professional-usage",
+        "build-tool-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "sdk-library-contract-design",
+        "cli-daemon-interface-design",
+        "filesystem-process-safety",
+        "failure-diagnosis",
+        "regression-testing",
+        "contract-testing",
+        "version-compatibility",
+        "data-format-contract-usage",
+        "python-professional-usage",
+        "typescript-professional-usage",
+        "nodejs-runtime-professional-usage",
+        "go-professional-usage",
+        "java-jvm-professional-usage",
+        "kotlin-professional-usage",
+        "csharp-dotnet-professional-usage",
+        "swift-professional-usage",
+        "rust-professional-usage",
+        "cpp-professional-usage",
+        "numerical-correctness",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "dart-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "ai-product-extension"
+      ],
+      "line_count": 66,
+      "decision_rule_count": 5,
+      "gotcha_count": 3,
+      "reference_count": 1,
+      "routing_coverage_count": 9,
       "benchmark_coverage_count": 0
     },
     {
@@ -2794,8 +3051,8 @@
         "no task-local business rule extraction decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 52,
-      "decision_rule_count": 7,
+      "line_count": 53,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 1,
@@ -3093,7 +3350,7 @@
         "no task-local microservice splitting decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 55,
+      "line_count": 58,
       "decision_rule_count": 8,
       "gotcha_count": 5,
       "reference_count": 3,
@@ -3130,8 +3387,8 @@
         "no task-local event driven architecture decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 52,
-      "decision_rule_count": 7,
+      "line_count": 53,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -3282,7 +3539,7 @@
       "decision_rule_count": 4,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 4,
+      "routing_coverage_count": 2,
       "benchmark_coverage_count": 2
     },
     {
@@ -3314,7 +3571,7 @@
         "no task-local dto schema design decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 52,
+      "line_count": 58,
       "decision_rule_count": 8,
       "gotcha_count": 2,
       "reference_count": 3,
@@ -3388,11 +3645,11 @@
         "no task-local version compatibility decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 47,
-      "decision_rule_count": 3,
+      "line_count": 49,
+      "decision_rule_count": 5,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 10,
+      "routing_coverage_count": 8,
       "benchmark_coverage_count": 3
     },
     {
@@ -3430,7 +3687,7 @@
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 1,
+      "routing_coverage_count": 2,
       "benchmark_coverage_count": 2
     },
     {
@@ -3540,7 +3797,7 @@
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 8,
+      "routing_coverage_count": 2,
       "benchmark_coverage_count": 0
     },
     {
@@ -3610,8 +3867,8 @@
         "no task-local frontend api integration decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 52,
-      "decision_rule_count": 7,
+      "line_count": 53,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -3870,11 +4127,11 @@
         "no task-local idempotency retry design decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 47,
+      "line_count": 49,
       "decision_rule_count": 4,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 1,
+      "routing_coverage_count": 4,
       "benchmark_coverage_count": 3
     },
     {
@@ -3907,8 +4164,8 @@
         "no task-local async job design decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 52,
-      "decision_rule_count": 7,
+      "line_count": 53,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -3971,7 +4228,8 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent"
+        "task-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "design physical relational tables keys relationships constraints and database enforced integrity"
@@ -4044,7 +4302,8 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "optimize indexes query plans pagination filters sorting and read paths"
@@ -4118,7 +4377,8 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "design cache keys TTL invalidation stampede protection and freshness policy",
@@ -4156,15 +4416,16 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
-        "design queues topics consumers ordering retries dead letters and backpressure",
-        "Kafka topic partition consumer group offset commit schema registry retention compaction DLQ consumer lag replay transactional outbox Kafka Connect"
+        "broker-specific offset acknowledgement visibility renewal consumer-group rebalance transactional consumption retention compaction delivery guarantees DLQ ownership or replay beyond normal recovery"
       ],
       "anti_trigger_signals": [
         "no task-local message queue design decision is required",
-        "synchronous request retry without broker or message-delivery semantics"
+        "synchronous request retry without broker or message-delivery semantics",
+        "ordinary handler ordering retry duplicates or reconciliation already resolved by Professional references and current context"
       ],
       "layer3_candidates": [],
       "line_count": 60,
@@ -4205,11 +4466,11 @@
         "work is limited to a bounded source-store query operational telemetry or unchanged search and analytics semantics"
       ],
       "layer3_candidates": [],
-      "line_count": 59,
+      "line_count": 60,
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "reference_count": 3,
-      "routing_coverage_count": 0,
+      "reference_count": 4,
+      "routing_coverage_count": 1,
       "benchmark_coverage_count": 0
     },
     {
@@ -4472,11 +4733,11 @@
         "one test level and command are already fixed or the task only implements tests or decides release readiness"
       ],
       "layer3_candidates": [],
-      "line_count": 46,
+      "line_count": 47,
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "reference_count": 3,
-      "routing_coverage_count": 0,
+      "reference_count": 4,
+      "routing_coverage_count": 1,
       "benchmark_coverage_count": 5
     },
     {
@@ -4510,10 +4771,10 @@
         "no task-local unit testing decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 53,
+      "line_count": 54,
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "reference_count": 3,
+      "reference_count": 4,
       "routing_coverage_count": 0,
       "benchmark_coverage_count": 2
     },
@@ -4590,7 +4851,7 @@
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 1,
+      "routing_coverage_count": 5,
       "benchmark_coverage_count": 0
     },
     {
@@ -4704,7 +4965,7 @@
       "decision_rule_count": 4,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 4,
+      "routing_coverage_count": 7,
       "benchmark_coverage_count": 2
     },
     {
@@ -4775,9 +5036,9 @@
         "no task-local profiling decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 52,
-      "decision_rule_count": 7,
-      "gotcha_count": 3,
+      "line_count": 57,
+      "decision_rule_count": 8,
+      "gotcha_count": 4,
       "reference_count": 3,
       "routing_coverage_count": 0,
       "benchmark_coverage_count": 0
@@ -4917,7 +5178,8 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "define recoverable state restore objectives dependency order failure coverage and current recovery proof"
@@ -4968,7 +5230,7 @@
       "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
-      "routing_coverage_count": 0,
+      "routing_coverage_count": 1,
       "benchmark_coverage_count": 0
     },
     {
@@ -5190,7 +5452,7 @@
         "an authoritative graph has already been accepted"
       ],
       "layer3_candidates": [],
-      "line_count": 72,
+      "line_count": 73,
       "decision_rule_count": 8,
       "gotcha_count": 4,
       "reference_count": 1,
@@ -5232,7 +5494,7 @@
       "decision_rule_count": 5,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 1,
+      "routing_coverage_count": 2,
       "benchmark_coverage_count": 3
     },
     {
@@ -5256,7 +5518,8 @@
       "warnings": [],
       "role_support": [
         "review-agent",
-        "analysis-agent"
+        "analysis-agent",
+        "task-agent"
       ],
       "trigger_signals": [
         "placement and ownership are fixed while code moves splits merges or deletes with behavior preserved",
@@ -5264,14 +5527,15 @@
       ],
       "anti_trigger_signals": [
         "no task-local refactoring decision is required",
-        "existence pattern placement module ownership or behavior change remains unresolved"
+        "existence pattern placement module ownership or behavior change remains unresolved",
+        "simple rename formatting or local edit without structural preservation risk"
       ],
       "layer3_candidates": [],
-      "line_count": 48,
+      "line_count": 49,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 9,
+      "routing_coverage_count": 10,
       "benchmark_coverage_count": 1
     },
     {
@@ -5344,11 +5608,11 @@
         "no task-local failure diagnosis decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 52,
-      "decision_rule_count": 7,
+      "line_count": 54,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "reference_count": 3,
-      "routing_coverage_count": 2,
+      "reference_count": 4,
+      "routing_coverage_count": 3,
       "benchmark_coverage_count": 2
     },
     {
@@ -5511,7 +5775,7 @@
         "no task-local language idiom enforcement decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 53,
+      "line_count": 55,
       "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
@@ -5626,14 +5890,15 @@
         "package manager lockfile workspace monorepo dependency upgrade dependency removal new package license provenance transitive dependency supply chain generated files native extension SDK library public API"
       ],
       "anti_trigger_signals": [
-        "no task-local package dependency management decision is required"
+        "no task-local package dependency management decision is required",
+        "mechanical lockfile refresh with fixed graph compatibility and lifecycle decisions"
       ],
       "layer3_candidates": [],
-      "line_count": 49,
+      "line_count": 52,
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "reference_count": 3,
-      "routing_coverage_count": 2,
+      "reference_count": 4,
+      "routing_coverage_count": 8,
       "benchmark_coverage_count": 0
     },
     {
@@ -5711,11 +5976,11 @@
         "no task-local JVM source configuration generated surface or runtime lifecycle requires inspection or change"
       ],
       "layer3_candidates": [],
-      "line_count": 58,
+      "line_count": 60,
       "decision_rule_count": 8,
       "gotcha_count": 4,
-      "reference_count": 1,
-      "routing_coverage_count": 0,
+      "reference_count": 3,
+      "routing_coverage_count": 1,
       "benchmark_coverage_count": 1
     },
     {
@@ -5792,10 +6057,10 @@
         "no task-local Python-specific runtime resource import mutability or serialization boundary requires inspection or change"
       ],
       "layer3_candidates": [],
-      "line_count": 55,
+      "line_count": 58,
       "decision_rule_count": 8,
       "gotcha_count": 4,
-      "reference_count": 1,
+      "reference_count": 4,
       "routing_coverage_count": 0,
       "benchmark_coverage_count": 1
     },
@@ -6026,8 +6291,8 @@
         "no task-local cli daemon interface design decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 55,
-      "decision_rule_count": 6,
+      "line_count": 56,
+      "decision_rule_count": 7,
       "gotcha_count": 4,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -6233,7 +6498,7 @@
         "no task-local skill authoring expert decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 86,
+      "line_count": 87,
       "decision_rule_count": 6,
       "gotcha_count": 5,
       "reference_count": 4,
@@ -6356,7 +6621,7 @@
         "fixture builder seed snapshot golden namespace sensitive-data or asynchronous data cleanup ownership is the unresolved decision"
       ],
       "layer3_candidates": [],
-      "line_count": 56,
+      "line_count": 58,
       "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
@@ -6396,7 +6661,7 @@
         "no task-local dependency wiring lifecycle decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 54,
+      "line_count": 56,
       "decision_rule_count": 7,
       "gotcha_count": 3,
       "reference_count": 3,
@@ -6476,7 +6741,7 @@
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 2,
+      "routing_coverage_count": 1,
       "benchmark_coverage_count": 1
     },
     {
@@ -6510,7 +6775,7 @@
         "no task-local configuration runtime policy decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 46,
+      "line_count": 48,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -6548,7 +6813,7 @@
         "no task-local model boundary mapping decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 47,
+      "line_count": 49,
       "decision_rule_count": 4,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -6666,7 +6931,7 @@
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 2,
+      "routing_coverage_count": 1,
       "benchmark_coverage_count": 1
     },
     {
@@ -6700,7 +6965,7 @@
         "no task-local cleanup deletion governance decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 52,
+      "line_count": 54,
       "decision_rule_count": 7,
       "gotcha_count": 3,
       "reference_count": 3,
@@ -6785,7 +7050,7 @@
       "decision_rule_count": 7,
       "gotcha_count": 4,
       "reference_count": 3,
-      "routing_coverage_count": 74,
+      "routing_coverage_count": 73,
       "benchmark_coverage_count": 2
     },
     {
@@ -7022,7 +7287,7 @@
       "decision_rule_count": 5,
       "gotcha_count": 1,
       "reference_count": 1,
-      "routing_coverage_count": 7,
+      "routing_coverage_count": 9,
       "benchmark_coverage_count": 0
     },
     {
@@ -7172,17 +7437,18 @@
       ],
       "trigger_signals": [
         "git merge rebase cherry-pick conflict worktree index branch upstream reflog reset revert stash force-with-lease tag signed tag release tag submodule sparse checkout generated file conflict dirty worktree",
-        "generated-output, source-authority, ours, theirs, merge-base, conflict-marker, unrelated-staged-changes, unstaged-diff, staged-diff, user-changes, overwrite, rollback, ref, protected-branch, history-rewrite, backup-branch, branch-naming, commit-message, commit-splitting, bisect, failure-isolation"
+        "generated-output, source-authority, ours, theirs, merge-base, conflict-marker, unrelated-staged-changes, unstaged-diff, staged-diff, user-changes, overwrite, rollback, ref, protected-branch, history-rewrite, backup-branch, branch-naming, commit-message, commit-splitting, bisect, failure-isolation",
+        "PR review feedback needs validity triage and implementation mapping even when Git history is unchanged"
       ],
       "anti_trigger_signals": [
         "no task-local git professional usage decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 53,
+      "line_count": 60,
       "decision_rule_count": 7,
       "gotcha_count": 3,
-      "reference_count": 3,
-      "routing_coverage_count": 0,
+      "reference_count": 4,
+      "routing_coverage_count": 2,
       "benchmark_coverage_count": 0
     },
     {
@@ -7211,17 +7477,18 @@
       ],
       "trigger_signals": [
         "Makefile make Ant Bazel Buck Pants Gradle Maven npm script pnpm yarn Turborepo Nx build graph generated artifact codegen strict deps remote cache remote execution hermetic build",
-        "undeclared dependency, generated source, generated source declaration, generator output source of truth, reproducible artifact, checksum, digest, build cache, action key, toolchain pin, local CI mismatch, make parallel, phony target, order-only dependency, bazel sandbox, classpath, sourcepath, output directory"
+        "undeclared dependency, generated source, generated source declaration, generator output source of truth, reproducible artifact, checksum, digest, build cache, action key, toolchain pin, local CI mismatch, make parallel, phony target, order-only dependency, bazel sandbox, classpath, sourcepath, output directory",
+        "CI compilation build configuration changes inputs outputs dependency edges or toolchain identity"
       ],
       "anti_trigger_signals": [
         "no task-local build tool professional usage decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 51,
+      "line_count": 52,
       "decision_rule_count": 7,
       "gotcha_count": 1,
       "reference_count": 3,
-      "routing_coverage_count": 7,
+      "routing_coverage_count": 10,
       "benchmark_coverage_count": 0
     },
     {
@@ -7256,7 +7523,7 @@
         "no task-local linux systems professional usage decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 54,
+      "line_count": 57,
       "decision_rule_count": 7,
       "gotcha_count": 4,
       "reference_count": 3,
@@ -7339,11 +7606,11 @@
         "no task-local data format contract usage decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 54,
+      "line_count": 57,
       "decision_rule_count": 7,
       "gotcha_count": 3,
-      "reference_count": 3,
-      "routing_coverage_count": 0,
+      "reference_count": 4,
+      "routing_coverage_count": 2,
       "benchmark_coverage_count": 0
     },
     {
@@ -7621,7 +7888,7 @@
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 2,
-      "routing_coverage_count": 3,
+      "routing_coverage_count": 0,
       "benchmark_coverage_count": 0
     },
     {
@@ -7855,7 +8122,7 @@
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 8,
-      "routing_coverage_count": 2,
+      "routing_coverage_count": 0,
       "benchmark_coverage_count": 0
     },
     {
@@ -7891,8 +8158,8 @@
         "a path or mutability is mentioned but no filesystem behavior or direct child-process behavior changes"
       ],
       "layer3_candidates": [],
-      "line_count": 61,
-      "decision_rule_count": 5,
+      "line_count": 62,
+      "decision_rule_count": 6,
       "gotcha_count": 2,
       "reference_count": 3,
       "routing_coverage_count": 1,
@@ -8094,6 +8361,286 @@
       "benchmark_coverage_count": 0
     },
     {
+      "name": "numerical-correctness",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/numerical-correctness/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Registry Trigger",
+        "Skill Role",
+        "High-Value Rules",
+        "Anti-Patterns",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "Numerical precision, conditioning, mixed precision, reductions, or stochastic variation can change an accepted result",
+        "Scientific, ML, graphics, or numerical-library behavior needs a trustworthy error oracle"
+      ],
+      "anti_trigger_signals": [
+        "The task changes ordinary CRUD, labels, or decimal money representation without a numerical algorithm",
+        "Shape and value representation are incidental, with no numerical correctness decision"
+      ],
+      "layer3_candidates": [],
+      "line_count": 54,
+      "decision_rule_count": 8,
+      "gotcha_count": 4,
+      "reference_count": 1,
+      "routing_coverage_count": 2,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "php-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/php-professional-usage/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Registry Trigger",
+        "Skill Role",
+        "High-Value Rules",
+        "Anti-Patterns",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "PHP type conversion, comparison, autoloading, error propagation, or resource lifetime affects behavior",
+        "Request workers, long-running commands, or repeated jobs can retain application state"
+      ],
+      "anti_trigger_signals": [
+        "PHP appears only in dependency metadata, comments, or unchanged generated output",
+        "The decision concerns generic build policy or framework configuration without PHP runtime behavior"
+      ],
+      "layer3_candidates": [],
+      "line_count": 53,
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "reference_count": 1,
+      "routing_coverage_count": 2,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "ruby-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/ruby-professional-usage/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Registry Trigger",
+        "Skill Role",
+        "High-Value Rules",
+        "Anti-Patterns",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "Ruby method lookup, dynamic dispatch, blocks, iteration, exceptions, or retained state changes behavior",
+        "Threads, fibers, or long-running workers affect ownership, error observation, or cleanup"
+      ],
+      "anti_trigger_signals": [
+        "Ruby is only a package label or unchanged framework dependency",
+        "The decision concerns generic build, release, or style without Ruby semantics"
+      ],
+      "layer3_candidates": [],
+      "line_count": 53,
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "reference_count": 1,
+      "routing_coverage_count": 1,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "dart-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/dart-professional-usage/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Registry Trigger",
+        "Skill Role",
+        "High-Value Rules",
+        "Anti-Patterns",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "Dart nullability, asynchronous errors, stream subscription, isolate messages, or resource completion changes behavior",
+        "Generated or dynamic boundaries can invalidate static type assumptions"
+      ],
+      "anti_trigger_signals": [
+        "A Flutter or Dart name appears without a language or runtime decision",
+        "The change is platform metadata, visual styling, or package policy without Dart semantics"
+      ],
+      "layer3_candidates": [],
+      "line_count": 53,
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "reference_count": 1,
+      "routing_coverage_count": 1,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "beam-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/beam-professional-usage/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Registry Trigger",
+        "Skill Role",
+        "High-Value Rules",
+        "Anti-Patterns",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "BEAM processes, messages, links, monitors, supervisors, or distributed nodes affect completion and recovery",
+        "A restart or timeout can leave queued messages, stale process identity, or an unknown external effect"
+      ],
+      "anti_trigger_signals": [
+        "Elixir or Erlang appears only in dependency metadata or unchanged source",
+        "Generic service logic changes without a BEAM process or runtime boundary"
+      ],
+      "layer3_candidates": [],
+      "line_count": 54,
+      "decision_rule_count": 8,
+      "gotcha_count": 4,
+      "reference_count": 1,
+      "routing_coverage_count": 1,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "r-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/r-professional-usage/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Registry Trigger",
+        "Skill Role",
+        "High-Value Rules",
+        "Anti-Patterns",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "R vector recycling, subsetting, dimensions, missing values, or type conversion affects an accepted result",
+        "Evaluation, random state, or dependency versions affect reproducibility"
+      ],
+      "anti_trigger_signals": [
+        "R appears only in an unchanged notebook or package inventory",
+        "Generic data transport or decimal accounting changes without R semantics"
+      ],
+      "layer3_candidates": [],
+      "line_count": 53,
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "reference_count": 1,
+      "routing_coverage_count": 1,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "julia-professional-usage",
+      "kind": "foundation",
+      "path": "src/foundation/capabilities/julia-professional-usage/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Registry Trigger",
+        "Skill Role",
+        "High-Value Rules",
+        "Anti-Patterns",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "Julia dispatch, element types, array axes, broadcasting, views, or missing values affect behavior",
+        "Random execution or package environments determine a numerical result's reproducibility"
+      ],
+      "anti_trigger_signals": [
+        "Julia is only an unchanged dependency or file suffix",
+        "Generic data delivery or build configuration changes without Julia semantics"
+      ],
+      "layer3_candidates": [],
+      "line_count": 53,
+      "decision_rule_count": 7,
+      "gotcha_count": 4,
+      "reference_count": 1,
+      "routing_coverage_count": 1,
+      "benchmark_coverage_count": 0
+    },
+    {
       "name": "web3-product-extension",
       "kind": "domain",
       "path": "src/domain-extensions/web3-product-extension/SKILL.md",
@@ -8172,23 +8719,28 @@
         "review-agent"
       ],
       "trigger_signals": [
-        "model",
         "prompt",
         "retrieval",
         "embedding",
-        "evaluation",
-        "AI data"
+        "ai data",
+        "model",
+        "rag",
+        "llm",
+        "model training",
+        "ml training",
+        "training pipeline",
+        "evaluation"
       ],
       "anti_trigger_signals": [
         "deterministic product behavior with no AI surface",
         "AI terminology, static algorithms, or ordinary search without a model decision"
       ],
       "layer3_candidates": [],
-      "line_count": 55,
+      "line_count": 59,
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "reference_count": 1,
-      "routing_coverage_count": 8,
+      "reference_count": 5,
+      "routing_coverage_count": 14,
       "benchmark_coverage_count": 1
     },
     {
@@ -8284,8 +8836,8 @@
         "protocol documentation or cloud-only APIs without device or firmware behavior"
       ],
       "layer3_candidates": [],
-      "line_count": 63,
-      "decision_rule_count": 6,
+      "line_count": 66,
+      "decision_rule_count": 7,
       "gotcha_count": 1,
       "reference_count": 1,
       "routing_coverage_count": 5,
@@ -8702,6 +9254,348 @@
       "gotcha_count": 1,
       "reference_count": 14,
       "routing_coverage_count": 4,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "saas-product-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/saas-product-extension/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "saas subscription",
+        "entitlement",
+        "billing event",
+        "usage correction",
+        "seat limit"
+      ],
+      "anti_trigger_signals": [
+        "The task changes ordinary tenant lookup or one-time payment behavior without a subscription lifecycle",
+        "A provider name appears without a SaaS state or policy decision"
+      ],
+      "layer3_candidates": [],
+      "line_count": 63,
+      "decision_rule_count": 6,
+      "gotcha_count": 2,
+      "reference_count": 2,
+      "routing_coverage_count": 3,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "hosted-app-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/hosted-app-extension/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "browser extension",
+        "ide extension",
+        "mini program",
+        "mini-program",
+        "hosted application"
+      ],
+      "anti_trigger_signals": [
+        "The task is an ordinary webpage, PWA, or standalone application without an extension host contract",
+        "Only a framework label changes, with no confirmed host target"
+      ],
+      "layer3_candidates": [],
+      "line_count": 64,
+      "decision_rule_count": 6,
+      "gotcha_count": 2,
+      "reference_count": 3,
+      "routing_coverage_count": 3,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "commerce-fulfillment-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/commerce-fulfillment-extension/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "inventory reservation",
+        "fulfillment",
+        "fulfilment",
+        "shipment",
+        "return merchandise"
+      ],
+      "anti_trigger_signals": [
+        "Only catalog labels, prices for display, or payment transport change",
+        "The workflow has no finite-resource or fulfillment state decision",
+        "without order or inventory state"
+      ],
+      "layer3_candidates": [],
+      "line_count": 63,
+      "decision_rule_count": 7,
+      "gotcha_count": 2,
+      "reference_count": 1,
+      "routing_coverage_count": 3,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "realtime-media-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/realtime-media-extension/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "webrtc",
+        "audio stream",
+        "video stream",
+        "media pipeline",
+        "realtime media"
+      ],
+      "anti_trigger_signals": [
+        "The task only uploads opaque files or establishes a connection without media behavior",
+        "A media filename appears without a codec, timeline, playback, or resource decision",
+        "without media timing"
+      ],
+      "layer3_candidates": [],
+      "line_count": 64,
+      "decision_rule_count": 7,
+      "gotcha_count": 2,
+      "reference_count": 2,
+      "routing_coverage_count": 3,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "game-simulation-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/game-simulation-extension/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "game simulation",
+        "game loop",
+        "game server",
+        "simulation tick",
+        "physics simulation"
+      ],
+      "anti_trigger_signals": [
+        "The task is ordinary webpage animation without simulation state or game lifecycle",
+        "Language or engine names appear without a simulation-specific decision"
+      ],
+      "layer3_candidates": [],
+      "line_count": 64,
+      "decision_rule_count": 7,
+      "gotcha_count": 2,
+      "reference_count": 2,
+      "routing_coverage_count": 3,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "graphics-compute-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/graphics-compute-extension/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "webgpu",
+        "vulkan",
+        "metal",
+        "cuda",
+        "hip kernel",
+        "gpu",
+        "shader"
+      ],
+      "anti_trigger_signals": [
+        "The task changes ordinary CSS, labels, or CPU-only computation",
+        "A GPU vendor or API name appears without a device execution or resource decision",
+        "css-only rendering"
+      ],
+      "layer3_candidates": [],
+      "line_count": 68,
+      "decision_rule_count": 9,
+      "gotcha_count": 2,
+      "reference_count": 4,
+      "routing_coverage_count": 3,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "scientific-computing-extension",
+      "kind": "domain",
+      "path": "src/domain-extensions/scientific-computing-extension/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "scientific computation",
+        "scientific computing",
+        "scientific model",
+        "numerical simulation",
+        "scientific solver"
+      ],
+      "anti_trigger_signals": [
+        "The task only formats numbers or performs ordinary CRUD without scientific inference",
+        "A numerical calculation has no model or solver-validity decision",
+        "without a scientific model"
+      ],
+      "layer3_candidates": [],
+      "line_count": 63,
+      "decision_rule_count": 7,
+      "gotcha_count": 2,
+      "reference_count": 1,
+      "routing_coverage_count": 3,
       "benchmark_coverage_count": 0
     }
   ]

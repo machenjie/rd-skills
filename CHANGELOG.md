@@ -30,7 +30,13 @@ This project uses a simple release history format with an `Unreleased` section u
 - Added the authoritative `main-control-agent` prompt with implementation-first
   dispatch, bounded discovery, fresh targeted validation, and Analysis or
   independent Review when requested or justified by current evidence.
-- Added four static Agent Profiles: main control, analysis, task, and review.
+- Added direct installation with `npx skills add machenjie/rd-skills`. The
+  repository includes 27 generated Skill packages for the Skills CLI.
+- Moved coordination, analysis, implementation, and review instructions into
+  portable role prompts. Each Professional Skill includes its supported
+  templates and can run alone or in combination with other visible Skills.
+  The optional control Skill provides global routing and coordination.
+  Hosts can delegate or apply role guidance in the current session.
 - Added Control, Professional, Foundation, and Domain registries with explicit
   triggers, anti-triggers, inputs, outputs, escalation, and targeted references.
 - Added the first-phase coverage expansion: 2 Professional, 7 Domain, and 11
@@ -94,8 +100,7 @@ This project uses a simple release history format with an `Unreleased` section u
   and Hook-specific tests.
 - Removed task-context compilation, runtime dispatch, evidence storage, internal
   task identity, runtime schemas, phase state machines, and hidden role packs.
-- Removed phase-specific and legacy worker Profiles in favor of the four static
-  Profile model.
+- Removed the dependency on host-specific custom agent definitions.
 - Removed the obsolete `mobile-product-extension` Domain, its compatibility
   resolver and mode, and its legacy redirects, routes, fixtures, and
   current-state documentation.

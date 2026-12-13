@@ -21,17 +21,20 @@ top-level/targeted/routing-only entries. The source Layer 3 catalog contains
 177 entries. Nothing is deleted to reduce Host-visible Skill count: all 157
 Foundation and 20 Domain sources remain governed and validated.
 
-The fixed request path is:
+A direct request starts at a Professional Skill. The AI can combine visible
+Skills according to the goal. The optional coordinator supplies the global
+router for requests using `engineering-control-plane`.
 
 ```text
-User -> engineering-control-plane -> Primary Professional
-     -> selector -> needed JIT Layer 3 -> required References
+Direct       User or AI -> Professional Skill -> local role prompt
+Coordinated  User or AI -> engineering-control-plane -> assigned Professional Skill
+Both         Professional selector -> needed JIT Layer 3 -> required References
 ```
 
-Primary Professional routing happens once. Task and Review assignments consume
-Main's bound route and do not rerun the global router. They open only the
-capsule-named Layer 3 items and necessary Targeted References; no consumer opens
-the complete Foundation/Domain catalog or a Layer 3 index as runtime context.
+Primary Professional routing happens once per coordinated assignment. Workers
+inherit the explicit route and scope without rerunning the global router.
+Direct use relies on each Skill's local selector and role boundaries. Both
+paths load only the necessary References and avoid catalog preloading.
 
 ## Compatibility Name And Manifests
 
@@ -44,8 +47,7 @@ removes only preflighted retired output directories inside its managed roots.
 The build manifest records the complete Foundation and Domain source inventory,
 Foundation scopes, the 168 compiled candidates, 9 routing-only entries,
 Professional ownership, and `compiled_layer3_format: ai-consumption-v1`.
-Manifests also include the authoritative host matrix and an
-`authoritative_build_inputs` snapshot. That snapshot binds the complete `src/`
+Manifests also include an `authoritative_build_inputs` snapshot. That snapshot binds the complete `src/`
 tree, `scripts/validation_utils.py`, `pyproject.toml`, and every producer script
 named by Core, using normalized path, type, byte length, and content. Generated
 outputs and caches are excluded. Packaging, installation, upgrade, and OpenAI
@@ -93,23 +95,38 @@ Infrastructure source remains owned by
 `platform-infrastructure-change-builder`; production apply, release, and
 rollback remain delivery-gate decisions.
 
-## Runtime Versus Agent Profiles
+## Role Prompts And Skills CLI Distribution
 
-Runtime is the Skill-discovery and JIT-delivery surface described above. Agent
-Profiles are the four fixed execution roles: main control, analysis, task, and
-review. Codex, Claude, Copilot, and Antigravity CLI builds emit those four host-native files.
-Cline and OpenAI API receive the Runtime Skills without a claim of native Agent
-Profile enforcement. A change to Runtime composition must not add an Agent
-Profile, Execution Level, or runtime state machine.
+The four source templates in `src/control-prompts/` produce 41 role prompt
+files across the 27 published packages. The control Skill contains only
+`references/main-control-agent.md` as a role prompt, alongside the global
+router and other coordination resources. For each assignment Main reads
+the selected worker prompt from the target Professional Skill.
 
-The Copilot delivery family has three independent static Host Surfaces:
-Copilot CLI, Copilot VS Code, and Copilot Coding Agent. Their declared tool and
-external-read delivery may differ, while the shared generated Profile stays a
-portable superset. The Task Agent invokes the tools actually delivered by the
-current Host within the static Role, Task Contract, sandbox, and tool boundary.
-The build does not infer an invocation capability state or a fallback Host
-Executor. Actual tool, permission, sandbox, and required-artifact failures are
-reported from the attempted operation with the current real Task ID.
+The build selects worker prompts from `role_support` in
+`src/registry/professional-skills.yaml`. The 26 Professional packages include
+40 worker templates in total, comprising 15 Analysis, 15 Task, and 10 Review
+copies. They live in each package's own `references/` directory. These
+files require no host-specific registration.
+Tools, delegation, and isolation depend on the host.
+See [Subagent model](SUBAGENT_MODEL.md).
+
+The top-level `skills/` directory is the tracked distribution for
+`npx skills add machenjie/rd-skills`. Generate the standard build first,
+then synchronize only the 27 Skill directories from
+`dist/universal/skills/recommended/`. Each package includes its own `SKILL.md`
+and supporting files. Never populate this directory from `src/`.
+
+```bash
+python3 scripts/build.py
+python3 scripts/sync-skills.py
+python3 scripts/sync-skills.py --check
+npx skills add . --list
+```
+
+Keep the generated changes with their source edits. The CLI listing should
+show one Control and 26 Professional Skills. A source template, Foundation,
+or Domain name in that list indicates a discovery regression.
 
 ## Growth Rule
 

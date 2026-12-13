@@ -1,0 +1,40 @@
+---
+name: installed-client-change-builder
+description: "`task-agent` role: installed or hosted-client implementation; skip ordinary browser/PWA, backend, infrastructure, planning, release, and review."
+---
+
+# installed-client-change-builder
+
+## Role
+
+Support `task-agent` inside the accepted installed-client boundary.
+
+## Professional Decision Rules
+
+- Select installed-client or hosted-client mode from the actual product contract.
+- Hosted-client mode binds manifest, execution contexts, grants, messages, lifecycle, and host versions.
+- Preserve the accepted scope and target behavior through the affected platform and framework boundaries.
+- Inspect owner, consumers, tests, and target/package facts before the smallest complete change.
+- Record target checks, unavailable evidence, proof limits, and residual risk.
+
+## Stop / Escalation Conditions
+
+- Stop on unresolved target, owner, client contract, artifact, or environment.
+- Release approval and task routing are outside this Skill's authority.
+
+## Output Contract
+
+- Changed placement, framework/version, native owner/behavior, bridge/compatibility/migration decisions, target/package evidence, affected target behavior, proof limits, residual risk.
+
+## JIT Loading
+
+Honor assignments. Otherwise choose and switch roles by goal and combine available Skills as needed. Fill the relevant prompt. Work here or delegate if authorized.
+[Task](references/task-agent.md)
+Layer 3 selector: `references/runtime/selector.json`.
+Layer 3 selection: use the selector only when unresolved.
+Reference indexes: `references/runtime/reference-records/installed-client-change-builder.json`; `references/runtime/reference-records/<selected-layer3>.json` for each selected Layer 3.
+Unresolved References: read these indexes directly. Paths are relative to this Professional root; apply record conditions and read needed record.path here. Exact References: reuse bodies or read assigned Host paths. Avoid catalog preload.
+
+## Layer 3 Delivery
+
+Foundation and Domain items are compiled at `references/layer3/<name>.md`.

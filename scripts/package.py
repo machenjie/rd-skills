@@ -20,6 +20,7 @@ from validation_utils import (
     load_yaml_file,
     runtime_asset_bundle_metadata_errors,
     runtime_reference_record_tree_errors,
+    role_prompt_projection_errors,
     validate_no_personal_references,
 )
 
@@ -68,36 +69,7 @@ def package_profile() -> int:
             f"source/output overlap is forbidden: {_display(source_root)} and {_display(zip_dir)}"
         )
 
-    if not source_root.exists():
-        raise PackageError(f"{_display(source_root)} is missing; run scripts/build.py first")
-    if source_root.is_symlink() or not source_root.is_dir():
-        raise PackageError(f"{_display(source_root)} must be a regular built profile directory")
-    _reject_tree_symlinks(source_root, "built source tree")
-    manifest = _validate_build_manifest(source_root)
-
-    skill_dirs = [
-        path
-        for path in sorted(source_root.iterdir())
-        if path.is_dir() and not path.name.startswith(".")
-    ]
-
-    actual_names = [path.name for path in skill_dirs]
-    expected_names = manifest["top_level_skills"]
-    expected_children = {*expected_names, ".changeforge-build-manifest.json"}
-    actual_children = {path.name for path in source_root.iterdir()}
-    if actual_names != sorted(expected_names) or actual_children != expected_children:
-        raise PackageError(
-            "built Skill names must exactly match the current Runtime manifest"
-        )
-
-    for skill_dir in skill_dirs:
-        if skill_dir.is_symlink():
-            raise PackageError(f"{_display(skill_dir)} must not be a symlink")
-        if not NAME_RE.fullmatch(skill_dir.name):
-            raise PackageError(f"{_display(skill_dir)} must use a safe Skill name")
-        _validate_zip_source(skill_dir)
-        if skill_dir.name in set(manifest["professional_skills"]):
-            _validate_runtime_bundle(skill_dir, manifest)
+    skill_dirs = validate_runtime_source(source_root)
 
     expected_zip_names = {f"{skill_dir.name}.zip" for skill_dir in skill_dirs}
     if zip_dir.exists():
@@ -133,6 +105,47 @@ def package_profile() -> int:
             os.replace(staging / name, zip_dir / name)
 
     return len(skill_dirs)
+
+
+def validate_runtime_source(source_root: Path) -> list[Path]:
+    """Validate the same complete Skill payload for ZIP and CLI distribution."""
+    _reject_symlink_chain(source_root, "built source")
+    if not source_root.exists():
+        raise PackageError(f"{_display(source_root)} is missing; run scripts/build.py first")
+    if source_root.is_symlink() or not source_root.is_dir():
+        raise PackageError(f"{_display(source_root)} must be a regular built profile directory")
+    _reject_tree_symlinks(source_root, "built source tree")
+    manifest = _validate_build_manifest(source_root)
+
+    skill_dirs = [
+        path
+        for path in sorted(source_root.iterdir())
+        if path.is_dir() and not path.name.startswith(".")
+    ]
+
+    actual_names = [path.name for path in skill_dirs]
+    expected_names = manifest["top_level_skills"]
+    expected_children = {*expected_names, ".changeforge-build-manifest.json"}
+    actual_children = {path.name for path in source_root.iterdir()}
+    if actual_names != sorted(expected_names) or actual_children != expected_children:
+        raise PackageError(
+            "built Skill names must exactly match the current Runtime manifest"
+        )
+
+    errors = role_prompt_projection_errors(source_root)
+    if errors:
+        raise PackageError("; ".join(errors))
+
+    for skill_dir in skill_dirs:
+        if skill_dir.is_symlink():
+            raise PackageError(f"{_display(skill_dir)} must not be a symlink")
+        if not NAME_RE.fullmatch(skill_dir.name):
+            raise PackageError(f"{_display(skill_dir)} must use a safe Skill name")
+        _validate_zip_source(skill_dir)
+        if skill_dir.name in set(manifest["professional_skills"]):
+            _validate_runtime_bundle(skill_dir, manifest)
+
+    return skill_dirs
 
 
 def _validate_runtime_bundle(
@@ -250,6 +263,8 @@ def _validate_build_manifest(source_root: Path) -> dict[str, object]:
     if not isinstance(manifest, dict):
         raise PackageError(f"{_display(manifest_path)} must contain a JSON object")
 
+    if any(field.startswith("agent_profile") for field in manifest):
+        raise PackageError("retired custom agent build, rebuild Skills before packaging")
     inventory = _authoritative_runtime_inventory()
     expected_fields = {
         "profile": RUNTIME_PROFILE,
@@ -261,12 +276,6 @@ def _validate_build_manifest(source_root: Path) -> dict[str, object]:
         "compiled_layer3_references": inventory["compiled"],
         "foundation_mode": "targeted-product-references",
         "domain_mode": "targeted-references",
-        "agent_profiles": [
-            "main-control-agent",
-            "analysis-agent",
-            "task-agent",
-            "review-agent",
-        ],
     }
     for field, expected in expected_fields.items():
         if manifest.get(field) != expected:

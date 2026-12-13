@@ -633,15 +633,8 @@ def _validate_actual_behavior(
 
 
 def _profile_names(contract: dict[str, Any]) -> set[str]:
-    source = CORE_CONTRACTS["profile_contract"]["source_path"]
-    profile_data = _mapping(_load_structured_file(ROOT / source))
-    rows = profile_data.get("profiles")
-    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
-        raise ValueError("Core profile source is malformed")
-    names = {row.get("name") for row in rows}
-    if any(not isinstance(name, str) or not name for name in names):
-        raise ValueError("Core profile source contains an invalid identity")
-    return {str(name) for name in names}
+    # Historical observation schemas call these logical role IDs "profiles".
+    return set(CORE_CONTRACTS["roles"])
 
 
 def _validate_scalar_authorities(

@@ -30,7 +30,6 @@ UTILITY_PATH = BRIEF_PATH.with_name("utility-capsule-template.md")
 ANALYSIS_SKILL_PATH = (
     ROOT / "src" / "professional-skills" / "engineering-change-analysis" / "SKILL.md"
 )
-PROFILES_PATH = ROOT / "src" / "agent-profiles" / "role-agents.json"
 MAIN_PATH = ROOT / "src" / "control-prompts" / "main-control-agent.md"
 
 SOURCE_VERSION = "0.1.0"

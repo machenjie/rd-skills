@@ -1,6 +1,6 @@
 ---
 name: change-intake-compiler
-description: "Use `analysis-agent` for ambiguous or missing intent: slice desired behavior, boundaries, constraints, and completion signals. Skip an accepted Brief or repository-independent answers fully determined by user facts."
+description: "Use the `analysis-agent` role for ambiguous or missing intent: slice desired behavior, boundaries, constraints, and completion signals. Skip an accepted Brief or repository-independent answers fully determined by user facts."
 ---
 
 # change-intake-compiler

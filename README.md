@@ -11,16 +11,48 @@ when your request or a concrete unresolved question calls for them.
 
 ## Install
 
-You need Python 3.11 or newer and a checkout of this repository. Start the interactive installer from the repository root.
+From your project directory, use Node.js and `npx` to choose Skills and a coding tool.
 
-- On macOS or Linux, run `./install.sh`.
-- On Windows, run `.\install.bat`.
+```bash
+npx skills add machenjie/rd-skills
+```
 
-Use Up or Down to move, Space to toggle clients, Enter to confirm, or Esc to cancel. Global for the current user is the default, and detected CLI clients are preselected. For a project installation, run the script from that project's directory using the script's path in the checkout. Use `./uninstall.sh` or `.\uninstall.bat` to remove rd-skills. See [Quickstart](docs/QUICKSTART.md) for project examples and verification.
+Choose just the Skills you need. Each of the 26 Professional Skills includes
+its own role prompts and supporting material. Your AI can use one directly or
+combine several. The optional `engineering-control-plane` Skill coordinates
+work when you invoke it. It needs an installed Professional Skill for
+each assignment. Installing the coordinator leaves direct use available.
+
+For example, install only the backend Skill for a Codex project.
+
+```bash
+npx skills add machenjie/rd-skills --skill backend-change-builder --agent codex -y
+```
+
+No custom agent setup or local build is required.
+
+This command installs the full set in a Codex project without prompts.
+
+```bash
+npx skills add machenjie/rd-skills --skill '*' --agent codex -y
+```
+
+See [Quickstart](docs/QUICKSTART.md) for individual Skills, user scope,
+verification, and the optional Python installer.
 
 ## First task
 
-Open or restart Codex, then enter:
+After installing the backend Skill, open or restart Codex and try this request.
+
+```text
+$backend-change-builder
+
+Fix the duplicate order creation on payment retries.
+Preserve the callback response and add a regression test.
+```
+
+To have rd-skills choose and coordinate specialists, install the control Skill
+alongside them and start with this request.
 
 ```text
 $engineering-control-plane
@@ -29,7 +61,7 @@ Payment callbacks sometimes create the same order twice.
 Find the cause and fix it. Add the necessary regression test and verify the change.
 ```
 
-In Antigravity CLI, start the session with `agy --agent main-control-agent` and enter `/engineering-control-plane`. See the [Quickstart host invocation table](docs/QUICKSTART.md#host-invocation) for each tool’s entry point.
+For the same orchestration in Antigravity CLI, enter `/engineering-control-plane` in a normal session. See the [Quickstart host invocation table](docs/QUICKSTART.md#host-invocation) for each tool’s entry point.
 
 You can add paths, acceptance criteria, constraints, or a test command when you know them. You do not need to investigate the repository first.
 
@@ -53,14 +85,14 @@ Supported hosts are `codex`, `claude`, `copilot`, `antigravity` (alias `agy`), `
 
 | Host or surface | Artifact delivery | Live Skill invocation | Full rd-skills workflow | Limit |
 | --- | --- | --- | --- | --- |
-| Codex | Skills + Agent Profiles | `$engineering-control-plane` | Available | Artifacts checked; live loading not proved |
-| Claude Code | Skills + Agent Profiles | `/engineering-control-plane` | Available | Artifacts checked; live loading not proved |
-| Copilot CLI | Skills + Agent Profiles | `/engineering-control-plane` | Available | Copilot CLI only |
-| Antigravity CLI | Skills + Agent Profiles | `/engineering-control-plane` | Available | Artifacts checked; live loading not proved |
+| Codex | Skills only | `$engineering-control-plane` | Available | Artifacts checked; live loading not proved |
+| Claude Code | Skills only | `/engineering-control-plane` | Available | Artifacts checked; live loading not proved |
+| Copilot CLI | Skills only | `/engineering-control-plane` | Available | Copilot CLI only |
+| Antigravity CLI | Skills only | `/engineering-control-plane` | Available | Artifacts checked; live loading not proved |
 | Cline | Skills only | Not established | Not established | Artifact delivery only |
 | OpenAI API | Zip packages | Not applicable | API integration owns orchestration | API integration only |
 
-The advanced Python commands take an explicit `--target` for project scope. Exact paths, scopes, and recovery rules live in [Advanced Installation & Recovery](docs/INSTALLATION.md).
+The table shows the optional control Skill's invocation on each supported surface. The Skills CLI chooses its own installation paths. The advanced Python commands take an explicit `--target` for project scope. Exact paths, scopes, and recovery rules live in [Advanced Installation & Recovery](docs/INSTALLATION.md).
 
 ## Reading path
 
@@ -76,8 +108,8 @@ continues into architecture, operating and subagent models, and maintainer mater
 - [How the system is structured](docs/HOOKLESS_ARCHITECTURE.md)
 - [Support](SUPPORT.md)
 
-This repository authors and validates rd-skills. Install built artifacts from `dist/`; never install `src/` directly.
+This repository authors and validates rd-skills. The Skills CLI consumes the generated `skills/` directory. The Python installer reads `dist/`. Never install `src/` directly.
 
-Static panel evidence does not prove real-host Profile startup, wall-clock performance, provider behavior, production accuracy, or installed user experience.
+Static panel evidence does not prove real-host Skill loading, wall-clock performance, provider behavior, production accuracy, or installed user experience.
 
 Community policies: [Contributing](CONTRIBUTING.md), [Governance](GOVERNANCE.md), [Security](SECURITY.md), and [Code of Conduct](CODE_OF_CONDUCT.md).

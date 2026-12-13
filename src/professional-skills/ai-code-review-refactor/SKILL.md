@@ -1,6 +1,6 @@
 ---
 name: ai-code-review-refactor
-description: "Use `review-agent` for diff-review or a bounded snapshot-audit. Find reachable defects and unsupported assumptions. Skip module explanation, unbounded scope, and code implemented by the reviewer."
+description: "Use the `review-agent` role for diff-review or a bounded snapshot-audit. Find reachable defects and unsupported assumptions. Skip module explanation, unbounded scope, and code implemented by the reviewer."
 ---
 
 # ai-code-review-refactor

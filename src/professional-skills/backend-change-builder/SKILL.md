@@ -1,6 +1,6 @@
 ---
 name: backend-change-builder
-description: "Use `task-agent` for bounded backend service, API, worker, and native/firmware runtime changes. Skip frontend-only and read-only work."
+description: "Use the `task-agent` role for bounded backend service, API, worker, and native/firmware runtime changes. Skip frontend-only and read-only work."
 ---
 
 # backend-change-builder

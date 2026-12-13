@@ -2,10 +2,10 @@
 
 ## Source and Built Boundaries
 
-`src/` contains the control prompt, four Agent Profiles, three Skill layers,
+`src/` contains four role prompt templates, three Skill layers,
 registries, and their authoring contracts. `scripts/build.py` validates current
-sources and emits standard artifacts into `dist/`. Installers consume `dist/`
-only. Build manifests, package provenance, and source-to-dist freshness prevent
+sources and emits standard artifacts into `dist/`. The Python installer consumes `dist/`.
+The Skills CLI installs the generated packages tracked in `skills/`. Build manifests, package provenance, and source-to-dist freshness prevent
 mixed or stale delivery; they are not per-task approval records.
 
 The Runtime exposes 1 Control and 26 Professional Skills. Foundation
@@ -15,11 +15,19 @@ engine, private evidence store, executable interceptor, or second sandbox.
 
 ## Control Flow
 
-Start with the simplest path that can correctly finish the request. Main
-selects expertise and dispatches implementation to a task-agent with read,
-search, edit, and execute tools. Unknown file locations, owners, callers, and
-tests are resolved through necessary bounded discovery. Repository reads may
-expand as the task requires; authorized writes remain bounded.
+Start from the requested outcome. Without an explicit assignment, the AI
+can select one or combine several visible Professional Skills. For each Skill
+choose a supported role, read its local template, and fill in the objective,
+scope, Skill paths, evidence, and expected output. Apply the prompt in the
+current session or delegate when the host permits it. Report any missing
+independent review.
+
+When the user or AI chooses `engineering-control-plane` to coordinate, Main
+selects expertise and passes bounded assignments using each target Skill's
+own template. Report a missing target or template before relying on it.
+Installing the coordinator alone never creates an assignment. Task resolves unknown file locations,
+owners, callers, and tests through bounded discovery. Repository reads may
+expand as the task requires. Authorized writes remain bounded.
 
 Current source evidence determines how far to investigate. Competing owners,
 unclear invariants, public consumers, transaction or recovery semantics,
@@ -37,12 +45,15 @@ not create tasks, a DAG, or review requirements.
 
 ## Professional Knowledge
 
-The Professional Router answers which expertise is needed. Select one Primary
-Professional, then task-needed Layer 3 Skills from that Professional's
-selector. Each item must satisfy Profile, Professional, and reciprocal Domain
+For a coordinated assignment, Main's Professional Router selects one Primary
+Professional. A direct invocation starts at the named Skill. Use each selected
+Professional's local selector for its task-needed Layer 3 Skills. Each item
+must satisfy role, Professional, and reciprocal Domain
 authorization, including positive and anti-trigger evidence. Load only selected
-Layer 3 and necessary Targeted References. Task and Review consume Main's route;
-they do not load the full Foundation or Domain catalog or rerun global routing.
+Layer 3 and necessary Targeted References. An explicitly assigned worker
+preserves the route and scope without rerunning global routing. Direct use
+requires no global router. Neither mode loads the full Foundation or Domain
+catalog.
 
 Reuse existing owners and structures. A new abstraction, protocol, validator,
 factory, adapter, extension point, safety layer, or dependency needs current

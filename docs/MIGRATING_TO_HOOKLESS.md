@@ -2,7 +2,7 @@
 
 Use this guide only when doctor or upgrade identifies an older rd-skills installation, or when you need to recover or roll back an interrupted migration. New installations should use [Quickstart](QUICKSTART.md).
 
-Current rd-skills installs generated Skill files, four static Agent Profile files where the host supports them, and an ownership manifest. It does not install executable interception, a private state store, a hidden task engine, or a second workspace manager.
+The Python installer writes generated Skills and an ownership manifest. Each Professional Skill now carries its own supported role prompts. The optional control Skill keeps only Main and its coordination resources. An existing manifest-owned installation should use the Python upgrade path before any switch to the Skills CLI. It does not install executable interception, a private state store, a hidden task engine, or a second workspace manager.
 
 ## Historical installations
 
@@ -17,6 +17,14 @@ Both generations that offered `full` and `dev` contain the retired managed `rout
 These identities are migration inputs, not supported build, install, or discovery choices. The historical bridge is embedded installation metadata with fixed layer fingerprints. It does not read Git history or infer ownership from arbitrary current registries.
 
 All five manifest inventory fields must identify the same supported generation. A forged, partial, duplicate, unsafe, or current/historical hybrid inventory fails before backup or mutation, including when `--force` is present.
+
+## Retiring custom agent files
+
+For the previous four-role installation, the Python installer checks each
+agent file against the accepted manifest and its recorded digest. It removes
+matching managed files and warns about modified or unverifiable files left in
+place. Inspect those warnings before deciding how to keep your local changes.
+The Skills CLI does not migrate the Python installer's ownership records.
 
 ## Before upgrade
 
@@ -42,19 +50,19 @@ python3 installers/doctor.py --agent codex --scope user
 
 Upgrade removes only the managed directories declared by an accepted historical manifest and writes the current fixed manifest. It does not require an intermediate uninstall.
 
-Before cleanup or replacement, upgrade creates a complete backup of managed Skill directories, managed Agent Profile files, the manifest, and bounded known legacy paths. If the backup cannot complete, target mutation does not start.
+Before cleanup or replacement, upgrade creates a complete backup of managed Skill directories, any legacy agent files queued for removal, the manifest, and bounded known legacy paths. If the backup cannot complete, target mutation does not start.
 
 Unrelated top-level user files and Skill directories remain in place. Content placed inside a managed Skill directory belongs to that directory for replacement purposes: it is copied into the backup, then the managed directory is replaced. Restore a mixed-in user file selectively only after verifying its ownership and destination.
 
 ## If upgrade is interrupted
 
-Upgrade is not crash-atomic across cleanup, Skill replacement, Agent Profile replacement, and final manifest write.
+Upgrade is not crash-atomic across cleanup, Skill replacement, and final manifest write.
 
 If interruption occurs after backup creation:
 
 1. stop all further writes to the target;
 2. locate the newest `upgrade-*` directory below the Skill target's `.changeforge-backups/` directory;
-3. compare its `skills/`, `profiles/`, and optional `legacy/` contents with the current target;
+3. compare its `skills/` and any legacy `profiles/` or `legacy/` contents with the current target;
 4. identify which managed operations completed; and
 5. restore only verified files through the normal filesystem or configuration-management process.
 
