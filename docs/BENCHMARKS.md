@@ -9,7 +9,7 @@ definition and harness checks.
 
 | Suite | Purpose | Command |
 | --- | --- | --- |
-| Routing | Verify one primary Professional Skill, triggered Layer 3 guidance, and Review expertise when selected. | `python3 scripts/eval-routing.py` |
+| Routing | Verify one primary Professional Skill per coordinated assignment, triggered Layer 3 guidance, and Review expertise when selected. | `python3 scripts/eval-routing.py` |
 | Lightweight | Verify bounded control-plane trajectories and preparation-loop behavior. | `python3 scripts/eval-agent-lightweight.py` |
 | Rendered context | Count exact deterministic instruction tokens across the built Runtime, Host artifacts, selected Layer 3 items, nested References, and fixture dispatches. | `python3 scripts/eval-rendered-context-budget.py` |
 | Behavior | Check human-reviewed handoffs against observable route and evidence contracts. | `python3 scripts/eval-agent-behavior.py` |
@@ -36,15 +36,12 @@ The deterministic corpus covers:
 - capability-driven Utility no-edit with exact pre-observation, operation, and
   identical post-observation sequencing, including changed and unavailable
   workspace-state failures;
-- adapter-owned native diff safeguards: the Codex projection statically requires
-  `--no-pager`, `--no-ext-diff`, and `--no-textconv`, while adapters without a
-  native diff mode declare no native command safeguards;
 - anchored progress for three-dispatch, complex/high-risk, and long work;
 - current shared-workspace serial writes; and
 - a conditional isolated-write parallel contract, not a current Host capability.
 
-These checks validate deterministic fixtures and static adapter configuration.
-They do not prove that a running host enforced its declared native controls.
+These checks validate deterministic fixtures. Only the host can enforce
+actual permissions or provide separate workspaces.
 
 ## Professional Coverage Evidence
 
@@ -122,14 +119,14 @@ fixtures precisely. Code-generation command output must distinguish definition
 and harness/negative-control checks from explicit candidate evaluation. A
 structural step proxy is neither wall-clock evidence nor production proof. A
 scenario pass proves only its fixture contract; it does not prove real-host
-Profile startup, host performance, provider behavior, production accuracy, or
+Skill loading, host performance, provider behavior, production accuracy, or
 installed user experience.
 Caller-supplied behavior captures can prove byte and binding integrity, but no
 live Host execution or behavior improvement without a Host/verifier-owned
 receipt channel; this repository provides no such channel.
 
-The rendered-context suite requires fresh builds of all three delivery
-profiles. It excludes host system prompts, tool schemas, conversation history,
+The rendered-context suite requires fresh builds of the Skill packages and
+role prompts under evaluation. It excludes host system prompts, tool schemas, conversation history,
 repository reads, diffs, and command output, and therefore must not be reported
 as observed total model context. Dispatch Capsule text is rendered only from a
 versioned structured evaluation fixture and checked against its canonical hash;
@@ -143,6 +140,9 @@ budget to selection or exit. Conformance records Core-derived soft/hard limits,
 observed maxima, both margins, growth advisories, and hard failures. Temporal
 growth distribution is explicit as unavailable until a comparable prior valid
 population exists.
+
+The Main budget below applies to coordinated fixtures. A direct Professional
+Skill invocation loads its own role prompt and has no Main requirement.
 
 ## Rendered Context Budget Contract
 

@@ -120,7 +120,7 @@ class CorePrinciplesOutcomeTests(unittest.TestCase):
         )
         self.assertEqual(["build-recommended"], build_producers)
         self.assertEqual(
-            ["python3", "scripts/build.py"],
+            ["python3", "scripts/build.py", "--check-distribution"],
             producers["build-recommended"]["argv"],
         )
         self.assertEqual(

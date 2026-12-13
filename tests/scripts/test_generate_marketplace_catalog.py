@@ -63,7 +63,7 @@ class GenerateMarketplaceCatalogTests(unittest.TestCase):
             "## Professional Skills",
             "## Foundation Skills By Group",
             "## Domain Skills",
-            "## Browse By Agent Profile",
+            "## Browse By Role",
             "## Browse By Trigger Signal",
             "## Browse By Runtime Delivery",
         ):
@@ -84,7 +84,7 @@ class GenerateMarketplaceCatalogTests(unittest.TestCase):
 
     def test_large_browse_groups_are_split_into_short_lists(self) -> None:
         agent_browse = self.rendered.split(
-            "## Browse By Agent Profile", 1
+            "## Browse By Role", 1
         )[1].split("## Browse By Trigger Signal", 1)[0]
         delivery_browse = self.rendered.split(
             "## Browse By Runtime Delivery", 1

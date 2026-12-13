@@ -1,6 +1,6 @@
 ---
 name: security-privacy-gate
-description: "`analysis-agent`: analyze permissions, secrets, sensitive data, trust boundaries and injection; `task-agent`: implement controls; `review-agent`: assess evidence. Skip self-review or no security/privacy lifecycle impact."
+description: "`analysis-agent` role: analyze permissions, secrets, sensitive data, trust boundaries and injection; `task-agent`: implement controls; `review-agent`: assess evidence. Skip self-review or no security/privacy lifecycle impact."
 ---
 
 # security-privacy-gate

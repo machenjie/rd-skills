@@ -21,7 +21,7 @@ class ShowcaseScenario:
     name: str
     prompt_summary: str
     route_path: str
-    profiles: tuple[str, ...]
+    roles: tuple[str, ...]
     professional_skills: tuple[str, ...]
     layer3_skills: tuple[str, ...]
     evidence_obligations: tuple[str, ...]
@@ -83,7 +83,7 @@ def collect_scenarios(root: Path) -> list[ShowcaseScenario]:
                 name=_scenario_name(directory),
                 prompt_summary=_first_prose(directory / "prompt.md"),
                 route_path=_path_summary(route),
-                profiles=tuple(sorted(backticks & {"analysis-agent", "task-agent", "review-agent"})),
+                roles=tuple(sorted(backticks & {"analysis-agent", "task-agent", "review-agent"})),
                 professional_skills=tuple(sorted(backticks & professional)),
                 layer3_skills=tuple(sorted(backticks & layer3)),
                 evidence_obligations=_evidence(directory / "expected-evidence.md"),
@@ -114,7 +114,7 @@ def render_showcase(root: Path) -> str:
                 f"- Example: [{scenario.path.name}]({link})",
                 f"- Request: {scenario.prompt_summary}",
                 f"- Path decision: {scenario.route_path}",
-                f"- Profiles: {_csv(scenario.profiles)}",
+                f"- Roles: {_csv(scenario.roles)}",
                 f"- Professional Skills: {_csv(scenario.professional_skills)}",
                 f"- Triggered Layer 3 Skills: {_csv(scenario.layer3_skills)}",
                 "- Evidence obligations:",

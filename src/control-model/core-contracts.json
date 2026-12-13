@@ -6,7 +6,7 @@
       "id": "ai-first",
       "name": "AI First",
       "required_outcomes": {
-        "authoring": ["prompt-exact-valid", "profiles-exact-valid", "skill-body-links-valid", "skill-content-size-valid", "content-audit-valid", "root-control-content-valid", "root-professional-content-valid", "root-foundation-content-valid", "root-domain-content-valid", "root-description-content-valid", "reference-control-content-valid", "reference-professional-content-valid", "reference-foundation-content-valid", "reference-domain-content-valid", "reference-content-valid", "root-content-valid", "built-links-valid", "skill-professionalism-valid", "professionalism-authoring-valid"],
+        "authoring": ["prompt-exact-valid", "role-prompts-exact-valid", "skill-body-links-valid", "skill-content-size-valid", "content-audit-valid", "root-control-content-valid", "root-professional-content-valid", "root-foundation-content-valid", "root-domain-content-valid", "root-description-content-valid", "reference-control-content-valid", "reference-professional-content-valid", "reference-foundation-content-valid", "reference-domain-content-valid", "reference-content-valid", "root-content-valid", "built-links-valid", "skill-professionalism-valid", "professionalism-authoring-valid"],
         "formal_release": ["readability-review-current", "content-audit-formal-release-current"]
       },
       "required_dimensions": ["ai-first-ai-facing-surface-validation", "ai-first-readability-and-density", "ai-first-expert-disposition"]
@@ -20,7 +20,7 @@
     {
       "id": "control-plane-only",
       "name": "Control Plane Only",
-      "required_outcomes": {"authoring":["control-skill-valid","prompt-exact-valid","profiles-exact-valid","hookless-valid"],"formal_release":[]},
+      "required_outcomes": {"authoring":["control-skill-valid","prompt-exact-valid","role-prompts-exact-valid","hookless-valid"],"formal_release":[]},
       "required_dimensions": ["control-plane-only-dispatch-boundary", "control-plane-only-hookless-boundary"]
     },
     {
@@ -32,7 +32,7 @@
     {
       "id": "explicit-task-contract",
       "name": "Explicit Task Contract",
-      "required_outcomes": {"authoring":["task-contracts-valid","prompt-exact-valid","profiles-exact-valid","agent-lightweight-valid"],"formal_release":[]},
+      "required_outcomes": {"authoring":["task-contracts-valid","prompt-exact-valid","role-prompts-exact-valid","agent-lightweight-valid"],"formal_release":[]},
       "required_dimensions": ["explicit-task-contract-schema", "explicit-task-contract-behavior"]
     },
     {
@@ -44,7 +44,7 @@
     {
       "id": "context-isolation",
       "name": "Context Isolation",
-      "required_outcomes": {"authoring":["profiles-exact-valid","skill-routing-valid","built-links-valid","rendered-context-valid","context-control-valid"],"formal_release":[]},
+      "required_outcomes": {"authoring":["role-prompts-exact-valid","skill-routing-valid","built-links-valid","rendered-context-valid","context-control-valid"],"formal_release":[]},
       "required_dimensions": ["context-isolation-role-and-routing", "context-isolation-rendered-budget", "context-isolation-control-behavior"]
     },
     {
@@ -74,13 +74,13 @@
     {
       "id": "single-source-of-truth",
       "name": "Single Source of Truth",
-      "required_outcomes": {"authoring":["prompt-exact-valid","profiles-exact-valid","control-skill-valid","docs-exact-valid","src-invariants-valid"],"formal_release":[]},
+      "required_outcomes": {"authoring":["prompt-exact-valid","role-prompts-exact-valid","control-skill-valid","docs-exact-valid","src-invariants-valid"],"formal_release":[]},
       "required_dimensions": ["single-source-of-truth-source-projections"]
     },
     {
       "id": "framework-transparency",
       "name": "Framework Transparency",
-      "required_outcomes": {"authoring":["prompt-exact-valid","profiles-exact-valid","agent-behavior-valid"],"formal_release":[]},
+      "required_outcomes": {"authoring":["prompt-exact-valid","role-prompts-exact-valid","agent-behavior-valid"],"formal_release":[]},
       "required_dimensions": ["framework-transparency-visible-boundaries", "framework-transparency-behavior"]
     },
     {
@@ -92,7 +92,7 @@
     {
       "id": "explicit-completion-state",
       "name": "Explicit Completion State",
-      "required_outcomes": {"authoring":["task-contracts-valid","prompt-exact-valid","profiles-exact-valid","agent-lightweight-valid","agent-behavior-valid","pressure-behavior-valid"],"formal_release":[]},
+      "required_outcomes": {"authoring":["task-contracts-valid","prompt-exact-valid","role-prompts-exact-valid","agent-lightweight-valid","agent-behavior-valid","pressure-behavior-valid"],"formal_release":[]},
       "required_dimensions": ["explicit-completion-state-contract", "explicit-completion-state-behavior"]
     },
     {
@@ -111,7 +111,7 @@
       {
         "id": "ai-first-ai-facing-surface-validation",
         "principle": "ai-first",
-        "capabilities": ["prompt-contract-validation", "profile-contract-validation", "skill-reference-link-validation", "content-readability-audit", "content-audit-formal-release-currentness", "root-control-content-validation", "root-professional-content-validation", "root-foundation-content-validation", "root-domain-content-validation", "root-description-content-validation", "reference-control-content-validation", "reference-professional-content-validation", "reference-foundation-content-validation", "reference-domain-content-validation", "strict-reference-content-validation", "strict-root-content-validation", "built-reference-validation"]
+        "capabilities": ["prompt-contract-validation", "role-prompt-contract-validation", "skill-reference-link-validation", "content-readability-audit", "content-audit-formal-release-currentness", "root-control-content-validation", "root-professional-content-validation", "root-foundation-content-validation", "root-domain-content-validation", "root-description-content-validation", "reference-control-content-validation", "reference-professional-content-validation", "reference-foundation-content-validation", "reference-domain-content-validation", "strict-reference-content-validation", "strict-root-content-validation", "built-reference-validation"]
       },
       {
         "id": "ai-first-readability-and-density",
@@ -121,15 +121,15 @@
       {"id":"ai-first-expert-disposition","principle":"ai-first","capabilities":["three-expert-majority-readability-review"]},
       {"id":"core-model-control-loop","principle":"core-model","capabilities":["task-contract-validation","routing-evaluation","agent-lightweight-evaluation","agent-behavior-evaluation","context-control-evaluation"]},
       {"id":"core-model-build-and-installation","principle":"core-model","capabilities":["runtime-build-validation","expanded-layer3-temporary-projection-validation","installation-simulation"]},
-      {"id":"control-plane-only-dispatch-boundary","principle":"control-plane-only","capabilities":["control-skill-validation","prompt-contract-validation","profile-contract-validation"]},
+      {"id":"control-plane-only-dispatch-boundary","principle":"control-plane-only","capabilities":["control-skill-validation","prompt-contract-validation","role-prompt-contract-validation"]},
       {"id":"control-plane-only-hookless-boundary","principle":"control-plane-only","capabilities":["hookless-architecture-validation"]},
       {"id":"minimum-sufficient-process-adaptive-control","principle":"minimum-sufficient-process","capabilities":["prompt-contract-validation","agent-lightweight-evaluation"]},
       {"id":"minimum-sufficient-process-loop-cost","principle":"minimum-sufficient-process","capabilities":["context-control-evaluation"]},
-      {"id":"explicit-task-contract-schema","principle":"explicit-task-contract","capabilities":["task-contract-validation","prompt-contract-validation","profile-contract-validation"]},
+      {"id":"explicit-task-contract-schema","principle":"explicit-task-contract","capabilities":["task-contract-validation","prompt-contract-validation","role-prompt-contract-validation"]},
       {"id":"explicit-task-contract-behavior","principle":"explicit-task-contract","capabilities":["agent-lightweight-evaluation"]},
       {"id":"safe-parallelism-contract-and-ownership","principle":"safe-parallelism","capabilities":["task-contract-validation"]},
       {"id":"safe-parallelism-behavior-and-conflicts","principle":"safe-parallelism","capabilities":["agent-lightweight-evaluation","context-control-evaluation"]},
-      {"id":"context-isolation-role-and-routing","principle":"context-isolation","capabilities":["profile-contract-validation","skill-routing-validation","built-reference-validation"]},
+      {"id":"context-isolation-role-and-routing","principle":"context-isolation","capabilities":["role-prompt-contract-validation","skill-routing-validation","built-reference-validation"]},
       {"id":"context-isolation-rendered-budget","principle":"context-isolation","capabilities":["rendered-context-evaluation"]},
       {"id":"context-isolation-control-behavior","principle":"context-isolation","capabilities":["context-control-evaluation"]},
       {
@@ -148,12 +148,12 @@
       {"id":"reference-loading-routing-and-build","principle":"reference-loading","capabilities":["skill-routing-validation","built-reference-validation"]},
       {"id":"evidence-before-completion-contract","principle":"evidence-before-completion","capabilities":["task-contract-validation","prompt-contract-validation"]},
       {"id":"evidence-before-completion-behavior","principle":"evidence-before-completion","capabilities":["agent-lightweight-evaluation","agent-behavior-evaluation"]},
-      {"id":"single-source-of-truth-source-projections","principle":"single-source-of-truth","capabilities":["prompt-contract-validation","profile-contract-validation","control-skill-validation","docs-projection-validation","source-invariant-validation"]},
-      {"id":"framework-transparency-visible-boundaries","principle":"framework-transparency","capabilities":["prompt-contract-validation","profile-contract-validation"]},
+      {"id":"single-source-of-truth-source-projections","principle":"single-source-of-truth","capabilities":["prompt-contract-validation","role-prompt-contract-validation","control-skill-validation","docs-projection-validation","source-invariant-validation"]},
+      {"id":"framework-transparency-visible-boundaries","principle":"framework-transparency","capabilities":["prompt-contract-validation","role-prompt-contract-validation"]},
       {"id":"framework-transparency-behavior","principle":"framework-transparency","capabilities":["agent-behavior-evaluation"]},
       {"id":"strong-user-feedback-progress-contract","principle":"strong-user-feedback","capabilities":["prompt-contract-validation","agent-lightweight-evaluation"]},
       {"id":"strong-user-feedback-behavior-under-pressure","principle":"strong-user-feedback","capabilities":["agent-behavior-evaluation","pressure-behavior-evaluation"]},
-      {"id":"explicit-completion-state-contract","principle":"explicit-completion-state","capabilities":["task-contract-validation","prompt-contract-validation","profile-contract-validation"]},
+      {"id":"explicit-completion-state-contract","principle":"explicit-completion-state","capabilities":["task-contract-validation","prompt-contract-validation","role-prompt-contract-validation"]},
       {"id":"explicit-completion-state-behavior","principle":"explicit-completion-state","capabilities":["agent-lightweight-evaluation","agent-behavior-evaluation","pressure-behavior-evaluation"]},
       {"id":"final-goal-context-cost","principle":"final-goal","capabilities":["rendered-context-evaluation","context-control-evaluation","context-cost-evaluation"]},
       {"id":"final-goal-structural-cost","principle":"final-goal","capabilities":["agent-lightweight-evaluation","structural-cost-evaluation","pressure-behavior-evaluation"]},
@@ -177,7 +177,7 @@
       },
       {"id":"reference-contract-authority","pointer":"/reference_contract","scope":"Reference Contract v2 fields, role consumers, and required outputs."},
       {"id":"prompt-contract-authority","pointer":"/prompt_contract","scope":"Exact Control Prompt source and managed projection contract."},
-      {"id":"profile-contract-authority","pointer":"/profile_contract","scope":"Exact Agent Profile roles, capabilities, and handoff projections."},
+      {"id":"role-prompt-contract-authority","pointer":"/role_prompt_contract","scope":"Exact role prompt sources, assignment fields and portable projections."},
       {"id":"control-skill-contract-authority","pointer":"/control_skill_contract","scope":"Thin Control Skill routing and Prompt delegation."},
       {"id":"docs-contract-authority","pointer":"/docs_contract","scope":"Managed documentation projections and source bindings."},
       {"id":"decision-eval-authority","pointer":"/decision_eval_contract","scope":"Seven-axis routing Decision Eval, controlled mutation bindings, compatibility baseline, route-once, and Layer 3 cardinality evidence."},
@@ -226,20 +226,20 @@
       {"id":"validate-root-content","argv":["python3","scripts/validate-root-content.py","--strict"],"depends_on":["audit-skill-content"],"reports":[],"release_reports":[],"authority_inputs":[],"timeout_seconds":600},
       {
         "id": "build-recommended",
-        "argv": ["python3", "scripts/build.py"],
+        "argv": ["python3", "scripts/build.py", "--check-distribution"],
         "depends_on": [],
         "reports": [],
         "release_reports": [],
-        "authority_inputs": ["roles-authority", "reference-contract-authority", "prompt-contract-authority", "profile-contract-authority"],
+        "authority_inputs": ["roles-authority", "reference-contract-authority", "prompt-contract-authority", "role-prompt-contract-authority"],
         "timeout_seconds": 600
       },
       {
-        "id": "validate-agent-profiles",
-        "argv": ["python3", "scripts/validate-agent-profiles.py"],
+        "id": "validate-role-prompts",
+        "argv": ["python3", "scripts/validate-role-prompts.py"],
         "depends_on": ["build-recommended"],
         "reports": [],
         "release_reports": [],
-        "authority_inputs": ["roles-authority", "prompt-contract-authority", "profile-contract-authority"],
+        "authority_inputs": ["roles-authority", "prompt-contract-authority", "role-prompt-contract-authority"],
         "timeout_seconds": 600
       },
       {
@@ -255,10 +255,10 @@
       {
         "id": "validate-installation",
         "argv": ["python3", "scripts/validate-installation.py"],
-        "depends_on": ["validate-built-links", "validate-agent-profiles"],
+        "depends_on": ["validate-built-links", "validate-role-prompts"],
         "reports": ["reports/installation-validation.json"],
         "release_reports": ["reports/installation-validation.md"],
-        "authority_inputs": ["roles-authority", "prompt-contract-authority", "profile-contract-authority"],
+        "authority_inputs": ["roles-authority", "prompt-contract-authority", "role-prompt-contract-authority"],
         "timeout_seconds": 600
       },
       {
@@ -312,7 +312,7 @@
         "depends_on": ["validate-built-links", "eval-agent-lightweight"],
         "reports": ["reports/rendered-context-budget.json"],
         "release_reports": ["reports/rendered-context-budget.md"],
-        "authority_inputs": ["context-budget-authority", "behavior-eval-authority", "final-goal-authority", "prompt-contract-authority", "profile-contract-authority"],
+        "authority_inputs": ["context-budget-authority", "behavior-eval-authority", "final-goal-authority", "prompt-contract-authority", "role-prompt-contract-authority"],
         "timeout_seconds": 1200
       },
       {
@@ -619,10 +619,10 @@
         "predicates": [{"source":"process","pointer":"/exit_code","operator":"equals","expected":0}]
       },
       {
-        "id": "profiles-exact-valid",
-        "producer": "validate-agent-profiles",
+        "id": "role-prompts-exact-valid",
+        "producer": "validate-role-prompts",
         "dimensions": ["ai-first-ai-facing-surface-validation", "control-plane-only-dispatch-boundary", "explicit-task-contract-schema", "context-isolation-role-and-routing", "single-source-of-truth-source-projections", "framework-transparency-visible-boundaries", "explicit-completion-state-contract"],
-        "capabilities": ["profile-contract-validation"],
+        "capabilities": ["role-prompt-contract-validation"],
         "predicates": [{"source":"process","pointer":"/exit_code","operator":"equals","expected":0}]
       },
       {
@@ -998,7 +998,7 @@
         {"module":"tests/scripts/test_run_codegen_benchmarks.py","layer":"integration"},
         {"module":"tests/scripts/test_skill_routing_roles.py","layer":"contract"},
         {"module":"tests/scripts/test_sync_targeted_references.py","layer":"integration"},
-        {"module":"tests/scripts/test_validate_agent_profiles.py","layer":"contract"},
+        {"module":"tests/scripts/test_validate_role_prompts.py","layer":"contract"},
         {"module":"tests/scripts/test_validate_built_skill_reference_links.py","layer":"integration"},
         {"module":"tests/scripts/test_validate_capabilities.py","layer":"contract"},
         {"module":"tests/scripts/test_validate_control_plane_prompt.py","layer":"contract"},
@@ -1026,7 +1026,7 @@
         "dependency_closure": true,
         "isolated_execution": true,
         "test_policy": {"always_layers":["unit","contract"],"direct_only_layers":["integration","governance"],"forbidden_layers":["release"]},
-        "eligible_producer_ids": ["validate-skills", "validate-capabilities", "validate-domain-extensions", "validate-registry", "validate-control-skills", "validate-control-plane-prompt", "validate-task-contracts", "validate-skill-routing", "validate-hookless-residue", "validate-src-invariants", "validate-skill-body-links", "validate-skill-content-size", "audit-skill-content", "validate-reference-content", "validate-root-content", "build-recommended", "validate-agent-profiles", "validate-docs-consistency", "validate-built-links", "validate-installation", "eval-routing", "eval-skill-professionalism", "eval-professional-benchmarks", "validate-professional-routing", "eval-agent-lightweight", "eval-rendered-context", "eval-context-control", "eval-agent-behavior", "eval-professional-samples", "eval-pressure-behavior", "validate-professionalism-regression"],
+        "eligible_producer_ids": ["validate-skills", "validate-capabilities", "validate-domain-extensions", "validate-registry", "validate-control-skills", "validate-control-plane-prompt", "validate-task-contracts", "validate-skill-routing", "validate-hookless-residue", "validate-src-invariants", "validate-skill-body-links", "validate-skill-content-size", "audit-skill-content", "validate-reference-content", "validate-root-content", "build-recommended", "validate-role-prompts", "validate-docs-consistency", "validate-built-links", "validate-installation", "eval-routing", "eval-skill-professionalism", "eval-professional-benchmarks", "validate-professional-routing", "eval-agent-lightweight", "eval-rendered-context", "eval-context-control", "eval-agent-behavior", "eval-professional-samples", "eval-pressure-behavior", "validate-professionalism-regression"],
         "runtime_build": {"runtime_name":"recommended","producer_id":"build-recommended","package_layers":["professional","foundation","domain"],"unknown_package_policy":"runtime"},
         "professionalism": {
           "schema_version": 1,
@@ -1157,7 +1157,7 @@
         "producer_ids": ["validate-installation"],
         "test_modules": ["tests/scripts/test_build_input_freshness.py", "tests/scripts/test_deterministic_report_contracts.py", "tests/scripts/test_report_directory_cli.py"]
       },
-      {"id":"installer-tooling","path_patterns":["installers/**","install.sh","install.bat","uninstall.sh","uninstall.bat"],"producer_ids":["validate-installation"],"test_modules":["tests/scripts/test_interactive_installer.py","tests/test_hookless_build_install.py","tests/test_hookless_installer_safety.py"]},
+      {"id":"installer-tooling","path_patterns":["installers/**","src/host-product-surfaces.json","install.sh","install.bat","uninstall.sh","uninstall.bat"],"producer_ids":["validate-installation"],"test_modules":["tests/scripts/test_interactive_installer.py","tests/test_hookless_build_install.py","tests/test_hookless_installer_safety.py"]},
       {"id":"productization-assets-validator","path_patterns":["scripts/validate-productization-assets.py"],"producer_ids":[],"test_modules":["tests/scripts/test_validate_productization_assets.py"]},
       {
         "id": "professional-routing-validator",
@@ -1271,15 +1271,15 @@
       {"id":"build-profiles","path_patterns":["scripts/build.py"],"producer_ids":[],"test_modules":["tests/scripts/test_build_safety.py"]},
       {"id":"quickstart","path_patterns":["scripts/quickstart.py"],"producer_ids":[],"test_modules":["tests/scripts/test_quickstart.py"]},
       {
-        "id": "agent-profiles",
-        "path_patterns": ["scripts/validate-agent-profiles.py", "src/agent-profiles/**"],
-        "producer_ids": ["validate-agent-profiles", "eval-agent-lightweight", "eval-context-control", "eval-rendered-context", "eval-agent-behavior"],
-        "test_modules": ["tests/scripts/test_eval_agent_behavior.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/scripts/test_validate_agent_profiles.py"]
+        "id": "role-prompts",
+        "path_patterns": ["scripts/validate-role-prompts.py", "scripts/validate-agent-profiles.py", "src/agent-profiles/**", "src/control-prompts/analysis-agent.md", "src/control-prompts/task-agent.md", "src/control-prompts/review-agent.md", "skills/**", "scripts/sync-skills.py", "scripts/skills_distribution.py"],
+        "producer_ids": ["validate-role-prompts", "eval-agent-lightweight", "eval-context-control", "eval-rendered-context", "eval-agent-behavior"],
+        "test_modules": ["tests/scripts/test_eval_agent_behavior.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/scripts/test_validate_role_prompts.py"]
       },
       {
         "id": "control-prompt",
-        "path_patterns": ["scripts/validate-control-plane-prompt.py", "src/control-prompts/**"],
-        "producer_ids": ["validate-control-plane-prompt", "validate-hookless-residue", "eval-agent-lightweight", "eval-context-control", "eval-rendered-context", "eval-agent-behavior"],
+        "path_patterns": ["scripts/validate-control-plane-prompt.py", "src/control-prompts/main-control-agent.md"],
+        "producer_ids": ["validate-control-plane-prompt", "validate-role-prompts", "validate-hookless-residue", "eval-agent-lightweight", "eval-context-control", "eval-rendered-context", "eval-agent-behavior"],
         "test_modules": ["tests/scripts/test_eval_agent_behavior.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/scripts/test_validate_control_plane_prompt.py", "tests/test_hookless_architecture.py"]
       },
       {"id":"task-contract-producer","path_patterns":["scripts/validate-task-contracts.py"],"producer_ids":["validate-task-contracts"],"test_modules":["tests/scripts/test_validate_task_contracts.py"]},
@@ -1664,7 +1664,7 @@
     "scalar_authority_contract": {
       "path_values_source": "route_decision_contract.path_values",
       "path_profile_mapping_source": "route_decision_contract.path_start_profiles",
-      "profile_source": "profile_contract.source_path",
+      "profile_source": "roles",
       "professional_registry_path": "src/registry/professional-skills.yaml",
       "professional_role_field": "role_support",
       "review_boundary_by_dispatch": {"0":["not-required","input-not-ready"],"1":["initial-review","focused-re-review"]},
@@ -1768,16 +1768,11 @@
     "managed_projections": [],
     "concepts": []
   },
-  "profile_contract": {
-    "schema_version": 2,
-    "source_path": "src/agent-profiles/role-agents.json",
-    "profile_fields": ["name", "description", "sandbox", "tools", "instructions"],
-    "optional_fields_by_role": {"main-control-agent":["prompt"],"analysis-agent":[],"task-agent":[],"review-agent":[]},
-    "forbidden_instruction_terms": ["In a recommended build", "In a full build", "In a dev build"],
-    "instruction_rule_count": {"minimum":4,"maximum":16},
-    "capability_terms": {},
-    "role_capabilities": {"main-control-agent":[],"analysis-agent":[],"task-agent":[],"review-agent":[]},
-    "handoff_contracts": {}
+  "role_prompt_contract": {
+    "schema_version": 1,
+    "source_root": "src/control-prompts",
+    "placeholders": ["objective", "scope", "skills", "evidence", "result"],
+    "instruction_rule_count": {"minimum":4,"maximum":16}
   },
   "control_skill_contract": {
     "schema_version": 1,
@@ -1785,11 +1780,11 @@
     "prompt_path": "src/control-prompts/main-control-agent.md",
     "ordered_headings": [[1,"Engineering Control Plane"],[2,"Role"],[2,"Decision Rules"],[2,"Targeted References"],[2,"Stop and Escalate"],[2,"Output Contract"]],
     "concepts": [
-      {"id":"thin-dispatch-router","section":"Role","required_terms":["dispatch-only","never inspect target source","never edit, execute, or review directly","embedded prompt: do not reload","targeted Reference and template index only"]},
+      {"id":"thin-prompt-router","section":"Role","required_terms":["references/main-control-agent.md","selected role prompt","general-purpose worker","in this session","Host permissions"]},
       {
         "id": "authoritative-prompt-delegation",
         "section": "Decision Rules",
-        "required_terms": ["prompt owns implementation-first dispatch", "shared-workspace writes", "validation", "completion", "do not restate", "choose a named targeted Reference or template"]
+        "required_terms": ["prompt owns implementation-first routing", "shared-workspace writes", "validation", "completion", "do not restate", "choose a named targeted Reference or template"]
       }
     ],
     "reference_path_source": "reference_contract.control_required_by",

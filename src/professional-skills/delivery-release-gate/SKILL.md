@@ -1,6 +1,6 @@
 ---
 name: delivery-release-gate
-description: "Use `analysis-agent` for release decisions, `task-agent` for delivery artifacts, or `review-agent` for readiness on deployment, migration, rollback, or production risk. Skip local work with no release decision."
+description: "Use the `analysis-agent` role for release decisions, the `task-agent` role for delivery artifacts, or the `review-agent` role for readiness on deployment, migration, rollback, or production risk. Skip local work with no release decision."
 ---
 
 # delivery-release-gate

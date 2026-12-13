@@ -1,6 +1,6 @@
 ---
 name: acceptance-criteria-builder
-description: "Define source-backed, measurable acceptance with `analysis-agent` when acceptance is vague or failure behavior is unspecified. Do not select it when acceptance is already measurable or the request is question-only."
+description: "Define source-backed, measurable acceptance with the `analysis-agent` role when acceptance is vague or failure behavior is unspecified. Do not select it when acceptance is already measurable or the request is question-only."
 ---
 
 # acceptance-criteria-builder

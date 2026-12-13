@@ -11,7 +11,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 ALLOWED_SOURCE_ROOTS = {
-    "agent-profiles",
     "control-prompts",
     "control-model",
     "control-skills",
@@ -23,7 +22,7 @@ ALLOWED_SOURCE_ROOTS = {
 VALIDATORS = (
     "validate-registry.py",
     "validate-control-skills.py",
-    "validate-agent-profiles.py",
+    "validate-role-prompts.py",
     "validate-control-plane-prompt.py",
     "validate-task-contracts.py",
     "validate-skill-routing.py",
@@ -45,8 +44,8 @@ def main() -> int:
 
     for validator in VALIDATORS:
         argv = [sys.executable, str(ROOT / "scripts" / validator)]
-        if validator == "validate-agent-profiles.py":
-            # Core validates rendered Profiles separately after its build producer.
+        if validator == "validate-role-prompts.py":
+            # Core validates built prompt templates separately after its build producer.
             argv.append("--source-only")
         result = subprocess.run(
             argv,
@@ -65,7 +64,7 @@ def main() -> int:
         return 1
     print(
         "validate-src-invariants: hookless source contains only static control models, "
-        "prompts, profiles, registries, and three-layer Skill authoring assets."
+        "prompts, registries, and three-layer Skill authoring assets."
     )
     return 0
 

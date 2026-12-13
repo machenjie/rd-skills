@@ -116,14 +116,31 @@ source inventories, validates every compact projection and nested link, proves
 168 selector-reachable Runtime items and 9 non-Runtime entries, then removes the
 temporary tree. No development build is created.
 
+### Skills CLI distribution
+
+Core runs `python3 scripts/build.py --check-distribution` whenever it selects the Runtime build.
+For local generation, build the Runtime with `python3 scripts/build.py`, then use `python3 scripts/sync-skills.py` to refresh
+the tracked packages after authoring changes. Verify the result with
+`python3 scripts/sync-skills.py --check`. In an isolated project, list the
+checkout with `npx skills add /path/to/rd-skills --list` and check the
+published names. Only Control and Professional Skills belong in this list.
+Check both an isolated Professional install and the complete set. Each
+Professional must include its local selector, referenced files, and the full
+role templates declared by its registry `role_support`. A direct invocation must
+be usable without any sibling Skill. Only the Main role prompt belongs in
+the optional control Skill. It locates worker prompts inside the selected
+Professional package and reports missing dependencies. Its presence alone
+must not create an assignment. These checks cannot prove that a running
+model followed a prompt or enforced a permission boundary.
+
 ### AI Selector Delivery
 
 The generated Professional-local `references/runtime/selector.json` and its
 optional decision/complete files contain only selection and loading content.
-Ordinary selectors identify the Professional, group identical Profile views,
+Ordinary selectors identify the Professional, group identical role views,
 and provide `layer3`, `when`, and `unless` rules. Every `when` group needs a
 match; a matching `unless` excludes that rule. The union of rule candidates and
-`additional_layer3` is exactly that Profile's authorized set. Additional items
+`additional_layer3` is exactly that role's authorized set. Additional items
 remain available whenever their expertise is needed; they are not restricted to
 explicit assignments. Domain rules retain their trigger, boundary, changed-surface,
 and negative conditions. An exact Layer 3 set, including an empty set, skips
@@ -142,7 +159,7 @@ text from Professional entrypoints and Build comments from Layer 3 bodies.
 These identifiers do not select or locate knowledge. Internal logical selection
 receipts retain their machine-verified build binding; existing root and integrity
 manifests retain version, full digest, and exact byte/size bindings. Tool verifiers
-enforce these bindings and reject missing, mixed, or changed assets. Profiles
+enforce these bindings and reject missing, mixed, or changed assets. Workers
 apply the assigned root, role, and path constraints; they do not compare hidden
 build identifiers or certify byte integrity.
 
@@ -155,7 +172,9 @@ Professional root. Owner/layer repetitions, hashes/build/contracts, null context
 empty relationships, filename-derived decision problems, and derived residency
 are omitted. Rich Registry and normalized authoring authority retain their fields.
 
-Main supplies directly readable Host paths for Primary `SKILL.md`, selected
+Direct use resolves the active Skill root and its supported role template
+locally. For an explicit assignment, Main supplies directly readable Host
+paths for Primary `SKILL.md`, selected
 Layer 3 bodies, and necessary Professional/Layer 3 Reference bodies to Analysis,
 Task, and Review. Recipients reuse supplied content and read missing bodies.
 The loaded Primary `SKILL.md` distinguishes the Layer 3 selector from direct
@@ -164,8 +183,8 @@ and `references/runtime/reference-records/<selected-layer3>.json` for each selec
 Layer 3. These paths are relative to the current Professional root. Reference
 discovery reads those indexes directly, including when Layer 3 is already exact.
 Exact References reuse supplied bodies or their assigned Host paths.
-References omitted or unresolved do not mean exact `[]`: Main supplies the
-unresolved owner partition Host paths and assigns direct conditional reading.
+When References are omitted or unresolved, use the active Skill's owner
+partitions. Main passes their Host paths on delegated assignments.
 Recipients inspect only current Primary
 and selected Layer 3 records, match role/load/skip/output conditions and
 relationships, then safely join `record.path` verbatim to the supplied Professional
@@ -183,7 +202,7 @@ lists count only their named bodies. An unresolved body selection produces an
 incomplete-context error; index tokens cannot certify the later body budget.
 
 `test_built_professional_root_projection.py` checks actual generated files for
-all 26 Professionals and every Profile, including exact authorization sets,
+all 26 Professionals and every role, including exact authorization sets,
 positive/negative signal groups, Domain boundaries, and selection replay.
 `validate-built-skill-reference-links.py` compares the AI closure with the current
 source projection before using source authority to validate Reference reachability.
@@ -205,7 +224,7 @@ The shared content collector covers Professional root descriptions and bodies,
 all physical Professional References including unindexed files, and all 18
 Professional examples. Generic Engineering Brief, Task Contract, Task DAG,
 First Executable Slice, Review Boundary, and Evidence Ledger concepts are
-negative controls, not findings by name. Registry and Agent Profile runtime
+negative controls, not findings by name. Registry and role prompt runtime
 adapters are allowed when they preserve rather than redefine domain knowledge.
 The transplant test and zero-finding result cover authored governed domain
 content. The canonical Registry-generated `Targeted References` adapter table
@@ -361,8 +380,8 @@ invariants. Build consumers additionally compare each manifest's
 `authoritative_build_inputs` snapshot with the current narrow build input set.
 Before creating that snapshot or touching staging, cleanup, reset, package, or
 managed-output paths, `build.py` validates one source-only v2 semantic-marker
-inventory. It derives owners from the four registries, covers the control
-prompt, every Skill root, and every physical source Reference, and delegates
+inventory. It derives owners from the four registries, covers the four role
+prompts, every Skill root, and every physical source Reference, and delegates
 parsing plus cross-document rule/occurrence collision checks to
 `validation_utils.py`. This preflight does not import the content auditor or
 read tracked reports. Runtime stripping and leakage rejection remain a second
@@ -396,7 +415,7 @@ or consume the tracked ordinary producer reports.
 | Agent behavior comparison | `src/control-model/core-contracts.json#/behavior_eval_contract` and `eval-agent-behavior.py` | Captured handoffs retain their deterministic oracle. The optional blind OLD/NEW mode validates physically separated packet/oracle/observations/caller-supplied-capture/reveal artifacts, opaque agent-visible identifiers, exact same-run bindings, capture byte/provenance integrity, Core-derived routing and Review metrics, and Main-owned pre-dispatch zero-review gates with an explicit decision actor, review candidate, zero dispatch count, and `reviewer_executed=false`. Caller-supplied captures have no Host/verifier-owned receipt trust channel, so effective live evidence remains `not_collected`; behavior improvement, host execution, and elapsed time are never inferred. |
 | Implementation and repair behavior | `eval-agent-lightweight.py` | Adjacent positive and negative traces distinguish bounded discovery from important unresolved decisions, optional review from ceremony, reachable effects from keywords, justified structure from speculation, and fresh validation from stale or contradicted proof. Owner fixtures grade source-backed search, candidate rejection, binding/generator authority, multiple enforcement points, unresolved conflicts and minimum impact closure against an evaluator-only oracle; reading every file cannot excuse a wrong owner. Fixture-source execution and binding/input mutations check the oracle. Read/search budgets and ordinary no-Analysis/no-Review controls bound structural overhead. Selected reviewers need actual current diff and source. These are simulated fixtures, not live model quality, token usage or Host performance evidence. |
 | Capability coverage | `evals/capability-coverage/matrix.yaml` and deterministic coverage validators | All 125 entries classify as 81 covered, 39 partial, 0 missing, and 5 intentionally unsupported; covered means catalog/routing evidence, not Professional Completeness. |
-| Build and installation | [Runtime build](BUILD_PROFILES.md) and [Installation](INSTALLATION.md) | The Runtime contains 27 top-level Skills, Foundation/Domain never enter Host discovery, supported hosts receive the declared four Agent Profiles, and manifests, migration, package, and doctor checks match. Codex and Antigravity project lifecycle tests cover shared Skills and separate native Agent Profiles. |
+| Build and installation | [Runtime build](BUILD_PROFILES.md) and [Installation](INSTALLATION.md) | The Runtime contains 27 top-level Skills, Foundation/Domain never enter Host discovery, each Professional contains its supported role prompts, the control Skill carries only Main for orchestration, and manifests, migration, package, and doctor checks match. Codex and Antigravity project lifecycle tests cover shared Skills and ownership. |
 | Code generation | [Benchmarks](BENCHMARKS.md) | Definitions, harnesses, and starter negative controls pass; candidate claims require an explicit candidate input. |
 | Open-source publication | [Open-source readiness](OPEN_SOURCE_READINESS.md) | Root license, metadata, contribution, security, and publication checks pass together. |
 
@@ -582,6 +601,9 @@ remain budget-independent; one token above the hard ceiling still fails
 Conformance. The failed 3,400-ceiling diagnostic remains a failure; current
 conformance requires a fresh producer result under the accepted authority.
 
+The Main budget below applies to coordinated fixtures. A direct Professional
+Skill invocation loads its own role prompt and has no Main requirement.
+
 ## Rendered Context Budget Contract
 
 <!-- BEGIN CHANGEFORGE CONTEXT BUDGET PROJECTION: validation-rendered-context-budget -->
@@ -632,7 +654,7 @@ not force one fixed Layer 3 combination. Current pairs cover PWA reconciliation
 versus HTTP errors, broker offsets versus synchronous retry, model evaluation
 versus AI-page styling, firmware timing versus OTA rollback, reusable rendering
 versus target-bound identity, and incremental/resumed implementation. Selector
-checks use the built Professional/Profile rules plus additional candidates;
+checks use the built Professional/role rules plus additional candidates;
 engineering-change-analysis resolves its decision envelope through complete.json.
 These checks prove static authorization and deterministic oracle behavior, not a
 live Host model's routing accuracy or installed execution.
@@ -657,8 +679,8 @@ python3 scripts/validate-skill-content-size.py
 python3 scripts/audit-skill-content.py --gate authoring
 python3 scripts/validate-reference-content.py --strict
 python3 scripts/validate-root-content.py --strict
-python3 scripts/build.py
-python3 scripts/validate-agent-profiles.py
+python3 scripts/build.py --check-distribution
+python3 scripts/validate-role-prompts.py
 python3 scripts/validate-docs-consistency.py
 python3 scripts/validate-built-skill-reference-links.py
 python3 scripts/validate-installation.py

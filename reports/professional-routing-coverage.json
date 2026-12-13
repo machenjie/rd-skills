@@ -7,9 +7,9 @@
     "Fixture coverage does not prove live router precision or recall.",
     "No latency, context-size, accuracy, or adoption threshold is evaluated."
   ],
-  "routing_cases_checked": 233,
-  "professional_skills_checked": 25,
-  "layer3_skills_checked": 163,
+  "routing_cases_checked": 324,
+  "professional_skills_checked": 26,
+  "layer3_skills_checked": 177,
   "errors": [],
   "cases": [
     {
@@ -4046,7 +4046,8 @@
       "path": "direct",
       "primary_skill": "frontend-change-builder",
       "layer3_skills": [
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "package-dependency-management"
       ],
       "review_skill": null,
       "excluded_skills": [],
@@ -4063,7 +4064,8 @@
       "path": "direct",
       "primary_skill": "installed-client-change-builder",
       "layer3_skills": [
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "package-dependency-management"
       ],
       "review_skill": null,
       "excluded_skills": [],
@@ -4080,7 +4082,8 @@
       "path": "direct",
       "primary_skill": "backend-change-builder",
       "layer3_skills": [
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "package-dependency-management"
       ],
       "review_skill": null,
       "excluded_skills": [],
@@ -4150,7 +4153,8 @@
       "layer3_skills": [
         "build-tool-professional-usage",
         "targeted-validation-selection",
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "package-dependency-management"
       ],
       "review_skill": null,
       "excluded_skills": [],
@@ -4273,11 +4277,11 @@
     },
     {
       "case_id": "wave1a-config-build-only-negative",
-      "profile": "analysis-agent",
-      "path": "analyzed",
-      "primary_skill": "engineering-change-analysis",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "repository-tooling-change-builder",
       "layer3_skills": [
-        "repository-context-map"
+        "build-tool-professional-usage"
       ],
       "review_skill": null,
       "excluded_skills": [
@@ -4381,6 +4385,1659 @@
       "domain_anti": null,
       "domain_anti_variant": null,
       "errors": []
+    },
+    {
+      "case_id": "quality-owner-backend-regression",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "regression-testing"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "quality-owner-backend-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "regression-testing"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "quality-owner-backend-freshness",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "quality-owner-standalone-tests",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "quality-test-gate",
+      "layer3_skills": [
+        "regression-testing"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "quality-owner-frontend-freshness",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "quality-owner-migration-regression",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "data-middleware-change-builder",
+      "layer3_skills": [
+        "data-migration-design"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "quality-owner-fixtures-mocks",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "quality-test-gate",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "quality-owner-infrastructure",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "quality-test-gate",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "quality-owner-current-proof",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "quality-test-gate",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "quality-owner-strategy",
+      "profile": "analysis-agent",
+      "path": "analyzed",
+      "primary_skill": "quality-test-gate",
+      "layer3_skills": [
+        "test-strategy"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "integration-owner-internal-contract",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "integration-change-builder",
+      "layer3_skills": [
+        "contract-testing",
+        "idempotency-retry-design"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "integration-owner-provider-contract",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "integration-change-builder",
+      "layer3_skills": [
+        "contract-testing",
+        "idempotency-retry-design"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "integration-owner-merge-with-contract",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "integration-change-builder",
+      "layer3_skills": [
+        "contract-testing",
+        "idempotency-retry-design"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "integration-owner-agent-merge",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "integration-owner-tooling-merge",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "repository-tooling-change-builder",
+      "layer3_skills": [
+        "build-tool-professional-usage",
+        "targeted-validation-selection",
+        "git-professional-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "integration-owner-local-retry",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-library-internal-repair",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "library-tool-product-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "repository-tooling-change-builder",
+        "data-api-contract-changer"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-library-cli-product",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "library-tool-product-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "repository-tooling-change-builder"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-library-repository-negative",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "repository-tooling-change-builder",
+      "layer3_skills": [
+        "build-tool-professional-usage",
+        "targeted-validation-selection"
+      ],
+      "review_skill": null,
+      "excluded_skills": [
+        "library-tool-product-builder"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-library-service-negative",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "library-tool-product-builder"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-library-contract-negative",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "data-api-contract-changer",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "library-tool-product-builder"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-workspace-bootstrap",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "repository-tooling-change-builder",
+      "layer3_skills": [
+        "project-initialization"
+      ],
+      "review_skill": null,
+      "excluded_skills": [
+        "delivery-release-gate"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-git-collaboration",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "repository-tooling-change-builder",
+      "layer3_skills": [
+        "git-professional-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [
+        "delivery-release-gate"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-dependency-semantic",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "repository-tooling-change-builder",
+      "layer3_skills": [
+        "package-dependency-management"
+      ],
+      "review_skill": null,
+      "excluded_skills": [
+        "dependency-vulnerability-scanning"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-frontend-migration",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "package-dependency-management"
+      ],
+      "review_skill": null,
+      "excluded_skills": [
+        "dependency-vulnerability-scanning"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-refactor-task-owner",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "refactoring"
+      ],
+      "review_skill": null,
+      "excluded_skills": [
+        "ai-code-review-refactor"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-refactor-rename-negative",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "refactoring"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-environment-differential",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "repository-tooling-change-builder",
+      "layer3_skills": [
+        "failure-diagnosis"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-technical-investigation",
+      "profile": "analysis-agent",
+      "path": "analyzed",
+      "primary_skill": "engineering-change-analysis",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-snapshot-audit",
+      "profile": "review-agent",
+      "path": "direct",
+      "primary_skill": "ai-code-review-refactor",
+      "layer3_skills": [
+        "code-review"
+      ],
+      "review_skill": "ai-code-review-refactor",
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "daily-snapshot-explain-negative",
+      "profile": "analysis-agent",
+      "path": "analyzed",
+      "primary_skill": "engineering-change-analysis",
+      "layer3_skills": [
+        "repository-context-map"
+      ],
+      "review_skill": null,
+      "excluded_skills": [
+        "ai-code-review-refactor"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-php-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "php-professional-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-ruby-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "ruby-professional-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-dart-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "installed-client-change-builder",
+      "layer3_skills": [
+        "dart-professional-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-beam-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "beam-professional-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-r-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "library-tool-product-builder",
+      "layer3_skills": [
+        "r-professional-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-julia-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "library-tool-product-builder",
+      "layer3_skills": [
+        "julia-professional-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-scala-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "java-jvm-professional-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-num-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "library-tool-product-builder",
+      "layer3_skills": [
+        "numerical-correctness"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-codec-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "library-tool-product-builder",
+      "layer3_skills": [
+        "data-format-contract-usage"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-saas-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "saas-product-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "saas-product-extension",
+        "family": "subscription-entitlement",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-hosted-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "installed-client-change-builder",
+      "layer3_skills": [
+        "hosted-app-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "hosted-app-extension",
+        "family": "host-lifecycle-capability",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-commerce-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "commerce-fulfillment-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "commerce-fulfillment-extension",
+        "family": "inventory-order-fulfillment",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-media-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "realtime-media-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "realtime-media-extension",
+        "family": "media-clock-quality",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-game-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "game-simulation-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "game-simulation-extension",
+        "family": "simulation-authority-time",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-gpu-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "graphics-compute-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "graphics-compute-extension",
+        "family": "device-resource-execution",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-sci-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "library-tool-product-builder",
+      "layer3_skills": [
+        "scientific-computing-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "scientific-computing-extension",
+        "family": "scientific-model-evidence",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-rag-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "ai-product-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "ai-product-extension",
+        "family": "retrieval-quality",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-inference-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "platform-infrastructure-change-builder",
+      "layer3_skills": [
+        "ai-product-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "ai-product-extension",
+        "family": "inference-performance",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-ml-mechanism",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "ai-product-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "ai-product-extension",
+        "family": "ml-training",
+        "variant": "canonical"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-stat-mechanism",
+      "profile": "analysis-agent",
+      "path": "analyzed",
+      "primary_skill": "engineering-change-analysis",
+      "layer3_skills": [
+        "search-analytics-design"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-php-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "php-professional-usage"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-ruby-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "ruby-professional-usage"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-dart-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "dart-professional-usage"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-beam-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "beam-professional-usage"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-r-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "r-professional-usage"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-julia-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "julia-professional-usage"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-scala-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "java-jvm-professional-usage"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-num-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "numerical-correctness"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-codec-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "data-format-contract-usage"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-saas-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "saas-product-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": "saas-product-extension",
+      "domain_anti_variant": "unchanged-paraphrase",
+      "errors": []
+    },
+    {
+      "case_id": "expansion-hosted-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "hosted-app-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": "hosted-app-extension",
+      "domain_anti_variant": "unchanged-paraphrase",
+      "errors": []
+    },
+    {
+      "case_id": "expansion-commerce-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "commerce-fulfillment-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": "commerce-fulfillment-extension",
+      "domain_anti_variant": "unchanged-paraphrase",
+      "errors": []
+    },
+    {
+      "case_id": "expansion-media-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "realtime-media-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": "realtime-media-extension",
+      "domain_anti_variant": "unchanged-paraphrase",
+      "errors": []
+    },
+    {
+      "case_id": "expansion-game-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "game-simulation-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": "game-simulation-extension",
+      "domain_anti_variant": "unchanged-paraphrase",
+      "errors": []
+    },
+    {
+      "case_id": "expansion-gpu-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "graphics-compute-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": "graphics-compute-extension",
+      "domain_anti_variant": "unchanged-paraphrase",
+      "errors": []
+    },
+    {
+      "case_id": "expansion-sci-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "scientific-computing-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": "scientific-computing-extension",
+      "domain_anti_variant": "unchanged-paraphrase",
+      "errors": []
+    },
+    {
+      "case_id": "expansion-rag-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "ai-product-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-inference-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "ai-product-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-ml-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "ai-product-extension"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-stat-unchanged",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "search-analytics-design"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-php-review",
+      "profile": "review-agent",
+      "path": "direct",
+      "primary_skill": "ai-code-review-refactor",
+      "layer3_skills": [
+        "php-professional-usage"
+      ],
+      "review_skill": "ai-code-review-refactor",
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-num-review",
+      "profile": "review-agent",
+      "path": "direct",
+      "primary_skill": "ai-code-review-refactor",
+      "layer3_skills": [
+        "numerical-correctness"
+      ],
+      "review_skill": "ai-code-review-refactor",
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-codec-review",
+      "profile": "review-agent",
+      "path": "direct",
+      "primary_skill": "ai-code-review-refactor",
+      "layer3_skills": [
+        "data-format-contract-usage"
+      ],
+      "review_skill": "ai-code-review-refactor",
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-saas-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "saas-product-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "saas-product-extension",
+        "family": "subscription-entitlement",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-hosted-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "installed-client-change-builder",
+      "layer3_skills": [
+        "hosted-app-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "hosted-app-extension",
+        "family": "host-lifecycle-capability",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-commerce-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "commerce-fulfillment-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "commerce-fulfillment-extension",
+        "family": "inventory-order-fulfillment",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-media-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "realtime-media-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "realtime-media-extension",
+        "family": "media-clock-quality",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-game-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "game-simulation-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "game-simulation-extension",
+        "family": "simulation-authority-time",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-gpu-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "graphics-compute-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "graphics-compute-extension",
+        "family": "device-resource-execution",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-sci-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "library-tool-product-builder",
+      "layer3_skills": [
+        "scientific-computing-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "scientific-computing-extension",
+        "family": "scientific-model-evidence",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-rag-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "ai-product-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "ai-product-extension",
+        "family": "retrieval-quality",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-inference-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "platform-infrastructure-change-builder",
+      "layer3_skills": [
+        "ai-product-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "ai-product-extension",
+        "family": "inference-performance",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-ml-paraphrase",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "ai-product-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": {
+        "domain": "ai-product-extension",
+        "family": "ml-training",
+        "variant": "paraphrase"
+      },
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-saas-transition",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "saas-product-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": {
+        "domain": "saas-product-extension",
+        "family": "subscription-entitlement"
+      },
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-hosted-transition",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "installed-client-change-builder",
+      "layer3_skills": [
+        "hosted-app-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": {
+        "domain": "hosted-app-extension",
+        "family": "host-lifecycle-capability"
+      },
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-commerce-transition",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "backend-change-builder",
+      "layer3_skills": [
+        "commerce-fulfillment-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": {
+        "domain": "commerce-fulfillment-extension",
+        "family": "inventory-order-fulfillment"
+      },
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-media-transition",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "realtime-media-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": {
+        "domain": "realtime-media-extension",
+        "family": "media-clock-quality"
+      },
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-game-transition",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "game-simulation-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": {
+        "domain": "game-simulation-extension",
+        "family": "simulation-authority-time"
+      },
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-gpu-transition",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "frontend-change-builder",
+      "layer3_skills": [
+        "graphics-compute-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": {
+        "domain": "graphics-compute-extension",
+        "family": "device-resource-execution"
+      },
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "expansion-sci-transition",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "library-tool-product-builder",
+      "layer3_skills": [
+        "scientific-computing-extension"
+      ],
+      "review_skill": null,
+      "excluded_skills": [],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": {
+        "domain": "scientific-computing-extension",
+        "family": "scientific-model-evidence"
+      },
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
     }
   ],
   "professional_coverage": [
@@ -4400,9 +6057,9 @@
         "review-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 14,
-      "review_case_count": 14,
-      "negative_case_count": 0
+      "primary_case_count": 18,
+      "review_case_count": 18,
+      "negative_case_count": 2
     },
     {
       "name": "architecture-impact-reviewer",
@@ -4421,7 +6078,7 @@
         "task-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 28,
+      "primary_case_count": 70,
       "review_case_count": 0,
       "negative_case_count": 0
     },
@@ -4453,9 +6110,9 @@
         "task-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 6,
+      "primary_case_count": 7,
       "review_case_count": 0,
-      "negative_case_count": 0
+      "negative_case_count": 1
     },
     {
       "name": "data-middleware-change-builder",
@@ -4464,7 +6121,7 @@
         "task-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 7,
+      "primary_case_count": 8,
       "review_case_count": 0,
       "negative_case_count": 0
     },
@@ -4478,7 +6135,7 @@
       "task_routable": true,
       "primary_case_count": 5,
       "review_case_count": 5,
-      "negative_case_count": 0
+      "negative_case_count": 2
     },
     {
       "name": "domain-impact-modeler",
@@ -4506,7 +6163,7 @@
         "analysis-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 94,
+      "primary_case_count": 96,
       "review_case_count": 0,
       "negative_case_count": 0
     },
@@ -4526,7 +6183,7 @@
         "task-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 10,
+      "primary_case_count": 21,
       "review_case_count": 0,
       "negative_case_count": 0
     },
@@ -4556,7 +6213,7 @@
         "task-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 10,
+      "primary_case_count": 14,
       "review_case_count": 0,
       "negative_case_count": 0
     },
@@ -4567,9 +6224,19 @@
         "task-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 4,
+      "primary_case_count": 7,
       "review_case_count": 0,
       "negative_case_count": 0
+    },
+    {
+      "name": "library-tool-product-builder",
+      "role_support": [
+        "task-agent"
+      ],
+      "task_routable": true,
+      "primary_case_count": 9,
+      "review_case_count": 0,
+      "negative_case_count": 3
     },
     {
       "name": "logging-design-gate",
@@ -4588,7 +6255,7 @@
         "task-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 3,
+      "primary_case_count": 5,
       "review_case_count": 0,
       "negative_case_count": 0
     },
@@ -4600,7 +6267,7 @@
         "review-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 2,
+      "primary_case_count": 7,
       "review_case_count": 0,
       "negative_case_count": 0
     },
@@ -4622,9 +6289,9 @@
         "task-agent"
       ],
       "task_routable": true,
-      "primary_case_count": 8,
+      "primary_case_count": 15,
       "review_case_count": 0,
-      "negative_case_count": 1
+      "negative_case_count": 3
     },
     {
       "name": "security-privacy-gate",
@@ -4654,7 +6321,7 @@
     "accessibility-inclusive-design": 2,
     "agent-execution-discipline": 0,
     "agent-tool-permission-sandbox": 0,
-    "ai-product-extension": 8,
+    "ai-product-extension": 14,
     "algorithm-data-structure-selection": 0,
     "android-platform-extension": 6,
     "api-contract-design": 2,
@@ -4666,8 +6333,9 @@
     "authentication-authorization": 0,
     "authentication-security": 1,
     "backup-recovery": 5,
+    "beam-professional-usage": 1,
     "bigdata-product-extension": 5,
-    "build-tool-professional-usage": 7,
+    "build-tool-professional-usage": 10,
     "business-invariant-analysis": 0,
     "business-rule-extraction": 1,
     "cache-design": 0,
@@ -4679,19 +6347,21 @@
     "cloud-platform-extension": 2,
     "code-clarity-maintainability": 1,
     "code-element-professionalism": 0,
-    "code-review": 1,
+    "code-review": 2,
+    "commerce-fulfillment-extension": 3,
     "concurrency-control": 2,
     "configuration-runtime-policy": 8,
     "consumer-impact-analysis": 1,
     "containerization": 0,
-    "contract-testing": 2,
+    "contract-testing": 5,
     "controller-api-implementation": 0,
     "cpp-professional-usage": 0,
     "cross-platform-client-extension": 2,
     "cryptography-key-lifecycle": 0,
     "csharp-dotnet-professional-usage": 0,
-    "data-format-contract-usage": 0,
-    "data-migration-design": 1,
+    "dart-professional-usage": 1,
+    "data-format-contract-usage": 2,
+    "data-migration-design": 2,
     "data-model-design": 0,
     "data-side-effect-flow-tracing": 0,
     "degradation-circuit-breaking": 7,
@@ -4710,16 +6380,19 @@
     "event-driven-architecture": 0,
     "extensibility-design": 0,
     "failure-contract-design": 1,
-    "failure-diagnosis": 2,
+    "failure-diagnosis": 3,
     "file-storage-processing": 0,
     "filesystem-process-safety": 1,
     "form-validation-design": 0,
     "frontend-api-integration": 0,
     "frontend-testing": 0,
-    "git-professional-usage": 0,
+    "game-simulation-extension": 3,
+    "git-professional-usage": 2,
     "go-professional-usage": 0,
+    "graphics-compute-extension": 3,
+    "hosted-app-extension": 3,
     "i18n-timezone-money-safety": 0,
-    "idempotency-retry-design": 1,
+    "idempotency-retry-design": 4,
     "implementation-structure-design": 7,
     "indexing-query-optimization": 0,
     "information-architecture": 0,
@@ -4729,7 +6402,8 @@
     "interaction-state-modeling": 2,
     "ios-ipados-platform-extension": 3,
     "iot-embedded-extension": 5,
-    "java-jvm-professional-usage": 0,
+    "java-jvm-professional-usage": 1,
+    "julia-professional-usage": 1,
     "kotlin-professional-usage": 0,
     "kubernetes-gateway": 0,
     "language-idiom-enforcement": 0,
@@ -4751,23 +6425,27 @@
     "nodejs-runtime-professional-usage": 0,
     "non-goal-boundary-definition": 0,
     "nosql-database": 0,
+    "numerical-correctness": 2,
     "observability": 9,
     "observable-action-sequence-analysis": 0,
     "offline-sync-conflict-resolution": 0,
-    "package-dependency-management": 2,
+    "package-dependency-management": 8,
     "page-component-decomposition": 0,
     "payment-trading-extension": 8,
     "performance-budgeting": 0,
     "permission-boundary-modeling": 8,
+    "php-professional-usage": 2,
     "plan-execution-consistency": 0,
     "powershell-professional-usage": 0,
     "privacy-data-lifecycle": 0,
     "profiling": 0,
-    "project-initialization": 0,
+    "project-initialization": 1,
     "prototype-description": 0,
     "python-professional-usage": 0,
-    "refactoring": 9,
-    "regression-testing": 4,
+    "r-professional-usage": 1,
+    "realtime-media-extension": 3,
+    "refactoring": 10,
+    "regression-testing": 7,
     "relational-database": 0,
     "release-rollback": 8,
     "repeat-failure-analysis": 0,
@@ -4777,10 +6455,13 @@
     "requirement-clarification": 1,
     "requirement-structuring": 0,
     "routing-navigation-design": 0,
+    "ruby-professional-usage": 1,
     "rust-professional-usage": 1,
+    "saas-product-extension": 3,
     "scenario-decomposition": 0,
+    "scientific-computing-extension": 3,
     "sdk-library-contract-design": 1,
-    "search-analytics-design": 0,
+    "search-analytics-design": 1,
     "secret-configuration-security": 3,
     "senior-programming-judgment-core": 0,
     "service-business-logic": 0,
@@ -4792,14 +6473,14 @@
     "state-machine-modeling": 1,
     "state-management-design": 2,
     "swift-professional-usage": 0,
-    "targeted-validation-selection": 7,
+    "targeted-validation-selection": 9,
     "task-context-selection": 0,
     "task-dag-decomposition": 1,
     "task-handoff-context": 0,
     "technology-stack-selection": 4,
     "tenant-isolation": 0,
     "test-data-management": 0,
-    "test-strategy": 0,
+    "test-strategy": 1,
     "testability-seam-design": 0,
     "threat-modeling": 9,
     "transaction-consistency": 5,
@@ -4819,7 +6500,7 @@
     "accessibility-inclusive-design": 0,
     "agent-execution-discipline": 0,
     "agent-tool-permission-sandbox": 1,
-    "ai-product-extension": 3,
+    "ai-product-extension": 6,
     "algorithm-data-structure-selection": 0,
     "android-platform-extension": 1,
     "api-contract-design": 2,
@@ -4831,6 +6512,7 @@
     "authentication-authorization": 0,
     "authentication-security": 0,
     "backup-recovery": 0,
+    "beam-professional-usage": 1,
     "bigdata-product-extension": 3,
     "build-tool-professional-usage": 0,
     "business-invariant-analysis": 0,
@@ -4845,6 +6527,7 @@
     "code-clarity-maintainability": 0,
     "code-element-professionalism": 0,
     "code-review": 0,
+    "commerce-fulfillment-extension": 1,
     "concurrency-control": 0,
     "configuration-runtime-policy": 3,
     "consumer-impact-analysis": 0,
@@ -4855,12 +6538,13 @@
     "cross-platform-client-extension": 1,
     "cryptography-key-lifecycle": 0,
     "csharp-dotnet-professional-usage": 0,
-    "data-format-contract-usage": 0,
+    "dart-professional-usage": 1,
+    "data-format-contract-usage": 1,
     "data-migration-design": 0,
     "data-model-design": 0,
     "data-side-effect-flow-tracing": 0,
     "degradation-circuit-breaking": 0,
-    "dependency-vulnerability-scanning": 3,
+    "dependency-vulnerability-scanning": 5,
     "dependency-wiring-lifecycle": 0,
     "design-pattern-selection": 1,
     "design-system-rules": 1,
@@ -4881,8 +6565,11 @@
     "form-validation-design": 0,
     "frontend-api-integration": 0,
     "frontend-testing": 0,
+    "game-simulation-extension": 1,
     "git-professional-usage": 0,
     "go-professional-usage": 0,
+    "graphics-compute-extension": 1,
+    "hosted-app-extension": 1,
     "i18n-timezone-money-safety": 0,
     "idempotency-retry-design": 0,
     "implementation-structure-design": 11,
@@ -4894,7 +6581,8 @@
     "interaction-state-modeling": 1,
     "ios-ipados-platform-extension": 1,
     "iot-embedded-extension": 4,
-    "java-jvm-professional-usage": 0,
+    "java-jvm-professional-usage": 1,
+    "julia-professional-usage": 1,
     "kotlin-professional-usage": 0,
     "kubernetes-gateway": 0,
     "language-idiom-enforcement": 0,
@@ -4916,6 +6604,7 @@
     "nodejs-runtime-professional-usage": 0,
     "non-goal-boundary-definition": 0,
     "nosql-database": 0,
+    "numerical-correctness": 1,
     "observability": 0,
     "observable-action-sequence-analysis": 0,
     "offline-sync-conflict-resolution": 0,
@@ -4924,6 +6613,7 @@
     "payment-trading-extension": 4,
     "performance-budgeting": 0,
     "permission-boundary-modeling": 0,
+    "php-professional-usage": 1,
     "plan-execution-consistency": 0,
     "powershell-professional-usage": 0,
     "privacy-data-lifecycle": 0,
@@ -4931,7 +6621,9 @@
     "project-initialization": 0,
     "prototype-description": 0,
     "python-professional-usage": 0,
-    "refactoring": 2,
+    "r-professional-usage": 1,
+    "realtime-media-extension": 1,
+    "refactoring": 3,
     "regression-testing": 0,
     "relational-database": 0,
     "release-rollback": 0,
@@ -4942,10 +6634,13 @@
     "requirement-clarification": 0,
     "requirement-structuring": 0,
     "routing-navigation-design": 0,
+    "ruby-professional-usage": 1,
     "rust-professional-usage": 0,
+    "saas-product-extension": 1,
     "scenario-decomposition": 0,
+    "scientific-computing-extension": 1,
     "sdk-library-contract-design": 0,
-    "search-analytics-design": 0,
+    "search-analytics-design": 1,
     "secret-configuration-security": 0,
     "senior-programming-judgment-core": 0,
     "service-business-logic": 0,
@@ -5016,6 +6711,40 @@
     },
     {
       "domain": "ai-product-extension",
+      "family": "inference-performance",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-inference-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-inference-paraphrase"
+        ]
+      },
+      "passing_case_count": 2
+    },
+    {
+      "domain": "ai-product-extension",
+      "family": "ml-training",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-ml-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-ml-paraphrase"
+        ]
+      },
+      "passing_case_count": 2
+    },
+    {
+      "domain": "ai-product-extension",
       "family": "retrieval-data",
       "required_variants": [
         "canonical",
@@ -5031,6 +6760,23 @@
         ]
       },
       "passing_case_count": 3
+    },
+    {
+      "domain": "ai-product-extension",
+      "family": "retrieval-quality",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-rag-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-rag-paraphrase"
+        ]
+      },
+      "passing_case_count": 2
     },
     {
       "domain": "android-platform-extension",
@@ -5118,6 +6864,23 @@
       "passing_case_count": 2
     },
     {
+      "domain": "commerce-fulfillment-extension",
+      "family": "inventory-order-fulfillment",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-commerce-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-commerce-paraphrase"
+        ]
+      },
+      "passing_case_count": 2
+    },
+    {
       "domain": "cross-platform-client-extension",
       "family": "shared-target-ownership",
       "required_variants": [
@@ -5130,6 +6893,57 @@
         ],
         "paraphrase": [
           "source-backed-question"
+        ]
+      },
+      "passing_case_count": 2
+    },
+    {
+      "domain": "game-simulation-extension",
+      "family": "simulation-authority-time",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-game-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-game-paraphrase"
+        ]
+      },
+      "passing_case_count": 2
+    },
+    {
+      "domain": "graphics-compute-extension",
+      "family": "device-resource-execution",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-gpu-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-gpu-paraphrase"
+        ]
+      },
+      "passing_case_count": 2
+    },
+    {
+      "domain": "hosted-app-extension",
+      "family": "host-lifecycle-capability",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-hosted-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-hosted-paraphrase"
         ]
       },
       "passing_case_count": 2
@@ -5289,6 +7103,57 @@
       "passing_case_count": 2
     },
     {
+      "domain": "realtime-media-extension",
+      "family": "media-clock-quality",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-media-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-media-paraphrase"
+        ]
+      },
+      "passing_case_count": 2
+    },
+    {
+      "domain": "saas-product-extension",
+      "family": "subscription-entitlement",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-saas-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-saas-paraphrase"
+        ]
+      },
+      "passing_case_count": 2
+    },
+    {
+      "domain": "scientific-computing-extension",
+      "family": "scientific-model-evidence",
+      "required_variants": [
+        "canonical",
+        "paraphrase"
+      ],
+      "case_ids_by_variant": {
+        "canonical": [
+          "expansion-sci-mechanism"
+        ],
+        "paraphrase": [
+          "expansion-sci-paraphrase"
+        ]
+      },
+      "passing_case_count": 2
+    },
+    {
       "domain": "web3-product-extension",
       "family": "chain-custody-finality",
       "required_variants": [
@@ -5370,8 +7235,20 @@
     "cloud-platform-extension": [
       "structure-owner-internal-backend-placement"
     ],
+    "commerce-fulfillment-extension": [
+      "expansion-commerce-transition"
+    ],
     "cross-platform-client-extension": [
       "unknown-owner"
+    ],
+    "game-simulation-extension": [
+      "expansion-game-transition"
+    ],
+    "graphics-compute-extension": [
+      "expansion-gpu-transition"
+    ],
+    "hosted-app-extension": [
+      "expansion-hosted-transition"
     ],
     "ios-ipados-platform-extension": [
       "mobile-offline-deeplink"
@@ -5390,6 +7267,15 @@
     ],
     "payment-trading-extension": [
       "payment-transition-price-display-to-wallet-ledger"
+    ],
+    "realtime-media-extension": [
+      "expansion-media-transition"
+    ],
+    "saas-product-extension": [
+      "expansion-saas-transition"
+    ],
+    "scientific-computing-extension": [
+      "expansion-sci-transition"
     ],
     "web3-product-extension": [
       "web3-transition-api-signature-to-chain-custody"
@@ -5411,8 +7297,20 @@
     "cloud-platform-extension": [
       "platform-infrastructure-direct"
     ],
+    "commerce-fulfillment-extension": [
+      "expansion-commerce-unchanged"
+    ],
     "cross-platform-client-extension": [
       "frontend-direct"
+    ],
+    "game-simulation-extension": [
+      "expansion-game-unchanged"
+    ],
+    "graphics-compute-extension": [
+      "expansion-gpu-unchanged"
+    ],
+    "hosted-app-extension": [
+      "expansion-hosted-unchanged"
     ],
     "ios-ipados-platform-extension": [
       "mobile-anti-unchanged-permission-help"
@@ -5433,6 +7331,15 @@
       "payment-anti-order-display-unchanged-state",
       "payment-anti-unchanged-wallet-copy"
     ],
+    "realtime-media-extension": [
+      "expansion-media-unchanged"
+    ],
+    "saas-product-extension": [
+      "expansion-saas-unchanged"
+    ],
+    "scientific-computing-extension": [
+      "expansion-sci-unchanged"
+    ],
     "web3-product-extension": [
       "web3-anti-unchanged-wallet-documentation"
     ],
@@ -5443,10 +7350,10 @@
   "admission_coverage": {
     "schema_version": 1,
     "evaluation_kind": "registry-derived-actual-route-admission",
-    "expected_obligation_count": 457,
-    "current_case_count": 457,
-    "passing_case_count": 457,
-    "covered_obligation_count": 457,
+    "expected_obligation_count": 530,
+    "current_case_count": 530,
+    "passing_case_count": 530,
+    "covered_obligation_count": 530,
     "missing_obligation_count": 0,
     "missing_obligations": [],
     "errors": []

@@ -1,6 +1,6 @@
 ---
 name: change-documentation-gate
-description: "Use `task-agent` to create or edit source-backed documentation, or `review-agent` to assess its accuracy and coverage. Covers standalone docs and maintenance after behavior changes; skip implementation-only work with no documentation task."
+description: "Use the `task-agent` role to create or edit source-backed documentation, or the `review-agent` role to assess its accuracy and coverage. Covers standalone docs and maintenance after behavior changes; skip implementation-only work with no documentation task."
 ---
 
 # change-documentation-gate

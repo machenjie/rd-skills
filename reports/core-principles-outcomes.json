@@ -1,5 +1,5 @@
 {
-  "authoring_principles_status": "pass",
+  "authoring_principles_status": "fail",
   "authorities": [
     {
       "consumer_results": [
@@ -46,11 +46,11 @@
         {
           "outcomes": [
             {
-              "id": "profiles-exact-valid",
+              "id": "role-prompts-exact-valid",
               "status": "pass"
             }
           ],
-          "producer": "validate-agent-profiles",
+          "producer": "validate-role-prompts",
           "producer_status": "pass"
         },
         {
@@ -128,35 +128,35 @@
           "outcomes": [
             {
               "id": "docs-exact-valid",
-              "status": "pass"
+              "status": "not_run"
             }
           ],
           "producer": "validate-docs-consistency",
-          "producer_status": "pass"
+          "producer_status": "not_run"
         },
         {
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "pass"
+              "status": "fail"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "pass"
+              "status": "fail"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "pass"
+          "producer_status": "timeout"
         },
         {
           "outcomes": [
             {
               "id": "context-control-valid",
-              "status": "pass"
+              "status": "not_run"
             }
           ],
           "producer": "eval-context-control",
-          "producer_status": "pass"
+          "producer_status": "not_run"
         }
       ],
       "id": "context-budget-authority",
@@ -183,25 +183,25 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "pass"
+              "status": "fail"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "pass"
+              "status": "fail"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "pass"
+          "producer_status": "timeout"
         },
         {
           "outcomes": [
             {
               "id": "context-control-valid",
-              "status": "pass"
+              "status": "not_run"
             }
           ],
           "producer": "eval-context-control",
-          "producer_status": "pass"
+          "producer_status": "not_run"
         },
         {
           "outcomes": [
@@ -330,11 +330,11 @@
         {
           "outcomes": [
             {
-              "id": "profiles-exact-valid",
+              "id": "role-prompts-exact-valid",
               "status": "pass"
             }
           ],
-          "producer": "validate-agent-profiles",
+          "producer": "validate-role-prompts",
           "producer_status": "pass"
         },
         {
@@ -351,15 +351,15 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "pass"
+              "status": "fail"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "pass"
+              "status": "fail"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "pass"
+          "producer_status": "timeout"
         }
       ],
       "id": "prompt-contract-authority",
@@ -381,11 +381,11 @@
         {
           "outcomes": [
             {
-              "id": "profiles-exact-valid",
+              "id": "role-prompts-exact-valid",
               "status": "pass"
             }
           ],
-          "producer": "validate-agent-profiles",
+          "producer": "validate-role-prompts",
           "producer_status": "pass"
         },
         {
@@ -402,19 +402,19 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "pass"
+              "status": "fail"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "pass"
+              "status": "fail"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "pass"
+          "producer_status": "timeout"
         }
       ],
-      "id": "profile-contract-authority",
-      "pointer": "/profile_contract",
+      "id": "role-prompt-contract-authority",
+      "pointer": "/role_prompt_contract",
       "source": "src/control-model/core-contracts.json"
     },
     {
@@ -440,11 +440,11 @@
           "outcomes": [
             {
               "id": "docs-exact-valid",
-              "status": "pass"
+              "status": "not_run"
             }
           ],
           "producer": "validate-docs-consistency",
-          "producer_status": "pass"
+          "producer_status": "not_run"
         }
       ],
       "id": "docs-contract-authority",
@@ -474,15 +474,15 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "pass"
+              "status": "fail"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "pass"
+              "status": "fail"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "pass"
+          "producer_status": "timeout"
         },
         {
           "outcomes": [
@@ -517,19 +517,19 @@
       "source": "src/control-model/core-contracts.json"
     }
   ],
-  "command_execution_count": 31,
+  "command_execution_count": 29,
   "contract_errors": [],
-  "contract_sha256": "66976b4b3de88e95ee0d02ab547f4ed02214ce7b819caf0c1ef76051ce272c4a",
+  "contract_sha256": "3a4483fd15e5c946ccd2bd6149984f210e08a715764967426e46bd4099aec050",
   "contract_source": "src/control-model/core-contracts.json",
   "formal_principles_status": "blocked",
   "input_tree": {
     "post": {
-      "file_count": 7196,
-      "sha256": "11946b31e7775929c6bb4a19249d52b408dc2cec6e2f338808e3fb0a3599ec0b"
+      "file_count": 23408,
+      "sha256": "f1502c00bd8f50ca87bf104866fa78fa888978691b31aa4e42618694b1e5c33a"
     },
     "pre": {
-      "file_count": 7196,
-      "sha256": "11946b31e7775929c6bb4a19249d52b408dc2cec6e2f338808e3fb0a3599ec0b"
+      "file_count": 23408,
+      "sha256": "f1502c00bd8f50ca87bf104866fa78fa888978691b31aa4e42618694b1e5c33a"
     },
     "unchanged": true
   },
@@ -1870,7 +1870,7 @@
     },
     {
       "capabilities": [
-        "profile-contract-validation"
+        "role-prompt-contract-validation"
       ],
       "dimensions": [
         "ai-first-ai-facing-surface-validation",
@@ -1881,7 +1881,7 @@
         "framework-transparency-visible-boundaries",
         "explicit-completion-state-contract"
       ],
-      "id": "profiles-exact-valid",
+      "id": "role-prompts-exact-valid",
       "predicates": [
         {
           "actual_metadata": {
@@ -1895,7 +1895,7 @@
           "status": "pass"
         }
       ],
-      "producer": "validate-agent-profiles",
+      "producer": "validate-role-prompts",
       "status": "pass"
     },
     {
@@ -1909,18 +1909,18 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "integer"
+            "type": "null"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "pass"
+          "status": "fail"
         }
       ],
       "producer": "validate-docs-consistency",
-      "status": "pass"
+      "status": "not_run"
     },
     {
       "capabilities": [
@@ -2442,14 +2442,14 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "integer"
+            "type": "null"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
@@ -2488,7 +2488,7 @@
         }
       ],
       "producer": "eval-rendered-context",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "capabilities": [
@@ -2501,14 +2501,14 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "integer"
+            "type": "null"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
@@ -2581,7 +2581,7 @@
         }
       ],
       "producer": "eval-rendered-context",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "capabilities": [
@@ -2598,14 +2598,14 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "integer"
+            "type": "null"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
@@ -2644,7 +2644,7 @@
         }
       ],
       "producer": "eval-context-control",
-      "status": "pass"
+      "status": "not_run"
     },
     {
       "capabilities": [
@@ -3208,7 +3208,7 @@
         },
         {
           "actual_metadata": null,
-          "expected": 188,
+          "expected": 203,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/qualification_summary/covered_target_count",
           "resolution_status": "pointer-error",
@@ -3235,7 +3235,7 @@
         },
         {
           "actual_metadata": null,
-          "expected": 5640,
+          "expected": 6090,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/evidence_summary/criterion_result_count",
           "resolution_status": "pointer-error",
@@ -3246,7 +3246,7 @@
           "actual_metadata": {
             "type": "integer"
           },
-          "expected": 188,
+          "expected": 203,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/required_target_count",
           "resolution_status": "resolved",
@@ -3257,7 +3257,7 @@
           "actual_metadata": {
             "type": "integer"
           },
-          "expected": 188,
+          "expected": 203,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/applied_target_count",
           "resolution_status": "resolved",
@@ -3268,7 +3268,7 @@
           "actual_metadata": {
             "type": "null"
           },
-          "expected": 188,
+          "expected": 203,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/accepted_current_count",
           "resolution_status": "resolved",
@@ -3347,7 +3347,7 @@
           "actual_metadata": {
             "type": "integer"
           },
-          "expected": 188,
+          "expected": 203,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/required_target_count",
           "resolution_status": "resolved",
@@ -3367,7 +3367,7 @@
         },
         {
           "actual_metadata": null,
-          "expected": 564,
+          "expected": 609,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/review_cost/effective_vote_count",
           "resolution_status": "pointer-error",
@@ -3376,7 +3376,7 @@
         },
         {
           "actual_metadata": null,
-          "expected": 5640,
+          "expected": 6090,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/review_cost/effective_criterion_result_count",
           "resolution_status": "pointer-error",
@@ -3385,7 +3385,7 @@
         },
         {
           "actual_metadata": {
-            "length": 18,
+            "length": 4,
             "type": "string"
           },
           "expected": "pass",
@@ -3393,13 +3393,13 @@
           "pointer": "/professional_review_cost_fixtures/status",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
             "type": "integer"
           },
-          "expected": 188,
+          "expected": 203,
           "operator": "equals",
           "pointer": "/professional_review_cost_fixtures/routing_neutral_isolated_material_binding_sensitivity/case_count",
           "resolution_status": "resolved",
@@ -3419,7 +3419,7 @@
           "pointer": "/professional_review_cost_fixtures/routing_neutral_isolated_material_binding_sensitivity/fresh_target_count/max",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3640,7 +3640,7 @@
       "required_outcomes": {
         "authoring": [
           "prompt-exact-valid",
-          "profiles-exact-valid",
+          "role-prompts-exact-valid",
           "skill-body-links-valid",
           "skill-content-size-valid",
           "content-audit-valid",
@@ -3667,8 +3667,8 @@
       "status": "partial"
     },
     {
-      "authoring_status": "pass",
-      "formal_release_status": "pass",
+      "authoring_status": "not_run",
+      "formal_release_status": "blocked",
       "id": "core-model",
       "name": "Core Model",
       "required_dimensions": [
@@ -3688,7 +3688,7 @@
         ],
         "formal_release": []
       },
-      "status": "pass"
+      "status": "fail"
     },
     {
       "authoring_status": "pass",
@@ -3703,7 +3703,7 @@
         "authoring": [
           "control-skill-valid",
           "prompt-exact-valid",
-          "profiles-exact-valid",
+          "role-prompts-exact-valid",
           "hookless-valid"
         ],
         "formal_release": []
@@ -3711,8 +3711,8 @@
       "status": "pass"
     },
     {
-      "authoring_status": "pass",
-      "formal_release_status": "pass",
+      "authoring_status": "not_run",
+      "formal_release_status": "blocked",
       "id": "minimum-sufficient-process",
       "name": "Minimum Sufficient Process",
       "required_dimensions": [
@@ -3727,7 +3727,7 @@
         ],
         "formal_release": []
       },
-      "status": "pass"
+      "status": "fail"
     },
     {
       "authoring_status": "pass",
@@ -3742,7 +3742,7 @@
         "authoring": [
           "task-contracts-valid",
           "prompt-exact-valid",
-          "profiles-exact-valid",
+          "role-prompts-exact-valid",
           "agent-lightweight-valid"
         ],
         "formal_release": []
@@ -3750,8 +3750,8 @@
       "status": "pass"
     },
     {
-      "authoring_status": "pass",
-      "formal_release_status": "pass",
+      "authoring_status": "not_run",
+      "formal_release_status": "blocked",
       "id": "safe-parallelism",
       "name": "Safe Parallelism",
       "required_dimensions": [
@@ -3766,11 +3766,11 @@
         ],
         "formal_release": []
       },
-      "status": "pass"
+      "status": "fail"
     },
     {
-      "authoring_status": "pass",
-      "formal_release_status": "pass",
+      "authoring_status": "fail",
+      "formal_release_status": "blocked",
       "id": "context-isolation",
       "name": "Context Isolation",
       "required_dimensions": [
@@ -3780,7 +3780,7 @@
       ],
       "required_outcomes": {
         "authoring": [
-          "profiles-exact-valid",
+          "role-prompts-exact-valid",
           "skill-routing-valid",
           "built-links-valid",
           "rendered-context-valid",
@@ -3788,7 +3788,7 @@
         ],
         "formal_release": []
       },
-      "status": "pass"
+      "status": "fail"
     },
     {
       "authoring_status": "pass",
@@ -3868,8 +3868,8 @@
       "status": "pass"
     },
     {
-      "authoring_status": "pass",
-      "formal_release_status": "pass",
+      "authoring_status": "not_run",
+      "formal_release_status": "blocked",
       "id": "single-source-of-truth",
       "name": "Single Source of Truth",
       "required_dimensions": [
@@ -3878,14 +3878,14 @@
       "required_outcomes": {
         "authoring": [
           "prompt-exact-valid",
-          "profiles-exact-valid",
+          "role-prompts-exact-valid",
           "control-skill-valid",
           "docs-exact-valid",
           "src-invariants-valid"
         ],
         "formal_release": []
       },
-      "status": "pass"
+      "status": "fail"
     },
     {
       "authoring_status": "pass",
@@ -3899,7 +3899,7 @@
       "required_outcomes": {
         "authoring": [
           "prompt-exact-valid",
-          "profiles-exact-valid",
+          "role-prompts-exact-valid",
           "agent-behavior-valid"
         ],
         "formal_release": []
@@ -3939,7 +3939,7 @@
         "authoring": [
           "task-contracts-valid",
           "prompt-exact-valid",
-          "profiles-exact-valid",
+          "role-prompts-exact-valid",
           "agent-lightweight-valid",
           "agent-behavior-valid",
           "pressure-behavior-valid"
@@ -3949,7 +3949,7 @@
       "status": "pass"
     },
     {
-      "authoring_status": "pass",
+      "authoring_status": "fail",
       "formal_release_status": "blocked",
       "id": "final-goal",
       "name": "Final Goal",
@@ -3974,10 +3974,10 @@
           "professionalism-formal-release-ready"
         ]
       },
-      "status": "partial"
+      "status": "fail"
     }
   ],
-  "principles_status": "partial",
+  "principles_status": "fail",
   "producers": [
     {
       "argv": [
@@ -4236,7 +4236,8 @@
     {
       "argv": [
         "python3",
-        "scripts/build.py"
+        "scripts/build.py",
+        "--check-distribution"
       ],
       "depends_on": [],
       "exit_code": 0,
@@ -4252,14 +4253,14 @@
     {
       "argv": [
         "python3",
-        "scripts/validate-agent-profiles.py"
+        "scripts/validate-role-prompts.py"
       ],
       "depends_on": [
         "build-recommended"
       ],
       "exit_code": 0,
       "failure_reason_codes": [],
-      "id": "validate-agent-profiles",
+      "id": "validate-role-prompts",
       "release_reports": [],
       "reports": [],
       "source_unchanged": true,
@@ -4316,21 +4317,24 @@
         "validate-built-links",
         "eval-agent-lightweight"
       ],
-      "exit_code": 0,
-      "failure_reason_codes": [],
+      "exit_code": null,
+      "failure_reason_codes": [
+        "process-timeout",
+        "report-not-refreshed"
+      ],
       "id": "eval-rendered-context",
       "release_reports": [],
       "reports": [
         {
-          "fresh": true,
+          "fresh": false,
           "json_object": true,
           "path": "reports/rendered-context-budget.json"
         }
       ],
       "source_unchanged": true,
-      "status": "pass",
-      "timed_out": false,
-      "timeout_seconds": 600
+      "status": "timeout",
+      "timed_out": true,
+      "timeout_seconds": 1200
     },
     {
       "argv": [
@@ -4340,13 +4344,15 @@
       "depends_on": [
         "eval-rendered-context"
       ],
-      "exit_code": 0,
-      "failure_reason_codes": [],
+      "exit_code": null,
+      "failure_reason_codes": [
+        "dependency-not-pass"
+      ],
       "id": "validate-docs-consistency",
       "release_reports": [],
       "reports": [],
       "source_unchanged": true,
-      "status": "pass",
+      "status": "not_run",
       "timed_out": false,
       "timeout_seconds": 600
     },
@@ -4357,7 +4363,7 @@
       ],
       "depends_on": [
         "validate-built-links",
-        "validate-agent-profiles"
+        "validate-role-prompts"
       ],
       "exit_code": 0,
       "failure_reason_codes": [],
@@ -4491,19 +4497,15 @@
         "eval-agent-lightweight",
         "eval-rendered-context"
       ],
-      "exit_code": 0,
-      "failure_reason_codes": [],
+      "exit_code": null,
+      "failure_reason_codes": [
+        "dependency-not-pass"
+      ],
       "id": "eval-context-control",
       "release_reports": [],
-      "reports": [
-        {
-          "fresh": true,
-          "json_object": true,
-          "path": "reports/context-control-plane-eval.json"
-        }
-      ],
+      "reports": [],
       "source_unchanged": true,
-      "status": "pass",
+      "status": "not_run",
       "timed_out": false,
       "timeout_seconds": 600
     },

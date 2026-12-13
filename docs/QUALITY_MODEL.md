@@ -14,11 +14,12 @@ there is no dependency or shared write surface.
 ## Professional Judgment
 
 Engineering correctness comes first, followed by accurate Professional routing,
-professional substance, token cost, and execution time. Each assignment uses
-one Primary Professional and task-needed authorized Layer 3 Skills, with
-positive and anti-trigger evidence. When independent Review is needed, Main
-selects its Professional and Layer 3 expertise separately. The reviewer consumes
-that assignment without rerouting or copying the implementation's Layer 3 selection.
+professional substance, token cost, and execution time. Each Professional
+Skill supports direct use and loads only the guidance triggered by the request.
+Each explicit assignment from Main binds one Primary Professional and the
+task-needed authorized Layer 3 Skills. Select independent review expertise
+separately. Reviewers respect any assigned route and avoid copying the
+implementation's Layer 3 selection.
 Current shared state, consumers, financial invariants,
 concurrency, transaction, migration, recovery, and security boundaries require
 enough depth to implement and verify them correctly.

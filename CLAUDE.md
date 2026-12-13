@@ -1,10 +1,10 @@
 # Claude Code Instructions
 
-Treat this repository as an rd-skills Skill-authoring project. Author, validate, build, package, install, upgrade, and uninstall standard Skills and Agent Profiles only. Build output belongs in `dist/`; never install `src/` or source registries directly.
+Treat this repository as an rd-skills Skill-authoring project. Author, validate, build, package, install, upgrade, and uninstall standard Skills with portable role prompts. Build into `dist/` and sync the generated `skills/` packages with `python3 scripts/sync-skills.py`. Never install `src/` or source registries directly.
 
 Do not ingest, index, summarize, map, package, or install personal technical archives. Do not create `src/toolbox` or `registry/toolbox.yaml`. Do not add executable interception, internal task-state machinery, private evidence storage, hidden Skill packaging, or another sandbox/workspace manager.
 
-Use the four bounded profiles from `src/agent-profiles/role-agents.json` and the authoritative control prompt in `src/control-prompts/main-control-agent.md`. Route one primary Professional Skill per task and load Foundation or Domain references only for concrete signals.
+Use the role prompts in `src/control-prompts/`. Main coordinates, Analysis investigates read-only, Task implements and validates, and Review inspects without editing. Fill only the required template for a generic agent or the current session. Self-check cannot establish independent review. Each Professional Skill carries the prompts for its supported roles. For direct use, select and combine visible Skills according to the goal and resolve guidance locally. The optional control Skill carries only Main and its orchestration resources. Resolve worker templates inside the selected Professional Skill and report any missing package or template. Preserve the route and scope of any explicit assignment. Load Foundation or Domain references only for concrete signals.
 
 Validate every Skill-system change before handoff with the complete canonical command set in `AGENTS.md` and `docs/VALIDATION.md`. If a validator is replaced, update both files and CI in the same change.
 

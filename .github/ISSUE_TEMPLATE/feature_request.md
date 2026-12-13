@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Propose a rd-skills Skill, Agent Profile, installer, validation, packaging, or documentation improvement
+about: Propose a rd-skills Skill, role prompt, installer, validation, packaging, or documentation improvement
 labels: enhancement
 ---
 
@@ -19,7 +19,7 @@ labels: enhancement
 
 - [ ] Control or Professional Skill
 - [ ] Foundation or Domain Skill
-- [ ] Agent Profile or control prompt
+- [ ] Role prompt or control prompt
 - [ ] Registry or task routing
 - [ ] Installer, upgrade, uninstall, or doctor
 - [ ] Build or packaging
@@ -43,7 +43,7 @@ labels: enhancement
 
 ## Boundary Check
 
-- [ ] This request preserves the rule that installs consume `dist/` only.
-- [ ] This request preserves the prompt + four Agent Profiles + three Skill layers architecture.
+- [ ] Installers consume generated packages from `dist/` or the synchronized `skills/` directory.
+- [ ] This request preserves four role prompts (one control and three worker prompts) and three Skill layers.
 - [ ] This request does not add personal asset ingestion, scanning, indexing, summarization, mapping, packaging, or installation.
 - [ ] This request does not add `src/toolbox`, `registry/toolbox.yaml`, or toolbox mappings.

@@ -23,6 +23,9 @@ from validation_utils import (
     authoritative_build_input_snapshot_errors,
     fail_many,
     report_output_paths,
+    role_prompt_asset_errors,
+    role_prompt_delivery,
+    role_prompt_projection_errors,
     runtime_asset_bundle_metadata_errors,
     runtime_reference_record_tree_errors,
 )
@@ -35,8 +38,8 @@ HISTORICAL_RUNTIME_PROFILES = ("recommended", "full", "dev")
 HISTORICAL_RETIRED_PROFESSIONAL_SKILLS = {"routing-quality-review"}
 BUILD_MANIFEST = ".changeforge-build-manifest.json"
 EVIDENCE_LIMITATIONS = (
-    "Simulated local installation does not prove real-host Profile startup or wall-clock performance.",
-    "Static Profile and local lifecycle checks do not prove real-host accuracy or the installed user experience.",
+    "Simulated local installation does not prove real-host Skill invocation or wall-clock performance.",
+    "Static prompt and local lifecycle checks do not prove real-host accuracy or the installed user experience.",
 )
 SKILL_ROOTS = (
     ROOT / "dist" / "universal" / "skills",
@@ -52,23 +55,6 @@ SKILL_ROOTS = (
     ROOT / "dist" / "cline" / "project" / ".cline" / "skills",
     ROOT / "dist" / "cline" / "user" / ".cline" / "skills",
 )
-PROFILE_ROOTS = (
-    (ROOT / "dist" / "codex" / "project" / ".codex" / "agents", ".toml"),
-    (ROOT / "dist" / "codex" / "user" / ".codex" / "agents", ".toml"),
-    (ROOT / "dist" / "codex" / "admin" / "agents", ".toml"),
-    (ROOT / "dist" / "claude" / "project" / ".claude" / "agents", ".md"),
-    (ROOT / "dist" / "claude" / "user" / ".claude" / "agents", ".md"),
-    (ROOT / "dist" / "copilot" / "project" / ".github" / "agents", ".agent.md"),
-    (ROOT / "dist" / "copilot" / "user" / ".copilot" / "agents", ".agent.md"),
-    (ROOT / "dist" / "antigravity/project/.agents" / "agents", ".md"),
-    (ROOT / "dist" / "antigravity/user/.gemini/config" / "agents", ".md"),
-)
-AGENT_PROFILES = {
-    "main-control-agent",
-    "analysis-agent",
-    "task-agent",
-    "review-agent",
-}
 REPORT_JSON = ROOT / "reports" / "installation-validation.json"
 REPORT_MD = ROOT / "reports" / "installation-validation.md"
 
@@ -109,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _args(argv)
     errors: list[str] = []
     built_count = _validate_skill_roots(errors)
-    profile_count = _validate_profile_roots(errors)
+    prompt_count = _validate_role_prompts(errors)
     zip_count = _validate_zips(errors)
     residue_start = len(errors)
     _validate_no_residue(errors)
@@ -119,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     _write_report(
         errors,
         built_count=built_count,
-        profile_count=profile_count,
+        prompt_count=prompt_count,
         zip_count=zip_count,
         residue_count=residue_count,
         migration_count=migration_count,
@@ -130,8 +116,8 @@ def main(argv: list[str] | None = None) -> int:
         return fail_many("validate-installation", errors)
     print(
         "validate-installation: validated "
-        f"{len(SKILL_ROOTS)} Skill root(s), {built_count} built Skill directorie(s), "
-        f"{profile_count} Agent Profile file(s), 0 obsolete runtime artifact(s), and {zip_count} zip(s)."
+        f"{len(SKILL_ROOTS)} Skill root(s), {built_count} built Skill directories, "
+        f"{prompt_count} role prompt file(s), 0 obsolete runtime artifact(s), and {zip_count} zip(s)."
     )
     return 0
 
@@ -140,7 +126,7 @@ def _write_report(
     errors: list[str],
     *,
     built_count: int,
-    profile_count: int,
+    prompt_count: int,
     zip_count: int,
     residue_count: int,
     migration_count: int,
@@ -157,14 +143,14 @@ def _write_report(
         "generated_by": "scripts/validate-installation.py",
         "status": "pass" if not errors else "fail",
         "evidence_scope": "deterministic-fixtures",
-        "measurement_scope": "built Skill roots, static Agent Profiles, OpenAI Skill zips, and local install lifecycle",
+        "measurement_scope": "built Skill roots, role prompt templates, OpenAI Skill zips, and local install lifecycle",
         "limitations": list(EVIDENCE_LIMITATIONS),
         "runtime_top_level_skill_count": EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT,
         "summary": {
             "skill_roots": len(SKILL_ROOTS),
             "built_skill_directories": built_count,
-            "agent_profile_roots": len(PROFILE_ROOTS),
-            "agent_profile_files": profile_count,
+            "role_prompt_roots": len(SKILL_ROOTS),
+            "role_prompt_files": prompt_count,
             "zip_count": zip_count,
             "obsolete_runtime_artifacts": residue_count,
             "legacy_profile_migrations": migration_count,
@@ -192,8 +178,8 @@ def _write_report(
         "",
         f"- Skill roots: `{summary['skill_roots']}`",
         f"- Built Skill directories: `{summary['built_skill_directories']}`",
-        f"- Agent Profile roots: `{summary['agent_profile_roots']}`",
-        f"- Agent Profile files: `{summary['agent_profile_files']}`",
+        f"- Role prompt roots: `{summary['role_prompt_roots']}`",
+        f"- Role prompt files: `{summary['role_prompt_files']}`",
         f"- OpenAI Skill zips: `{summary['zip_count']}`",
         f"- Obsolete runtime artifacts: `{summary['obsolete_runtime_artifacts']}`",
         f"- Legacy Profile migrations: `{summary['legacy_profile_migrations']}`",
@@ -247,6 +233,8 @@ def _validate_skill_roots(errors: list[str]) -> int:
             errors.append(
                 f"{manifest_path.relative_to(ROOT)}: core model digest is stale or invalid"
             )
+        if any(key.startswith("agent_profile") for key in manifest):
+            errors.append(f"{manifest_path.relative_to(ROOT)}: obsolete custom agent metadata")
         for field in ("runtime_engine", "hidden_role_packs", "executable_interception"):
             if field in manifest:
                 errors.append(f"{manifest_path.relative_to(ROOT)}: obsolete field remains: {field}")
@@ -345,17 +333,14 @@ def _runtime_bundle_errors(
     ]
 
 
-def _validate_profile_roots(errors: list[str]) -> int:
+def _validate_role_prompts(errors: list[str]) -> int:
+    per_runtime = sum(len(roles) for roles in role_prompt_delivery().values())
     total = 0
-    for root, suffix in PROFILE_ROOTS:
-        if not root.is_dir():
-            errors.append(f"missing built Agent Profile root {root.relative_to(ROOT)}")
-            continue
-        files = [path for path in root.iterdir() if path.is_file()]
-        names = {path.name.removesuffix(suffix) for path in files if path.name.endswith(suffix)}
-        if names != AGENT_PROFILES:
-            errors.append(f"{root.relative_to(ROOT)}: expected four Agent Profiles, found {sorted(names)}")
-        total += len(files)
+    for root in SKILL_ROOTS:
+        issues = role_prompt_projection_errors(root / RUNTIME_NAME)
+        errors.extend(issues)
+        if not issues:
+            total += per_runtime
     return total
 
 
@@ -367,12 +352,28 @@ def _validate_zips(errors: list[str]) -> int:
             f"{root.relative_to(ROOT)}: expected "
             f"{EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT} zips, found {len(zips)}"
         )
+    delivery = role_prompt_delivery()
+    if {path.stem for path in zips} != set(delivery):
+        errors.append(f"{root.relative_to(ROOT)}: zip names differ from role prompt delivery")
     for path in zips:
         with zipfile.ZipFile(path) as archive:
             names = [name for name in archive.namelist() if name and not name.endswith("/")]
             top = {name.split("/", 1)[0] for name in names}
             if top != {path.stem} or f"{path.stem}/SKILL.md" not in names:
                 errors.append(f"{path.relative_to(ROOT)}: invalid standard Skill zip layout")
+            if len(names) != len(set(names)):
+                errors.append(f"{path.relative_to(ROOT)}: duplicate zip members")
+            if path.stem in delivery:
+                prefix = f"{path.stem}/"
+                files = {
+                    name.removeprefix(prefix): archive.read(name)
+                    for name in names
+                    if name == f"{prefix}SKILL.md" or name.endswith("-agent.md")
+                }
+                errors.extend(
+                    f"{path.relative_to(ROOT)}: {issue}"
+                    for issue in role_prompt_asset_errors(path.stem, files, roles=delivery[path.stem])
+                )
             if any(".changeforge-packs" in name or "runtime_governance" in name for name in names):
                 errors.append(f"{path.relative_to(ROOT)}: contains forbidden runtime content")
     for retired in RETIRED_RUNTIME_NAMES:
@@ -387,7 +388,7 @@ def _validate_no_residue(errors: list[str]) -> None:
     if legacy_copilot.exists():
         errors.append(f"built residue directory: {legacy_copilot.relative_to(ROOT)}")
     for path in (ROOT / "dist").rglob("*"):
-        if path.is_dir() and path.name in {".changeforge-packs", ".changeforge-control", "hooks", "runtime_governance"}:
+        if path.is_dir() and path.name in {".changeforge-packs", ".changeforge-control", "agents", "hooks", "runtime_governance"}:
             errors.append(f"built residue directory: {path.relative_to(ROOT)}")
         if path.is_file() and (
             path.name == ".changeforge-hook-manifest.json"
@@ -466,8 +467,9 @@ def _validate_install_cycle(errors: list[str]) -> int:
             errors.append("installer smoke: installed core model digest is stale or missing")
         if len([path for path in skills.iterdir() if path.is_dir() and not path.name.startswith(".")]) != EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT:
             errors.append("installer smoke: Runtime Skill count mismatch")
-        if {path.stem for path in profiles.glob("*.toml")} != AGENT_PROFILES:
-            errors.append("installer smoke: Agent Profile set mismatch")
+        if profiles.exists() or any("agent_profile" in key for key in install_manifest):
+            errors.append("installer smoke: unexpected custom agent delivery")
+        errors.extend(f"installer smoke: {issue}" for issue in role_prompt_projection_errors(skills))
         if legacy_script.exists() or legacy_pack.exists():
             errors.append("installer smoke: legacy pre-hookless residue was not removed")
         if not user_marker.is_file() or "user-owned.py" not in config.read_text(encoding="utf-8"):
@@ -504,10 +506,8 @@ def _validate_install_cycle(errors: list[str]) -> int:
         uninstall = _run("uninstall.py", "--agent", "codex", "--scope", "project", "--target", str(project))
         if uninstall.returncode != 0:
             errors.append(f"uninstall smoke failed: {uninstall.stderr.strip()}")
-        if any((skills / name).exists() for name in AGENT_PROFILES):
-            errors.append("uninstall smoke: unexpected Agent Profile under Skill root")
-        if any(path.stem in AGENT_PROFILES for path in profiles.glob("*.toml")):
-            errors.append("uninstall smoke: managed Agent Profiles remain")
+        if (skills / "engineering-control-plane").exists() or profiles.exists():
+            errors.append("uninstall smoke: control Skill or custom agents remain")
         if not user_marker.is_file():
             errors.append("uninstall smoke: user-owned file was removed")
     return migration_count

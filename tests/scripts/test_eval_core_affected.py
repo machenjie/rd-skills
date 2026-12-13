@@ -522,7 +522,7 @@ class CoreAffectedTests(unittest.TestCase):
             "skill": root / "src/professional-skills/example/SKILL.md",
             "reference": root / "src/professional-skills/example/references/example.md",
             "docs": root / "docs/fixture.md",
-            "profile": root / "src/agent-profiles/fixture.json",
+            "profile": root / "src/control-prompts/task-agent.md",
             "quickstart": root / "scripts/quickstart.py",
             "codegen": root / "evals/codegen/validation/fixture/prompt.md",
         }
@@ -576,7 +576,7 @@ class CoreAffectedTests(unittest.TestCase):
                 "eval-rendered-context",
                 "validate-docs-consistency",
             },
-            "profile": {"validate-agent-profiles", "build-recommended"},
+            "profile": {"validate-role-prompts", "build-recommended"},
             "quickstart": set(),
             "codegen": set(),
         }

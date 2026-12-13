@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Uninstall rd-skills-managed Skills and Agent Profiles."""
+"""Uninstall rd-skills-managed Skills."""
 
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ from changeforge_install import (
     classify_installed_manifest,
     cleanup_legacy_residue,
     read_manifest,
+    retired_profile_files,
+    retired_profile_changes,
     remove_installed,
     resolve_targets,
     validate_managed_artifact_paths,
@@ -69,21 +71,21 @@ def _uninstall(args: argparse.Namespace, *, remove_shared_peer: bool = False) ->
             targets=targets,
         )
         skills = set(classified.skill_names)
-        profiles = set(classified.profile_files)
+        profiles = retired_profile_files(targets, manifest)
     validate_managed_artifact_paths(targets, skills, profiles)
     legacy = cleanup_legacy_residue(args.agent, args.scope, args.target, targets.skills, args.dry_run)
     if args.dry_run:
-        print(f"uninstall: dry run; would remove {len(skills)} Skill(s), {len(profiles)} Profile(s), and {len(legacy)} legacy artifact(s)")
+        print(f"uninstall: dry run; would remove {len(skills)} Skill(s) and {len(legacy) + len(profiles)} legacy artifact(s)")
         return 0
     if manifest and (args.agent == "antigravity" or (args.agent == "codex" and args.scope == "project")):
         files = changed_artifacts(targets.skills, skills, None)
-        files.update(changed_artifacts(targets.profiles, profiles, None))
+        files.update(retired_profile_changes(targets, profiles))
         apply_project_changes(targets, files, None)
     else:
         remove_installed(targets, skills, profiles, False)
-    print(f"uninstall: removed {len(skills)} Skill(s) and {len(profiles)} Agent Profile(s)")
-    if legacy:
-        print(f"uninstall: removed {len(legacy)} legacy artifact(s)")
+    print(f"uninstall: removed {len(skills)} Skill(s)")
+    if legacy or profiles:
+        print(f"uninstall: removed {len(legacy) + len(profiles)} legacy artifact(s)")
     return 0
 
 

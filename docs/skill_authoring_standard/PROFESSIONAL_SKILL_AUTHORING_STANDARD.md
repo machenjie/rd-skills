@@ -37,7 +37,12 @@ change requires a full-fresh 203-Skill review.
 
 - Demonstrate a stable independent Primary Route and distinct task ownership;
   otherwise extend an existing owner.
-- Name one primary consuming Profile or a tightly bounded set of roles.
+- Declare supported roles in `role_support`. The build supplies the matching
+  full role prompts under this Skill's `references/`.
+- Keep direct use self-contained. Resolve needed guidance through this
+  Skill's local selector and Reference records. Main uses the same local role
+  templates for coordinated assignments. Keep the global router and Main
+  prompt in the optional control Skill.
 - Define positive and negative routing conditions.
 - Require source-backed facts rather than guessed ownership or behavior.
 - State owner, invariant, placement, failure, side-effect, and validation rules relevant to the work type.
@@ -66,7 +71,7 @@ physical `line_count`, governed `governed_line_count`, and canonical Registry
 Name only plausible candidates in the registry. Load a candidate only when the
 current task triggers its decision problem. Layer 3 selection is an ordered unique list for the current engineering need.
 Duplicates and unauthorized items fail closed; never truncate necessary knowledge.
-Skill count does not change Primary, Profile, decomposition, or Review.
+Skill count does not change Primary, role, decomposition, or Review.
 Select knowledge for confirmation, invariants, concrete failure modes, and relevant
 uncertainty; it need not change the final decision. Skip sufficiently covered
 duplicates, background associations, and unsupported future risks. Keywords or
@@ -78,8 +83,8 @@ through the existing handoff, without automatic Analysis, redesign, or Review.
 Authoring render budgets are not live Host capacity; batching does not unload
 prior context or authorize silently dropping required knowledge. Foundation and modifier-only Domain items
 remain behind the Professional selector and never become Runtime top-level
-Skills. Task and Review consume Main's fixed Primary Route instead of rerunning
-global routing.
+Skills. Preserve the Primary Route and scope of an explicit assignment.
+Direct use can combine installed Skills without loading a global router.
 
 ## Role Separation
 

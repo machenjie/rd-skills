@@ -31,15 +31,16 @@ description: Use when ...; do not use when ...
 Names are stable lowercase kebab-case identifiers. Descriptions carry enough positive and negative routing signal for selection.
 Control and Professional descriptions target 220 characters and fail above 300;
 Foundation and Domain descriptions target 180 characters and fail above 260.
-Keep only the trigger, anti-trigger, and consuming profile or owner-Skill
+Keep only the trigger, anti-trigger, and consuming role or owner-Skill
 boundary in discovery metadata. Put workflow and evidence detail in the body.
 
 ## AI Reader
 
 rd-skills combines an engineering control loop with professional skill injection.
 Assume a capable, open-ended AI reader. Add decision-changing knowledge rather
-than a rigid workflow. Keep Main on the control plane. Delegate engineering
-execution to the appropriate role.
+than a rigid workflow. Keep Main in the optional control Skill. Each
+Professional Skill provides its supported role prompts for use in the
+current session or through host-authorized delegation.
 
 Use short sentences and concrete verbs. Put the action before its explanation.
 Keep one decision per list item. Preserve non-obvious failure modes and proof
@@ -62,7 +63,7 @@ logical sentence and cannot bypass the gate.
 
 Fenced code, standalone commands, schema fields, table cells, and pure term
 enumerations are exempt. Inline code counts as one atom. A Markdown link counts
-its visible label. The gate covers the Main Control Prompt, Agent Profile
+its visible label. The gate covers the Main Control Prompt, role template
 instructions, descriptions, Skill roots, References, and compiled Layer 3
 projections.
 
@@ -140,11 +141,11 @@ Reference subject. Roles and outputs must use the control-model vocabulary.
 Generic phrases such as `when needed` are invalid.
 
 For a multi-role Professional Skill, keep only role-neutral inputs in
-`required_inputs` and map every supported profile exactly once in
+`required_inputs` and map every supported role exactly once in
 `required_inputs_by_role`. The root `Required Inputs` section must use matching
 mode labels and must not require an artifact that the role cannot possess.
 The shared `output_contract` is the true union across supported modes. Map every
-supported profile exactly once in `output_contract_by_role`, and use matching
+supported role exactly once in `output_contract_by_role`, and use matching
 role-labelled blocks in the root `Output Contract`; swapped role outputs fail
 validation.
 Professional entries may name Foundation or Domain candidates. Candidate naming makes guidance available; the current task signal decides whether it is loaded.
@@ -224,7 +225,7 @@ requested outcome. A formal record follows its schema when one is required.
 - Installed Skill folders contain root `SKILL.md`.
 - Do not install source registries or user-specific content.
 - Do not add internal task identities, private state, prompt transcripts, secrets, environment variables, or full command output to Skills.
-- Do not create a new Agent Profile for a thinking dimension.
+- Do not create a new role for a thinking dimension.
 - Do not make a task agent rerun global routing.
 - Do not claim host tool enforcement that the host configuration cannot express.
 
@@ -247,6 +248,6 @@ python3 scripts/eval-skill-professionalism.py
 ```
 
 Run affected behavior fixtures, builds, and simulated installation checks when
-routing, references, packaging, or Profile support changes. A passing
+routing, references, packaging, or role support changes. A passing
 structural fixture does not prove wall-clock performance, production accuracy,
-or real-host Profile behavior.
+or real-host role behavior.

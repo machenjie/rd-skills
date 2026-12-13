@@ -20,16 +20,14 @@ from changeforge_install import (
     cleanup_legacy_residue,
     classify_installed_manifest,
     find_unmanaged_conflicts,
-    list_profile_files,
     list_skill_dirs,
-    legacy_managed_profile_files,
+    retired_profile_files,
+    retired_profile_changes,
     legacy_residue_paths,
     make_manifest,
     read_manifest,
-    replace_profiles,
     replace_skills,
     resolve_source_profile_dir,
-    resolve_source_profiles,
     resolve_targets,
     validate_built_source,
     validate_install_path_separation,
@@ -67,10 +65,9 @@ def _upgrade(args: argparse.Namespace) -> int:
         print(f"upgrade: rebuilt zip bundles are available in {source}")
         return 0
     source = resolve_source_profile_dir(args.agent, args.scope)
-    source_profiles = resolve_source_profiles(args.agent, args.scope)
     targets = resolve_targets(args.agent, args.scope, args.target)
-    validate_install_path_separation(source, source_profiles, targets)
-    validate_built_source(args.agent, source, source_profiles)
+    validate_install_path_separation(source, targets)
+    validate_built_source(source)
     old = read_manifest(targets.skills)
     owners = project_owners(old, args.agent, args.scope, args.target)
     if len(owners) == 2:
@@ -89,18 +86,14 @@ def _upgrade(args: argparse.Namespace) -> int:
         targets=targets,
     )
     old_skills = set(classified.skill_names)
-    old_profiles = set(classified.profile_files)
-    old_profiles |= legacy_managed_profile_files(args.agent, args.scope, args.target)
+    old_profiles = retired_profile_files(targets, old)
     new_skills = {path.name for path in list_skill_dirs(source)}
-    new_profiles = {path.name for path in list_profile_files(source_profiles)}
     validate_managed_artifact_paths(
         targets,
         old_skills | new_skills,
-        old_profiles | new_profiles,
+        old_profiles,
     )
     conflicts = find_unmanaged_conflicts(targets.skills, new_skills - old_skills, old_skills)
-    if targets.profiles is not None:
-        conflicts.extend(find_unmanaged_conflicts(targets.profiles, new_profiles - old_profiles, old_profiles))
     if conflicts and not args.force:
         raise InstallError("unmanaged conflicts: " + ", ".join(sorted(set(conflicts))))
     legacy_paths = legacy_residue_paths(args.agent, args.scope, args.target, targets.skills)
@@ -109,7 +102,6 @@ def _upgrade(args: argparse.Namespace) -> int:
         scope=args.scope,
         targets=targets,
         source_dir=source,
-        profile_files=sorted(new_profiles),
         backup_path=None,
     )
     backup = backup_existing(
@@ -125,7 +117,7 @@ def _upgrade(args: argparse.Namespace) -> int:
     manifest["backup_path"] = str(backup) if backup is not None else None
     changes = version_changes(old, manifest)
     if args.dry_run:
-        print(f"upgrade: dry run; {len(new_skills)} Skill(s), {len(new_profiles)} Profile(s), {len(legacy_paths)} legacy removal(s)")
+        print(f"upgrade: dry run; {len(new_skills)} Skill(s), {len(legacy_paths) + len(old_profiles)} legacy removal(s)")
         _print_changes(changes)
         return 0
     removed = cleanup_legacy_residue(
@@ -135,17 +127,16 @@ def _upgrade(args: argparse.Namespace) -> int:
         targets.skills,
         False,
     )
-    if args.agent == "antigravity" or (args.agent == "codex" and args.scope == "project"):
+    if old_profiles or args.agent == "antigravity" or (args.agent == "codex" and args.scope == "project"):
         files = changed_artifacts(targets.skills, old_skills | new_skills, source)
-        files.update(changed_artifacts(targets.profiles, old_profiles | new_profiles, source_profiles))
+        files.update(retired_profile_changes(targets, old_profiles))
         apply_project_changes(targets, files, manifest)
     else:
         replace_skills(source, targets.skills, old_skills | new_skills, False)
-        replace_profiles(source_profiles, targets.profiles, old_profiles | new_profiles, False)
         write_json(targets.skills / ".changeforge-install-manifest.json", manifest)
-    print(f"upgrade: installed {len(new_skills)} Skill(s) and {len(new_profiles)} Agent Profile(s)")
-    if removed:
-        print(f"upgrade: removed {len(removed)} legacy artifact(s)")
+    print(f"upgrade: installed {len(new_skills)} Skill(s)")
+    if removed or old_profiles:
+        print(f"upgrade: removed {len(removed) + len(old_profiles)} legacy artifact(s)")
     if backup is not None:
         print(f"upgrade: backup written to {backup}")
     _print_changes(changes)

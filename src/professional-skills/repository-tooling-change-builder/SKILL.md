@@ -1,6 +1,6 @@
 ---
 name: repository-tooling-change-builder
-description: "Use `task-agent` for repository tools, development workspace/build/dependency changes, or Git collaboration. Keep product behavior, infrastructure, and production release decisions with their owners."
+description: "Use the `task-agent` role for repository tools, development workspace/build/dependency changes, or Git collaboration. Keep product behavior, infrastructure, and production release decisions with their owners."
 ---
 
 # Repository Tooling Change Builder

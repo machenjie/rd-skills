@@ -1,6 +1,6 @@
 ---
 name: task-dag-planner
-description: "`analysis-agent`: plan dependencies between semantic tasks that need ordering, integration or independent work; skip single edits and established plans."
+description: "`analysis-agent` role: plan dependencies between semantic tasks that need ordering, integration or independent work; skip single edits and established plans."
 ---
 
 # Task DAG Planner

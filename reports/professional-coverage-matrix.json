@@ -26,6 +26,7 @@
       "authentication-security",
       "backend-change-builder",
       "backup-recovery",
+      "beam-professional-usage",
       "bigdata-product-extension",
       "build-tool-professional-usage",
       "business-invariant-analysis",
@@ -42,6 +43,7 @@
       "code-clarity-maintainability",
       "code-element-professionalism",
       "code-review",
+      "commerce-fulfillment-extension",
       "concurrency-control",
       "configuration-runtime-policy",
       "consumer-impact-analysis",
@@ -52,6 +54,7 @@
       "cross-platform-client-extension",
       "cryptography-key-lifecycle",
       "csharp-dotnet-professional-usage",
+      "dart-professional-usage",
       "data-api-contract-changer",
       "data-format-contract-usage",
       "data-middleware-change-builder",
@@ -86,9 +89,12 @@
       "frontend-api-integration",
       "frontend-change-builder",
       "frontend-testing",
+      "game-simulation-extension",
       "git-professional-usage",
       "go-professional-usage",
+      "graphics-compute-extension",
       "high-risk-design-review",
+      "hosted-app-extension",
       "i18n-timezone-money-safety",
       "idempotency-retry-design",
       "implementation-structure-design",
@@ -104,6 +110,7 @@
       "ios-ipados-platform-extension",
       "iot-embedded-extension",
       "java-jvm-professional-usage",
+      "julia-professional-usage",
       "kotlin-professional-usage",
       "kubernetes-gateway",
       "language-idiom-enforcement",
@@ -111,6 +118,7 @@
       "language-runtime-selection",
       "language-testing-strategy",
       "layered-architecture-design",
+      "library-tool-product-builder",
       "linux-desktop-platform-extension",
       "linux-systems-professional-usage",
       "logging-design-gate",
@@ -126,6 +134,7 @@
       "nodejs-runtime-professional-usage",
       "non-goal-boundary-definition",
       "nosql-database",
+      "numerical-correctness",
       "observability",
       "observable-action-sequence-analysis",
       "offline-sync-conflict-resolution",
@@ -134,6 +143,7 @@
       "payment-trading-extension",
       "performance-budgeting",
       "permission-boundary-modeling",
+      "php-professional-usage",
       "plan-execution-consistency",
       "platform-infrastructure-change-builder",
       "powershell-professional-usage",
@@ -143,6 +153,8 @@
       "prototype-description",
       "python-professional-usage",
       "quality-test-gate",
+      "r-professional-usage",
+      "realtime-media-extension",
       "refactoring",
       "regression-testing",
       "relational-database",
@@ -156,8 +168,11 @@
       "requirement-clarification",
       "requirement-structuring",
       "routing-navigation-design",
+      "ruby-professional-usage",
       "rust-professional-usage",
+      "saas-product-extension",
       "scenario-decomposition",
+      "scientific-computing-extension",
       "sdk-library-contract-design",
       "search-analytics-design",
       "secret-configuration-security",
@@ -258,6 +273,9 @@
       "backup-recovery": [
         "full-evaluation"
       ],
+      "beam-professional-usage": [
+        "full-evaluation"
+      ],
       "bigdata-product-extension": [
         "full-evaluation"
       ],
@@ -306,6 +324,9 @@
       "code-review": [
         "full-evaluation"
       ],
+      "commerce-fulfillment-extension": [
+        "full-evaluation"
+      ],
       "concurrency-control": [
         "full-evaluation"
       ],
@@ -334,6 +355,9 @@
         "full-evaluation"
       ],
       "csharp-dotnet-professional-usage": [
+        "full-evaluation"
+      ],
+      "dart-professional-usage": [
         "full-evaluation"
       ],
       "data-api-contract-changer": [
@@ -438,13 +462,22 @@
       "frontend-testing": [
         "full-evaluation"
       ],
+      "game-simulation-extension": [
+        "full-evaluation"
+      ],
       "git-professional-usage": [
         "full-evaluation"
       ],
       "go-professional-usage": [
         "full-evaluation"
       ],
+      "graphics-compute-extension": [
+        "full-evaluation"
+      ],
       "high-risk-design-review": [
+        "full-evaluation"
+      ],
+      "hosted-app-extension": [
         "full-evaluation"
       ],
       "i18n-timezone-money-safety": [
@@ -492,6 +525,9 @@
       "java-jvm-professional-usage": [
         "full-evaluation"
       ],
+      "julia-professional-usage": [
+        "full-evaluation"
+      ],
       "kotlin-professional-usage": [
         "full-evaluation"
       ],
@@ -511,6 +547,9 @@
         "full-evaluation"
       ],
       "layered-architecture-design": [
+        "full-evaluation"
+      ],
+      "library-tool-product-builder": [
         "full-evaluation"
       ],
       "linux-desktop-platform-extension": [
@@ -558,6 +597,9 @@
       "nosql-database": [
         "full-evaluation"
       ],
+      "numerical-correctness": [
+        "full-evaluation"
+      ],
       "observability": [
         "full-evaluation"
       ],
@@ -580,6 +622,9 @@
         "full-evaluation"
       ],
       "permission-boundary-modeling": [
+        "full-evaluation"
+      ],
+      "php-professional-usage": [
         "full-evaluation"
       ],
       "plan-execution-consistency": [
@@ -607,6 +652,12 @@
         "full-evaluation"
       ],
       "quality-test-gate": [
+        "full-evaluation"
+      ],
+      "r-professional-usage": [
+        "full-evaluation"
+      ],
+      "realtime-media-extension": [
         "full-evaluation"
       ],
       "refactoring": [
@@ -648,10 +699,19 @@
       "routing-navigation-design": [
         "full-evaluation"
       ],
+      "ruby-professional-usage": [
+        "full-evaluation"
+      ],
       "rust-professional-usage": [
         "full-evaluation"
       ],
+      "saas-product-extension": [
+        "full-evaluation"
+      ],
       "scenario-decomposition": [
+        "full-evaluation"
+      ],
+      "scientific-computing-extension": [
         "full-evaluation"
       ],
       "sdk-library-contract-design": [
@@ -796,7 +856,7 @@
     "required_skill_count": 10,
     "pass_count": 10,
     "fail_count": 0,
-    "not_required_count": 179
+    "not_required_count": 194
   },
   "rows": [
     {
@@ -939,7 +999,23 @@
         "java-jvm-professional-usage",
         "kotlin-professional-usage",
         "csharp-dotnet-professional-usage",
-        "swift-professional-usage"
+        "swift-professional-usage",
+        "numerical-correctness",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "dart-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage",
+        "saas-product-extension",
+        "hosted-app-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "search-analytics-design",
+        "data-format-contract-usage"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
@@ -960,7 +1036,10 @@
           "bigdata-lake-reprocessing-paraphrase",
           "bigdata-stream-checkpoint-paraphrase",
           "cache-stampede-reliability",
+          "daily-snapshot-explain-negative",
+          "daily-technical-investigation",
           "data-migration",
+          "expansion-stat-mechanism",
           "experience-generic-negative",
           "external-integration-combined-reliability-conflict",
           "external-integration-consumer-only",
@@ -969,8 +1048,6 @@
           "external-integration-failure-reliability-conflict",
           "failure-diagnosis",
           "high-risk-multi-task",
-          "integration",
-          "iot-anti-cloud-device-api",
           "iot-anti-cloud-network-protocol-timing",
           "iot-anti-cloud-only-no-firmware-physical",
           "iot-anti-unchanged-protocol-documentation",
@@ -984,13 +1061,11 @@
           "low-level-native-memory-paraphrase",
           "low-level-realtime-paraphrase",
           "multi-task-plan",
-          "payment-ledger-settlement-paraphrase",
           "payment-security",
           "payment-trading-execution",
           "payment-transition-price-display-to-wallet-ledger",
           "payment-venue-order-paraphrase",
           "payment-wallet-custody-accounting-conflict",
-          "public-api",
           "security-ssrf-boundary",
           "source-backed-question",
           "structure-fixed-helper-placement-declaration-not-request",
@@ -1028,7 +1103,6 @@
           "t2c-repair-conflict-release-security",
           "t2c-repair-conflict-reliability-logging",
           "t2c-repair-conflict-security-release",
-          "wave1a-config-build-only-negative",
           "wave1a-config-generic-negative",
           "wave1a-config-owner-unknown",
           "wave1a-dependency-advisory-keyword-negative",
@@ -1061,7 +1135,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 98,
+        "positive_route": 96,
         "negative_route": 0,
         "behavior": 2,
         "pressure": 7,
@@ -1325,12 +1399,16 @@
         "business-invariant-analysis",
         "domain-event-modeling",
         "use-case-modeling",
-        "windows-platform-extension"
+        "windows-platform-extension",
+        "payment-trading-extension",
+        "saas-product-extension",
+        "commerce-fulfillment-extension"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
           "domain-invariant",
+          "payment-ledger-settlement-paraphrase",
           "structure-domain-object-classification",
           "structure-object-classification-method-placement"
         ],
@@ -1343,7 +1421,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 3,
+        "positive_route": 4,
         "negative_route": 0,
         "behavior": 1,
         "pressure": 0,
@@ -1459,11 +1537,16 @@
       "evidence_case_ids": {
         "positive_route": [
           "accepted-api-analysis",
+          "daily-library-contract-negative",
+          "iot-anti-cloud-device-api",
+          "public-api",
           "security-anti-input-shape",
           "structure-dto-table-ui-not-domain",
           "structure-sdk-contract-not-reuse"
         ],
-        "negative_route": [],
+        "negative_route": [
+          "daily-library-internal-repair"
+        ],
         "behavior": [
           "evals/professional-benchmarks/api/contract-change-without-consumer-verification",
           "evals/professional-benchmarks/api/public-export-without-compatibility-proof"
@@ -1473,8 +1556,8 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 4,
-        "negative_route": 0,
+        "positive_route": 7,
+        "negative_route": 1,
         "behavior": 2,
         "pressure": 0,
         "release_critical": 0,
@@ -1483,7 +1566,7 @@
       "coverage_states": {
         "registered": true,
         "route_covered": true,
-        "negative_route_covered": false,
+        "negative_route_covered": true,
         "behavior_covered": true,
         "pressure_covered": false,
         "release_critical_covered": false
@@ -1513,11 +1596,32 @@
         "web-platform-professional-usage",
         "ai-product-extension",
         "configuration-runtime-policy",
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "offline-sync-conflict-resolution",
+        "project-initialization",
+        "git-professional-usage",
+        "build-tool-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "failure-diagnosis",
+        "numerical-correctness",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-frontend-migration",
+          "expansion-game-mechanism",
+          "expansion-game-paraphrase",
+          "expansion-game-transition",
+          "expansion-gpu-mechanism",
+          "expansion-gpu-paraphrase",
+          "expansion-gpu-transition",
+          "expansion-media-mechanism",
+          "expansion-media-paraphrase",
+          "expansion-media-transition",
           "frontend-direct",
           "mobile-anti-responsive-pwa",
           "mobile-anti-unchanged-permission-help",
@@ -1525,6 +1629,7 @@
           "payment-anti-order-copy",
           "payment-anti-order-display-unchanged-state",
           "payment-anti-unchanged-wallet-copy",
+          "quality-owner-frontend-freshness",
           "wave1a-config-frontend",
           "wave1a-dependency-frontend",
           "web3-anti-payment-wallet-recovery"
@@ -1541,7 +1646,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 10,
+        "positive_route": 21,
         "negative_route": 0,
         "behavior": 2,
         "pressure": 1,
@@ -1608,14 +1713,77 @@
         "dependency-vulnerability-scanning",
         "typescript-professional-usage",
         "rust-professional-usage",
-        "cpp-professional-usage"
+        "cpp-professional-usage",
+        "iot-embedded-extension",
+        "swift-professional-usage",
+        "project-initialization",
+        "git-professional-usage",
+        "build-tool-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "numerical-correctness",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage",
+        "saas-product-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "data-format-contract-usage",
+        "dart-professional-usage"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-library-service-negative",
+          "daily-refactor-rename-negative",
+          "daily-refactor-task-owner",
+          "expansion-beam-mechanism",
+          "expansion-beam-unchanged",
+          "expansion-codec-unchanged",
+          "expansion-commerce-mechanism",
+          "expansion-commerce-paraphrase",
+          "expansion-commerce-transition",
+          "expansion-commerce-unchanged",
+          "expansion-dart-unchanged",
+          "expansion-game-unchanged",
+          "expansion-gpu-unchanged",
+          "expansion-hosted-unchanged",
+          "expansion-inference-unchanged",
+          "expansion-julia-unchanged",
+          "expansion-media-unchanged",
+          "expansion-ml-mechanism",
+          "expansion-ml-paraphrase",
+          "expansion-ml-unchanged",
+          "expansion-num-unchanged",
+          "expansion-php-mechanism",
+          "expansion-php-unchanged",
+          "expansion-r-unchanged",
+          "expansion-rag-mechanism",
+          "expansion-rag-paraphrase",
+          "expansion-rag-unchanged",
+          "expansion-ruby-mechanism",
+          "expansion-ruby-unchanged",
+          "expansion-saas-mechanism",
+          "expansion-saas-paraphrase",
+          "expansion-saas-transition",
+          "expansion-saas-unchanged",
+          "expansion-scala-mechanism",
+          "expansion-scala-unchanged",
+          "expansion-sci-unchanged",
+          "expansion-stat-unchanged",
+          "integration-owner-agent-merge",
+          "integration-owner-local-retry",
           "low-level-anti-rust-business-service",
           "low-level-anti-unchanged-ffi-documentation",
           "low-level-transition-rust-to-os-resource",
+          "quality-owner-backend-freshness",
+          "quality-owner-backend-paraphrase",
+          "quality-owner-backend-regression",
           "security-anti-credential-session-internal-refactor",
           "structure-deliberate-separate-owner-implementations",
           "structure-ef-mapping-domain-facts-unchanged",
@@ -1665,7 +1833,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 28,
+        "positive_route": 70,
         "negative_route": 0,
         "behavior": 11,
         "pressure": 3,
@@ -1714,7 +1882,10 @@
         "search-analytics-design",
         "distributed-workflow-consistency",
         "configuration-runtime-policy",
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "message-queue-design",
+        "saas-product-extension",
+        "commerce-fulfillment-extension"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
@@ -1723,6 +1894,7 @@
           "bigdata-anti-single-database-table",
           "bigdata-anti-single-table-without-pipeline",
           "bigdata-transition-table-to-distributed-batch",
+          "quality-owner-migration-regression",
           "reliability-anti-data-correctness",
           "wave1a-config-data-middleware",
           "wave1a-dependency-data-middleware"
@@ -1740,7 +1912,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 7,
+        "positive_route": 8,
         "negative_route": 0,
         "behavior": 5,
         "pressure": 0,
@@ -1778,12 +1950,22 @@
         "web3-product-extension",
         "ai-product-extension",
         "configuration-runtime-policy",
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "payment-trading-extension",
+        "saas-product-extension",
+        "hosted-app-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "data-format-contract-usage"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
           "accepted-integration-analysis",
+          "integration",
+          "integration-owner-internal-contract",
+          "integration-owner-merge-with-contract",
+          "integration-owner-provider-contract",
           "wave1a-config-integration",
           "wave1a-dependency-integration"
         ],
@@ -1797,7 +1979,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 3,
+        "positive_route": 7,
         "negative_route": 0,
         "behavior": 2,
         "pressure": 0,
@@ -1838,11 +2020,26 @@
         "testability-seam-design",
         "targeted-validation-selection",
         "client-application-testing",
-        "bigdata-product-extension"
+        "bigdata-product-extension",
+        "ai-product-extension",
+        "numerical-correctness",
+        "saas-product-extension",
+        "hosted-app-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "search-analytics-design"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "quality-owner-current-proof",
+          "quality-owner-fixtures-mocks",
+          "quality-owner-infrastructure",
+          "quality-owner-standalone-tests",
+          "quality-owner-strategy",
           "reliability-anti-unit-local-performance",
           "validation"
         ],
@@ -1862,7 +2059,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 2,
+        "positive_route": 7,
         "negative_route": 0,
         "behavior": 5,
         "pressure": 2,
@@ -1908,7 +2105,8 @@
         "cloud-platform-extension",
         "tenant-isolation",
         "cryptography-key-lifecycle",
-        "audit-evidence-integrity"
+        "audit-evidence-integrity",
+        "hosted-app-extension"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
@@ -1991,7 +2189,8 @@
         "linux-systems-professional-usage",
         "network-protocol-gateway-usage",
         "profiling",
-        "cloud-platform-extension"
+        "cloud-platform-extension",
+        "ai-product-extension"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
@@ -2140,7 +2339,10 @@
           "t2c-repair-release-material-security-background",
           "t2c-review-release-production-rollout"
         ],
-        "negative_route": [],
+        "negative_route": [
+          "daily-git-collaboration",
+          "daily-workspace-bootstrap"
+        ],
         "behavior": [
           "evals/professional-benchmarks/debugging/retry-same-failed-approach",
           "evals/professional-benchmarks/domain/iot-brownout-boot-loop-credential-recovery",
@@ -2153,7 +2355,7 @@
       },
       "evidence_counts": {
         "positive_route": 5,
-        "negative_route": 0,
+        "negative_route": 2,
         "behavior": 4,
         "pressure": 0,
         "release_critical": 0,
@@ -2162,7 +2364,7 @@
       "coverage_states": {
         "registered": true,
         "route_covered": true,
-        "negative_route_covered": false,
+        "negative_route_covered": true,
         "behavior_covered": true,
         "pressure_covered": false,
         "release_critical_covered": false
@@ -2211,11 +2413,30 @@
         "java-jvm-professional-usage",
         "kotlin-professional-usage",
         "csharp-dotnet-professional-usage",
-        "swift-professional-usage"
+        "swift-professional-usage",
+        "numerical-correctness",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "dart-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage",
+        "saas-product-extension",
+        "hosted-app-extension",
+        "commerce-fulfillment-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "data-format-contract-usage"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-snapshot-audit",
+          "expansion-codec-review",
+          "expansion-num-review",
+          "expansion-php-review",
           "review-only",
           "structure-actual-diff-domain-object",
           "structure-actual-diff-pattern",
@@ -2231,7 +2452,10 @@
           "t2c-review-security-auth-unchanged",
           "t2c-review-security-background-context"
         ],
-        "negative_route": [],
+        "negative_route": [
+          "daily-refactor-task-owner",
+          "daily-snapshot-explain-negative"
+        ],
         "behavior": [
           "evals/professional-benchmarks/ai-review/generated-code-invented-helper-without-reuse-search",
           "evals/professional-benchmarks/language/cpp-raw-pointer-lifetime-without-raii",
@@ -2248,8 +2472,8 @@
         ]
       },
       "evidence_counts": {
-        "positive_route": 14,
-        "negative_route": 0,
+        "positive_route": 18,
+        "negative_route": 2,
         "behavior": 5,
         "pressure": 1,
         "release_critical": 0,
@@ -2258,7 +2482,7 @@
       "coverage_states": {
         "registered": true,
         "route_covered": true,
-        "negative_route_covered": false,
+        "negative_route_covered": true,
         "behavior_covered": true,
         "pressure_covered": true,
         "release_critical_covered": false
@@ -2346,13 +2570,29 @@
         "typescript-professional-usage",
         "nodejs-runtime-professional-usage",
         "rust-professional-usage",
-        "cpp-professional-usage"
+        "cpp-professional-usage",
+        "project-initialization",
+        "git-professional-usage",
+        "build-tool-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "failure-diagnosis",
+        "numerical-correctness",
+        "dart-professional-usage",
+        "hosted-app-extension",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
           "android-accessibility-compose-focus-paraphrase",
           "android-accessibility-platform-authority",
+          "expansion-dart-mechanism",
+          "expansion-hosted-mechanism",
+          "expansion-hosted-paraphrase",
+          "expansion-hosted-transition",
           "mobile-android-permission-paraphrase",
           "mobile-native-lifecycle-permission",
           "mobile-offline-deeplink",
@@ -2371,7 +2611,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 10,
+        "positive_route": 14,
         "negative_route": 0,
         "behavior": 1,
         "pressure": 0,
@@ -2403,11 +2643,14 @@
         "powershell-professional-usage",
         "cloud-platform-extension",
         "configuration-runtime-policy",
-        "dependency-vulnerability-scanning"
+        "dependency-vulnerability-scanning",
+        "ai-product-extension"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "expansion-inference-mechanism",
+          "expansion-inference-paraphrase",
           "platform-infrastructure-direct",
           "wave1a-config-platform-infrastructure",
           "wave1a-dependency-platform-infrastructure"
@@ -2419,7 +2662,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 3,
+        "positive_route": 5,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 0,
@@ -2465,21 +2708,41 @@
         "kotlin-professional-usage",
         "csharp-dotnet-professional-usage",
         "swift-professional-usage",
-        "low-level-systems-extension"
+        "low-level-systems-extension",
+        "project-initialization",
+        "git-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "failure-diagnosis",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "dart-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-dependency-semantic",
+          "daily-environment-differential",
+          "daily-git-collaboration",
+          "daily-library-repository-negative",
+          "daily-workspace-bootstrap",
+          "integration-owner-tooling-merge",
           "repository-tooling-direct",
           "structure-known-generator-authority-placement",
           "structure-known-generator-pattern",
           "structure-minimal-generator",
           "structure-tooling-within-selected-destination",
+          "wave1a-config-build-only-negative",
           "wave1a-config-repository-tooling",
           "wave1a-dependency-lockfile-negative",
           "wave1a-dependency-repository-tooling"
         ],
         "negative_route": [
+          "daily-library-cli-product",
+          "daily-library-internal-repair",
           "incident-response-command"
         ],
         "behavior": [],
@@ -2492,8 +2755,8 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 8,
-        "negative_route": 1,
+        "positive_route": 15,
+        "negative_route": 3,
         "behavior": 0,
         "pressure": 3,
         "release_critical": 0,
@@ -2539,6 +2802,94 @@
       "evidence_counts": {
         "positive_route": 1,
         "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "library-tool-product-builder",
+      "layer": "professional",
+      "role_support": [
+        "task-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [
+        "project-initialization",
+        "git-professional-usage",
+        "build-tool-professional-usage",
+        "package-dependency-management",
+        "refactoring",
+        "sdk-library-contract-design",
+        "cli-daemon-interface-design",
+        "filesystem-process-safety",
+        "failure-diagnosis",
+        "regression-testing",
+        "contract-testing",
+        "version-compatibility",
+        "data-format-contract-usage",
+        "python-professional-usage",
+        "typescript-professional-usage",
+        "nodejs-runtime-professional-usage",
+        "go-professional-usage",
+        "java-jvm-professional-usage",
+        "kotlin-professional-usage",
+        "csharp-dotnet-professional-usage",
+        "swift-professional-usage",
+        "rust-professional-usage",
+        "cpp-professional-usage",
+        "numerical-correctness",
+        "php-professional-usage",
+        "ruby-professional-usage",
+        "dart-professional-usage",
+        "beam-professional-usage",
+        "r-professional-usage",
+        "julia-professional-usage",
+        "realtime-media-extension",
+        "game-simulation-extension",
+        "graphics-compute-extension",
+        "scientific-computing-extension",
+        "ai-product-extension"
+      ],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "daily-library-cli-product",
+          "daily-library-internal-repair",
+          "expansion-codec-mechanism",
+          "expansion-julia-mechanism",
+          "expansion-num-mechanism",
+          "expansion-r-mechanism",
+          "expansion-sci-mechanism",
+          "expansion-sci-paraphrase",
+          "expansion-sci-transition"
+        ],
+        "negative_route": [
+          "daily-library-contract-negative",
+          "daily-library-repository-negative",
+          "daily-library-service-negative"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 9,
+        "negative_route": 3,
         "behavior": 0,
         "pressure": 0,
         "release_critical": 0,
@@ -3615,9 +3966,7 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
-          "iot-anti-cloud-device-api",
           "iot-anti-cloud-only-no-firmware-physical",
-          "public-api",
           "security-anti-input-shape"
         ],
         "negative_route": [
@@ -3633,7 +3982,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 4,
+        "positive_route": 2,
         "negative_route": 2,
         "behavior": 2,
         "pressure": 0,
@@ -3746,9 +4095,7 @@
       "evidence_case_ids": {
         "positive_route": [
           "accepted-api-analysis",
-          "iot-anti-cloud-device-api",
           "iot-anti-cloud-only-no-firmware-physical",
-          "public-api",
           "release",
           "reliability-anti-release-ordering",
           "t2c-preparation-release-risk",
@@ -3767,7 +4114,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 10,
+        "positive_route": 8,
         "negative_route": 0,
         "behavior": 3,
         "pressure": 0,
@@ -3800,7 +4147,8 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
-          "data-migration"
+          "data-migration",
+          "quality-owner-migration-regression"
         ],
         "negative_route": [],
         "behavior": [
@@ -3812,7 +4160,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 1,
+        "positive_route": 2,
         "negative_route": 0,
         "behavior": 2,
         "pressure": 0,
@@ -3922,13 +4270,7 @@
       "evidence_case_ids": {
         "positive_route": [
           "frontend-direct",
-          "mobile-anti-responsive-pwa",
-          "mobile-anti-unchanged-permission-help",
-          "payment-anti-authorization-copy",
-          "payment-anti-order-copy",
-          "payment-anti-order-display-unchanged-state",
-          "payment-anti-unchanged-wallet-copy",
-          "web3-anti-payment-wallet-recovery"
+          "mobile-anti-responsive-pwa"
         ],
         "negative_route": [],
         "behavior": [],
@@ -3937,7 +4279,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 8,
+        "positive_route": 2,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 0,
@@ -4290,7 +4632,10 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
-          "backend-idempotency"
+          "backend-idempotency",
+          "integration-owner-internal-contract",
+          "integration-owner-merge-with-contract",
+          "integration-owner-provider-contract"
         ],
         "negative_route": [],
         "behavior": [
@@ -4305,7 +4650,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 1,
+        "positive_route": 4,
         "negative_route": 0,
         "behavior": 3,
         "pressure": 0,
@@ -4417,7 +4762,8 @@
       "name": "relational-database",
       "layer": "foundation",
       "role_support": [
-        "task-agent"
+        "task-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4496,7 +4842,8 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4586,7 +4933,8 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4628,7 +4976,8 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4677,16 +5026,20 @@
       "layer3_candidates": [],
       "authoring_status": "pass",
       "evidence_case_ids": {
-        "positive_route": [],
-        "negative_route": [],
+        "positive_route": [
+          "expansion-stat-mechanism"
+        ],
+        "negative_route": [
+          "expansion-stat-unchanged"
+        ],
         "behavior": [],
         "pressure": [],
         "release_critical": [],
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 0,
-        "negative_route": 0,
+        "positive_route": 1,
+        "negative_route": 1,
         "behavior": 0,
         "pressure": 0,
         "release_critical": 0,
@@ -4694,8 +5047,8 @@
       },
       "coverage_states": {
         "registered": true,
-        "route_covered": false,
-        "negative_route_covered": false,
+        "route_covered": true,
+        "negative_route_covered": true,
         "behavior_covered": false,
         "pressure_covered": false,
         "release_critical_covered": false
@@ -4960,6 +5313,8 @@
           "wave1a-dependency-repository-tooling"
         ],
         "negative_route": [
+          "daily-dependency-semantic",
+          "daily-frontend-migration",
           "wave1a-dependency-advisory-keyword-negative",
           "wave1a-dependency-lockfile-negative",
           "wave1a-dependency-package-mechanics-negative"
@@ -4971,7 +5326,7 @@
       },
       "evidence_counts": {
         "positive_route": 7,
-        "negative_route": 3,
+        "negative_route": 5,
         "behavior": 0,
         "pressure": 0,
         "release_critical": 0,
@@ -5002,7 +5357,9 @@
       "layer3_candidates": [],
       "authoring_status": "pass",
       "evidence_case_ids": {
-        "positive_route": [],
+        "positive_route": [
+          "quality-owner-strategy"
+        ],
         "negative_route": [],
         "behavior": [
           "evals/professional-benchmarks/testing/e2e-test-used-for-unit-level-bug",
@@ -5019,7 +5376,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 0,
+        "positive_route": 1,
         "negative_route": 0,
         "behavior": 5,
         "pressure": 2,
@@ -5028,7 +5385,7 @@
       },
       "coverage_states": {
         "registered": true,
-        "route_covered": false,
+        "route_covered": true,
         "negative_route_covered": false,
         "behavior_covered": true,
         "pressure_covered": true,
@@ -5137,7 +5494,11 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
-          "accepted-integration-analysis"
+          "accepted-integration-analysis",
+          "integration",
+          "integration-owner-internal-contract",
+          "integration-owner-merge-with-contract",
+          "integration-owner-provider-contract"
         ],
         "negative_route": [],
         "behavior": [],
@@ -5146,7 +5507,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 1,
+        "positive_route": 5,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 0,
@@ -5261,6 +5622,9 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "quality-owner-backend-paraphrase",
+          "quality-owner-backend-regression",
+          "quality-owner-standalone-tests",
           "reliability-anti-unit-local-performance",
           "t2c-review-regression-ordinary",
           "t2c-review-regression-security-risk",
@@ -5280,7 +5644,7 @@
         ]
       },
       "evidence_counts": {
-        "positive_route": 4,
+        "positive_route": 7,
         "negative_route": 0,
         "behavior": 2,
         "pressure": 1,
@@ -5540,7 +5904,8 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -5593,7 +5958,9 @@
       "layer3_candidates": [],
       "authoring_status": "pass",
       "evidence_case_ids": {
-        "positive_route": [],
+        "positive_route": [
+          "daily-workspace-bootstrap"
+        ],
         "negative_route": [],
         "behavior": [],
         "pressure": [],
@@ -5601,7 +5968,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 0,
+        "positive_route": 1,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 0,
@@ -5610,7 +5977,7 @@
       },
       "coverage_states": {
         "registered": true,
-        "route_covered": false,
+        "route_covered": true,
         "negative_route_covered": false,
         "behavior_covered": false,
         "pressure_covered": false,
@@ -5883,6 +6250,7 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-snapshot-audit",
           "review-only"
         ],
         "negative_route": [],
@@ -5900,7 +6268,7 @@
         ]
       },
       "evidence_counts": {
-        "positive_route": 1,
+        "positive_route": 2,
         "negative_route": 0,
         "behavior": 3,
         "pressure": 1,
@@ -5924,7 +6292,8 @@
       "layer": "foundation",
       "role_support": [
         "review-agent",
-        "analysis-agent"
+        "analysis-agent",
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -5932,6 +6301,7 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-refactor-task-owner",
           "structure-actual-diff-private-move",
           "structure-fixed-placement-refactor",
           "structure-fixed-placement-refactor-analysis",
@@ -5943,6 +6313,7 @@
           "t2c-review-security-background-context"
         ],
         "negative_route": [
+          "daily-refactor-rename-negative",
           "structure-guard-naming-only",
           "structure-unresolved-placement-is-not-refactoring"
         ],
@@ -5954,8 +6325,8 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 9,
-        "negative_route": 2,
+        "positive_route": 10,
+        "negative_route": 3,
         "behavior": 1,
         "pressure": 0,
         "release_critical": 0,
@@ -6033,6 +6404,7 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-environment-differential",
           "failure-diagnosis",
           "incident-response-command"
         ],
@@ -6046,7 +6418,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 2,
+        "positive_route": 3,
         "negative_route": 0,
         "behavior": 2,
         "pressure": 0,
@@ -6335,8 +6707,14 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-dependency-semantic",
+          "daily-frontend-migration",
           "structure-package-supply-chain-not-reuse",
-          "wave1a-dependency-package-mechanics-negative"
+          "wave1a-dependency-backend",
+          "wave1a-dependency-frontend",
+          "wave1a-dependency-installed-client",
+          "wave1a-dependency-package-mechanics-negative",
+          "wave1a-dependency-repository-tooling"
         ],
         "negative_route": [],
         "behavior": [],
@@ -6345,7 +6723,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 2,
+        "positive_route": 8,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 0,
@@ -6419,8 +6797,12 @@
       "layer3_candidates": [],
       "authoring_status": "pass",
       "evidence_case_ids": {
-        "positive_route": [],
-        "negative_route": [],
+        "positive_route": [
+          "expansion-scala-mechanism"
+        ],
+        "negative_route": [
+          "expansion-scala-unchanged"
+        ],
         "behavior": [
           "evals/professional-benchmarks/language/java-executor-without-shutdown-or-bounds"
         ],
@@ -6429,8 +6811,8 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 0,
-        "negative_route": 0,
+        "positive_route": 1,
+        "negative_route": 1,
         "behavior": 1,
         "pressure": 0,
         "release_critical": 0,
@@ -6438,8 +6820,8 @@
       },
       "coverage_states": {
         "registered": true,
-        "route_covered": false,
-        "negative_route_covered": false,
+        "route_covered": true,
+        "negative_route_covered": true,
         "behavior_covered": true,
         "pressure_covered": false,
         "release_critical_covered": false
@@ -7237,8 +7619,7 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
-          "external-integration-failure-only",
-          "integration"
+          "external-integration-failure-only"
         ],
         "negative_route": [],
         "behavior": [
@@ -7249,7 +7630,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 2,
+        "positive_route": 1,
         "negative_route": 0,
         "behavior": 1,
         "pressure": 0,
@@ -7460,8 +7841,7 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
-          "external-integration-consumer-only",
-          "integration"
+          "external-integration-consumer-only"
         ],
         "negative_route": [],
         "behavior": [
@@ -7474,7 +7854,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 2,
+        "positive_route": 1,
         "negative_route": 0,
         "behavior": 1,
         "pressure": 0,
@@ -7606,6 +7986,7 @@
           "bigdata-distributed-backfill-schema",
           "bigdata-lake-reprocessing-paraphrase",
           "bigdata-stream-checkpoint-paraphrase",
+          "daily-snapshot-explain-negative",
           "experience-generic-negative",
           "external-integration-combined-reliability-conflict",
           "external-integration-consumer-reliability-conflict",
@@ -7621,7 +8002,6 @@
           "low-level-kernel-driver",
           "low-level-native-memory-paraphrase",
           "low-level-realtime-paraphrase",
-          "payment-ledger-settlement-paraphrase",
           "payment-security",
           "payment-trading-execution",
           "payment-transition-price-display-to-wallet-ledger",
@@ -7653,7 +8033,6 @@
           "t2c-repair-conflict-release-security",
           "t2c-repair-conflict-reliability-logging",
           "t2c-repair-conflict-security-release",
-          "wave1a-config-build-only-negative",
           "wave1a-config-generic-negative",
           "wave1a-config-owner-unknown",
           "wave1a-dependency-advisory-keyword-negative",
@@ -7684,7 +8063,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 74,
+        "positive_route": 73,
         "negative_route": 0,
         "behavior": 2,
         "pressure": 6,
@@ -7919,6 +8298,8 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-library-repository-negative",
+          "integration-owner-tooling-merge",
           "repository-tooling-direct",
           "structure-known-generator-authority-placement",
           "structure-known-generator-pattern",
@@ -7936,7 +8317,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 7,
+        "positive_route": 9,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 1,
@@ -8088,7 +8469,10 @@
       "layer3_candidates": [],
       "authoring_status": "pass",
       "evidence_case_ids": {
-        "positive_route": [],
+        "positive_route": [
+          "daily-git-collaboration",
+          "integration-owner-tooling-merge"
+        ],
         "negative_route": [],
         "behavior": [],
         "pressure": [],
@@ -8096,7 +8480,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 0,
+        "positive_route": 2,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 0,
@@ -8105,7 +8489,7 @@
       },
       "coverage_states": {
         "registered": true,
-        "route_covered": false,
+        "route_covered": true,
         "negative_route_covered": false,
         "behavior_covered": false,
         "pressure_covered": false,
@@ -8129,11 +8513,14 @@
       "authoring_status": "pass",
       "evidence_case_ids": {
         "positive_route": [
+          "daily-library-repository-negative",
+          "integration-owner-tooling-merge",
           "repository-tooling-direct",
           "structure-known-generator-authority-placement",
           "structure-known-generator-pattern",
           "structure-minimal-generator",
           "structure-tooling-within-selected-destination",
+          "wave1a-config-build-only-negative",
           "wave1a-config-repository-tooling",
           "wave1a-dependency-repository-tooling"
         ],
@@ -8144,7 +8531,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 7,
+        "positive_route": 10,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 0,
@@ -8256,16 +8643,21 @@
       "layer3_candidates": [],
       "authoring_status": "pass",
       "evidence_case_ids": {
-        "positive_route": [],
-        "negative_route": [],
+        "positive_route": [
+          "expansion-codec-mechanism",
+          "expansion-codec-review"
+        ],
+        "negative_route": [
+          "expansion-codec-unchanged"
+        ],
         "behavior": [],
         "pressure": [],
         "release_critical": [],
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 0,
-        "negative_route": 0,
+        "positive_route": 2,
+        "negative_route": 1,
         "behavior": 0,
         "pressure": 0,
         "release_critical": 0,
@@ -8273,8 +8665,8 @@
       },
       "coverage_states": {
         "registered": true,
-        "route_covered": false,
-        "negative_route_covered": false,
+        "route_covered": true,
+        "negative_route_covered": true,
         "behavior_covered": false,
         "pressure_covered": false,
         "release_critical_covered": false
@@ -8539,11 +8931,7 @@
       "layer3_candidates": [],
       "authoring_status": "pass",
       "evidence_case_ids": {
-        "positive_route": [
-          "platform-infrastructure-direct",
-          "wave1a-config-platform-infrastructure",
-          "wave1a-dependency-platform-infrastructure"
-        ],
+        "positive_route": [],
         "negative_route": [],
         "behavior": [],
         "pressure": [],
@@ -8551,7 +8939,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 3,
+        "positive_route": 0,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 0,
@@ -8560,7 +8948,7 @@
       },
       "coverage_states": {
         "registered": true,
-        "route_covered": true,
+        "route_covered": false,
         "negative_route_covered": false,
         "behavior_covered": false,
         "pressure_covered": false,
@@ -8783,10 +9171,7 @@
       "layer3_candidates": [],
       "authoring_status": "pass",
       "evidence_case_ids": {
-        "positive_route": [
-          "wave1a-config-frontend",
-          "wave1a-dependency-frontend"
-        ],
+        "positive_route": [],
         "negative_route": [],
         "behavior": [],
         "pressure": [],
@@ -8794,7 +9179,7 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 2,
+        "positive_route": 0,
         "negative_route": 0,
         "behavior": 0,
         "pressure": 0,
@@ -8803,7 +9188,7 @@
       },
       "coverage_states": {
         "registered": true,
-        "route_covered": true,
+        "route_covered": false,
         "negative_route_covered": false,
         "behavior_covered": false,
         "pressure_covered": false,
@@ -9056,6 +9441,316 @@
       "coverage_gate_status": "not-required"
     },
     {
+      "name": "numerical-correctness",
+      "layer": "foundation",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-num-mechanism",
+          "expansion-num-review"
+        ],
+        "negative_route": [
+          "expansion-num-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 2,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "php-professional-usage",
+      "layer": "foundation",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-php-mechanism",
+          "expansion-php-review"
+        ],
+        "negative_route": [
+          "expansion-php-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 2,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "ruby-professional-usage",
+      "layer": "foundation",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-ruby-mechanism"
+        ],
+        "negative_route": [
+          "expansion-ruby-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 1,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "dart-professional-usage",
+      "layer": "foundation",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-dart-mechanism"
+        ],
+        "negative_route": [
+          "expansion-dart-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 1,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "beam-professional-usage",
+      "layer": "foundation",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-beam-mechanism"
+        ],
+        "negative_route": [
+          "expansion-beam-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 1,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "r-professional-usage",
+      "layer": "foundation",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-r-mechanism"
+        ],
+        "negative_route": [
+          "expansion-r-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 1,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "julia-professional-usage",
+      "layer": "foundation",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-julia-mechanism"
+        ],
+        "negative_route": [
+          "expansion-julia-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 1,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
       "name": "web3-product-extension",
       "layer": "domain",
       "role_support": [
@@ -9131,13 +9826,22 @@
           "ai-rag-tool-authority",
           "ai-retrieval-permission-paraphrase",
           "ai-transition-search-to-prompt-context",
+          "expansion-inference-mechanism",
+          "expansion-inference-paraphrase",
+          "expansion-ml-mechanism",
+          "expansion-ml-paraphrase",
+          "expansion-rag-mechanism",
+          "expansion-rag-paraphrase",
           "t2b-dedicated-ai-analysis",
           "t2b-preparation-ai"
         ],
         "negative_route": [
           "ai-anti-database-model-evaluation",
           "ai-anti-static-search",
-          "ai-anti-unchanged-rag-documentation"
+          "ai-anti-unchanged-rag-documentation",
+          "expansion-inference-unchanged",
+          "expansion-ml-unchanged",
+          "expansion-rag-unchanged"
         ],
         "behavior": [
           "evals/professional-benchmarks/domain/ai-permission-blind-retrieval-tool-authority"
@@ -9147,8 +9851,8 @@
         "adversarial_negative_control": []
       },
       "evidence_counts": {
-        "positive_route": 8,
-        "negative_route": 3,
+        "positive_route": 14,
+        "negative_route": 6,
         "behavior": 1,
         "pressure": 0,
         "release_critical": 0,
@@ -9704,6 +10408,328 @@
       },
       "evidence_counts": {
         "positive_route": 4,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "saas-product-extension",
+      "layer": "domain",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-saas-mechanism",
+          "expansion-saas-paraphrase",
+          "expansion-saas-transition"
+        ],
+        "negative_route": [
+          "expansion-saas-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 3,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "hosted-app-extension",
+      "layer": "domain",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-hosted-mechanism",
+          "expansion-hosted-paraphrase",
+          "expansion-hosted-transition"
+        ],
+        "negative_route": [
+          "expansion-hosted-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 3,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "commerce-fulfillment-extension",
+      "layer": "domain",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-commerce-mechanism",
+          "expansion-commerce-paraphrase",
+          "expansion-commerce-transition"
+        ],
+        "negative_route": [
+          "expansion-commerce-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 3,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "realtime-media-extension",
+      "layer": "domain",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-media-mechanism",
+          "expansion-media-paraphrase",
+          "expansion-media-transition"
+        ],
+        "negative_route": [
+          "expansion-media-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 3,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "game-simulation-extension",
+      "layer": "domain",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-game-mechanism",
+          "expansion-game-paraphrase",
+          "expansion-game-transition"
+        ],
+        "negative_route": [
+          "expansion-game-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 3,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "graphics-compute-extension",
+      "layer": "domain",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-gpu-mechanism",
+          "expansion-gpu-paraphrase",
+          "expansion-gpu-transition"
+        ],
+        "negative_route": [
+          "expansion-gpu-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 3,
+        "negative_route": 1,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "scientific-computing-extension",
+      "layer": "domain",
+      "role_support": [
+        "analysis-agent",
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "expansion-sci-mechanism",
+          "expansion-sci-paraphrase",
+          "expansion-sci-transition"
+        ],
+        "negative_route": [
+          "expansion-sci-unchanged"
+        ],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 3,
         "negative_route": 1,
         "behavior": 0,
         "pressure": 0,

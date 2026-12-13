@@ -23,13 +23,10 @@ for import_dir in (SCRIPT_DIR, INSTALLER_DIR):
 
 from changeforge_install import (  # noqa: E402
     AGENTS as INSTALLER_AGENTS,
-    DEFAULT_PROFILE_TARGETS,
     DEFAULT_SKILL_TARGETS,
-    PROJECT_PROFILE_SUBPATHS,
     PROJECT_SKILL_SUBPATHS,
     RUNTIME_PROFILE,
     RUNTIME_SKILL_COUNT,
-    SOURCE_PROFILE_ROOTS,
     SOURCE_SKILL_ROOTS,
     InstallError,
     read_host_product_surfaces,
@@ -97,7 +94,7 @@ SHELL_PLACEHOLDER_RE = re.compile(
     re.MULTILINE,
 )
 INSTALL_CONTRACT_SOURCE = "installers/changeforge_install.py"
-HOST_PRODUCT_SURFACES_SOURCE = "src/agent-profiles/host-product-surfaces.json"
+HOST_PRODUCT_SURFACES_SOURCE = "src/host-product-surfaces.json"
 SCOPE_ORDER = ("project", "user", "admin")
 COMMAND_VALIDATION_SCOPE = (
     "documented Python script/installer targets exist; retired Runtime flags are "
@@ -113,13 +110,13 @@ GOVERNANCE_BUDGET_END = (
 GOVERNANCE_EVIDENCE_AUTHORITIES = {
     "RDS-002": (
         "src/control-model/core-contracts.json",
-        "tests/scripts/test_validate_agent_profiles.py",
+        "tests/scripts/test_validate_role_prompts.py",
         "tests/scripts/test_eval_agent_lightweight.py",
     ),
     "RDS-003": (
         "src/control-model/core-contracts.json",
-        "src/agent-profiles/role-agents.json",
-        "tests/scripts/test_validate_agent_profiles.py",
+        "src/control-prompts/task-agent.md",
+        "tests/scripts/test_validate_role_prompts.py",
     ),
     "RDS-009": ("tests/scripts/test_eval_agent_lightweight.py",),
     "RDS-010": ("reports/installation-validation.json",),
@@ -133,7 +130,7 @@ GOVERNANCE_VOLATILE_EVIDENCE_PATTERNS = (
         re.IGNORECASE,
     ),
     re.compile(
-        r"\bTask\s+Profile\s+(?:has|remains\s+at|contains|uses)\s+"
+        r"\bTask\s+(?:prompt|Profile)\s+(?:has|remains\s+at|contains|uses)\s+"
         r"\d+[^\n]{0,100}\brules?\b",
         re.IGNORECASE,
     ),
@@ -280,7 +277,7 @@ LAYER3_CARDINALITY_GUIDANCE_FILES = (
 LAYER3_CARDINALITY_GUIDANCE_FACTS = (
     "Layer 3 selection is an ordered unique list for the current engineering need.",
     "Duplicates and unauthorized items fail closed; never truncate necessary knowledge.",
-    "Skill count does not change Primary, Profile, decomposition, or Review.",
+    "Skill count does not change Primary, role, decomposition, or Review.",
 )
 RETIRED_LAYER3_CARDINALITY_PATTERNS = (
     re.compile(r"\b(?:zero to three|0\.\.3|at most three|maximum of three)\b", re.IGNORECASE),
@@ -913,6 +910,13 @@ def _volatile_fact_authority(root: Path) -> dict[str, Any]:
         "non_control": registry["non_control"],
         "runtime_top_level_count": registry["runtime_top_level_count"],
         "runtime_delivery": runtime_delivery,
+        "worker_prompts": Counter(
+            role
+            for entry in registries["professional"]
+            for role in _list(
+                entry.get("role_support"), f"professional:{entry.get('name')}:role_support"
+            )
+        ),
         "routing_case_count": len(routing_cases),
         "capability_routing_case_count": len(capability_cases),
         "admission_case_count": len(admission_cases),
@@ -932,6 +936,8 @@ def _required_volatile_projections(authority: dict[str, Any]) -> dict[str, tuple
     admissions = authority["admission_counts"]
     coverage = authority["coverage_counts"]
     references = authority["reference_inventory"]
+    prompts = authority["worker_prompts"]
+    workers = sum(prompts.values())
     inventory = (
         f"1 Control, {counts['professional']} Professional, "
         f"{counts['foundation']} Foundation, and {counts['domain']} Domain Skills: "
@@ -980,6 +986,11 @@ def _required_volatile_projections(authority: dict[str, Any]) -> dict[str, tuple
             inventory,
             runtime_count,
             delivery_counts,
+            f"{workers + counts['control']} role prompt files across the "
+            f"{runtime_top_level} published packages",
+            f"{workers} worker templates in total, comprising "
+            f"{prompts['analysis-agent']} Analysis, {prompts['task-agent']} Task, "
+            f"and {prompts['review-agent']} Review copies",
             reference_inventory,
             unindexed_templates,
         ),
@@ -1302,7 +1313,6 @@ def _expected_host_product_rows(root: Path) -> tuple[tuple[str, ...], ...]:
         root / HOST_PRODUCT_SURFACES_SOURCE
     )["surfaces"]
     delivery_labels = {
-        "skills-and-agent-profiles": "Skills + Agent Profiles",
         "skills-only": "Skills only",
         "zip-packages": "Zip packages",
     }
@@ -1401,8 +1411,11 @@ def _host_product_surface_errors(root: Path) -> list[str]:
         path = root / relative
         if not path.is_file():
             continue
+        text = path.read_text(encoding="utf-8")
+        if not re.search(r"(?m)^npx skills add machenjie/rd-skills$", text):
+            errors.append(f"{relative}: missing direct Skills CLI installation command")
         actual = _host_product_table_rows(
-            path.read_text(encoding="utf-8"),
+            text,
             expected_labels,
         )
         factual = tuple(row[:5] for row in actual)
@@ -1424,6 +1437,7 @@ def _host_product_surface_errors(root: Path) -> list[str]:
         re.IGNORECASE,
     )
     unsupported_claims = (
+        re.compile(r"\bagy\s+--agent\s+main-control-agent\b"),
         re.compile(
             r"(?mi)^(?:.*\bCline\b.{0,100}full rd-skills workflow (?:is )?available|"
             r".*full rd-skills workflow (?:is )?available.{0,100}\bCline\b).*$"
@@ -1441,16 +1455,27 @@ def _host_product_surface_errors(root: Path) -> list[str]:
             r"(?mi)^.*available.{0,80}(?:every|all) (?:GitHub )?Copilot surfaces?.*$"
         ),
     )
+    registry_path, field = REGISTRY_SPECS["professional"]
+    try:
+        registry = _mapping(load_yaml_file(root / registry_path), registry_path)
+        entries = _list(registry.get(field), field)
+        professional = {_mapping(entry, field)["name"] for entry in entries}
+        if not professional or not all(isinstance(name, str) and name for name in professional):
+            raise ValidationProblem("expected non-empty Professional Skill names")
+    except (OSError, KeyError, TypeError, ValidationProblem) as exc:
+        return [*errors, f"{registry_path}: invalid Professional invocation authority: {exc}"]
+
+    codex = read_host_product_surfaces(
+        root / HOST_PRODUCT_SURFACES_SOURCE
+    )["surfaces"]["codex"]
+    control = codex["invocation"]
+    invocations = {control} | {control[0] + name for name in professional}
     for relative, text in texts.items():
-        contract = read_host_product_surfaces(
-            root / HOST_PRODUCT_SURFACES_SOURCE
-        )["surfaces"]
-        expected_codex = contract["codex"]["invocation"]
         for token in _task_example_invocation_tokens(text):
-            if token != expected_codex:
+            if token not in invocations:
                 errors.append(
                     f"{relative}: invocation token {token} conflicts with "
-                    f"{HOST_PRODUCT_SURFACES_SOURCE}"
+                    f"{HOST_PRODUCT_SURFACES_SOURCE} or {registry_path}"
                 )
         if universal_slash.search(text):
             errors.append(f"{relative}: universal Slash invocation claim is unsupported")
@@ -1869,7 +1894,7 @@ def _expected_installation_matrix_rows() -> tuple[str, ...]:
         if agent == "openai-api":
             rows.append(
                 f"| {_installer_agent_label(agent)} | zip output only | "
-                f"`dist/openai-api/zips/{RUNTIME_PROFILE}/` | none |"
+                f"`dist/openai-api/zips/{RUNTIME_PROFILE}/` |"
             )
             continue
         for scope in SCOPE_ORDER:
@@ -1877,21 +1902,10 @@ def _expected_installation_matrix_rows() -> tuple[str, ...]:
                 continue
             if scope == "project":
                 skill_target = f"<project>/{PROJECT_SKILL_SUBPATHS[agent].as_posix()}"
-                profile_subpath = PROJECT_PROFILE_SUBPATHS.get(agent)
-                profile_target = (
-                    f"<project>/{profile_subpath.as_posix()}"
-                    if profile_subpath is not None
-                    else None
-                )
             else:
                 skill_target = _document_path(DEFAULT_SKILL_TARGETS[(agent, scope)])
-                profile_path = DEFAULT_PROFILE_TARGETS.get((agent, scope))
-                profile_target = (
-                    _document_path(profile_path) if profile_path is not None else None
-                )
             rows.append(
-                f"| {_installer_agent_label(agent)} | `{scope}` | `{skill_target}` | "
-                f"{f'`{profile_target}`' if profile_target is not None else 'none'} |"
+                f"| {_installer_agent_label(agent)} | `{scope}` | `{skill_target}` |"
             )
     return tuple(rows)
 
@@ -1900,7 +1914,7 @@ def _installation_matrix_rows(text: str) -> tuple[str, ...]:
     for table in _markdown_tables(text):
         data = table[1:]
         if data and all(
-            len(row) == 4
+            len(row) == 3
             and (row[1] in {"`project`", "`user`", "`admin`", "zip output only"})
             for row in data
         ):
@@ -1916,12 +1930,6 @@ def _installation_contract_errors(root: Path) -> list[str]:
     if runtime_hosts != set(INSTALLER_AGENTS) - {"openai-api"}:
         errors.append(
             f"{INSTALL_CONTRACT_SOURCE}: runtime host set diverges from installer agents"
-        )
-    profile_hosts = {agent for agent, _scope in SOURCE_PROFILE_ROOTS}
-    if profile_hosts != {"codex", "claude", "copilot", "antigravity"}:
-        errors.append(
-            f"{INSTALL_CONTRACT_SOURCE}: static Agent Profile host set changed; "
-            "update the documentation contract"
         )
 
     installation = root / "docs/INSTALLATION.md"
@@ -2176,7 +2184,7 @@ def validate_docs_consistency(
     errors.extend(_governance_evidence_freshness_errors(root))
 
     architecture = (root / "docs/HOOKLESS_ARCHITECTURE.md").read_text(encoding="utf-8")
-    for phrase in ("Control Plane Prompt", "four Agent Profiles", "three Skill layers", "non-intercepting"):
+    for phrase in ("Control Plane Prompt", "four role prompt templates", "three Skill layers", "non-intercepting"):
         if phrase.casefold() not in architecture.casefold():
             errors.append(f"docs/HOOKLESS_ARCHITECTURE.md: missing {phrase}")
     subagent_model = (root / "docs/SUBAGENT_MODEL.md").read_text(encoding="utf-8")

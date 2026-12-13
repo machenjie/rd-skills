@@ -212,12 +212,6 @@ class BuildInputFreshnessTests(unittest.TestCase):
                 },
                 "foundation_mode": "targeted-product-references",
                 "domain_mode": "targeted-references",
-                "agent_profiles": [
-                    "main-control-agent",
-                    "analysis-agent",
-                    "task-agent",
-                    "review-agent",
-                ],
             }
             manifest_path.write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")
             (root / "src/registry/sample.yaml").write_text(

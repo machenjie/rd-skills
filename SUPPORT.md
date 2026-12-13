@@ -18,9 +18,9 @@ Include:
 - the selected tool: `codex`, `claude`, `copilot`, `antigravity` (`agy`), `cline`, or `openai-api`;
 - the selected scope: `project`, `user`, or `admin` when applicable;
 - whether the target was default or explicit;
-- operating system and Python version;
+- operating system and Node.js or Python version;
 - the first specific error and relevant redacted output; and
-- output from the matching real command, for example `python3 installers/doctor.py --agent codex --scope user --verbose`, when the problem concerns installation artifacts.
+- output from the matching command, such as `npx skills list` for a Skills CLI project or `python3 installers/doctor.py --agent codex --scope user --verbose`, when the problem concerns installation artifacts.
 
 Remove usernames, private absolute paths, repository contents, tokens, credentials, customer data, and other secrets before posting.
 

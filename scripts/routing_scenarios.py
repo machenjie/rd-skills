@@ -234,7 +234,7 @@ def load_authoring_router_contract(root: Path) -> dict[str, Any]:
 
 ROUTER_MARKDOWN_VERSIONS = {"markdown-it-py": "4.2.0", "mdurl": "0.1.2"}
 ROUTER_TABLE_HEADERS = (
-    ("Task signal", "Start profile", "Primary Professional Skill", "Review expertise when selected"),
+    ("Task signal", "Start role", "Primary Professional Skill", "Review expertise when selected"),
     ("Active mechanism", "Domain modifier"),
 )
 

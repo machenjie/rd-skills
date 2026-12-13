@@ -4,20 +4,20 @@
   "evidence_scope": "deterministic-fixtures",
   "generated_by": "scripts/validate-installation.py",
   "limitations": [
-    "Simulated local installation does not prove real-host Profile startup or wall-clock performance.",
-    "Static Profile and local lifecycle checks do not prove real-host accuracy or the installed user experience."
+    "Simulated local installation does not prove real-host Skill invocation or wall-clock performance.",
+    "Static prompt and local lifecycle checks do not prove real-host accuracy or the installed user experience."
   ],
-  "measurement_scope": "built Skill roots, static Agent Profiles, OpenAI Skill zips, and local install lifecycle",
+  "measurement_scope": "built Skill roots, role prompt templates, OpenAI Skill zips, and local install lifecycle",
   "runtime_top_level_skill_count": 27,
   "schema_version": 2,
   "status": "pass",
   "summary": {
-    "agent_profile_files": 36,
-    "agent_profile_roots": 9,
     "built_skill_directories": 324,
     "error_count": 0,
     "legacy_profile_migrations": 3,
     "obsolete_runtime_artifacts": 0,
+    "role_prompt_files": 492,
+    "role_prompt_roots": 12,
     "skill_roots": 12,
     "zip_count": 27
   }

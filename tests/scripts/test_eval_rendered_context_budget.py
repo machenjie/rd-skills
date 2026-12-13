@@ -93,8 +93,6 @@ def _build_runtime_subject(subject: Path) -> None:
         DIST_DIR=subject / "dist",
         UNIVERSAL_SKILLS_ROOT=rebased(BUILD.UNIVERSAL_SKILLS_ROOT),
         OPENAI_ZIP_DIR=rebased(BUILD.OPENAI_ZIP_DIR),
-        PROFILE_SOURCE=rebased(BUILD.PROFILE_SOURCE),
-        HOST_ENFORCEMENT_SOURCE=rebased(BUILD.HOST_ENFORCEMENT_SOURCE),
         CONTROL_PROMPT_SOURCE=rebased(BUILD.CONTROL_PROMPT_SOURCE),
         CORE_CONTRACTS_PATH=rebased(BUILD.CORE_CONTRACTS_PATH),
         LAYER_SOURCE_ROOTS={
@@ -102,13 +100,9 @@ def _build_runtime_subject(subject: Path) -> None:
             for layer, path in BUILD.LAYER_SOURCE_ROOTS.items()
         },
         AGENT_SKILL_ROOTS=tuple(rebased(path) for path in BUILD.AGENT_SKILL_ROOTS),
-        AGENT_PROFILE_OUTPUTS=tuple(
-            (platform, rebased(path))
-            for platform, path in BUILD.AGENT_PROFILE_OUTPUTS
-        ),
     ):
         result = BUILD.build_profile(BUILD.RUNTIME_PROFILE)
-    if result["top_level_count"] != 27 or result["agent_profile_count"] != 4:
+    if result["top_level_count"] != 27 or {p.stem for p in (subject / "dist/universal/skills/recommended/engineering-control-plane/references").glob("*-agent.md")} != {"main-control-agent"}:
         raise AssertionError(f"temporary Runtime build is incomplete: {result}")
 
 
@@ -505,7 +499,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 report = EVAL.evaluate()
         measured = next(case for case in report['cases'] if case['id'] == 'data-migration')['measurements']
         catalog = {item['id']: item for item in report['component_catalog']}
-        self.assertEqual(len(steps) * len(EVAL.HOST_PROFILE_ROOTS), len(measured))
+        self.assertEqual(len(steps) * len(EVAL.HOST_PROMPT_ROOTS), len(measured))
         for measurement in measured:
             step = steps[measurement['step']]
             expected_owners = ([step['primary_skill']] if step.get('professional_references') is None else [])
@@ -530,7 +524,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
 
         def capture(components, **kwargs):
             result = measure(components, **kwargs)
-            if components[0]["kind"] == "worker_profile" and any(
+            if components[0]["kind"] == "worker_prompt" and any(
                 component["kind"] == "dispatch_capsule" for component in components
             ):
                 captures.append((components, result))
@@ -548,14 +542,18 @@ class RenderedContextBudgetTests(unittest.TestCase):
         for components, measurement in captures:
             with self.subTest(host=measurement["host"], role=measurement["role"]):
                 profile_text = components[0]["_text"]
-                self.assertIn("Apply Main's assigned Primary Professional Skill", profile_text)
-                self.assertIn("Reuse supplied content; load missing via Host", profile_text)
-                self.assertIn("possibly empty", profile_text)
+                self.assertTrue(components[0]["path"].endswith(
+                    f"/{measurement['primary_skill']}/references/{measurement['role']}.md"
+                ))
+                self.assertIn("If assigned, inherit Primary, Layer 3 and Host paths without rerouting", profile_text)
+                self.assertIn("Reuse supplied content. Load missing assets when relevant", profile_text)
+                self.assertIn("including []", profile_text)
+                self.assertIn("When standalone, Main means this session", profile_text)
                 assignment = next(
                     item["_text"] for item in components if item["kind"] == "dispatch_capsule"
                 )
                 self.assertIn("Layer 3 exact:", assignment)
-                self.assertIn("Return selection-changing source evidence to Main", profile_text)
+                self.assertIn("Return selection-changing evidence to your coordinator", profile_text)
                 primary = [item for item in components if item["kind"] == "primary_skill"]
                 self.assertEqual(1, len(primary))
                 self.assertIn(
@@ -615,7 +613,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             with self.assertRaises(StopIteration):
                 EVAL.evaluate()
 
-        self.assertEqual(len(EVAL.HOST_PROFILE_ROOTS), len(measurements))
+        self.assertEqual(len(EVAL.HOST_PROMPT_ROOTS), len(measurements))
         for measurement in measurements:
             self.assertEqual("analysis-agent", measurement["role"])
             self.assertIsNone(measurement["mode"])
@@ -696,9 +694,9 @@ class RenderedContextBudgetTests(unittest.TestCase):
         target: Path, primary: str, step: dict[str, object]
     ) -> None:
         for host, relative in {
-            "codex": "dist/codex/project/.codex/agents/main-control-agent.toml",
-            "claude": "dist/claude/project/.claude/agents/main-control-agent.md",
-            "copilot": "dist/copilot/project/.github/agents/main-control-agent.agent.md",
+            "codex": "dist/codex/project/.agents/skills/recommended/engineering-control-plane/references/main-control-agent.md",
+            "claude": "dist/claude/project/.claude/skills/recommended/engineering-control-plane/references/main-control-agent.md",
+            "copilot": "dist/copilot/project/.github/skills/recommended/engineering-control-plane/references/main-control-agent.md",
         }.items():
             del host
             destination = target / relative
@@ -1092,7 +1090,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                         "host": f"host-{index}",
                         "runtime": "recommended",
                         "components": [
-                            component("rendered_main_profile", f"main-{index}", tokens)
+                            component("control_prompt", f"main-{index}", tokens)
                         ],
                         "total_tokens": tokens,
                     }
@@ -1183,7 +1181,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     "runtime": "recommended",
                     "components": [
                         {
-                            "kind": "rendered_main_profile",
+                            "kind": "control_prompt",
                             "path": "main",
                             "sha256": "1" * 64,
                             "tokens": tokens_by_class["main"],
@@ -1341,8 +1339,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         }
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/codex/project/.codex/agents/task-agent.toml",
+                "worker_prompt",
+                ROOT / "dist/codex/project/.agents/skills/recommended/data-middleware-change-builder/references/task-agent.md",
             ),
             EVAL._file_component(
                 "primary_skill",
@@ -1571,29 +1569,20 @@ class RenderedContextBudgetTests(unittest.TestCase):
     def _copy_focus_subject(target: Path) -> None:
         copied = (
             "src/control-model/core-contracts.json",
-            "src/agent-profiles/role-agents.json",
+            "src/control-prompts/task-agent.md",
             "src/control-skills/engineering-control-plane/references/implementation-handoff-template.md",
         )
         for relative in copied:
             destination = target / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes((ROOT / relative).read_bytes())
-        host_templates = {
-            "codex": "dist/codex/project/.codex/agents/{role}.toml",
-            "claude": "dist/claude/project/.claude/agents/{role}.md",
-            "copilot": "dist/copilot/project/.github/agents/{role}.agent.md",
-        }
-        for role in (
-            "main-control-agent",
-            "analysis-agent",
-            "task-agent",
-            "review-agent",
-        ):
-            for host in EVAL.FOCUS_PROFILE_HOSTS:
-                relative = host_templates[host].format(role=role)
-                destination = target / relative
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                destination.write_bytes((ROOT / relative).read_bytes())
+        for skill, roles in BUILD.role_prompt_delivery().items():
+            for role in roles:
+                for host in EVAL.HOST_PROMPT_ROOTS:
+                    source = EVAL._profile_path(host, skill, role)
+                    destination = target / source.relative_to(ROOT)
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    destination.write_bytes(source.read_bytes())
         relative = (
             f"dist/universal/skills/{EVAL.RUNTIME_NAME}/"
             ".changeforge-build-manifest.json"
@@ -1803,7 +1792,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             and item["loaded_layer3_reference_count"] == 2
         ]
         self.assertCountEqual(
-            EVAL.HOST_PROFILE_ROOTS, [row["host"] for row in measurements]
+            EVAL.HOST_PROMPT_ROOTS, [row["host"] for row in measurements]
         )
         for measurement in measurements:
             with self.subTest(
@@ -1845,7 +1834,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             for item in case["measurements"]
             if item["runtime"] == EVAL.RUNTIME_NAME
         ]
-        self.assertEqual(len(EVAL.HOST_PROFILE_ROOTS), len(measurements))
+        self.assertEqual(len(EVAL.HOST_PROMPT_ROOTS), len(measurements))
         for measurement in measurements:
             with self.subTest(
                 host=measurement["host"],
@@ -2883,8 +2872,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             projection_root = temporary_root / "expanded-layer3-validation"
             components = [
                 EVAL._file_component(
-                    "worker_profile",
-                    ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    ROOT / "dist/copilot/project/.github/skills/recommended/data-middleware-change-builder/references/task-agent.md",
                 ),
                 source_professional_component(),
                 *[
@@ -3096,6 +3085,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 ("repository-tooling-change-builder", "references/generator-and-plugin-contracts.md"),
                 ("repository-tooling-change-builder", "references/harness-validity-contracts.md"),
                 ("repository-tooling-change-builder", "references/repository-automation-contracts.md"),
+                ("repository-tooling-change-builder", "references/workspace-build-and-git-modes.md"),
                 ("build-tool-professional-usage", "references/benchmarks-and-patterns.md"),
                 ("build-tool-professional-usage", "references/checklist.md"),
                 ("build-tool-professional-usage", "references/evidence-patterns.md"),
@@ -3130,10 +3120,10 @@ class RenderedContextBudgetTests(unittest.TestCase):
             {tuple(reference) for reference in expected_selected_union},
             {tuple(reference) for reference in expected_loaded_union},
         )
-        self.assertEqual(8, len(staged["selected_union"]))
-        self.assertEqual(8, len(staged["loaded_union"]))
-        self.assertEqual(8, len(staged["stages"]))
-        self.assertEqual(8, len(staged["required_output_receipts"]))
+        self.assertEqual(9, len(staged["selected_union"]))
+        self.assertEqual(9, len(staged["loaded_union"]))
+        self.assertEqual(9, len(staged["stages"]))
+        self.assertEqual(9, len(staged["required_output_receipts"]))
         self.assertEqual(
             expected_loaded_union,
             [stage["loaded_references"][0] for stage in staged["stages"]],
@@ -3188,8 +3178,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         capsule = EVAL._capsule_envelopes(EVAL._fixture_cases(document))["task"]
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/repository-tooling-change-builder/references/task-agent.md",
             ),
             compact_source_component(
                 "primary_skill",
@@ -3217,8 +3207,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/repository-tooling-change-builder/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -3372,7 +3362,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         components = [
             EVAL._file_component(
                 "review_profile",
-                ROOT / "dist/copilot/project/.github/agents/review-agent.agent.md",
+                ROOT / "dist/copilot/project/.github/skills/recommended/reliability-observability-gate/references/review-agent.md",
             ),
             compact_source_component(
                 "primary_skill",
@@ -3469,8 +3459,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 "path": "direct",
                 "brief_current": False,
                 "receipt": "ff2e40b9dac8df918ee255de792fe38e76b797daa2053634bfbb982f98a3448a",
-                "profile_path": ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
-                "profile_kind": "worker_profile",
+                "profile_path": ROOT / "dist/copilot/project/.github/skills/recommended/delivery-release-gate/references/task-agent.md",
+                "profile_kind": "worker_prompt",
                 "capsule": capsules["task"],
             },
             {
@@ -3480,7 +3470,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 "path": "analyzed",
                 "brief_current": True,
                 "receipt": "a315f22c298373562a6f6d6120b954f95dbef726a57b7bc9b13572b0d9ff3a58",
-                "profile_path": ROOT / "dist/copilot/project/.github/agents/review-agent.agent.md",
+                "profile_path": ROOT / "dist/copilot/project/.github/skills/recommended/delivery-release-gate/references/review-agent.md",
                 "profile_kind": "review_profile",
                 "capsule": capsules["review"],
             },
@@ -3689,8 +3679,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 "path": "direct",
                 "brief_current": False,
                 "receipt": "847e3e393a0b788fde7fff1b6e1197b77f9c93645557ab028a12c251a05e2ed3",
-                "profile_path": ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
-                "profile_kind": "worker_profile",
+                "profile_path": ROOT / "dist/copilot/project/.github/skills/recommended/logging-design-gate/references/task-agent.md",
+                "profile_kind": "worker_prompt",
                 "capsule": capsules["task"],
             },
             {
@@ -3700,7 +3690,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 "path": "analyzed",
                 "brief_current": True,
                 "receipt": "68c159e1558c75166882b4559ece25fb3c5b0828f27b4df1dbc8b17f93eba78a",
-                "profile_path": ROOT / "dist/copilot/project/.github/agents/review-agent.agent.md",
+                "profile_path": ROOT / "dist/copilot/project/.github/skills/recommended/logging-design-gate/references/review-agent.md",
                 "profile_kind": "review_profile",
                 "capsule": capsules["review"],
             },
@@ -3938,6 +3928,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             ("test-strategy", "references/benchmarks-and-patterns.md"),
             ("test-strategy", "references/checklist.md"),
             ("test-strategy", "references/evidence-patterns.md"),
+            ("test-strategy", "references/load-model-and-capacity-evidence.md"),
             ("test-data-management", "references/benchmarks-and-patterns.md"),
             ("test-data-management", "references/checklist.md"),
             ("test-data-management", "references/evidence-patterns.md"),
@@ -3987,6 +3978,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             (["test-strategy", "references/benchmarks-and-patterns.md"], ["option-comparison", "selected-approach"]),
             (["test-strategy", "references/checklist.md"], ["checklist-result", "residual-risk"]),
             (["test-strategy", "references/evidence-patterns.md"], ["evidence-record", "proof-limit", "residual-risk"]),
+            (["test-strategy", "references/load-model-and-capacity-evidence.md"], ["evidence-record", "validation-plan", "proof-limit"]),
         ]
         self.assertTrue(task_staged["reachable"])
         self.assertEqual(
@@ -3995,8 +3987,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         self.assertEqual(
             expected_task_loaded_union, task_staged["loaded_union"]
         )
-        self.assertEqual(10, len(task_staged["stages"]))
-        self.assertEqual(10, len(task_staged["required_output_receipts"]))
+        self.assertEqual(11, len(task_staged["stages"]))
+        self.assertEqual(11, len(task_staged["required_output_receipts"]))
         self.assertEqual([], task_staged["carried_predecessors"])
         for stage, (reference, required_outputs) in zip(
             task_staged["stages"],
@@ -4023,7 +4015,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             )
             for owner, path in task_selected_references
         ]
-        self.assertEqual(10, len(task_reference_components))
+        self.assertEqual(11, len(task_reference_components))
         self.assertTrue(all(item["_text"].strip() for item in task_reference_components))
         task_active_reference = [
             "quality-test-gate",
@@ -4045,8 +4037,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         )
         task_components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/quality-test-gate/references/task-agent.md",
             ),
             compact_source_component(
                 "primary_skill",
@@ -4075,8 +4067,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/quality-test-gate/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -4131,6 +4123,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             ("ai-code-review-refactor", "references/ai-review-pattern-catalog.md"),
             ("ai-code-review-refactor", "references/review-output-and-gates.md"),
             ("ai-code-review-refactor", "references/solution-optimality.md"),
+            ("ai-code-review-refactor", "references/snapshot-audit.md"),
             ("domain-object-identification", "references/benchmarks-and-patterns.md"),
             ("domain-object-identification", "references/checklist.md"),
             ("domain-object-identification", "references/evidence-patterns.md"),
@@ -4184,6 +4177,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         expected_review_stage_outputs = [
             (["ai-code-review-refactor", "references/ai-review-pattern-catalog.md"], ["option-comparison", "selected-approach"]),
             (["ai-code-review-refactor", "references/review-output-and-gates.md"], ["gate-decision", "residual-risk"]),
+            (["ai-code-review-refactor", "references/snapshot-audit.md"], ["decision-record", "proof-limit", "residual-risk"]),
             (["ai-code-review-refactor", "references/solution-optimality.md"], ["selected-approach", "residual-risk"]),
             (["domain-object-identification", "references/benchmarks-and-patterns.md"], ["option-comparison", "selected-approach"]),
             (["domain-object-identification", "references/checklist.md"], ["checklist-result", "residual-risk"]),
@@ -4216,8 +4210,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             ],
             actual_review_stages,
         )
-        self.assertEqual(12, len(review_selected_references))
-        self.assertEqual(12, len(expected_review_loaded_union))
+        self.assertEqual(13, len(review_selected_references))
+        self.assertEqual(13, len(expected_review_loaded_union))
         self.assertEqual(
             {tuple(reference) for reference in review_selected_references},
             {tuple(reference) for reference in expected_review_loaded_union},
@@ -4238,13 +4232,13 @@ class RenderedContextBudgetTests(unittest.TestCase):
             if item[1] == review_active_reference
         )
         self.assertEqual(
-            (11, review_active_reference, ["option-comparison", "selected-approach"], []),
+            (12, review_active_reference, ["option-comparison", "selected-approach"], []),
             review_active_stage,
         )
         review_components = [
             EVAL._file_component(
                 "review_profile",
-                ROOT / "dist/copilot/project/.github/agents/review-agent.agent.md",
+                ROOT / "dist/copilot/project/.github/skills/recommended/ai-code-review-refactor/references/review-agent.md",
             ),
             EVAL._file_component(
                 "primary_skill",
@@ -4270,16 +4264,16 @@ class RenderedContextBudgetTests(unittest.TestCase):
         # This nonempty Review assignment is independent of the Task witness.
         # The Profile must consume it even when all its content is supplied here.
         self.assertTrue(set(review_layer3).isdisjoint(task_layer3))
-        self.assertIn("Use Main's independent Review assignment", review_components[0]["_text"])
+        self.assertIn("Use an independent Review assignment or derive review scope from the request", review_components[0]["_text"])
         self.assertIn("Never copy/union Task Layer 3", review_components[0]["_text"])
-        self.assertIn("Reuse supplied content; load missing via Host", review_components[0]["_text"])
+        self.assertIn("Reuse supplied content. Load missing assets when relevant", review_components[0]["_text"])
         self._assert_semantic_budget_witness(
             review_components,
             budget_class="review",
             expected_components=[
                 (
                     "review_profile",
-                    "dist/copilot/project/.github/agents/review-agent.agent.md",
+                    "dist/copilot/project/.github/skills/recommended/ai-code-review-refactor/references/review-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -4485,8 +4479,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         )
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/data-middleware-change-builder/references/task-agent.md",
             ),
             compact_source_component(
                 "primary_skill",
@@ -4511,8 +4505,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/data-middleware-change-builder/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -4681,8 +4675,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         capsule = EVAL._capsule_envelopes(EVAL._fixture_cases(document))["task"]
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/data-api-contract-changer/references/task-agent.md",
             ),
             compact_source_component(
                 "primary_skill",
@@ -4710,8 +4704,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/data-api-contract-changer/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -4949,8 +4943,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         capsule = EVAL._capsule_envelopes(EVAL._fixture_cases(document))["task"]
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/security-privacy-gate/references/task-agent.md",
             ),
             compact_source_component(
                 "primary_skill",
@@ -4984,8 +4978,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/security-privacy-gate/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -5075,6 +5069,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             ["test-strategy", "references/benchmarks-and-patterns.md"],
             ["test-strategy", "references/checklist.md"],
             ["test-strategy", "references/evidence-patterns.md"],
+            ["test-strategy", "references/load-model-and-capacity-evidence.md"],
         ]
         projection_references = [
             [record["owner_skill"], record["path"]]
@@ -5085,7 +5080,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             {tuple(reference) for reference in expected_union},
             {tuple(reference) for reference in projection_references},
         )
-        self.assertEqual(10, len(projection_references))
+        self.assertEqual(11, len(projection_references))
         context_authority = EVAL.reference_context_admissibility_authority(
             EVAL.load_yaml_file(EVAL.PROFESSIONAL_REGISTRY),
             EVAL.load_yaml_file(EVAL.FOUNDATION_REGISTRY),
@@ -5107,7 +5102,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         self.assertEqual(expected_union, staged["selected_union"])
         self.assertEqual(expected_union, staged["loaded_union"])
         self.assertEqual(
-            [10, 10, 10, 10],
+            [11, 11, 11, 11],
             [
                 len(staged["selected_union"]),
                 len(staged["loaded_union"]),
@@ -5138,6 +5133,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
             ("test-strategy", "references/benchmarks-and-patterns.md"): ["option-comparison", "selected-approach"],
             ("test-strategy", "references/checklist.md"): ["checklist-result", "residual-risk"],
             ("test-strategy", "references/evidence-patterns.md"): ["evidence-record", "proof-limit", "residual-risk"],
+            ("test-strategy", "references/load-model-and-capacity-evidence.md"): ["evidence-record", "validation-plan", "proof-limit"],
         }
         expected_receipts = [
             {"reference": reference, "required_outputs": expected_outputs[tuple(reference)]}
@@ -5184,8 +5180,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         capsule = EVAL._capsule_envelopes(EVAL._fixture_cases(document))["task"]
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/quality-test-gate/references/task-agent.md",
             ),
             source_component(
                 "primary_skill",
@@ -5223,8 +5219,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/quality-test-gate/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -5472,8 +5468,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         capsule = EVAL._capsule_envelopes(EVAL._fixture_cases(document))["task"]
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/platform-infrastructure-change-builder/references/task-agent.md",
             ),
             source_component(
                 "primary_skill",
@@ -5511,8 +5507,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/platform-infrastructure-change-builder/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -5763,8 +5759,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         capsule = EVAL._capsule_envelopes(EVAL._fixture_cases(document))["task"]
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/platform-infrastructure-change-builder/references/task-agent.md",
             ),
             source_component(
                 "primary_skill",
@@ -5802,8 +5798,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/platform-infrastructure-change-builder/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -5995,7 +5991,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
         capsule = EVAL._capsule_envelopes(EVAL._fixture_cases(document))["task"]
         components = [
-            EVAL._file_component("worker_profile", ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md"),
+            EVAL._file_component("worker_prompt", ROOT / "dist/copilot/project/.github/skills/recommended/data-middleware-change-builder/references/task-agent.md"),
             source_component("primary_skill", ROOT / "src/professional-skills/data-middleware-change-builder/SKILL.md", BUILD.PROFESSIONAL_BUILT_KERNEL_HEADINGS, "data-middleware-change-builder", layer3_delivery=True),
             source_component("layer3", ROOT / "src/foundation/capabilities/data-migration-design/SKILL.md", BUILD.FOUNDATION_BUILT_KERNEL_HEADINGS, None),
             source_component("layer3", ROOT / "src/foundation/capabilities/transaction-consistency/SKILL.md", BUILD.FOUNDATION_BUILT_KERNEL_HEADINGS, None),
@@ -6008,8 +6004,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/data-middleware-change-builder/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -6268,8 +6264,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         capsule = EVAL._capsule_envelopes(EVAL._fixture_cases(document))["task"]
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/delivery-release-gate/references/task-agent.md",
             ),
             source_component(
                 "primary_skill",
@@ -6307,8 +6303,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/delivery-release-gate/references/task-agent.md",
                 ),
                 (
                     "primary_skill",
@@ -6569,8 +6565,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         capsule = EVAL._capsule_envelopes(EVAL._fixture_cases(document))["task"]
         components = [
             EVAL._file_component(
-                "worker_profile",
-                ROOT / "dist/copilot/project/.github/agents/task-agent.agent.md",
+                "worker_prompt",
+                ROOT / "dist/copilot/project/.github/skills/recommended/security-privacy-gate/references/task-agent.md",
             ),
             source_component(
                 "primary_skill",
@@ -6608,8 +6604,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             budget_class="task",
             expected_components=[
                 (
-                    "worker_profile",
-                    "dist/copilot/project/.github/agents/task-agent.agent.md",
+                    "worker_prompt",
+                    "dist/copilot/project/.github/skills/recommended/security-privacy-gate/references/task-agent.md",
                 ),
                 (
                     "primary_skill",

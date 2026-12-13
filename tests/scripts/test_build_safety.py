@@ -274,10 +274,8 @@ class BuildSafetyTests(unittest.TestCase):
                 all(path.is_relative_to(root / "src") for path in observed)
             )
             expected: dict[str, tuple[str, str]] = {
-                "src/control-prompts/main-control-agent.md": (
-                    "main-control-agent",
-                    "root",
-                )
+                f"src/control-prompts/{role}.md": (role, "root")
+                for role in BUILD.ROLE_CONTRACT_MODEL
             }
             for entries in registries.values():
                 for entry in entries:
@@ -305,25 +303,6 @@ class BuildSafetyTests(unittest.TestCase):
 
 
 
-    @staticmethod
-    def _windows_translating_write_text(
-        path: Path,
-        data: str,
-        encoding: str | None = None,
-        errors: str | None = None,
-        newline: str | None = None,
-    ) -> int:
-        """Emulate Windows text-mode newline translation on any host."""
-
-        del newline
-        with path.open(
-            mode="w",
-            encoding=encoding,
-            errors=errors,
-            newline="\r\n",
-        ) as handle:
-            return handle.write(data)
-
     def _copy_source(self, root: Path) -> None:
         shutil.copytree(ROOT / "src", root / "src")
         (root / "scripts").mkdir()
@@ -350,17 +329,6 @@ class BuildSafetyTests(unittest.TestCase):
             dist_root / "cline/project/.cline/skills",
             dist_root / "cline/user/.cline/skills",
         )
-        profile_outputs = (
-            ("codex", dist_root / "codex/project/.codex/agents"),
-            ("codex", dist_root / "codex/user/.codex/agents"),
-            ("codex", dist_root / "codex/admin/agents"),
-            ("claude", dist_root / "claude/project/.claude/agents"),
-            ("claude", dist_root / "claude/user/.claude/agents"),
-            ("copilot", dist_root / "copilot/project/.github/agents"),
-            ("copilot", dist_root / "copilot/user/.copilot/agents"),
-            ("antigravity", dist_root / "antigravity/project/.agents/agents"),
-            ("antigravity", dist_root / "antigravity/user/.gemini/config/agents"),
-        )
         with mock.patch.multiple(
             BUILD,
             ROOT=root,
@@ -369,8 +337,6 @@ class BuildSafetyTests(unittest.TestCase):
             DIST_DIR=dist_root,
             UNIVERSAL_SKILLS_ROOT=dist_root / "universal/skills",
             OPENAI_ZIP_DIR=dist_root / "openai-api/zips",
-            PROFILE_SOURCE=src / "agent-profiles/role-agents.json",
-            HOST_ENFORCEMENT_SOURCE=src / "agent-profiles/host-enforcement.json",
             CONTROL_PROMPT_SOURCE=src / "control-prompts/main-control-agent.md",
             CORE_CONTRACTS_PATH=src / "control-model/core-contracts.json",
             LAYER_SOURCE_ROOTS={
@@ -380,7 +346,6 @@ class BuildSafetyTests(unittest.TestCase):
                 "domain": src / "domain-extensions",
             },
             AGENT_SKILL_ROOTS=agent_skill_roots,
-            AGENT_PROFILE_OUTPUTS=profile_outputs,
         ):
             yield dist_root
 
@@ -519,7 +484,7 @@ Own one bounded decision.
                 description="synthetic",
                 metadata={},
                 body=professional_source,
-                registry={"reference_index": []},
+                registry={"reference_index": [], "role_support": ["task-agent"]},
             )
             BUILD._write_compact_professional_projection(professional, professional_item)
             rendered_professional = professional_file.read_text(encoding="utf-8")
@@ -624,7 +589,7 @@ Own one bounded decision.
                 )
                 self.assertEqual("targeted-product-references", manifest["foundation_mode"])
                 self.assertEqual("targeted-references", manifest["domain_mode"])
-                self.assertEqual(4, len(manifest["agent_profiles"]))
+                self.assertFalse([k for k in manifest if k.startswith("agent_profile")])
 
     def test_retired_profiles_are_rejected_before_managed_output_mutation(self) -> None:
         for retired in ("full", "dev"):
@@ -841,115 +806,39 @@ Own one bounded decision.
                 self.assertTrue(legacy.is_symlink())
                 self.assertEqual(b"current", current.read_bytes())
 
-    def test_agent_profiles_remain_lf_canonical_with_windows_text_translation(
-        self,
-    ) -> None:
+    def test_build_retires_agent_outputs_and_preserves_prompt_bytes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "repo"
             self._copy_source(root)
-
-            with (
-                self._layout(root) as dist,
-                mock.patch.object(
-                    Path,
-                    "write_text",
-                    self._windows_translating_write_text,
-                ),
-            ):
-                profiles = BUILD._load_agent_profiles()
-                enforcement = BUILD._load_host_enforcement()
-                by_name = {profile["name"]: profile for profile in profiles}
-                renderers = {
-                    "codex": BUILD._render_codex_profile,
-                    "claude": BUILD._render_claude_profile,
-                    "copilot": BUILD._render_copilot_profile,
-                    "antigravity": BUILD._render_antigravity_profile,
-                }
-                suffixes = {
-                    "codex": ".toml",
-                    "claude": ".md",
-                    "copilot": ".agent.md",
-                    "antigravity": ".md",
-                }
-                expected_digests = BUILD._agent_profile_digests(
-                    profiles,
-                    enforcement,
-                )
-                manifest_roots = (
-                    dist / "universal/skills",
-                    *BUILD.AGENT_SKILL_ROOTS,
-                )
+            with self._layout(root) as dist:
+                for name in BUILD.RETIRED_AGENT_ROOTS:
+                    legacy = dist / name
+                    legacy.mkdir(parents=True)
+                    (legacy / "old-agent.md").write_text("retired")
                 BUILD.build_profile("recommended")
-                observed_files = 0
-                for platform, profile_root in BUILD.AGENT_PROFILE_OUTPUTS:
-                    for role, profile in by_name.items():
-                        raw = (
-                            profile_root
-                            / f"{role}{suffixes[platform]}"
-                        ).read_bytes()
-                        expected = renderers[platform](
-                            profile,
-                            enforcement,
-                        ).encode("utf-8")
-                        self.assertEqual(expected, raw)
-                        self.assertNotIn(b"\r", raw)
-                        self.assertEqual(
-                            expected_digests[platform][role],
-                            hashlib.sha256(raw).hexdigest(),
-                        )
-                        observed_files += 1
-                self.assertEqual(36, observed_files)
+                for name in BUILD.RETIRED_AGENT_ROOTS:
+                    self.assertFalse((dist / name).exists())
+                for skills in (BUILD.UNIVERSAL_SKILLS_ROOT, *BUILD.AGENT_SKILL_ROOTS):
+                    for skill, roles in BUILD.role_prompt_delivery().items():
+                        refs = skills / "recommended" / skill / "references"
+                        self.assertEqual(set(roles), {p.stem for p in refs.glob("*-agent.md")})
+                        for role in roles:
+                            source = BUILD.CONTROL_PROMPT_SOURCE.with_name(f"{role}.md")
+                            self.assertEqual(source.read_bytes(), (refs / source.name).read_bytes())
 
-                for skills_root in manifest_roots:
-                    manifest = BUILD.json.loads(
-                        (
-                            skills_root
-                            / "recommended"
-                            / BUILD.BUILD_MANIFEST_NAME
-                        ).read_bytes()
-                    )
-                    self.assertEqual(
-                        expected_digests,
-                        manifest["agent_profile_sha256"],
-                    )
-
-    def test_agent_profile_cr_fails_preflight_before_managed_output_mutation(
-        self,
-    ) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary) / "repo"
-            self._copy_source(root)
-            dist = root / "dist"
-            sentinel = (
-                dist / "universal/skills/recommended/prior-output.txt"
-            )
-            sentinel.parent.mkdir(parents=True)
-            prior_output = b"prior-output\n"
-            sentinel.write_bytes(prior_output)
-            original_renderer = BUILD._render_codex_profile
-
-            def render_with_cr(
-                profile: dict[str, object],
-                enforcement: dict[str, object],
-            ) -> str:
-                return original_renderer(profile, enforcement).replace("\n", "\r\n")
-
-            with (
-                self._layout(root),
-                mock.patch.object(
-                    BUILD,
-                    "_render_codex_profile",
-                    side_effect=render_with_cr,
-                ),
-                self.assertRaisesRegex(
-                    BUILD.BuildError,
-                    "rendered Profile must use canonical LF bytes",
-                ),
-            ):
-                BUILD.build_profile("recommended")
-
-            self.assertTrue(sentinel.is_file())
-            self.assertEqual(prior_output, sentinel.read_bytes())
+    def test_invalid_role_prompt_fails_before_reset(self) -> None:
+        for invalid in (b"", b"\xff"):
+            with self.subTest(invalid=invalid), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary) / "repo"
+                self._copy_source(root)
+                (root / "src/control-prompts/task-agent.md").write_bytes(invalid)
+                with self._layout(root) as dist:
+                    previous = dist / "universal/skills/recommended/prior.bin"
+                    previous.parent.mkdir(parents=True)
+                    previous.write_bytes(b"previous")
+                    with self.assertRaisesRegex(BUILD.BuildError, "role prompt"):
+                        BUILD.build_profile("recommended")
+                    self.assertEqual(previous.read_bytes(), b"previous")
 
     def test_malicious_skill_name_and_noncanonical_path_fail_before_reset(self) -> None:
         self._assert_registry_failure_preserves_dist(
@@ -1084,49 +973,7 @@ Own one bounded decision.
                     BUILD.build_profile("recommended")
             self.assertEqual("unchanged\n", sentinel.read_text(encoding="utf-8"))
 
-    def test_main_profile_embeds_prompt_once_and_preserves_fallback(self) -> None:
-        profiles = {
-            profile["name"]: profile for profile in BUILD._load_agent_profiles()
-        }
-        main = profiles["main-control-agent"]
-        for platform, renderer in (
-            ("codex", BUILD._render_codex_profile),
-            ("claude", BUILD._render_claude_profile),
-            ("copilot", BUILD._render_copilot_profile),
-            ("antigravity", BUILD._render_antigravity_profile),
-        ):
-            rendered = renderer(main)
-            self.assertEqual(1, rendered.count("# Main Control Agent"))
-            BUILD._validate_rendered_prompt_embedding(
-                platform,
-                "main-control-agent",
-                rendered,
-            )
-            self.assertIn(
-                "never reload references/main-control-agent.md.",
-                rendered.casefold(),
-            )
-            worker = renderer(profiles["analysis-agent"])
-            BUILD._validate_rendered_prompt_embedding(
-                platform,
-                "analysis-agent",
-                worker,
-            )
-            self.assertNotIn("# Main Control Agent", worker)
-        control = " ".join(
-            (
-                ROOT
-                / "src/control-skills/engineering-control-plane/SKILL.md"
-            ).read_text(encoding="utf-8").split()
-        )
-        self.assertIn("host without an Agent Profile", control)
-        self.assertIn("references/main-control-agent.md", control)
-
-    def test_all_source_rendered_main_contexts_meet_core_hard_ceiling(self) -> None:
-        profiles = {
-            profile["name"]: profile for profile in BUILD._load_agent_profiles()
-        }
-        enforcement = BUILD._load_host_enforcement()
+    def test_control_prompt_and_skill_meet_core_hard_ceiling(self) -> None:
         item = next(
             entry
             for entry in BUILD._load_items(
@@ -1143,22 +990,9 @@ Own one bounded decision.
         gate = derived_context_budget_limits(CONTEXT_BUDGET_MODEL)["main"][
             "hard_ceiling"
         ]
-        observed: dict[str, int] = {}
-        for host, renderer in (
-            ("codex", BUILD._render_codex_profile),
-            ("claude", BUILD._render_claude_profile),
-            ("copilot", BUILD._render_copilot_profile),
-            ("antigravity", BUILD._render_antigravity_profile),
-        ):
-            rendered = renderer(profiles["main-control-agent"], enforcement)
-            key = f"{host}:recommended"
-            observed[key] = count_o200k_base_tokens(
-                rendered.rstrip() + "\n\n" + control_text.rstrip()
-            )
-
-        self.assertEqual(4, len(observed))
-        self.assertLessEqual(max(observed.values()), gate, observed)
-
+        prompt = BUILD.CONTROL_PROMPT_SOURCE.read_text(encoding="utf-8")
+        self.assertIn("references/main-control-agent.md", control_text)
+        self.assertLessEqual(count_o200k_base_tokens(prompt.rstrip() + "\n\n" + control_text.rstrip()), gate)
 
     def test_build_preflight_rejects_post_build_unreachable_template(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -1229,133 +1063,6 @@ Own one bounded decision.
                     ],
                     row.strip("|").split("|"),
                 )
-
-    def test_host_enforcement_drives_safe_review_projection(self) -> None:
-        matrix = BUILD._load_host_enforcement()
-        profiles = {
-            profile["name"]: profile for profile in BUILD._load_agent_profiles()
-        }
-        self.assertEqual(
-            "prompt-enforced",
-            matrix["hosts"]["codex"]["roles"]["main-control-agent"]["tool_allowlist"],
-        )
-        self.assertEqual(5, matrix["schema_version"])
-        self.assertNotIn("mode_values", matrix)
-        for host in matrix["hosts"].values():
-            self.assertNotIn("native_diff_safeguards", host)
-            self.assertNotIn("diff_input_mode", host)
-            self.assertNotIn("validation_mode", host)
-        renderer_hosts = {
-            BUILD._render_codex_profile: "codex",
-            BUILD._render_claude_profile: "claude",
-            BUILD._render_copilot_profile: "copilot",
-            BUILD._render_antigravity_profile: "antigravity",
-        }
-        for renderer, host in renderer_hosts.items():
-            rendered = renderer(profiles["main-control-agent"], matrix)
-            self.assertNotIn("Current capability facts:", rendered)
-            self.assertNotIn("Current external-read mode:", rendered)
-        claude = BUILD._render_claude_profile(profiles["review-agent"], matrix)
-        copilot = BUILD._render_copilot_profile(profiles["review-agent"], matrix)
-        self.assertNotIn("Current capability facts:", claude)
-        self.assertNotIn("Current capability facts:", copilot)
-        self.assertIn("tools: Skill, Read, Grep, Glob", claude)
-        self.assertNotIn("Bash", claude.split("---", 2)[1])
-        self.assertIn('tools: ["read","search"]', copilot)
-        self.assertNotIn('"execute"', copilot.split("---", 2)[1])
-
-    def test_main_profile_has_no_runtime_capability_projection(self) -> None:
-        matrix = BUILD._load_host_enforcement()
-        profiles = {
-            profile["name"]: profile for profile in BUILD._load_agent_profiles()
-        }
-        for host in ("codex", "claude", "copilot", "antigravity"):
-            with self.subTest(host=host):
-                rendered = {
-                    "codex": BUILD._render_codex_profile,
-                    "claude": BUILD._render_claude_profile,
-                    "copilot": BUILD._render_copilot_profile,
-                    "antigravity": BUILD._render_antigravity_profile,
-                }[host](profiles["main-control-agent"], matrix)
-                self.assertNotIn("Current capability facts:", rendered)
-                self.assertNotIn("CAPABILITY_MISMATCH", rendered)
-
-    def test_copilot_analysis_projects_bounded_execution_and_web_read_tools(self) -> None:
-        matrix = BUILD._load_host_enforcement()
-        profiles = {
-            profile["name"]: profile for profile in BUILD._load_agent_profiles()
-        }
-        analysis = matrix["hosts"]["copilot"]["roles"]["analysis-agent"]
-
-        self.assertEqual(["read", "search", "execute", "web"], analysis["rendered_tools"])
-        self.assertEqual("prompt-enforced", analysis["external_source_read"])
-        self.assertEqual("prompt-enforced", analysis["read_only_command_semantics"])
-        self.assertEqual("prompt-enforced", analysis["workspace_write_protection"])
-        rendered = BUILD._render_copilot_profile(
-            profiles["analysis-agent"],
-            matrix,
-        )
-        frontmatter = rendered.split("---", 2)[1]
-        compact_tools_line = 'tools: ["read","search","execute","web"]'
-        self.assertIn(compact_tools_line, frontmatter)
-        self.assertEqual(11, count_o200k_base_tokens(compact_tools_line))
-        expected_tools_lines = {
-            "main-control-agent": 'tools: ["agent"]',
-            "analysis-agent": compact_tools_line,
-            "task-agent": 'tools: ["read","search","edit","execute"]',
-            "review-agent": 'tools: ["read","search"]',
-        }
-        for role, expected_line in expected_tools_lines.items():
-            with self.subTest(role=role):
-                role_frontmatter = BUILD._render_copilot_profile(
-                    profiles[role], matrix
-                ).split("---", 2)[1]
-                tools_line = next(
-                    line
-                    for line in role_frontmatter.splitlines()
-                    if line.startswith("tools: ")
-                )
-                self.assertEqual(expected_line, tools_line)
-        for forbidden in ("edit", "agent", "*", "mcp"):
-            with self.subTest(forbidden=forbidden):
-                self.assertNotIn(f'"{forbidden}"', frontmatter)
-
-        for role in ("main-control-agent", "task-agent", "review-agent"):
-            with self.subTest(role=role):
-                self.assertNotIn(
-                    "web",
-                    matrix["hosts"]["copilot"]["roles"][role]["rendered_tools"],
-                )
-
-    def test_host_enforcement_rejects_stale_schema_and_invalid_enforcement(self) -> None:
-        mutations = (
-            ('"schema_version": 5', '"schema_version": 4', "schema_version 5"),
-            (
-                '"profile_delivery": "native-enforced"',
-                '"profile_delivery": "stale-mode"',
-                "invalid profile_delivery enforcement",
-            ),
-            (
-                '"tool_allowlist": "prompt-enforced"',
-                '"tool_allowlist": "stale-mode"',
-                "invalid tool_allowlist enforcement status",
-            ),
-            (
-                '"rendered_tools": ["read", "search", "execute", "web"]',
-                '"rendered_tools": ["read", "search", "execute", "web", "edit"]',
-                "copilot-vscode: analysis tools do not match the surface ceiling",
-            ),
-        )
-        for old, new, error in mutations:
-            with self.subTest(error=error), tempfile.TemporaryDirectory() as temporary:
-                root = Path(temporary) / "repo"
-                self._copy_source(root)
-                matrix_path = root / "src/agent-profiles/host-enforcement.json"
-                text = matrix_path.read_text(encoding="utf-8")
-                self.assertIn(old, text)
-                matrix_path.write_text(text.replace(old, new, 1), encoding="utf-8")
-                with self._layout(root), self.assertRaisesRegex(BUILD.BuildError, error):
-                    BUILD._load_host_enforcement()
 
     def test_layer3_entrypoint_describes_only_the_current_build(self) -> None:
         expected = (

@@ -1,7 +1,7 @@
 ---
 schema_version: 3
 kind: changeforge.control_skills
-description: One dispatch-only control skill for bounded engineering coordination.
+description: One prompt-based control skill for bounded engineering coordination.
 control_skills:
   - name: engineering-control-plane
     path: src/control-skills/engineering-control-plane
@@ -11,7 +11,7 @@ control_skills:
       - work benefits from bounded role separation or independent review
     anti_trigger_signals:
       - task already belongs to one dispatched analysis, task, or review agent
-      - request requires the current agent to implement or review directly
+      - the current assignment already specifies the role prompt and route
     required_inputs:
       - user request
       - known scope and constraints
@@ -19,7 +19,7 @@ control_skills:
       - current exact change evidence read and export, reviewer-accessible change reference, non-mutating validation, and workspace state observation capability facts
     output_contract:
       - implementation-first assignment with analysis or review only when useful
-      - bounded profile and Skill assignments
+      - bounded role and Skill assignments
       - progress, validation, review, repair, and closure summary
     escalation_signals:
       - user-visible behavior or scope choice

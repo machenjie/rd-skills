@@ -1,6 +1,6 @@
 ---
 name: engineering-change-analysis
-description: "Use `analysis-agent` for implementation preparation, diagnosis, source-backed answers, or technical investigation. Skip already-decided implementation and questions fully answered by supplied facts."
+description: "Use the `analysis-agent` role for implementation preparation, diagnosis, source-backed answers, or technical investigation. Skip already-decided implementation and questions fully answered by supplied facts."
 ---
 
 # engineering-change-analysis

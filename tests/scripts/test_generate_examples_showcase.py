@@ -53,6 +53,7 @@ class GenerateExamplesShowcaseTests(unittest.TestCase):
     def test_rendered_showcase_uses_nested_markdown_evidence(self) -> None:
         rendered = self.module.render_showcase(ROOT)
 
+        self.assertIn("- Roles: `review-agent`, `task-agent`", rendered)
         self.assertIn("- Evidence obligations:\n  - inspect:", rendered)
         self.assertIn(
             "compatibility note, unverified scope, residual risk, and next step if needed.",

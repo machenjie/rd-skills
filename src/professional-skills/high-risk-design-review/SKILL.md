@@ -1,6 +1,6 @@
 ---
 name: high-risk-design-review
-description: "Use `review-agent` for a high-risk Engineering Brief when a critical path, architecture boundary, material risk, or multiple downstream tasks need deeper design evidence. Skip ordinary work without those signals."
+description: "Use the `review-agent` role for a high-risk Engineering Brief when a critical path, architecture boundary, material risk, or multiple downstream tasks need deeper design evidence. Skip ordinary work without those signals."
 ---
 
 # High-Risk Design Review

@@ -1,6 +1,6 @@
 ---
 name: integration-change-builder
-description: "Use `analysis-agent` or `task-agent` for shared-contract or delivery changes between internal runtime components or external providers. AI task/worker output merges alone do not establish this boundary."
+description: "Use the `analysis-agent` or `task-agent` role for shared-contract or delivery changes between internal runtime components or external providers. AI task/worker output merges alone do not establish this boundary."
 ---
 
 # integration-change-builder

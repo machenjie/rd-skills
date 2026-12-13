@@ -110,7 +110,9 @@ class DocumentationTaskContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as raw:
             destination = Path(raw)
             (destination / "SKILL.md").write_text(source, encoding="utf-8")
-            build._write_compact_professional_projection(destination, SimpleNamespace(name=OWNER))
+            build._write_compact_professional_projection(
+                destination, SimpleNamespace(name=OWNER, registry={"role_support": build.role_prompt_delivery()[OWNER]})
+            )
             rendered = (destination / "SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn(DIAGRAM, rendered)
         self.assertIn(f"references/runtime/reference-records/{OWNER}.json", rendered)

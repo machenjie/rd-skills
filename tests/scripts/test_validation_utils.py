@@ -520,6 +520,53 @@ class ValidationUtilsDependencyBoundaryTests(unittest.TestCase):
             )
             self.assertEqual([], tiktoken_imports)
 
+    def test_registry_reads_isolate_results_and_detect_live_inputs(self) -> None:
+        with (
+            _module_without_tiktoken() as (module, _),
+            tempfile.TemporaryDirectory() as raw,
+        ):
+            module.ROOT = Path(raw)
+            path = module.ROOT / "src/registry/foundation-skills.yaml"
+            path.parent.mkdir(parents=True)
+            path.write_text('skills: ["one"]\n', encoding="utf-8")
+            module._yaml = None
+            with mock.patch.object(
+                module, "_simple_yaml_load", wraps=module._simple_yaml_load,
+            ) as parser:
+                module.load_yaml_file(path)["skills"].append("injected")
+                self.assertEqual({"skills": ["one"]}, module.load_yaml_file(path))
+                self.assertEqual(1, parser.call_count)
+                path.write_text('skills: ["two"]\n', encoding="utf-8")
+                self.assertEqual({"skills": ["two"]}, module.load_yaml_file(path))
+                self.assertEqual(2, parser.call_count)
+                with mock.patch.object(
+                    module, "load_yaml_text", return_value={"changed": True},
+                ):
+                    self.assertEqual({"changed": True}, module.load_yaml_file(path))
+                path.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    module.load_yaml_file(path)
+
+    def test_reference_conditions_preserve_owner_specific_errors_after_reuse(self) -> None:
+        with _module_without_tiktoken() as (module, _):
+            entries = [{
+                "path": "references/task-template.md",
+                "type": "template",
+                "load_when": "Drafting the repository migration task",
+                "do_not_load_when": "Only reporting repository validation results",
+                "required_by": ["task-agent"],
+                "required_output": ["completed-contract"],
+            }]
+            original = module.reference_contracts(entries, "original")
+            original[0]["required_by"].clear()
+            self.assertTrue(module.reference_contracts(entries, "again")[0]["required_by"])
+            entries[0]["load_when"] = "when needed"
+            for owner in ("first", "second"):
+                with self.assertRaisesRegex(
+                    module.ValidationProblem, rf"{owner}\[0\]\.load_when",
+                ):
+                    module.reference_contracts(entries, owner)
+
     def test_token_helper_fails_closed_without_tiktoken(self) -> None:
         with _module_without_tiktoken() as (module, tiktoken_imports):
             with self.assertRaisesRegex(

@@ -2,10 +2,10 @@
 
 Dev/evaluation-only checklist; do not load it for ordinary product work.
 
-1. Name the case, changed Skill/Profile/route/reference/evaluation surface, and concrete behavior claim.
+1. Name the case, changed Skill/role prompt/route/reference/evaluation surface, and concrete behavior claim.
 2. Define the bounded task and why a benchmark is needed instead of prose or a validator alone.
 3. Identify baseline and treatment artifacts plus the reason any comparable baseline is unavailable.
-4. Hold task, Host, Model, Profile, repository state, evidence boundary, evaluator, expected definition, source-vs-dist boundary, fixtures, and metric definitions constant.
+4. Hold task, Host, Model, role prompt, repository state, evidence boundary, evaluator, expected definition, source-vs-dist boundary, fixtures, and metric definitions constant.
 5. Keep the opaque agent packet, evaluator oracle, observations, verifier-owned captures, and post-capture OLD/NEW reveal physically separate; reject semantic answer leakage, copied/fake capture bindings, or early reveal.
 6. Map each claim to Core-derived routing, Review, evidence, defect catch, freshness, over-routing, under-routing, token, turn, or elapsed evidence.
 7. Record token, turn, and elapsed values only as measured or `not_collected`.

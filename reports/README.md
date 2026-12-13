@@ -19,7 +19,7 @@ Core reproducible reports:
 - `skill-professionalism-eval.*`, `professional-coverage-matrix.*`,
   `professional-benchmarks-*`, and `professionalism-regression-*`: static and
   captured professional quality evidence.
-- `installation-validation.*`: standard Skill/Profile installation evidence.
+- `installation-validation.*`: Skill installation and role prompt delivery evidence.
 
 The local Full Regression regenerates the principal reports once through Core:
 
@@ -69,7 +69,7 @@ python3 scripts/run-codegen-benchmarks.py --limit 3
 Those default commands do not evaluate a generated candidate or write a
 tracked code-generation outcome report. Static trajectories, captured
 fixtures, harness checks, and simulated installation do not prove real-host
-Profile startup, wall-clock performance, production accuracy, or installed
+Skill invocation, wall-clock performance, production accuracy, or installed
 user experience.
 
 Do not commit raw prompts, secrets, environment variables, private paths, full

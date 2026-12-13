@@ -1,6 +1,6 @@
 ---
 name: engineering-artifact-review
-description: "Use `review-agent` for an ordinary Engineering Brief, Task Plan, acceptance, or contract artifact. Exclude high-risk design and release-readiness approval."
+description: "Use the `review-agent` role for an ordinary Engineering Brief, Task Plan, acceptance, or contract artifact. Exclude high-risk design and release-readiness approval."
 ---
 
 # Engineering Artifact Review

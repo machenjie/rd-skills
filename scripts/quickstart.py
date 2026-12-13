@@ -17,7 +17,7 @@ if str(INSTALLER_DIR) not in sys.path:
     sys.path.insert(0, str(INSTALLER_DIR))
 
 from changeforge_install import (  # noqa: E402
-    AGENT_PROFILE_NAMES, SOURCE_PROFILE_ROOTS, InstallError, add_agent_argument,
+    InstallError, add_agent_argument,
     product_next_step_lines, validate_agent_scope,
 )
 
@@ -38,7 +38,6 @@ class QuickstartPlan:
     expected_skill_count: int
     commands: tuple[tuple[str, ...], ...]
     doctor_expected: bool
-    agent_profiles: tuple[str, ...]
 
 
 def build_plan(args: argparse.Namespace) -> QuickstartPlan:
@@ -71,10 +70,6 @@ def build_plan(args: argparse.Namespace) -> QuickstartPlan:
         expected_skill_count=EXPECTED_RUNTIME_SKILL_COUNT,
         commands=tuple(commands),
         doctor_expected=doctor_expected,
-        agent_profiles=(
-            AGENT_PROFILE_NAMES if (args.agent, scope) in SOURCE_PROFILE_ROOTS
-            else ()
-        ),
     )
 
 
@@ -140,10 +135,6 @@ def _print_plan(plan: QuickstartPlan) -> None:
         print("- " + " ".join(command))
     print("quickstart: diagnostics")
     print(f"- expected standard Skills: {plan.expected_skill_count}")
-    if plan.agent_profiles:
-        print("- Agent Profiles: " + ", ".join(plan.agent_profiles))
-    else:
-        print("- Agent Profiles: not emitted for this host; standard Skills only")
 
 
 def _print_next_step(lines: tuple[str, ...]) -> None:

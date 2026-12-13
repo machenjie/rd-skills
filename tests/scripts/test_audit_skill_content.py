@@ -154,13 +154,13 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
 
         contract = authority.load_authoring_router_contract(ROOT)
         text = (ROOT / authority.ROUTER_PATH).read_text()
-        primary_header = "| Task signal | Start profile | Primary Professional Skill | Review expertise when selected |\n| --- | --- | --- | --- |"
+        primary_header = "| Task signal | Start role | Primary Professional Skill | Review expertise when selected |\n| --- | --- | --- | --- |"
         domain_header = "| Active mechanism | Domain modifier |\n| --- | --- |"
         primary_row = "| " + " | ".join(contract["primary_rows"][0]) + " |"
         variants = {
             "primary-rendered-in-two-columns": text.replace(primary_header, domain_header, 1),
             "domain-rendered-in-four-columns": text.replace(domain_header, primary_header, 1),
-            "reordered-primary-header": text.replace("| Start profile | Primary Professional Skill |", "| Primary Professional Skill | Start profile |", 1),
+            "reordered-primary-header": text.replace("| Start role | Primary Professional Skill |", "| Primary Professional Skill | Start role |", 1),
             "dropped-extra-authored-cell": text.replace(primary_row, primary_row + " unrendered extra cell |", 1),
             "padded-missing-authored-cell": text.replace(primary_row, "| " + " | ".join(contract["primary_rows"][0][:-1]) + " |", 1),
         }
@@ -177,7 +177,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
             ("ROUTER_NON_DATA_LINE_BUDGET = 14", "ROUTER_NON_DATA_LINE_BUDGET = 15"),
             ('"html": True', '"html": False'),
             ('"markdown-it-py": "4.2.0"', '"markdown-it-py": "4.3.0"'),
-            ('"Start profile"', '"Unbound profile"'),
+            ('"Start role"', '"Unbound role"'),
         ):
             def changed(path: Path) -> str:
                 source = source_reader(path)
@@ -720,9 +720,10 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         self.assertEqual(8, report["schema_version"])
         self.assertEqual(contract, report["detector_contract"])
 
+        # This detector binds the "Start role" header and registry parser.
         baseline = contract["value"]
         self.assertEqual(
-            "ee6e64b9060ecd97827b6172bea530455d4737538332ca08b52502a5a77c7770",
+            "732cbebd47ec79334c5a17a4621f31d40b5b386c7ba0fefdb3e195204a736da5",
             baseline,
         )
         source_reader = self.module._detector_repository_source_text
@@ -1102,24 +1103,18 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
             changed["source_fingerprint"]["value"],
         )
 
-    def test_ai_readability_inventory_includes_profiles_roots_and_references(self) -> None:
+    def test_ai_readability_inventory_includes_prompts_roots_and_references(self) -> None:
         documents = self.module._ai_readability_documents()
         document_ids = [item["document_id"] for item in documents]
         self.assertEqual(document_ids, sorted(document_ids))
         self.assertEqual(len(document_ids), len(set(document_ids)))
-        profile_rows = [
-            item
-            for item in documents
-            if item["path"] == "src/agent-profiles/role-agents.json"
-        ]
+        prompts = [item for item in documents if item["path"].startswith("src/control-prompts/")]
         self.assertEqual(
-            {"description", "instructions"},
-            {item["document_part"] for item in profile_rows},
+            {"main-control-agent", "analysis-agent", "task-agent", "review-agent"},
+            {item["owner"] for item in prompts},
         )
-        self.assertEqual(
-            {"agent-profile-description", "agent-profile-instructions"},
-            {item["surface"] for item in profile_rows},
-        )
+        self.assertEqual({"control-prompt"}, {item["surface"] for item in prompts})
+        self.assertEqual({"whole-file"}, {item["source_selector"]["kind"] for item in prompts})
         for surface in (
             "control-prompt",
             "control-skill-body",

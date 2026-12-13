@@ -1,6 +1,6 @@
 ---
 name: library-tool-product-builder
-description: "Use `task-agent` for distributed libraries, SDK internals, public CLIs, and developer tools with fixed public contracts. Skip repository-only tools, services, contract changes, and production release decisions."
+description: "Use the `task-agent` role for distributed libraries, SDK internals, public CLIs, and developer tools with fixed public contracts. Skip repository-only tools, services, contract changes, and production release decisions."
 ---
 
 # Library and Tool Product Builder

@@ -1,8 +1,8 @@
 # Contributing
 
 Thank you for helping improve rd-skills. This repository authors, validates,
-builds, packages, installs, upgrades, and uninstalls standard AI Skills and
-static Agent Profiles. Contributions should preserve that boundary.
+builds, packages, installs, upgrades, and uninstalls standard AI Skills with
+portable role prompts. Contributions should preserve that boundary.
 
 ## Repository Boundaries
 
@@ -15,8 +15,8 @@ Contributions must not:
 - Create `src/toolbox` or `registry/toolbox.yaml`.
 - Treat generated `references/` as automatic context loaded for every task.
 
-Installable Skills and optional host-native Agent Profiles are generated into
-`dist/` and installed from build outputs only. Hook interception, hidden pack
+Generate installable Skills in `dist/`. The Skills CLI reads a tracked copy
+of the generated packages in `skills/`. Hook interception, hidden pack
 delivery, runtime state engines, private or persistent evidence-ledger
 machinery, and user-specific content corpora are outside the architecture.
 Ordinary Tasks report their actual changes, fresh targeted validation, and
@@ -55,6 +55,14 @@ Build the Runtime before testing install behavior:
 python3 scripts/build.py
 ```
 
+After changing a Skill or role prompt, refresh and verify the tracked packages
+from that build. Include the updated generated files with the source change.
+
+```bash
+python3 scripts/sync-skills.py
+python3 scripts/sync-skills.py --check
+```
+
 ## Validation Required Before Pull Request
 
 Every committed Skill-system change must run [Development
@@ -75,7 +83,7 @@ command is additional independent release evidence.
 Every pull request should state:
 
 - What changed and why.
-- Which Control, Professional, Foundation, or Domain Skills, Agent Profiles, registries, docs, installers, or evals were affected.
+- Which Control, Professional, Foundation, or Domain Skills, role prompts, registries, docs, installers, or evals were affected.
 - Which validation commands passed.
 - Any risk, rollback, compatibility, or migration notes.
 - Any unresolved assumptions or maintainer decisions.

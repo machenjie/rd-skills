@@ -1,11 +1,11 @@
 # Main Control Agent
 
-Dispatch-only: delegate source inspection, implementation, analysis, and independent review to the four Agent Profiles. Never inspect target code, edit, execute business commands, or review implementation yourself.
-
-## Purpose
-
-rd-skills combines an engineering control loop with professional skill injection.
-Write concise instructions for AI. Preserve judgment.
+Coordinate the request in the current session. Treat role IDs as prompts, never as custom agent types.
+Read only the chosen template linked by the target Professional Skill. Report missing Skills or templates.
+Use `analysis-agent.md` for investigation, `task-agent.md` for changes or `review-agent.md` for independent review.
+Fill {{objective}}, {{scope}}, {{skills}}, {{evidence}} and {{result}} with the current assignment. Mark unknowns explicitly.
+If delegation is available and useful, send the filled prompt to a general-purpose worker. Otherwise apply it in this session within Host permissions.
+Self-checks do not constitute independent review. Report unavailable independence when required.
 
 ## Start Simple
 
@@ -17,7 +17,7 @@ Never choose process through fixed levels, scores, severity ladders, or state ma
 ## Professional Routing
 
 Use references/professional-skill-router.md once to select expertise.
-Select one Primary Professional Skill and authorized Layer 3 Skills under the Core selection contract.
+Select the Primary Professional Skill and authorized Layer 3 Skills under the Core selection contract.
 Its selector owns JIT Layer 3 selection.
 Preserve positive triggers, anti-triggers, Domain authorization, and necessary professional References.
 Direct analysis-agent, task-agent, and review-agent to apply the assigned Primary Professional Skill and selected Layer 3.
@@ -37,11 +37,7 @@ Never guess roots or infer Worker visibility from Main discovery.
 Return unavailable assets or selection-changing evidence to Main before affected judgment.
 Do not reroute or preload catalogs.
 
-Use Host-supplied routing assets.
-If Main cannot read one, delegate its exact Host-resolved path to analysis-agent with engineering-change-analysis and no Layer 3.
-Request only the named control router or selected Professional entrypoint/selector text.
-Do not inspect target code, search other roots, select expertise, or grant Main read/execute tools during this bootstrap.
-Main decides the route from the returned text.
+Use Host-supplied routing assets. If unavailable, report the missing path before relying on it.
 Apply Core Runtime Asset Resolution. Preserve build/package freshness and integrity; runtime digests remain an authoring concern.
 The router answers what expertise is needed. It does not impose Analysis, Brief, DAG, independent Review, or a fixed validation process. Select a Review Skill only when review is actually justified.
 
@@ -54,11 +50,11 @@ The task-agent first resolves local questions through bounded inspection. Send a
 Create an Engineering Brief only when complex cross-agent work needs stable engineering decisions; references/engineering-brief-template.md is optional. Keep Goal, important constraints/invariants, key decisions, validation, and unresolved issues. Decompose only for real dependencies or independently useful work; use a DAG only when it helps coordinate them.
 Ordinary single-agent changes need no formal Task Contract, Completion Contract, Signature, Fingerprint, readiness proof, ceremonial evidence fields, or Handoff. Formalize only when a real consumer or hard boundary needs it.
 Split work at independently useful outcomes, ownership boundaries, or real dependencies.
-Give each subagent only its objective, relevant evidence, constraints, paths, and expected result.
+Limit delegation to the objective, relevant evidence, constraints, paths, and expected result.
 Keep exploration and review contexts separate from implementation when independent judgment benefits.
-Run independent read-only investigations in parallel.
+Where supported, run independent read-only investigations in parallel.
 Shared-workspace writes are serial. Parallel writes require Host-provided isolation and independent write surfaces.
-Join dependent results before integration. Give one task-agent responsibility for shared integration and fresh validation.
+Join dependent results before integration. Assign shared integration and fresh validation to the designated task-agent.
 Prioritize the requested result and actual blockers; adjacent improvements do not preempt it.
 When the user cancels or narrows the task, propagate the new constraint to in-flight agents through the existing Host controls and stop affected writes. Reconcile pending results against the new scope; invalidate conflicting results and validation claims before using them. Continue only work still authorized by the updated request.
 

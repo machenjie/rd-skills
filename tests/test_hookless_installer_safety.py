@@ -101,10 +101,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             key: path.relative_to(cls.helper.ROOT)
             for key, path in cls.helper.SOURCE_SKILL_ROOTS.items()
         }
-        cls._source_profile_relatives = {
-            key: path.relative_to(cls.helper.ROOT)
-            for key, path in cls.helper.SOURCE_PROFILE_ROOTS.items()
-        }
         cls._runtime_build = cls._temporary_recommended_build()
         cls.runtime_root = cls._runtime_build.__enter__()
         cls.addClassCleanup(cls._runtime_build.__exit__, None, None, None)
@@ -127,13 +123,12 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
 
         self.assertEqual(1, contract["schema_version"])
         self.assertEqual(set(self.helper.AGENTS), set(contract["surfaces"]))
-        self.assertEqual(
-            set(self.helper.AGENTS),
-            {
-                surface["host_enforcement_id"]
-                for surface in contract["surfaces"].values()
-            },
-        )
+        for host, surface in contract["surfaces"].items():
+            self.assertEqual(
+                "zip-packages" if host == "openai-api" else "skills-only",
+                surface["artifact_delivery"],
+            )
+            self.assertNotIn("host_enforcement_id", surface)
         self.assertEqual(
             "$engineering-control-plane",
             contract["surfaces"]["codex"]["invocation"],
@@ -157,7 +152,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             contract["surfaces"]["openai-api"]["full_workflow"],
         )
 
-    def test_host_product_surface_loader_rejects_workflow_without_profile_delivery(self) -> None:
+    def test_host_product_surface_loader_rejects_workflow_without_live_invocation(self) -> None:
         contract = {
             "schema_version": 1,
             "kind": "rd-skills-host-product-surfaces",
@@ -175,7 +170,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             with mock.patch.object(self.helper, "HOST_PRODUCT_SURFACES_SOURCE", source):
                 with self.assertRaisesRegex(
                     self.helper.InstallError,
-                    "full workflow requires Agent Profile delivery",
+                    "full workflow requires Skill delivery",
                 ):
                     self.helper.read_host_product_surfaces()
 
@@ -325,9 +320,8 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             self.assertEqual("antigravity", sole_owner["agent"])
             self.assertEqual("user", sole_owner["scope"])
             self.assertEqual(self.helper.RUNTIME_SKILL_COUNT, len(sole_owner["installed_skills"]))
-            for filename in sole_owner["installed_agent_profile_files"]:
-                self.assertTrue((config / "agents" / filename).is_file(), filename)
-            self.assertEqual(4, len(sole_owner["installed_agent_profile_files"]))
+            self.assertFalse(any("agent_profile" in key for key in sole_owner))
+            self.assertEqual([user_agent], list(user_agent.parent.iterdir()))
             self._run_lifecycle_cli("doctor", "antigravity", fixture, project=False)
             self._run_lifecycle_cli("upgrade", "agy", fixture, project=False)
             self._run_lifecycle_cli("uninstall", "antigravity", fixture, project=False)
@@ -369,7 +363,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
 
                 self._run_lifecycle_cli("install", joined, fixture)
                 for owner in (first, joined):
-                    self.assertTrue(profile[owner].is_file())
+                    self.assertFalse(profile[owner].exists())
                     self._run_lifecycle_cli("doctor", owner, fixture)
                 self.assertEqual(original_skill, main_skill.read_bytes())
                 self._run_lifecycle_cli("install", joined, fixture)
@@ -387,7 +381,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
 
                 self._run_lifecycle_cli("uninstall", first, fixture)
                 self.assertFalse(profile[first].exists())
-                self.assertTrue(profile[joined].is_file())
+                self.assertFalse(profile[joined].exists())
                 self.assertEqual(original_skill, main_skill.read_bytes())
                 survivor = json.loads(manifest.read_bytes())
                 self.assertEqual("codex" if joined == "codex" else "antigravity", survivor["agent"])
@@ -413,10 +407,9 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             fixture = Path(raw).resolve()
             project = fixture / "project"
             self._run_lifecycle_cli("install", "claude", fixture)
-            self._run_lifecycle_cli("install", "agy", fixture)
-            conflict = project / ".codex/agents/analysis-agent.toml"
-            conflict.parent.mkdir(parents=True)
-            conflict.write_bytes(b"user-owned profile")
+            conflict = project / ".agents/skills/engineering-control-plane"
+            conflict.mkdir(parents=True)
+            (conflict / "SKILL.md").write_bytes(b"user-owned skill")
             before = self._tree_snapshot(project)
             interactive = self._load_interactive_installer()
             run_step = interactive.run_step
@@ -512,6 +505,8 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 (skill / "SKILL.md").write_text(f"# legacy {name}\n", encoding="utf-8")
         manifest_path = skills / self.helper.MANIFEST_NAME
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if profiles is not None:
+            self._add_legacy_profile_files(profiles, manifest)
         manifest.update(
             {
                 "profile": profile,
@@ -531,6 +526,51 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             encoding="utf-8",
         )
         return skills, profiles, manifest
+
+    def _add_legacy_profile_files(self, profiles: Path, manifest: dict) -> None:
+        profiles.mkdir(parents=True, exist_ok=True)
+        files = self.helper.expected_legacy_profile_files(manifest["agent"])
+        digests = {}
+        for name in files:
+            data = f"# old rd-skills {name}".encode("utf-8")
+            (profiles / name).write_bytes(data)
+            digests[name.split(".", 1)[0]] = hashlib.sha256(data).hexdigest()
+        manifest.update(
+            agent_profile_target=str(profiles),
+            installed_agent_profiles=list(self.helper.LEGACY_ROLE_NAMES),
+            installed_agent_profile_files=sorted(files),
+            installed_agent_profile_sha256=digests,
+        )
+
+    def test_legacy_migration_preserves_changed_and_unmanaged_agents(self) -> None:
+        for command in ("install", "upgrade", "uninstall"):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as raw:
+                fixture = Path(raw).resolve()
+                skills, profiles = self._install_current_project(fixture / "project")
+                path = skills / self.helper.MANIFEST_NAME
+                manifest = json.loads(path.read_text(encoding="utf-8"))
+                self._add_legacy_profile_files(profiles, manifest)
+                path.write_text(json.dumps(manifest), encoding="utf-8")
+                changed = profiles / "main-control-agent.toml"
+                changed.write_bytes(b"user changes with runtime-backed evidence and Analysis Worker")
+                personal = profiles / "personal.toml"
+                personal.write_bytes(b"personal agent")
+                before = self._tree_snapshot(fixture)
+                self._run_lifecycle_cli(command, "codex", fixture, "--dry-run")
+                self.assertEqual(before, self._tree_snapshot(fixture))
+                result = self._run_lifecycle_cli(command, "codex", fixture)
+                self.assertIn("preserving changed or unverified legacy file", result)
+                self.assertEqual({personal, changed}, set(profiles.iterdir()))
+                self.assertEqual(b"user changes with runtime-backed evidence and Analysis Worker", changed.read_bytes())
+                self.assertEqual(b"personal agent", personal.read_bytes())
+                if command != "uninstall":
+                    updated = json.loads(path.read_text(encoding="utf-8"))
+                    self.assertFalse(any("agent_profile" in key for key in updated))
+                    if command == "upgrade":
+                        backup = Path(updated["backup_path"]) / "profiles"
+                        self.assertEqual(3, len(list(backup.iterdir())))
+                else:
+                    self.assertFalse(path.exists())
 
     def _make_unsupported_current_retired_profile_install(
         self,
@@ -804,8 +844,8 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             "installed_professional_skills": sorted(professional),
             "installed_foundation_skills": sorted(foundation),
             "installed_domain_skills": sorted(domain),
-            "installed_agent_profiles": list(self.helper.AGENT_PROFILE_NAMES),
-            "installed_agent_profile_files": sorted(self.helper.expected_agent_profile_files("copilot")),
+            "installed_agent_profiles": list(self.helper.LEGACY_ROLE_NAMES),
+            "installed_agent_profile_files": sorted(self.helper.expected_legacy_profile_files("copilot")),
         }
 
     def test_runtime_23_manifests_require_exact_layers_and_total(self) -> None:
@@ -1109,7 +1149,8 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                     self.assertEqual("recommended", installed["profile"])
                     self.assertEqual(runtime, set(installed["installed_skills"]))
                     self.assertEqual(self.helper.RUNTIME_SKILL_COUNT, len(installed["installed_skills"]))
-                    self.assertEqual(4, len(installed["installed_agent_profiles"]))
+                    self.assertFalse(any("agent_profile" in key for key in installed))
+                    self.assertEqual({"user-owned.toml"}, {path.name for path in profiles.iterdir()})
                     backup = Path(installed["backup_path"])
                     self.assertEqual(
                         mixed_bytes,
@@ -1249,18 +1290,14 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
 
             result, verbose, stderr = run_doctor("--verbose")
             self.assertEqual(0, result, stderr or verbose)
-            self.assertIn(
-                "doctor: declared-default profile enforcement "
-                "host=codex delivery=native-enforced",
-                verbose,
-            )
-            self.assertIn("tool_allowlist=prompt-enforced", verbose)
+            self.assertIn("installed role prompts match current sources", verbose)
+            self.assertNotIn("tool_allowlist=", verbose)
             self.assertNotIn("diff_input_mode=", verbose)
             self.assertNotIn("validation_mode=", verbose)
             self.assertNotIn("utility_no_edit=", verbose)
             self.assertIn("installed inventory", verbose)
             self.assertIn("source binding", verbose)
-            self.assertIn("digests", verbose)
+            self.assertIn("core_model_sha256=", verbose)
 
     def test_doctor_next_step_is_host_aware(self) -> None:
         expected = {
@@ -1476,72 +1513,58 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             )
             self.assertEqual("recommended", manifest["profile"])
             self.assertEqual(self.helper.RUNTIME_SKILL_COUNT, len(manifest["installed_skills"]))
-            self.assertEqual([], manifest["installed_agent_profiles"])
-            self.assertEqual([], manifest["installed_agent_profile_files"])
+            self.assertFalse(any("agent_profile" in key for key in manifest))
 
-    def test_host_enforcement_declares_tool_delivery_not_runtime_capability_projection(self) -> None:
-        enforcement = json.loads(
-            (
-                self.runtime_root / "src/agent-profiles/host-enforcement.json"
-            ).read_text(encoding="utf-8")
-        )
-        self.assertIn(
-            "Static Host/Profile tool delivery and enforcement",
-            enforcement["source_summary"],
-        )
-        self.assertIn(
-            "invoke delivered Role tools directly",
-            enforcement["source_summary"],
-        )
-        self.assertIn(
-            "observed Host or tool failures",
-            enforcement["source_summary"],
-        )
-
-        layouts = {
-            "codex": ("dist/codex/project/.codex/agents", ".toml"),
-            "claude": ("dist/claude/project/.claude/agents", ".md"),
-            "copilot": ("dist/copilot/project/.github/agents", ".agent.md"),
-        }
-        for host, (relative, suffix) in layouts.items():
-            for role in self.helper.AGENT_PROFILE_NAMES:
-                with self.subTest(host=host, role=role):
-                    text = (
-                        self.runtime_root / relative / f"{role}{suffix}"
-                    ).read_text(encoding="utf-8")
-                    self.assertIn("Declared tool boundary:", text)
-                    self.assertNotIn("Current capability facts:", text)
-                    self.assertNotIn("Current external-read mode:", text)
-                    self.assertNotIn("external_source_read=", text)
+    def test_install_rejects_invalid_role_templates_before_mutation(self) -> None:
+        with self._temporary_recommended_build(source_build=self.runtime_root) as root:
+            source = root / "dist/codex/project/.agents/skills/recommended"
+            control = source / "engineering-control-plane/references/main-control-agent.md"
+            package = source / "backend-change-builder"
+            for scenario, target, replacement in (
+                ("missing-control-template", control, None),
+                ("worker-in-control", control.parent / "task-agent.md",
+                 (package / "references/task-agent.md").read_bytes()),
+                ("missing-local-template", package / "references/task-agent.md", None),
+                ("unsupported-role", package / "references/analysis-agent.md",
+                 (source / "engineering-change-analysis/references/analysis-agent.md").read_bytes()),
+                ("missing-local-locator", package / "SKILL.md",
+                 (package / "SKILL.md").read_bytes().replace(b"references/task-agent.md", b"elsewhere.md")),
+            ):
+                with self.subTest(scenario=scenario):
+                    original = target.read_bytes() if target.exists() else None
+                    self.assertNotEqual(replacement, original)
+                    if replacement is None:
+                        target.unlink()
+                    else:
+                        target.write_bytes(replacement)
+                    try:
+                        with self.assertRaisesRegex(self.helper.InstallError, "role prompt"):
+                            self.helper.validate_role_prompts(source)
+                        for command, cli in (("install", self.install_cli), ("upgrade", self.upgrade_cli)):
+                            self._assert_cli_freshness_failure_before_mutation(cli, command, root, scenario)
+                    finally:
+                        if original is None:
+                            target.unlink()
+                        else:
+                            target.write_bytes(original)
 
     def test_install_and_upgrade_preflight_rejects_overlap_without_mutation(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
             host_project = root / "dist" / "codex" / "project"
             source = host_project / ".agents" / "skills" / "recommended"
-            source_profiles = host_project / ".codex" / "agents"
             source.mkdir(parents=True)
-            source_profiles.mkdir(parents=True)
             (source / "source-marker.txt").write_text("source\n", encoding="utf-8")
-            (source_profiles / "profile-marker.toml").write_text(
-                "profile\n",
-                encoding="utf-8",
-            )
 
-            safe_skill_target = root / "installed" / "skills"
             safe_profile_target = root / "installed" / "profiles"
             scenarios = {
                 "project target is dist host project": self.helper.InstallTargets(
                     skills=host_project / ".agents" / "skills",
-                    profiles=source_profiles,
+                    profiles=None,
                 ),
                 "user target is built Skill source": self.helper.InstallTargets(
                     skills=source,
                     profiles=safe_profile_target,
-                ),
-                "Profile source equals Profile target": self.helper.InstallTargets(
-                    skills=safe_skill_target,
-                    profiles=source_profiles,
                 ),
             }
 
@@ -1557,7 +1580,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                             root,
                             host_project,
                             source,
-                            source_profiles,
                             targets,
                         )
 
@@ -1568,7 +1590,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
         root: Path,
         host_project: Path,
         source: Path,
-        source_profiles: Path,
         targets,
     ) -> None:
         before = self._tree_snapshot(root)
@@ -1593,11 +1614,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             ),
             mock.patch.object(
                 cli,
-                "resolve_source_profiles",
-                return_value=source_profiles,
-            ),
-            mock.patch.object(
-                cli,
                 "resolve_targets",
                 return_value=targets,
             ),
@@ -1606,7 +1622,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             mock.patch.object(cli, "backup_existing") as backup,
             mock.patch.object(cli, "cleanup_legacy_residue") as cleanup,
             mock.patch.object(cli, "replace_skills") as replace_skills,
-            mock.patch.object(cli, "replace_profiles") as replace_profiles,
             mock.patch.object(cli, "write_json") as write_json,
             redirect_stderr(io.StringIO()),
         ):
@@ -1617,7 +1632,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
         backup.assert_not_called()
         cleanup.assert_not_called()
         replace_skills.assert_not_called()
-        replace_profiles.assert_not_called()
         write_json.assert_not_called()
         self.assertEqual(before, self._tree_snapshot(root))
 
@@ -1633,7 +1647,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             with self.assertRaises(self.helper.InstallError):
                 self.helper.validate_install_path_separation(
                     source,
-                    None,
                     self.helper.InstallTargets(skills=target_alias, profiles=None),
                 )
 
@@ -1752,7 +1765,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                     "profile": "recommended",
                     "top_level_count": cls.helper.RUNTIME_SKILL_COUNT,
                     "compiled_layer3_reference_count": len(cls.helper.SOURCE_SKILL_INVENTORY["foundation"]) + len(cls.helper.SOURCE_SKILL_INVENTORY["domain"]) - 9,
-                    "agent_profile_count": 4,
                     "zip_count": cls.helper.RUNTIME_SKILL_COUNT,
                 }:
                     raise AssertionError(
@@ -1762,9 +1774,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 mock.patch.multiple(
                     cls.helper,
                     ROOT=root,
-                    HOST_ENFORCEMENT_SOURCE=(
-                        root / "src/agent-profiles/host-enforcement.json"
-                    ),
                     CORE_CONTRACTS_SOURCE=(
                         root / "src/control-model/core-contracts.json"
                     ),
@@ -1772,15 +1781,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                         key: root / relative
                         for key, relative in cls._source_skill_relatives.items()
                     },
-                    SOURCE_PROFILE_ROOTS={
-                        key: root / relative
-                        for key, relative in cls._source_profile_relatives.items()
-                    },
-                ),
-                mock.patch.object(
-                    cls.doctor_cli,
-                    "HOST_ENFORCEMENT_SOURCE",
-                    root / "src/agent-profiles/host-enforcement.json",
                 ),
             ):
                 yield root
@@ -1793,7 +1793,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
         scenario: str,
     ) -> None:
         source = root / "dist/codex/project/.agents/skills/recommended"
-        source_profiles = root / "dist/codex/project/.codex/agents"
         project = root / f"{scenario}-{operation}-target"
         project.mkdir()
         sentinel = project / "sentinel.txt"
@@ -1818,13 +1817,11 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 ],
             ),
             mock.patch.object(cli, "resolve_source_profile_dir", return_value=source),
-            mock.patch.object(cli, "resolve_source_profiles", return_value=source_profiles),
             mock.patch.object(cli, "resolve_targets", return_value=targets),
             mock.patch.object(cli, "read_manifest", return_value={}) as read_manifest,
             mock.patch.object(cli, "backup_existing") as backup,
             mock.patch.object(cli, "cleanup_legacy_residue", return_value=[]) as cleanup,
             mock.patch.object(cli, "replace_skills") as replace_skills,
-            mock.patch.object(cli, "replace_profiles") as replace_profiles,
             mock.patch.object(cli, "write_json") as write_json,
             redirect_stderr(io.StringIO()),
         ):
@@ -1834,7 +1831,6 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
         backup.assert_not_called()
         cleanup.assert_not_called()
         replace_skills.assert_not_called()
-        replace_profiles.assert_not_called()
         write_json.assert_not_called()
         self.assertEqual(before, self._tree_snapshot(project))
 
@@ -2193,6 +2189,33 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             ):
                 self.helper.validate_runtime_asset_bundles(user_skills, user_manifest)
 
+    def test_openai_accepts_complete_build_and_rejects_modified_package_bytes(self) -> None:
+        bundles = self.runtime_root / "dist/openai-api/zips/recommended"
+        self.assertEqual(self.helper.RUNTIME_SKILL_COUNT, self.helper.validate_openai_bundles(bundles))
+        runtime = self.runtime_root / "dist/universal/skills/recommended"
+        build = self.helper.read_build_manifest(runtime)
+        for skill, member, error in (
+            ("engineering-control-plane", "references/main-control-agent.md", "missing or stale role prompt"),
+            ("engineering-control-plane", "references/task-agent.md", "unsupported role prompt"),
+            ("engineering-control-plane", "references/./task-agent.md", "role prompt"),
+            ("engineering-control-plane", "references//task-agent.md", "role prompt"),
+            ("engineering-change-analysis", "references/analysis-agent.md", "missing or stale role prompt"),
+            ("engineering-change-analysis", "references/task-agent.md", "unsupported role prompt"),
+            ("engineering-change-analysis", "SKILL.md", "invalid Professional-local Runtime bundle"),
+        ):
+            with self.subTest(skill=skill, member=member), tempfile.TemporaryDirectory() as raw:
+                target = Path(raw) / f"{skill}.zip"
+                with zipfile.ZipFile(bundles / target.name) as original, zipfile.ZipFile(target, "w") as changed:
+                    for name in original.namelist():
+                        content = original.read(name)
+                        if name == f"{skill}/{member}":
+                            content += b"modified"
+                        changed.writestr(name, content)
+                    if f"{skill}/{member}" not in original.namelist():
+                        changed.writestr(f"{skill}/{member}", (runtime / "backend-change-builder" / member).read_bytes())
+                with self.assertRaisesRegex(self.helper.InstallError, error):
+                    self.helper._validate_openai_bundle(target, build)
+
     def test_openai_rejects_unfresh_build_manifest_without_bundle_mutation(self) -> None:
         with self._temporary_recommended_build(source_build=self.runtime_root) as root:
             bundles = root / "dist/openai-api/zips/recommended"
@@ -2224,54 +2247,54 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                     self.helper.validate_openai_bundles(bundles)
                 self.assertEqual(before, self._tree_snapshot(bundles))
 
-    def test_profile_replacement_unlinks_live_and_dangling_symlinks(self) -> None:
+    def test_legacy_migration_rejects_live_and_dangling_links_before_mutation(self) -> None:
         for live in (False, True):
             with self.subTest(live=live), tempfile.TemporaryDirectory() as raw:
-                root = Path(raw)
-                source = root / "source"
-                target = root / "target"
-                source.mkdir()
-                target.mkdir()
-                name = "analysis-agent.toml"
-                (source / name).write_text("new profile\n", encoding="utf-8")
-                outside = root / "outside.toml"
+                project = Path(raw).resolve() / "project"
+                skills, profiles, _ = self._make_legacy_install(project, "recommended")
+                outside = project / "outside.toml"
                 if live:
-                    outside.write_text("preserve\n", encoding="utf-8")
-                profile = target / name
-                profile.symlink_to(outside)
+                    outside.write_bytes(b"user file")
+                path = profiles / "analysis-agent.toml"
+                path.unlink()
+                path.symlink_to(outside)
+                before = self._tree_snapshot(project)
+                for operation in ("install", "upgrade", "uninstall"):
+                    self._run_lifecycle_cli(operation, "codex", project.parent, succeeds=False)
+                    self.assertEqual(before, self._tree_snapshot(project))
 
-                self.assertEqual(
-                    [name],
-                    self.helper.find_unmanaged_conflicts(target, {name}, set()),
-                )
-                self.helper.replace_profiles(source, target, {name}, False)
-
-                self.assertFalse(profile.is_symlink())
-                self.assertEqual("new profile\n", profile.read_text(encoding="utf-8"))
-                if live:
-                    self.assertEqual("preserve\n", outside.read_text(encoding="utf-8"))
-                else:
-                    self.assertFalse(outside.exists())
-
-    def test_project_profile_root_symlinks_cannot_escape_project(self) -> None:
-        for live in (False, True):
-            with self.subTest(live=live), tempfile.TemporaryDirectory() as raw:
-                project = Path(raw) / "project"
-                config = project / ".codex"
-                config.mkdir(parents=True)
-                outside = Path(raw) / "outside-agents"
-                if live:
-                    outside.mkdir()
-                (config / "agents").symlink_to(outside, target_is_directory=True)
-
-                with self.assertRaises(self.helper.InstallError):
-                    self.helper.resolve_targets("codex", "project", project)
-
+    def test_skills_only_lifecycle_ignores_unowned_agent_root_symlinks(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            fixture = Path(raw).resolve()
+            config = fixture / "project/.codex"
+            config.mkdir(parents=True)
+            outside = fixture / "outside-agents"
+            outside.mkdir()
+            personal = outside / "main-control-agent.toml"
+            personal.write_bytes(b"runtime-backed evidence and Analysis Worker")
+            (config / "agents").symlink_to(outside, target_is_directory=True)
+            for operation in ("install", "doctor", "upgrade", "uninstall"):
+                self._run_lifecycle_cli(operation, "codex", fixture)
                 self.assertTrue((config / "agents").is_symlink())
-                if not live:
-                    self.assertFalse(outside.exists())
+                self.assertEqual([personal], list(outside.iterdir()))
+                self.assertEqual(b"runtime-backed evidence and Analysis Worker", personal.read_bytes())
 
-    def test_current_profile_symlinks_are_reported_as_residue(self) -> None:
+    def test_legacy_receipt_rejects_redirected_agent_roots_before_migration(self) -> None:
+        for live in (False, True):
+            with self.subTest(live=live), tempfile.TemporaryDirectory() as raw:
+                fixture = Path(raw).resolve()
+                project = fixture / "project"
+                _, agents, _ = self._make_legacy_install(project, "recommended")
+                outside = fixture / "outside-agents"
+                agents.rename(outside if live else fixture / "previous")
+                agents.symlink_to(outside, target_is_directory=True)
+                before = self._tree_snapshot(fixture)
+                for operation in ("upgrade", "uninstall"):
+                    result = self._run_lifecycle_cli(operation, "codex", fixture, succeeds=False)
+                    self.assertIn("symlink", result)
+                    self.assertEqual(before, self._tree_snapshot(fixture))
+
+    def test_unowned_role_symlinks_are_not_reported_as_residue(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             project = Path(raw) / "project"
             skills = project / ".agents" / "skills"
@@ -2289,7 +2312,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 skills,
             )
 
-            self.assertIn("analysis-agent.toml", {path.name for path in residue})
+            self.assertNotIn("analysis-agent.toml", {path.name for path in residue})
             self.assertTrue(profile.is_symlink())
             self.assertFalse(outside.exists())
 
@@ -2477,7 +2500,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 else:
                     self.assertFalse(outside.exists())
 
-    def test_marked_legacy_copilot_plain_md_profile_is_removed(self) -> None:
+    def test_marked_copilot_agent_without_a_receipt_is_preserved(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             project = Path(raw) / "project"
             skills = project / ".github" / "skills"
@@ -2498,8 +2521,8 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 False,
             )
 
-            self.assertIn("task-agent.md", {path.name for path in removed})
-            self.assertFalse(legacy.exists())
+            self.assertNotIn("task-agent.md", {path.name for path in removed})
+            self.assertTrue(legacy.exists())
 
     def test_unmarked_legacy_named_profile_is_preserved(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -2538,11 +2561,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             (source / "external-skill").symlink_to(outside, target_is_directory=True)
 
             with self.assertRaises(self.helper.InstallError):
-                self.helper.validate_built_source(
-                    "cline",
-                    source,
-                    None,
-                )
+                self.helper.validate_built_source(source)
 
     def test_symlinked_shared_hook_config_aborts_before_legacy_cleanup(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
@@ -2581,10 +2600,8 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
     def test_openai_bundle_rejects_unsafe_paths_and_bad_crc(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
-            valid = root / "valid" / "skill.zip"
-            valid.parent.mkdir()
-            with zipfile.ZipFile(valid, "w", compression=zipfile.ZIP_STORED) as archive:
-                archive.writestr("skill/SKILL.md", "valid\n")
+            valid = root / "backend-change-builder.zip"
+            shutil.copy2(self.runtime_root / "dist/openai-api/zips/recommended" / valid.name, valid)
             self.helper._validate_openai_bundle(valid)
 
             for index, unsafe in enumerate(
@@ -2597,7 +2614,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                     with zipfile.ZipFile(path, "w") as archive:
                         archive.writestr("skill/SKILL.md", "valid\n")
                         archive.writestr(unsafe, "escape\n")
-                    with self.assertRaises(self.helper.InstallError):
+                    with self.assertRaisesRegex(self.helper.InstallError, "unsafe path"):
                         self.helper._validate_openai_bundle(path)
 
             corrupt = root / "corrupt" / "skill.zip"
@@ -2610,7 +2627,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             self.assertGreaterEqual(offset, 0)
             data[offset] ^= 0x01
             corrupt.write_bytes(data)
-            with self.assertRaises(self.helper.InstallError):
+            with self.assertRaisesRegex(self.helper.InstallError, "CRC"):
                 self.helper._validate_openai_bundle(corrupt)
 
 

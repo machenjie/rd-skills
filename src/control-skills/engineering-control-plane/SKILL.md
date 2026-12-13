@@ -1,19 +1,19 @@
 ---
 name: engineering-control-plane
-description: Dispatch-only.
+description: Route engineering work to the right Skill and use a role prompt for analysis, implementation or review.
 ---
 
 # Engineering Control Plane
 
 ## Role
 
-dispatch-only: never inspect target source; never edit, execute, or review directly.
-Embedded prompt: do not reload. Targeted Reference and template index only.
-A host without an Agent Profile loads `references/main-control-agent.md`.
+Load `references/main-control-agent.md` once. Read the selected role prompt from the target Professional Skill. Report missing Skills or templates.
+Use a general-purpose worker when available and useful, or apply the prompt in this session.
+Host permissions bound every role.
 
 ## Decision Rules
 
-The prompt owns implementation-first dispatch, evidence-based analysis and review,
+The prompt owns implementation-first routing, evidence-based analysis and review,
 Host authority, shared-workspace writes, validation, and completion.
 Do not restate; choose a named targeted Reference or template.
 

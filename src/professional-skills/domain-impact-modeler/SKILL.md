@@ -1,6 +1,6 @@
 ---
 name: domain-impact-modeler
-description: "Use `analysis-agent` to identify domain ownership, invariants, state transitions, and cross-context effects when rules change or ownership is unclear. Skip presentation-only or question-only work with no domain behavior."
+description: "Use the `analysis-agent` role to identify domain ownership, invariants, state transitions, and cross-context effects when rules change or ownership is unclear. Skip presentation-only or question-only work with no domain behavior."
 ---
 
 # domain-impact-modeler

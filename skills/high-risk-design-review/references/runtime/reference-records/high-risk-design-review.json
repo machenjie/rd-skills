@@ -1,0 +1,1 @@
+{"reference_records":[{"do_not_load_when":"no material architecture boundary or high-risk design decision changed","load_when":"critical-path design changes need boundary, alternative, and reversibility review","path":"references/design-review-checklist.md","required_by":["review-agent"],"required_output":["checklist-result","residual-risk"],"type":"decision-checklist"}]}

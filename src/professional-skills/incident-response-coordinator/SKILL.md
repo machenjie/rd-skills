@@ -1,6 +1,6 @@
 ---
 name: incident-response-coordinator
-description: "Use `analysis-agent` for active multi-responder incident command, cadence, mitigation, communications, or handoff. Skip ordinary diagnosis, reliability design, release approval, post-incident docs, and execution."
+description: "Use the `analysis-agent` role for active multi-responder incident command, cadence, mitigation, communications, or handoff. Skip ordinary diagnosis, reliability design, release approval, post-incident docs, and execution."
 ---
 
 # Incident Response Coordinator
