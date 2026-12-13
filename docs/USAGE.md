@@ -51,8 +51,12 @@ session, or delegate when the host permits it. It only needs the installed
 Skills relevant to the request.
 
 **Ask rd-skills to coordinate.** Invoke `engineering-control-plane` to have it
-select expertise and pass the scope and evidence to workers. The examples
-below use that option.
+select expertise and dispatch work through the host's subagent tool.
+When permitted, even a small change goes to a Task worker for discovery,
+implementation and validation. The worker receives the role, Skill entry
+and scope, then loads its local guidance. Main follows up on missing checks
+and summarizes the results. If delegation is blocked it explains why before
+switching to direct work. The examples below use that option.
 
 ## Describe the task
 

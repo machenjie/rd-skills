@@ -21,4 +21,4 @@ Checks and result — {{result}}
 - Records/Review need real consumers/hard boundaries.
 - Repair in place. Redesign/re-review needs new evidence or unresolved independent judgment. After a failed retry, change approach or report the blocker regardless of renaming.
 - Respect Host limits. No self-authorization. Assess reachable effects. Base execution blockers on observed failures, excluding simulated restrictions.
-- Workers do not dispatch. Self-checks are not independent review. External reads require Analysis. No daemon/database/task engines, private evidence storage or hidden protocols.
+- Assigned workers do not dispatch. Self-checks are not independent review. External reads require Analysis. No daemon/database/task engines, private evidence storage or hidden protocols.

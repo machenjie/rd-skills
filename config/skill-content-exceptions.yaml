@@ -6,33 +6,6 @@ exceptions: []
 root_semantic_dispositions:
   schema_version: 8
   entries:
-    - candidate_id: "08708e4b2d2719d4ad0b3f54a6987ce6ed5b2fd0d25835f99a0d234c4a0129e6"
-      finding: "fixed_duration_threshold_status_candidate"
-      path: "src/control-prompts/main-control-agent.md"
-      source_selector:
-        document_part: "control-prompt"
-        finding: "fixed_duration_threshold_status_candidate"
-        owner: "main-control-agent"
-        path: "src/control-prompts/main-control-agent.md"
-        rule_identity: "fixed_duration_threshold_status_candidate"
-        selector_kind: "source-rule"
-        selector_version: "root-semantic-source-selector-v3"
-        semantic_section:
-          - "heading:implementation and validation"
-      skill_owner: "main-control-agent"
-      document_part: "control-prompt"
-      priority: "P1"
-      disposition: "valid-contextual-rule"
-      reason: "sem-action-conditions-01: Two same-path failures trigger a change of evidence or hypothesis under the repository's explicit execution discipline. (src/control-prompts/main-control-agent.md:88) | semantic-contract-scope-v1: Two repeated failures trigger a different hypothesis or evidence path under the repository's explicit discipline. | semantic-evidence-reviewer-03: Two same-path failures trigger a change of hypothesis or evidence under the repository's explicit retry discipline."
-      authority_or_condition: "sem-action-conditions-01: The same attempt has failed twice without a material change. | semantic-contract-scope-v1: AGENTS.md same-path retry rule | semantic-evidence-reviewer-03: Core retry contract for repeated identical failures (main-control-agent.md L88)"
-      decision_owner: "sem-action-conditions-01: Main coordination owner | semantic-contract-scope-v1: Main control agent | semantic-evidence-reviewer-03: Main control owner"
-      mitigation: "sem-action-conditions-01: Change the approach or report the specific blocker before another attempt. | semantic-contract-scope-v1: Record what changed before trying again. | semantic-evidence-reviewer-03: Change approach or report the concrete blocker."
-      review_after: null
-      evidence:
-        occurrence_fingerprint: "9812629267600f5e1322b65c3dd73435a36cdd7bfd2fa4bf0744c9cba755d8d8"
-        context_fingerprint: "8bdab3466a59fdd641bfd07f5a19964b787418ac33555d247c235c009e5d8249"
-        rationale: "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:08708e4b2d2719d4ad0b3f54a6987ce6ed5b2fd0d25835f99a0d234c4a0129e6; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Two same-path failures trigger a change of evidence or hypothesis under the repository's explicit execution discipline. (src/control-prompts/main-control-agent.md:88) | semantic-contract-scope-v1: Two repeated failures trigger a different hypothesis or evidence path under the repository's explicit discipline. | semantic-evidence-reviewer-03: Two same-path failures trigger a change of hypothesis or evidence under the repository's explicit retry discipline.; dissenting_rationales=none"
-      record_fingerprint: "bc78887ffb426a70c0e756a7998195ecfab8ad7a5f78f2fc4826fa02624bbde8"
     - candidate_id: "11729d5eb6d68b7df488f79d57bc5c5cb8232e56271bab7acd679eb9a4f7402d"
       finding: "mandatory_artifact_candidate"
       path: "src/domain-extensions/macos-platform-extension/SKILL.md"
@@ -843,33 +816,6 @@ root_semantic_dispositions:
         context_fingerprint: "ef7ca622e3d66a15314811b36370e397feb882b0a195423023ea36bb5ba78e57"
         rationale: "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:b1aa869f029be60ea2aad18bb3e0fbde136ae03277b5e0124bce4665b7e982d0; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Current artifact and device validation are bounded evidence fields for a confirmed Android change. (src/domain-extensions/android-platform-extension/SKILL.md:46) | semantic-contract-scope-v1: The Android checklist calls for recording evidence and device limits, without demanding additional artifacts. | semantic-evidence-reviewer-03: The checklist asks for current Android device observations and proof limits after evidence selection, without defining a required deliverable format.; dissenting_rationales=none"
       record_fingerprint: "e6fc987e6708244f6a71bb7a79a9177c80244f6ff880ded67d082bdc9374c469"
-    - candidate_id: "b93c4dcee200db02fc079d0eb7634466d0999176a7a5bd670741675bb1dcf632"
-      finding: "unconditional_mechanism_candidate"
-      path: "src/control-prompts/main-control-agent.md"
-      source_selector:
-        document_part: "control-prompt"
-        finding: "unconditional_mechanism_candidate"
-        owner: "main-control-agent"
-        path: "src/control-prompts/main-control-agent.md"
-        rule_identity: "unconditional_mechanism_candidate"
-        selector_kind: "source-rule"
-        selector_version: "root-semantic-source-selector-v3"
-        semantic_section:
-          - "heading:start simple"
-      skill_owner: "main-control-agent"
-      document_part: "control-prompt"
-      priority: "P1"
-      disposition: "valid-contextual-rule"
-      reason: "sem-action-conditions-01: Main's routing contract chooses work from current task and evidence, avoiding a second internal execution engine. (src/control-prompts/main-control-agent.md:15) | semantic-contract-scope-v1: The control prompt selects expertise by the decision and evidence required for the task. | semantic-evidence-reviewer-03: The control prompt selects work by the user question and evidence, expressly excluding a fixed process-level engine."
-      authority_or_condition: "sem-action-conditions-01: Main determines the process for a source-backed engineering request. | semantic-contract-scope-v1: Start Simple control policy | semantic-evidence-reviewer-03: Main control prompt and repository architecture (main-control-agent.md L15)"
-      decision_owner: "sem-action-conditions-01: Main control owner | semantic-contract-scope-v1: Main control agent | semantic-evidence-reviewer-03: Main control owner"
-      mitigation: "sem-action-conditions-01: Select the actual expertise and actions from the decision to be resolved. | semantic-contract-scope-v1: Describe the actual unresolved question driving extra work. | semantic-evidence-reviewer-03: Use the concrete unresolved decision to choose an action."
-      review_after: null
-      evidence:
-        occurrence_fingerprint: "9812629267600f5e1322b65c3dd73435a36cdd7bfd2fa4bf0744c9cba755d8d8"
-        context_fingerprint: "84e1de20eac825503ed904107d26ae49763a5a7889773ce64026140caa6b4dc4"
-        rationale: "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:b93c4dcee200db02fc079d0eb7634466d0999176a7a5bd670741675bb1dcf632; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Main's routing contract chooses work from current task and evidence, avoiding a second internal execution engine. (src/control-prompts/main-control-agent.md:15) | semantic-contract-scope-v1: The control prompt selects expertise by the decision and evidence required for the task. | semantic-evidence-reviewer-03: The control prompt selects work by the user question and evidence, expressly excluding a fixed process-level engine.; dissenting_rationales=none"
-      record_fingerprint: "22af260ccdeb9db20bc82367936b0cca407baf575c84937a2008923feec650b5"
     - candidate_id: "bd4d581ff7272ef278c887d8354505d599e1c2beaaac92ad75abe816223b026e"
       finding: "unconditional_mechanism_candidate"
       path: "src/foundation/capabilities/nosql-database/SKILL.md"

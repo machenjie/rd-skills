@@ -128,10 +128,42 @@ Check both an isolated Professional install and the complete set. Each
 Professional must include its local selector, referenced files, and the full
 role templates declared by its registry `role_support`. A direct invocation must
 be usable without any sibling Skill. Only the Main role prompt belongs in
-the optional control Skill. It locates worker prompts inside the selected
-Professional package and reports missing dependencies. Its presence alone
-must not create an assignment. These checks cannot prove that a running
-model followed a prompt or enforced a permission boundary.
+the optional control Skill. Check that its entry, Main prompt, and
+coordination resources contain no worker prompt filenames. Each worker
+must receive the role and Professional SKILL.md and resolve the prompt
+locally. Installation alone must not create an assignment.
+
+### Live subagent loading check
+
+In a Host that permits delegation, explicitly invoke the coordinator on a
+small fix. Verify that a worker starts before project inspection and returns
+the changed paths and fresh test evidence. Repeat with a read-only diagnosis
+and an independent review in a fresh context. When delegation is unavailable,
+check that Main discloses the limitation.
+
+For these tests, compare each assignment with the worker's original reads.
+Ask for a short account of the following evidence after the task, without
+asking the worker to fetch missing material retrospectively.
+
+1. Identify the assigned Professional, its `SKILL.md` and the linked local
+   role prompt. Check which bodies the worker read or received in full.
+2. Compare the selected Layer 3 Skills with their actual bodies. An exact
+   selection skips the selector. For unresolved selection, check which
+   selector rules applied. Flag unrelated catalog loads.
+3. Check Professional and Layer 3 References separately. For each unresolved
+   owner, verify the worker consulted its index and used the role, inclusion,
+   exclusion, output and applicable relationship rules. For exact References,
+   check the named bodies directly. An explicit `[]` needs none. Ask why
+   omitted candidates did not apply.
+4. Name each required body by its package-relative path and connect it to a
+   decision or check. Distinguish a worker read from reuse of supplied text.
+   A locator, index or digest alone cannot establish either. Flag missing
+   required bodies and distinguish any later corrective reads.
+
+Use Host observations where available and label worker self-reports as such.
+Without evidence, mark consumption unverified. The deterministic fixture
+tests below check delivered content only. Ordinary assignments require no
+additional reading log.
 
 ### AI Selector Delivery
 

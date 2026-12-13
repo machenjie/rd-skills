@@ -100,8 +100,8 @@ rollback remain delivery-gate decisions.
 The four source templates in `src/control-prompts/` produce 41 role prompt
 files across the 27 published packages. The control Skill contains only
 `references/main-control-agent.md` as a role prompt, alongside the global
-router and other coordination resources. For each assignment Main reads
-the selected worker prompt from the target Professional Skill.
+router and other coordination resources. Main sends the role and the
+target Professional SKILL.md. The worker loads the matching local prompt.
 
 The build selects worker prompts from `role_support` in
 `src/registry/professional-skills.yaml`. The 26 Professional packages include

@@ -1716,8 +1716,9 @@ def _compact_jit_reference_delivery_lines(
         "",
         "## JIT Loading",
         "",
-        "Honor assignments. Otherwise choose and switch roles by goal and combine available Skills as needed. "
-        "Fill the relevant prompt. Work here or delegate if authorized.",
+        "Assigned workers follow the linked role prompt without redelegating. "
+        "Otherwise choose and switch roles by goal and combine available Skills as needed. "
+        "Work here or delegate if authorized. Fill the relevant prompt locally.",
         prompts,
         "Layer 3 selector: `references/runtime/selector.json`.",
         "Layer 3 selection: use the selector only when unresolved.",
@@ -1773,7 +1774,7 @@ def _write_compact_control_projection(destination: Path, item: SkillItem) -> Non
             "# Engineering Control Plane",
             "",
             "Reference Contract v2; Prompt owns rules.",
-            "Start with the [control prompt](references/main-control-agent.md). Use the role prompt linked by the selected Professional Skill. Report unavailable Skills or prompts.",
+            "Start with the [control prompt](references/main-control-agent.md). Coordinate only. Dispatch a general-purpose subagent under Host permissions. Pass the role and Professional SKILL.md to the worker. Report actual delegation blockers.",
             "",
             "## Targeted References",
             "",

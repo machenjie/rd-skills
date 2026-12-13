@@ -21,7 +21,8 @@ Professional owner. Each Professional Skill carries its supported role
 templates and local selection rules. An AI can coordinate a set of these
 Skills or use just one. The optional control Skill carries only the Main
 prompt and coordination resources, including the global router. Main
-selects the target Professional Skill and uses that package's role prompt.
+dispatches the logical role and target Professional Skill entry. Only the
+recipient loads that package's role prompt.
 The host supplies all tools, permissions, and isolation.
 
 This shape keeps control decisions inspectable and makes host-enforcement limits

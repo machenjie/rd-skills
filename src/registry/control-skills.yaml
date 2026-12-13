@@ -8,10 +8,10 @@ control_skills:
     role_support: [main-control-agent]
     trigger_signals:
       - engineering question, analysis, diagnosis, implementation, repair, review, validation, or release request
-      - work benefits from bounded role separation or independent review
+      - the main session is asked to coordinate work through subagents
     anti_trigger_signals:
       - task already belongs to one dispatched analysis, task, or review agent
-      - the current assignment already specifies the role prompt and route
+      - the current assignment already specifies the logical role and route
     required_inputs:
       - user request
       - known scope and constraints

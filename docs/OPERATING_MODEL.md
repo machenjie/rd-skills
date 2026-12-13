@@ -23,8 +23,11 @@ current session or delegate when the host permits it. Report any missing
 independent review.
 
 When the user or AI chooses `engineering-control-plane` to coordinate, Main
-selects expertise and passes bounded assignments using each target Skill's
-own template. Report a missing target or template before relying on it.
+launches authorized workers through the Host subagent tool. Main sends
+each worker a role, Professional SKILL.md, goal, boundaries and required
+checks. The recipient loads the matching local prompt. If delegation is
+prohibited, unavailable or fails, report the blocker before direct use.
+Report missing guidance before relying on it.
 Installing the coordinator alone never creates an assignment. Task resolves unknown file locations,
 owners, callers, and tests through bounded discovery. Repository reads may
 expand as the task requires. Authorized writes remain bounded.

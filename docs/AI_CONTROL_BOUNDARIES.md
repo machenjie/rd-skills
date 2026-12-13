@@ -9,9 +9,11 @@ A direct request lets the AI coordinate visible Skills according to the
 user's goal. Each Professional Skill supplies its own role prompts. If the
 optional `main-control-agent` prompt coordinates the work, the assigned
 workers inherit the chosen route and scope. Only Main uses the control Skill.
-It takes worker templates from the selected Professional packages.
-The selected role prompt applies to a general-purpose agent or, when
-delegation is unavailable, the current session. Task owns local discovery,
+When permitted, Main launches a general-purpose subagent with the assigned
+role and Professional SKILL.md. The recipient loads the matching local prompt.
+Main coordinates and checks returned evidence. If delegation is prohibited,
+unavailable or fails, report that limit and exit Main before direct work.
+Task owns local discovery,
 bounded writes, and fresh validation. Analysis resolves concrete questions
 read-only. Review reports findings without repairs. A self-check in the
 implementing session cannot satisfy an independent review request.

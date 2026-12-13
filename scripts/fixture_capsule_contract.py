@@ -76,7 +76,7 @@ def validate_and_render_fixture_capsule(
     if (not isinstance(host_root, Path) or not host_root.is_absolute()
             or ".." in host_root.parts or host_root.name != primary):
         raise FixtureCapsuleError("Host Professional root must be an absolute path for the assigned Primary")
-    lines = [goal, "", f"Primary Professional Skill: {host_root / 'SKILL.md'}"]
+    lines = [goal, "", f"Role: {role}", f"Primary Professional Skill: {host_root / 'SKILL.md'}"]
     if step.get("constraints"):
         lines.extend(["", "Constraints:", *[f"- {item}" for item in step["constraints"]]])
     if step.get("write_scope"):

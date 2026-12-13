@@ -873,7 +873,7 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
                     self.assertIn("Paths are relative to this Professional root", jit)
                     self.assertIn("Exact References: reuse bodies or read assigned Host paths", jit)
                     self.assertNotIn("read this selector", jit)
-                    self.assertIn("Honor assignments", jit)
+                    self.assertIn("Assigned workers follow the linked role prompt without redelegating", jit)
                     self.assertIn("choose and switch roles by goal and combine available Skills as needed", jit)
                     self.assertIn("Fill the relevant prompt", jit)
                     self.assertIn("Work here or delegate if authorized", jit)

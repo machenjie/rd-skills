@@ -42,8 +42,10 @@ npx skills add machenjie/rd-skills --skill backend-change-builder quality-test-g
 
 For coordinated routing across all specialties, install the full set. The
 control Skill contains only the Main prompt and orchestration guidance.
-If a target Skill is missing, the coordinator should name it and explain
-which part of the request needs it.
+When invoked with permission to use subagents, the coordinator sends even a
+small fix to a worker. The worker receives its role and Professional SKILL.md
+and loads the local guidance. Main checks what came back before answering.
+If a target Skill or delegation is unavailable, expect an explicit limitation.
 
 Run `npx skills list` (or `npx skills list -g` for global scope) and check the
 selected names. Restart the tool and [run your first task](#4-run-your-first-task).

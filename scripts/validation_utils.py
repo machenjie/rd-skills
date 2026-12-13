@@ -5189,6 +5189,59 @@ PROMPT_CONTRACT_MODEL = CORE_CONTRACTS["prompt_contract"]
 ROLE_PROMPT_CONTRACT_MODEL = CORE_CONTRACTS["role_prompt_contract"]
 
 
+MAIN_DISPATCH_RULES = (
+    "Main only routes, dispatches, coordinates and summarizes",
+    "dispatch even small changes whenever the Host permits it",
+    "Use the Host subagent tool to launch a general-purpose worker before any project source investigation",
+    "Do not investigate, edit, run checks or review yourself",
+    "Send the logical role and Professional SKILL.md",
+    "follow that entry for its assigned role without further delegation",
+    "Only if delegation is prohibited, unavailable or fails, report the blocker and leave Main",
+    "Launch independent ready assignments in parallel before waiting",
+    "Keep shared-workspace writes serial",
+    "Parallel writes require Host-provided isolation and independent write surfaces",
+    "Wait for results and check evidence against acceptance",
+    "Return gaps to the same worker",
+    "Use a fresh read-only subagent for independent review",
+    "Self-checks do not constitute independent review",
+)
+
+# Permit a single Markdown line wrap inside the exact filename, never
+# ordinary word spacing or a paragraph boundary between pieces of prose.
+_PROMPT_SOFT_WRAP = r"(?:[ \t]*\r?\n[ \t]*)?"
+_WORKER_PROMPT_FILE = re.compile(
+    r"(?:" + "|".join(
+        _PROMPT_SOFT_WRAP.join(map(re.escape, f"{role}.md"))
+        for role in ROLE_CONTRACT_MODEL if role != "main-control-agent"
+    ) + r")\b",
+    re.IGNORECASE,
+)
+
+
+def control_dispatch_errors(text: str, *, main: bool = False) -> list[str]:
+    """The coordinator dispatches a role and an entry. Only recipients load their own prompts."""
+    errors = []
+    if main:
+        errors.extend(f"missing dispatch safeguard: {term}" for term in MAIN_DISPATCH_RULES if term not in text)
+    # Also check wrapped or emphasized Markdown without relaxing literal safeguards.
+    folded = text.casefold()
+    plain = re.sub(r"[*_`]+", "", folded)
+    if _WORKER_PROMPT_FILE.search(text) or _WORKER_PROMPT_FILE.search(plain):
+        errors.append("dispatch cannot depend on worker prompt filenames")
+    unformatted = " ".join(plain.split())
+    for retired in (
+        "read only the chosen template",
+        "read the selected role prompt",
+        "use the role prompt linked by",
+        "send the filled prompt",
+        "delegation is available and useful",
+        "otherwise apply it in this session",
+    ):
+        if retired in folded or retired in unformatted:
+            errors.append(f"retired dispatch instruction: {retired}")
+    return errors
+
+
 def role_prompt_delivery() -> dict[str, tuple[str, ...]]:
     """Derive package roles from the same routing authority as the selectors."""
     by_role = professional_routing_authority()["primary_skills_by_profile"]
@@ -5215,6 +5268,10 @@ def role_prompt_asset_errors(
         if not _runtime_asset_safe_path(path):
             errors.append(f"{skill_name}/{path}: unsafe role prompt path")
             continue
+        if skill_name == "engineering-control-plane" and path.endswith(".md"):
+            text = files[path].decode("utf-8", errors="replace")
+            issues = control_dispatch_errors(text, main=path == "references/main-control-agent.md")
+            errors.extend(f"{skill_name}/{path}: {issue}" for issue in issues)
         if re.fullmatch(r"references/[^/]+-agent\.md", path) and path not in expected_paths:
             errors.append(f"{skill_name}/{path}: unsupported role prompt")
     for path in sorted(expected_paths):
@@ -5245,7 +5302,8 @@ def role_prompt_projection_errors(runtime: Path) -> list[str]:
             errors.append(f"{references}: missing or unsafe role prompt directory")
             continue
         files = {}
-        for path in (root / "SKILL.md", *references.glob("*-agent.md")):
+        pattern = "*.md" if name == "engineering-control-plane" else "*-agent.md"
+        for path in (root / "SKILL.md", *references.glob(pattern)):
             if path.is_symlink() or not path.is_file():
                 errors.append(f"{path}: missing or unsafe role prompt asset")
             else:

@@ -22,9 +22,11 @@ The optional `engineering-control-plane` Skill chooses expertise and coordinates
 work when invoked. An explicit assignment preserves its route, scope, and
 evidence. A direct request stays direct even if the coordinator is installed.
 
-Your tool can apply the role prompt in the current session or send it to a
-general-purpose agent within host permissions. Independent review requires a
-separate reviewer.
+When authorized, the coordinator launches a subagent even for a small
+change. It sends a role and the Professional Skill entry. The worker follows
+that entry, performs the work and returns evidence. If delegation is blocked,
+the coordinator explains the limitation before switching to direct work.
+Independent review requires a separate reviewer.
 
 ## Four different questions
 

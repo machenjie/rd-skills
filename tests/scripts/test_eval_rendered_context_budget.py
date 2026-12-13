@@ -472,6 +472,19 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 self.assertEqual('fail', rejected['status'])
                 self.assertTrue(any('exact nested Layer 3 Reference' in error for error in rejected['errors']))
 
+    def _assert_reference_bodies(self, step, components):
+        # Assert the fixture's exact paths per owner, not just a combined count.
+        root = Path(next(item["path"] for item in components if item["kind"] == "primary_skill")).parent
+        for field, kinds in (
+            ("professional_references", {"targeted_reference", "mode_reference"}),
+            ("layer3_references", {"layer3_reference"}),
+        ):
+            self.assertCountEqual(
+                step.get(field) or [],
+                [Path(item["path"]).relative_to(root).as_posix()
+                 for item in components if item["kind"] in kinds],
+            )
+
     def test_evaluator_preserves_reference_tristate_and_accounts_for_owner_indexes(self) -> None:
         document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
         case = next(case for case in document["cases"] if case["id"] == "data-migration")
@@ -513,14 +526,19 @@ class RenderedContextBudgetTests(unittest.TestCase):
             self.assertEqual(step.get('professional_references'), measurement['professional_references'])
             self.assertEqual(step.get('layer3_references'), measurement['layer3_references'])
             self.assertEqual(not expected_owners, measurement['reference_selection_complete'])
-            bodies = [item for item in components if item['kind'] in {'targeted_reference', 'layer3_reference'}]
-            self.assertEqual(len(step.get('professional_references') or []) + len(step.get('layer3_references') or []), len(bodies))
+            self._assert_reference_bodies(step, components)
         self.assertEqual('fail', report['status'])
         self.assertTrue(any('Reference body selection remains unresolved' in error for error in report['errors']))
 
     def test_worker_context_preserves_assigned_knowledge_and_consumption_rules(self) -> None:
         captures = []
         measure = EVAL._measure_context
+        fixtures = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        assignments = {
+            f"fixture:{case['id']}:step:{index}:canonical-capsule": step
+            for case in fixtures["cases"]
+            for index, step in enumerate(case["steps"]) if step.get("action") == "dispatch"
+        }
 
         def capture(components, **kwargs):
             result = measure(components, **kwargs)
@@ -539,6 +557,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 EVAL.evaluate()
 
         covered = set()
+        seen = []
         for components, measurement in captures:
             with self.subTest(host=measurement["host"], role=measurement["role"]):
                 profile_text = components[0]["_text"]
@@ -549,9 +568,14 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 self.assertIn("Reuse supplied content. Load missing assets when relevant", profile_text)
                 self.assertIn("including []", profile_text)
                 self.assertIn("When standalone, Main means this session", profile_text)
-                assignment = next(
-                    item["_text"] for item in components if item["kind"] == "dispatch_capsule"
-                )
+                capsule = next(item for item in components if item["kind"] == "dispatch_capsule")
+                assignment = capsule["_text"]
+                expected = assignments[capsule["path"]]
+                seen.append((measurement["host"], capsule["path"]))
+                self.assertEqual(expected["profile"], measurement["role"])
+                self.assertEqual(expected["primary_skill"], measurement["primary_skill"])
+                self.assertEqual(1, assignment.count(f"Role: {measurement['role']}\n"))
+                self.assertNotRegex(assignment, r"(?:analysis|task|review)-agent\.md")
                 self.assertIn("Layer 3 exact:", assignment)
                 self.assertIn("Return selection-changing evidence to your coordinator", profile_text)
                 primary = [item for item in components if item["kind"] == "primary_skill"]
@@ -564,6 +588,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     f"/{measurement['primary_skill']}/SKILL.md"
                 ))
                 layer3 = [item for item in components if item["kind"] == "layer3"]
+                self.assertEqual(expected.get("layer3_skills", []), measurement["layer3_skills"])
                 self.assertEqual(measurement["layer3_skills"], [
                     Path(item["path"]).stem for item in layer3
                 ])
@@ -573,15 +598,19 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     asset = EVAL.ROOT / item["path"]
                     self.assertTrue(asset.is_file())
                     self.assertTrue(asset.is_relative_to(professional_root))
+                self._assert_reference_bodies(expected, components)
                 for item in components:
-                    if item['kind'] in {'primary_skill', 'layer3', 'targeted_reference', 'layer3_reference', 'reference_index'}:
-                        asset = EVAL.ROOT / item['path']
+                    if item["kind"] == "dispatch_capsule":
+                        continue
+                    asset = EVAL.ROOT / item["path"]
+                    self.assertEqual(asset.read_text(encoding="utf-8"), item["_text"], item["path"])
+                    if item["kind"] != "worker_prompt":
                         relative = asset.relative_to(professional_root)
-                        self.assertTrue(asset.is_file())
-                        self.assertIn(str(EVAL.FIXTURE_HOST_SKILLS_ROOT / measurement['primary_skill'] / relative), assignment)
+                        self.assertIn(str(EVAL.FIXTURE_HOST_SKILLS_ROOT / measurement["primary_skill"] / relative), assignment)
                 knowledge_paths = [item["path"] for item in [*primary, *layer3]]
                 self.assertEqual(len(knowledge_paths), len(set(knowledge_paths)))
                 covered.add((measurement["role"], bool(layer3)))
+        self.assertCountEqual(seen, [(host, path) for host in EVAL.HOST_PROMPT_ROOTS for path in assignments])
         self.assertTrue({
             ("analysis-agent", False),
             ("analysis-agent", True),

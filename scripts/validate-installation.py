@@ -369,6 +369,7 @@ def _validate_zips(errors: list[str]) -> int:
                     name.removeprefix(prefix): archive.read(name)
                     for name in names
                     if name == f"{prefix}SKILL.md" or name.endswith("-agent.md")
+                    or (path.stem == "engineering-control-plane" and name.endswith(".md"))
                 }
                 errors.extend(
                     f"{path.relative_to(ROOT)}: {issue}"

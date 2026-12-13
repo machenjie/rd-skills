@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """Validate the behavioral safeguards in the authoritative control prompt."""
 from pathlib import Path
-from validation_utils import fail_many, count_o200k_base_tokens
+from validation_utils import control_dispatch_errors, fail_many, count_o200k_base_tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT = ROOT / "src/control-prompts/main-control-agent.md"
 PROMPT_MAX_O200K_BASE_TOKENS = 1750
 REQUIRED_BEHAVIOR = (
     "Treat role IDs as prompts, never as custom agent types",
-    "general-purpose worker",
-    "Otherwise apply it in this session within Host permissions",
-    "Self-checks do not constitute independent review",
     "Implementation requests default to task-agent with read/search/edit/execute",
     "Unknown local owner, files, tests, or callers require bounded discovery",
     "Select the Primary Professional Skill and authorized Layer 3 Skills under the Core selection contract",
@@ -44,7 +41,7 @@ REQUIRED_BEHAVIOR = (
 RETIRED_REQUIREMENTS = ("effective_level", "scope-lineage", "L5 confirmation", "Review Round ID", "Re-review Classification", "Canonical Finding", "Semantic Repair Convergence")
 
 def validate_prompt(text: str) -> list[str]:
-    errors = []
+    errors = control_dispatch_errors(text, main=True)
     for term in REQUIRED_BEHAVIOR:
         if term not in text:
             errors.append(f"control prompt lacks behavioral safeguard: {term}")

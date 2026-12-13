@@ -6,4 +6,4 @@ For each material finding give the concrete defect, source evidence, reachable f
 
 Review the current actual diff and relevant source, or the requested artifact. A summary or digest cannot replace its content. When implementation changes, refresh validation after the last material edit. Report blockers separately from adjacent optional improvements.
 
-Resolve a finding directly in the existing implementation direction unless new evidence invalidates an important decision. Re-review only for a new material question or an unresolved required judgment; ordinary repair plus fresh targeted validation does not automatically restart review.
+Main sends findings back to Task for repair and fresh validation unless new evidence invalidates the current direction. The reviewer stays read-only. Re-review only for a new material question or an unresolved required judgment; ordinary repair plus fresh targeted validation does not automatically restart review.

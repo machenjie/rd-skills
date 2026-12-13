@@ -111,8 +111,9 @@ Its delivery is 27/168/9 top-level/targeted/routing-only. The internal
 compatibility; `full` and `dev` are retired build, install, package, doctor, and
 discovery surfaces. The optional control Skill serves Main only. It includes
 `references/main-control-agent.md`, the global router, and coordination
-materials. Main reads the worker template from the selected Professional
-Skill and reports unavailable packages or templates. Every Professional
+materials. Main passes a logical role and readable Professional SKILL.md to
+the assigned worker. The worker loads its own role prompt through that
+entry and reports unavailable packages or templates. Every Professional
 Skill includes the full templates for its declared `role_support` under
 `references/`. Never generate or install native agent definitions.
 
@@ -231,12 +232,16 @@ review contracts, byte-equal to `HEAD`, and clean. Stale evidence cannot satisfy
 Formal Release and must be replaced in place after a fresh review. The
 final-tree Core formal gate must pass.
 
-Use the role prompts in `src/control-prompts/`. Main selects expertise and
-coordinates when invoked. Analysis reads, searches, and runs non-mutating observations.
-Task implements and validates bounded work. Review examines evidence without
-editing. Supply a general-purpose agent with the selected prompt, task scope,
-readable Skill paths and expected result. When delegation is unavailable,
-apply the role in the current session and disclose unavailable independence.
+When invoked, Main coordinates and dispatches through the Host subagent
+tool. Send even small changes to a general-purpose Task worker before source
+discovery. Supply the role, readable Professional SKILL.md, scope, permissions,
+evidence and expected result. The worker follows its own entry without
+redelegating. Main checks returned evidence and sends corrections to the owner.
+Analysis handles source-backed questions read-only. Task implements and
+validates. Independent Review requires a fresh read-only worker. Dispatch
+independent ready work in parallel within Host and user limits.
+Only when delegation is forbidden, unavailable or fails, disclose that limit
+and exit coordination before continuing directly within granted permissions.
 An implementer's self-check never counts as independent review.
 Shared-workspace writes are serial unless the host supplies isolated workspaces
 and the tasks have no dependency or shared write surface.

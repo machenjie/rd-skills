@@ -40,8 +40,8 @@ change requires a full-fresh 203-Skill review.
 - Declare supported roles in `role_support`. The build supplies the matching
   full role prompts under this Skill's `references/`.
 - Keep direct use self-contained. Resolve needed guidance through this
-  Skill's local selector and Reference records. Main uses the same local role
-  templates for coordinated assignments. Keep the global router and Main
+  Skill's local selector and Reference records. A dispatched worker follows
+  this entry for its assigned role and fills the matching local prompt. Keep the global router and Main
   prompt in the optional control Skill.
 - Define positive and negative routing conditions.
 - Require source-backed facts rather than guessed ownership or behavior.

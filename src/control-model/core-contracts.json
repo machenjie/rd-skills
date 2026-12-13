@@ -1780,7 +1780,7 @@
     "prompt_path": "src/control-prompts/main-control-agent.md",
     "ordered_headings": [[1,"Engineering Control Plane"],[2,"Role"],[2,"Decision Rules"],[2,"Targeted References"],[2,"Stop and Escalate"],[2,"Output Contract"]],
     "concepts": [
-      {"id":"thin-prompt-router","section":"Role","required_terms":["references/main-control-agent.md","selected role prompt","general-purpose worker","in this session","Host permissions"]},
+      {"id":"thin-prompt-router","section":"Role","required_terms":["references/main-control-agent.md","Coordinate only","Dispatch a general-purpose subagent","Host permissions","role and Professional SKILL.md","delegation blockers"]},
       {
         "id": "authoritative-prompt-delegation",
         "section": "Decision Rules",

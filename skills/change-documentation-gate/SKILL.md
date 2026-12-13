@@ -36,7 +36,7 @@ including standalone documentation and guidance maintained after behavior change
 
 ## JIT Loading
 
-Honor assignments. Otherwise choose and switch roles by goal and combine available Skills as needed. Fill the relevant prompt. Work here or delegate if authorized.
+Assigned workers follow the linked role prompt without redelegating. Otherwise choose and switch roles by goal and combine available Skills as needed. Work here or delegate if authorized. Fill the relevant prompt locally.
 [Task](references/task-agent.md) [Review](references/review-agent.md)
 Layer 3 selector: `references/runtime/selector.json`.
 Layer 3 selection: use the selector only when unresolved.

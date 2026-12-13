@@ -1,15 +1,15 @@
 ---
 name: engineering-control-plane
-description: Route engineering work to the right Skill and use a role prompt for analysis, implementation or review.
+description: Coordinate engineering work by dispatching subagents to the right Professional Skills. Use only in the main session when coordination is requested.
 ---
 
 # Engineering Control Plane
 
 ## Role
 
-Load `references/main-control-agent.md` once. Read the selected role prompt from the target Professional Skill. Report missing Skills or templates.
-Use a general-purpose worker when available and useful, or apply the prompt in this session.
-Host permissions bound every role.
+Load `references/main-control-agent.md` once. Coordinate only.
+Dispatch a general-purpose subagent under Host permissions. Pass the role and Professional SKILL.md to the worker.
+Report missing Skills and actual delegation blockers.
 
 ## Decision Rules
 

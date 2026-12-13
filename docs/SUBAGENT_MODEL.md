@@ -11,11 +11,10 @@ and permissions.
 
 The optional `engineering-control-plane` Skill is for the main agent only.
 It includes `references/main-control-agent.md` and coordination resources
-such as the global router. For a worker assignment Main reads the selected
-Professional Skill's role template. If that package or template is missing,
-report the missing Skill or path and the affected work. Installing the
-coordinator alone cannot provide a worker prompt. No role requires host
-agent registration.
+such as the global router. Main selects one Professional Skill for each
+assignment and sends the worker its role and the readable SKILL.md entry.
+The recipient loads the local prompt for that role and reports missing
+guidance. No role requires host agent registration.
 
 | Role | Responsibility | Tools |
 | --- | --- | --- |
@@ -42,16 +41,39 @@ identify missing facts explicitly.
 | `{{evidence}}` | Relevant observations, current source or diff, and prior results |
 | `{{result}}` | Required checks and output for the caller |
 
-Pass that prompt to a general-purpose agent when delegation helps and the
-host allows it. Otherwise apply the same role instructions in the current
-session. Report an unavailable independent review explicitly. A change of prompt cannot make the original
-implementer an independent reviewer.
+## Coordinated dispatch
 
-For example, a duplicate payment callback fix can use the Task prompt with
-`backend-change-builder`, the observed duplicate, the callback's write scope,
-and a request for a regression test. If a separate reviewer needs to examine
-concurrent retries, give them the Review prompt, the current diff and test
-evidence, and a separately selected review Skill.
+When the host and user permit delegation, Main launches a general-purpose
+subagent through the host tool before any project source inspection.
+A small implementation task goes straight to one Task worker. That worker
+finds the owners, edits within scope and validates the result. Analysis
+handles a request for diagnosis or an unresolved source-backed question.
+Use a fresh read-only worker for independent Review. An assigned worker
+does not dispatch more workers.
+
+For example, Main can send this assignment through the host tool.
+
+```text
+Act as task-agent. Follow <resolved backend-change-builder/SKILL.md>
+for your assigned role. Find why POST /orders accepts a negative quantity.
+Reject it without changing the successful response. You own the handler
+and its tests only. Preserve other edits and do not change storage.
+Add a regression test and run the relevant tests. Return paths, results
+and any remaining gaps. Do not dispatch other workers.
+```
+
+Replace the example locator with a path the worker can read. Main waits
+for the result. If a test was skipped without explanation, Main returns
+that specific question to the same worker. If an independent reviewer is
+needed, Main sends a fresh worker the review Skill entry, current diff
+and validation evidence.
+
+Launch independent ready assignments together before waiting. Follow up on
+blocked work and join dependencies before integration. Main reconciles
+existing writes before replacing a stalled worker. If delegation is
+prohibited, unavailable or actually fails, report that limit. Only then
+switch to direct use within the user's and host's permissions. A change
+of prompt cannot make the implementer an independent reviewer.
 
 ## Role boundaries
 

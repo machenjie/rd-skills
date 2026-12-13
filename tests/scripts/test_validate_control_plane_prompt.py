@@ -40,6 +40,48 @@ class ControlPromptTests(unittest.TestCase):
         self.assertEqual([], VALIDATOR.validate_prompt(text))
         self.assertLessEqual(VALIDATOR.count_o200k_base_tokens(text), 1750)
 
+    def test_dispatch_cannot_become_optional_or_fall_back_silently(self):
+        text = VALIDATOR.PROMPT.read_text()
+        for rule in (
+            "Main only routes, dispatches, coordinates and summarizes",
+            "Use the Host subagent tool to launch a general-purpose worker",
+            "before any project source investigation",
+            "Send the logical role and Professional SKILL.md",
+            "Launch independent ready assignments in parallel before waiting",
+            "Wait for results and check evidence against acceptance",
+            "Only if delegation is prohibited, unavailable or fails",
+            "report the blocker and leave Main",
+            "Use a fresh read-only subagent for independent review",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, text)
+                self.assertTrue(VALIDATOR.validate_prompt(text.replace(rule, "")))
+
+    def test_main_rejects_worker_file_lookups_even_in_plain_text(self):
+        text = VALIDATOR.PROMPT.read_text()
+        for obsolete in (
+            "Read task-agent.md", "Use references/analysis-agent.md",
+            "Open the Professional's references/review-agent.md",
+            "Read only the chosen template linked by the target Professional Skill.",
+            "Read the selected\nrole prompt.",
+            "Read the selected **role prompt**.",
+            "Read  the _selected_\t`role prompt`.",
+            "Open **review-agent**.md",
+            "Read review-\nagent.md",
+            "Read task-agent\n.md",
+            "Read **analysis-**\n**agent**.md",
+            "If delegation is available and useful, send the filled prompt.",
+        ):
+            with self.subTest(obsolete=obsolete):
+                self.assertTrue(any("dispatch" in error for error in
+                                    VALIDATOR.validate_prompt(text + "\n" + obsolete)))
+
+    def test_wrapped_role_labels_are_not_prompt_filenames(self):
+        text = VALIDATOR.PROMPT.read_text()
+        self.assertEqual([], VALIDATOR.validate_prompt(
+            text + "\nAssign **analysis-agent**\nor review-agent. Give task-agent\nthe Professional SKILL.md."
+        ))
+
     def test_context_overflow_is_rejected(self):
         text = VALIDATOR.PROMPT.read_text() + (' Excess duplicated context.' * 2000)
         self.assertTrue(any('budget' in error for error in VALIDATOR.validate_prompt(text)))

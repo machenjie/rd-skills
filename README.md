@@ -20,8 +20,10 @@ npx skills add machenjie/rd-skills
 Choose just the Skills you need. Each of the 26 Professional Skills includes
 its own role prompts and supporting material. Your AI can use one directly or
 combine several. The optional `engineering-control-plane` Skill coordinates
-work when you invoke it. It needs an installed Professional Skill for
-each assignment. Installing the coordinator leaves direct use available.
+work when you invoke it. With permission to use subagents, it dispatches
+even a small fix to a worker. Each worker follows the assigned Professional
+Skill and returns the result with validation evidence. Installing the
+coordinator leaves direct use available.
 
 For example, install only the backend Skill for a Codex project.
 

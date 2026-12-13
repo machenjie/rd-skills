@@ -10,7 +10,7 @@ from pathlib import Path
 
 import build
 from validation_utils import (
-    ROLE_CONTRACT_MODEL,
+    control_dispatch_errors,
     ROLE_PROMPT_CONTRACT_MODEL,
     fail_many,
     role_prompt_projection_errors,
@@ -32,16 +32,14 @@ def prompt_errors(role_name: str, instructions: str) -> list[str]:
     if instructions.startswith("---") or "developer_instructions =" in instructions:
         errors.append(f"{role_name}: host agent metadata is forbidden")
     if role_name == "main-control-agent":
-        for worker in ROLE_CONTRACT_MODEL.keys() - {role_name}:
-            if instructions.count(f"`{worker}.md`") != 1:
-                errors.append(f"missing or ambiguous template locator for {worker}")
+        errors.extend(control_dispatch_errors(instructions, main=True))
     for name in set(CONTROL_REFERENCE_RE.findall(instructions)):
         if not (ROOT / "src/control-skills" / CONTROL / "references" / name).is_file():
             errors.append(f"{role_name}: missing control Reference {name}")
     required = {
-        "main-control-agent": ["general-purpose worker", "in this session within Host permissions", "Self-checks do not constitute independent review", "Read only the chosen template linked by the target Professional Skill", "Report missing Skills or templates", "professional-skill-router.md once"],
+        "main-control-agent": ["professional-skill-router.md once"],
         "analysis-agent": ["current-source read/search", "decision-relevant evidence", "read-only", "proof limits"],
-        "task-agent": ["Workers do not dispatch", "Self-checks are not independent review", "bounded search/read", "authorized write scope", "final material edit", "fresh targeted validation", "Self-check", "current requirements or repository evidence"],
+        "task-agent": ["Assigned workers do not dispatch", "Self-checks are not independent review", "bounded search/read", "authorized write scope", "final material edit", "fresh targeted validation", "Self-check", "current requirements or repository evidence"],
         "review-agent": ["Independently inspect", "current diff", "reachable failure", "new evidence", "read-only"],
     }
     limits = ROLE_PROMPT_CONTRACT_MODEL["instruction_rule_count"]
@@ -91,6 +89,9 @@ def prompt_errors(role_name: str, instructions: str) -> list[str]:
 
 def validate_sources() -> list[str]:
     errors = []
+    control = ROOT / "src/control-skills" / CONTROL
+    for path in (control / "SKILL.md", *(control / "references").glob("*.md")):
+        errors.extend(f"{path}: {issue}" for issue in control_dispatch_errors(path.read_text(encoding="utf-8")))
     if SOURCE.is_symlink() or set(SOURCE.iterdir()) != set(build.role_prompt_sources()):
         errors.append("role prompts must contain only the four Core role templates")
     for path in build.role_prompt_sources():

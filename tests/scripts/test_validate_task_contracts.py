@@ -28,6 +28,12 @@ class OptionalArtifactTests(unittest.TestCase):
         self.assertIn('write', text.lower())
         self.assertIn('validation', text.lower())
 
+    def test_dag_planning_keeps_dispatch_with_main(self):
+        text = (VALIDATOR.REFERENCE_ROOT / 'task-dag-template.md').read_text()
+        self.assertIn('Analysis identifies ready assignments', text)
+        self.assertIn('Main owns dispatch. Main launches', text)
+        self.assertNotIn('Launch ready, independent assignments', text)
+
 
 if __name__ == '__main__':
     unittest.main()
