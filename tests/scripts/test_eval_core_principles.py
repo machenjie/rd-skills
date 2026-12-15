@@ -31,6 +31,7 @@ sys.modules[SPEC.name] = EVALUATOR
 SPEC.loader.exec_module(EVALUATOR)
 
 import impact_graph  # noqa: E402
+from validation_utils import EXPERT_PANEL_RELEASE_MANIFEST_ARTIFACTS  # noqa: E402
 
 
 PROCESS_PASS = {
@@ -1581,6 +1582,78 @@ class CorePrinciplesOutcomeTests(unittest.TestCase):
         self.assertEqual("not_run", by_id["successor"]["status"])
         self.assertFalse((root / "reports/successor-ran").exists())
 
+    def test_tree_digest_prunes_generated_trees_and_preserves_sorted_bytes(self) -> None:
+        temporary, root = self._root()
+        self.addCleanup(temporary.cleanup)
+        included = (
+            "z", "a/z", "a.txt", "src/reports/example",
+            ".rd-skills/expert-panel-backup/file", ".rd-skills/sibling/file",
+            "evals/expert-panel/readability.json",
+        )
+        excluded = {
+            root / relative for relative in (
+                ".git", "dist", "reports", "src/__pycache__",
+                ".rd-skills/expert-panel", ".rd-skills/formal-release",
+                "evals/pressure/outputs",
+            )
+        }
+        for directory in excluded:
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / "ignored").write_bytes(b"generated")
+        expected = hashlib.sha256()
+        for relative in sorted(included):
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(relative.encode())
+            expected.update(relative.encode() + b"\0" + hashlib.sha256(relative.encode()).digest() + b"\0")
+        scan = os.scandir
+
+        def guarded_scan(path):
+            self.assertNotIn(Path(path), excluded)
+            return scan(path)
+
+        with mock.patch.object(os, "scandir", side_effect=guarded_scan):
+            before = EVALUATOR.input_tree_digest(root)
+        self.assertEqual({"file_count": len(included), "sha256": expected.hexdigest()}, before)
+        fixed = root / "evals/expert-panel/readability.json"
+        stamp = fixed.stat()
+        fixed.write_bytes(b"x" * stamp.st_size)
+        os.utime(fixed, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        self.assertNotEqual(before, EVALUATOR.input_tree_digest(root))
+
+    def test_digest_rejects_panel_directory_substitution_without_publishing(self) -> None:
+        for relative in (".rd-skills", ".rd-skills/expert-panel"):
+            for kind in ("file", "symlink"):
+                with self.subTest(relative=relative, kind=kind), tempfile.TemporaryDirectory() as raw:
+                    root = Path(raw)
+                    target = root / relative
+                    target.parent.mkdir(exist_ok=True)
+                    if kind == "file":
+                        target.write_bytes(b"not a directory")
+                    else:
+                        target.symlink_to(root, target_is_directory=True)
+                    with self.assertRaisesRegex(ValueError, "directory"):
+                        EVALUATOR.input_tree_digest(root)
+                    with mock.patch.object(sys, "stderr", io.StringIO()):
+                        self.assertEqual(1, EVALUATOR.main(["--root", raw]))
+                    self.assertFalse((root / EVALUATOR.JSON_REPORT).exists())
+
+    def test_formal_preflight_rejects_tracked_panel_run_even_at_clean_head(self) -> None:
+        temporary, root = self._root()
+        self.addCleanup(temporary.cleanup)
+        path = root / ".rd-skills/expert-panel/run/packet.json"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"{}")
+        (root / ".gitignore").write_text(".rd-skills/expert-panel/\n")
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "add", "-f", ".gitignore", str(path)], cwd=root, check=True)
+        subprocess.run(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+             "commit", "-qm", "fixture"], cwd=root, check=True,
+        )
+        with self.assertRaisesRegex(ValueError, "tracked.*expert-panel"):
+            EVALUATOR._git_head_with_clean_tracked_tree(root)
+
     def test_tree_digest_cost_is_constant_for_ordinary_and_linear_for_formal(
         self,
     ) -> None:
@@ -2225,6 +2298,11 @@ class CorePrinciplesOutcomeTests(unittest.TestCase):
     def test_formal_report_graph_uses_only_head_scoped_staging(self) -> None:
         temporary, root = self._root()
         self.addCleanup(temporary.cleanup)
+        artifacts = [
+            {"axis": axis, "path": path, "external_sha256": "a" * 64,
+             "size_bytes": 42, "review_id": axis, "verdict": verdict}
+            for axis, path, verdict in EXPERT_PANEL_RELEASE_MANIFEST_ARTIFACTS
+        ]
         source = self._script(
             root,
             "source-report",
@@ -2286,6 +2364,12 @@ class CorePrinciplesOutcomeTests(unittest.TestCase):
             "payload = {'schema_version': 1, 'formal': consumer.get('value') == "
             "'staging-consumer', 'captured_head': os.environ.get("
             "'CHANGEFORGE_FORMAL_HEAD_COMMIT')}\n"
+            "payload['expert_panel_release_manifest'] = {"
+            "'schema_version':1, 'status':'current', 'head_commit':payload['captured_head'], "
+            f"'artifacts':{artifacts!r}, "
+            "'verification_toolchain':{'head_commit_matches_current':True, "
+            "'artifact_count':3, 'accepted_artifact_count':3, "
+            "'head_byte_equal_count':3, 'clean_artifact_count':3}}\n"
             "(output / 'professionalism-regression-report.json').write_text("
             "json.dumps(payload) + '\\n')\n"
             "if args.release_projection:\n"
@@ -2372,7 +2456,7 @@ class CorePrinciplesOutcomeTests(unittest.TestCase):
                 "predicates": [PROCESS_PASS],
             },
             {
-                "id": "professionalism-formal-current",
+                "id": "professionalism-formal-release-ready",
                 "producer": EVALUATOR.PROFESSIONALISM_PRODUCER_ID,
                 "predicates": [
                     PROCESS_PASS,
@@ -2388,13 +2472,19 @@ class CorePrinciplesOutcomeTests(unittest.TestCase):
                         "operator": "equals",
                         "expected": True,
                     },
+                    {
+                        "source": EVALUATOR.PROFESSIONALISM_JSON_REPORT,
+                        "pointer": "/expert_panel_release_manifest/verification_toolchain/head_commit_matches_current",
+                        "operator": "equals",
+                        "expected": True,
+                    },
                 ],
             },
         ]
         contract = self._contract(
             producers,
             outcomes,
-            formal_outcomes=["professionalism-formal-current"],
+            formal_outcomes=["professionalism-formal-release-ready"],
         )
         self._write_contract(root, contract)
         tracked = {
@@ -2450,6 +2540,41 @@ class CorePrinciplesOutcomeTests(unittest.TestCase):
         )
         core = json.loads((evidence / "core-principles-outcomes.json").read_text())
         self.assertEqual("pass", core["formal_principles_status"])
+        self.assertEqual([], EVALUATOR.validate_saved_report(root, core))
+        professional = evidence / Path(EVALUATOR.PROFESSIONALISM_JSON_REPORT).name
+        original_professional = professional.read_bytes()
+        forged = json.loads(original_professional)
+        forged["expert_panel_release_manifest"]["head_commit"] = "0" * 40
+        professional.write_text(json.dumps(forged))
+        self.assertTrue(EVALUATOR.validate_saved_report(root, core))
+        professional.write_bytes(original_professional)
+        missing_head = dict(core)
+        missing_head.pop("formal_evidence_head_commit")
+        original_read = Path.read_text
+
+        def no_tracked_report(path, *args, **kwargs):
+            self.assertNotEqual(root / "reports", path.parent)
+            return original_read(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", no_tracked_report):
+            errors = EVALUATOR.validate_saved_report(root, missing_head)
+        self.assertTrue(any("HEAD" in error for error in errors), errors)
+        self.assertTrue(EVALUATOR.validate_saved_report(
+            root, {**core, "formal_evidence_head_commit": "0" * 40}
+        ))
+        original = staging / "source.json"
+        content = original.read_bytes()
+        original.unlink()
+        self.assertTrue(EVALUATOR.validate_saved_report(root, core))
+        original.symlink_to(root / "reports/source.json")
+        self.assertTrue(EVALUATOR.validate_saved_report(root, core))
+        original.unlink()
+        original.write_bytes(content)
+        backup = staging.with_name("moved")
+        staging.rename(backup)
+        self.assertTrue(EVALUATOR.validate_saved_report(root, core))
+        self.assertFalse(staging.exists())
+        backup.rename(staging)
         self.assertNotIn(str(staging), json.dumps(core))
         for producer in core["producers"]:
             for artifact in [*producer["reports"], *producer["release_reports"]]:

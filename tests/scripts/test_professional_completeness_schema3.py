@@ -101,10 +101,17 @@ class ProfessionalSchema3ClosedFieldMigrationContractTests(unittest.TestCase):
             artifact_path=None,
             validate_baseline=False,
         )
+        projected = PANEL._professional_v2_projection_from_v3(packet)
         self.assertEqual(
-            PANEL._professional_v2_projection_from_v3(packet),
+            projected,
             PANEL._professional_v2_projection_from_v3(copy.deepcopy(packet)),
         )
+        registry = packet["professional_targets"][0]["registry"]
+        legacy_registry = projected["professional_targets"][0]["registry"]
+        self.assertIsNot(legacy_registry, registry)
+        self.assertEqual(registry, legacy_registry)
+        legacy_registry.clear()
+        self.assertTrue(registry)
         self.assertEqual(
             sorted(
                 target["skill_id"]
@@ -1098,6 +1105,11 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
         self.assertNotIn(isolated_name, sys.modules)
 
     def _semantic_grounding_fixture(self) -> tuple[dict, dict]:
+        return copy.deepcopy(self._semantic_grounding_seed())
+
+    @staticmethod
+    @functools.lru_cache(maxsize=1)
+    def _semantic_grounding_seed() -> tuple[dict, dict]:
         # Adjacent grounding checks require distinct target/candidate source
         # vocabularies; identical synthetic bodies cannot supply that boundary.
         packet = _bootstrap_packet()
@@ -1746,6 +1758,13 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
 
     def test_schema3_semantic_grounding_positive_control(self) -> None:
         vote, materials = self._semantic_grounding_fixture()
+        other_vote, other_materials = self._semantic_grounding_fixture()
+        self.assertEqual((vote, materials), (other_vote, other_materials))
+        skill_id = vote["evidence_anchors"][0]["skill_id"]
+        other_vote["criteria"].clear()
+        other_materials[skill_id].clear()
+        self.assertTrue(vote["criteria"])
+        self.assertTrue(materials[skill_id])
         PANEL._validate_professional_v3_semantic_grounding(
             vote,
             materials_by_skill=materials,

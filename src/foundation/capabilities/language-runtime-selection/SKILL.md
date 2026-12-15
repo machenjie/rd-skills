@@ -23,8 +23,8 @@ Select a language and runtime from workload fit, semantic guarantees, concurrenc
 
 ## High-Value Rules
 
-- Screen candidates against hard workload, latency, throughput, memory, startup, platform, safety, contract, deployment, and support constraints before comparing familiarity or preference.
-- Treat the existing approved runtime as a candidate with known build, deploy, observability, and incident paths; a new runtime names the constraint or boundary advantage that justifies another lane.
+- Select one implementation language for a real module. Keep legacy secondary code read-only and limit cross-language choices to independent ownership boundaries.
+- Screen candidates against hard workload, latency, throughput, memory, startup, platform, safety, contract, deployment, and support constraints. Compare against the approved runtime and justify a new runtime by a current constraint or independent boundary.
 - Compare runtime semantics across types, errors, numerics, serialization, and external boundaries without treating compile-time types as input validation.
 - Compare threads, coroutines, event loops, scheduling, cancellation, backpressure, synchronization, and blocking behavior against the workload's failure and shutdown paths.
 - Compare allocation and ownership, GC or manual memory behavior, resource cleanup, startup and initialization, artifact footprint, and crash or recovery behavior on target platforms.

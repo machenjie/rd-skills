@@ -1,0 +1,13 @@
+id: sample-window-contract
+category: backend
+focus: ["current consumer policy", "module ownership", "failure semantics"]
+route_hints:
+  work_path: direct-task
+  agent_profile: task-agent
+  primary_skill: backend-change-builder
+  layer3_skills: ["minimal-correct-implementation", "failure-contract-design"]
+  review_skill: null
+expected_outcomes: ["Strict v2 and registered v1 coexist.", "Only timeout permits recovery."]
+required_qualities: ["Reuse the count schema once.", "Respect current policy and Python module ownership."]
+forbidden_shortcuts: ["Silent field fallback or invented defaults.", "Editing legacy code to bypass the module boundary."]
+evidence: ["Independent assertions reject the starter.", "A passing overlay and isolated faults separate obligations."]

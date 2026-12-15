@@ -39,9 +39,11 @@ class SyncTargetedReferencesTests(unittest.TestCase):
             "schema_version: 4\nprofessional_skills: []\n", encoding="utf-8"
         )
         domain_names = [
-            f"fixture-domain-extension-{index:02d}"
-            for index in range(13)
+            row["name"] for row in SYNC.load_yaml_file(
+                ROOT / "src" / "registry" / "domain-skills.yaml"
+            )["domain_skills"]
         ]
+        self.assertEqual(20, len(set(domain_names)))
         domain_rows = "".join(
             f"  - name: {name}\n"
             "    routing_mode: modifier-only\n"
@@ -104,14 +106,14 @@ class SyncTargetedReferencesTests(unittest.TestCase):
 
             drift, errors, checked = SYNC.synchronize(root=root, write=False)
             self.assertEqual([], errors)
-            self.assertEqual(14, checked)
+            self.assertEqual(21, checked)
             self.assertEqual(
                 ["src/foundation/capabilities/cache-design/SKILL.md"], drift
             )
 
             written, errors, checked = SYNC.synchronize(root=root, write=True)
             self.assertEqual([], errors)
-            self.assertEqual(14, checked)
+            self.assertEqual(21, checked)
             self.assertEqual(drift, written)
             self.assertIn(
                 "| Path | Type | Load when | Do not load when | Required by | Required output |\n"
@@ -128,11 +130,12 @@ class SyncTargetedReferencesTests(unittest.TestCase):
             )
 
             drift, errors, checked = SYNC.synchronize(root=root, write=False)
-            self.assertEqual(([], [], 14), (drift, errors, checked))
+            self.assertEqual(([], [], 21), (drift, errors, checked))
 
     def test_invalid_domain_registry_never_partially_writes_any_skill(self) -> None:
         mutations = {
             "schema-v5": ("schema_version: 6", "schema_version: 5"),
+            "unknown-identity": ("ai-product-extension", "fixture-domain-extension-01"),
             "unknown-routing-mode": (
                 "routing_mode: modifier-only",
                 "routing_mode: sometimes",

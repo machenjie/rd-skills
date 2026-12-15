@@ -23,7 +23,7 @@ Make changed behavior and obligations traceable from its public entry point. Exc
 
 ## High-Value Rules
 
-- Trace the affected entry point to each material terminal outcome. Validation, denial, fallback, retry, cancellation, cleanup, and response obligations stay visible where they can alter the result.
+- Before adding branches trace the owning entry point to each material terminal outcome. Validation, denial, fallback, retry, cancellation, cleanup, and response obligations stay visible where they can alter the result.
 - When changing guards, extraction, inlining, or branch shape, verify evaluation order, short-circuiting, resource release, cancellation, and visible side-effect order.
 - Names distinguish semantic role, state, unit, authority, and failure meaning; they do not turn a domain rule or public failure into a vague helper or mode.
 - Extract or name a condition when it separates an owned decision; keep direct code when extraction would hide effects, introduce indirection, or split one cohesive obligation.
@@ -33,7 +33,7 @@ Make changed behavior and obligations traceable from its public entry point. Exc
 
 ## Anti-Patterns
 
-- Local success substituted for evidence of the code clarity maintainability contract.
+- Hiding the normal path under speculative guards or scattering a shared failure policy across unrelated helpers.
 
 ## Stop Conditions
 

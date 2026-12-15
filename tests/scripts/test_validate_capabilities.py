@@ -197,12 +197,29 @@ Bound the example decision to its named invariant and current source evidence.
         root_triggers = self._root_use_triggers(skill_file)
         root_anti_triggers = self._root_do_not_use_triggers(skill_file)
 
-        self.assertEqual(entry["trigger_signals"], root_triggers)
+        self.assertEqual(3, len(root_triggers))
+        # The first registry signal is split into readable sentences in the Root.
+        self.assertEqual(
+            "no narrower capability owns a task-local cross-cutting judgment about "
+            "purpose facts objects states rules invariants boundaries failures side "
+            "effects reuse placement validation observability or residual risk",
+            entry["trigger_signals"][0],
+        )
+        self.assertEqual(
+            [
+                "No narrower capability owns the task-local, cross-cutting judgment. "
+                "It may connect purpose, facts, or objects to states, rules, invariants, "
+                "or boundaries. It may connect failures and side effects to reuse, "
+                "placement, validation, observability, or residual risk.",
+                *entry["trigger_signals"][1:],
+            ],
+            root_triggers,
+        )
         self.assertEqual(entry["anti_trigger_signals"], root_anti_triggers)
         self.assertTrue(
             all(
-                trigger.startswith("no narrower capability owns")
-                for trigger in root_triggers
+                trigger.casefold().startswith("no narrower capability owns")
+                for trigger in (*entry["trigger_signals"], *root_triggers)
             )
         )
         self.assertIn(
@@ -810,7 +827,7 @@ Bound the example decision to its named invariant and current source evidence.
             ),
             "build-tool-professional-usage": (
                 1,
-                2,
+                3,
                 "undeclared dependency, generated source, generated source declaration, generator output source of truth, reproducible artifact, checksum, digest, build cache, action key, toolchain pin, local CI mismatch, make parallel, phony target, order-only dependency, bazel sandbox, classpath, sourcepath, output directory",
             ),
             "data-side-effect-flow-tracing": (
@@ -820,7 +837,7 @@ Bound the example decision to its named invariant and current source evidence.
             ),
             "git-professional-usage": (
                 1,
-                2,
+                3,
                 "generated-output, source-authority, ours, theirs, merge-base, conflict-marker, unrelated-staged-changes, unstaged-diff, staged-diff, user-changes, overwrite, rollback, ref, protected-branch, history-rewrite, backup-branch, branch-naming, commit-message, commit-splitting, bisect, failure-isolation",
             ),
             "language-performance-safety": (
@@ -859,11 +876,61 @@ Bound the example decision to its named invariant and current source evidence.
         for name, (target_index, expected_count, target) in cases.items():
             with self.subTest(name=name):
                 registry_values = entries[name]["trigger_signals"]
-                root_values = self._root_use_triggers(
-                    self.module.SKILLS_ROOT / name / "SKILL.md"
-                )
+                root = self.module.SKILLS_ROOT / name / "SKILL.md"
+                root_values = self._root_use_triggers(root)
+                # The readable Build and Git Roots group decisions differently
+                # from the ordered OR signals consumed by the selector.
+                expected = root_values
+                if name == "build-tool-professional-usage":
+                    expected = [
+                        "Makefile make Ant Bazel Buck Pants Gradle Maven npm script pnpm "
+                        "yarn Turborepo Nx build graph generated artifact codegen strict "
+                        "deps remote cache remote execution hermetic build",
+                        target,
+                        "CI compilation build configuration changes inputs outputs "
+                        "dependency edges or toolchain identity",
+                    ]
+                    graph, generated, aliases = root_values
+                    self.assertIn("A build graph or tool configuration changes", graph)
+                    self.assertIn("Makefile for make", graph)
+                    self.assertIn("Ant, Bazel, Buck, Pants, Gradle or Maven", graph)
+                    self.assertIn("npm scripts, pnpm, yarn, Turborepo or Nx", graph)
+                    self.assertIn("codegen or a generated artifact", generated)
+                    self.assertIn("strict dependency declarations", generated)
+                    self.assertIn("remote caching or execution, or build hermeticity", generated)
+                    self.assertEqual(target, aliases)
+                    self.assertIn("local CI mismatch", aliases)
+                    self.assertIn(
+                        "Define inputs, outputs, dependencies, generated policy, toolchain, and cache identity.",
+                        self.module._section(root.read_text(encoding="utf-8"), "High-Value Rules"),
+                    )
+                elif name == "git-professional-usage":
+                    expected = [
+                        "git merge rebase cherry-pick conflict worktree index branch upstream "
+                        "reflog reset revert stash force-with-lease tag signed tag release tag "
+                        "submodule sparse checkout generated file conflict dirty worktree",
+                        target,
+                        "PR review feedback needs validity triage and implementation mapping "
+                        "even when Git history is unchanged",
+                    ]
+                    anchors = (
+                        ("PR review feedback needs current-commit triage", "Git history remains unchanged"),
+                        ("merge, rebase, or cherry-pick conflicts", "merge base, ours/theirs",
+                         "source of generated outputs"),
+                        ("Separate user changes, unrelated staged changes, and unstaged work",
+                         "index, staged diff, submodules, and sparse checkout"),
+                        ("branch names, commit messages, or commit boundaries",),
+                        ("Isolate a failure by bisecting",),
+                        ("upstream ref and protected-branch policy", "history rewrite or force-with-lease",
+                         "release tags and signed tags"),
+                        ("overwrite and rollback risk", "reset or revert", "stash, reflog, or backup branch"),
+                    )
+                    self.assertEqual(len(anchors), len(root_values))
+                    for rule, terms in zip(root_values, anchors, strict=True):
+                        for term in terms:
+                            self.assertIn(term, rule)
                 self.assertEqual([], self._trigger_mirror_errors(
-                    root_values,
+                    expected,
                     registry_values,
                 ))
                 self.assertEqual(expected_count, len(registry_values))
@@ -873,18 +940,18 @@ Bound the example decision to its named invariant and current source evidence.
                 missing = [value for value in registry_values if value != target]
                 self.assertIn(
                     "ordered Root/Registry trigger scalars differ",
-                    self._trigger_mirror_errors(root_values, missing),
+                    self._trigger_mirror_errors(expected, missing),
                 )
                 if len(registry_values) > 1:
                     reordered = list(reversed(registry_values))
                     merged = [" ".join(registry_values)]
                     self.assertIn(
                         "ordered Root/Registry trigger scalars differ",
-                        self._trigger_mirror_errors(root_values, reordered),
+                        self._trigger_mirror_errors(expected, reordered),
                     )
                     self.assertIn(
                         "ordered Root/Registry trigger scalars differ",
-                        self._trigger_mirror_errors(root_values, merged),
+                        self._trigger_mirror_errors(expected, merged),
                     )
 
     def test_exact_generic_scaffold_is_rejected(self) -> None:

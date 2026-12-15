@@ -2232,6 +2232,13 @@ class ImplementationFamilyClassifierTests(unittest.TestCase):
                 "security-privacy-gate",
             )
         }
+        expected_bindings.add((
+            "implementation-owner:library-tool-product-builder",
+            None,
+            "library-tool-product",
+            "library-tool-product-builder",
+            "ai-code-review-refactor",
+        ))
         self.assertEqual(
             expected_bindings,
             set(ORACLE._DYNAMIC_FOUNDATION_OWNER_BINDINGS[selector_id]),

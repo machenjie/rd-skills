@@ -1,12 +1,29 @@
-# bounded task context Evidence Map
+# Task Context Evidence Map
 
-Use this reference when repository context depends on generated graph evidence, a task bounded task context, source-vs-generated boundaries, affected validation, or placement/reuse decisions.
+Use this map when ownership, conventions or source freshness could change the decision. For a local fix, the owning file, applicable rules and adjacent test may suffice.
+
+## Current module facts
+
+1. Apply current project and system constraints, then inspect the affected target's build manifest, toolchain, deployment, component registration and runtime configuration. Verify platform, enabled features, language version and error model.
+2. Compare current business and interface contracts with tests, producer behavior and consumer expectations. Binding rules take precedence over local preferences and broken precedents.
+3. Establish one implementation language per module from accepted policy and target ownership. In mixed legacy code leave secondary implementations unchanged. Resolve missing or conflicting language authority before editing.
+4. Classify by execution. Declarative schemas, data and build metadata may coexist. A helper, test, embedded script or generated executable implementing logic in that target follows its language rule.
+5. Verify a genuinely independent tool by its distinct responsibility, build or delivery boundary and public interaction. A new folder, subprocess or wrapper alone creates no exemption.
+
+## Reuse and refresh
+
+- Bind each decision-critical fact to a source, relevant content and dependent decisions. Reuse project artifacts and current context without creating a persistent index.
+- Compare base, branch and HEAD revisions, staged and unstaged changes, renames, deletions, untracked files and effective build inputs outside version control.
+- Compare critical contents or their fingerprints even if a dirty file retains the same status. Without reliable history, reread affected sources. Neither a timestamp nor a clean checkout proves effective configuration.
+- Repeat bounded symbol, registration and consumer searches to catch new edges. When a scheduling period changes, revisit timing assumptions and dependent tests. Keep independently verified compiler facts unless their inputs changed.
+- Recheck before edits, after interruptions and before handoff. Keep concurrent changes separate. If facts conflict, resolve the affected decision and rerun invalidated checks.
+- Filter locally with build queries, symbol tools or scoped search to retain decision-relevant excerpts and expose material gaps.
 
 ## Context Fields
 
 | Field | Required Evidence | Limit |
 | --- | --- | --- |
-| Graph freshness | Graph path/hash, commit or mtime fallback, refresh action. | Stale graph is a selector only. |
+| Graph freshness | Graph inputs, content identity, revision and refresh action. | Stale graph is a selector only. |
 | Graph slice | Symbol, import, reference, test, ownership, and generated-artifact edges. | No whole-repository dump. |
 | Exact locator | User/AI/Brief/Review/log/search-result path, symbol, or owner. | Direct-read-first selector; never owner proof by precision alone. |
 | Source of truth | Editable source files, registries, or scripts that own behavior. | Generated or installed files are impact surfaces unless explicitly source-owned. |

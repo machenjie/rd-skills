@@ -45,10 +45,25 @@ REVIEW_SKILL_DIGEST = (
 )
 FOUNDATION_SOURCE_COUNTS = {
     "direct-static": 45,
-    "dynamic-helper-only": 28,
+    "dynamic-helper-only": 39,
     "runtime-matcher": 3,
 }
 FOUNDATION_EFFECTS = ("selected", "domain-owned", "adjacent", "simple")
+# The selector expansion followed the original 457 admission cases. Keep
+# their inventory digests independent of the explicit additions.
+EXPANDED_PRIMARY = "library-tool-product-builder"
+EXPANDED_FOUNDATIONS = frozenset({
+    "project-initialization", "git-professional-usage", "numerical-correctness",
+    "php-professional-usage", "ruby-professional-usage", "dart-professional-usage",
+    "beam-professional-usage", "r-professional-usage", "julia-professional-usage",
+    "data-format-contract-usage", "search-analytics-design",
+})
+EXPANDED_DOMAINS = (
+    "hosted-app-extension", "realtime-media-extension",
+    "game-simulation-extension", "graphics-compute-extension",
+)
+ADMISSION_COUNTS = {"professional": 110, "foundation": 348, "domain": 72}
+ADMISSION_COUNT = sum(ADMISSION_COUNTS.values())
 LANGUAGE_ADMISSION_TRIPLES = frozenset(
     ("foundation", skill, effect)
     for skill in (
@@ -3765,6 +3780,7 @@ class _FoundationSelectorSpec:
             f"{kind}\t{foundation}"
             for kind, foundations in inventory.items()
             for foundation in foundations
+            if foundation not in EXPANDED_FOUNDATIONS
         )
         foundation_ids = [
             foundation
@@ -3772,8 +3788,12 @@ class _FoundationSelectorSpec:
             for foundation in foundations
         ]
         self.assertNotEqual(66, len(foundation_ids))
-        self.assertEqual(76, len(foundation_ids))
-        self.assertEqual(76, len(set(foundation_ids)))
+        self.assertEqual(87, len(foundation_ids))
+        self.assertEqual(87, len(set(foundation_ids)))
+        self.assertTrue(
+            EXPANDED_FOUNDATIONS.issubset(inventory["dynamic-helper-only"])
+        )
+        self.assertEqual(76, len(rows))
         self.assertEqual(
             FOUNDATION_SOURCE_COUNTS,
             {
@@ -3805,9 +3825,10 @@ class _FoundationSelectorSpec:
         self.assertIsInstance(review, tuple)
         self.assertEqual(tuple(sorted(set(primary))), primary)
         self.assertEqual(tuple(sorted(set(review))), review)
-        self.assertEqual(24, len(primary))
+        self.assertEqual(25, len(primary))
+        self.assertIn(EXPANDED_PRIMARY, primary)
         self.assertEqual(10, len(review))
-        primary_grammar = _lf_grammar(primary)
+        primary_grammar = _lf_grammar(name for name in primary if name != EXPANDED_PRIMARY)
         review_grammar = _lf_grammar(review)
         self.assertEqual(630, len(primary_grammar))
         self.assertEqual(244, len(review_grammar))
@@ -3822,10 +3843,7 @@ class _FoundationSelectorSpec:
             layer: sum(1 for row in expected if row[0] == layer)
             for layer in ("professional", "foundation", "domain")
         }
-        self.assertEqual(
-            {"professional": 105, "foundation": 304, "domain": 48},
-            counts,
-        )
+        self.assertEqual(ADMISSION_COUNTS, counts)
         self.assertNotEqual(
             {"professional": 105, "foundation": 264, "domain": 48},
             counts,
@@ -3836,15 +3854,32 @@ class _FoundationSelectorSpec:
             for row in fixture_rows
         }
         self.assertNotEqual(411, len(fixture_rows))
-        self.assertEqual(457, len(fixture_rows))
-        self.assertEqual(457, len(fixture))
+        self.assertEqual(ADMISSION_COUNT, len(fixture_rows))
+        self.assertEqual(ADMISSION_COUNT, len(fixture))
+        added = {
+            (layer, skill, effect)
+            for layer, names, effects in (
+                ("professional", (EXPANDED_PRIMARY,), PROFESSIONAL_EFFECTS),
+                ("foundation", EXPANDED_FOUNDATIONS, FOUNDATION_EFFECTS),
+                ("domain", EXPANDED_DOMAINS, DOMAIN_EFFECTS),
+            )
+            for skill in names
+            for effect in effects
+        }
+        self.assertEqual(
+            added,
+            {
+                (row["layer"], row["skill"], row["case_kind"])
+                for row in fixture_rows[457:]
+            },
+        )
         self.assertEqual(set(), fixture - expected)
         missing = expected - fixture
         self.assertNotEqual(WAVE1A_FOUNDATION_TRIPLES, missing)
         self.assertEqual(set(), missing)
         self.assertTrue(WAVE1A_FOUNDATION_TRIPLES.issubset(fixture))
         self.assertNotEqual(411, len(expected))
-        self.assertEqual(457, len(expected))
+        self.assertEqual(ADMISSION_COUNT, len(expected))
 
     def test_r0_04b_capcov_projection_requires_authority_refactor(
         self,
@@ -3859,11 +3894,7 @@ class _FoundationSelectorSpec:
             for layer in ("professional", "foundation", "domain")
         }
         self.assertEqual(
-            {
-                "professional": 105,
-                "foundation": 304,
-                "domain": 48,
-            },
+            ADMISSION_COUNTS,
             counts,
             "[R0-04b-capcov-authority-refactor] admission obligations must "
             "come from OracleAdmissionAuthority, not the broad product "
@@ -3874,7 +3905,7 @@ class _FoundationSelectorSpec:
             counts,
         )
         self.assertNotEqual(411, len(combinations))
-        self.assertEqual(457, len(combinations))
+        self.assertEqual(ADMISSION_COUNT, len(combinations))
 
     def test_r0_05_four_special_selectors_are_exact(self) -> None:
         foundation_names = set(self.foundation_rows)
@@ -5939,7 +5970,7 @@ class _FoundationSelectorSpec:
             for row in rows
         ]
         self.assertNotEqual(411, len(rows))
-        self.assertEqual(457, len(rows))
+        self.assertEqual(ADMISSION_COUNT, len(rows))
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(len(combinations), len(set(combinations)))
 
@@ -6096,8 +6127,8 @@ class _FoundationSelectorSpec:
         }
         self.assertEqual(PHASE2_F01_PROFESSIONAL_TRIPLES, actual_f01)
         self.assertEqual(55, len(actual_f01))
-        self.assertEqual(457, len(rows))
-        self.assertEqual(457, len(rows_by_triple))
+        self.assertEqual(ADMISSION_COUNT, len(rows))
+        self.assertEqual(ADMISSION_COUNT, len(rows_by_triple))
 
         expected = self._expected_combinations_from_sources()
         actual = set(rows_by_triple)
@@ -6204,8 +6235,8 @@ class _FoundationSelectorSpec:
             actual_f02,
         )
         self.assertEqual(16, len(actual_f02))
-        self.assertEqual(457, len(rows))
-        self.assertEqual(457, len(rows_by_triple))
+        self.assertEqual(ADMISSION_COUNT, len(rows))
+        self.assertEqual(ADMISSION_COUNT, len(rows_by_triple))
 
         expected = self._expected_combinations_from_sources()
         actual = set(rows_by_triple)
@@ -6315,14 +6346,10 @@ class _FoundationSelectorSpec:
         }
         self.assertEqual(PHASE2_F03_FOUNDATION_TRIPLES, actual_f03)
         self.assertEqual(28, len(actual_f03))
-        self.assertEqual(457, len(rows))
-        self.assertEqual(457, len(rows_by_triple))
+        self.assertEqual(ADMISSION_COUNT, len(rows))
+        self.assertEqual(ADMISSION_COUNT, len(rows_by_triple))
         self.assertEqual(
-            {
-                "professional": 105,
-                "foundation": 304,
-                "domain": 48,
-            },
+            ADMISSION_COUNTS,
             {
                 layer: sum(
                     1
@@ -6386,6 +6413,7 @@ class _FoundationSelectorSpec:
             and triple[1] not in PHASE2_A_FOUNDATIONS
             and triple not in WAVE1A_FOUNDATION_TRIPLES
             and triple not in LANGUAGE_ADMISSION_TRIPLES
+            and triple[1] not in EXPANDED_FOUNDATIONS
         }
         actual_wave1a = actual & WAVE1A_FOUNDATION_TRIPLES
         actual_f02 = {
@@ -6493,14 +6521,10 @@ class _FoundationSelectorSpec:
         }
         self.assertEqual(PHASE2_F04_FOUNDATION_TRIPLES, actual_f04)
         self.assertEqual(44, len(actual_f04))
-        self.assertEqual(457, len(rows))
-        self.assertEqual(457, len(rows_by_triple))
+        self.assertEqual(ADMISSION_COUNT, len(rows))
+        self.assertEqual(ADMISSION_COUNT, len(rows_by_triple))
         self.assertEqual(
-            {
-                "professional": 105,
-                "foundation": 304,
-                "domain": 48,
-            },
+            ADMISSION_COUNTS,
             {
                 layer: sum(
                     1
@@ -6573,6 +6597,11 @@ class _FoundationSelectorSpec:
                 and triple[1] not in PHASE2_A_FOUNDATIONS
                 and triple not in WAVE1A_FOUNDATION_TRIPLES
                 and triple not in LANGUAGE_ADMISSION_TRIPLES
+                and triple[1] not in EXPANDED_FOUNDATIONS
+            ),
+            "expanded-foundation": sum(
+                1 for layer, skill, _ in actual
+                if layer == "foundation" and skill in EXPANDED_FOUNDATIONS
             ),
             "f03": len(
                 {
@@ -6589,13 +6618,14 @@ class _FoundationSelectorSpec:
         }
         self.assertEqual(
             {
-                "professional": 105,
+                "professional": 110,
                 "special": 16,
                 "pre-f03-ordinary": 76,
                 "f03": 28,
                 "f04": 44,
                 "wave1a": 12,
-                "domain": 48,
+                "expanded-foundation": 44,
+                "domain": 72,
             },
             cohorts,
         )
@@ -7018,6 +7048,65 @@ class LanguageAuthorizationTests(unittest.TestCase):
             VALIDATION.load_yaml_file(FOUNDATION_REGISTRY),
             VALIDATION.load_yaml_file(PROFESSIONAL_REGISTRY),
             VALIDATION.load_yaml_file(DOMAIN_REGISTRY))
+
+    def test_coding_context_is_selectable_without_mandatory_loading(self):
+        controls, partitions = VALIDATION.layer3_selector_normalized_control_projections(
+            self.authority
+        )
+        coding = {
+            "repository-context-map", "repository-impact-inspection",
+            "minimal-correct-implementation", "code-clarity-maintainability",
+            "code-element-professionalism", "language-idiom-enforcement",
+        }
+        for owner, row in self.authority["runtime_professionals"].items():
+            if "task-agent" not in row["role_support"] and owner != "ai-code-review-refactor":
+                continue
+            role = "review-agent" if owner == "ai-code-review-refactor" else "task-agent"
+            with self.subTest(owner=owner):
+                selector = VALIDATION.layer3_selector_ai_projection(controls[f"{owner}.json"])
+                group = next(item for item in selector["selection"] if role in item["profiles"])
+                visible = set(group["additional_layer3"])
+                for rule in group["rules"]:
+                    visible.update(rule["layer3"])
+                if owner in {"change-documentation-gate", "delivery-release-gate"}:
+                    self.assertTrue(coding.isdisjoint(visible))
+                    continue
+                self.assertTrue(coding <= visible, sorted(coding - visible))
+                for name in coding:
+                    records = partitions[f"{owner}/{name}.json"]["reference_records"]
+                    self.assertTrue(any(role in entry["required_by"] for entry in records))
+                unresolved = VALIDATION.layer3_selector_runtime_projection(
+                    self.authority, professional_skill=owner, profile=role,
+                    selection_owner="main-control-agent", exact_layer3=None,
+                )
+                self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(
+                    unresolved, evidence_signals=[], build_identity="AAECAwQFBgcICQoLDA0ODw",
+                ))
+
+    def test_actual_diff_needs_a_specific_review_question(self):
+        for owner, role, signal, expected in (
+            ("security-privacy-gate", "review-agent", "minimality-change", "minimal-correct-implementation"),
+            ("ai-code-review-refactor", "review-agent", "minimality-change", "minimal-correct-implementation"),
+            ("ai-code-review-refactor", "review-agent", "readability-change", "code-clarity-maintainability"),
+            ("ai-code-review-refactor", "review-agent", "repeated-failure", "repeat-failure-analysis"),
+            ("engineering-change-analysis", "analysis-agent", "ambiguous-structure", "repository-context-map"),
+            ("backend-change-builder", "task-agent", "minimality-change", "minimal-correct-implementation"),
+        ):
+            with self.subTest(owner=owner, signal=signal):
+                projection = VALIDATION.layer3_selector_runtime_projection(
+                    self.authority, professional_skill=owner, profile=role,
+                    selection_owner="main-control-agent", exact_layer3=None,
+                )
+
+                def select(*signals):
+                    return VALIDATION.layer3_selector_runtime_selection(
+                        projection, evidence_signals=list(signals),
+                        build_identity="AAECAwQFBgcICQoLDA0ODw",
+                    )
+
+                self.assertEqual([], select("actual-diff"))
+                self.assertEqual([expected], select("actual-diff", signal))
+                self.assertEqual([] if role == "review-agent" else [expected], select(signal))
 
     def test_source_analysis_review_and_tooling_can_request_language_semantics(self):
         for owner, profile in [('repository-tooling-change-builder', 'task-agent'),

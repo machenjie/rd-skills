@@ -2,9 +2,7 @@
 
 # Layer 3 Reference Index
 
-Discovery and build-validation index only. During task execution, open
-the exact `references/layer3/<name>.md` file named by the capsule directly.
-Do not read this index first or preload it as a catalog.
+Discovery and build checks only. Open assigned files directly. Do not preload this index.
 
 - [infrastructure-as-code-safety](infrastructure-as-code-safety.md)
 - [powershell-professional-usage](powershell-professional-usage.md)
@@ -12,3 +10,10 @@ Do not read this index first or preload it as a catalog.
 - [configuration-runtime-policy](configuration-runtime-policy.md)
 - [dependency-vulnerability-scanning](dependency-vulnerability-scanning.md)
 - [ai-product-extension](ai-product-extension.md)
+- [repository-context-map](repository-context-map.md)
+- [repository-impact-inspection](repository-impact-inspection.md)
+- [language-idiom-enforcement](language-idiom-enforcement.md)
+- [minimal-correct-implementation](minimal-correct-implementation.md)
+- [code-clarity-maintainability](code-clarity-maintainability.md)
+- [code-element-professionalism](code-element-professionalism.md)
+- [language-runtime-selection](language-runtime-selection.md)

@@ -53,6 +53,16 @@ This project uses a simple release history format with an `Unreleased` section u
 
 ### Changed
 
+- Added shared coding rules for module ownership, one implementation language
+  per module, context freshness and evidence for new or removed behavior.
+  Coding Skills can select supporting Foundation guidance on demand.
+  Independent review distinguishes defects, engineering violations, proven
+  redundancy and optional style preferences.
+- Raised the Direct Task rendered context hard ceiling to 5,000 tokens.
+  The soft target and other role budgets stay unchanged.
+- Added a sample window benchmark for migration, forbidden fallback and
+  module language rules, plus a summary of paired task observations with
+  explicit missing data and separate quality and cost results.
 - Corrected Professional negative-route matching to require ordered contiguous
   phrases, preserving real conflicts and audit-only historical rankings.
   The changed Professional contract requires fresh evidence for all packages.

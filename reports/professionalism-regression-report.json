@@ -8,7 +8,7 @@
   "baseline_comparison": "not-numerically-comparable",
   "evidence_scope": "deterministic-fixtures",
   "content_audit_summary": {
-    "skill_detector_fingerprint": "2aac27020e7cbadf516cbc4e6a2defaf15c92d3eb35824964720ce154a30dca3",
+    "skill_detector_fingerprint": "65369f473313c047a17ac9a45b8cb72c530853a1d0276a6ba73b12421ea070c8",
     "audit_gate_status": {
       "selected_gate": "authoring",
       "authoring": "pass",
@@ -56,7 +56,7 @@
     "source": "skill-content-audit.json#ai_readability",
     "readiness_scope": "agent-facing-ai-readability",
     "schema_version": 2,
-    "source_fingerprint": "add0fd0ccad26845b3bacb4a70f09eb2dd8e57c450d8db5e019a796a32d3f952",
+    "source_fingerprint": "3f20bc751f1ed4a1210daf53ae23766dad1ceab517c5bdf97e9ad836cd7c20ad",
     "source_fingerprint_document_count": 1072,
     "contract": {
       "bullet_decision_max": 1,
@@ -67,29 +67,29 @@
       "schema_version": 2
     },
     "documents": 1072,
-    "advisory_documents": 312,
-    "review_as_complex_sentences": 687,
+    "advisory_documents": 315,
+    "review_as_complex_sentences": 690,
     "tighten_sentences": 10,
     "hard_fail_sentences": 0,
     "compound_bullets": 0,
-    "advisory_sentences": 697,
+    "advisory_sentences": 700,
     "blocker_findings": 0,
     "hard_gate_ready": true,
     "by_surface": {
       "control-prompt": {
-        "advisory_documents": 2,
+        "advisory_documents": 4,
         "compound_bullets": 0,
         "documents": 4,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 2,
+        "review_as_complex_sentences": 5,
         "tighten_sentences": 1
       },
       "control-reference": {
-        "advisory_documents": 1,
+        "advisory_documents": 2,
         "compound_bullets": 0,
         "documents": 7,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 4,
+        "review_as_complex_sentences": 5,
         "tighten_sentences": 0
       },
       "control-skill-body": {
@@ -137,7 +137,7 @@
         "compound_bullets": 0,
         "documents": 157,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 230,
+        "review_as_complex_sentences": 228,
         "tighten_sentences": 0
       },
       "foundation-capability-description": {
@@ -153,7 +153,7 @@
         "compound_bullets": 0,
         "documents": 412,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 350,
+        "review_as_complex_sentences": 351,
         "tighten_sentences": 8
       },
       "professional-reference": {
@@ -190,7 +190,7 @@
     "decision_item_limit": 15,
     "effective_preface_schema_version": 3,
     "strict_ready_basis": "reference-strict-v4",
-    "source_fingerprint": "040339d18afa134b1b80000aea6b4e86b3461b8bc0fa9f8a4f2001f80a7ac212",
+    "source_fingerprint": "5ba250ca3ac71422fa3657b93533915817de1731a98e57d0683ced276461c2a4",
     "source_fingerprint_document_count": 1050,
     "indexed_references": 659,
     "existing_indexed_references": 659,
@@ -229,8 +229,8 @@
       "exact_normalized_duplicate_block",
       "templated_block_candidate"
     ],
-    "semantic_raw_candidates": 759,
-    "semantic_detector_downgraded_candidates": 656,
+    "semantic_raw_candidates": 760,
+    "semantic_detector_downgraded_candidates": 657,
     "semantic_untriaged_candidates": 0,
     "semantic_needs_confirmation_candidates": 0,
     "semantic_rewrite_candidates": 0,
@@ -256,7 +256,7 @@
     "source": "skill-content-audit.json#root_content",
     "readiness_scope": "agent-facing-root-content",
     "strict_ready_basis": "root-strict-v5",
-    "source_fingerprint": "86f29e6c38bf507a3d1d1203294ace274d2c4ce4752a1adfa36df81ce1dd5b75",
+    "source_fingerprint": "cdd20f2b260269958fa4d6adcea7e99023cd031c56ebad67472917c68ab231f1",
     "source_fingerprint_document_count": 412,
     "agent_facing_root_documents": 412,
     "foundation_compact_capabilities": 135,
@@ -296,16 +296,16 @@
       "long_root_example_candidate",
       "context_free_organization_policy_candidate"
     ],
-    "semantic_raw_candidates": 45,
+    "semantic_raw_candidates": 43,
     "semantic_untriaged_candidates": 0,
     "semantic_needs_confirmation_candidates": 0,
     "semantic_rewrite_candidates": 0,
-    "semantic_resolved_candidates": 45,
+    "semantic_resolved_candidates": 43,
     "semantic_unresolved_candidates": 0,
     "semantic_p0_p1_unresolved_candidates": 0,
     "semantic_fixed_number_unresolved_candidates": 0,
-    "semantic_disposition_configured": 45,
-    "semantic_disposition_applied": 45,
+    "semantic_disposition_configured": 43,
+    "semantic_disposition_applied": 43,
     "semantic_disposition_errors": 0,
     "structural_strict_ready": true,
     "semantic_triage_complete": true,
@@ -315,7 +315,7 @@
     "schema_version": 10,
     "reference": {
       "scope": "reference-content",
-      "source_fingerprint": "040339d18afa134b1b80000aea6b4e86b3461b8bc0fa9f8a4f2001f80a7ac212",
+      "source_fingerprint": "5ba250ca3ac71422fa3657b93533915817de1731a98e57d0683ced276461c2a4",
       "strict_ready_basis": "reference-strict-v4",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -323,7 +323,7 @@
     },
     "root": {
       "scope": "agent-facing-root-content",
-      "source_fingerprint": "86f29e6c38bf507a3d1d1203294ace274d2c4ce4752a1adfa36df81ce1dd5b75",
+      "source_fingerprint": "cdd20f2b260269958fa4d6adcea7e99023cd031c56ebad67472917c68ab231f1",
       "strict_ready_basis": "root-strict-v5",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -352,7 +352,7 @@
         "current_source_fingerprints": {
           "actionability_detector_contract": "22966f0ba1ebcd8146ee238e0c2bc79c03a064efd56dcfff8c7eb89d82f9a105",
           "readability_detector_contract": "f224da76c77a25ed73086603711647c0d728bbab7669870224a7031f3a6cca4f",
-          "readability_target_manifest": "0f1291d3bec6d895f6b35239d8efb1932bc3bad3b69863239c562e9980e427bf"
+          "readability_target_manifest": "10c449b72ecdc37c8afa961d3d2bf8b43d5cabe92fc131668c603dd590db8f69"
         },
         "attested_by": null,
         "attested_on": null,
@@ -371,7 +371,7 @@
         "panel_artifact_schema_version": null,
         "required_density_disposition_count": 33,
         "applied_density_disposition_count": 0,
-        "required_readability_disposition_count": 312,
+        "required_readability_disposition_count": 315,
         "applied_readability_disposition_count": 0,
         "required_actionability_disposition_count": 0,
         "applied_actionability_disposition_count": 0,
@@ -489,27 +489,27 @@
     },
     "routing_neutral_isolated_material_binding_sensitivity": {
       "case_count": 203,
-      "full_rereview_deduplicated_capsule_input_bytes_proxy": 133647762,
+      "full_rereview_deduplicated_capsule_input_bytes_proxy": 134102301,
       "fresh_target_count": {
         "min": 2,
-        "sum": 2612,
-        "mean_milli": 12866,
-        "p95": 26,
+        "sum": 2696,
+        "mean_milli": 13280,
+        "p95": 27,
         "max": 48
       },
       "input_ratio_ppm": {
-        "min": 32860,
-        "sum": 24004465,
-        "mean": 118248,
-        "p95": 198502,
-        "max": 318764
+        "min": 32990,
+        "sum": 24818252,
+        "mean": 122257,
+        "p95": 211385,
+        "max": 320547
       },
       "named_isolated_case": {
         "skill_id": "acceptance-criteria-builder",
         "fresh_target_count": 4,
         "carried_forward_target_count": 199,
-        "canonical_capsule_input_bytes_proxy": 6638523,
-        "input_ratio_ppm": 49671
+        "canonical_capsule_input_bytes_proxy": 6661944,
+        "input_ratio_ppm": 49678
       }
     },
     "representative_routing_adjacency_mutation": {
@@ -590,7 +590,7 @@
     {
       "category": "ai-readability-advisory",
       "target": "skill-content-audit.json#ai_readability",
-      "message": "advisory_documents=312; review_as_complex_sentences=687; tighten_sentences=10",
+      "message": "advisory_documents=315; review_as_complex_sentences=690; tighten_sentences=10",
       "severity": "warning"
     }
   ],

@@ -49,7 +49,8 @@ not set severity alone.
   remains unresolved, including actual authorization, payment, cryptographic,
   privacy, migration, or native-system risks. A surface label alone does not
   require another review.
-- Report a **finding** only with a reachable violated contract and consequence.
+- Report a **finding** with its consequence and a reachable failure for a functional defect, an applicable rule and breach for an engineering violation, or equivalent coverage for redundancy.
+- Include exceptional effects in the comparison. Style preferences stay optional.
 - Report an **evidence gap** when a material surface cannot be verified.
 
 Do not manufacture severity from uncertainty.

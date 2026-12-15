@@ -69,7 +69,8 @@ class SkillRoutingRoleTests(unittest.TestCase):
     def test_expanded_mechanisms_preserve_owner_and_anti_triggers(self) -> None:
         cases = load_yaml_file(ROOT / "evals/routing/cases.yaml")["cases"]
         selected = [row for row in cases if row["id"].startswith("expansion-")]
-        self.assertEqual(len(selected), 43)
+        self.assertEqual(len(selected), 60)
+        self.assertEqual(len({row["id"] for row in selected}), 60)
         for row in selected:
             with self.subTest(case=row["id"]):
                 self.assertEqual(_route(row["prompt"], task_id=row["id"]), row["expected"])

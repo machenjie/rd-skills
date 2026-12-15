@@ -38,6 +38,7 @@ from validation_utils import (
     parse_affected_professionalism_context,
     resolve_json_pointer,
     validate_core_contracts,
+    validate_expert_panel_release_manifest,
     validate_principle_acceptance_contract,
 )
 
@@ -84,6 +85,7 @@ PROFESSIONALISM_PRODUCER_ARGV = [
 PROFESSIONALISM_DECLARED_TIMEOUT_SECONDS = 1200
 PROFESSIONALISM_TIMEOUT_SECONDS = 3600
 FORMAL_EVIDENCE_ROOT = ".rd-skills/formal-release"
+PANEL_RUN_ROOT = ".rd-skills/expert-panel"
 FORMAL_PRODUCER_REPORTS_DIRECTORY = "producer-reports"
 FORMAL_HEAD_COMMIT_ENV = "CHANGEFORGE_FORMAL_HEAD_COMMIT"
 PROFESSIONALISM_JSON_REPORT = "reports/professionalism-regression-report.json"
@@ -124,6 +126,7 @@ EXCLUDED_TREE_PREFIXES = (
     ".ruff_cache/",
     ".venv/",
     f"{FORMAL_EVIDENCE_ROOT}/",
+    f"{PANEL_RUN_ROOT}/",
     "dist/",
     "evals/agent-behavior/outputs/",
     "evals/pressure/outputs/",
@@ -161,31 +164,58 @@ def _relative(path: Path, root: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
-def _tree_file_included(relative: str) -> bool:
-    if relative == ".DS_Store" or relative.endswith("/.DS_Store"):
-        return False
-    path = PurePosixPath(relative)
-    if any(part in EXCLUDED_TREE_PARTS for part in path.parts):
-        return False
-    return not any(relative == prefix[:-1] or relative.startswith(prefix) for prefix in EXCLUDED_TREE_PREFIXES)
+class _InputTreeError(ValueError):
+    """The current tree cannot supply a trustworthy digest."""
+
+
+def _panel_run_directories(root: Path) -> list[tuple[int, int]]:
+    identities = []
+    panel = root / PANEL_RUN_ROOT
+    for directory in (panel.parent, panel):
+        try:
+            info = directory.lstat()
+        except FileNotFoundError:
+            break
+        if not stat.S_ISDIR(info.st_mode):
+            raise _InputTreeError(f"{directory.name} must be a real directory")
+        identities.append((info.st_dev, info.st_ino))
+    return identities
 
 
 def input_tree_digest(root: Path) -> dict[str, object]:
     """Digest the input tree while excluding declared generated outputs."""
 
-    digest = hashlib.sha256()
-    count = 0
-    for path in sorted((item for item in root.rglob("*") if item.is_file()), key=lambda item: _relative(item, root)):
-        relative = _relative(path, root)
-        if not _tree_file_included(relative):
-            continue
-        content = path.read_bytes()
-        digest.update(relative.encode("utf-8"))
-        digest.update(b"\0")
-        digest.update(hashlib.sha256(content).digest())
-        digest.update(b"\0")
-        count += 1
-    return {"sha256": digest.hexdigest(), "file_count": count}
+    def fail_walk(error: OSError) -> None:
+        raise error
+
+    try:
+        before = _panel_run_directories(root)
+        files = []
+        excluded = {prefix.rstrip("/") for prefix in EXCLUDED_TREE_PREFIXES}
+        for parent, directories, names in os.walk(root, onerror=fail_walk):
+            base = Path(parent)
+            prefix = "" if base == root else _relative(base, root) + "/"
+            directories[:] = [
+                name for name in directories
+                if name not in EXCLUDED_TREE_PARTS and prefix + name not in excluded
+            ]
+            for name in names:
+                relative = prefix + name
+                if name == ".DS_Store" or name in EXCLUDED_TREE_PARTS or relative in excluded:
+                    continue
+                if (base / name).is_file():
+                    files.append(relative)
+        digest = hashlib.sha256()
+        for relative in sorted(files):
+            digest.update(relative.encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(hashlib.sha256((root / relative).read_bytes()).digest())
+            digest.update(b"\0")
+        if before != _panel_run_directories(root):
+            raise _InputTreeError("panel run directory changed during tree digest")
+        return {"sha256": digest.hexdigest(), "file_count": len(files)}
+    except OSError as exc:
+        raise _InputTreeError("cannot read the complete input tree") from exc
 
 
 def _file_snapshot(path: Path) -> dict[str, object]:
@@ -270,6 +300,13 @@ def _git_head_with_clean_tracked_tree(
         raise ValueError(
             "formal release requires the captured HEAD and a clean tracked tree"
         )
+    if expected_head is None:
+        panel = subprocess.run(
+            ["git", "ls-files", "-z", "--", PANEL_RUN_ROOT],
+            cwd=root, capture_output=True, env=environment,
+        )
+        if panel.returncode or panel.stdout:
+            raise ValueError(f"cannot exclude tracked inputs under {PANEL_RUN_ROOT}")
     return current
 
 
@@ -476,10 +513,10 @@ def _prepare_formal_evidence_scene(root: Path, head_commit: str) -> None:
 
 
 def _prepare_formal_producer_reports_directory(
-    root: Path, head_commit: str
+    root: Path, head_commit: str, *, create: bool
 ) -> Path:
     directory = _formal_producer_reports_directory(root, head_commit)
-    descriptor = _safe_directory_fd(root, directory, create=True)
+    descriptor = _safe_directory_fd(root, directory, create=create)
     try:
         for name in os.listdir(descriptor):
             metadata = os.stat(
@@ -502,8 +539,10 @@ def _formal_report_path_overrides(
     root: Path,
     head_commit: str,
     producers: list[dict[str, Any]],
+    *,
+    create: bool = True,
 ) -> tuple[Path, dict[str, Path]]:
-    staging = _prepare_formal_producer_reports_directory(root, head_commit)
+    staging = _prepare_formal_producer_reports_directory(root, head_commit, create=create)
     overrides: dict[str, Path] = {}
     for producer in producers:
         for logical_path in [
@@ -1304,6 +1343,7 @@ def _evaluate_outcomes(
     authority_values: dict[str, object],
     *,
     report_path_overrides: dict[str, Path] | None = None,
+    formal_evidence_head_commit: str | None = None,
 ) -> tuple[list[dict[str, object]], dict[str, dict[str, object]]]:
     results: list[dict[str, object]] = []
     by_id: dict[str, dict[str, object]] = {}
@@ -1321,12 +1361,12 @@ def _evaluate_outcomes(
             else:
                 if source not in report_cache:
                     try:
-                        report_cache[source] = json.loads(
-                            (report_path_overrides or {})
-                            .get(source, root / source)
-                            .read_text(encoding="utf-8")
+                        path = (
+                            root / source if report_path_overrides is None
+                            else report_path_overrides[source]
                         )
-                    except (OSError, UnicodeError, json.JSONDecodeError):
+                        report_cache[source] = json.loads(path.read_text(encoding="utf-8"))
+                    except (KeyError, OSError, UnicodeError, json.JSONDecodeError):
                         report_cache[source] = None
                 document = report_cache[source]
             expected, expected_from = _expected_value(predicate, authority_values)
@@ -1335,6 +1375,19 @@ def _evaluate_outcomes(
             try:
                 actual = resolve_json_pointer(document, predicate["pointer"])
                 passed = evaluate_operator(actual, predicate["operator"], expected)
+                if (
+                    passed and formal_evidence_head_commit is not None
+                    and outcome["id"] == "professionalism-formal-release-ready"
+                    and source == PROFESSIONALISM_JSON_REPORT
+                    and predicate["pointer"] == (
+                        "/expert_panel_release_manifest/verification_toolchain/head_commit_matches_current"
+                    )
+                ):
+                    passed = not validate_expert_panel_release_manifest(
+                        document["expert_panel_release_manifest"],
+                        require_current=True,
+                        expected_head_commit=formal_evidence_head_commit,
+                    )
                 actual_metadata = _actual_metadata(actual)
             except (TypeError, ValueError):
                 actual_metadata = None
@@ -1538,6 +1591,7 @@ def evaluate(
         producers_by_id,
         authority_values,
         report_path_overrides=report_path_overrides,
+        formal_evidence_head_commit=formal_evidence_head_commit,
     )
     if formal_evidence_head_commit is not None:
         _git_head_with_clean_tracked_tree(
@@ -2551,11 +2605,39 @@ def validate_saved_report(root: Path, report: object) -> list[str]:
     else:
         if input_tree["pre"] != input_tree["post"] or input_tree["unchanged"] is not True:
             errors.append("core principles report records an input tree mutation")
-        if (
-            report["release_projection"]
-            and input_tree["post"] != input_tree_digest(root)
-        ):
-            errors.append("core principles report input tree digest is stale")
+        if report["release_projection"]:
+            try:
+                if input_tree["post"] != input_tree_digest(root):
+                    errors.append("core principles report input tree digest is stale")
+            except _InputTreeError as exc:
+                return [str(exc)]
+    if isinstance(contract, dict) and validate_principle_acceptance_contract(contract, root):
+        errors.append("core principles report references an invalid outcome contract")
+        return errors[:MAX_SAVED_REPORT_SCHEMA_ERRORS]
+    overrides = None
+    head = report.get("formal_evidence_head_commit")
+    if head is None and isinstance(contract, dict) and _canonical_formal_evidence_enabled(
+        contract, release_projection=report["release_projection"]
+    ):
+        return ["formal report requires the captured HEAD"]
+    if head is not None:
+        if not isinstance(contract, dict):
+            return ["formal report requires a valid outcome contract"]
+        try:
+            if _git_head_with_clean_tracked_tree(root) != head:
+                return ["formal report HEAD differs from the current commit"]
+            _validate_complete_formal_evidence_scene(root, head)
+            _, overrides = _formal_report_path_overrides(
+                root, head, contract["principle_acceptance_contract"]["producers"], create=False
+            )
+        except (OSError, ValueError) as exc:
+            return [str(exc)]
+
+    def artifact_exists(path: str) -> bool:
+        if overrides is None:
+            return (root / path).is_file()
+        return path in overrides and overrides[path].is_file()
+
     principles = report["principles"] if isinstance(report["principles"], list) else []
     authoring = "pass" if principles and all(item.get("authoring_status") == "pass" for item in principles if isinstance(item, dict)) and len(principles) == 15 else "fail"
     formal = "pass" if authoring == "pass" and all(item.get("formal_release_status") == "pass" for item in principles if isinstance(item, dict)) and len(principles) == 15 else "blocked"
@@ -2595,7 +2677,7 @@ def validate_saved_report(root: Path, report: object) -> list[str]:
                 errors.append("core principles report artifact schema is invalid")
                 continue
             path = artifact.get("path")
-            if not isinstance(path, str) or not (root / path).is_file():
+            if not isinstance(path, str) or not artifact_exists(path):
                 errors.append(f"core principles producer report is missing: {path!r}")
             if producer.get("status") == "pass" and (
                 artifact.get("fresh") is not True
@@ -2612,7 +2694,7 @@ def validate_saved_report(root: Path, report: object) -> list[str]:
                 errors.append("core principles release report schema is invalid")
                 continue
             path = artifact.get("path")
-            if not isinstance(path, str) or not (root / path).is_file():
+            if not isinstance(path, str) or not artifact_exists(path):
                 errors.append(
                     f"core principles release report is missing: {path!r}"
                 )
@@ -2625,10 +2707,6 @@ def validate_saved_report(root: Path, report: object) -> list[str]:
                     f"{path}"
                 )
     if isinstance(contract, dict):
-        contract_errors = validate_principle_acceptance_contract(contract, root)
-        if contract_errors:
-            errors.append("core principles report references an invalid outcome contract")
-            return errors[:MAX_SAVED_REPORT_SCHEMA_ERRORS]
         if report["contract_errors"]:
             errors.append("core principles report preserves stale contract errors")
         acceptance = contract.get("principle_acceptance_contract", {})
@@ -2739,6 +2817,8 @@ def validate_saved_report(root: Path, report: object) -> list[str]:
                 acceptance.get("outcomes", []),
                 producer_by_id,
                 authority_values,
+                report_path_overrides=overrides,
+                formal_evidence_head_commit=head,
             )
             if report["outcomes"] != expected_outcomes:
                 errors.append("core principles report outcome predicates are stale or inconsistent")
@@ -2857,19 +2937,18 @@ def main(argv: list[str] | None = None) -> int:
             release_projection=args.gate == "formal-release",
             formal_evidence_head_commit=formal_evidence_head_commit,
         )
-    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
-        report = _invalid_report(
-            root,
-            None,
-            [str(exc)],
-            release_projection=args.gate == "formal-release",
-        )
-    if formal_evidence_enabled and not formal_scene_ready:
-        print(
-            "eval-core-principles: formal evidence capture failed before execution",
-            file=sys.stderr,
-        )
+    except _InputTreeError as exc:
+        print(f"eval-core-principles: {exc}", file=sys.stderr)
         return 1
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+        if formal_evidence_enabled and not formal_scene_ready:
+            print("eval-core-principles: formal evidence capture failed before execution", file=sys.stderr)
+            return 1
+        try:
+            report = _invalid_report(root, None, [str(exc)], release_projection=formal_evidence_enabled)
+        except _InputTreeError as tree_error:
+            print(f"eval-core-principles: {tree_error}", file=sys.stderr)
+            return 1
     try:
         write_reports(
             root,

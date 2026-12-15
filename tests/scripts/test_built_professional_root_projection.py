@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -933,7 +934,9 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
                         self.assertNotIn(forbidden, rendered)
                 self.assertEqual(source_root, source_path.read_text(encoding="utf-8"))
 
-    def test_compiled_layer3_projection_has_no_jit_control_and_keeps_references(self) -> None:
+    @mock.patch.object(BUILD, "authoritative_build_input_snapshot")
+    def test_compiled_layer3_projection_has_no_jit_control_and_keeps_references(self, snapshot) -> None:
+        snapshot.side_effect = AssertionError("projection attempted to rescan build inputs")
         registries = BUILD._load_registries()
         items = [
             *[
@@ -945,6 +948,8 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
             ],
             *BUILD._load_items("domain", registries["domain"]),
         ]
+        with self.assertRaisesRegex(BUILD.BuildError, "build marker is malformed"):
+            BUILD._render_layer3_reference(items[0], "")
         for item in items:
             with self.subTest(skill=item.name):
                 rendered = BUILD._render_layer3_reference(item)

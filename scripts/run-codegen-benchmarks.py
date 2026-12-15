@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 from codegen_benchmark_manifest import EXPECTED_BENCHMARKS
-from validation_utils import relpath
+from validation_utils import CONTEXT_BUDGET_MODEL, _json_object_without_duplicate_keys, relpath
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -442,6 +442,81 @@ def _candidate_dirs(
     return {}
 
 
+TRIAL_BINDINGS = ("task", "model", "settings", "repo", "tools", "grader")
+TRIAL_ISSUES = (
+    "functional", "unsupported_behavior", "lost_obligation", "module_language",
+    "boundary", "stale_context", "weakened_checks", "false_rejection", "readability",
+)
+
+
+def summarize_trials(rows: object) -> dict:
+    """Describe one matched population of caller-provided counts, without certifying it."""
+    gate = CONTEXT_BUDGET_MODEL["quality_cost_gate"]
+    missing = gate["not_collected_value"]
+    dynamic = CONTEXT_BUDGET_MODEL["context_taxonomy"]["runtime_dynamic_context"]["classes"]
+    metrics = [*gate["cost_metrics"], *dynamic]
+    identifiers = (*TRIAL_BINDINGS, "pair", "run", "arm", "skills")
+    allowed = {*identifiers, *metrics, "first", "final"}
+    arms = {"baseline": {}, "candidate": {}}
+    runs, bindings = set(), set()
+    revisions = {}
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("expected a non-empty JSON array of trial records")
+    for row in rows:
+        if not isinstance(row, dict) or row.keys() - allowed:
+            raise ValueError("expected trial fields only")
+        for key in identifiers:
+            value = row.get(key)
+            if value == missing or not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_./-]{0,127}", value):
+                raise ValueError(f"missing or invalid trial identifier for {key}")
+        arm, pair = row["arm"], row["pair"]
+        if arm not in arms or pair in arms[arm] or row["run"] in runs:
+            raise ValueError("each pair needs one unique run per baseline and candidate arm")
+        if revisions.setdefault(arm, row["skills"]) != row["skills"]:
+            raise ValueError("Skill revision changed within an arm")
+        for metric in metrics:
+            count = row.get(metric, missing)
+            if count != missing and (type(count) is not int or count < 0):
+                raise ValueError(f"{metric} must be a nonnegative count or {missing}")
+        for phase in ("first", "final"):
+            issues = row.get(phase, missing)
+            if issues != missing and (
+                not isinstance(issues, list) or any(item not in TRIAL_ISSUES for item in issues)
+                or len(set(issues)) != len(issues)
+            ):
+                raise ValueError(f"{phase} needs distinct issue categories or {missing}")
+        bindings.add(tuple(row[key] for key in TRIAL_BINDINGS))
+        runs.add(row["run"])
+        arms[arm][pair] = row
+    if len(bindings) != 1 or len(set(revisions.values())) != 2:
+        raise ValueError("hold task, model, settings, repo, tools and grader fixed across two distinct Skill revisions")
+    if arms["baseline"].keys() != arms["candidate"].keys() or len(arms["baseline"]) < 2:
+        raise ValueError("at least two complete matched pairs are required")
+
+    def arm_summary(records):
+        summary = {}
+        for phase in ("first", "final"):
+            observations = [row.get(phase, missing) for row in records]
+            summary[phase] = missing if missing in observations else {
+                "trials_with_issues": sum(bool(issues) for issues in observations),
+                "trials_by_issue": {
+                    issue: sum(issue in issues for issues in observations) for issue in TRIAL_ISSUES
+                },
+            }
+        totals = {}
+        for metric in metrics:
+            counts = [row.get(metric, missing) for row in records]
+            totals[metric] = missing if missing in counts else sum(counts)
+        return {**summary, "declared_totals": totals}
+
+    return {
+        "matched_pairs": len(arms["baseline"]),
+        "live_evidence_status": missing,
+        "verdict": gate["missing_evidence_verdict"],
+        "arms": {arm: arm_summary(pairs.values()) for arm, pairs in arms.items()},
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--category", choices=sorted(EXPECTED_BENCHMARKS))
@@ -462,12 +537,28 @@ def main(argv: list[str] | None = None) -> int:
         help="Evaluate selected benchmarks against <root>/<category>/<benchmark> directories.",
     )
     parser.add_argument("--list", action="store_true", help="List selected benchmarks and exit.")
+    parser.add_argument("--summarize-trials", type=Path, metavar="FILE",
+                        help="Summarize matched aggregate-only trial records without executing candidates.")
     parser.add_argument(
         "--stage-log-dir",
         type=Path,
         help="Write machine-readable per-stage logs for one selected benchmark.",
     )
     args = parser.parse_args(argv)
+    if args.summarize_trials is not None:
+        if any(value is not None and value is not False for key, value in vars(args).items()
+               if key != "summarize_trials"):
+            parser.error("--summarize-trials must be used alone")
+        try:
+            rows = json.loads(args.summarize_trials.read_text(encoding="utf-8"),
+                              object_pairs_hook=_json_object_without_duplicate_keys)
+        except (OSError, ValueError, RecursionError):
+            parser.error("cannot read trial JSON with unique keys")
+        try:
+            print(json.dumps(summarize_trials(rows), indent=2, sort_keys=True))
+        except ValueError as exc:
+            parser.error(str(exc))
+        return 0
 
     cases = _select_cases(args)
     try:

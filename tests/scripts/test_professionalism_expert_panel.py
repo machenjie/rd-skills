@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import io
 import json
 import os
 import subprocess
@@ -485,7 +486,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
     ) -> dict[str, str]:
 
         def current_validation(
-            panel_kind, *, review_id, decided_on, attestation_selector
+            panel_kind, *, review_id, decided_on, attestation_selector, content_audit=None
         ):
             self.assertEqual("storage-fixture", review_id)
             self.assertEqual("2026-08-10", decided_on)
@@ -600,6 +601,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
             review_id,
             decided_on,
             attestation_selector,
+            content_audit=None,
         ):
             self.assertEqual(panel_kind, actual_panel_kind)
             self.assertEqual("storage-fixture", review_id)
@@ -1472,6 +1474,68 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "formal.*pending"):
                 self._validate_storage(root, formal=True)
+
+    def test_release_storage_uses_one_staged_audit_for_both_content_axes(self) -> None:
+        panel = REGRESSION.expert_panel
+        header = json.dumps({
+            "schema_version": panel.panel_attestation.ATTESTATION_SCHEMA_VERSION,
+            "review_id": "staged-review", "decided_on": "2026-08-10",
+        }).encode()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._storage_repo(root, tracked={
+                "reports/skill-content-audit.json": b"poisoned tracked report",
+                panel.panel_attestation.READABILITY_ATTESTATION_PATH: header,
+                panel.panel_attestation.SEMANTIC_DISPOSITION_ATTESTATION_PATH: header,
+            })
+            staging = root / "producer-reports"
+            staging.mkdir()
+            for name in ("skill-professionalism-eval", "skill-professionalism-depth",
+                         "professional-coverage-matrix"):
+                (staging / f"{name}.json").write_text('{"execution_scope":{"mode":"full"}}')
+            (staging / "professional-benchmarks-report.json").write_text("{}")
+            (staging / "professional-agent-samples-report.json").write_text(
+                '{"strict":true,"promoted_only":true,"candidates_only":false}'
+            )
+            audit = staging / "skill-content-audit.json"
+            arguments = ["--reports-dir", str(staging), "--release-projection"]
+            with (
+                mock.patch.object(REGRESSION, "ROOT", root),
+                mock.patch.object(panel, "ROOT", root),
+                mock.patch.object(REGRESSION, "_reports", wraps=REGRESSION._reports) as load,
+                mock.patch.object(panel, "prepare_packet", return_value={
+                    "source_fingerprints": {}, "panel_contract": {},
+                }) as readability,
+                mock.patch.object(panel, "_readability_target_authorities", return_value={}),
+                mock.patch.object(panel, "_semantic_fixed_current_validation",
+                                  return_value=({}, "a" * 64)) as semantic,
+                mock.patch.object(panel.panel_attestation, "parse_attestation_bytes"),
+                mock.patch.object(sys, "stderr", io.StringIO()) as errors,
+            ):
+                audit.write_text('{"source":"staging"}')
+                # The unrelated Professional attestation is deliberately absent.
+                self.assertEqual(1, REGRESSION.main(arguments))
+                self.assertIn("professional-completeness=missing", errors.getvalue())
+                load.assert_called_once_with(staging)
+                staged = semantic.call_args.kwargs["audit"]
+                self.assertEqual({"source": "staging"}, staged)
+                self.assertIs(staged, readability.call_args.kwargs["audit"])
+                for value in ("{}", "null", "bad"):
+                    audit.write_text(value)
+                    self.assertEqual(1, REGRESSION.main(arguments))
+                audit.unlink()
+                self.assertEqual(1, REGRESSION.main(arguments))
+                semantic.assert_called_once()
+                readability.assert_called_once()
+
+    def test_promotion_cannot_use_injected_content_audit(self) -> None:
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "promotion.*audit"):
+            PANEL._current_attestation_validation(
+                PANEL.READABILITY_PANEL_KIND,
+                review_id="staged-review", decided_on="2026-08-10",
+                attestation_selector={}, promotion_decision_path=Path("decision.json"),
+                content_audit={"source": "staging"},
+            )
 
     def test_formal_producer_invokes_storage_validation_once(self) -> None:
         for formal, arguments in (
@@ -4037,6 +4101,9 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
         schema3_filter = copy.deepcopy(
             targets[0]["routing_adjacency"]["document_frequency_filter"]
         )
+        schema3_selection = copy.deepcopy(
+            targets[0]["routing_adjacency"]["required_candidate_selection"]
+        )
         legacy = PANEL.PROFESSIONAL_HISTORICAL_NEGATIVE_ROUTE_MATCH_VERSION
         bases, historical_filter = PANEL._professional_catalog_adjacency_features(
             targets, include_historical_alias=True, negative_route_match_version=legacy
@@ -4051,6 +4118,7 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
                 ranking, registry_declared_skills=[], source_declared_skills=[]
             )
             target["routing_adjacency"].update(
+                required_candidate_selection=PANEL._professional_adjacency_selection_contract_v2(),
                 document_frequency_filter=copy.deepcopy(historical_filter),
                 full_catalog_ranking=ranking,
                 full_catalog_ranking_fingerprint=PANEL._canonical_json_sha256(ranking),
@@ -4065,16 +4133,21 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
                 root=ROOT,
             )
         self.assertNotEqual(schema3_filter, historical_filter)
-        mixed_version = copy.deepcopy(packet)
-        mixed_target = mixed_version["professional_targets"][0]
-        mixed_target["routing_adjacency"]["document_frequency_filter"] = schema3_filter
-        mixed_target.pop("package_fingerprint")
-        mixed_target["package_fingerprint"] = PANEL._canonical_json_sha256(mixed_target)
-        mixed_version["source_fingerprints"]["professional_packages"] = (
-            PANEL._canonical_json_sha256(mixed_version["professional_targets"])
-        )
-        with self.assertRaisesRegex(PANEL.PanelReviewError, "document_frequency_filter is stale"):
-            PANEL._validate_professional_completeness_packet_v2(mixed_version)
+        for field, current in (
+            ("document_frequency_filter", schema3_filter),
+            ("required_candidate_selection", schema3_selection),
+        ):
+            with self.subTest(field=field):
+                mixed_version = copy.deepcopy(packet)
+                mixed_target = mixed_version["professional_targets"][0]
+                mixed_target["routing_adjacency"][field] = current
+                mixed_target.pop("package_fingerprint")
+                mixed_target["package_fingerprint"] = PANEL._canonical_json_sha256(mixed_target)
+                mixed_version["source_fingerprints"]["professional_packages"] = (
+                    PANEL._canonical_json_sha256(mixed_version["professional_targets"])
+                )
+                with self.assertRaisesRegex(PANEL.PanelReviewError, f"{field} is stale"):
+                    PANEL._validate_professional_completeness_packet_v2(mixed_version)
         with tempfile.TemporaryDirectory(dir=ROOT) as raw:
             root = Path(raw)
             packet_path = root / "packet.json"

@@ -163,7 +163,9 @@ There are 659 indexed References and one unindexed authoring template.
 The current route/admission corpus contains 324 canonical route entries,
 62 capability entries and 530 admissions: 110 Professional, 348 Foundation,
 and 72 Domain. These are corpus sizes, not a claim that the final full suite passed.
-The codegen validator accepts 82 definitions, including 32 assertion-backed cases.
+That checkpoint had 82 definitions, including 32 assertion-backed cases.
+The [current suite](../evals/codegen/README.md) adds the sample window
+contract, bringing the totals to 83 definitions and 33 assertion-backed cases.
 
 The installer recognizes exact frozen historical `runtime-26` and `runtime-27`
 ownership. Current `runtime-coverage-v1` has a distinct identity despite sharing

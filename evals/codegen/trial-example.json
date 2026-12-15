@@ -1,0 +1,38 @@
+[
+  {
+    "task": "backend/sample-window-contract", "model": "model-1", "settings": "high-v1",
+    "repo": "fixture-1", "tools": "tools-1", "grader": "rubric-1",
+    "arm": "baseline", "skills": "old", "pair": "a", "run": "a1",
+    "first": ["unsupported_behavior", "module_language"], "final": [],
+    "tokens": 8000, "turns": 6, "elapsed_ms": 90000,
+    "repository_reads": 1100, "diff": 400, "command_output": 600,
+    "tool_system_prompt": 2000, "conversation_history": 1300
+  },
+  {
+    "task": "backend/sample-window-contract", "model": "model-1", "settings": "high-v1",
+    "repo": "fixture-1", "tools": "tools-1", "grader": "rubric-1",
+    "arm": "candidate", "skills": "new", "pair": "a", "run": "a2",
+    "first": ["lost_obligation"], "final": ["lost_obligation"],
+    "tokens": 6000, "turns": 4, "elapsed_ms": 68000,
+    "repository_reads": 800, "diff": 350, "command_output": 400,
+    "tool_system_prompt": 1800, "conversation_history": 900
+  },
+  {
+    "task": "backend/sample-window-contract", "model": "model-1", "settings": "high-v1",
+    "repo": "fixture-1", "tools": "tools-1", "grader": "rubric-1",
+    "arm": "candidate", "skills": "new", "pair": "b", "run": "b2",
+    "first": [], "final": [],
+    "tokens": 6100, "turns": 4, "elapsed_ms": "not_collected",
+    "repository_reads": 840, "diff": 305, "command_output": 410,
+    "tool_system_prompt": 1800, "conversation_history": 905
+  },
+  {
+    "task": "backend/sample-window-contract", "model": "model-1", "settings": "high-v1",
+    "repo": "fixture-1", "tools": "tools-1", "grader": "rubric-1",
+    "arm": "baseline", "skills": "old", "pair": "b", "run": "b1",
+    "first": ["stale_context"], "final": [],
+    "tokens": 7500, "turns": 5, "elapsed_ms": 86000,
+    "repository_reads": 1050, "diff": 350, "command_output": 520,
+    "tool_system_prompt": 2000, "conversation_history": 1200
+  }
+]

@@ -2,11 +2,16 @@
 
 # Layer 3 Reference Index
 
-Discovery and build-validation index only. During task execution, open
-the exact `references/layer3/<name>.md` file named by the capsule directly.
-Do not read this index first or preload it as a catalog.
+Discovery and build checks only. Open assigned files directly. Do not preload this index.
 
 - [logging-error-handling](logging-error-handling.md)
 - [observability](observability.md)
 - [secret-configuration-security](secret-configuration-security.md)
 - [audit-evidence-integrity](audit-evidence-integrity.md)
+- [repository-context-map](repository-context-map.md)
+- [repository-impact-inspection](repository-impact-inspection.md)
+- [language-idiom-enforcement](language-idiom-enforcement.md)
+- [minimal-correct-implementation](minimal-correct-implementation.md)
+- [code-clarity-maintainability](code-clarity-maintainability.md)
+- [code-element-professionalism](code-element-professionalism.md)
+- [failure-contract-design](failure-contract-design.md)

@@ -981,9 +981,7 @@ def _write_layer3_references(
         "",
         "# Layer 3 Reference Index",
         "",
-        "Discovery and build-validation index only. During task execution, open",
-        "the exact `references/layer3/<name>.md` file named by the capsule directly.",
-        "Do not read this index first or preload it as a catalog.",
+        "Discovery and build checks only. Open assigned files directly. Do not preload this index.",
         "",
     ]
     for name in selected_names:
@@ -1442,14 +1440,11 @@ def _render_layer3_reference(
     item: SkillItem,
     build_identity: str | None = None,
 ) -> str:
-    if build_identity is None:
-        build_identity = _runtime_build_identity(
-            authoritative_build_input_snapshot(ROOT)
-        )
-    try:
-        runtime_asset_build_identity_bytes(build_identity)
-    except ValueError as exc:
-        raise BuildError("Layer 3 Runtime build marker is malformed") from exc
+    if build_identity is not None:
+        try:
+            runtime_asset_build_identity_bytes(build_identity)
+        except ValueError as exc:
+            raise BuildError("Layer 3 Runtime build marker is malformed") from exc
     body = _render_targeted_reference_section(
         item.body.strip(),
         _item_reference_contracts(item.registry, item.name, item.name),

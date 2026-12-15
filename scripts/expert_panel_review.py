@@ -1098,32 +1098,45 @@ def _canonical_json_sha256(value: object) -> str:
     ).hexdigest()
 
 
-def _path_record(path: Path, *, root: Path, label: str) -> dict[str, str]:
+def _review_material_record(
+    path: Path, *, root: Path, label: str
+) -> dict[str, Any]:
+    """Bind the reviewed text and its digest to one stable read."""
+
     resolved_root = root.resolve()
     resolved = path.resolve()
     try:
         relative = resolved.relative_to(resolved_root).as_posix()
     except ValueError as exc:
         raise PanelReviewError(f"{label} escapes the repository") from exc
-    if not resolved.is_file():
-        raise PanelReviewError(f"{label} is missing: {relative}")
-    return {"path": relative, "sha256": hashlib.sha256(resolved.read_bytes()).hexdigest()}
-
-
-def _review_material_record(
-    path: Path, *, root: Path, label: str
-) -> dict[str, Any]:
-    """Bind complete UTF-8 review material while retaining a stable file digest."""
-
-    record = _path_record(path, root=root, label=label)
     try:
-        content = path.resolve().read_text(encoding="utf-8")
+        initial = resolved.lstat()
+        if not stat.S_ISREG(initial.st_mode):
+            raise PanelReviewError(f"{label} is missing: {relative}")
+        identity = reviewer_manifest._file_identity(initial)
+        with resolved.open("rb") as stream:
+            if reviewer_manifest._file_identity(os.fstat(stream.fileno())) != identity:
+                raise PanelReviewError(f"{label} changed before reading")
+            raw = stream.read()
+            after = os.fstat(stream.fileno())
+        if (
+            len(raw) != initial.st_size
+            or reviewer_manifest._file_identity(after) != identity
+            or reviewer_manifest._file_identity(resolved.lstat()) != identity
+            or path.resolve() != resolved
+        ):
+            raise PanelReviewError(f"{label} changed during reading")
+        content = raw.decode("utf-8")
+    except FileNotFoundError as exc:
+        raise PanelReviewError(f"{label} is missing: {relative}") from exc
     except (OSError, UnicodeError) as exc:
         raise PanelReviewError(f"{label} is not readable UTF-8") from exc
-    if hashlib.sha256(content.encode("utf-8")).hexdigest() != record["sha256"]:
-        raise PanelReviewError(f"{label} UTF-8 content does not match its byte digest")
+    # Universal-newline decoding previously rejected any byte-changing CR normalization.
+    if "\r" in content:
+        raise PanelReviewError(f"{label} UTF-8 content must use LF line endings")
     return {
-        **record,
+        "path": relative,
+        "sha256": hashlib.sha256(raw).hexdigest(),
         "line_count": len(content.splitlines()),
         "content": content,
     }
@@ -10410,9 +10423,9 @@ def _professional_v2_projection_from_v3(
     panel_contract["adjacency_contract"][
         "required_candidate_selection"
     ] = copy.deepcopy(historical_selection)
-    projected_targets = []
-    for target in base_targets:
-        projected = copy.deepcopy(target)
+    # _professional_v3_base_targets already owns a deep copy of each target.
+    projected_targets = base_targets
+    for projected in projected_targets:
         projected["package_fingerprint"] = (
             _canonical_json_sha256(
                 professional_carry.professional_candidate_material_binding(
@@ -10422,7 +10435,6 @@ def _professional_v2_projection_from_v3(
             if "entry_fingerprint" not in projected["registry"]
             else _canonical_json_sha256(projected)
         )
-        projected_targets.append(projected)
     return {
         "schema_version": PROFESSIONAL_COMPLETENESS_SCHEMA_VERSION,
         "kind": PROFESSIONAL_COMPLETENESS_PACKET_KIND,
@@ -17559,11 +17571,16 @@ def _current_attestation_validation(
     attestation_selector: dict[str, Any],
     promotion_decision_path: Path | None = None,
     promotion_source_bytes: bytes | None = None,
+    content_audit: dict[str, Any] | None = None,
 ) -> tuple[
     str,
     dict[str, Any],
     Callable[[dict[str, Any]], None],
 ]:
+    if content_audit is not None and (
+        promotion_decision_path is not None or promotion_source_bytes is not None
+    ):
+        raise PanelReviewError("promotion cannot substitute its source audit")
     if panel_kind == PROFESSIONAL_COMPLETENESS_PANEL_KIND:
         if promotion_decision_path is not None:
             if not isinstance(promotion_source_bytes, bytes):
@@ -17646,7 +17663,7 @@ def _current_attestation_validation(
             ),
             "expected_professional_current_bindings": current_authority,
         }, lambda _value: None
-    audit = _json_object(
+    audit = content_audit if content_audit is not None else _json_object(
         ROOT / "reports" / "skill-content-audit.json",
         label="current content audit",
     )

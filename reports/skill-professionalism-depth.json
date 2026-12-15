@@ -1034,9 +1034,9 @@
       "path": "src/professional-skills/ai-code-review-refactor/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 68
+      "line_count": 74
     },
     {
       "name": "change-documentation-gate",
@@ -2254,9 +2254,9 @@
       "path": "src/foundation/capabilities/minimal-correct-implementation/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 3,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 50
+      "line_count": 54
     },
     {
       "name": "repository-context-map",
@@ -2264,7 +2264,7 @@
       "path": "src/foundation/capabilities/repository-context-map/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
+      "decision_rule_count": 8,
       "gotcha_count": 4,
       "line_count": 59
     },

@@ -1899,6 +1899,63 @@ Route current work to `candidate-a`.
         with self.assertRaisesRegex(PANEL.PanelReviewError, "rubric"):
             PANEL.validate_packet(packet)
 
+    def test_material_uses_one_utf8_read_for_digest_and_content(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "project"
+            root.mkdir()
+            source = root / "source.md"
+            link = root / "alias.md"
+            link.symlink_to(source)
+            text = "边界\nEvidence\n"
+            source.write_bytes(text.encode())
+            with mock.patch.object(Path, "open", autospec=True, side_effect=Path.open) as opened:
+                record = PANEL._review_material_record(link, root=root, label="fixture")
+            self.assertEqual(1, opened.call_count)
+            self.assertEqual({
+                "path": source.name, "content": text, "line_count": 2,
+                "sha256": hashlib.sha256(text.encode()).hexdigest(),
+            }, record)
+            for raw in (b"bad\xff", b"a\rb", b"a\r\nb"):
+                source.write_bytes(raw)
+                with self.subTest(raw=raw), self.assertRaisesRegex(PANEL.PanelReviewError, "UTF-8"):
+                    PANEL._review_material_record(link, root=root, label="fixture")
+            source.unlink()
+            with self.assertRaisesRegex(PANEL.PanelReviewError, "missing"):
+                PANEL._review_material_record(link, root=root, label="fixture")
+            outside = root.parent / "outside"
+            outside.write_bytes(b"outside")
+            source.symlink_to(outside)
+            with self.assertRaisesRegex(PANEL.PanelReviewError, "escapes"):
+                PANEL._review_material_record(link, root=root, label="fixture")
+
+    def test_material_rejects_edits_and_retargeted_links_during_read(self) -> None:
+        for change in ("edit", "retarget"):
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                source = root / "source.md"
+                source.write_bytes(b"abc")
+                other = root / "other.md"
+                other.write_bytes(b"abc")
+                link = root / "alias.md"
+                link.symlink_to(source)
+                original = Path.open
+
+                @contextmanager
+                def replace_after_read(path, *args, **kwargs):
+                    with original(path, *args, **kwargs) as stream:
+                        yield stream
+                    if change == "edit":
+                        with original(source, "wb") as writer:
+                            writer.write(b"xyz")
+                    else:
+                        link.unlink()
+                        link.symlink_to(other)
+
+                with mock.patch.object(Path, "open", replace_after_read), self.assertRaisesRegex(
+                    PANEL.PanelReviewError, "changed"
+                ):
+                    PANEL._review_material_record(link, root=root, label="fixture")
+
     def test_professional_packet_covers_every_non_control_package_and_reference(self) -> None:
         packet = professional_support._bootstrap_packet()
         PANEL.validate_packet(packet)

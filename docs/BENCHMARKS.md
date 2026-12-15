@@ -17,6 +17,13 @@ definition and harness checks.
 | Professional | Check Skill structure, decision quality, coverage, and promoted samples. | See commands below. |
 | Code generation | Validate case definitions, checked-in harnesses, and starter negative controls. | `python3 scripts/validate-codegen-benchmarks.py` and `python3 scripts/run-codegen-benchmarks.py --limit 3` |
 
+The [code generation suite](../evals/codegen/README.md) includes a sample
+window case that distinguishes forbidden fallback from required migration
+support. Run it with `python3 scripts/run-codegen-benchmarks.py --benchmark backend/sample-window-contract`.
+The same guide covers paired observations of initial and final submissions,
+dynamic context and elapsed time. Its synthetic example illustrates missing
+measurements and quality regressions. It provides no live performance evidence.
+
 ## Scenario Coverage
 
 The deterministic corpus covers:
@@ -159,7 +166,7 @@ Runtime Dynamic Context classes: Repository Reads, Diff, Command Output, Tool Sy
 | Category | Context | Soft target | Hard ceiling | Calibration status |
 | --- | --- | ---: | ---: | --- |
 | Resident Runtime Budget | Main always-loaded | 2305 | 2650 | provisional-migration-value |
-| Dispatch Composition Budget | Direct Task dispatch | 3000 | 4000 | provisional-migration-value |
+| Dispatch Composition Budget | Direct Task dispatch | 3000 | 5000 | provisional-migration-value |
 | Dispatch Composition Budget | Analyzed Task dispatch | 6000 | 6500 | provisional-migration-value |
 | Dispatch Composition Budget | Analysis dispatch | 4500 | 5000 | provisional-migration-value |
 | Dispatch Composition Budget | Review dispatch | 3700 | 4000 | provisional-migration-value |

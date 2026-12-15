@@ -8,7 +8,7 @@ Select language-native expressions that affect correctness, ownership, failure h
 
 ## High-Value Rules
 
-- **Start from current repository and language authority.** Inspect nearby accepted code, configured compiler or linter rules, supported language version, public conventions, and framework constraints before proposing an idiom.
+- **Resolve conventions per module.** Apply binding team rules, enabled compiler and linter settings, supported versions and public contracts before inferring style from nearby accepted code.
 - **Use types to make invalid states harder to represent.** Prefer the language's established nullability, sum or sealed type, value object, ownership, result, and collection semantics when they clarify the task-local invariant.
 - **Preserve failure and resource semantics.** Choose error propagation, wrapping, cleanup, cancellation, and lifetime patterns that retain actionable context without leaking resources or swallowing control flow.
 - **Respect concurrency conventions with semantic evidence.** Match the runtime's synchronization, task, cancellation, and shared-state model. Measured scheduling or memory-safety questions belong to the performance-safety owner when they affect the change.
@@ -19,7 +19,7 @@ Select language-native expressions that affect correctness, ownership, failure h
 
 ## Anti-Patterns
 
-- Apply a generic language style guide over stronger repository, framework, generated-code, or compatibility evidence.
+- Copy a sibling module's idioms, error model or enabled features across a different build target without checking compatibility.
 - Replace explicit domain meaning with clever syntax, compressed control flow, or an abstraction unfamiliar to the owning codebase.
 - Label code non-idiomatic without naming the semantic risk, authoritative convention, and behavior-preserving alternative.
 

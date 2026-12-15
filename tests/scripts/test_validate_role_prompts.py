@@ -56,7 +56,16 @@ class RolePromptTests(unittest.TestCase):
             ("task-agent", "combine visible Skills"),
             ("task-agent", "authorized write scope"),
             ("task-agent", "fresh targeted validation"),
+            ("task-agent", "one implementation language per module"),
+            ("task-agent", "Legacy secondary languages stay read-only"),
+            ("task-agent", "key input contents even with unchanged status"),
+            ("task-agent", "Preserve existing obligations"),
+            ("task-agent", "Reject weakening tests or safeguards"),
+            ("task-agent", "Self-check the actual diff"),
             ("review-agent", "Never copy/union Task Layer 3"),
+            ("review-agent", "binding engineering violations"),
+            ("review-agent", "proven redundancy"),
+            ("review-agent", "style preferences optional"),
             ("review-agent", "read-only"),
         ):
             with self.subTest(role=role, clause=clause):

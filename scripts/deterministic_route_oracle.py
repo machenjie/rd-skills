@@ -8999,6 +8999,41 @@ def _changed_task_objects_are_test_validation_only(
     return test_object_seen
 
 
+def _integration_action(parsed: _ParsedTaskRequest, signals: tuple[str, ...]) -> bool:
+    """Bind each active integration target to the action that owns its object."""
+
+    for action in parsed.task_actions.actions:
+        if action.object_span is None or action.polarity != EFFECT_CHANGED:
+            continue
+        start = action.verb_span.normalized[0]
+        end = action.object_span.normalized[1]
+        active = _active_knowledge_scopes(parsed.value[start:end])
+        intent = _task_action_intent(" and ".join(active))
+        if not (intent["implementation"] or intent["preparation"]):
+            continue
+        for scope in active:
+            if not any(signal in scope for signal in signals):
+                continue
+            target = scope.removeprefix(action.verb + " ")
+            external = _EXTERNAL_INTEGRATION_SUBJECT_RE.search(target)
+            if external is None:
+                return True
+            # A bare reference can lack a named concern. Check its object
+            # relation as well as the bound concerns before accepting aliases.
+            relation = _classify_external_relation_semantics(
+                target[:external.start()], relation_context="action-object"
+            )
+            if relation.category == "wrapper" or any(
+                binding.action_relation in {"wrapper-reference", "unbound"}
+                for binding in _build_external_effect_scope_bindings(
+                    f"{action.verb} {target}"
+                )
+            ):
+                continue
+            return True
+    return False
+
+
 def _classify_professional_families(
     value: str,
     parsed: _ParsedTaskRequest,
@@ -9281,16 +9316,16 @@ def _classify_professional_families(
         ),
         evidence=("middleware-surface",),
     )
-    integration_subject = any(
-        signal in effect_value
-        for signal in (
-            "external integration",
-            "integration contract",
-            "shared contract",
-            "webhook integration",
-            "payment provider callback",
-        )
+    integration_signals = (
+        "external integration",
+        "integration contract",
+        "shared contract",
+        "webhook integration",
+        "payment provider callback",
     )
+    integration_subject = any(signal in effect_value for signal in integration_signals)
+    if integration_subject and "external integration" in effect_value:
+        integration_subject = _integration_action(parsed, integration_signals)
     add(
         "integration",
         integration_subject,

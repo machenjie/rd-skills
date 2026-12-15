@@ -458,7 +458,11 @@ class RouteOracleInstrumentationTests(unittest.TestCase):
         self,
     ) -> None:
         cases = load_yaml_file(CASES_PATH)["cases"]
-        report = EVAL_ROUTING.evaluate_routes()
+        with mock.patch(
+            "validation_utils._authoritative_build_input_files",
+            side_effect=AssertionError("routing attempted to rescan build inputs"),
+        ):
+            report = EVAL_ROUTING.evaluate_routes()
         self.assertEqual(len(cases), report["case_count"])
         self.assertEqual(len(cases), report["passed_count"])
         self.assertEqual(6, report["schema_version"])

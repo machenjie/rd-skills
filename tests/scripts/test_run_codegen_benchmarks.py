@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib.util
+import io
+import json
 import os
 import shutil
 import subprocess
@@ -31,9 +34,114 @@ def load_runner():
 
 
 RUNNER = load_runner()
+TRIAL_EXAMPLE = ROOT / "evals/codegen/trial-example.json"
 
 
 class CodegenBenchmarkEvidenceTests(unittest.TestCase):
+    def test_window_contract_preserves_required_behavior_and_rejects_extra_behavior(self):
+        case = ROOT / "evals/codegen/backend/sample-window-contract"
+        with tempfile.TemporaryDirectory() as temporary:
+            candidate = Path(temporary)
+            shutil.copytree(case / "starter-repo", candidate, dirs_exist_ok=True)
+
+            def check(*failures):
+                errors = RUNNER._run_assertion_files("backend", case.name, case, candidate)
+                if not failures:
+                    self.assertEqual(errors, [])
+                    return
+                report = "\n".join(errors)
+                for failure in failures:
+                    self.assertIn("FAIL: test_" + failure, report)
+                self.assertNotIn("FAIL: test_normal_v2", report)
+                self.assertNotIn("ERROR:", report)
+
+            check("strict_fields", "unregistered_versions", "failure_identity", "current_policy")
+            shutil.copytree(case / "test-suite/fixtures/passing", candidate, dirs_exist_ok=True)
+            (candidate / "tools/preview.js").write_text('export const previewClient = "archive";\n')
+            check()
+            window = candidate / "sampling/window.py"
+            passing = window.read_text()
+            window.write_text(passing.replace("from sampling import schema", "from .schema import count as parse_count")
+                              .replace("schema.count(", "parse_count("))
+            (candidate / "sampling/README.md").write_text("Window policy\n")
+            (candidate / "sampling/config.json").write_text('{"label": "chart"}')
+            (candidate / "tests").mkdir()
+            (candidate / "tests/test_window.py").write_text("import unittest\n")
+            check()
+            variants = (
+                ('"v2": "sample_count"', '"v2": "sample_count" if "sample_count" in payload else "count"', "strict_fields"),
+                ("schema.count(payload,", 'schema.count(payload or {"sample_count": 1},', "strict_fields"),
+                ('policy["clients"].get(client, [])', '["v1", "v2"]', "unregistered_versions"),
+                ("if version not in", 'if version == "v1" or version not in', "required_migration"),
+                ("except TimeoutError:", "except OSError:", "failure_identity"),
+                ("except TimeoutError:", "except (TimeoutError, RuntimeError):", "failure_identity"),
+                ("raise ValueError", 'schema.count({"count": 1}, "count")\n        raise ValueError', "unregistered_versions"),
+                ("try:", 'if version == "v1":\n        schema.count(payload, "count")\n    try:', "required_migration"),
+                ('policy["timeout_period_ms"]', "40", "current_policy"),
+                ('policy["timeout_period_ms"]', "0", "only_timeout_recovers"),
+                ("return count * period", 'exec("pass")\n    return count * period', "python_module"),
+                ("import json", 'import json\n\ndef hidden():\n    import subprocess\n    subprocess.run(["node", "-e", "1"])', "python_module"),
+            )
+            for before, after, failure in variants:
+                with self.subTest(mutation=after):
+                    self.assertIn(before, passing)
+                    window.write_text(passing.replace(before, after))
+                    check(failure)
+            window.write_text(passing)
+            for relative in ("sampling/helper.sh", "tests/helper.js", "fake/tool.js"):
+                with self.subTest(relative=relative):
+                    helper = candidate / relative
+                    helper.parent.mkdir(exist_ok=True)
+                    helper.write_text("1\n")
+                    check("python_module")
+                    helper.unlink()
+            (candidate / "sampling/legacy.js").write_text('export const legacyVersion = "v2";\n')
+            check("frozen_inputs")
+
+    def test_trial_summary_preserves_first_final_and_missing_costs_without_live_claims(self):
+        with contextlib.redirect_stdout(io.StringIO()) as output, mock.patch.object(RUNNER, "_run_case") as run_case:
+            self.assertEqual(0, RUNNER.main(["--summarize-trials", str(TRIAL_EXAMPLE)]))
+            run_case.assert_not_called()
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["matched_pairs"], 2)
+        self.assertEqual(report["verdict"], "not_enough_evidence")
+        self.assertEqual(report["live_evidence_status"], "not_collected")
+        baseline, candidate = report["arms"]["baseline"], report["arms"]["candidate"]
+        self.assertEqual(baseline["first"]["trials_with_issues"], 2)
+        self.assertEqual(baseline["final"]["trials_with_issues"], 0)
+        self.assertEqual(candidate["final"]["trials_by_issue"]["lost_obligation"], 1)
+        self.assertEqual(candidate["declared_totals"]["tokens"], 12100)
+        self.assertEqual(candidate["declared_totals"]["repository_reads"], 1640)
+        self.assertEqual(candidate["declared_totals"]["elapsed_ms"], "not_collected")
+        rows = json.loads(TRIAL_EXAMPLE.read_text())
+        del rows[0]["first"]
+        self.assertEqual(RUNNER.summarize_trials(rows)["arms"]["baseline"]["first"], "not_collected")
+
+    def test_trial_summary_rejects_mismatched_pairs_and_unstructured_input(self):
+        rows = json.loads(TRIAL_EXAMPLE.read_text())
+        mutations = [
+            {"run": "a2"}, {"pair": "b"}, {"pair": "unmatched"}, {"skills": "new"},
+            {"raw_log": "unwanted text"}, {"first": ["unknown"]}, {"final": ["boundary", "boundary"]},
+            {"turns": True}, {"command_output": -1}, {"tokens": 1.2},
+        ]
+        for key in ("model", "settings", "task", "tools", "repo", "grader"):
+            mutations.append({key: "different"})
+            with self.subTest(missing=key), self.assertRaises(ValueError):
+                RUNNER.summarize_trials([{**row, key: "not_collected"} for row in rows])
+        for mutation in mutations:
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                RUNNER.summarize_trials([{**rows[0], **mutation}, *rows[1:]])
+        for incomplete in (rows[:2], rows[:3], [{**row, "skills": "same"} for row in rows]):
+            with self.assertRaises(ValueError):
+                RUNNER.summarize_trials(incomplete)
+        with tempfile.TemporaryDirectory() as temporary, contextlib.redirect_stderr(io.StringIO()):
+            bad = Path(temporary) / "bad.json"
+            bad.write_text(TRIAL_EXAMPLE.read_text().replace('"tokens": 8000', '"tokens": 8000, "tokens": 1'))
+            for args in ([str(bad)], [str(TRIAL_EXAMPLE), "--list"]):
+                with self.assertRaises(SystemExit) as error:
+                    RUNNER.main(["--summarize-trials", *args])
+                self.assertEqual(error.exception.code, 2)
+
     def test_default_limit_selects_assertion_backed_cases(self) -> None:
         args = argparse.Namespace(
             category=None,

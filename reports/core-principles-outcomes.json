@@ -1,5 +1,5 @@
 {
-  "authoring_principles_status": "fail",
+  "authoring_principles_status": "pass",
   "authorities": [
     {
       "consumer_results": [
@@ -128,35 +128,35 @@
           "outcomes": [
             {
               "id": "docs-exact-valid",
-              "status": "not_run"
+              "status": "pass"
             }
           ],
           "producer": "validate-docs-consistency",
-          "producer_status": "not_run"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
             {
               "id": "context-control-valid",
-              "status": "not_run"
+              "status": "pass"
             }
           ],
           "producer": "eval-context-control",
-          "producer_status": "not_run"
+          "producer_status": "pass"
         }
       ],
       "id": "context-budget-authority",
@@ -183,25 +183,25 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
             {
               "id": "context-control-valid",
-              "status": "not_run"
+              "status": "pass"
             }
           ],
           "producer": "eval-context-control",
-          "producer_status": "not_run"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
@@ -351,15 +351,15 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         }
       ],
       "id": "prompt-contract-authority",
@@ -402,15 +402,15 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         }
       ],
       "id": "role-prompt-contract-authority",
@@ -440,11 +440,11 @@
           "outcomes": [
             {
               "id": "docs-exact-valid",
-              "status": "not_run"
+              "status": "pass"
             }
           ],
           "producer": "validate-docs-consistency",
-          "producer_status": "not_run"
+          "producer_status": "pass"
         }
       ],
       "id": "docs-contract-authority",
@@ -474,15 +474,15 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
@@ -517,19 +517,19 @@
       "source": "src/control-model/core-contracts.json"
     }
   ],
-  "command_execution_count": 29,
+  "command_execution_count": 31,
   "contract_errors": [],
-  "contract_sha256": "3a4483fd15e5c946ccd2bd6149984f210e08a715764967426e46bd4099aec050",
+  "contract_sha256": "ac393966d98dd53634b84353bd11c26b17edd4a5a4a2e3bc2786d66ce367d439",
   "contract_source": "src/control-model/core-contracts.json",
   "formal_principles_status": "blocked",
   "input_tree": {
     "post": {
-      "file_count": 23408,
-      "sha256": "f1502c00bd8f50ca87bf104866fa78fa888978691b31aa4e42618694b1e5c33a"
+      "file_count": 5718,
+      "sha256": "6c8a128a59a5d625d065dfaa7fcb2b66d672e299b11f9659b0810022df765078"
     },
     "pre": {
-      "file_count": 23408,
-      "sha256": "f1502c00bd8f50ca87bf104866fa78fa888978691b31aa4e42618694b1e5c33a"
+      "file_count": 5718,
+      "sha256": "6c8a128a59a5d625d065dfaa7fcb2b66d672e299b11f9659b0810022df765078"
     },
     "unchanged": true
   },
@@ -1909,18 +1909,18 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "fail"
+          "status": "pass"
         }
       ],
       "producer": "validate-docs-consistency",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -2442,14 +2442,14 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2488,7 +2488,7 @@
         }
       ],
       "producer": "eval-rendered-context",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -2501,14 +2501,14 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2581,7 +2581,7 @@
         }
       ],
       "producer": "eval-rendered-context",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -2598,14 +2598,14 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2644,7 +2644,7 @@
         }
       ],
       "producer": "eval-context-control",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -3667,8 +3667,8 @@
       "status": "partial"
     },
     {
-      "authoring_status": "not_run",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "core-model",
       "name": "Core Model",
       "required_dimensions": [
@@ -3688,7 +3688,7 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
       "authoring_status": "pass",
@@ -3711,8 +3711,8 @@
       "status": "pass"
     },
     {
-      "authoring_status": "not_run",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "minimum-sufficient-process",
       "name": "Minimum Sufficient Process",
       "required_dimensions": [
@@ -3727,7 +3727,7 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
       "authoring_status": "pass",
@@ -3750,8 +3750,8 @@
       "status": "pass"
     },
     {
-      "authoring_status": "not_run",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "safe-parallelism",
       "name": "Safe Parallelism",
       "required_dimensions": [
@@ -3766,11 +3766,11 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
-      "authoring_status": "fail",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "context-isolation",
       "name": "Context Isolation",
       "required_dimensions": [
@@ -3788,7 +3788,7 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
       "authoring_status": "pass",
@@ -3868,8 +3868,8 @@
       "status": "pass"
     },
     {
-      "authoring_status": "not_run",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "single-source-of-truth",
       "name": "Single Source of Truth",
       "required_dimensions": [
@@ -3885,7 +3885,7 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
       "authoring_status": "pass",
@@ -3949,7 +3949,7 @@
       "status": "pass"
     },
     {
-      "authoring_status": "fail",
+      "authoring_status": "pass",
       "formal_release_status": "blocked",
       "id": "final-goal",
       "name": "Final Goal",
@@ -3974,10 +3974,10 @@
           "professionalism-formal-release-ready"
         ]
       },
-      "status": "fail"
+      "status": "partial"
     }
   ],
-  "principles_status": "fail",
+  "principles_status": "partial",
   "producers": [
     {
       "argv": [
@@ -4317,23 +4317,20 @@
         "validate-built-links",
         "eval-agent-lightweight"
       ],
-      "exit_code": null,
-      "failure_reason_codes": [
-        "process-timeout",
-        "report-not-refreshed"
-      ],
+      "exit_code": 0,
+      "failure_reason_codes": [],
       "id": "eval-rendered-context",
       "release_reports": [],
       "reports": [
         {
-          "fresh": false,
+          "fresh": true,
           "json_object": true,
           "path": "reports/rendered-context-budget.json"
         }
       ],
       "source_unchanged": true,
-      "status": "timeout",
-      "timed_out": true,
+      "status": "pass",
+      "timed_out": false,
       "timeout_seconds": 1200
     },
     {
@@ -4344,15 +4341,13 @@
       "depends_on": [
         "eval-rendered-context"
       ],
-      "exit_code": null,
-      "failure_reason_codes": [
-        "dependency-not-pass"
-      ],
+      "exit_code": 0,
+      "failure_reason_codes": [],
       "id": "validate-docs-consistency",
       "release_reports": [],
       "reports": [],
       "source_unchanged": true,
-      "status": "not_run",
+      "status": "pass",
       "timed_out": false,
       "timeout_seconds": 600
     },
@@ -4497,15 +4492,19 @@
         "eval-agent-lightweight",
         "eval-rendered-context"
       ],
-      "exit_code": null,
-      "failure_reason_codes": [
-        "dependency-not-pass"
-      ],
+      "exit_code": 0,
+      "failure_reason_codes": [],
       "id": "eval-context-control",
       "release_reports": [],
-      "reports": [],
+      "reports": [
+        {
+          "fresh": true,
+          "json_object": true,
+          "path": "reports/context-control-plane-eval.json"
+        }
+      ],
       "source_unchanged": true,
-      "status": "not_run",
+      "status": "pass",
       "timed_out": false,
       "timeout_seconds": 600
     },

@@ -436,6 +436,18 @@ input tree with the current final tree and stays bound to the clean captured
 `HEAD` in the ignored, head-scoped formal scene. Formal Release does not replace
 or consume the tracked ordinary producer reports.
 
+Core skips generated directories before descending into them. The ignored
+`.rd-skills/expert-panel/` run directory is excluded from the input digest.
+Formal preflight rejects tracked files there. Sibling inputs and all three
+fixed attestations under `evals/expert-panel/` still participate in every
+tree comparison. Each comparison hashes current bytes in repository-relative
+path order, including files whose size and modification time are unchanged.
+
+Readability and Semantic storage checks in a release projection share the
+staged content audit. Revalidating a saved formal report requires its captured
+clean HEAD, the four canonical final artifacts and the sibling staging
+directory. Missing staged evidence fails validation.
+
 ## Signal Ownership
 
 | Signal | Canonical authority | Passing signal |
@@ -625,13 +637,14 @@ rules across 14 ecosystems. A bounded content review found no established
 natural reduction sufficient to fit the previous 3,400 ceiling without losing
 that scope or introducing an unnecessary split.
 
-The accepted provisional Task hard ceiling is therefore a fixed 4,000; the
-3,000 soft target and all other budgets remain unchanged. This is a static
-fixture allowance, not a live Host measurement or a calibrated optimum.
-Candidate selection, required bodies, and the conservative fixture envelope
-remain budget-independent; one token above the hard ceiling still fails
-Conformance. The failed 3,400-ceiling diagnostic remains a failure; current
-conformance requires a fresh producer result under the accepted authority.
+The Direct Task hard ceiling is now 5,000 tokens to accommodate the shared
+coding rules and selected expertise. The 3,000 soft target and every other
+budget stay unchanged. The allowance covers static dispatch fixtures only.
+It does not measure the Host's total context or establish an optimal budget.
+Selection, required bodies and the conservative fixture envelope remain
+budget-independent. Conformance rejects a 5,001-token Task. Historical
+diagnostics retain their original limits and outcomes. Only fresh producer
+results under the current authority establish conformance.
 
 The Main budget below applies to coordinated fixtures. A direct Professional
 Skill invocation loads its own role prompt and has no Main requirement.
@@ -651,7 +664,7 @@ Runtime Dynamic Context classes: Repository Reads, Diff, Command Output, Tool Sy
 | Category | Context | Soft target | Hard ceiling | Calibration status |
 | --- | --- | ---: | ---: | --- |
 | Resident Runtime Budget | Main always-loaded | 2305 | 2650 | provisional-migration-value |
-| Dispatch Composition Budget | Direct Task dispatch | 3000 | 4000 | provisional-migration-value |
+| Dispatch Composition Budget | Direct Task dispatch | 3000 | 5000 | provisional-migration-value |
 | Dispatch Composition Budget | Analyzed Task dispatch | 6000 | 6500 | provisional-migration-value |
 | Dispatch Composition Budget | Analysis dispatch | 4500 | 5000 | provisional-migration-value |
 | Dispatch Composition Budget | Review dispatch | 3700 | 4000 | provisional-migration-value |
