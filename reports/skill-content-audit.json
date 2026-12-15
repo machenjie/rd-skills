@@ -249067,23 +249067,23 @@
           "candidate_id": "0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653",
           "content_fingerprint": "6b1d0a459ba1082f34d9ba3c4d72a1fa77b6e741dd283ef6665ace49b0c61085",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Each evidence matrix is consulted for its own seam. | semantic-contract-scope-v1: Four evidence quality references | semantic-evidence-reviewer-03: Quality labels introduce distinct owner-specific evidence. (evidence-patterns.md L19)",
+            "authority_or_condition": "senior-clarity: The four independently loaded evidence guides classify different failure paths. | senior-semantics: Use the labels within the selected evidence map and its changed surface.",
             "candidate_id": "0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653",
-            "decision_owner": "sem-action-conditions-01: Integration, language, shell, and state evidence owners | semantic-contract-scope-v1: Reference owners | semantic-evidence-reviewer-03: Evidence reference owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: Integration, idiom, shell CLI and state management reference maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "6b1d0a459ba1082f34d9ba3c4d72a1fa77b6e741dd283ef6665ace49b0c61085",
               "fingerprint": "6ac8006518699ac108061fa917ddba4d98f894340e6920e95cebd529f2e3dc56",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Four evidence labels recur, but each owner supplies distinct tests for boundary calibration, local conventions, shell execution, or scoped state. (src/foundation/capabilities/integration-testing/references/evidence-patterns.md:19) | semantic-contract-scope-v1: Four evidence scales distinguish seam calibration, local idioms, actual argv, and persisted state with different examples. | semantic-evidence-reviewer-03: The four evidence headings classify different tests of validity, including shell argv fidelity, store invalidation, idiomatic source examples and integration boundaries.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: Matching evidence labels distinguish a mocked seam, an unverified symbol, unsafe CLI arguments and copied state with no invalidation. | senior-semantics: The four shared grades compare proof quality while their tests distinguish real integration seams, idiomatic usage, shell execution and authenticated state.; dissenting_rationales=senior-operability: The shared evidence labels classify different failure modes, from mocked seams and style drift to unsafe shell arguments and stale stores."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Inspect the owner-specific strong and invalid examples before accepting proof. | semantic-contract-scope-v1: Keep examples with their labels. | semantic-evidence-reviewer-03: Preserve the examples underneath each label.",
+            "mitigation": "senior-clarity: Check the local invalidation example before accepting a quality label. | senior-semantics: Retain the specific invalid examples, including argv drift and stale store data.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Four evidence labels recur, but each owner supplies distinct tests for boundary calibration, local conventions, shell execution, or scoped state. (src/foundation/capabilities/integration-testing/references/evidence-patterns.md:19) | semantic-contract-scope-v1: Four evidence scales distinguish seam calibration, local idioms, actual argv, and persisted state with different examples. | semantic-evidence-reviewer-03: The four evidence headings classify different tests of validity, including shell argv fidelity, store invalidation, idiomatic source examples and integration boundaries.",
-            "record_fingerprint": "e5aa66f5cbc5a27e34c4831cb8656361f49e8425efc7d890744a68401765d616",
+            "reason": "senior-clarity: Matching evidence labels distinguish a mocked seam, an unverified symbol, unsafe CLI arguments and copied state with no invalidation. | senior-semantics: The four shared grades compare proof quality while their tests distinguish real integration seams, idiomatic usage, shell execution and authenticated state.",
+            "record_fingerprint": "e8822153af599c6be1a729572f945784dd3b34870aea31c57a16412f3144f879",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -249099,7 +249099,7 @@
           "evidence_fingerprint": "6ac8006518699ac108061fa917ddba4d98f894340e6920e95cebd529f2e3dc56",
           "finding": "templated_block_candidate",
           "fingerprint": "acf011ba5515589a7e071c8c4a153591921efc557e45252157742fa6898d627a",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "group",
           "occurrence_count": 4,
           "occurrences": [
@@ -249187,23 +249187,23 @@
           "candidate_id": "316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250",
           "content_fingerprint": "484b293a371532929e359fe8fcdbe4fd2a85181a9e660640c50af00eb7d85102",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Evidence tables belong to four independently consulted capabilities. | semantic-contract-scope-v1: Four claim-to-evidence maps | semantic-evidence-reviewer-03: Four claim-to-evidence tables, each with concrete rows (evidence-patterns.md L7)",
+            "authority_or_condition": "senior-clarity: Each table links its local claim to a specific failure risk. | senior-semantics: These tables are scoped to the concrete claim selected in the relevant reference.",
             "candidate_id": "316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250",
-            "decision_owner": "sem-action-conditions-01: Respective capability owners | semantic-contract-scope-v1: Owning reference maintainers | semantic-evidence-reviewer-03: Reference maintainers",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: DTO, error, layering and initialization reference maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "484b293a371532929e359fe8fcdbe4fd2a85181a9e660640c50af00eb7d85102",
               "fingerprint": "61f4489faa8faf734e45ed11d1a9b55df375166fb28ea6ef1a4094051103389d",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The shared header organizes distinct decisions about DTO mapping, status translation, layering boundaries and clean bootstrap. (src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The shared headings organize different evidence for DTO mapping, error translation, dependency direction, and bootstrap ownership. | semantic-evidence-reviewer-03: Matching column names surround different evidence such as DTO unknown fields, error redaction, dependency direction and bootstrap verification.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: The shared columns compare proof quality for four distinct tasks. Field allowlists, client error branches, import direction and clean bootstrap each have their own checks. | senior-semantics: The repeated evidence table supports four distinct judgments about DTO mapping, error contracts, dependency direction and repository setup.; dissenting_rationales=senior-operability: The columns recur, but the tests distinguish field mapping, branchable errors, import direction and clean bootstrap. Each row carries local evidence."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Evaluate each claim using its own negative case and proof limit. | semantic-contract-scope-v1: Retain each row's local failure consequence. | semantic-evidence-reviewer-03: Keep the evidence and residual risks specific to each claim.",
+            "mitigation": "senior-clarity: Verify a claim against the evidence in its own row. | senior-semantics: Preserve field tests, retry safety, import checks and clean bootstrap evidence in their respective rows.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The shared header organizes distinct decisions about DTO mapping, status translation, layering boundaries and clean bootstrap. (src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The shared headings organize different evidence for DTO mapping, error translation, dependency direction, and bootstrap ownership. | semantic-evidence-reviewer-03: Matching column names surround different evidence such as DTO unknown fields, error redaction, dependency direction and bootstrap verification.",
-            "record_fingerprint": "c83124f72abd4e1f6d609e57c0c6cbff5dd49c2b1cae9ff8bd4a20f50a07cc21",
+            "reason": "senior-clarity: The shared columns compare proof quality for four distinct tasks. Field allowlists, client error branches, import direction and clean bootstrap each have their own checks. | senior-semantics: The repeated evidence table supports four distinct judgments about DTO mapping, error contracts, dependency direction and repository setup.",
+            "record_fingerprint": "fd250829ad06aaf9f69c1066ca07c275b8564828e299ded26cba079ac5c6cb39",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -249219,7 +249219,7 @@
           "evidence_fingerprint": "61f4489faa8faf734e45ed11d1a9b55df375166fb28ea6ef1a4094051103389d",
           "finding": "templated_block_candidate",
           "fingerprint": "99d51422c5d545bb58d7fc8bf4554f3bcf373466816c13e26cb4031666b3bd4a",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "group",
           "occurrence_count": 4,
           "occurrences": [
@@ -249307,23 +249307,23 @@
           "candidate_id": "9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674",
           "content_fingerprint": "13496b38c28352928fff55fa4af08dfe49104cbb58df1eb1533d6361828545ab",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Runtime policy and version compatibility are evaluated in separate evidence records. | semantic-contract-scope-v1: Configuration and compatibility evidence records | semantic-evidence-reviewer-03: Two evidence record tables with corresponding limits (evidence-patterns.md L7)",
+            "authority_or_condition": "senior-clarity: Each table pairs local proof with a specific inference limit. | senior-semantics: The selected map governs configuration state or compatibility evidence for specific consumers.",
             "candidate_id": "9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674",
-            "decision_owner": "sem-action-conditions-01: Configuration and compatibility owners | semantic-contract-scope-v1: Respective policy owners | semantic-evidence-reviewer-03: Configuration and compatibility owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: Configuration policy and version compatibility maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "13496b38c28352928fff55fa4af08dfe49104cbb58df1eb1533d6361828545ab",
               "fingerprint": "5655bc1638e03d770243f0d3ffb8f451f098827284110376d44bf2a6e8d975ff",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The common three-column header contains distinct obligations for configuration precedence and producer-consumer compatibility. (src/foundation/capabilities/configuration-runtime-policy/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The same table headings carry distinct flag-lifecycle and version-compatibility evidence and limits. | semantic-evidence-reviewer-03: Configuration rows address precedence and flag retirement while compatibility rows address replay, deployment skew and downstream clients.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: The shared headings support distinct checks for configuration precedence and compatibility across readers, writers and consumers. | senior-semantics: Both tables deliberately pair a claim with current proof and an explicit limit. Effective configuration and version coexistence need different underlying checks.; dissenting_rationales=senior-operability: Shared columns carry different tests. Configuration rows address read boundaries and defaults, while compatibility rows address replay, mixed versions and retirement."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Consult the relevant row and retain its explicit limit. | semantic-contract-scope-v1: Keep local claims with the specific sources and limitations. | semantic-evidence-reviewer-03: Retain the distinct contract examples.",
+            "mitigation": "senior-clarity: Check the relevant environment or version matrix and name missing variants. | senior-semantics: Preserve the distinct precedence, deployment, replay and retirement limits when editing these tables.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The common three-column header contains distinct obligations for configuration precedence and producer-consumer compatibility. (src/foundation/capabilities/configuration-runtime-policy/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The same table headings carry distinct flag-lifecycle and version-compatibility evidence and limits. | semantic-evidence-reviewer-03: Configuration rows address precedence and flag retirement while compatibility rows address replay, deployment skew and downstream clients.",
-            "record_fingerprint": "9fdc4bdb736b9c59f8fd337fe166af7822a745f650f7ee1910599fe5998043d8",
+            "reason": "senior-clarity: The shared headings support distinct checks for configuration precedence and compatibility across readers, writers and consumers. | senior-semantics: Both tables deliberately pair a claim with current proof and an explicit limit. Effective configuration and version coexistence need different underlying checks.",
+            "record_fingerprint": "9a319e4ed969e57772112d94af836cb2067f70a7b3d9c9039a49137899cfd279",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -249339,7 +249339,7 @@
           "evidence_fingerprint": "5655bc1638e03d770243f0d3ffb8f451f098827284110376d44bf2a6e8d975ff",
           "finding": "templated_block_candidate",
           "fingerprint": "6db538ff31e0110309a75aaca35063ce47e17eba35dfb4d566c4f5fac4afc955",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "group",
           "occurrence_count": 2,
           "occurrences": [
@@ -249399,23 +249399,23 @@
           "candidate_id": "aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e",
           "content_fingerprint": "a21330b347c378456adcfa15f9223be16a87610517fdac86cb584e14ee9b8a02",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Each table is used for a different domain claim. | semantic-contract-scope-v1: Two claim-to-evidence reference tables | semantic-evidence-reviewer-03: Navigation and Skill authoring evidence maps (evidence-patterns.md L7)",
+            "authority_or_condition": "senior-clarity: Each guide maps local claims to different checks and exclusions. | senior-semantics: The rows are selected by the actual route or Skill authoring claim.",
             "candidate_id": "aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e",
-            "decision_owner": "sem-action-conditions-01: Navigation and Skill authoring owners | semantic-contract-scope-v1: Routing and authoring owners | semantic-evidence-reviewer-03: Reference owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: Routing navigation and Skill authoring maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "a21330b347c378456adcfa15f9223be16a87610517fdac86cb584e14ee9b8a02",
               "fingerprint": "d6a8218918ef7d58a86e8ab5e60eeef3cbb528163f40b634c2dc443f25270d7a",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The same column headings frame different evidence for navigation redirects and Skill routing or runtime builds. (src/foundation/capabilities/routing-navigation-design/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The route table tests redirects and guards while the skill table tests loading and trigger behavior. | semantic-evidence-reviewer-03: Matching evidence columns contain redirect-loop and browser-history checks in one table and Runtime link and pressure checks in the other.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: Identical column names help separate route and redirect evidence from Skill loading, trigger and generation evidence. | senior-semantics: A common minimum-evidence format serves unrelated claim types. Route restrictions and deep links have separate checks from Skill triggers and build freshness.; dissenting_rationales=senior-operability: Route guard and redirect checks differ materially from skill triggering and generated output checks. The repeated columns simply separate proof from its limits."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Use the route-specific negative case or Skill trigger validation for the corresponding claim. | semantic-contract-scope-v1: Keep each proof limit tied to its own decision. | semantic-evidence-reviewer-03: Retain the independently relevant evidence rows.",
+            "mitigation": "senior-clarity: Verify redirect claims against actual destinations and loading claims against the relevant triggers. | senior-semantics: Keep server denial and URL migration evidence separate from loading, generation and pressure checks.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The same column headings frame different evidence for navigation redirects and Skill routing or runtime builds. (src/foundation/capabilities/routing-navigation-design/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The route table tests redirects and guards while the skill table tests loading and trigger behavior. | semantic-evidence-reviewer-03: Matching evidence columns contain redirect-loop and browser-history checks in one table and Runtime link and pressure checks in the other.",
-            "record_fingerprint": "3a8560f707c7245eb5a8618c4e7d214ddd39f3c4b4d3bef5a914da25d1ebe9e7",
+            "reason": "senior-clarity: Identical column names help separate route and redirect evidence from Skill loading, trigger and generation evidence. | senior-semantics: A common minimum-evidence format serves unrelated claim types. Route restrictions and deep links have separate checks from Skill triggers and build freshness.",
+            "record_fingerprint": "e603a791fd78fca1ff3eae9f5dde3812f6d91a0c3c037b9d51cd77e425cdac82",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -249431,7 +249431,7 @@
           "evidence_fingerprint": "d6a8218918ef7d58a86e8ab5e60eeef3cbb528163f40b634c2dc443f25270d7a",
           "finding": "templated_block_candidate",
           "fingerprint": "82302447a46aff33844e035bc61d84d893547e9492d415a538f923fd294d9795",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "group",
           "occurrence_count": 2,
           "occurrences": [
@@ -249491,23 +249491,23 @@
           "candidate_id": "be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40",
           "content_fingerprint": "4385c91398f38c1ab1b29d1dfaca3392274af837c390711dfd118b6e4e20499c",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Assessing proof within the selected capability | semantic-contract-scope-v1: Evidence labels across three reference owners | semantic-evidence-reviewer-03: DTO, error and fixture evidence grading (evidence-patterns.md L20)",
+            "authority_or_condition": "senior-clarity: The assessment vocabulary is shared across three independently consulted guides. | senior-semantics: Each grade belongs to a separately selected evidence map with specific failure conditions.",
             "candidate_id": "be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40",
-            "decision_owner": "sem-action-conditions-01: DTO, error and test-data reviewers | semantic-contract-scope-v1: Evidence reference owners | semantic-evidence-reviewer-03: Evidence reference owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: DTO, error and test data reference maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "4385c91398f38c1ab1b29d1dfaca3392274af837c390711dfd118b6e4e20499c",
               "fingerprint": "adf0ad8e25fd1a95675a0568d1cfcb3a52d3b8e8b627aff893f55639cc259bb4",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The four labels classify evidence differently for schema generation, error translation and isolated test data. (src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md:20) | semantic-contract-scope-v1: DTO fields, machine error codes, and test fixture cleanup justify different evidence under shared labels. | semantic-evidence-reviewer-03: The three evidence lists distinguish stale DTO generators, localized error branching and unsafe shared fixture resets despite identical labels.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: The four labels sort different evidence failures, including stale DTO output, an unstable localized error branch and an unsafe shared reset. | senior-semantics: The shared labels consistently classify quality while distinguishing untested DTO fields, localized error branching and uncontrolled fixture cleanup.; dissenting_rationales=senior-operability: Shared quality labels distinguish different defects in schema generation, public error translation and safe fixture cleanup. The detailed criteria differ."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Check the affected field, negative error fixture or isolation boundary as appropriate. | semantic-contract-scope-v1: Preserve field, error, and data-specific counterexamples. | semantic-evidence-reviewer-03: Keep examples tied to the relevant owner.",
+            "mitigation": "senior-clarity: Check the local example and source freshness before assigning evidence quality. | senior-semantics: Keep the negative examples and evidence requirements local to each reviewed surface.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The four labels classify evidence differently for schema generation, error translation and isolated test data. (src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md:20) | semantic-contract-scope-v1: DTO fields, machine error codes, and test fixture cleanup justify different evidence under shared labels. | semantic-evidence-reviewer-03: The three evidence lists distinguish stale DTO generators, localized error branching and unsafe shared fixture resets despite identical labels.",
-            "record_fingerprint": "b2e07ff59ce9fec07c1f3933d977cc708d62876542dd2e14da18105c7589eabd",
+            "reason": "senior-clarity: The four labels sort different evidence failures, including stale DTO output, an unstable localized error branch and an unsafe shared reset. | senior-semantics: The shared labels consistently classify quality while distinguishing untested DTO fields, localized error branching and uncontrolled fixture cleanup.",
+            "record_fingerprint": "aee4b5a2341eeabadd2303d69a7d43d061370487de809611b57fd9171f3e18c3",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -249523,7 +249523,7 @@
           "evidence_fingerprint": "adf0ad8e25fd1a95675a0568d1cfcb3a52d3b8e8b627aff893f55639cc259bb4",
           "finding": "templated_block_candidate",
           "fingerprint": "c278852aa384c792393de3a798455e525312df908a1a942ca8d5574c6c57c971",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "group",
           "occurrence_count": 3,
           "occurrences": [
@@ -249597,23 +249597,23 @@
           "candidate_id": "e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162",
           "content_fingerprint": "96ef7ea754ade85d16b158e6ca4ae25cfccf00a99c51367a90e2563064274488",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Each capability defines the evidence and limits for its own decision. | semantic-contract-scope-v1: Cross-source claim matrices with separate owners | semantic-evidence-reviewer-03: Ten claim maps with owner-specific evidence and limits (evidence-patterns.md L7)",
+            "authority_or_condition": "senior-clarity: Each guide limits claims to its inspected boundary and names a separate unsupported inference. | senior-semantics: Each table is a claim-specific aid loaded for its own evidence question.",
             "candidate_id": "e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162",
-            "decision_owner": "sem-action-conditions-01: Individual evidence-map owners | semantic-contract-scope-v1: Respective capability owners | semantic-evidence-reviewer-03: Evidence reference owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: Maintainers of the ten claim-to-evidence references in this group | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "96ef7ea754ade85d16b158e6ca4ae25cfccf00a99c51367a90e2563064274488",
               "fingerprint": "d24c151d187191ec89d24886f0f143182901e0a7a465146ad9215933994e93bd",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The ten matrices share headings but bind different claims, including deletion callers, CLI output, controller denial, package locks, component state and documentation freshness. (src/foundation/capabilities/cleanup-deletion-governance/references/evidence-patterns.md:7) | semantic-contract-scope-v1: Ten tables share evidence columns while their decisions range from caller deletion and CLI parsing to role scope and documentation recovery. | semantic-evidence-reviewer-03: Across the ten tables the common evidence columns distinguish concrete claims about deletion callers, CLI output, code review, controller inputs, documentation, package graphs, component state, clarification, actor authority and documentation gates.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: The ten tables share proof columns while retaining distinct checks for removal, CLI output, findings, controllers, generated docs, dependencies, components, clarification, actors and documentation review. | senior-semantics: Across ten tables the proof and limit columns separate caller searches, CLI contracts, review findings, controller behavior, documentation generation, dependency evidence, UI ownership, clarification, actor scope and documentation approval.; dissenting_rationales=senior-operability: The ten tables share columns but test different obligations, including deletion, CLI contracts, review findings, controller delegation, generated docs, dependencies, component ownership, clarification, actors and publication."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Use the specific claim row, including its excluded consumers, environments or effects. | semantic-contract-scope-v1: Keep each decision's concrete evidence and inference limits together. | semantic-evidence-reviewer-03: Keep locally meaningful proof and counterexamples under the shared headings.",
+            "mitigation": "senior-clarity: Keep the local claim and exclusion paired when evaluating a result, especially generation versus documentation review. | senior-semantics: Retain local proof limits, particularly the distinction between inspected artifacts, unknown consumers and operational approval.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The ten matrices share headings but bind different claims, including deletion callers, CLI output, controller denial, package locks, component state and documentation freshness. (src/foundation/capabilities/cleanup-deletion-governance/references/evidence-patterns.md:7) | semantic-contract-scope-v1: Ten tables share evidence columns while their decisions range from caller deletion and CLI parsing to role scope and documentation recovery. | semantic-evidence-reviewer-03: Across the ten tables the common evidence columns distinguish concrete claims about deletion callers, CLI output, code review, controller inputs, documentation, package graphs, component state, clarification, actor authority and documentation gates.",
-            "record_fingerprint": "245ffb1c2978d307dcfc37e49648478b0d9463dd3788a1e1227bfc3cc506714f",
+            "reason": "senior-clarity: The ten tables share proof columns while retaining distinct checks for removal, CLI output, findings, controllers, generated docs, dependencies, components, clarification, actors and documentation review. | senior-semantics: Across ten tables the proof and limit columns separate caller searches, CLI contracts, review findings, controller behavior, documentation generation, dependency evidence, UI ownership, clarification, actor scope and documentation approval.",
+            "record_fingerprint": "0fcce20179523104ea815e5696c5e16bfcf0b8cc65d423bf59774d927bf82fbd",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -249629,7 +249629,7 @@
           "evidence_fingerprint": "d24c151d187191ec89d24886f0f143182901e0a7a465146ad9215933994e93bd",
           "finding": "templated_block_candidate",
           "fingerprint": "58a3033f645fd258bd7f8bb40ecae9db0945aa488f19eb48af6c5134af5ada44",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "group",
           "occurrence_count": 10,
           "occurrences": [
@@ -259833,23 +259833,23 @@
           "candidate_id": "319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0",
           "content_fingerprint": "0aebb22a2431a856e45d971d014bd3eafe2c316838f37436169f339f63b9e4e3",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: A reviewer claims integrity or reproduction for a named environment. | semantic-contract-scope-v1: Inspected lock and named install environment",
+            "authority_or_condition": "senior-clarity: The lockfile integrity row distinguishes structure from reproducibility. | senior-operability: The row compares lock structure verification with a reproducible install.",
             "candidate_id": "319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0",
-            "decision_owner": "sem-action-conditions-01: Dependency reviewer | semantic-contract-scope-v1: Dependency reviewer",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: dependency-vulnerability-scanning maintainer | senior-operability: Dependency verification owner",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "0aebb22a2431a856e45d971d014bd3eafe2c316838f37436169f339f63b9e4e3",
               "fingerprint": "33480fc22ef86e1b783087aefe13cd779a3820300541d4c9305e4873594c6049",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1; dissenting_voters=semantic-evidence-reviewer-03; supporting_rationales=sem-action-conditions-01: The lock integrity row distinguishes structural verification from reproducibility demonstrated by a frozen install. (src/foundation/capabilities/dependency-vulnerability-scanning/references/evidence-patterns.md:13) | semantic-contract-scope-v1: A structural lockfile check and a frozen install support different reproducibility statements.; dissenting_rationales=semantic-evidence-reviewer-03: The verifier and frozen install support explicitly different conclusions about lock structure and environment reproduction."
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=senior-clarity,senior-operability; dissenting_voters=senior-semantics; supporting_rationales=senior-clarity: Only marks the limit of static lock inspection. The neighboring clause separately identifies frozen install evidence. | senior-operability: The word limits a static verifier\u2019s reach. The adjacent frozen install carries a separate environment-specific claim.; dissenting_rationales=senior-semantics: A static lockfile inspection supports claims about inspected structure. Installation reproducibility needs the separate environment and frozen install result."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Record the verifier or install result, environment and post-edit freshness. | semantic-contract-scope-v1: Report which operation ran and where.",
+            "mitigation": "senior-clarity: Report the installation environment and avoid extrapolation to other mirrors. | senior-operability: Identify the verifier, package manager and tested environment when reporting integrity.",
             "path": "src/foundation/capabilities/dependency-vulnerability-scanning/references/evidence-patterns.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The lock integrity row distinguishes structural verification from reproducibility demonstrated by a frozen install. (src/foundation/capabilities/dependency-vulnerability-scanning/references/evidence-patterns.md:13) | semantic-contract-scope-v1: A structural lockfile check and a frozen install support different reproducibility statements.",
-            "record_fingerprint": "0405065c7d894c05239a655534ee5ee4d4ebcfb6914f895e98835c6c13901cf9",
+            "reason": "senior-clarity: Only marks the limit of static lock inspection. The neighboring clause separately identifies frozen install evidence. | senior-operability: The word limits a static verifier\u2019s reach. The adjacent frozen install carries a separate environment-specific claim.",
+            "record_fingerprint": "5ea43dc7d4f00e2471d1387d14f2a6c2389e52ab84fc706c25effb54a58207fd",
             "review_after": null,
             "skill_owner": "dependency-vulnerability-scanning",
             "source_selector": {
@@ -259870,7 +259870,7 @@
           "evidence_fingerprint": "33480fc22ef86e1b783087aefe13cd779a3820300541d4c9305e4873594c6049",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "b94541170ecbef31289afee15737d6abd5e2e8a866799da1e55d22e61aaf4bf5",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -260061,23 +260061,23 @@
           "candidate_id": "32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e",
           "content_fingerprint": "37803c6e760d7febc30b4e2c16451490bd268a7737d55aeb194fbddaba8383cd",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Restoration evidence is extrapolated across versions or clients. | semantic-contract-scope-v1: Version and inference limits | semantic-evidence-reviewer-03: Version and inference limits for restoration (restoration-boundaries.md L40)",
+            "authority_or_condition": "senior-clarity: Version and inference limits warn that platform lifecycles differ. | senior-operability: The guide compares lifecycle assumptions across platform versions. | senior-semantics: The version limits section distinguishes SDK, deployment and application models.",
             "candidate_id": "32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e",
-            "decision_owner": "sem-action-conditions-01: Client lifecycle owner | semantic-contract-scope-v1: Client lifecycle owner | semantic-evidence-reviewer-03: Client lifecycle owner",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: client-lifecycle-state-restoration maintainer | senior-operability: Client lifecycle maintainer | senior-semantics: senior-semantics",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "37803c6e760d7febc30b4e2c16451490bd268a7737d55aeb194fbddaba8383cd",
               "fingerprint": "2ab20d86a0376a706634dcf7008b7d07bda3c3fa92ff4702725899b9e7499755",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Event delivery, snapshot compatibility and logout semantics vary by client and lifecycle state. (src/foundation/capabilities/client-lifecycle-state-restoration/references/restoration-boundaries.md:40) | semantic-contract-scope-v1: Restoration signals vary by client and snapshots can become invalid after account changes. | semantic-evidence-reviewer-03: Background and termination notifications depend on the client lifecycle and cannot be inferred from another platform.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: Every occurs inside a rejected assumption about common client notifications. | senior-operability: The warning explicitly contests a universal event sequence across clients and lists circumstances that can invalidate snapshots. | senior-semantics: The sentence rejects a universal lifecycle inference across clients. The flagged quantifier belongs to that rejected assumption.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Test the claimed transitions with the supported platform and account state. | semantic-contract-scope-v1: Identify platform event and snapshot compatibility. | semantic-evidence-reviewer-03: Exercise the selected client transition.",
+            "mitigation": "senior-clarity: Check which background and termination callbacks the target actually receives. | senior-operability: Check restoration after account changes and termination on each claimed platform. | senior-semantics: Verify background and termination behavior for the supported target before relying on it.",
             "path": "src/foundation/capabilities/client-lifecycle-state-restoration/references/restoration-boundaries.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Event delivery, snapshot compatibility and logout semantics vary by client and lifecycle state. (src/foundation/capabilities/client-lifecycle-state-restoration/references/restoration-boundaries.md:40) | semantic-contract-scope-v1: Restoration signals vary by client and snapshots can become invalid after account changes. | semantic-evidence-reviewer-03: Background and termination notifications depend on the client lifecycle and cannot be inferred from another platform.",
-            "record_fingerprint": "85b01d33a10466ac7d64fc4498370a45e19549a3b9a1ce38a47ed82c6b9341a0",
+            "reason": "senior-clarity: Every occurs inside a rejected assumption about common client notifications. | senior-operability: The warning explicitly contests a universal event sequence across clients and lists circumstances that can invalidate snapshots. | senior-semantics: The sentence rejects a universal lifecycle inference across clients. The flagged quantifier belongs to that rejected assumption.",
+            "record_fingerprint": "c158664905404f24a26230d392cdf42e93a161805d78a5beffd0f1de35af1165",
             "review_after": null,
             "skill_owner": "client-lifecycle-state-restoration",
             "source_selector": {
@@ -260097,7 +260097,7 @@
           "evidence_fingerprint": "2ab20d86a0376a706634dcf7008b7d07bda3c3fa92ff4702725899b9e7499755",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "2be1ee2dc6531d910fa7be4c8c91a09b0c27c0217b7c012123482249b635861a",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -263389,23 +263389,23 @@
           "candidate_id": "3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c",
           "content_fingerprint": "09bbfd685e09df7ba94a2d5300b9948c4940f96e948869f4346f04e1a9105214",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Identifying role coverage and authority in the inspected entry points | semantic-contract-scope-v1: Scoped routes and policy evidence | semantic-evidence-reviewer-03: Actor inventory tied to actual service and policy paths (benchmarks-and-patterns.md L24)",
+            "authority_or_condition": "senior-clarity: The route advice rejects two ways of overstating actor coverage. | senior-operability: Actor identity and authority are being derived from trusted policy and actual entry points. | senior-semantics: This inventory covers authority-bearing roles, trust and visibility decisions.",
             "candidate_id": "3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c",
-            "decision_owner": "sem-action-conditions-01: Authorization model owner | semantic-contract-scope-v1: Authorization analyst | semantic-evidence-reviewer-03: Authorization analyst",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: user-role-identification maintainer | senior-operability: Actor inventory owner | senior-semantics: senior-semantics",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "09bbfd685e09df7ba94a2d5300b9948c4940f96e948869f4346f04e1a9105214",
               "fingerprint": "2a397d58a5987d627871b9bcf7ac7873c11c6e5e04a62ee3853eb492ee388d5d",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Graph proximity cannot establish actor coverage, and an unrestricted actor label cannot establish authorization. (src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md:24) | semantic-contract-scope-v1: Graph proximity and incident samples cannot establish the full actor set or authorize unrestricted support. | semantic-evidence-reviewer-03: Graph adjacency and incident traces cannot establish complete identity coverage, and unrestricted actor categories bypass policy distinctions.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: All appears in a denied coverage inference and in a quoted vague actor label. | senior-operability: One occurrence denies exhaustive discovery from graph proximity. The other quotes an ambiguous actor label in a list of unsafe assumptions. | senior-semantics: One occurrence rejects extrapolation from repository proximity. The other quotes an underspecified actor group as a counterexample.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Trace policy and credential paths, including jobs, and disclose unexplored surfaces. | semantic-contract-scope-v1: Record uninspected entry points and verify identities. | semantic-evidence-reviewer-03: Identify unresolved actor surfaces and inspect scoped policies.",
+            "mitigation": "senior-clarity: Inspect entry points and separate service, support and external actors. | senior-operability: Identify explicit public or restricted scopes and list uninspected entry points. | senior-semantics: Verify actual entry points and state the scope of any public audience explicitly.",
             "path": "src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Graph proximity cannot establish actor coverage, and an unrestricted actor label cannot establish authorization. (src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md:24) | semantic-contract-scope-v1: Graph proximity and incident samples cannot establish the full actor set or authorize unrestricted support. | semantic-evidence-reviewer-03: Graph adjacency and incident traces cannot establish complete identity coverage, and unrestricted actor categories bypass policy distinctions.",
-            "record_fingerprint": "c5a54e1cab314b431be89aca38e738d5b2ff7b45469cd06a06dae06406edfee6",
+            "reason": "senior-clarity: All appears in a denied coverage inference and in a quoted vague actor label. | senior-operability: One occurrence denies exhaustive discovery from graph proximity. The other quotes an ambiguous actor label in a list of unsafe assumptions. | senior-semantics: One occurrence rejects extrapolation from repository proximity. The other quotes an underspecified actor group as a counterexample.",
+            "record_fingerprint": "1ea5717b2a74f214808f16783b2fb74842d44df1ed5b6eb0facd27e9c5e77952",
             "review_after": null,
             "skill_owner": "user-role-identification",
             "source_selector": {
@@ -263428,7 +263428,7 @@
           "evidence_fingerprint": "2a397d58a5987d627871b9bcf7ac7873c11c6e5e04a62ee3853eb492ee388d5d",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "4691be4fbfb4392e6f94f46a2cb845cc72449d1aa2783f8b091088a68489e305",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation",
           "occurrence_count": 2,
           "occurrences": [
@@ -268798,23 +268798,23 @@
           "candidate_id": "55f2db7e93a3875ccfd9e0285b3f5fe440d2984d709487d48910ee32a035c739",
           "content_fingerprint": "c3b7c5690216a97647e026271481a3b090432b36bf3538305de59433c10a4f9d",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: A high-risk design has been assigned for bounded review. | semantic-evidence-reviewer-03: High-risk design review boundaries (design-review-checklist.md L17)",
+            "authority_or_condition": "senior-clarity: The checklist requests findings and residual risk while preserving user decisions. | senior-operability: The reviewer returns findings and residual risk for the design in scope. | senior-semantics: The high-risk checklist requests findings and residual risk for the relevant brief.",
             "candidate_id": "55f2db7e93a3875ccfd9e0285b3f5fe440d2984d709487d48910ee32a035c739",
-            "decision_owner": "sem-action-conditions-01: Design reviewer | semantic-evidence-reviewer-03: Design reviewer",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: high-risk-design-review maintainer | senior-operability: High-risk design reviewer | senior-semantics: senior-semantics",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "c3b7c5690216a97647e026271481a3b090432b36bf3538305de59433c10a4f9d",
               "fingerprint": "b72b01f20de85925db5bcc68dde5a72d2b5eaadc55164cefd1ca6571dfa65d6f",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:55f2db7e93a3875ccfd9e0285b3f5fe440d2984d709487d48910ee32a035c739; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=sem-action-conditions-01,semantic-evidence-reviewer-03; dissenting_voters=semantic-contract-scope-v1; supporting_rationales=sem-action-conditions-01: The reviewer delivers findings and residual risk within the assigned design review authority. (src/professional-skills/high-risk-design-review/references/design-review-checklist.md:17) | semantic-evidence-reviewer-03: The review assignment grants findings and residual-risk judgment without authority to impose an additional phase sequence.; dissenting_rationales=semantic-contract-scope-v1: The checklist warns against inventing a mandatory review process."
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:55f2db7e93a3875ccfd9e0285b3f5fe440d2984d709487d48910ee32a035c739; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: The sentence explicitly rejects turning review into a compulsory sequence. | senior-operability: The checklist explicitly rejects converting risk review into a compulsory sequence of phases. | senior-semantics: The word mandatory occurs in a prohibition on expanding review into a prescribed multiphase process.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Report the concrete failure and outstanding evidence directly. | semantic-evidence-reviewer-03: Report risk and required decisions within scope.",
+            "mitigation": "senior-clarity: Report concrete risks without introducing new approval phases. | senior-operability: Keep any deeper follow-up tied to a concrete unresolved risk. | senior-semantics: Keep any proposed further work tied to an unresolved design decision.",
             "path": "src/professional-skills/high-risk-design-review/references/design-review-checklist.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The reviewer delivers findings and residual risk within the assigned design review authority. (src/professional-skills/high-risk-design-review/references/design-review-checklist.md:17) | semantic-evidence-reviewer-03: The review assignment grants findings and residual-risk judgment without authority to impose an additional phase sequence.",
-            "record_fingerprint": "1be8d438bf34014e27f7aaf6d74721fa9212591d755dcc42914c2b6e125ac971",
+            "reason": "senior-clarity: The sentence explicitly rejects turning review into a compulsory sequence. | senior-operability: The checklist explicitly rejects converting risk review into a compulsory sequence of phases. | senior-semantics: The word mandatory occurs in a prohibition on expanding review into a prescribed multiphase process.",
+            "record_fingerprint": "9fab420aa27c57d1ba5dd3bd3ae2779179a19048b871412f1b0ad4aa2671f2cf",
             "review_after": null,
             "skill_owner": "high-risk-design-review",
             "source_selector": {
@@ -268833,7 +268833,7 @@
           "evidence_fingerprint": "b72b01f20de85925db5bcc68dde5a72d2b5eaadc55164cefd1ca6571dfa65d6f",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "0cdebb53f7af7ef6dc0b2a526eac6cc84f6aa3e772301c267a5c39755969ec2e",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "professional",
           "occurrence_count": 1,
           "occurrences": [
@@ -269527,23 +269527,23 @@
           "candidate_id": "585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15",
           "content_fingerprint": "186ecb61a17533f4da85d3b21c0fbee62637ade00b9f3a0a7a92d8fb2c72f8c5",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Yarn 4.14.1 audit scope includes transitives or multiple workspaces. | semantic-evidence-reviewer-03: Pinned Yarn command and selected workspace scope (ecosystem-command-map.md L15)",
+            "authority_or_condition": "senior-clarity: The command map distinguishes direct, transitive and workspace audit scope for a named version. | senior-operability: The command map describes the selected Yarn version and a bounded audit.",
             "candidate_id": "585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15",
-            "decision_owner": "sem-action-conditions-01: Package manager owner | semantic-evidence-reviewer-03: Dependency owner",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: package-dependency-management maintainer | senior-operability: Package audit owner",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "186ecb61a17533f4da85d3b21c0fbee62637ade00b9f3a0a7a92d8fb2c72f8c5",
               "fingerprint": "449935ad3f1a054cf240e896868a8642f679be96fd6c926f4a71ab2d2ab054e7",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=sem-action-conditions-01,semantic-evidence-reviewer-03; dissenting_voters=semantic-contract-scope-v1; supporting_rationales=sem-action-conditions-01: The Yarn audit row makes recursive dependency and workspace coverage explicit for the pinned ecosystem. (src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md:15) | semantic-evidence-reviewer-03: The Yarn row distinguishes default workspace coverage from recursive dependencies and all in-scope workspaces.; dissenting_rationales=semantic-contract-scope-v1: Recursive and all are command options for different Yarn audit scopes."
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=senior-clarity,senior-operability; dissenting_voters=senior-semantics; supporting_rationales=senior-clarity: All identifies a Yarn flag and the workspaces it addresses. | senior-operability: The match occurs in a Yarn switch and its workspace scope explanation. The row distinguishes workspace breadth from transitive depth.; dissenting_rationales=senior-semantics: The Yarn row distinguishes workspace breadth from dependency depth. The all-workspaces option has meaning within the selected audit scope."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Choose flags from the actual workspace and transitive coverage claim. | semantic-evidence-reviewer-03: Verify selected CLI version and audit coverage.",
+            "mitigation": "senior-clarity: Choose flags for the intended dependency and workspace scope and report coverage. | senior-operability: Match the audit flags to the intended dependency depth and workspace set.",
             "path": "src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The Yarn audit row makes recursive dependency and workspace coverage explicit for the pinned ecosystem. (src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md:15) | semantic-evidence-reviewer-03: The Yarn row distinguishes default workspace coverage from recursive dependencies and all in-scope workspaces.",
-            "record_fingerprint": "b696a3426006a6d2b384003065be20119262267d1fceea607e1c8fb287f87693",
+            "reason": "senior-clarity: All identifies a Yarn flag and the workspaces it addresses. | senior-operability: The match occurs in a Yarn switch and its workspace scope explanation. The row distinguishes workspace breadth from transitive depth.",
+            "record_fingerprint": "8be39aa9d331fbbe94d584871ef15db1755f0bb07d2159df367a48598d7af249",
             "review_after": null,
             "skill_owner": "package-dependency-management",
             "source_selector": {
@@ -269564,7 +269564,7 @@
           "evidence_fingerprint": "449935ad3f1a054cf240e896868a8642f679be96fd6c926f4a71ab2d2ab054e7",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "88c64f251c330e87fdd51f719ed59a9d61d0f3f1dedcd4dd6f08cda01e896728",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -285476,23 +285476,23 @@
           "candidate_id": "9fc1f30e0ca3f3fb7702152d5fbb39826f0bc1cf17a28710662e5ccebea053e3",
           "content_fingerprint": "6fd25f462437e16fa5272f2ac8b810e7d61f888fa3a628d2712e743785bc8254",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "semantic-contract-scope-v1: Pressure case field definitions | semantic-evidence-reviewer-03: Pressure-case schema definitions (pressure-scenarios.md L47)",
+            "authority_or_condition": "senior-clarity: The requirements define expectations within an authored pressure case. | senior-operability: A discipline rule or routing trigger is under pressure testing. | senior-semantics: A defined pressure case supplies its own expected actions and completion permission.",
             "candidate_id": "9fc1f30e0ca3f3fb7702152d5fbb39826f0bc1cf17a28710662e5ccebea053e3",
-            "decision_owner": "semantic-contract-scope-v1: Skill test author | semantic-evidence-reviewer-03: Skill authoring owner",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: skill-authoring-expert maintainer | senior-operability: Skill pressure scenario maintainer | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "6fd25f462437e16fa5272f2ac8b810e7d61f888fa3a628d2712e743785bc8254",
               "fingerprint": "e70b7179ad2828b61b0a0770f41ba9b26c30ef6da70716ca5be2b2b98966124b",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:9fc1f30e0ca3f3fb7702152d5fbb39826f0bc1cf17a28710662e5ccebea053e3; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=sem-action-conditions-01; supporting_rationales=semantic-contract-scope-v1: Route, evidence, exclusions, rationalizations, and handoff fields define what one pressure case tests. | semantic-evidence-reviewer-03: The five must phrases define meanings for pressure-case fields, including expected route, forbidden behavior and handoff fields.; dissenting_rationales=sem-action-conditions-01: These five entries define the test oracle for a pressure case, including expected route, evidence, prohibited behavior and handoff. (src/foundation/capabilities/skill-authoring-expert/references/pressure-scenarios.md:47)"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:9fc1f30e0ca3f3fb7702152d5fbb39826f0bc1cf17a28710662e5ccebea053e3; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: The five fields make a pressure case testable by naming expected capability, proof, prohibited behavior, excuses and handoff content. | senior-operability: The fields define observable success and bypass behavior for a pressure case, including routing, evidence, forbidden actions, excuses and handoff. | senior-semantics: The five pressure fields specify route, evidence, prohibited behavior, excuses and handoff for a particular test. This makes the scenario assessable.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "semantic-contract-scope-v1: Populate them with the particular scenario's obligations. | semantic-evidence-reviewer-03: Judge those expectations against the concrete scenario.",
+            "mitigation": "senior-clarity: Run the scenario against its declared expectations and inspect the handoff. | senior-operability: Confirm the chosen scenario can fail on the named bypass and verify the expected handoff. | senior-semantics: Compare the observed route and handoff against that case's explicit pass and failure conditions.",
             "path": "src/foundation/capabilities/skill-authoring-expert/references/pressure-scenarios.md",
             "priority": "P1",
-            "reason": "semantic-contract-scope-v1: Route, evidence, exclusions, rationalizations, and handoff fields define what one pressure case tests. | semantic-evidence-reviewer-03: The five must phrases define meanings for pressure-case fields, including expected route, forbidden behavior and handoff fields.",
-            "record_fingerprint": "0fdaca7bac7705ff92fede7491d47cbbe299d9c1b8ef82de6b4bc3650c41f187",
+            "reason": "senior-clarity: The five fields make a pressure case testable by naming expected capability, proof, prohibited behavior, excuses and handoff content. | senior-operability: The fields define observable success and bypass behavior for a pressure case, including routing, evidence, forbidden actions, excuses and handoff. | senior-semantics: The five pressure fields specify route, evidence, prohibited behavior, excuses and handoff for a particular test. This makes the scenario assessable.",
+            "record_fingerprint": "261ff08a115d6e05d942e98403108f254d61a2dee256a045f620cdcef9ede64c",
             "review_after": null,
             "skill_owner": "skill-authoring-expert",
             "source_selector": {
@@ -285515,7 +285515,7 @@
           "evidence_fingerprint": "e70b7179ad2828b61b0a0770f41ba9b26c30ef6da70716ca5be2b2b98966124b",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "92c02c594ef2872a1efc81fd721cf9f2806775443bd2dcfd8d0a0c5d1fb1b185",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation",
           "occurrence_count": 5,
           "occurrences": [
@@ -286126,23 +286126,23 @@
           "candidate_id": "a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a",
           "content_fingerprint": "10b22f7cc343c458370a638dd3ab3e48b22e6c8710539f2d530b6771f00e9211",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "semantic-contract-scope-v1: Business rule checklist and authoritative owner | semantic-evidence-reviewer-03: Extraction checklist defining invariants (checklist.md L7)",
+            "authority_or_condition": "senior-clarity: The surrounding checklist requires the rule source, enforcement boundary and relevant exceptions. | senior-semantics: Business authority, exceptions, precedence and dates bound the applicable invariant.",
             "candidate_id": "a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a",
-            "decision_owner": "semantic-contract-scope-v1: Business rule owner | semantic-evidence-reviewer-03: Business rule owner",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: business-rule-extraction maintainer | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "10b22f7cc343c458370a638dd3ab3e48b22e6c8710539f2d530b6771f00e9211",
               "fingerprint": "0516108e7e7d9c915dbcf15cfd1516c5d9b3dfc66a0e882622a93d11420115d3",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=sem-action-conditions-01; supporting_rationales=semantic-contract-scope-v1: Invariants are defined by the governed business rule, including its exceptions and effective dates. | semantic-evidence-reviewer-03: Always hold defines an invariant within its declared enforcement domain, with exceptions and effective dates considered adjacent.; dissenting_rationales=sem-action-conditions-01: The invariant requirement is scoped by authoritative enforcement, known entry points, exceptions and effective dates. (src/foundation/capabilities/business-rule-extraction/references/checklist.md:7)"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: An invariant states what must hold within the governed business context. | senior-semantics: An invariant names a condition that persists through governed transitions. Identifying it separately avoids treating a preference as a binding rule.; dissenting_rationales=senior-operability: The phrase describes what qualifies as an invariant. Neighboring instructions preserve exceptions, precedence and effective dates for other rules."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "semantic-contract-scope-v1: Identify applicability and inspect entry-point enforcement. | semantic-evidence-reviewer-03: Identify the applicable domain and exceptions.",
+            "mitigation": "senior-clarity: Check the invariant against effective dates, exception precedence and governed entry points. | senior-semantics: Verify which entry points enforce it and identify unresolved enforcement gaps.",
             "path": "src/foundation/capabilities/business-rule-extraction/references/checklist.md",
             "priority": "P1",
-            "reason": "semantic-contract-scope-v1: Invariants are defined by the governed business rule, including its exceptions and effective dates. | semantic-evidence-reviewer-03: Always hold defines an invariant within its declared enforcement domain, with exceptions and effective dates considered adjacent.",
-            "record_fingerprint": "36c2b3ff934b997e326c812d6818fa0a43d8508b09c59304f1f7d485e63c7410",
+            "reason": "senior-clarity: An invariant states what must hold within the governed business context. | senior-semantics: An invariant names a condition that persists through governed transitions. Identifying it separately avoids treating a preference as a binding rule.",
+            "record_fingerprint": "1714175512633008482be90ec48953df96552bcd15152bac868053df6977f0e1",
             "review_after": null,
             "skill_owner": "business-rule-extraction",
             "source_selector": {
@@ -286161,7 +286161,7 @@
           "evidence_fingerprint": "0516108e7e7d9c915dbcf15cfd1516c5d9b3dfc66a0e882622a93d11420115d3",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "4ab4701570deb3aa2e22d34551c858d79b78777d588f3f599acc20c84abef8de",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -308436,21 +308436,21 @@
         "configured_count": 103,
         "entries": [
           {
-            "authority_or_condition": "sem-action-conditions-01: Each evidence matrix is consulted for its own seam. | semantic-contract-scope-v1: Four evidence quality references | semantic-evidence-reviewer-03: Quality labels introduce distinct owner-specific evidence. (evidence-patterns.md L19)",
+            "authority_or_condition": "senior-clarity: The four independently loaded evidence guides classify different failure paths. | senior-semantics: Use the labels within the selected evidence map and its changed surface.",
             "candidate_id": "0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653",
-            "decision_owner": "sem-action-conditions-01: Integration, language, shell, and state evidence owners | semantic-contract-scope-v1: Reference owners | semantic-evidence-reviewer-03: Evidence reference owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: Integration, idiom, shell CLI and state management reference maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "6b1d0a459ba1082f34d9ba3c4d72a1fa77b6e741dd283ef6665ace49b0c61085",
               "fingerprint": "6ac8006518699ac108061fa917ddba4d98f894340e6920e95cebd529f2e3dc56",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Four evidence labels recur, but each owner supplies distinct tests for boundary calibration, local conventions, shell execution, or scoped state. (src/foundation/capabilities/integration-testing/references/evidence-patterns.md:19) | semantic-contract-scope-v1: Four evidence scales distinguish seam calibration, local idioms, actual argv, and persisted state with different examples. | semantic-evidence-reviewer-03: The four evidence headings classify different tests of validity, including shell argv fidelity, store invalidation, idiomatic source examples and integration boundaries.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: Matching evidence labels distinguish a mocked seam, an unverified symbol, unsafe CLI arguments and copied state with no invalidation. | senior-semantics: The four shared grades compare proof quality while their tests distinguish real integration seams, idiomatic usage, shell execution and authenticated state.; dissenting_rationales=senior-operability: The shared evidence labels classify different failure modes, from mocked seams and style drift to unsafe shell arguments and stale stores."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Inspect the owner-specific strong and invalid examples before accepting proof. | semantic-contract-scope-v1: Keep examples with their labels. | semantic-evidence-reviewer-03: Preserve the examples underneath each label.",
+            "mitigation": "senior-clarity: Check the local invalidation example before accepting a quality label. | senior-semantics: Retain the specific invalid examples, including argv drift and stale store data.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Four evidence labels recur, but each owner supplies distinct tests for boundary calibration, local conventions, shell execution, or scoped state. (src/foundation/capabilities/integration-testing/references/evidence-patterns.md:19) | semantic-contract-scope-v1: Four evidence scales distinguish seam calibration, local idioms, actual argv, and persisted state with different examples. | semantic-evidence-reviewer-03: The four evidence headings classify different tests of validity, including shell argv fidelity, store invalidation, idiomatic source examples and integration boundaries.",
-            "record_fingerprint": "e5aa66f5cbc5a27e34c4831cb8656361f49e8425efc7d890744a68401765d616",
+            "reason": "senior-clarity: Matching evidence labels distinguish a mocked seam, an unverified symbol, unsafe CLI arguments and copied state with no invalidation. | senior-semantics: The four shared grades compare proof quality while their tests distinguish real integration seams, idiomatic usage, shell execution and authenticated state.",
+            "record_fingerprint": "e8822153af599c6be1a729572f945784dd3b34870aea31c57a16412f3144f879",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -308876,21 +308876,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: Evidence tables belong to four independently consulted capabilities. | semantic-contract-scope-v1: Four claim-to-evidence maps | semantic-evidence-reviewer-03: Four claim-to-evidence tables, each with concrete rows (evidence-patterns.md L7)",
+            "authority_or_condition": "senior-clarity: Each table links its local claim to a specific failure risk. | senior-semantics: These tables are scoped to the concrete claim selected in the relevant reference.",
             "candidate_id": "316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250",
-            "decision_owner": "sem-action-conditions-01: Respective capability owners | semantic-contract-scope-v1: Owning reference maintainers | semantic-evidence-reviewer-03: Reference maintainers",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: DTO, error, layering and initialization reference maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "484b293a371532929e359fe8fcdbe4fd2a85181a9e660640c50af00eb7d85102",
               "fingerprint": "61f4489faa8faf734e45ed11d1a9b55df375166fb28ea6ef1a4094051103389d",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The shared header organizes distinct decisions about DTO mapping, status translation, layering boundaries and clean bootstrap. (src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The shared headings organize different evidence for DTO mapping, error translation, dependency direction, and bootstrap ownership. | semantic-evidence-reviewer-03: Matching column names surround different evidence such as DTO unknown fields, error redaction, dependency direction and bootstrap verification.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: The shared columns compare proof quality for four distinct tasks. Field allowlists, client error branches, import direction and clean bootstrap each have their own checks. | senior-semantics: The repeated evidence table supports four distinct judgments about DTO mapping, error contracts, dependency direction and repository setup.; dissenting_rationales=senior-operability: The columns recur, but the tests distinguish field mapping, branchable errors, import direction and clean bootstrap. Each row carries local evidence."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Evaluate each claim using its own negative case and proof limit. | semantic-contract-scope-v1: Retain each row's local failure consequence. | semantic-evidence-reviewer-03: Keep the evidence and residual risks specific to each claim.",
+            "mitigation": "senior-clarity: Verify a claim against the evidence in its own row. | senior-semantics: Preserve field tests, retry safety, import checks and clean bootstrap evidence in their respective rows.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The shared header organizes distinct decisions about DTO mapping, status translation, layering boundaries and clean bootstrap. (src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The shared headings organize different evidence for DTO mapping, error translation, dependency direction, and bootstrap ownership. | semantic-evidence-reviewer-03: Matching column names surround different evidence such as DTO unknown fields, error redaction, dependency direction and bootstrap verification.",
-            "record_fingerprint": "c83124f72abd4e1f6d609e57c0c6cbff5dd49c2b1cae9ff8bd4a20f50a07cc21",
+            "reason": "senior-clarity: The shared columns compare proof quality for four distinct tasks. Field allowlists, client error branches, import direction and clean bootstrap each have their own checks. | senior-semantics: The repeated evidence table supports four distinct judgments about DTO mapping, error contracts, dependency direction and repository setup.",
+            "record_fingerprint": "fd250829ad06aaf9f69c1066ca07c275b8564828e299ded26cba079ac5c6cb39",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -308903,21 +308903,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: A reviewer claims integrity or reproduction for a named environment. | semantic-contract-scope-v1: Inspected lock and named install environment",
+            "authority_or_condition": "senior-clarity: The lockfile integrity row distinguishes structure from reproducibility. | senior-operability: The row compares lock structure verification with a reproducible install.",
             "candidate_id": "319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0",
-            "decision_owner": "sem-action-conditions-01: Dependency reviewer | semantic-contract-scope-v1: Dependency reviewer",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: dependency-vulnerability-scanning maintainer | senior-operability: Dependency verification owner",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "0aebb22a2431a856e45d971d014bd3eafe2c316838f37436169f339f63b9e4e3",
               "fingerprint": "33480fc22ef86e1b783087aefe13cd779a3820300541d4c9305e4873594c6049",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1; dissenting_voters=semantic-evidence-reviewer-03; supporting_rationales=sem-action-conditions-01: The lock integrity row distinguishes structural verification from reproducibility demonstrated by a frozen install. (src/foundation/capabilities/dependency-vulnerability-scanning/references/evidence-patterns.md:13) | semantic-contract-scope-v1: A structural lockfile check and a frozen install support different reproducibility statements.; dissenting_rationales=semantic-evidence-reviewer-03: The verifier and frozen install support explicitly different conclusions about lock structure and environment reproduction."
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=senior-clarity,senior-operability; dissenting_voters=senior-semantics; supporting_rationales=senior-clarity: Only marks the limit of static lock inspection. The neighboring clause separately identifies frozen install evidence. | senior-operability: The word limits a static verifier\u2019s reach. The adjacent frozen install carries a separate environment-specific claim.; dissenting_rationales=senior-semantics: A static lockfile inspection supports claims about inspected structure. Installation reproducibility needs the separate environment and frozen install result."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Record the verifier or install result, environment and post-edit freshness. | semantic-contract-scope-v1: Report which operation ran and where.",
+            "mitigation": "senior-clarity: Report the installation environment and avoid extrapolation to other mirrors. | senior-operability: Identify the verifier, package manager and tested environment when reporting integrity.",
             "path": "src/foundation/capabilities/dependency-vulnerability-scanning/references/evidence-patterns.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The lock integrity row distinguishes structural verification from reproducibility demonstrated by a frozen install. (src/foundation/capabilities/dependency-vulnerability-scanning/references/evidence-patterns.md:13) | semantic-contract-scope-v1: A structural lockfile check and a frozen install support different reproducibility statements.",
-            "record_fingerprint": "0405065c7d894c05239a655534ee5ee4d4ebcfb6914f895e98835c6c13901cf9",
+            "reason": "senior-clarity: Only marks the limit of static lock inspection. The neighboring clause separately identifies frozen install evidence. | senior-operability: The word limits a static verifier\u2019s reach. The adjacent frozen install carries a separate environment-specific claim.",
+            "record_fingerprint": "5ea43dc7d4f00e2471d1387d14f2a6c2389e52ab84fc706c25effb54a58207fd",
             "review_after": null,
             "skill_owner": "dependency-vulnerability-scanning",
             "source_selector": {
@@ -308936,21 +308936,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: Restoration evidence is extrapolated across versions or clients. | semantic-contract-scope-v1: Version and inference limits | semantic-evidence-reviewer-03: Version and inference limits for restoration (restoration-boundaries.md L40)",
+            "authority_or_condition": "senior-clarity: Version and inference limits warn that platform lifecycles differ. | senior-operability: The guide compares lifecycle assumptions across platform versions. | senior-semantics: The version limits section distinguishes SDK, deployment and application models.",
             "candidate_id": "32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e",
-            "decision_owner": "sem-action-conditions-01: Client lifecycle owner | semantic-contract-scope-v1: Client lifecycle owner | semantic-evidence-reviewer-03: Client lifecycle owner",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: client-lifecycle-state-restoration maintainer | senior-operability: Client lifecycle maintainer | senior-semantics: senior-semantics",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "37803c6e760d7febc30b4e2c16451490bd268a7737d55aeb194fbddaba8383cd",
               "fingerprint": "2ab20d86a0376a706634dcf7008b7d07bda3c3fa92ff4702725899b9e7499755",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Event delivery, snapshot compatibility and logout semantics vary by client and lifecycle state. (src/foundation/capabilities/client-lifecycle-state-restoration/references/restoration-boundaries.md:40) | semantic-contract-scope-v1: Restoration signals vary by client and snapshots can become invalid after account changes. | semantic-evidence-reviewer-03: Background and termination notifications depend on the client lifecycle and cannot be inferred from another platform.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: Every occurs inside a rejected assumption about common client notifications. | senior-operability: The warning explicitly contests a universal event sequence across clients and lists circumstances that can invalidate snapshots. | senior-semantics: The sentence rejects a universal lifecycle inference across clients. The flagged quantifier belongs to that rejected assumption.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Test the claimed transitions with the supported platform and account state. | semantic-contract-scope-v1: Identify platform event and snapshot compatibility. | semantic-evidence-reviewer-03: Exercise the selected client transition.",
+            "mitigation": "senior-clarity: Check which background and termination callbacks the target actually receives. | senior-operability: Check restoration after account changes and termination on each claimed platform. | senior-semantics: Verify background and termination behavior for the supported target before relying on it.",
             "path": "src/foundation/capabilities/client-lifecycle-state-restoration/references/restoration-boundaries.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Event delivery, snapshot compatibility and logout semantics vary by client and lifecycle state. (src/foundation/capabilities/client-lifecycle-state-restoration/references/restoration-boundaries.md:40) | semantic-contract-scope-v1: Restoration signals vary by client and snapshots can become invalid after account changes. | semantic-evidence-reviewer-03: Background and termination notifications depend on the client lifecycle and cannot be inferred from another platform.",
-            "record_fingerprint": "85b01d33a10466ac7d64fc4498370a45e19549a3b9a1ce38a47ed82c6b9341a0",
+            "reason": "senior-clarity: Every occurs inside a rejected assumption about common client notifications. | senior-operability: The warning explicitly contests a universal event sequence across clients and lists circumstances that can invalidate snapshots. | senior-semantics: The sentence rejects a universal lifecycle inference across clients. The flagged quantifier belongs to that rejected assumption.",
+            "record_fingerprint": "c158664905404f24a26230d392cdf42e93a161805d78a5beffd0f1de35af1165",
             "review_after": null,
             "skill_owner": "client-lifecycle-state-restoration",
             "source_selector": {
@@ -309129,21 +309129,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: Identifying role coverage and authority in the inspected entry points | semantic-contract-scope-v1: Scoped routes and policy evidence | semantic-evidence-reviewer-03: Actor inventory tied to actual service and policy paths (benchmarks-and-patterns.md L24)",
+            "authority_or_condition": "senior-clarity: The route advice rejects two ways of overstating actor coverage. | senior-operability: Actor identity and authority are being derived from trusted policy and actual entry points. | senior-semantics: This inventory covers authority-bearing roles, trust and visibility decisions.",
             "candidate_id": "3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c",
-            "decision_owner": "sem-action-conditions-01: Authorization model owner | semantic-contract-scope-v1: Authorization analyst | semantic-evidence-reviewer-03: Authorization analyst",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: user-role-identification maintainer | senior-operability: Actor inventory owner | senior-semantics: senior-semantics",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "09bbfd685e09df7ba94a2d5300b9948c4940f96e948869f4346f04e1a9105214",
               "fingerprint": "2a397d58a5987d627871b9bcf7ac7873c11c6e5e04a62ee3853eb492ee388d5d",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Graph proximity cannot establish actor coverage, and an unrestricted actor label cannot establish authorization. (src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md:24) | semantic-contract-scope-v1: Graph proximity and incident samples cannot establish the full actor set or authorize unrestricted support. | semantic-evidence-reviewer-03: Graph adjacency and incident traces cannot establish complete identity coverage, and unrestricted actor categories bypass policy distinctions.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: All appears in a denied coverage inference and in a quoted vague actor label. | senior-operability: One occurrence denies exhaustive discovery from graph proximity. The other quotes an ambiguous actor label in a list of unsafe assumptions. | senior-semantics: One occurrence rejects extrapolation from repository proximity. The other quotes an underspecified actor group as a counterexample.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Trace policy and credential paths, including jobs, and disclose unexplored surfaces. | semantic-contract-scope-v1: Record uninspected entry points and verify identities. | semantic-evidence-reviewer-03: Identify unresolved actor surfaces and inspect scoped policies.",
+            "mitigation": "senior-clarity: Inspect entry points and separate service, support and external actors. | senior-operability: Identify explicit public or restricted scopes and list uninspected entry points. | senior-semantics: Verify actual entry points and state the scope of any public audience explicitly.",
             "path": "src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Graph proximity cannot establish actor coverage, and an unrestricted actor label cannot establish authorization. (src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md:24) | semantic-contract-scope-v1: Graph proximity and incident samples cannot establish the full actor set or authorize unrestricted support. | semantic-evidence-reviewer-03: Graph adjacency and incident traces cannot establish complete identity coverage, and unrestricted actor categories bypass policy distinctions.",
-            "record_fingerprint": "c5a54e1cab314b431be89aca38e738d5b2ff7b45469cd06a06dae06406edfee6",
+            "reason": "senior-clarity: All appears in a denied coverage inference and in a quoted vague actor label. | senior-operability: One occurrence denies exhaustive discovery from graph proximity. The other quotes an ambiguous actor label in a list of unsafe assumptions. | senior-semantics: One occurrence rejects extrapolation from repository proximity. The other quotes an underspecified actor group as a counterexample.",
+            "record_fingerprint": "1ea5717b2a74f214808f16783b2fb74842d44df1ed5b6eb0facd27e9c5e77952",
             "review_after": null,
             "skill_owner": "user-role-identification",
             "source_selector": {
@@ -309545,21 +309545,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: A high-risk design has been assigned for bounded review. | semantic-evidence-reviewer-03: High-risk design review boundaries (design-review-checklist.md L17)",
+            "authority_or_condition": "senior-clarity: The checklist requests findings and residual risk while preserving user decisions. | senior-operability: The reviewer returns findings and residual risk for the design in scope. | senior-semantics: The high-risk checklist requests findings and residual risk for the relevant brief.",
             "candidate_id": "55f2db7e93a3875ccfd9e0285b3f5fe440d2984d709487d48910ee32a035c739",
-            "decision_owner": "sem-action-conditions-01: Design reviewer | semantic-evidence-reviewer-03: Design reviewer",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: high-risk-design-review maintainer | senior-operability: High-risk design reviewer | senior-semantics: senior-semantics",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "c3b7c5690216a97647e026271481a3b090432b36bf3538305de59433c10a4f9d",
               "fingerprint": "b72b01f20de85925db5bcc68dde5a72d2b5eaadc55164cefd1ca6571dfa65d6f",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:55f2db7e93a3875ccfd9e0285b3f5fe440d2984d709487d48910ee32a035c739; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=sem-action-conditions-01,semantic-evidence-reviewer-03; dissenting_voters=semantic-contract-scope-v1; supporting_rationales=sem-action-conditions-01: The reviewer delivers findings and residual risk within the assigned design review authority. (src/professional-skills/high-risk-design-review/references/design-review-checklist.md:17) | semantic-evidence-reviewer-03: The review assignment grants findings and residual-risk judgment without authority to impose an additional phase sequence.; dissenting_rationales=semantic-contract-scope-v1: The checklist warns against inventing a mandatory review process."
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:55f2db7e93a3875ccfd9e0285b3f5fe440d2984d709487d48910ee32a035c739; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: The sentence explicitly rejects turning review into a compulsory sequence. | senior-operability: The checklist explicitly rejects converting risk review into a compulsory sequence of phases. | senior-semantics: The word mandatory occurs in a prohibition on expanding review into a prescribed multiphase process.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Report the concrete failure and outstanding evidence directly. | semantic-evidence-reviewer-03: Report risk and required decisions within scope.",
+            "mitigation": "senior-clarity: Report concrete risks without introducing new approval phases. | senior-operability: Keep any deeper follow-up tied to a concrete unresolved risk. | senior-semantics: Keep any proposed further work tied to an unresolved design decision.",
             "path": "src/professional-skills/high-risk-design-review/references/design-review-checklist.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The reviewer delivers findings and residual risk within the assigned design review authority. (src/professional-skills/high-risk-design-review/references/design-review-checklist.md:17) | semantic-evidence-reviewer-03: The review assignment grants findings and residual-risk judgment without authority to impose an additional phase sequence.",
-            "record_fingerprint": "1be8d438bf34014e27f7aaf6d74721fa9212591d755dcc42914c2b6e125ac971",
+            "reason": "senior-clarity: The sentence explicitly rejects turning review into a compulsory sequence. | senior-operability: The checklist explicitly rejects converting risk review into a compulsory sequence of phases. | senior-semantics: The word mandatory occurs in a prohibition on expanding review into a prescribed multiphase process.",
+            "record_fingerprint": "9fab420aa27c57d1ba5dd3bd3ae2779179a19048b871412f1b0ad4aa2671f2cf",
             "review_after": null,
             "skill_owner": "high-risk-design-review",
             "source_selector": {
@@ -309607,21 +309607,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: Yarn 4.14.1 audit scope includes transitives or multiple workspaces. | semantic-evidence-reviewer-03: Pinned Yarn command and selected workspace scope (ecosystem-command-map.md L15)",
+            "authority_or_condition": "senior-clarity: The command map distinguishes direct, transitive and workspace audit scope for a named version. | senior-operability: The command map describes the selected Yarn version and a bounded audit.",
             "candidate_id": "585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15",
-            "decision_owner": "sem-action-conditions-01: Package manager owner | semantic-evidence-reviewer-03: Dependency owner",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "senior-clarity: package-dependency-management maintainer | senior-operability: Package audit owner",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "186ecb61a17533f4da85d3b21c0fbee62637ade00b9f3a0a7a92d8fb2c72f8c5",
               "fingerprint": "449935ad3f1a054cf240e896868a8642f679be96fd6c926f4a71ab2d2ab054e7",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=sem-action-conditions-01,semantic-evidence-reviewer-03; dissenting_voters=semantic-contract-scope-v1; supporting_rationales=sem-action-conditions-01: The Yarn audit row makes recursive dependency and workspace coverage explicit for the pinned ecosystem. (src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md:15) | semantic-evidence-reviewer-03: The Yarn row distinguishes default workspace coverage from recursive dependencies and all in-scope workspaces.; dissenting_rationales=semantic-contract-scope-v1: Recursive and all are command options for different Yarn audit scopes."
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=senior-clarity,senior-operability; dissenting_voters=senior-semantics; supporting_rationales=senior-clarity: All identifies a Yarn flag and the workspaces it addresses. | senior-operability: The match occurs in a Yarn switch and its workspace scope explanation. The row distinguishes workspace breadth from transitive depth.; dissenting_rationales=senior-semantics: The Yarn row distinguishes workspace breadth from dependency depth. The all-workspaces option has meaning within the selected audit scope."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Choose flags from the actual workspace and transitive coverage claim. | semantic-evidence-reviewer-03: Verify selected CLI version and audit coverage.",
+            "mitigation": "senior-clarity: Choose flags for the intended dependency and workspace scope and report coverage. | senior-operability: Match the audit flags to the intended dependency depth and workspace set.",
             "path": "src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The Yarn audit row makes recursive dependency and workspace coverage explicit for the pinned ecosystem. (src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md:15) | semantic-evidence-reviewer-03: The Yarn row distinguishes default workspace coverage from recursive dependencies and all in-scope workspaces.",
-            "record_fingerprint": "b696a3426006a6d2b384003065be20119262267d1fceea607e1c8fb287f87693",
+            "reason": "senior-clarity: All identifies a Yarn flag and the workspaces it addresses. | senior-operability: The match occurs in a Yarn switch and its workspace scope explanation. The row distinguishes workspace breadth from transitive depth.",
+            "record_fingerprint": "8be39aa9d331fbbe94d584871ef15db1755f0bb07d2159df367a48598d7af249",
             "review_after": null,
             "skill_owner": "package-dependency-management",
             "source_selector": {
@@ -310284,21 +310284,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: Runtime policy and version compatibility are evaluated in separate evidence records. | semantic-contract-scope-v1: Configuration and compatibility evidence records | semantic-evidence-reviewer-03: Two evidence record tables with corresponding limits (evidence-patterns.md L7)",
+            "authority_or_condition": "senior-clarity: Each table pairs local proof with a specific inference limit. | senior-semantics: The selected map governs configuration state or compatibility evidence for specific consumers.",
             "candidate_id": "9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674",
-            "decision_owner": "sem-action-conditions-01: Configuration and compatibility owners | semantic-contract-scope-v1: Respective policy owners | semantic-evidence-reviewer-03: Configuration and compatibility owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: Configuration policy and version compatibility maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "13496b38c28352928fff55fa4af08dfe49104cbb58df1eb1533d6361828545ab",
               "fingerprint": "5655bc1638e03d770243f0d3ffb8f451f098827284110376d44bf2a6e8d975ff",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The common three-column header contains distinct obligations for configuration precedence and producer-consumer compatibility. (src/foundation/capabilities/configuration-runtime-policy/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The same table headings carry distinct flag-lifecycle and version-compatibility evidence and limits. | semantic-evidence-reviewer-03: Configuration rows address precedence and flag retirement while compatibility rows address replay, deployment skew and downstream clients.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: The shared headings support distinct checks for configuration precedence and compatibility across readers, writers and consumers. | senior-semantics: Both tables deliberately pair a claim with current proof and an explicit limit. Effective configuration and version coexistence need different underlying checks.; dissenting_rationales=senior-operability: Shared columns carry different tests. Configuration rows address read boundaries and defaults, while compatibility rows address replay, mixed versions and retirement."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Consult the relevant row and retain its explicit limit. | semantic-contract-scope-v1: Keep local claims with the specific sources and limitations. | semantic-evidence-reviewer-03: Retain the distinct contract examples.",
+            "mitigation": "senior-clarity: Check the relevant environment or version matrix and name missing variants. | senior-semantics: Preserve the distinct precedence, deployment, replay and retirement limits when editing these tables.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The common three-column header contains distinct obligations for configuration precedence and producer-consumer compatibility. (src/foundation/capabilities/configuration-runtime-policy/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The same table headings carry distinct flag-lifecycle and version-compatibility evidence and limits. | semantic-evidence-reviewer-03: Configuration rows address precedence and flag retirement while compatibility rows address replay, deployment skew and downstream clients.",
-            "record_fingerprint": "9fdc4bdb736b9c59f8fd337fe166af7822a745f650f7ee1910599fe5998043d8",
+            "reason": "senior-clarity: The shared headings support distinct checks for configuration precedence and compatibility across readers, writers and consumers. | senior-semantics: Both tables deliberately pair a claim with current proof and an explicit limit. Effective configuration and version coexistence need different underlying checks.",
+            "record_fingerprint": "9a319e4ed969e57772112d94af836cb2067f70a7b3d9c9039a49137899cfd279",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -310311,21 +310311,21 @@
             }
           },
           {
-            "authority_or_condition": "semantic-contract-scope-v1: Pressure case field definitions | semantic-evidence-reviewer-03: Pressure-case schema definitions (pressure-scenarios.md L47)",
+            "authority_or_condition": "senior-clarity: The requirements define expectations within an authored pressure case. | senior-operability: A discipline rule or routing trigger is under pressure testing. | senior-semantics: A defined pressure case supplies its own expected actions and completion permission.",
             "candidate_id": "9fc1f30e0ca3f3fb7702152d5fbb39826f0bc1cf17a28710662e5ccebea053e3",
-            "decision_owner": "semantic-contract-scope-v1: Skill test author | semantic-evidence-reviewer-03: Skill authoring owner",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: skill-authoring-expert maintainer | senior-operability: Skill pressure scenario maintainer | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "6fd25f462437e16fa5272f2ac8b810e7d61f888fa3a628d2712e743785bc8254",
               "fingerprint": "e70b7179ad2828b61b0a0770f41ba9b26c30ef6da70716ca5be2b2b98966124b",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:9fc1f30e0ca3f3fb7702152d5fbb39826f0bc1cf17a28710662e5ccebea053e3; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=sem-action-conditions-01; supporting_rationales=semantic-contract-scope-v1: Route, evidence, exclusions, rationalizations, and handoff fields define what one pressure case tests. | semantic-evidence-reviewer-03: The five must phrases define meanings for pressure-case fields, including expected route, forbidden behavior and handoff fields.; dissenting_rationales=sem-action-conditions-01: These five entries define the test oracle for a pressure case, including expected route, evidence, prohibited behavior and handoff. (src/foundation/capabilities/skill-authoring-expert/references/pressure-scenarios.md:47)"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:9fc1f30e0ca3f3fb7702152d5fbb39826f0bc1cf17a28710662e5ccebea053e3; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: The five fields make a pressure case testable by naming expected capability, proof, prohibited behavior, excuses and handoff content. | senior-operability: The fields define observable success and bypass behavior for a pressure case, including routing, evidence, forbidden actions, excuses and handoff. | senior-semantics: The five pressure fields specify route, evidence, prohibited behavior, excuses and handoff for a particular test. This makes the scenario assessable.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "semantic-contract-scope-v1: Populate them with the particular scenario's obligations. | semantic-evidence-reviewer-03: Judge those expectations against the concrete scenario.",
+            "mitigation": "senior-clarity: Run the scenario against its declared expectations and inspect the handoff. | senior-operability: Confirm the chosen scenario can fail on the named bypass and verify the expected handoff. | senior-semantics: Compare the observed route and handoff against that case's explicit pass and failure conditions.",
             "path": "src/foundation/capabilities/skill-authoring-expert/references/pressure-scenarios.md",
             "priority": "P1",
-            "reason": "semantic-contract-scope-v1: Route, evidence, exclusions, rationalizations, and handoff fields define what one pressure case tests. | semantic-evidence-reviewer-03: The five must phrases define meanings for pressure-case fields, including expected route, forbidden behavior and handoff fields.",
-            "record_fingerprint": "0fdaca7bac7705ff92fede7491d47cbbe299d9c1b8ef82de6b4bc3650c41f187",
+            "reason": "senior-clarity: The five fields make a pressure case testable by naming expected capability, proof, prohibited behavior, excuses and handoff content. | senior-operability: The fields define observable success and bypass behavior for a pressure case, including routing, evidence, forbidden actions, excuses and handoff. | senior-semantics: The five pressure fields specify route, evidence, prohibited behavior, excuses and handoff for a particular test. This makes the scenario assessable.",
+            "record_fingerprint": "261ff08a115d6e05d942e98403108f254d61a2dee256a045f620cdcef9ede64c",
             "review_after": null,
             "skill_owner": "skill-authoring-expert",
             "source_selector": {
@@ -310375,21 +310375,21 @@
             }
           },
           {
-            "authority_or_condition": "semantic-contract-scope-v1: Business rule checklist and authoritative owner | semantic-evidence-reviewer-03: Extraction checklist defining invariants (checklist.md L7)",
+            "authority_or_condition": "senior-clarity: The surrounding checklist requires the rule source, enforcement boundary and relevant exceptions. | senior-semantics: Business authority, exceptions, precedence and dates bound the applicable invariant.",
             "candidate_id": "a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a",
-            "decision_owner": "semantic-contract-scope-v1: Business rule owner | semantic-evidence-reviewer-03: Business rule owner",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: business-rule-extraction maintainer | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "10b22f7cc343c458370a638dd3ab3e48b22e6c8710539f2d530b6771f00e9211",
               "fingerprint": "0516108e7e7d9c915dbcf15cfd1516c5d9b3dfc66a0e882622a93d11420115d3",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=sem-action-conditions-01; supporting_rationales=semantic-contract-scope-v1: Invariants are defined by the governed business rule, including its exceptions and effective dates. | semantic-evidence-reviewer-03: Always hold defines an invariant within its declared enforcement domain, with exceptions and effective dates considered adjacent.; dissenting_rationales=sem-action-conditions-01: The invariant requirement is scoped by authoritative enforcement, known entry points, exceptions and effective dates. (src/foundation/capabilities/business-rule-extraction/references/checklist.md:7)"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: An invariant states what must hold within the governed business context. | senior-semantics: An invariant names a condition that persists through governed transitions. Identifying it separately avoids treating a preference as a binding rule.; dissenting_rationales=senior-operability: The phrase describes what qualifies as an invariant. Neighboring instructions preserve exceptions, precedence and effective dates for other rules."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "semantic-contract-scope-v1: Identify applicability and inspect entry-point enforcement. | semantic-evidence-reviewer-03: Identify the applicable domain and exceptions.",
+            "mitigation": "senior-clarity: Check the invariant against effective dates, exception precedence and governed entry points. | senior-semantics: Verify which entry points enforce it and identify unresolved enforcement gaps.",
             "path": "src/foundation/capabilities/business-rule-extraction/references/checklist.md",
             "priority": "P1",
-            "reason": "semantic-contract-scope-v1: Invariants are defined by the governed business rule, including its exceptions and effective dates. | semantic-evidence-reviewer-03: Always hold defines an invariant within its declared enforcement domain, with exceptions and effective dates considered adjacent.",
-            "record_fingerprint": "36c2b3ff934b997e326c812d6818fa0a43d8508b09c59304f1f7d485e63c7410",
+            "reason": "senior-clarity: An invariant states what must hold within the governed business context. | senior-semantics: An invariant names a condition that persists through governed transitions. Identifying it separately avoids treating a preference as a binding rule.",
+            "record_fingerprint": "1714175512633008482be90ec48953df96552bcd15152bac868053df6977f0e1",
             "review_after": null,
             "skill_owner": "business-rule-extraction",
             "source_selector": {
@@ -310471,21 +310471,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: Each table is used for a different domain claim. | semantic-contract-scope-v1: Two claim-to-evidence reference tables | semantic-evidence-reviewer-03: Navigation and Skill authoring evidence maps (evidence-patterns.md L7)",
+            "authority_or_condition": "senior-clarity: Each guide maps local claims to different checks and exclusions. | senior-semantics: The rows are selected by the actual route or Skill authoring claim.",
             "candidate_id": "aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e",
-            "decision_owner": "sem-action-conditions-01: Navigation and Skill authoring owners | semantic-contract-scope-v1: Routing and authoring owners | semantic-evidence-reviewer-03: Reference owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: Routing navigation and Skill authoring maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "a21330b347c378456adcfa15f9223be16a87610517fdac86cb584e14ee9b8a02",
               "fingerprint": "d6a8218918ef7d58a86e8ab5e60eeef3cbb528163f40b634c2dc443f25270d7a",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The same column headings frame different evidence for navigation redirects and Skill routing or runtime builds. (src/foundation/capabilities/routing-navigation-design/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The route table tests redirects and guards while the skill table tests loading and trigger behavior. | semantic-evidence-reviewer-03: Matching evidence columns contain redirect-loop and browser-history checks in one table and Runtime link and pressure checks in the other.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: Identical column names help separate route and redirect evidence from Skill loading, trigger and generation evidence. | senior-semantics: A common minimum-evidence format serves unrelated claim types. Route restrictions and deep links have separate checks from Skill triggers and build freshness.; dissenting_rationales=senior-operability: Route guard and redirect checks differ materially from skill triggering and generated output checks. The repeated columns simply separate proof from its limits."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Use the route-specific negative case or Skill trigger validation for the corresponding claim. | semantic-contract-scope-v1: Keep each proof limit tied to its own decision. | semantic-evidence-reviewer-03: Retain the independently relevant evidence rows.",
+            "mitigation": "senior-clarity: Verify redirect claims against actual destinations and loading claims against the relevant triggers. | senior-semantics: Keep server denial and URL migration evidence separate from loading, generation and pressure checks.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The same column headings frame different evidence for navigation redirects and Skill routing or runtime builds. (src/foundation/capabilities/routing-navigation-design/references/evidence-patterns.md:7) | semantic-contract-scope-v1: The route table tests redirects and guards while the skill table tests loading and trigger behavior. | semantic-evidence-reviewer-03: Matching evidence columns contain redirect-loop and browser-history checks in one table and Runtime link and pressure checks in the other.",
-            "record_fingerprint": "3a8560f707c7245eb5a8618c4e7d214ddd39f3c4b4d3bef5a914da25d1ebe9e7",
+            "reason": "senior-clarity: Identical column names help separate route and redirect evidence from Skill loading, trigger and generation evidence. | senior-semantics: A common minimum-evidence format serves unrelated claim types. Route restrictions and deep links have separate checks from Skill triggers and build freshness.",
+            "record_fingerprint": "e603a791fd78fca1ff3eae9f5dde3812f6d91a0c3c037b9d51cd77e425cdac82",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -310694,21 +310694,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: Assessing proof within the selected capability | semantic-contract-scope-v1: Evidence labels across three reference owners | semantic-evidence-reviewer-03: DTO, error and fixture evidence grading (evidence-patterns.md L20)",
+            "authority_or_condition": "senior-clarity: The assessment vocabulary is shared across three independently consulted guides. | senior-semantics: Each grade belongs to a separately selected evidence map with specific failure conditions.",
             "candidate_id": "be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40",
-            "decision_owner": "sem-action-conditions-01: DTO, error and test-data reviewers | semantic-contract-scope-v1: Evidence reference owners | semantic-evidence-reviewer-03: Evidence reference owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: DTO, error and test data reference maintainers | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "4385c91398f38c1ab1b29d1dfaca3392274af837c390711dfd118b6e4e20499c",
               "fingerprint": "adf0ad8e25fd1a95675a0568d1cfcb3a52d3b8e8b627aff893f55639cc259bb4",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The four labels classify evidence differently for schema generation, error translation and isolated test data. (src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md:20) | semantic-contract-scope-v1: DTO fields, machine error codes, and test fixture cleanup justify different evidence under shared labels. | semantic-evidence-reviewer-03: The three evidence lists distinguish stale DTO generators, localized error branching and unsafe shared fixture resets despite identical labels.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: The four labels sort different evidence failures, including stale DTO output, an unstable localized error branch and an unsafe shared reset. | senior-semantics: The shared labels consistently classify quality while distinguishing untested DTO fields, localized error branching and uncontrolled fixture cleanup.; dissenting_rationales=senior-operability: Shared quality labels distinguish different defects in schema generation, public error translation and safe fixture cleanup. The detailed criteria differ."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Check the affected field, negative error fixture or isolation boundary as appropriate. | semantic-contract-scope-v1: Preserve field, error, and data-specific counterexamples. | semantic-evidence-reviewer-03: Keep examples tied to the relevant owner.",
+            "mitigation": "senior-clarity: Check the local example and source freshness before assigning evidence quality. | senior-semantics: Keep the negative examples and evidence requirements local to each reviewed surface.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The four labels classify evidence differently for schema generation, error translation and isolated test data. (src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md:20) | semantic-contract-scope-v1: DTO fields, machine error codes, and test fixture cleanup justify different evidence under shared labels. | semantic-evidence-reviewer-03: The three evidence lists distinguish stale DTO generators, localized error branching and unsafe shared fixture resets despite identical labels.",
-            "record_fingerprint": "b2e07ff59ce9fec07c1f3933d977cc708d62876542dd2e14da18105c7589eabd",
+            "reason": "senior-clarity: The four labels sort different evidence failures, including stale DTO output, an unstable localized error branch and an unsafe shared reset. | senior-semantics: The shared labels consistently classify quality while distinguishing untested DTO fields, localized error branching and uncontrolled fixture cleanup.",
+            "record_fingerprint": "aee4b5a2341eeabadd2303d69a7d43d061370487de809611b57fd9171f3e18c3",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -311233,21 +311233,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: Each capability defines the evidence and limits for its own decision. | semantic-contract-scope-v1: Cross-source claim matrices with separate owners | semantic-evidence-reviewer-03: Ten claim maps with owner-specific evidence and limits (evidence-patterns.md L7)",
+            "authority_or_condition": "senior-clarity: Each guide limits claims to its inspected boundary and names a separate unsupported inference. | senior-semantics: Each table is a claim-specific aid loaded for its own evidence question.",
             "candidate_id": "e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162",
-            "decision_owner": "sem-action-conditions-01: Individual evidence-map owners | semantic-contract-scope-v1: Respective capability owners | semantic-evidence-reviewer-03: Evidence reference owners",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: Maintainers of the ten claim-to-evidence references in this group | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "96ef7ea754ade85d16b158e6ca4ae25cfccf00a99c51367a90e2563064274488",
               "fingerprint": "d24c151d187191ec89d24886f0f143182901e0a7a465146ad9215933994e93bd",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The ten matrices share headings but bind different claims, including deletion callers, CLI output, controller denial, package locks, component state and documentation freshness. (src/foundation/capabilities/cleanup-deletion-governance/references/evidence-patterns.md:7) | semantic-contract-scope-v1: Ten tables share evidence columns while their decisions range from caller deletion and CLI parsing to role scope and documentation recovery. | semantic-evidence-reviewer-03: Across the ten tables the common evidence columns distinguish concrete claims about deletion callers, CLI output, code review, controller inputs, documentation, package graphs, component state, clarification, actor authority and documentation gates.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: The ten tables share proof columns while retaining distinct checks for removal, CLI output, findings, controllers, generated docs, dependencies, components, clarification, actors and documentation review. | senior-semantics: Across ten tables the proof and limit columns separate caller searches, CLI contracts, review findings, controller behavior, documentation generation, dependency evidence, UI ownership, clarification, actor scope and documentation approval.; dissenting_rationales=senior-operability: The ten tables share columns but test different obligations, including deletion, CLI contracts, review findings, controller delegation, generated docs, dependencies, component ownership, clarification, actors and publication."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "sem-action-conditions-01: Use the specific claim row, including its excluded consumers, environments or effects. | semantic-contract-scope-v1: Keep each decision's concrete evidence and inference limits together. | semantic-evidence-reviewer-03: Keep locally meaningful proof and counterexamples under the shared headings.",
+            "mitigation": "senior-clarity: Keep the local claim and exclusion paired when evaluating a result, especially generation versus documentation review. | senior-semantics: Retain local proof limits, particularly the distinction between inspected artifacts, unknown consumers and operational approval.",
             "path": "group",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The ten matrices share headings but bind different claims, including deletion callers, CLI output, controller denial, package locks, component state and documentation freshness. (src/foundation/capabilities/cleanup-deletion-governance/references/evidence-patterns.md:7) | semantic-contract-scope-v1: Ten tables share evidence columns while their decisions range from caller deletion and CLI parsing to role scope and documentation recovery. | semantic-evidence-reviewer-03: Across the ten tables the common evidence columns distinguish concrete claims about deletion callers, CLI output, code review, controller inputs, documentation, package graphs, component state, clarification, actor authority and documentation gates.",
-            "record_fingerprint": "245ffb1c2978d307dcfc37e49648478b0d9463dd3788a1e1227bfc3cc506714f",
+            "reason": "senior-clarity: The ten tables share proof columns while retaining distinct checks for removal, CLI output, findings, controllers, generated docs, dependencies, components, clarification, actors and documentation review. | senior-semantics: Across ten tables the proof and limit columns separate caller searches, CLI contracts, review findings, controller behavior, documentation generation, dependency evidence, UI ownership, clarification, actor scope and documentation approval.",
+            "record_fingerprint": "0fcce20179523104ea815e5696c5e16bfcf0b8cc65d423bf59774d927bf82fbd",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -311768,7 +311768,7 @@
           },
           "templated_block_candidate": {
             "detector_downgraded": 0,
-            "false_positive": 6,
+            "false_positive": 0,
             "needs_confirmation": 0,
             "p0_unresolved": 0,
             "p1_unresolved": 0,
@@ -311779,11 +311779,11 @@
             "time_bounded_exception": 0,
             "unresolved": 0,
             "untriaged": 0,
-            "valid_contextual_rule": 0
+            "valid_contextual_rule": 6
           },
           "unconditional_absolute_candidate": {
             "detector_downgraded": 657,
-            "false_positive": 20,
+            "false_positive": 23,
             "needs_confirmation": 0,
             "p0_unresolved": 0,
             "p1_unresolved": 0,
@@ -311794,11 +311794,11 @@
             "time_bounded_exception": 0,
             "unresolved": 0,
             "untriaged": 0,
-            "valid_contextual_rule": 75
+            "valid_contextual_rule": 72
           }
         },
         "detector_downgraded_candidates": 657,
-        "false_positive_candidates": 26,
+        "false_positive_candidates": 23,
         "group_metrics": {
           "exact_normalized_duplicate_block": {
             "groups": 1,
@@ -311827,7 +311827,7 @@
         "time_bounded_exception_candidates": 0,
         "unresolved_candidates": 0,
         "untriaged_candidates": 0,
-        "valid_contextual_rule_candidates": 77
+        "valid_contextual_rule_candidates": 80
       }
     },
     "summary": {
@@ -321125,24 +321125,24 @@
         {
           "candidate_id": "6f7bf5ca6fc0a82350f6ec61e1f793b7bc6b442041bee9497074a85bfcf6f1cd",
           "context_fingerprint": "b78e09b2c196c58a56df6d9a0330b339e7f817390ef872ce1b63ec0cac9498ad",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Considering whether independent work units actually form a dependency graph. | semantic-evidence-reviewer-03: Registry trigger for possible task decomposition (SKILL.md L12)",
+            "authority_or_condition": "senior-clarity: The count triggers advisory graph analysis when node or edge evidence is unresolved. | senior-operability: The trigger concerns unresolved candidate nodes and edges before a task graph is accepted. | senior-semantics: The trigger includes unresolved node or edge evidence and excludes inseparable work.",
             "candidate_id": "6f7bf5ca6fc0a82350f6ec61e1f793b7bc6b442041bee9497074a85bfcf6f1cd",
-            "decision_owner": "sem-action-conditions-01: Task decomposition owner | semantic-evidence-reviewer-03: Task planning owner",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: task-dag-decomposition maintainer | senior-operability: Task decomposition owner | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "b78e09b2c196c58a56df6d9a0330b339e7f817390ef872ce1b63ec0cac9498ad",
               "occurrence_fingerprint": "05e9c4c5fcb8bf5f0aa939232ae6ddd094cfd40058b7de6692efbc75727d5826",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:6f7bf5ca6fc0a82350f6ec61e1f793b7bc6b442041bee9497074a85bfcf6f1cd; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=sem-action-conditions-01,semantic-evidence-reviewer-03; dissenting_voters=semantic-contract-scope-v1; supporting_rationales=sem-action-conditions-01: Two work units describe the minimum potential relationship, and the trigger also requires unresolved graph evidence. (src/foundation/capabilities/task-dag-decomposition/SKILL.md:12) | semantic-evidence-reviewer-03: Two or more candidate units describes a possible dependency relationship and leaves node and edge evidence unresolved.; dissenting_rationales=semantic-contract-scope-v1: The graph trigger explicitly requires multiple candidate units and unresolved node or edge evidence."
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=root:6f7bf5ca6fc0a82350f6ec61e1f793b7bc6b442041bee9497074a85bfcf6f1cd; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: Two distinct candidate units permit an inter-unit dependency or collision to be investigated. | senior-operability: Two candidate units allow a dependency between distinct outputs. The text explicitly excludes work that cannot usefully be separated. | senior-semantics: The count identifies when distinct candidate work units can have relationships requiring analysis. It does not force decomposition of one outcome.; dissenting_rationales=none"
             },
             "finding": "fixed_duration_threshold_status_candidate",
-            "mitigation": "sem-action-conditions-01: Check node value, edges and collision evidence before forming a DAG. | semantic-evidence-reviewer-03: Inspect dependencies before introducing a graph.",
+            "mitigation": "senior-clarity: Check separable outcomes before decomposition and leave the final graph with the consumer. | senior-operability: Confirm separate acceptance-linked outputs and verify any proposed dependence from current evidence. | senior-semantics: Check that each candidate has its own acceptance-linked output before proposing edges.",
             "path": "src/foundation/capabilities/task-dag-decomposition/SKILL.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Two work units describe the minimum potential relationship, and the trigger also requires unresolved graph evidence. (src/foundation/capabilities/task-dag-decomposition/SKILL.md:12) | semantic-evidence-reviewer-03: Two or more candidate units describes a possible dependency relationship and leaves node and edge evidence unresolved.",
-            "record_fingerprint": "4b34da84e1ad845d6378f9f20849daa4988d810e00fc80bfb165db164b0609c5",
+            "reason": "senior-clarity: Two distinct candidate units permit an inter-unit dependency or collision to be investigated. | senior-operability: Two candidate units allow a dependency between distinct outputs. The text explicitly excludes work that cannot usefully be separated. | senior-semantics: The count identifies when distinct candidate work units can have relationships requiring analysis. It does not force decomposition of one outcome.",
+            "record_fingerprint": "07d151cc9123ef8ad3247eb0ffd9f2d17378dbf8d4b5a34d8c27ed633275a06b",
             "review_after": null,
             "skill_owner": "task-dag-decomposition",
             "source_selector": {
@@ -321161,7 +321161,7 @@
           "document_part": "body",
           "finding": "fixed_duration_threshold_status_candidate",
           "fingerprint": "5e3090da3b63b8105674a0251b3c31e890c860f1665b82eb62a63e6db168a2be",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation-capability",
           "occurrence_count": 1,
           "occurrence_fingerprint": "05e9c4c5fcb8bf5f0aa939232ae6ddd094cfd40058b7de6692efbc75727d5826",
@@ -325162,22 +325162,22 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: Considering whether independent work units actually form a dependency graph. | semantic-evidence-reviewer-03: Registry trigger for possible task decomposition (SKILL.md L12)",
+            "authority_or_condition": "senior-clarity: The count triggers advisory graph analysis when node or edge evidence is unresolved. | senior-operability: The trigger concerns unresolved candidate nodes and edges before a task graph is accepted. | senior-semantics: The trigger includes unresolved node or edge evidence and excludes inseparable work.",
             "candidate_id": "6f7bf5ca6fc0a82350f6ec61e1f793b7bc6b442041bee9497074a85bfcf6f1cd",
-            "decision_owner": "sem-action-conditions-01: Task decomposition owner | semantic-evidence-reviewer-03: Task planning owner",
-            "disposition": "false-positive",
+            "decision_owner": "senior-clarity: task-dag-decomposition maintainer | senior-operability: Task decomposition owner | senior-semantics: senior-semantics",
+            "disposition": "valid-contextual-rule",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "b78e09b2c196c58a56df6d9a0330b339e7f817390ef872ce1b63ec0cac9498ad",
               "occurrence_fingerprint": "05e9c4c5fcb8bf5f0aa939232ae6ddd094cfd40058b7de6692efbc75727d5826",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:6f7bf5ca6fc0a82350f6ec61e1f793b7bc6b442041bee9497074a85bfcf6f1cd; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=sem-action-conditions-01,semantic-evidence-reviewer-03; dissenting_voters=semantic-contract-scope-v1; supporting_rationales=sem-action-conditions-01: Two work units describe the minimum potential relationship, and the trigger also requires unresolved graph evidence. (src/foundation/capabilities/task-dag-decomposition/SKILL.md:12) | semantic-evidence-reviewer-03: Two or more candidate units describes a possible dependency relationship and leaves node and edge evidence unresolved.; dissenting_rationales=semantic-contract-scope-v1: The graph trigger explicitly requires multiple candidate units and unresolved node or edge evidence."
+              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=root:6f7bf5ca6fc0a82350f6ec61e1f793b7bc6b442041bee9497074a85bfcf6f1cd; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: Two distinct candidate units permit an inter-unit dependency or collision to be investigated. | senior-operability: Two candidate units allow a dependency between distinct outputs. The text explicitly excludes work that cannot usefully be separated. | senior-semantics: The count identifies when distinct candidate work units can have relationships requiring analysis. It does not force decomposition of one outcome.; dissenting_rationales=none"
             },
             "finding": "fixed_duration_threshold_status_candidate",
-            "mitigation": "sem-action-conditions-01: Check node value, edges and collision evidence before forming a DAG. | semantic-evidence-reviewer-03: Inspect dependencies before introducing a graph.",
+            "mitigation": "senior-clarity: Check separable outcomes before decomposition and leave the final graph with the consumer. | senior-operability: Confirm separate acceptance-linked outputs and verify any proposed dependence from current evidence. | senior-semantics: Check that each candidate has its own acceptance-linked output before proposing edges.",
             "path": "src/foundation/capabilities/task-dag-decomposition/SKILL.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Two work units describe the minimum potential relationship, and the trigger also requires unresolved graph evidence. (src/foundation/capabilities/task-dag-decomposition/SKILL.md:12) | semantic-evidence-reviewer-03: Two or more candidate units describes a possible dependency relationship and leaves node and edge evidence unresolved.",
-            "record_fingerprint": "4b34da84e1ad845d6378f9f20849daa4988d810e00fc80bfb165db164b0609c5",
+            "reason": "senior-clarity: Two distinct candidate units permit an inter-unit dependency or collision to be investigated. | senior-operability: Two candidate units allow a dependency between distinct outputs. The text explicitly excludes work that cannot usefully be separated. | senior-semantics: The count identifies when distinct candidate work units can have relationships requiring analysis. It does not force decomposition of one outcome.",
+            "record_fingerprint": "07d151cc9123ef8ad3247eb0ffd9f2d17378dbf8d4b5a34d8c27ed633275a06b",
             "review_after": null,
             "skill_owner": "task-dag-decomposition",
             "source_selector": {
