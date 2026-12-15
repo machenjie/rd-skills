@@ -16,4 +16,6 @@ Load this reference when closing changed-behavior, denied-outcome, deterministic
 
 Treat old test results, reports, coverage notes, prior claims, fixtures, and generated inputs as selectors until current source, test, seam, double, cleanup, and command evidence match the final change. Record skipped entry points and externally owned effects.
 
-Block closure when changed local behavior is unproved, required denied or forbidden-effect behavior is unproved, nondeterminism lacks a controlled seam, or a double hides risky semantics. When `regression-testing` is selected, also block closure if the accepted failure mechanism is missing or required counterfactual evidence lacks either proof or the regression owner's permitted explicit limitation. Also block failed cleanup and unit evidence used to approve a real boundary.
+Block closure when changed local behavior is unproved, required denied or forbidden-effect behavior is unproved, nondeterminism lacks a controlled seam, or a double hides risky semantics. Also block failed cleanup and unit evidence used to approve a real boundary.
+
+When `regression-testing` is selected, also block closure if the accepted failure mechanism is missing. For required counterfactual evidence, block closure unless there is proof or an explicit limitation permitted by the regression owner.

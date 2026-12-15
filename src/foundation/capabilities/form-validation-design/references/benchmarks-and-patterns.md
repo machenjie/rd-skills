@@ -16,9 +16,11 @@ Choose on-change, blur, submit, or post-first-submit feedback from error cost, l
 
 ## Async And Submission Failure
 
-- Bind an async check to field + exact value + relevant scope; cancel it when supported and ignore any response whose identity no longer matches current input. Recheck at submit because a preview can become stale.
+- Bind an async check to its field, exact value and relevant scope. Cancel it when supported.
+- Ignore any response whose identity no longer matches current input, regardless of cancellation support. Recheck at submit because a preview can become stale.
 - Model idle, validating, submitting, pending/accepted, durable success, recoverable error, partial/unknown outcome, and cancellation only when they can occur. A disabled button prevents clicks, not replay or duplicate clients.
-- For a non-idempotent mutation, preserve one logical operation key across retry only when the server owns dedupe/result replay; otherwise do not imply that a timeout cancelled the operation.
+- For a non-idempotent mutation, preserve one logical operation key across retry only when the server owns dedupe/result replay.
+- A timeout alone does not prove cancellation, even with server deduplication.
 - When ambient cookies authenticate a browser mutation, derive the applicable CSRF control from the current session and deployment model.
 - Verify that missing, invalid, and cross-site requests fail without mutation.
 - Persist sensitive drafts in browser storage after confirming an explicit product need and state-management-design plus security-privacy-gate ownership. Minimize fields, bind user/tenant scope, version migrations, set expiry, and prove purge on submit/cancel/expiry/logout or identity switch.
@@ -33,4 +35,7 @@ Inspect the current form, server validator/domain rule, API error schema, sessio
 
 Reject client-only validation, accepting the last async response, regenerating an idempotency key on retry, and raw backend messages. Also reject one generic form error, cleared input after ordinary validation failure, and happy-path-only proof for a stateful submission.
 
-Route backend rule authority to `input-validation`, `business-rule-extraction`, or `permission-boundary-modeling`; API/error/idempotency semantics to `frontend-api-integration`, `error-code-design`, or `idempotency-retry-design`; UI state to `interaction-state-modeling`; and executable form/accessibility proof to `frontend-testing` or `quality-test-gate`.
+- Route backend rule authority to `input-validation`, `business-rule-extraction`, or `permission-boundary-modeling`.
+- Route API, error and idempotency semantics to `frontend-api-integration`, `error-code-design`, or `idempotency-retry-design`.
+- Route UI state to `interaction-state-modeling`.
+- Route executable form and accessibility proof to `frontend-testing` or `quality-test-gate`.

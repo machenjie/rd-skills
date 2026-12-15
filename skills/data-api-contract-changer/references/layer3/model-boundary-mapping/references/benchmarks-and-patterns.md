@@ -29,5 +29,12 @@ Load for a named choice among model separation, mapping placement, semantic pres
 
 - Record source and target models, direction, owners, allowed and rejected fields, semantic cases, generated boundary, and direct-reuse rationale.
 - Prove negative leakage, null/default compatibility, generated freshness, and representative consumer behavior.
-- Route field schema to `dto-schema-design`, stored shape to `data-model-design`, domain semantics to `domain-impact-modeler`, API behavior to `api-contract-design`, compatibility or unknown consumers to `version-compatibility` or `consumer-impact-analysis`, effects to `data-side-effect-flow-tracing`, and sensitive leakage to `security-privacy-gate`.
+- Route field schema to `dto-schema-design`.
+- Route stored shape to `data-model-design`.
+- Route domain semantics to `domain-impact-modeler`.
+- Route API behavior to `api-contract-design`.
+- Route version compatibility decisions to `version-compatibility`.
+- Route consumer impact and unknown consumers to `consumer-impact-analysis`.
+- Route effects to `data-side-effect-flow-tracing`.
+- Route sensitive leakage to `security-privacy-gate`.
 - Mark uninspected consumers, sibling mappers, generated languages, production telemetry, and rollback as proof limits.

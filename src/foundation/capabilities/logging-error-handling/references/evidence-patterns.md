@@ -1,6 +1,8 @@
 # Logging Error Evidence Patterns
 
-- **Prove failure reconstruction and redaction.** Exercise representative normal, denied, retry, timeout, cancellation, partial, and unexpected paths, then verify correlation, terminal classification, sensitive-field handling, and proof limits.
+- **Prove failure reconstruction and redaction.** Exercise representative normal, denied, retry, timeout, cancellation, partial, and unexpected paths.
+- Verify correlation and terminal classification across the exercised paths.
+- Check sensitive-field handling on those paths and state the proof limits.
 
 Use this evidence-pattern only when redaction, correlation, audit, error-mapping, or freshness claims need proof beyond current fixtures and captures.
 

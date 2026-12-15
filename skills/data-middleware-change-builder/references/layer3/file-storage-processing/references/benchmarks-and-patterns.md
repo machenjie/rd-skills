@@ -29,4 +29,9 @@ Inspect current routes, storage policy/client, bucket/container config, processo
 
 Reject public-by-obscurity storage, user filenames as authoritative keys, whole-body buffering without a bound, and scan-after-availability. Also reject app-process parsing with broad credentials or network access and cleanup that omits failure paths. Reject signed URLs or caches that outlive authorization without accepted policy.
 
-Route object/tenant authorization to `permission-boundary-modeling`, worker/retry lifecycle to `async-job-design`, cloud policy/privacy to `security-privacy-gate`, resource limits to `performance-budgeting`, deletion/retention migration to `data-migration-design` or `delivery-release-gate`, and operational signals/recovery to `reliability-observability-gate`.
+- Route object and tenant authorization to `permission-boundary-modeling`.
+- Route worker and retry lifecycle to `async-job-design`.
+- Route cloud policy and privacy to `security-privacy-gate`.
+- Route resource limits to `performance-budgeting`.
+- Route deletion or retention migration to `data-migration-design` or `delivery-release-gate`.
+- Route operational signals and recovery to `reliability-observability-gate`.

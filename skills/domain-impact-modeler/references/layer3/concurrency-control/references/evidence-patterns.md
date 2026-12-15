@@ -15,5 +15,8 @@ Use this reference for overlap, contention, lock or lease evidence, or progress 
 - **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal.
 
 ## Evidence Rules
-- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove. Add the output or report artifact and exit code when produced, evidence freshness when time or later edits affect validity, and a recommended next step when work remains.
+- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove.
+- Include the output or report artifact and exit code when produced.
+- State evidence freshness when time or later edits affect validity.
+- Recommend a next step when work remains.
 - Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence.
