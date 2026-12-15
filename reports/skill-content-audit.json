@@ -164910,30 +164910,21 @@
   },
   "gate_status": {
     "authoring": {
-      "blockers": [
-        {
-          "id": "root-content-surface-invalid",
-          "message": "root-content deterministic surface validation failed; common_errors=0; failing_surfaces=foundation"
-        }
-      ],
-      "status": "fail"
+      "blockers": [],
+      "status": "pass"
     },
     "formal_release": {
       "blockers": [
         {
-          "id": "authoring-gate-not-pass",
-          "message": "formal release requires the deterministic authoring gate to pass"
-        },
-        {
           "id": "semantic-decision-application-invalid",
-          "message": "semantic attestation application entries are stale"
+          "message": "semantic fixed attestation disposition mismatch"
         }
       ],
       "status": "blocked"
     },
     "limitations": [
       "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness.",
-      "Formal release remains blocked: semantic-decision-application-invalid: semantic attestation application entries are stale"
+      "Formal release remains blocked: semantic-decision-application-invalid: semantic fixed attestation disposition mismatch"
     ],
     "schema_version": 1,
     "selected_gate": "authoring"
@@ -269172,23 +269163,23 @@
           "candidate_id": "585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15",
           "content_fingerprint": "186ecb61a17533f4da85d3b21c0fbee62637ade00b9f3a0a7a92d8fb2c72f8c5",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "senior-clarity: The command map distinguishes direct, transitive and workspace audit scope for a named version. | senior-operability: The command map describes the selected Yarn version and a bounded audit.",
+            "authority_or_condition": "policy-application-3: The Yarn 4.14.1 command row distinguishes recursive dependency coverage from the requested workspace scope. | policy-context-3: The scoped audit includes multiple Yarn workspaces under the applicable package manager version. | policy-evidence-3: The pinned Yarn command row distinguishes direct dependencies of the active workspace from recursive and multi-workspace audit coverage.",
             "candidate_id": "585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15",
-            "decision_owner": "senior-clarity: package-dependency-management maintainer | senior-operability: Package audit owner",
-            "disposition": "false-positive",
+            "decision_owner": "policy-application-3: Yarn workspace dependency owner | policy-context-3: rd-skills semantic disposition panel for package-dependency-management | policy-evidence-3: package-dependency-management",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "186ecb61a17533f4da85d3b21c0fbee62637ade00b9f3a0a7a92d8fb2c72f8c5",
               "fingerprint": "449935ad3f1a054cf240e896868a8642f679be96fd6c926f4a71ab2d2ab054e7",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=senior-clarity,senior-operability; dissenting_voters=senior-semantics; supporting_rationales=senior-clarity: All identifies a Yarn flag and the workspaces it addresses. | senior-operability: The match occurs in a Yarn switch and its workspace scope explanation. The row distinguishes workspace breadth from transitive depth.; dissenting_rationales=senior-semantics: The Yarn row distinguishes workspace breadth from dependency depth. The all-workspaces option has meaning within the selected audit scope."
+              "rationale": "panel=semantic-20261216-f4895407; decision_sha256=2eecbbef228df41a3417c293682031117ebb1d8f924ee9f2cc99d640cd56f14f; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=policy-application-3,policy-context-3,policy-evidence-3; dissenting_voters=none; supporting_rationales=policy-application-3: An active-workspace audit can omit transitives and dependencies owned by sibling workspaces. | policy-context-3: The Yarn row names a flag and distinguishes workspace coverage from transitive coverage under a pinned command example. | policy-evidence-3: The scope switches serve separate audit goals and apply when the selected graph includes transitives or all workspaces.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Choose flags for the intended dependency and workspace scope and report coverage. | senior-operability: Match the audit flags to the intended dependency depth and workspace set.",
+            "mitigation": "policy-application-3: Confirm the selected package manager and compare reported workspaces and dependency depth with the review scope. | policy-context-3: Confirm the active workspace set and choose expansion flags consistent with the accepted audit scope. | policy-evidence-3: Check the repository's Yarn version and audit scope and report which workspaces and dependency depths were inspected.",
             "path": "src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md",
             "priority": "P1",
-            "reason": "senior-clarity: All identifies a Yarn flag and the workspaces it addresses. | senior-operability: The match occurs in a Yarn switch and its workspace scope explanation. The row distinguishes workspace breadth from transitive depth.",
-            "record_fingerprint": "8be39aa9d331fbbe94d584871ef15db1755f0bb07d2159df367a48598d7af249",
+            "reason": "policy-application-3: An active-workspace audit can omit transitives and dependencies owned by sibling workspaces. | policy-context-3: The Yarn row names a flag and distinguishes workspace coverage from transitive coverage under a pinned command example. | policy-evidence-3: The scope switches serve separate audit goals and apply when the selected graph includes transitives or all workspaces.",
+            "record_fingerprint": "84f22fc765de5a41564ffa45f4c80066a6969f34682e646864a7065efcdfa790",
             "review_after": null,
             "skill_owner": "package-dependency-management",
             "source_selector": {
@@ -269209,7 +269200,7 @@
           "evidence_fingerprint": "449935ad3f1a054cf240e896868a8642f679be96fd6c926f4a71ab2d2ab054e7",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "88c64f251c330e87fdd51f719ed59a9d61d0f3f1dedcd4dd6f08cda01e896728",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -269574,23 +269565,23 @@
           "candidate_id": "599e93e1843a0aacd17d2f7fdc96cb318f99f5923d522c74d77197a5ac69d22e",
           "content_fingerprint": "96871979a34944bcecef4230dc40f76e8e7dadd3986d1d75febdb9e2867155b9",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: An idempotency header is handled at the transport boundary. | semantic-contract-scope-v1: Controller evidence for header handling",
+            "authority_or_condition": "policy-application-3: The inspected controller handles syntax and key forwarding while the service owns duplicate handling. | policy-context-3: A controller transports the idempotency key while a service owns duplicate effects.",
             "candidate_id": "599e93e1843a0aacd17d2f7fdc96cb318f99f5923d522c74d77197a5ac69d22e",
-            "decision_owner": "sem-action-conditions-01: Controller owner | semantic-contract-scope-v1: Controller owner",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "policy-application-3: Controller API reviewer | policy-context-3: rd-skills semantic disposition panel for controller-api-implementation",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "96871979a34944bcecef4230dc40f76e8e7dadd3986d1d75febdb9e2867155b9",
               "fingerprint": "453f1c6d00d0f10dc206d8769f7a3159970cfbc58b3ce6c2d205717cd7ad8310",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:599e93e1843a0aacd17d2f7fdc96cb318f99f5923d522c74d77197a5ac69d22e; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1; dissenting_voters=semantic-evidence-reviewer-03; supporting_rationales=sem-action-conditions-01: The idempotency row bounds controller proof to header syntax and forwarding to the service owner. (src/foundation/capabilities/controller-api-implementation/references/evidence-patterns.md:16) | semantic-contract-scope-v1: The idempotency header row assigns syntax and forwarding to transport and deduplication to the service.; dissenting_rationales=semantic-evidence-reviewer-03: Only appears in the evidence-limit cell for transport handling of an idempotency header."
+              "rationale": "panel=semantic-20261216-f4895407; decision_sha256=2eecbbef228df41a3417c293682031117ebb1d8f924ee9f2cc99d640cd56f14f; target_id=reference:599e93e1843a0aacd17d2f7fdc96cb318f99f5923d522c74d77197a5ac69d22e; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=policy-application-3,policy-context-3; dissenting_voters=policy-evidence-3; supporting_rationales=policy-application-3: The evidence cell describes the limited conclusion drawn from forwarding an idempotency header. | policy-context-3: Only bounds what the header evidence demonstrates. The matrix leaves deduplication and replay correctness unproved.; dissenting_rationales=policy-evidence-3: A well-formed forwarded key demonstrates header handling while leaving replay effects and persistence semantics unverified."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Verify key forwarding and assign duplicate effect proof to the service. | semantic-contract-scope-v1: Verify key forwarding separately from durable effects.",
+            "mitigation": "policy-application-3: Trace the service's deduplication and replay cases separately before claiming effect safety. | policy-context-3: Inspect key forwarding separately from service-side duplicate and retry behavior.",
             "path": "src/foundation/capabilities/controller-api-implementation/references/evidence-patterns.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The idempotency row bounds controller proof to header syntax and forwarding to the service owner. (src/foundation/capabilities/controller-api-implementation/references/evidence-patterns.md:16) | semantic-contract-scope-v1: The idempotency header row assigns syntax and forwarding to transport and deduplication to the service.",
-            "record_fingerprint": "636e4ce9067ae90c9a847f2b93db26833aa12b0eb2dc185e50e8540b4dc49860",
+            "reason": "policy-application-3: The evidence cell describes the limited conclusion drawn from forwarding an idempotency header. | policy-context-3: Only bounds what the header evidence demonstrates. The matrix leaves deduplication and replay correctness unproved.",
+            "record_fingerprint": "0a6ee48ad100525992d5a88135d65cd40d67b0f5b18e478d7f2b8b627f5c7186",
             "review_after": null,
             "skill_owner": "controller-api-implementation",
             "source_selector": {
@@ -269611,7 +269602,7 @@
           "evidence_fingerprint": "453f1c6d00d0f10dc206d8769f7a3159970cfbc58b3ce6c2d205717cd7ad8310",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "73e6e335cd3dd8d072099d1726202fb8cfb10ded400b0c423a50fe95194ff34e",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -285771,23 +285762,23 @@
           "candidate_id": "a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a",
           "content_fingerprint": "10b22f7cc343c458370a638dd3ab3e48b22e6c8710539f2d530b6771f00e9211",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "senior-clarity: The surrounding checklist requires the rule source, enforcement boundary and relevant exceptions. | senior-semantics: Business authority, exceptions, precedence and dates bound the applicable invariant.",
+            "authority_or_condition": "policy-application-3: The extraction checklist relies on the rule owner, enforcement scope, exceptions and effective dates. | policy-evidence-3: The checklist identifies invariants after naming rule authority, enforcement layer and governed entry points.",
             "candidate_id": "a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a",
-            "decision_owner": "senior-clarity: business-rule-extraction maintainer | senior-semantics: senior-semantics",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "policy-application-3: Business rule analyst | policy-evidence-3: business-rule-extraction",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "10b22f7cc343c458370a638dd3ab3e48b22e6c8710539f2d530b6771f00e9211",
               "fingerprint": "0516108e7e7d9c915dbcf15cfd1516c5d9b3dfc66a0e882622a93d11420115d3",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: An invariant states what must hold within the governed business context. | senior-semantics: An invariant names a condition that persists through governed transitions. Identifying it separately avoids treating a preference as a binding rule.; dissenting_rationales=senior-operability: The phrase describes what qualifies as an invariant. Neighboring instructions preserve exceptions, precedence and effective dates for other rules."
+              "rationale": "panel=semantic-20261216-f4895407; decision_sha256=2eecbbef228df41a3417c293682031117ebb1d8f924ee9f2cc99d640cd56f14f; target_id=reference:a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=policy-application-3,policy-evidence-3; dissenting_voters=policy-context-3; supporting_rationales=policy-application-3: The words about always holding characterize the invariants to discover. They prescribe no particular business policy. | policy-evidence-3: \u201cMust always hold\u201d describes which facts qualify as invariants. It does not extend a conditional business rule to every case.; dissenting_rationales=policy-context-3: Always describes the persistence of an identified business invariant within its governed scope. Exceptions are considered separately."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Check the invariant against effective dates, exception precedence and governed entry points. | senior-semantics: Verify which entry points enforce it and identify unresolved enforcement gaps.",
+            "mitigation": "policy-application-3: Verify the actual invariant against governed entry points and record applicable exceptions. | policy-evidence-3: Check the invariant against the owner's scope, effective dates and exceptions and record unverified entry points.",
             "path": "src/foundation/capabilities/business-rule-extraction/references/checklist.md",
             "priority": "P1",
-            "reason": "senior-clarity: An invariant states what must hold within the governed business context. | senior-semantics: An invariant names a condition that persists through governed transitions. Identifying it separately avoids treating a preference as a binding rule.",
-            "record_fingerprint": "1714175512633008482be90ec48953df96552bcd15152bac868053df6977f0e1",
+            "reason": "policy-application-3: The words about always holding characterize the invariants to discover. They prescribe no particular business policy. | policy-evidence-3: \u201cMust always hold\u201d describes which facts qualify as invariants. It does not extend a conditional business rule to every case.",
+            "record_fingerprint": "cdea2258f617a75f89ebc37cb615d9f6e26121119be7eebe70639d683f40cd9a",
             "review_after": null,
             "skill_owner": "business-rule-extraction",
             "source_selector": {
@@ -285806,7 +285797,7 @@
           "evidence_fingerprint": "0516108e7e7d9c915dbcf15cfd1516c5d9b3dfc66a0e882622a93d11420115d3",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "4ab4701570deb3aa2e22d34551c858d79b78777d588f3f599acc20c84abef8de",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -309252,21 +309243,21 @@
             }
           },
           {
-            "authority_or_condition": "senior-clarity: The command map distinguishes direct, transitive and workspace audit scope for a named version. | senior-operability: The command map describes the selected Yarn version and a bounded audit.",
+            "authority_or_condition": "policy-application-3: The Yarn 4.14.1 command row distinguishes recursive dependency coverage from the requested workspace scope. | policy-context-3: The scoped audit includes multiple Yarn workspaces under the applicable package manager version. | policy-evidence-3: The pinned Yarn command row distinguishes direct dependencies of the active workspace from recursive and multi-workspace audit coverage.",
             "candidate_id": "585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15",
-            "decision_owner": "senior-clarity: package-dependency-management maintainer | senior-operability: Package audit owner",
-            "disposition": "false-positive",
+            "decision_owner": "policy-application-3: Yarn workspace dependency owner | policy-context-3: rd-skills semantic disposition panel for package-dependency-management | policy-evidence-3: package-dependency-management",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "186ecb61a17533f4da85d3b21c0fbee62637ade00b9f3a0a7a92d8fb2c72f8c5",
               "fingerprint": "449935ad3f1a054cf240e896868a8642f679be96fd6c926f4a71ab2d2ab054e7",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=senior-clarity,senior-operability; dissenting_voters=senior-semantics; supporting_rationales=senior-clarity: All identifies a Yarn flag and the workspaces it addresses. | senior-operability: The match occurs in a Yarn switch and its workspace scope explanation. The row distinguishes workspace breadth from transitive depth.; dissenting_rationales=senior-semantics: The Yarn row distinguishes workspace breadth from dependency depth. The all-workspaces option has meaning within the selected audit scope."
+              "rationale": "panel=semantic-20261216-f4895407; decision_sha256=2eecbbef228df41a3417c293682031117ebb1d8f924ee9f2cc99d640cd56f14f; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=policy-application-3,policy-context-3,policy-evidence-3; dissenting_voters=none; supporting_rationales=policy-application-3: An active-workspace audit can omit transitives and dependencies owned by sibling workspaces. | policy-context-3: The Yarn row names a flag and distinguishes workspace coverage from transitive coverage under a pinned command example. | policy-evidence-3: The scope switches serve separate audit goals and apply when the selected graph includes transitives or all workspaces.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Choose flags for the intended dependency and workspace scope and report coverage. | senior-operability: Match the audit flags to the intended dependency depth and workspace set.",
+            "mitigation": "policy-application-3: Confirm the selected package manager and compare reported workspaces and dependency depth with the review scope. | policy-context-3: Confirm the active workspace set and choose expansion flags consistent with the accepted audit scope. | policy-evidence-3: Check the repository's Yarn version and audit scope and report which workspaces and dependency depths were inspected.",
             "path": "src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md",
             "priority": "P1",
-            "reason": "senior-clarity: All identifies a Yarn flag and the workspaces it addresses. | senior-operability: The match occurs in a Yarn switch and its workspace scope explanation. The row distinguishes workspace breadth from transitive depth.",
-            "record_fingerprint": "8be39aa9d331fbbe94d584871ef15db1755f0bb07d2159df367a48598d7af249",
+            "reason": "policy-application-3: An active-workspace audit can omit transitives and dependencies owned by sibling workspaces. | policy-context-3: The Yarn row names a flag and distinguishes workspace coverage from transitive coverage under a pinned command example. | policy-evidence-3: The scope switches serve separate audit goals and apply when the selected graph includes transitives or all workspaces.",
+            "record_fingerprint": "84f22fc765de5a41564ffa45f4c80066a6969f34682e646864a7065efcdfa790",
             "review_after": null,
             "skill_owner": "package-dependency-management",
             "source_selector": {
@@ -309285,21 +309276,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: An idempotency header is handled at the transport boundary. | semantic-contract-scope-v1: Controller evidence for header handling",
+            "authority_or_condition": "policy-application-3: The inspected controller handles syntax and key forwarding while the service owns duplicate handling. | policy-context-3: A controller transports the idempotency key while a service owns duplicate effects.",
             "candidate_id": "599e93e1843a0aacd17d2f7fdc96cb318f99f5923d522c74d77197a5ac69d22e",
-            "decision_owner": "sem-action-conditions-01: Controller owner | semantic-contract-scope-v1: Controller owner",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "policy-application-3: Controller API reviewer | policy-context-3: rd-skills semantic disposition panel for controller-api-implementation",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "96871979a34944bcecef4230dc40f76e8e7dadd3986d1d75febdb9e2867155b9",
               "fingerprint": "453f1c6d00d0f10dc206d8769f7a3159970cfbc58b3ce6c2d205717cd7ad8310",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:599e93e1843a0aacd17d2f7fdc96cb318f99f5923d522c74d77197a5ac69d22e; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1; dissenting_voters=semantic-evidence-reviewer-03; supporting_rationales=sem-action-conditions-01: The idempotency row bounds controller proof to header syntax and forwarding to the service owner. (src/foundation/capabilities/controller-api-implementation/references/evidence-patterns.md:16) | semantic-contract-scope-v1: The idempotency header row assigns syntax and forwarding to transport and deduplication to the service.; dissenting_rationales=semantic-evidence-reviewer-03: Only appears in the evidence-limit cell for transport handling of an idempotency header."
+              "rationale": "panel=semantic-20261216-f4895407; decision_sha256=2eecbbef228df41a3417c293682031117ebb1d8f924ee9f2cc99d640cd56f14f; target_id=reference:599e93e1843a0aacd17d2f7fdc96cb318f99f5923d522c74d77197a5ac69d22e; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=policy-application-3,policy-context-3; dissenting_voters=policy-evidence-3; supporting_rationales=policy-application-3: The evidence cell describes the limited conclusion drawn from forwarding an idempotency header. | policy-context-3: Only bounds what the header evidence demonstrates. The matrix leaves deduplication and replay correctness unproved.; dissenting_rationales=policy-evidence-3: A well-formed forwarded key demonstrates header handling while leaving replay effects and persistence semantics unverified."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Verify key forwarding and assign duplicate effect proof to the service. | semantic-contract-scope-v1: Verify key forwarding separately from durable effects.",
+            "mitigation": "policy-application-3: Trace the service's deduplication and replay cases separately before claiming effect safety. | policy-context-3: Inspect key forwarding separately from service-side duplicate and retry behavior.",
             "path": "src/foundation/capabilities/controller-api-implementation/references/evidence-patterns.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The idempotency row bounds controller proof to header syntax and forwarding to the service owner. (src/foundation/capabilities/controller-api-implementation/references/evidence-patterns.md:16) | semantic-contract-scope-v1: The idempotency header row assigns syntax and forwarding to transport and deduplication to the service.",
-            "record_fingerprint": "636e4ce9067ae90c9a847f2b93db26833aa12b0eb2dc185e50e8540b4dc49860",
+            "reason": "policy-application-3: The evidence cell describes the limited conclusion drawn from forwarding an idempotency header. | policy-context-3: Only bounds what the header evidence demonstrates. The matrix leaves deduplication and replay correctness unproved.",
+            "record_fingerprint": "0a6ee48ad100525992d5a88135d65cd40d67b0f5b18e478d7f2b8b627f5c7186",
             "review_after": null,
             "skill_owner": "controller-api-implementation",
             "source_selector": {
@@ -310020,21 +310011,21 @@
             }
           },
           {
-            "authority_or_condition": "senior-clarity: The surrounding checklist requires the rule source, enforcement boundary and relevant exceptions. | senior-semantics: Business authority, exceptions, precedence and dates bound the applicable invariant.",
+            "authority_or_condition": "policy-application-3: The extraction checklist relies on the rule owner, enforcement scope, exceptions and effective dates. | policy-evidence-3: The checklist identifies invariants after naming rule authority, enforcement layer and governed entry points.",
             "candidate_id": "a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a",
-            "decision_owner": "senior-clarity: business-rule-extraction maintainer | senior-semantics: senior-semantics",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "policy-application-3: Business rule analyst | policy-evidence-3: business-rule-extraction",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "10b22f7cc343c458370a638dd3ab3e48b22e6c8710539f2d530b6771f00e9211",
               "fingerprint": "0516108e7e7d9c915dbcf15cfd1516c5d9b3dfc66a0e882622a93d11420115d3",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=senior-clarity,senior-semantics; dissenting_voters=senior-operability; supporting_rationales=senior-clarity: An invariant states what must hold within the governed business context. | senior-semantics: An invariant names a condition that persists through governed transitions. Identifying it separately avoids treating a preference as a binding rule.; dissenting_rationales=senior-operability: The phrase describes what qualifies as an invariant. Neighboring instructions preserve exceptions, precedence and effective dates for other rules."
+              "rationale": "panel=semantic-20261216-f4895407; decision_sha256=2eecbbef228df41a3417c293682031117ebb1d8f924ee9f2cc99d640cd56f14f; target_id=reference:a4c9502a53e89b2e700ce7d8d34d556503a9405aa71f391710f5e257ef40686a; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=policy-application-3,policy-evidence-3; dissenting_voters=policy-context-3; supporting_rationales=policy-application-3: The words about always holding characterize the invariants to discover. They prescribe no particular business policy. | policy-evidence-3: \u201cMust always hold\u201d describes which facts qualify as invariants. It does not extend a conditional business rule to every case.; dissenting_rationales=policy-context-3: Always describes the persistence of an identified business invariant within its governed scope. Exceptions are considered separately."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Check the invariant against effective dates, exception precedence and governed entry points. | senior-semantics: Verify which entry points enforce it and identify unresolved enforcement gaps.",
+            "mitigation": "policy-application-3: Verify the actual invariant against governed entry points and record applicable exceptions. | policy-evidence-3: Check the invariant against the owner's scope, effective dates and exceptions and record unverified entry points.",
             "path": "src/foundation/capabilities/business-rule-extraction/references/checklist.md",
             "priority": "P1",
-            "reason": "senior-clarity: An invariant states what must hold within the governed business context. | senior-semantics: An invariant names a condition that persists through governed transitions. Identifying it separately avoids treating a preference as a binding rule.",
-            "record_fingerprint": "1714175512633008482be90ec48953df96552bcd15152bac868053df6977f0e1",
+            "reason": "policy-application-3: The words about always holding characterize the invariants to discover. They prescribe no particular business policy. | policy-evidence-3: \u201cMust always hold\u201d describes which facts qualify as invariants. It does not extend a conditional business rule to every case.",
+            "record_fingerprint": "cdea2258f617a75f89ebc37cb615d9f6e26121119be7eebe70639d683f40cd9a",
             "review_after": null,
             "skill_owner": "business-rule-extraction",
             "source_selector": {
@@ -311428,7 +311419,7 @@
           },
           "unconditional_absolute_candidate": {
             "detector_downgraded": 657,
-            "false_positive": 23,
+            "false_positive": 24,
             "needs_confirmation": 0,
             "p0_unresolved": 0,
             "p1_unresolved": 0,
@@ -311439,11 +311430,11 @@
             "time_bounded_exception": 0,
             "unresolved": 0,
             "untriaged": 0,
-            "valid_contextual_rule": 72
+            "valid_contextual_rule": 71
           }
         },
         "detector_downgraded_candidates": 657,
-        "false_positive_candidates": 23,
+        "false_positive_candidates": 24,
         "group_metrics": {
           "exact_normalized_duplicate_block": {
             "groups": 1,
@@ -311472,7 +311463,7 @@
         "time_bounded_exception_candidates": 0,
         "unresolved_candidates": 0,
         "untriaged_candidates": 0,
-        "valid_contextual_rule_candidates": 80
+        "valid_contextual_rule_candidates": 79
       }
     },
     "summary": {
@@ -322441,12 +322432,43 @@
         {
           "candidate_id": "cd9ea0a5176cb8716f639ef089a436a89f73cf988074f7d2c1aa50a3227caf2c",
           "context_fingerprint": "9619b45c7b220da6db644dbe76016d11478419d9504318fbed40cc0c998148bd",
-          "disposition": null,
-          "disposition_record": null,
+          "disposition": "valid-contextual-rule",
+          "disposition_record": {
+            "authority_or_condition": "policy-application-3: The durability rule applies specifically when deferred persistence is selected. | policy-context-3: A cache decision actually uses deferred writes to the durable owner. | policy-evidence-3: The durability requirement activates for a selected write-behind cache where persistence can lag acceptance.",
+            "candidate_id": "cd9ea0a5176cb8716f639ef089a436a89f73cf988074f7d2c1aa50a3227caf2c",
+            "decision_owner": "policy-application-3: Cache consistency owner | policy-context-3: rd-skills semantic disposition panel for cache-design | policy-evidence-3: cache-design",
+            "disposition": "valid-contextual-rule",
+            "document_part": "body",
+            "evidence": {
+              "context_fingerprint": "9619b45c7b220da6db644dbe76016d11478419d9504318fbed40cc0c998148bd",
+              "occurrence_fingerprint": "33623ce58a663b30898dd2f3959405bb887986c5f64b22538726b8bef9f9919e",
+              "rationale": "panel=semantic-20261216-f4895407; decision_sha256=2eecbbef228df41a3417c293682031117ebb1d8f924ee9f2cc99d640cd56f14f; target_id=root:cd9ea0a5176cb8716f639ef089a436a89f73cf988074f7d2c1aa50a3227caf2c; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=policy-application-3,policy-context-3,policy-evidence-3; dissenting_voters=none; supporting_rationales=policy-application-3: Write-behind can acknowledge a value before its authoritative source has stored it. | policy-context-3: Write-behind separates acknowledgment from durable storage and therefore needs a demonstrated recovery path. | policy-evidence-3: Loss of pending writes before the authoritative store catches up can violate the accepted durability contract.; dissenting_rationales=none"
+            },
+            "finding": "unconditional_mechanism_candidate",
+            "mitigation": "policy-application-3: Check interruption between acknowledgement and flush and establish how pending writes are recovered or reconciled. | policy-context-3: Check acknowledged work across interruption and verify how pending writes are recovered. | policy-evidence-3: Trace acknowledgement, pending write retention and recovery after interruption against the tolerated loss boundary.",
+            "path": "src/foundation/capabilities/cache-design/SKILL.md",
+            "priority": "P1",
+            "reason": "policy-application-3: Write-behind can acknowledge a value before its authoritative source has stored it. | policy-context-3: Write-behind separates acknowledgment from durable storage and therefore needs a demonstrated recovery path. | policy-evidence-3: Loss of pending writes before the authoritative store catches up can violate the accepted durability contract.",
+            "record_fingerprint": "007ec0e9dac2c5b7faff59796a197a5ec762f34aa9a964a25014ac4da26b9077",
+            "review_after": null,
+            "skill_owner": "cache-design",
+            "source_selector": {
+              "document_part": "body",
+              "finding": "unconditional_mechanism_candidate",
+              "owner": "cache-design",
+              "path": "src/foundation/capabilities/cache-design/SKILL.md",
+              "rule_identity": "unconditional_mechanism_candidate",
+              "selector_kind": "source-rule",
+              "selector_version": "root-semantic-source-selector-v3",
+              "semantic_section": [
+                "heading:high-value rules"
+              ]
+            }
+          },
           "document_part": "body",
           "finding": "unconditional_mechanism_candidate",
           "fingerprint": "e8e3ac07d969219d1de4aefc66a314d462dc05c286c28646896265d0e91ee4da",
-          "governance_status": "needs-confirmation",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation-capability",
           "occurrence_count": 1,
           "occurrence_fingerprint": "33623ce58a663b30898dd2f3959405bb887986c5f64b22538726b8bef9f9919e",
@@ -322474,7 +322496,7 @@
           "path": "src/foundation/capabilities/cache-design/SKILL.md",
           "preview": "Require explicit durability and recovery proof for write-behind.",
           "priority": "P1",
-          "resolved": false,
+          "resolved": true,
           "signals": [
             "mechanism",
             "require"
@@ -322494,7 +322516,7 @@
           },
           "tokens": 11,
           "total_tokens": 11,
-          "unresolved": true
+          "unresolved": false
         },
         {
           "candidate_id": "238a668d4ff823d1c87b9cef96e7a4e5b6e5df59781eb4b67429ff8114c0aef7",
@@ -324323,7 +324345,7 @@
         "value": "1eae47955a8ad042c08b99995bd7162fbf57f7f05c7ce1c0452f187040b2ecc8"
       },
       "disposition_contract": {
-        "applied_count": 42,
+        "applied_count": 43,
         "common_errors": [],
         "configured_count": 43,
         "entries": [
@@ -325448,22 +325470,22 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: A cache writes to its authoritative store asynchronously. | semantic-contract-scope-v1: Cache uses write-behind | semantic-evidence-reviewer-03: A selected write-behind strategy (SKILL.md L29)",
+            "authority_or_condition": "policy-application-3: The durability rule applies specifically when deferred persistence is selected. | policy-context-3: A cache decision actually uses deferred writes to the durable owner. | policy-evidence-3: The durability requirement activates for a selected write-behind cache where persistence can lag acceptance.",
             "candidate_id": "cd9ea0a5176cb8716f639ef089a436a89f73cf988074f7d2c1aa50a3227caf2c",
-            "decision_owner": "sem-action-conditions-01: Cache design owner | semantic-contract-scope-v1: Cache owner | semantic-evidence-reviewer-03: Cache owner",
+            "decision_owner": "policy-application-3: Cache consistency owner | policy-context-3: rd-skills semantic disposition panel for cache-design | policy-evidence-3: cache-design",
             "disposition": "valid-contextual-rule",
             "document_part": "body",
             "evidence": {
-              "context_fingerprint": "3afff9e9bdce4a4f6e72359a47e4c6966cb5b59e7626b087d041b891f28f49ad",
+              "context_fingerprint": "9619b45c7b220da6db644dbe76016d11478419d9504318fbed40cc0c998148bd",
               "occurrence_fingerprint": "33623ce58a663b30898dd2f3959405bb887986c5f64b22538726b8bef9f9919e",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:cd9ea0a5176cb8716f639ef089a436a89f73cf988074f7d2c1aa50a3227caf2c; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Write-behind can acknowledge a value before persistence, leaving a durability and recovery gap. (src/foundation/capabilities/cache-design/SKILL.md:29) | semantic-contract-scope-v1: Acknowledging a write before durable propagation makes crash recovery part of the write-behind contract. | semantic-evidence-reviewer-03: Write-behind acknowledges work before persistence, so recovery and durability determine whether an accepted write can be lost.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261216-f4895407; decision_sha256=2eecbbef228df41a3417c293682031117ebb1d8f924ee9f2cc99d640cd56f14f; target_id=root:cd9ea0a5176cb8716f639ef089a436a89f73cf988074f7d2c1aa50a3227caf2c; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=policy-application-3,policy-context-3,policy-evidence-3; dissenting_voters=none; supporting_rationales=policy-application-3: Write-behind can acknowledge a value before its authoritative source has stored it. | policy-context-3: Write-behind separates acknowledgment from durable storage and therefore needs a demonstrated recovery path. | policy-evidence-3: Loss of pending writes before the authoritative store catches up can violate the accepted durability contract.; dissenting_rationales=none"
             },
             "finding": "unconditional_mechanism_candidate",
-            "mitigation": "sem-action-conditions-01: Exercise recovery of buffered writes and document the acknowledged durability boundary. | semantic-contract-scope-v1: Test pending-write durability and recovery after interruption. | semantic-evidence-reviewer-03: Exercise failure between acknowledgement and durable write.",
+            "mitigation": "policy-application-3: Check interruption between acknowledgement and flush and establish how pending writes are recovered or reconciled. | policy-context-3: Check acknowledged work across interruption and verify how pending writes are recovered. | policy-evidence-3: Trace acknowledgement, pending write retention and recovery after interruption against the tolerated loss boundary.",
             "path": "src/foundation/capabilities/cache-design/SKILL.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Write-behind can acknowledge a value before persistence, leaving a durability and recovery gap. (src/foundation/capabilities/cache-design/SKILL.md:29) | semantic-contract-scope-v1: Acknowledging a write before durable propagation makes crash recovery part of the write-behind contract. | semantic-evidence-reviewer-03: Write-behind acknowledges work before persistence, so recovery and durability determine whether an accepted write can be lost.",
-            "record_fingerprint": "85ee6ed41a6f99fd2b14285b983e69848cb7486713bb13356e64bedf0143c4b1",
+            "reason": "policy-application-3: Write-behind can acknowledge a value before its authoritative source has stored it. | policy-context-3: Write-behind separates acknowledgment from durable storage and therefore needs a demonstrated recovery path. | policy-evidence-3: Loss of pending writes before the authoritative store catches up can violate the accepted durability contract.",
+            "record_fingerprint": "007ec0e9dac2c5b7faff59796a197a5ec762f34aa9a964a25014ac4da26b9077",
             "review_after": null,
             "skill_owner": "cache-design",
             "source_selector": {
@@ -325801,29 +325823,29 @@
             "untriaged": 0
           },
           "unconditional_mechanism_candidate": {
-            "needs_confirmation": 1,
+            "needs_confirmation": 0,
             "p0_unresolved": 0,
-            "p1_unresolved": 1,
+            "p1_unresolved": 0,
             "p2_unresolved": 0,
             "raw": 30,
-            "resolved": 29,
+            "resolved": 30,
             "rewrite": 0,
-            "unresolved": 1,
+            "unresolved": 0,
             "untriaged": 0
           }
         },
-        "needs_confirmation_candidates": 1,
+        "needs_confirmation_candidates": 0,
         "p0_unresolved_candidates": 0,
-        "p1_unresolved_candidates": 1,
+        "p1_unresolved_candidates": 0,
         "p2_unresolved_candidates": 0,
         "raw_candidates": 43,
-        "resolved_candidates": 42,
+        "resolved_candidates": 43,
         "rewrite_candidates": 0,
         "strict_unresolved": {
           "fixed_number_candidates": 0,
-          "p0_p1_candidates": 1
+          "p0_p1_candidates": 0
         },
-        "unresolved_candidates": 1,
+        "unresolved_candidates": 0,
         "untriaged_candidates": 0
       }
     },
@@ -325868,14 +325890,14 @@
       "professional_over_target_tokens": 0,
       "professional_over_target_words": 1,
       "professional_skills": 26,
-      "semantic_disposition_applied": 42,
+      "semantic_disposition_applied": 43,
       "semantic_disposition_configured": 43,
       "semantic_disposition_errors": 0,
       "semantic_fixed_number_unresolved": 0,
-      "semantic_needs_confirmation_candidates": 1,
-      "semantic_p0_p1_unresolved": 1,
+      "semantic_needs_confirmation_candidates": 0,
+      "semantic_p0_p1_unresolved": 0,
       "semantic_raw_candidates": 43,
-      "semantic_unresolved_candidates": 1
+      "semantic_unresolved_candidates": 0
     },
     "surface_validation": {
       "common_errors": [],
@@ -325915,17 +325937,15 @@
           "status": "pass"
         },
         "foundation": {
-          "disposition_applied_count": 25,
+          "disposition_applied_count": 26,
           "disposition_configured_count": 26,
           "document_count": 157,
-          "errors": [
-            "root P0/P1 unresolved semantic candidate(s): 1"
-          ],
+          "errors": [],
           "semantic_candidate_count": 26,
           "semantic_fixed_number_unresolved_count": 0,
-          "semantic_p0_p1_unresolved_count": 1,
-          "semantic_unresolved_count": 1,
-          "status": "fail"
+          "semantic_p0_p1_unresolved_count": 0,
+          "semantic_unresolved_count": 0,
+          "status": "pass"
         },
         "professional": {
           "disposition_applied_count": 7,
@@ -325952,7 +325972,7 @@
     "decision_kind": "changeforge.semantic-disposition-attestation",
     "error": {
       "id": "semantic-decision-application-invalid",
-      "message": "semantic attestation application entries are stale"
+      "message": "semantic fixed attestation disposition mismatch"
     },
     "kind": "changeforge.semantic-disposition-application",
     "review_id": null,
