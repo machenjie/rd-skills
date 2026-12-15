@@ -78227,9 +78227,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "dabeea85496d3306b93484189c65ca22480e103eb182d6cc22148d5c8f560593",
+        "content_fingerprint": "829722fd21d9e1860905c64bf718c2269161042e938e3cdc1073b388cc244686",
         "document_context": {
-          "line_count": 29,
+          "line_count": 30,
           "line_offset": 0,
           "lines": [
             {
@@ -78258,7 +78258,7 @@
             },
             {
               "line": 7,
-              "text": "Use current broker/provider documentation and deployed configuration, actual processing time/failure classes, ordering and duplicate consequences, vendor quotas/limits, business recovery objective, and named recovery owner. Only when retry is selected, derive attempts, delay, backoff, jitter, visibility windows, and caps from current evidence; example values are non-normative."
+              "text": "Use current broker/provider documentation and deployed configuration, actual processing time/failure classes, ordering and duplicate consequences, vendor quotas/limits, business recovery objective, and named recovery owner. From the first attempt, size any visibility timeout or lease and determine renewal needs from processing time and broker limits. Only when retry is selected, derive attempts, delay, backoff, jitter, and caps from current evidence. Example values are non-normative."
             },
             {
               "line": 8,
@@ -78346,11 +78346,15 @@
             },
             {
               "line": 29,
+              "text": "- Where expiry permits redelivery, let the first attempt outlast its visibility timeout or lease with application retries disabled. Force both handlers to overlap and verify the durable effect occurs once."
+            },
+            {
+              "line": 30,
               "text": "- State provider-limit, production-lag, regional-failover, large-replay, and operator-recovery proof limits of local tests with their owner."
             }
           ],
-          "sha256": "dabeea85496d3306b93484189c65ca22480e103eb182d6cc22148d5c8f560593",
-          "text": "# Broker Delivery And Recovery Evidence\n\n**Load when:** broker-specific acknowledgement, delivery, ordering, deduplication, retry, terminal failure, outbox, or replay behavior is material.\n\n**Do not load when:** the task is synchronous retry without message/job delivery, or current broker configuration already proves the bounded behavior.\n\nUse current broker/provider documentation and deployed configuration, actual processing time/failure classes, ordering and duplicate consequences, vendor quotas/limits, business recovery objective, and named recovery owner. Only when retry is selected, derive attempts, delay, backoff, jitter, visibility windows, and caps from current evidence; example values are non-normative.\n\n## Broker Decision Questions\n\n1. What delivery guarantee is effective for the configured producer/consumer path, and where do acknowledgement, offset, visibility/lock renewal, retention, and redelivery occur relative to the durable side effect?\n2. What partition, message-group, session, key, or queue topology defines ordering, and what happens to later messages when one item fails or is paused?\n3. What is the real scope and lifetime of broker deduplication or transactional guarantees, and which downstream side effects still require application idempotency or reconciliation?\n4. Which failures are transient, permanent, malformed, unauthorized, dependency-limited, or poison? Select retry or no-retry first; only for a selected retry derive attempts/delay/backoff/jitter from failure duration, provider guidance, rate limits, processing objective, ordering impact, and overload risk.\n5. Once the configured broker path classifies a failure as terminal\u2014immediately for a non-retryable class or after its evidence-derived retry policy is exhausted\u2014record an observable, policy-permitted disposition and accountable recovery owner. DLQ/dead-letter topic, quarantine/table, pause, reject/drop where policy permits, manual repair, compensating action, or controlled replay are candidates; DLQ is not universal.\n6. When business state and publish intent must commit together, evaluate a supported coordination mechanism using relay-duplication, lag, schema-governance, and recovery proof rather than an assumed exactly-once effect.\n\n## Replay And Failure Outcomes\n\n- Projection/cache rebuild may use deterministic overwrite or upsert when source-of-truth and load protection are proven.\n- Notification, webhook, entitlement, inventory, payment, or ledger effects require consequence-specific duplicate and reconciliation controls before replay.\n- Manual commit/ack is selected only when automatic behavior can acknowledge work before the required durable outcome; verify the actual client/broker mode.\n- When retry amplification can exhaust consumers or block an ordered partition, derive backpressure from observed overload and ordering risk. When the configured path reaches its selected terminal disposition, expose the outcome through an owned signal and operating procedure.\n\n## Evidence Outcomes\n\n- Inspect broker/topic/queue, producer acknowledgement, consumer group/subscription, ordering, retention, visibility/lock, delivery count, terminal routing, and replay configuration actually deployed.\n- Select tests from paths triggered by the actual broker, topology, and effects: duplicate/redelivery, crash before/after effect and acknowledgement, poison/malformed item, ordering blockage, lag/overload, broker outage, replay, and version skew.\n- State provider-limit, production-lag, regional-failover, large-replay, and operator-recovery proof limits of local tests with their owner.\n"
+          "sha256": "829722fd21d9e1860905c64bf718c2269161042e938e3cdc1073b388cc244686",
+          "text": "# Broker Delivery And Recovery Evidence\n\n**Load when:** broker-specific acknowledgement, delivery, ordering, deduplication, retry, terminal failure, outbox, or replay behavior is material.\n\n**Do not load when:** the task is synchronous retry without message/job delivery, or current broker configuration already proves the bounded behavior.\n\nUse current broker/provider documentation and deployed configuration, actual processing time/failure classes, ordering and duplicate consequences, vendor quotas/limits, business recovery objective, and named recovery owner. From the first attempt, size any visibility timeout or lease and determine renewal needs from processing time and broker limits. Only when retry is selected, derive attempts, delay, backoff, jitter, and caps from current evidence. Example values are non-normative.\n\n## Broker Decision Questions\n\n1. What delivery guarantee is effective for the configured producer/consumer path, and where do acknowledgement, offset, visibility/lock renewal, retention, and redelivery occur relative to the durable side effect?\n2. What partition, message-group, session, key, or queue topology defines ordering, and what happens to later messages when one item fails or is paused?\n3. What is the real scope and lifetime of broker deduplication or transactional guarantees, and which downstream side effects still require application idempotency or reconciliation?\n4. Which failures are transient, permanent, malformed, unauthorized, dependency-limited, or poison? Select retry or no-retry first; only for a selected retry derive attempts/delay/backoff/jitter from failure duration, provider guidance, rate limits, processing objective, ordering impact, and overload risk.\n5. Once the configured broker path classifies a failure as terminal\u2014immediately for a non-retryable class or after its evidence-derived retry policy is exhausted\u2014record an observable, policy-permitted disposition and accountable recovery owner. DLQ/dead-letter topic, quarantine/table, pause, reject/drop where policy permits, manual repair, compensating action, or controlled replay are candidates; DLQ is not universal.\n6. When business state and publish intent must commit together, evaluate a supported coordination mechanism using relay-duplication, lag, schema-governance, and recovery proof rather than an assumed exactly-once effect.\n\n## Replay And Failure Outcomes\n\n- Projection/cache rebuild may use deterministic overwrite or upsert when source-of-truth and load protection are proven.\n- Notification, webhook, entitlement, inventory, payment, or ledger effects require consequence-specific duplicate and reconciliation controls before replay.\n- Manual commit/ack is selected only when automatic behavior can acknowledge work before the required durable outcome; verify the actual client/broker mode.\n- When retry amplification can exhaust consumers or block an ordered partition, derive backpressure from observed overload and ordering risk. When the configured path reaches its selected terminal disposition, expose the outcome through an owned signal and operating procedure.\n\n## Evidence Outcomes\n\n- Inspect broker/topic/queue, producer acknowledgement, consumer group/subscription, ordering, retention, visibility/lock, delivery count, terminal routing, and replay configuration actually deployed.\n- Select tests from paths triggered by the actual broker, topology, and effects: duplicate/redelivery, crash before/after effect and acknowledgement, poison/malformed item, ordering blockage, lag/overload, broker outage, replay, and version skew.\n- Where expiry permits redelivery, let the first attempt outlast its visibility timeout or lease with application retries disabled. Force both handlers to overlap and verify the durable effect occurs once.\n- State provider-limit, production-lag, regional-failover, large-replay, and operator-recovery proof limits of local tests with their owner.\n"
         },
         "document_id": "src/foundation/capabilities/message-queue-design/references/broker-benchmarks.md#reference",
         "document_part": "reference",
@@ -155878,7 +155882,7 @@
         "source_span": {
           "end_column": 215,
           "end_line": 11,
-          "end_offset": 967,
+          "end_offset": 1076,
           "lines": [
             {
               "line": 11,
@@ -155888,7 +155892,7 @@
           "sha256": "48f0ba4ad54bbbb29424b63a4931b0a404b15e08b9a03636a5b475447ac3a980",
           "start_column": 4,
           "start_line": 11,
-          "start_offset": 756
+          "start_offset": 865
         },
         "words": 27
       },
@@ -155906,7 +155910,7 @@
         "source_span": {
           "end_column": 308,
           "end_line": 14,
-          "end_offset": 1611,
+          "end_offset": 1720,
           "lines": [
             {
               "line": 14,
@@ -155916,7 +155920,7 @@
           "sha256": "b4f3d907ca1f052f7670389f42936d97da010496aeb0deabe1c35b34d73dbbd5",
           "start_column": 101,
           "start_line": 14,
-          "start_offset": 1404
+          "start_offset": 1513
         },
         "words": 26
       },
@@ -155934,7 +155938,7 @@
         "source_span": {
           "end_column": 245,
           "end_line": 15,
-          "end_offset": 1856,
+          "end_offset": 1965,
           "lines": [
             {
               "line": 15,
@@ -155944,7 +155948,7 @@
           "sha256": "4184dccb122f0cb71ccdfb6e23f14ca53a712ba050191440a0afc497603d313c",
           "start_column": 4,
           "start_line": 15,
-          "start_offset": 1615
+          "start_offset": 1724
         },
         "words": 32
       },
@@ -155962,7 +155966,7 @@
         "source_span": {
           "end_column": 220,
           "end_line": 16,
-          "end_offset": 2253,
+          "end_offset": 2362,
           "lines": [
             {
               "line": 16,
@@ -155972,7 +155976,7 @@
           "sha256": "4b7596c25dbe230588fa41e3cf5504ea747c5ffba157e95e9c8124b650fd95ce",
           "start_column": 4,
           "start_line": 16,
-          "start_offset": 2037
+          "start_offset": 2146
         },
         "words": 27
       },
@@ -155990,7 +155994,7 @@
         "source_span": {
           "end_column": 247,
           "end_line": 28,
-          "end_offset": 3472,
+          "end_offset": 3581,
           "lines": [
             {
               "line": 28,
@@ -156000,7 +156004,7 @@
           "sha256": "3685493f434c7381dedab805764d9b83f1b1cff5d56f8e547afe3afe43d877ae",
           "start_column": 3,
           "start_line": 28,
-          "start_offset": 3228
+          "start_offset": 3337
         },
         "words": 29
       },
@@ -165181,7 +165185,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1072,
-      "value": "3f20bc751f1ed4a1210daf53ae23766dad1ceab517c5bdf97e9ad836cd7c20ad"
+      "value": "49fa2a7243630c07d0f15b42ac9a8c4458eebefd6689783e1ba20ebcbf60e358"
     },
     "summary": {
       "advisory_documents": 315,
@@ -165362,8 +165366,8 @@
         "benchmark-pattern": {
           "existing_indexed": 114,
           "indexed": 114,
-          "indexed_lines": 3770,
-          "indexed_tokens": 75542,
+          "indexed_lines": 3771,
+          "indexed_tokens": 75597,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
@@ -165435,8 +165439,8 @@
         "foundation": {
           "existing_indexed": 411,
           "indexed": 411,
-          "indexed_lines": 11549,
-          "indexed_tokens": 215490,
+          "indexed_lines": 11550,
+          "indexed_tokens": 215545,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -165482,7 +165486,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1050,
-        "value": "5ba250ca3ac71422fa3657b93533915817de1731a98e57d0683ced276461c2a4"
+        "value": "53ad2540a04167036921ca3ea578e19c91e8eb4c63ba5bb874aaa4daef550272"
       },
       "source_precedence": [
         "local",
@@ -210277,12 +210281,12 @@
         "invalid_decision_section_headings": [],
         "kind": "benchmark-pattern",
         "layer": "foundation",
-        "line_count": 29,
+        "line_count": 30,
         "max_decision_section_item_count": 6,
         "owner": "message-queue-design",
         "path": "src/foundation/capabilities/message-queue-design/references/broker-benchmarks.md",
         "reference_type": null,
-        "token_count": 670
+        "token_count": 725
       },
       {
         "advisory_kind": "decision-checklist",
@@ -288375,7 +288379,7 @@
         },
         {
           "candidate_id": "ae564b070fe69bfa430d11e34d147005b477ac5d38db513469f354dfee21b71b",
-          "content_fingerprint": "2e91ba9c370e0eff75880f0a457ba5cb00060995656ec94eea9d7075419428c7",
+          "content_fingerprint": "1290d61ca4babd55f2d78ea725be5e7f8ef86ee5bcaaa8ce5b43b001c5947fc1",
           "detector_status": "downgraded",
           "disposition": null,
           "disposition_record": null,
@@ -288384,13 +288388,13 @@
           ],
           "evidence_fingerprint": "6df00e1f5414f6a9f273fb1146c850aa6c365699c2ee7efc9b7fad3805a193c9",
           "finding": "unconditional_absolute_candidate",
-          "fingerprint": "ea31a2dbb33f8bf07e7c1b7d998fcab17b4122b4470b2db2d8eed109c1e7efb6",
+          "fingerprint": "096d3597613d0d7d1d88ad17ebdbcea18590b6c99498212ea330c46e2c3c76f3",
           "governance_status": "detector-downgraded",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
             {
-              "content_fingerprint": "24cf411cd48300c726fd73b98fdd8c9fb8089184be19e1cb323e0f4ff75d02c0",
+              "content_fingerprint": "9d858f0a3c9c7e448b227fc5bb82640f1136093577ad5f91e373900ddef58a21",
               "detector_status": "downgraded",
               "downgrade_reason": "same_sentence_conditional_language",
               "layer": "foundation",
@@ -288400,7 +288404,7 @@
               },
               "owner": "message-queue-design",
               "path": "src/foundation/capabilities/message-queue-design/references/broker-benchmarks.md",
-              "preview": "Only when retry is selected, derive attempts, delay, backoff, jitter, visibility windows, and caps from current evidence; example values are non-normative.",
+              "preview": "Only when retry is selected, derive attempts, delay, backoff, jitter, and caps from current evidence.",
               "semantic_contexts": [
                 "reference-kind:benchmark-pattern",
                 "unit-kind:paragraph"
@@ -288408,12 +288412,12 @@
               "signals": [
                 "only"
               ],
-              "tokens": 33
+              "tokens": 22
             }
           ],
           "owner": "message-queue-design",
           "path": "src/foundation/capabilities/message-queue-design/references/broker-benchmarks.md",
-          "preview": "Only when retry is selected, derive attempts, delay, backoff, jitter, visibility windows, and caps from current evidence; example values are non-normative.",
+          "preview": "Only when retry is selected, derive attempts, delay, backoff, jitter, and caps from current evidence.",
           "priority": null,
           "resolved": false,
           "scope": "src/foundation/capabilities/message-queue-design/references/broker-benchmarks.md",
@@ -288433,8 +288437,8 @@
               "unit-kind:paragraph"
             ]
           },
-          "tokens": 33,
-          "total_tokens": 33,
+          "tokens": 22,
+          "total_tokens": 22,
           "unresolved": false
         },
         {
@@ -311837,9 +311841,9 @@
       "effective_required_output": 659,
       "exactly_one_h1": 659,
       "existing_indexed_references": 659,
-      "indexed_lines": 17807,
+      "indexed_lines": 17808,
       "indexed_reference_entries": 659,
-      "indexed_tokens": 301801,
+      "indexed_tokens": 301856,
       "indexed_unique_paths": 659,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,

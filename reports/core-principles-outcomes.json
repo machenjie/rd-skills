@@ -525,11 +525,11 @@
   "input_tree": {
     "post": {
       "file_count": 5718,
-      "sha256": "6c8a128a59a5d625d065dfaa7fcb2b66d672e299b11f9659b0810022df765078"
+      "sha256": "a53c31698d86e3012db0cc7c77b5082524fdcdc7652aacc4ed988dfeff9f21c4"
     },
     "pre": {
       "file_count": 5718,
-      "sha256": "6c8a128a59a5d625d065dfaa7fcb2b66d672e299b11f9659b0810022df765078"
+      "sha256": "a53c31698d86e3012db0cc7c77b5082524fdcdc7652aacc4ed988dfeff9f21c4"
     },
     "unchanged": true
   },
@@ -912,7 +912,7 @@
         },
         {
           "actual_metadata": {
-            "length": 7,
+            "length": 4,
             "type": "string"
           },
           "expected": "pass",
@@ -920,7 +920,7 @@
           "pointer": "/gate_status/formal_release/status",
           "resolution_status": "resolved",
           "source": "reports/skill-content-audit.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -932,11 +932,11 @@
           "pointer": "/semantic_disposition_application/status",
           "resolution_status": "resolved",
           "source": "reports/skill-content-audit.json",
-          "status": "fail"
+          "status": "pass"
         }
       ],
       "producer": "audit-skill-content",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "capabilities": [

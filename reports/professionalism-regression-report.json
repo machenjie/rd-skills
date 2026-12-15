@@ -12,14 +12,11 @@
     "audit_gate_status": {
       "selected_gate": "authoring",
       "authoring": "pass",
-      "formal_release": "blocked"
+      "formal_release": "pass"
     },
     "semantic_disposition_application": {
-      "status": "invalid",
-      "error": {
-        "id": "semantic-decision-application-invalid",
-        "message": "semantic fixed detector contract is stale"
-      }
+      "status": "current",
+      "error": null
     },
     "content_review_density_candidates": 25,
     "content_tighten_candidates": 8,
@@ -56,7 +53,7 @@
     "source": "skill-content-audit.json#ai_readability",
     "readiness_scope": "agent-facing-ai-readability",
     "schema_version": 2,
-    "source_fingerprint": "3f20bc751f1ed4a1210daf53ae23766dad1ceab517c5bdf97e9ad836cd7c20ad",
+    "source_fingerprint": "49fa2a7243630c07d0f15b42ac9a8c4458eebefd6689783e1ba20ebcbf60e358",
     "source_fingerprint_document_count": 1072,
     "contract": {
       "bullet_decision_max": 1,
@@ -190,7 +187,7 @@
     "decision_item_limit": 15,
     "effective_preface_schema_version": 3,
     "strict_ready_basis": "reference-strict-v4",
-    "source_fingerprint": "5ba250ca3ac71422fa3657b93533915817de1731a98e57d0683ced276461c2a4",
+    "source_fingerprint": "53ad2540a04167036921ca3ea578e19c91e8eb4c63ba5bb874aaa4daef550272",
     "source_fingerprint_document_count": 1050,
     "indexed_references": 659,
     "existing_indexed_references": 659,
@@ -315,7 +312,7 @@
     "schema_version": 10,
     "reference": {
       "scope": "reference-content",
-      "source_fingerprint": "5ba250ca3ac71422fa3657b93533915817de1731a98e57d0683ced276461c2a4",
+      "source_fingerprint": "53ad2540a04167036921ca3ea578e19c91e8eb4c63ba5bb874aaa4daef550272",
       "strict_ready_basis": "reference-strict-v4",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -352,7 +349,7 @@
         "current_source_fingerprints": {
           "actionability_detector_contract": "22966f0ba1ebcd8146ee238e0c2bc79c03a064efd56dcfff8c7eb89d82f9a105",
           "readability_detector_contract": "f224da76c77a25ed73086603711647c0d728bbab7669870224a7031f3a6cca4f",
-          "readability_target_manifest": "10c449b72ecdc37c8afa961d3d2bf8b43d5cabe92fc131668c603dd590db8f69"
+          "readability_target_manifest": "c5ec626686883803454fe5835af033dce7bd6da7b4552e63edbabef56e65aa9a"
         },
         "attested_by": null,
         "attested_on": null,
@@ -489,7 +486,7 @@
     },
     "routing_neutral_isolated_material_binding_sensitivity": {
       "case_count": 203,
-      "full_rereview_deduplicated_capsule_input_bytes_proxy": 134102301,
+      "full_rereview_deduplicated_capsule_input_bytes_proxy": 134103249,
       "fresh_target_count": {
         "min": 2,
         "sum": 2696,
@@ -499,17 +496,17 @@
       },
       "input_ratio_ppm": {
         "min": 32990,
-        "sum": 24818252,
-        "mean": 122257,
-        "p95": 211385,
-        "max": 320547
+        "sum": 24818955,
+        "mean": 122260,
+        "p95": 211384,
+        "max": 320552
       },
       "named_isolated_case": {
         "skill_id": "acceptance-criteria-builder",
         "fresh_target_count": 4,
         "carried_forward_target_count": 199,
         "canonical_capsule_input_bytes_proxy": 6661944,
-        "input_ratio_ppm": 49678
+        "input_ratio_ppm": 49677
       }
     },
     "representative_routing_adjacency_mutation": {
@@ -547,12 +544,6 @@
       "category": "expert-panel-release-manifest-release-gate",
       "target": "professionalism-regression-report.json#expert_panel_release_manifest",
       "message": "formal release requires a current Expert Panel manifest",
-      "severity": "error"
-    },
-    {
-      "category": "semantic-disposition-application-release-gate",
-      "target": "skill-content-audit.json#semantic_disposition_application",
-      "message": "semantic-decision-application-invalid: semantic fixed detector contract is stale",
       "severity": "error"
     },
     {
@@ -604,7 +595,7 @@
     "coverage_gate_passes": 10,
     "coverage_gate_failures": 0,
     "blocker_count": 0,
-    "release_blocker_count": 4,
+    "release_blocker_count": 3,
     "advisory_count": 4
   },
   "limitations": [
@@ -615,7 +606,6 @@
     "reference_content_summary.strict_ready is Reference-only and preserves the reference-strict-v4 contract; it does not attest Root content or expert review.",
     "Root strict readiness is recomputed from fresh agent-facing Root source and blocks the authoring gate when its strict structural or semantic contract fails.",
     "AI-readability uses one three-reviewer full-coverage panel; Professional Completeness uses a separate per-Skill qualified reviewer pool with domain-critical fail-closed decisions. Neither axis can substitute for the other, and pending or stale evidence does not redefine the authoring gate.",
-    "Coverage gates are recomputed from deterministic routing, captured benchmark, and captured pressure fixtures; they do not prove live-agent behavior.",
-    "Formal release remains blocked: semantic-decision-application-invalid: semantic fixed detector contract is stale"
+    "Coverage gates are recomputed from deterministic routing, captured benchmark, and captured pressure fixtures; they do not prove live-agent behavior."
   ]
 }

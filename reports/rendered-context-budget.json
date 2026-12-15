@@ -53,7 +53,7 @@
       "soft_target_applied_to_exit": false,
       "hard_ceiling_applied_to_exit": true,
       "selection_count": 3195089,
-      "selection_identity_sha256": "09427199e1f356f9790f04389704747ef509b537e38fd2c6aec19fdf8fb00fee",
+      "selection_identity_sha256": "dfb08c44e401b29e318a9715d9c930da83e4664cbc6b9b8d25ca854aa011e1da",
       "identity_excludes_budget_fields": [
         "soft_target",
         "hard_ceiling"
@@ -7244,7 +7244,7 @@
             "p99": null,
             "max": null
           },
-          "over_target_candidate_count": 51026,
+          "over_target_candidate_count": 51207,
           "frontier_counts": {
             "professional": 8,
             "layer3": 76,
@@ -8242,9 +8242,9 @@
               },
               {
                 "member": "message-queue-design/references/broker-benchmarks.md",
-                "maximum_tokens": 3258,
+                "maximum_tokens": 3313,
                 "canonical_reduction_key_sha256": "8d85f75f6adf975fa2643074ed6352ca8a09e687aa6bd532a1b19f86d8042162",
-                "render_signature_sha256": "f7c43e7aa49ff36785a800490d32321b97946d28f85853bbb0e44846bde118dd"
+                "render_signature_sha256": "51c412f52a31d899d4840fe03e8e9fdb1b68325ee6a94572e9701ef96357d94e"
               },
               {
                 "member": "message-queue-design/references/checklist.md",
@@ -10976,7 +10976,7 @@
               },
               {
                 "member": "message-queue-design/references/broker-benchmarks.md",
-                "maximum_tokens": 3150
+                "maximum_tokens": 3205
               },
               {
                 "member": "message-queue-design/references/checklist.md",
@@ -12785,7 +12785,7 @@
               },
               {
                 "member": "message-queue-design/references/broker-benchmarks.md",
-                "maximum_tokens": 2883
+                "maximum_tokens": 2938
               },
               {
                 "member": "message-queue-design/references/checklist.md",
@@ -15273,17 +15273,17 @@
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "5b31c965c0bf4bb2e679e2c8024a90740de308fe955cea90ee2098273eebfc12"
+          "sha256": "57f183afb32056622bb86c77c4b94e9aa62c8c11090ec5e69eb40c36393abe9c"
         },
         "selector_authority_sha256": "88ac90451eac539038f7a78c4f294b90e64660d8dd628b5dbdd2273545c566be",
         "control_projection_sha256": "4ec5843957a2e26f77f95dd1f1d4debcbf9bc87b66bbed7dc109f8507ad3ffa4",
         "render_component_inventory": {
           "count": 1698,
-          "mapping_sha256": "98b0fd5cad1de716ea38cbdda6e8819bfb8282029295efb7b76a76b12eb57d48"
+          "mapping_sha256": "1072e3f67ab3e6144b6489d04746d81883533030748b20ea40ccc232f052341f"
         }
       },
       "mapping_row_count": 3195085,
-      "mapping_digest": "66b6304cbaac2b052dba8bd3e87147e5e723370e9cb79ce9e1e96d76181fbba8",
+      "mapping_digest": "bad3d2773622709fa2eaeb5d4ba43bdb1fb615997089a5a6c18dbf90372eb3d5",
       "consumer_boundary": {
         "projection_only": true,
         "runtime_consumers": [],
