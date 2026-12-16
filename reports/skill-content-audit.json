@@ -18776,7 +18776,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "89c07008477b94232f01fecf76b52df720fbe2272cb983a9268720019efb51e2",
+        "content_fingerprint": "b46323a82c4b36b62dc65d98502b7ac6bac7237a86b6fb9b59344614adce2678",
         "document_context": {
           "line_count": 61,
           "line_offset": 4,
@@ -18999,7 +18999,7 @@
             },
             {
               "line": 55,
-              "text": "| [duplicate financial effect control](references/duplicate-financial-effect-control.md) | targeted | retry, replay, concurrent submission, result reuse, or unknown outcome can repeat a financial effect | no retryable financial effect exists, or current provider/storage uniqueness is already proven and unchanged | analysis-agent, task-agent, review-agent | selected-approach, residual-risk |"
+              "text": "| [duplicate financial effect control](references/duplicate-financial-effect-control.md) | targeted | retry, replay, concurrent submission, result reuse, or an unknown outcome can repeat a financial effect, or same-key reuse needs intent checks or mismatch rejection without disclosing prior results | neither duplicate effects nor financial result reuse is in scope, or provider/storage uniqueness and all applicable reuse safeguards are proven and unchanged | analysis-agent, task-agent, review-agent | selected-approach, residual-risk |"
             },
             {
               "line": 56,
@@ -19011,7 +19011,7 @@
             },
             {
               "line": 58,
-              "text": "| [market data and trading risk controls](references/market-data-and-trading-risk-controls.md) | targeted | price-sensitive execution, risk limits, overrides, kill switch, leverage, margin, or liquidation behavior is open | no price-sensitive execution, leverage, override, limit, or kill-switch behavior changes | analysis-agent, task-agent, review-agent | selected-approach, failure-decision, residual-risk |"
+              "text": "| [market data and trading risk controls](references/market-data-and-trading-risk-controls.md) | targeted | refund, adjustment, or payout controls need review, or price-sensitive execution, risk limits, overrides, self-trade prevention, kill switches, leverage, margin, or liquidation behavior is open | no change or open question concerns price-sensitive execution, trading risk controls, or safeguards for refunds, adjustments, or payouts | analysis-agent, task-agent, review-agent | selected-approach, failure-decision, residual-risk |"
             },
             {
               "line": 59,
@@ -19026,8 +19026,8 @@
               "text": "| [financial reconciliation and monitoring](references/financial-reconciliation-and-monitoring.md) | targeted | orders, executions, positions, balances, ledgers, settlements, corrections, breaks, replay windows, or operational signals require reconciliation closure | no cross-source reconciliation or financial-operability boundary changes | analysis-agent, task-agent, review-agent | decision-record, validation-plan, residual-risk |"
             }
           ],
-          "sha256": "89c07008477b94232f01fecf76b52df720fbe2272cb983a9268720019efb51e2",
-          "text": "\n# payment-trading-extension\n\n## Role\n\nApply this focused Layer 3 Domain Skill to affected financial state. Give\n`analysis-agent`, `task-agent`, and `review-agent` money-movement, custody,\nledger, settlement, reconciliation, and regulatory constraints for affected\nfinancial state.\n\n## When To Use\n\n- payment, billing, refund, ledger, balance, settlement, trading, order, wallet, or money movement\n\n## Do Not Use\n\n- non-financial workflows or chain-only custody and transactions\n- price display or ordinary orders without funds, ledger, settlement, or execution state\n\n## Required Inputs\n\n- monetary owner, representation, provider or custody role, and state machine\n- source of truth, reconciliation owner, regulatory scope, recovery, and provider contract\n\n## Professional Decision Rules\n\n- Preserve the accepted financial invariant across authoritative state, duplicate effects, custody, owned transitions, ledger/accounting boundaries, inbound events, exact arithmetic, reconciliation, and accountable regulation.\n- Load the named Reference for detailed closure.\n\n## High-Value Gotchas\n\n- A timeout, redirect, stale event, ownerless ledger, or rounding drift is not authoritative financial completion.\n\n## Execution Checklist\n\n1. Establish the financial invariant and authoritative state.\n2. Load each named Reference whose decision problem is active.\n3. Record selected controls, reconciliation evidence, proof limits, and residual risk.\n\n## Stop / Escalation Conditions\n\n- Stop when source of truth, custody/accounting role, reconciliation or regulatory owner, or a possible double-charge, asset-loss, imbalance, unauthorized-movement, or regulated-data consequence remains unresolved.\n\n## Output Contract\n\n- financial decision with invariant, authority, selected control, reconciliation limits, regulatory scope and accountable owner, control evidence, exceptions, release consequences, proof limits, and residual risk\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [financial role and state authority](references/financial-role-and-state-authority.md) | targeted | payment custody model, provider/custody/ledger/settlement roles, source of truth, or authoritative completion state is open | roles, source of truth, custody and authoritative state are already explicit, or no monetary state exists, including price display or ordinary orders without funds, ledger, settlement, or execution state | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |\n| [raw card custody evidence](references/raw-card-custody-evidence.md) | evidence-pattern | approved raw-card custody requires PCI/PAN/CVV retention, storage, display, logging, or evidence closure | no raw-card custody exists; the flow is provider-hosted/non-custodial | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [non custodial sensitive data boundary](references/non-custodial-sensitive-data-boundary.md) | targeted | tokenized/provider-hosted payment flow must prove PAN/CVV/payment-secret exclusion | application has no reachable payment secret, or approved raw-card custody rather than a non-custodial boundary is being assessed | analysis-agent, task-agent, review-agent | boundary-decision, proof-limit, residual-risk |\n| [duplicate financial effect control](references/duplicate-financial-effect-control.md) | targeted | retry, replay, concurrent submission, result reuse, or unknown outcome can repeat a financial effect | no retryable financial effect exists, or current provider/storage uniqueness is already proven and unchanged | analysis-agent, task-agent, review-agent | selected-approach, residual-risk |\n| [owned financial state accounting and balances](references/owned-financial-state-accounting-and-balances.md) | targeted | owned payment/ledger transitions, correction history, accounting ownership, or balance authority is open | pure provider orchestration owns no ledger, accounting book, or application balance | analysis-agent, task-agent, review-agent | decision-record, residual-risk |\n| [trading order execution and identity](references/trading-order-execution-and-identity.md) | targeted | order acknowledgement/fill/cancel/replace, execution identity, race, gap, or recovery behavior is open | payment-only work has no order execution, fill, cancel, venue identity, or trading-session recovery | analysis-agent, task-agent, review-agent | decision-record, failure-decision, residual-risk |\n| [market data and trading risk controls](references/market-data-and-trading-risk-controls.md) | targeted | price-sensitive execution, risk limits, overrides, kill switch, leverage, margin, or liquidation behavior is open | no price-sensitive execution, leverage, override, limit, or kill-switch behavior changes | analysis-agent, task-agent, review-agent | selected-approach, failure-decision, residual-risk |\n| [venue product monetary and calendar contracts](references/venue-product-monetary-and-calendar-contracts.md) | targeted | venue/product units, tick/lot/notional, fee/funding, precision/rounding, currency, cutoff, calendar, or timestamp contract is open | no venue/product monetary representation or calendar contract changes, and current contracts are explicit | analysis-agent, task-agent, review-agent | decision-record, residual-risk |\n| [provider venue event authentication](references/provider-venue-event-authentication.md) | targeted | inbound provider/venue events require identity, replay, ordering, version, credential, or audit closure | no inbound external financial event is consumed | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |\n| [financial reconciliation and monitoring](references/financial-reconciliation-and-monitoring.md) | targeted | orders, executions, positions, balances, ledgers, settlements, corrections, breaks, replay windows, or operational signals require reconciliation closure | no cross-source reconciliation or financial-operability boundary changes | analysis-agent, task-agent, review-agent | decision-record, validation-plan, residual-risk |"
+          "sha256": "b46323a82c4b36b62dc65d98502b7ac6bac7237a86b6fb9b59344614adce2678",
+          "text": "\n# payment-trading-extension\n\n## Role\n\nApply this focused Layer 3 Domain Skill to affected financial state. Give\n`analysis-agent`, `task-agent`, and `review-agent` money-movement, custody,\nledger, settlement, reconciliation, and regulatory constraints for affected\nfinancial state.\n\n## When To Use\n\n- payment, billing, refund, ledger, balance, settlement, trading, order, wallet, or money movement\n\n## Do Not Use\n\n- non-financial workflows or chain-only custody and transactions\n- price display or ordinary orders without funds, ledger, settlement, or execution state\n\n## Required Inputs\n\n- monetary owner, representation, provider or custody role, and state machine\n- source of truth, reconciliation owner, regulatory scope, recovery, and provider contract\n\n## Professional Decision Rules\n\n- Preserve the accepted financial invariant across authoritative state, duplicate effects, custody, owned transitions, ledger/accounting boundaries, inbound events, exact arithmetic, reconciliation, and accountable regulation.\n- Load the named Reference for detailed closure.\n\n## High-Value Gotchas\n\n- A timeout, redirect, stale event, ownerless ledger, or rounding drift is not authoritative financial completion.\n\n## Execution Checklist\n\n1. Establish the financial invariant and authoritative state.\n2. Load each named Reference whose decision problem is active.\n3. Record selected controls, reconciliation evidence, proof limits, and residual risk.\n\n## Stop / Escalation Conditions\n\n- Stop when source of truth, custody/accounting role, reconciliation or regulatory owner, or a possible double-charge, asset-loss, imbalance, unauthorized-movement, or regulated-data consequence remains unresolved.\n\n## Output Contract\n\n- financial decision with invariant, authority, selected control, reconciliation limits, regulatory scope and accountable owner, control evidence, exceptions, release consequences, proof limits, and residual risk\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [financial role and state authority](references/financial-role-and-state-authority.md) | targeted | payment custody model, provider/custody/ledger/settlement roles, source of truth, or authoritative completion state is open | roles, source of truth, custody and authoritative state are already explicit, or no monetary state exists, including price display or ordinary orders without funds, ledger, settlement, or execution state | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |\n| [raw card custody evidence](references/raw-card-custody-evidence.md) | evidence-pattern | approved raw-card custody requires PCI/PAN/CVV retention, storage, display, logging, or evidence closure | no raw-card custody exists; the flow is provider-hosted/non-custodial | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [non custodial sensitive data boundary](references/non-custodial-sensitive-data-boundary.md) | targeted | tokenized/provider-hosted payment flow must prove PAN/CVV/payment-secret exclusion | application has no reachable payment secret, or approved raw-card custody rather than a non-custodial boundary is being assessed | analysis-agent, task-agent, review-agent | boundary-decision, proof-limit, residual-risk |\n| [duplicate financial effect control](references/duplicate-financial-effect-control.md) | targeted | retry, replay, concurrent submission, result reuse, or an unknown outcome can repeat a financial effect, or same-key reuse needs intent checks or mismatch rejection without disclosing prior results | neither duplicate effects nor financial result reuse is in scope, or provider/storage uniqueness and all applicable reuse safeguards are proven and unchanged | analysis-agent, task-agent, review-agent | selected-approach, residual-risk |\n| [owned financial state accounting and balances](references/owned-financial-state-accounting-and-balances.md) | targeted | owned payment/ledger transitions, correction history, accounting ownership, or balance authority is open | pure provider orchestration owns no ledger, accounting book, or application balance | analysis-agent, task-agent, review-agent | decision-record, residual-risk |\n| [trading order execution and identity](references/trading-order-execution-and-identity.md) | targeted | order acknowledgement/fill/cancel/replace, execution identity, race, gap, or recovery behavior is open | payment-only work has no order execution, fill, cancel, venue identity, or trading-session recovery | analysis-agent, task-agent, review-agent | decision-record, failure-decision, residual-risk |\n| [market data and trading risk controls](references/market-data-and-trading-risk-controls.md) | targeted | refund, adjustment, or payout controls need review, or price-sensitive execution, risk limits, overrides, self-trade prevention, kill switches, leverage, margin, or liquidation behavior is open | no change or open question concerns price-sensitive execution, trading risk controls, or safeguards for refunds, adjustments, or payouts | analysis-agent, task-agent, review-agent | selected-approach, failure-decision, residual-risk |\n| [venue product monetary and calendar contracts](references/venue-product-monetary-and-calendar-contracts.md) | targeted | venue/product units, tick/lot/notional, fee/funding, precision/rounding, currency, cutoff, calendar, or timestamp contract is open | no venue/product monetary representation or calendar contract changes, and current contracts are explicit | analysis-agent, task-agent, review-agent | decision-record, residual-risk |\n| [provider venue event authentication](references/provider-venue-event-authentication.md) | targeted | inbound provider/venue events require identity, replay, ordering, version, credential, or audit closure | no inbound external financial event is consumed | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |\n| [financial reconciliation and monitoring](references/financial-reconciliation-and-monitoring.md) | targeted | orders, executions, positions, balances, ledgers, settlements, corrections, breaks, replay windows, or operational signals require reconciliation closure | no cross-source reconciliation or financial-operability boundary changes | analysis-agent, task-agent, review-agent | decision-record, validation-plan, residual-risk |"
         },
         "document_id": "src/domain-extensions/payment-trading-extension/SKILL.md#body",
         "document_part": "body",
@@ -19079,7 +19079,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "61ddbfc3a00fbaeb6cd62463c5c055c44e82a8bed678a1141b23c6c32197394b",
+        "content_fingerprint": "a03787d784360a7f60dcd8f34b6a0faaeb6f53ca82ca2f47a42e06567b8e11de",
         "document_context": {
           "line_count": 9,
           "line_offset": 0,
@@ -19094,7 +19094,7 @@
             },
             {
               "line": 3,
-              "text": "Use this Reference only for the named duplicate financial-effect decision."
+              "text": "Use this Reference only for duplicate financial effects or safe reuse of a financial result."
             },
             {
               "line": 4,
@@ -19121,8 +19121,8 @@
               "text": "- Exercise concurrent submissions with identical keys for matching and changed intents. Check that a matching retry resolves the original effect, an unknown outcome is reconciled, and a changed request cannot settle against it."
             }
           ],
-          "sha256": "61ddbfc3a00fbaeb6cd62463c5c055c44e82a8bed678a1141b23c6c32197394b",
-          "text": "# Duplicate Financial-Effect Control\n\nUse this Reference only for the named duplicate financial-effect decision.\n\n## Decision Rules\n\n- Select duplicate controls for each retryable financial effect from defined business uniqueness, retry, unknown-result, concurrent-submission, result-reuse, provider, venue, workflow, and persistence guarantees.\n- Bind the scoped retry key atomically to immutable transfer intent, including beneficiary, amount and currency or asset. Reuse a settled result only for the same intent. A mismatch returns a conflict without issuing a transfer or disclosing the previous result.\n- Exercise concurrent submissions with identical keys for matching and changed intents. Check that a matching retry resolves the original effect, an unknown outcome is reconciled, and a changed request cannot settle against it.\n"
+          "sha256": "a03787d784360a7f60dcd8f34b6a0faaeb6f53ca82ca2f47a42e06567b8e11de",
+          "text": "# Duplicate Financial-Effect Control\n\nUse this Reference only for duplicate financial effects or safe reuse of a financial result.\n\n## Decision Rules\n\n- Select duplicate controls for each retryable financial effect from defined business uniqueness, retry, unknown-result, concurrent-submission, result-reuse, provider, venue, workflow, and persistence guarantees.\n- Bind the scoped retry key atomically to immutable transfer intent, including beneficiary, amount and currency or asset. Reuse a settled result only for the same intent. A mismatch returns a conflict without issuing a transfer or disclosing the previous result.\n- Exercise concurrent submissions with identical keys for matching and changed intents. Check that a matching retry resolves the original effect, an unknown outcome is reconciled, and a changed request cannot settle against it.\n"
         },
         "document_id": "src/domain-extensions/payment-trading-extension/references/duplicate-financial-effect-control.md#reference",
         "document_part": "reference",
@@ -19268,7 +19268,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "2989a69a1e7cdd45a17e6c442afa0b28515de2e87c0ac512ee0bf060e1db7d2c",
+        "content_fingerprint": "17ecc3e06a4cf12d3678b905dc2115fd2e07698f03308087a349db0c9ce715ef",
         "document_context": {
           "line_count": 9,
           "line_offset": 0,
@@ -19283,7 +19283,7 @@
             },
             {
               "line": 3,
-              "text": "Use this Reference only for the named market-data and trading-risk decision."
+              "text": "Use this Reference only for market data, trading risk, or risk controls on refunds, adjustments, or payouts. These controls cover authority, fail-safe behavior, and tamper evidence."
             },
             {
               "line": 4,
@@ -19310,8 +19310,8 @@
               "text": "- For leveraged products, model collateral, maintenance margin, margin call, liquidation, insurance or loss allocation, and auto-deleveraging states. Authoritative risk inputs bind triggers and position priority; outcomes cover partial execution, halt, stale price, appeal, and reconciliation."
             }
           ],
-          "sha256": "2989a69a1e7cdd45a17e6c442afa0b28515de2e87c0ac512ee0bf060e1db7d2c",
-          "text": "# Market Data and Trading-Risk Controls\n\nUse this Reference only for the named market-data and trading-risk decision.\n\n## Decision Rules\n\n- Gate price-sensitive execution on market-data authority, freshness, sequence continuity, venue and instrument status, halt or auction state, and snapshot recovery. Derive fat-finger, price-collar, slippage, and unavailable-evidence behavior from current risk policy.\n- Derive refund, adjustment, payout, trading override, self-trade prevention, pre-trade limit, and kill-switch authority from current risk policy. The policy governs stale input, fail-safe behavior, activation, recovery, user impact, and tamper evidence.\n- For leveraged products, model collateral, maintenance margin, margin call, liquidation, insurance or loss allocation, and auto-deleveraging states. Authoritative risk inputs bind triggers and position priority; outcomes cover partial execution, halt, stale price, appeal, and reconciliation.\n"
+          "sha256": "17ecc3e06a4cf12d3678b905dc2115fd2e07698f03308087a349db0c9ce715ef",
+          "text": "# Market Data and Trading-Risk Controls\n\nUse this Reference only for market data, trading risk, or risk controls on refunds, adjustments, or payouts. These controls cover authority, fail-safe behavior, and tamper evidence.\n\n## Decision Rules\n\n- Gate price-sensitive execution on market-data authority, freshness, sequence continuity, venue and instrument status, halt or auction state, and snapshot recovery. Derive fat-finger, price-collar, slippage, and unavailable-evidence behavior from current risk policy.\n- Derive refund, adjustment, payout, trading override, self-trade prevention, pre-trade limit, and kill-switch authority from current risk policy. The policy governs stale input, fail-safe behavior, activation, recovery, user impact, and tamper evidence.\n- For leveraged products, model collateral, maintenance margin, margin call, liquidation, insurance or loss allocation, and auto-deleveraging states. Authoritative risk inputs bind triggers and position priority; outcomes cover partial execution, halt, stale price, appeal, and reconciliation.\n"
         },
         "document_id": "src/domain-extensions/payment-trading-extension/references/market-data-and-trading-risk-controls.md#reference",
         "document_part": "reference",
@@ -65769,9 +65769,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "1d746653a20803ab7edb5e152bbb93e94205c4e4a11d7c1069ae543962e7c4f1",
+        "content_fingerprint": "1fe63c61c7aaabdd7d2e2e32b5ced78a7bef8dca810c7267fe91b0c08344e80a",
         "document_context": {
-          "line_count": 43,
+          "line_count": 45,
           "line_offset": 0,
           "lines": [
             {
@@ -65876,27 +65876,27 @@
             },
             {
               "line": 26,
-              "text": "For nonexistent local times, choose rejection or shift behavior from the product contract."
+              "text": "For nonexistent local times, follow the product\u2019s gap policy. It may reject the input, shift it, or skip a scheduled occurrence."
             },
             {
               "line": 27,
-              "text": "For ambiguous local times, choose earlier or later behavior from that contract."
+              "text": "For ambiguous local times, follow the product contract. It may reject the input, require explicit disambiguation, or select the earlier or later instant."
             },
             {
               "line": 28,
-              "text": "Do not hide either choice in a library default."
+              "text": "When disambiguation is required, verify that the input, such as an explicit offset, selects exactly one candidate for that local time and zone."
             },
             {
               "line": 29,
-              "text": "Test target-market DST gaps and overlaps, relevant odd offsets, date-only stability, and deployed tzdata compatibility."
+              "text": "Return no instant on rejection or if required details are missing, invalid, or conflicting. Escalate unknown zones or policies without selecting an instant."
             },
             {
               "line": 30,
-              "text": ""
+              "text": "Do not let library defaults resolve gaps or overlaps."
             },
             {
               "line": 31,
-              "text": "## Money And Numeric Semantics"
+              "text": "Test target-market DST gaps and overlaps, relevant odd offsets, date-only stability, and deployed tzdata compatibility."
             },
             {
               "line": 32,
@@ -65904,7 +65904,7 @@
             },
             {
               "line": 33,
-              "text": "Authoritative money uses a decimal or minor-unit representation with currency, scale/exponent, precision, operation-specific rounding mode and timing, and overflow behavior. Binary float is not proof-safe for authoritative amounts. Localized parsing is accepted only with a declared locale grammar and rejection behavior; APIs/storage keep canonical values separate from display strings."
+              "text": "## Money And Numeric Semantics"
             },
             {
               "line": 34,
@@ -65912,7 +65912,7 @@
             },
             {
               "line": 35,
-              "text": "FX, tax, cash rounding, settlement, ledger, and provider values name rate/rule source, timestamp/effective period, jurisdiction, audit/reconciliation, and domain owner. ISO currency metadata is a baseline, not a substitute for current product/provider/legal rules."
+              "text": "Authoritative money uses a decimal or minor-unit representation with currency, scale/exponent, precision, operation-specific rounding mode and timing, and overflow behavior. Binary float is not proof-safe for authoritative amounts. Localized parsing is accepted only with a declared locale grammar and rejection behavior; APIs/storage keep canonical values separate from display strings."
             },
             {
               "line": 36,
@@ -65920,7 +65920,7 @@
             },
             {
               "line": 37,
-              "text": "## Evidence And Proof Limits"
+              "text": "FX, tax, cash rounding, settlement, ledger, and provider values name rate/rule source, timestamp/effective period, jurisdiction, audit/reconciliation, and domain owner. ISO currency metadata is a baseline, not a substitute for current product/provider/legal rules."
             },
             {
               "line": 38,
@@ -65928,7 +65928,7 @@
             },
             {
               "line": 39,
-              "text": "Inspect current catalogs, format/parsing helpers, schemas/DTOs, storage/migrations, reports/exports, generated clients, runtime images, and provider rules. Sample locales do not cover the supported-language set. Local tzdata does not prove deployment. Formatter tests do not prove legal, tax, or payment correctness. Visual RTL does not prove bidi safety. Sample conversions do not prove historical backfill."
+              "text": "## Evidence And Proof Limits"
             },
             {
               "line": 40,
@@ -65936,7 +65936,7 @@
             },
             {
               "line": 41,
-              "text": "Reject server-local dates, UTC-only recurrences, localized canonical timestamps or amounts, and bare amounts without currency semantics. Also reject binary float for authoritative money, English-only plural branches, byte-wise user-visible sorting, silent unowned fallback, and time-zone assumptions copied from stale evidence."
+              "text": "Inspect current catalogs, format/parsing helpers, schemas/DTOs, storage/migrations, reports/exports, generated clients, runtime images, and provider rules. Sample locales do not cover the supported-language set. Local tzdata does not prove deployment. Formatter tests do not prove legal, tax, or payment correctness. Visual RTL does not prove bidi safety. Sample conversions do not prove historical backfill."
             },
             {
               "line": 42,
@@ -65944,11 +65944,19 @@
             },
             {
               "line": 43,
+              "text": "Reject server-local dates, UTC-only recurrences, localized canonical timestamps or amounts, and bare amounts without currency semantics. Also reject binary float for authoritative money, English-only plural branches, byte-wise user-visible sorting, silent unowned fallback, and time-zone assumptions copied from stale evidence."
+            },
+            {
+              "line": 44,
+              "text": ""
+            },
+            {
+              "line": 45,
               "text": "Route API rollout to data-api-contract-changer or api-contract-design, and old/new clients to version-compatibility. Route persistence/backfill to data-model-design and data-migration-design, and UI formatting/RTL to frontend-change-builder. Route business query rules to backend-change-builder, financial policy to payment-trading-extension, and trust risks to security-privacy-gate. Route executable locale/time/money proof to quality-test-gate."
             }
           ],
-          "sha256": "1d746653a20803ab7edb5e152bbb93e94205c4e4a11d7c1069ae543962e7c4f1",
-          "text": "# I18n Timezone Money Safety Benchmarks And Patterns\n\nLoad this reference when locale/text, civil-time/DST, canonical/display boundaries, currency, rounding, collation, or related migration semantics change. Do not load it for untranslated internal identifiers or numeric values with no locale/time/money meaning.\n\n## Locale And Text\n\n| Concern | Required decision and proof |\n| --- | --- |\n| Locale support/negotiation | Canonical supported tags, user/tenant/request/default precedence, fallback, and unavailable-locale behavior with current product evidence. |\n| Messages | Stable keys, named escaped interpolation, plural/select rules for supported locales, translator context, and missing-key visibility/release policy. |\n| Direction and mixed script | Document language/direction, bidi isolation/control handling, logical layout, and applicable RTL/mixed-script tests. |\n| Normalization/collation/search | Define normalization and locale/strength/case/accent policy per field. When exact bytes or code points carry identifier, credential, signature, or protocol meaning, preserve them unless the owning contract explicitly defines equivalence; verify changed round-trip or signature/interoperability behavior. |\n\nRuntime CLDR/ICU/tzdata/currency/message-format versions come from the built/deployed environment and are recorded when behavior depends on them. Named libraries and pinned versions are candidates, not universal answers.\n\n## Time Semantics\n\n| Meaning | Canonical model | Easy-to-miss failure |\n| --- | --- | --- |\n| Instant that occurred | UTC/offset timestamp with declared precision. | Storing a formatted local string or losing precision/offset semantics. |\n| Civil date | Date without timezone. | Converting through UTC and shifting the intended day. |\n| Future local datetime | Local date/time plus IANA zone and DST resolution policy. | Storing only UTC or a fixed offset and losing future user intent. |\n| Recurrence | Rule + local time + IANA zone + gap/overlap/tzdata-change policy. | Reusing one UTC instant/offset across DST. |\n| Duration/deadline/reporting period | Explicit unit/clock/calendar/timezone and boundary inclusivity. | Server-local \u201ctoday,\u201d wall-clock duration math, or ambiguous month/day boundaries. |\n\nFor nonexistent local times, choose rejection or shift behavior from the product contract.\nFor ambiguous local times, choose earlier or later behavior from that contract.\nDo not hide either choice in a library default.\nTest target-market DST gaps and overlaps, relevant odd offsets, date-only stability, and deployed tzdata compatibility.\n\n## Money And Numeric Semantics\n\nAuthoritative money uses a decimal or minor-unit representation with currency, scale/exponent, precision, operation-specific rounding mode and timing, and overflow behavior. Binary float is not proof-safe for authoritative amounts. Localized parsing is accepted only with a declared locale grammar and rejection behavior; APIs/storage keep canonical values separate from display strings.\n\nFX, tax, cash rounding, settlement, ledger, and provider values name rate/rule source, timestamp/effective period, jurisdiction, audit/reconciliation, and domain owner. ISO currency metadata is a baseline, not a substitute for current product/provider/legal rules.\n\n## Evidence And Proof Limits\n\nInspect current catalogs, format/parsing helpers, schemas/DTOs, storage/migrations, reports/exports, generated clients, runtime images, and provider rules. Sample locales do not cover the supported-language set. Local tzdata does not prove deployment. Formatter tests do not prove legal, tax, or payment correctness. Visual RTL does not prove bidi safety. Sample conversions do not prove historical backfill.\n\nReject server-local dates, UTC-only recurrences, localized canonical timestamps or amounts, and bare amounts without currency semantics. Also reject binary float for authoritative money, English-only plural branches, byte-wise user-visible sorting, silent unowned fallback, and time-zone assumptions copied from stale evidence.\n\nRoute API rollout to data-api-contract-changer or api-contract-design, and old/new clients to version-compatibility. Route persistence/backfill to data-model-design and data-migration-design, and UI formatting/RTL to frontend-change-builder. Route business query rules to backend-change-builder, financial policy to payment-trading-extension, and trust risks to security-privacy-gate. Route executable locale/time/money proof to quality-test-gate.\n"
+          "sha256": "1fe63c61c7aaabdd7d2e2e32b5ced78a7bef8dca810c7267fe91b0c08344e80a",
+          "text": "# I18n Timezone Money Safety Benchmarks And Patterns\n\nLoad this reference when locale/text, civil-time/DST, canonical/display boundaries, currency, rounding, collation, or related migration semantics change. Do not load it for untranslated internal identifiers or numeric values with no locale/time/money meaning.\n\n## Locale And Text\n\n| Concern | Required decision and proof |\n| --- | --- |\n| Locale support/negotiation | Canonical supported tags, user/tenant/request/default precedence, fallback, and unavailable-locale behavior with current product evidence. |\n| Messages | Stable keys, named escaped interpolation, plural/select rules for supported locales, translator context, and missing-key visibility/release policy. |\n| Direction and mixed script | Document language/direction, bidi isolation/control handling, logical layout, and applicable RTL/mixed-script tests. |\n| Normalization/collation/search | Define normalization and locale/strength/case/accent policy per field. When exact bytes or code points carry identifier, credential, signature, or protocol meaning, preserve them unless the owning contract explicitly defines equivalence; verify changed round-trip or signature/interoperability behavior. |\n\nRuntime CLDR/ICU/tzdata/currency/message-format versions come from the built/deployed environment and are recorded when behavior depends on them. Named libraries and pinned versions are candidates, not universal answers.\n\n## Time Semantics\n\n| Meaning | Canonical model | Easy-to-miss failure |\n| --- | --- | --- |\n| Instant that occurred | UTC/offset timestamp with declared precision. | Storing a formatted local string or losing precision/offset semantics. |\n| Civil date | Date without timezone. | Converting through UTC and shifting the intended day. |\n| Future local datetime | Local date/time plus IANA zone and DST resolution policy. | Storing only UTC or a fixed offset and losing future user intent. |\n| Recurrence | Rule + local time + IANA zone + gap/overlap/tzdata-change policy. | Reusing one UTC instant/offset across DST. |\n| Duration/deadline/reporting period | Explicit unit/clock/calendar/timezone and boundary inclusivity. | Server-local \u201ctoday,\u201d wall-clock duration math, or ambiguous month/day boundaries. |\n\nFor nonexistent local times, follow the product\u2019s gap policy. It may reject the input, shift it, or skip a scheduled occurrence.\nFor ambiguous local times, follow the product contract. It may reject the input, require explicit disambiguation, or select the earlier or later instant.\nWhen disambiguation is required, verify that the input, such as an explicit offset, selects exactly one candidate for that local time and zone.\nReturn no instant on rejection or if required details are missing, invalid, or conflicting. Escalate unknown zones or policies without selecting an instant.\nDo not let library defaults resolve gaps or overlaps.\nTest target-market DST gaps and overlaps, relevant odd offsets, date-only stability, and deployed tzdata compatibility.\n\n## Money And Numeric Semantics\n\nAuthoritative money uses a decimal or minor-unit representation with currency, scale/exponent, precision, operation-specific rounding mode and timing, and overflow behavior. Binary float is not proof-safe for authoritative amounts. Localized parsing is accepted only with a declared locale grammar and rejection behavior; APIs/storage keep canonical values separate from display strings.\n\nFX, tax, cash rounding, settlement, ledger, and provider values name rate/rule source, timestamp/effective period, jurisdiction, audit/reconciliation, and domain owner. ISO currency metadata is a baseline, not a substitute for current product/provider/legal rules.\n\n## Evidence And Proof Limits\n\nInspect current catalogs, format/parsing helpers, schemas/DTOs, storage/migrations, reports/exports, generated clients, runtime images, and provider rules. Sample locales do not cover the supported-language set. Local tzdata does not prove deployment. Formatter tests do not prove legal, tax, or payment correctness. Visual RTL does not prove bidi safety. Sample conversions do not prove historical backfill.\n\nReject server-local dates, UTC-only recurrences, localized canonical timestamps or amounts, and bare amounts without currency semantics. Also reject binary float for authoritative money, English-only plural branches, byte-wise user-visible sorting, silent unowned fallback, and time-zone assumptions copied from stale evidence.\n\nRoute API rollout to data-api-contract-changer or api-contract-design, and old/new clients to version-compatibility. Route persistence/backfill to data-model-design and data-migration-design, and UI formatting/RTL to frontend-change-builder. Route business query rules to backend-change-builder, financial policy to payment-trading-extension, and trust risks to security-privacy-gate. Route executable locale/time/money proof to quality-test-gate.\n"
         },
         "document_id": "src/foundation/capabilities/i18n-timezone-money-safety/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -164817,7 +164825,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1072,
-      "value": "fa45260d261bd847beba1c81fe2f632318a4da8b967945e1d24045542ad548cc"
+      "value": "124938bef4b0e87f366effc6474c510e5f451f2b610b6ea3874abca7382d081d"
     },
     "summary": {
       "advisory_documents": 312,
@@ -164998,8 +165006,8 @@
         "benchmark-pattern": {
           "existing_indexed": 114,
           "indexed": 114,
-          "indexed_lines": 3804,
-          "indexed_tokens": 75711,
+          "indexed_lines": 3806,
+          "indexed_tokens": 75797,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
@@ -165034,7 +165042,7 @@
           "existing_indexed": 215,
           "indexed": 215,
           "indexed_lines": 6796,
-          "indexed_tokens": 95345,
+          "indexed_tokens": 95371,
           "structural_advisory_references": 0
         },
         "template": {
@@ -165061,7 +165069,7 @@
           "existing_indexed": 123,
           "indexed": 123,
           "indexed_lines": 3291,
-          "indexed_tokens": 34635,
+          "indexed_tokens": 34661,
           "missing": 0,
           "orphan": 0,
           "physical": 123,
@@ -165071,8 +165079,8 @@
         "foundation": {
           "existing_indexed": 411,
           "indexed": 411,
-          "indexed_lines": 11594,
-          "indexed_tokens": 215696,
+          "indexed_lines": 11596,
+          "indexed_tokens": 215782,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -165118,7 +165126,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1050,
-        "value": "30fce94b6b8a2c1fc9f39929954a1e5e39fe9755564aeef196682e6833f06bdf"
+        "value": "fb4cea95537ace578a2d6e56f3e2241a37939273dc28b490c9288dd648d856c4"
       },
       "source_precedence": [
         "local",
@@ -203217,12 +203225,12 @@
           },
           {
             "level": 2,
-            "line": 31,
+            "line": 33,
             "title": "Money And Numeric Semantics"
           },
           {
             "level": 2,
-            "line": 37,
+            "line": 39,
             "title": "Evidence And Proof Limits"
           }
         ],
@@ -203232,12 +203240,12 @@
         "invalid_decision_section_headings": [],
         "kind": "benchmark-pattern",
         "layer": "foundation",
-        "line_count": 43,
+        "line_count": 45,
         "max_decision_section_item_count": 0,
         "owner": "i18n-timezone-money-safety",
         "path": "src/foundation/capabilities/i18n-timezone-money-safety/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 868
+        "token_count": 954
       },
       {
         "advisory_kind": "decision-checklist",
@@ -243853,12 +243861,12 @@
                 "line": 274,
                 "path": "src/registry/domain-skills.yaml",
                 "source": "reference-index",
-                "value": "no retryable financial effect exists, or current provider/storage uniqueness is already proven and unchanged"
+                "value": "neither duplicate effects nor financial result reuse is in scope, or provider/storage uniqueness and all applicable reuse safeguards are proven and unchanged"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "no retryable financial effect exists, or current provider/storage uniqueness is already proven and unchanged"
+            "value": "neither duplicate effects nor financial result reuse is in scope, or provider/storage uniqueness and all applicable reuse safeguards are proven and unchanged"
           },
           "load_when": {
             "evidence": [
@@ -243867,12 +243875,12 @@
                 "line": 273,
                 "path": "src/registry/domain-skills.yaml",
                 "source": "reference-index",
-                "value": "retry, replay, concurrent submission, result reuse, or unknown outcome can repeat a financial effect"
+                "value": "retry, replay, concurrent submission, result reuse, or an unknown outcome can repeat a financial effect, or same-key reuse needs intent checks or mismatch rejection without disclosing prior results"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "retry, replay, concurrent submission, result reuse, or unknown outcome can repeat a financial effect"
+            "value": "retry, replay, concurrent submission, result reuse, or an unknown outcome can repeat a financial effect, or same-key reuse needs intent checks or mismatch rejection without disclosing prior results"
           },
           "reference_type": {
             "evidence": [
@@ -243939,7 +243947,7 @@
         "owner": "payment-trading-extension",
         "path": "src/domain-extensions/payment-trading-extension/references/duplicate-financial-effect-control.md",
         "reference_type": null,
-        "token_count": 149
+        "token_count": 153
       },
       {
         "advisory_kind": "targeted",
@@ -244225,12 +244233,12 @@
                 "line": 292,
                 "path": "src/registry/domain-skills.yaml",
                 "source": "reference-index",
-                "value": "no price-sensitive execution, leverage, override, limit, or kill-switch behavior changes"
+                "value": "no change or open question concerns price-sensitive execution, trading risk controls, or safeguards for refunds, adjustments, or payouts"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "no price-sensitive execution, leverage, override, limit, or kill-switch behavior changes"
+            "value": "no change or open question concerns price-sensitive execution, trading risk controls, or safeguards for refunds, adjustments, or payouts"
           },
           "load_when": {
             "evidence": [
@@ -244239,12 +244247,12 @@
                 "line": 291,
                 "path": "src/registry/domain-skills.yaml",
                 "source": "reference-index",
-                "value": "price-sensitive execution, risk limits, overrides, kill switch, leverage, margin, or liquidation behavior is open"
+                "value": "refund, adjustment, or payout controls need review, or price-sensitive execution, risk limits, overrides, self-trade prevention, kill switches, leverage, margin, or liquidation behavior is open"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "price-sensitive execution, risk limits, overrides, kill switch, leverage, margin, or liquidation behavior is open"
+            "value": "refund, adjustment, or payout controls need review, or price-sensitive execution, risk limits, overrides, self-trade prevention, kill switches, leverage, margin, or liquidation behavior is open"
           },
           "reference_type": {
             "evidence": [
@@ -244311,7 +244319,7 @@
         "owner": "payment-trading-extension",
         "path": "src/domain-extensions/payment-trading-extension/references/market-data-and-trading-risk-controls.md",
         "reference_type": null,
-        "token_count": 185
+        "token_count": 207
       },
       {
         "advisory_kind": "targeted",
@@ -254241,7 +254249,7 @@
         },
         {
           "candidate_id": "17a91488e71139c899eee58c9ceac44d258c43c0dd4ed98d771a88f25d1cefa7",
-          "content_fingerprint": "36af2d647d1197d2cf7774dba9086a8680c611a8e42e7c661f02d07a739e66c3",
+          "content_fingerprint": "df4a449c26457bcb1077e393a8784f109378f9a32b7d43e64857316d86757314",
           "detector_status": "downgraded",
           "disposition": null,
           "disposition_record": null,
@@ -254250,13 +254258,13 @@
           ],
           "evidence_fingerprint": "8fcbcf21a453651c618d436a8cedfb9fe55707018ce8d06a259e377157bfcbdf",
           "finding": "unconditional_absolute_candidate",
-          "fingerprint": "a882896ff28e89813c12bf3f383a7923d76e124a362bbb55427312d7a6fbdfe0",
+          "fingerprint": "a04f7a7ef854db23c83b7e11887dcef787031ccfa93327ec706c328be7374e03",
           "governance_status": "detector-downgraded",
           "layer": "domain",
           "occurrence_count": 1,
           "occurrences": [
             {
-              "content_fingerprint": "b6dfcb4479a43e0ab7099645c8c5620ab572fec63020b62a291d90f5fda0e842",
+              "content_fingerprint": "72f4a829bb0542e64ac4aad9c9d31253be6bb562578ad04bad308b5d88eaa604",
               "detector_status": "downgraded",
               "downgrade_reason": "reference_loading_scope",
               "layer": "domain",
@@ -254266,7 +254274,7 @@
               },
               "owner": "payment-trading-extension",
               "path": "src/domain-extensions/payment-trading-extension/references/market-data-and-trading-risk-controls.md",
-              "preview": "Use this Reference only for the named market-data and trading-risk decision.",
+              "preview": "Use this Reference only for market data, trading risk, or risk controls on refunds, adjustments, or payouts.",
               "semantic_contexts": [
                 "reference-kind:targeted",
                 "unit-kind:paragraph"
@@ -254274,12 +254282,12 @@
               "signals": [
                 "only"
               ],
-              "tokens": 14
+              "tokens": 22
             }
           ],
           "owner": "payment-trading-extension",
           "path": "src/domain-extensions/payment-trading-extension/references/market-data-and-trading-risk-controls.md",
-          "preview": "Use this Reference only for the named market-data and trading-risk decision.",
+          "preview": "Use this Reference only for market data, trading risk, or risk controls on refunds, adjustments, or payouts.",
           "priority": null,
           "resolved": false,
           "scope": "src/domain-extensions/payment-trading-extension/references/market-data-and-trading-risk-controls.md",
@@ -254299,8 +254307,8 @@
               "unit-kind:paragraph"
             ]
           },
-          "tokens": 14,
-          "total_tokens": 14,
+          "tokens": 22,
+          "total_tokens": 22,
           "unresolved": false
         },
         {
@@ -271428,8 +271436,8 @@
               "downgrade_reason": "scoped_only_restriction",
               "layer": "foundation",
               "lines": {
-                "end": 33,
-                "start": 33
+                "end": 35,
+                "start": 35
               },
               "owner": "i18n-timezone-money-safety",
               "path": "src/foundation/capabilities/i18n-timezone-money-safety/references/benchmarks-and-patterns.md",
@@ -276999,7 +277007,7 @@
         },
         {
           "candidate_id": "76fe75b95099aa9f00ef10c7f80c47f63a742f46df12b7e0c75a6e47eba4adb9",
-          "content_fingerprint": "f04210a74cdf6ba5f79cad44d7f09ce231e7bf31d41b197727fb77f46afd7556",
+          "content_fingerprint": "592719a5d0e8b28c32fa1bfb3a9f4fefc2f37ebc3a14a8a4f7b37193c732652d",
           "detector_status": "downgraded",
           "disposition": null,
           "disposition_record": null,
@@ -277008,13 +277016,13 @@
           ],
           "evidence_fingerprint": "5462ce2ce9ee9f36247ae1c5107a4042d57398699ff3af54e66c46fa5ead88db",
           "finding": "unconditional_absolute_candidate",
-          "fingerprint": "43649862f45481d413dcebc5498e2bfd41da3114a5f94a7ec58b13f488f385c2",
+          "fingerprint": "9b5bb33f22956eb22734e82595e7d7fee449a0bf76581d9b0ef8a35d34d7f2dd",
           "governance_status": "detector-downgraded",
           "layer": "domain",
           "occurrence_count": 1,
           "occurrences": [
             {
-              "content_fingerprint": "a67511240c9c7b7c1c5939b43b27d1a77aa32ccdd39caf1880c6ad2ef62d05e1",
+              "content_fingerprint": "c706dda929a83e51c06b076f02b33f6a6b534c44b383dc6616bf51e82a71d16d",
               "detector_status": "downgraded",
               "downgrade_reason": "reference_loading_scope",
               "layer": "domain",
@@ -277024,7 +277032,7 @@
               },
               "owner": "payment-trading-extension",
               "path": "src/domain-extensions/payment-trading-extension/references/duplicate-financial-effect-control.md",
-              "preview": "Use this Reference only for the named duplicate financial-effect decision.",
+              "preview": "Use this Reference only for duplicate financial effects or safe reuse of a financial result.",
               "semantic_contexts": [
                 "reference-kind:targeted",
                 "unit-kind:paragraph"
@@ -277032,12 +277040,12 @@
               "signals": [
                 "only"
               ],
-              "tokens": 12
+              "tokens": 16
             }
           ],
           "owner": "payment-trading-extension",
           "path": "src/domain-extensions/payment-trading-extension/references/duplicate-financial-effect-control.md",
-          "preview": "Use this Reference only for the named duplicate financial-effect decision.",
+          "preview": "Use this Reference only for duplicate financial effects or safe reuse of a financial result.",
           "priority": null,
           "resolved": false,
           "scope": "src/domain-extensions/payment-trading-extension/references/duplicate-financial-effect-control.md",
@@ -277057,8 +277065,8 @@
               "unit-kind:paragraph"
             ]
           },
-          "tokens": 12,
-          "total_tokens": 12,
+          "tokens": 16,
+          "total_tokens": 16,
           "unresolved": false
         },
         {
@@ -311473,9 +311481,9 @@
       "effective_required_output": 659,
       "exactly_one_h1": 659,
       "existing_indexed_references": 659,
-      "indexed_lines": 17854,
+      "indexed_lines": 17856,
       "indexed_reference_entries": 659,
-      "indexed_tokens": 302010,
+      "indexed_tokens": 302122,
       "indexed_unique_paths": 659,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -312361,7 +312369,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": null,
         "content_class_rationale": null,
-        "content_fingerprint": "89c07008477b94232f01fecf76b52df720fbe2272cb983a9268720019efb51e2",
+        "content_fingerprint": "b46323a82c4b36b62dc65d98502b7ac6bac7237a86b6fb9b59344614adce2678",
         "content_hard_tokens": 900,
         "content_hard_words": 600,
         "content_target_tokens": 800,
@@ -325846,7 +325854,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 412,
-      "value": "0095943e19088dc40682306224fa4f53d0f0e55b3c9a35735e4ce34be034dcde"
+      "value": "b1cdc5972fa5a2454e0ca86d8c1460fd26e33bc56153557a029a71e4dc01e0b7"
     },
     "summary": {
       "agent_facing_root_documents": 412,

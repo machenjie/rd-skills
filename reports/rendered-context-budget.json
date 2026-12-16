@@ -53,7 +53,7 @@
       "soft_target_applied_to_exit": false,
       "hard_ceiling_applied_to_exit": true,
       "selection_count": 3195089,
-      "selection_identity_sha256": "dfb08c44e401b29e318a9715d9c930da83e4664cbc6b9b8d25ca854aa011e1da",
+      "selection_identity_sha256": "128acfd458be0161955ea9e8b23985e53b82ef0e57db50145fb2a964a8f56e63",
       "identity_excludes_budget_fields": [
         "soft_target",
         "hard_ceiling"
@@ -71,30 +71,30 @@
       "task": {
         "count": 580254,
         "p50": 2531,
-        "p90": 2976,
-        "p95": 3099,
+        "p90": 2977,
+        "p95": 3100,
         "p99": 3349,
         "max": 4166
       },
       "analyzed_task": {
         "count": 580254,
         "p50": 2423,
-        "p90": 2868,
-        "p95": 2991,
+        "p90": 2869,
+        "p95": 2992,
         "p99": 3241,
         "max": 4058
       },
       "analysis": {
         "count": 1299595,
         "p50": 2154,
-        "p90": 2553,
+        "p90": 2554,
         "p95": 2700,
-        "p99": 3050,
-        "max": 3996
+        "p99": 3052,
+        "max": 4001
       },
       "review": {
         "count": 734982,
-        "p50": 2314,
+        "p50": 2315,
         "p90": 2806,
         "p95": 2948,
         "p99": 3175,
@@ -799,8 +799,8 @@
       "id": "component-0053",
       "kind": "layer3_reference",
       "path": "dist/universal/skills/recommended/engineering-change-analysis/references/layer3/payment-trading-extension/references/duplicate-financial-effect-control.md",
-      "sha256": "61ddbfc3a00fbaeb6cd62463c5c055c44e82a8bed678a1141b23c6c32197394b",
-      "tokens": 149
+      "sha256": "a03787d784360a7f60dcd8f34b6a0faaeb6f53ca82ca2f47a42e06567b8e11de",
+      "tokens": 153
     },
     {
       "id": "component-0054",
@@ -3594,14 +3594,14 @@
           "soft_target": 4500,
           "hard_ceiling": 5000,
           "calibration_status": "provisional-migration-value",
-          "total_tokens": 2140,
-          "sum_component_tokens": 2140,
+          "total_tokens": 2144,
+          "sum_component_tokens": 2144,
           "duplicate_rule_tokens": 0,
           "duplicate_rule_token_ratio": 0.0,
           "within_soft_target": true,
           "within_hard_ceiling": true,
-          "soft_margin_tokens": 2360,
-          "hard_margin_tokens": 2860,
+          "soft_margin_tokens": 2356,
+          "hard_margin_tokens": 2856,
           "budget_signal": null,
           "within_duplicate_budget": true,
           "host": "codex",
@@ -3642,14 +3642,14 @@
           "soft_target": 4500,
           "hard_ceiling": 5000,
           "calibration_status": "provisional-migration-value",
-          "total_tokens": 2140,
-          "sum_component_tokens": 2140,
+          "total_tokens": 2144,
+          "sum_component_tokens": 2144,
           "duplicate_rule_tokens": 0,
           "duplicate_rule_token_ratio": 0.0,
           "within_soft_target": true,
           "within_hard_ceiling": true,
-          "soft_margin_tokens": 2360,
-          "hard_margin_tokens": 2860,
+          "soft_margin_tokens": 2356,
+          "hard_margin_tokens": 2856,
           "budget_signal": null,
           "within_duplicate_budget": true,
           "host": "claude",
@@ -3690,14 +3690,14 @@
           "soft_target": 4500,
           "hard_ceiling": 5000,
           "calibration_status": "provisional-migration-value",
-          "total_tokens": 2140,
-          "sum_component_tokens": 2140,
+          "total_tokens": 2144,
+          "sum_component_tokens": 2144,
           "duplicate_rule_tokens": 0,
           "duplicate_rule_token_ratio": 0.0,
           "within_soft_target": true,
           "within_hard_ceiling": true,
-          "soft_margin_tokens": 2360,
-          "hard_margin_tokens": 2860,
+          "soft_margin_tokens": 2356,
+          "hard_margin_tokens": 2856,
           "budget_signal": null,
           "within_duplicate_budget": true,
           "host": "copilot",
@@ -3738,14 +3738,14 @@
           "soft_target": 4500,
           "hard_ceiling": 5000,
           "calibration_status": "provisional-migration-value",
-          "total_tokens": 2140,
-          "sum_component_tokens": 2140,
+          "total_tokens": 2144,
+          "sum_component_tokens": 2144,
           "duplicate_rule_tokens": 0,
           "duplicate_rule_token_ratio": 0.0,
           "within_soft_target": true,
           "within_hard_ceiling": true,
-          "soft_margin_tokens": 2360,
-          "hard_margin_tokens": 2860,
+          "soft_margin_tokens": 2356,
+          "hard_margin_tokens": 2856,
           "budget_signal": null,
           "within_duplicate_budget": true,
           "host": "antigravity",
@@ -6836,15 +6836,15 @@
         ]
       },
       "analysis": {
-        "tokens": 3996,
-        "sum_component_tokens": 3996,
-        "component_upper_bound_tokens": 4002,
+        "tokens": 4001,
+        "sum_component_tokens": 4001,
+        "component_upper_bound_tokens": 4007,
         "soft_target": 4500,
         "hard_ceiling": 5000,
         "within_soft_target": true,
         "within_hard_ceiling": true,
-        "soft_margin_tokens": 504,
-        "hard_margin_tokens": 1004,
+        "soft_margin_tokens": 499,
+        "hard_margin_tokens": 999,
         "budget_signal": null,
         "within_duplicate_budget": true,
         "route_obligations_preserved": true,
@@ -7229,8 +7229,8 @@
           "token_distribution": {
             "count": 580254,
             "p50": 2531,
-            "p90": 2976,
-            "p95": 3099,
+            "p90": 2977,
+            "p95": 3100,
             "p99": 3349,
             "max": 4166
           },
@@ -7244,7 +7244,7 @@
             "p99": null,
             "max": null
           },
-          "over_target_candidate_count": 51207,
+          "over_target_candidate_count": 51287,
           "frontier_counts": {
             "professional": 8,
             "layer3": 76,
@@ -7442,7 +7442,7 @@
                 "member": "data-middleware-change-builder",
                 "maximum_tokens": 3468,
                 "canonical_reduction_key_sha256": "9ff4a1d6971266356444432c922eb72a1d647b8ee0aed67e2a705cd9920f318f",
-                "render_signature_sha256": "70bc80a9ecace6fcf781cc45e4f7b7ef331e56ec41f2a0544ecde1040202d7b4"
+                "render_signature_sha256": "983af07ed44be4dd025ecc4b8a9e6d3f56c2860d8c0472e07ae49361e268f042"
               },
               {
                 "member": "frontend-change-builder",
@@ -7594,7 +7594,7 @@
                 "member": "data-migration-design",
                 "maximum_tokens": 3367,
                 "canonical_reduction_key_sha256": "46401f83b487830249be241a47a8db23685ee14779fa0b8689962f280049efa5",
-                "render_signature_sha256": "5c660b74c5632b7497484697689f698e623b4f7d33a89aeb0e226dcf2d3b66e7"
+                "render_signature_sha256": "4685fd3bf77a3f55f22a4ab9ed2f07b33867d475873f18474f3c1247b59ffd0a"
               },
               {
                 "member": "dependency-vulnerability-scanning",
@@ -7744,7 +7744,7 @@
                 "member": "message-queue-design",
                 "maximum_tokens": 4019,
                 "canonical_reduction_key_sha256": "24c5cea041dbd10dc508229af23b4346cffa892e5901ef6e645c9f37a4dcb1a5",
-                "render_signature_sha256": "f8b91a8a8b6b322324264ec05224be5bbd3f2ff0e6a4813ef5f4bdc3e68a03f8"
+                "render_signature_sha256": "b3fc7eea9a2e804e27e75a7568a63c1f3099b2a5df850af4907722139949d0d0"
               },
               {
                 "member": "minimal-correct-implementation",
@@ -7846,7 +7846,7 @@
                 "member": "release-rollback",
                 "maximum_tokens": 3390,
                 "canonical_reduction_key_sha256": "19b748dc8b971865c31f6db4aa1099e6ec02ce260fefd6c6db0a3346bd2f3d0a",
-                "render_signature_sha256": "b7d4555c3cc9ede7ef31ae77512e995dfd843dd5b3f78c2bd49f8490f4af1be8"
+                "render_signature_sha256": "f94b8dd7bec81f1aa305eaef71a5b51b3977b093996cac7786cc8dcb160ea413"
               },
               {
                 "member": "ruby-professional-usage",
@@ -8242,21 +8242,21 @@
               },
               {
                 "member": "message-queue-design/references/broker-benchmarks.md",
-                "maximum_tokens": 3313,
+                "maximum_tokens": 3341,
                 "canonical_reduction_key_sha256": "8d85f75f6adf975fa2643074ed6352ca8a09e687aa6bd532a1b19f86d8042162",
-                "render_signature_sha256": "51c412f52a31d899d4840fe03e8e9fdb1b68325ee6a94572e9701ef96357d94e"
+                "render_signature_sha256": "18de542c3e10a972b1e155e70ef642149cd5e3c9eb18301ac6e0848b62ee949b"
               },
               {
                 "member": "message-queue-design/references/checklist.md",
                 "maximum_tokens": 3097,
                 "canonical_reduction_key_sha256": "e7848f92af7ab264c3096e89dd5f8161b63f228d4f1c29c2029a4e364c3ce0fe",
-                "render_signature_sha256": "a8c4206f858b2089ac4919e0bd03561b4e80faf092b6b84726a5f25acd643f86"
+                "render_signature_sha256": "287d823e32bf554849efbf8f03673f0976dde08df4d52dcce3fc69042fbdab05"
               },
               {
                 "member": "message-queue-design/references/evidence-patterns.md",
                 "maximum_tokens": 3515,
                 "canonical_reduction_key_sha256": "d03b8d318f74f572665f00476308ba975f97764fb04afc21a5bddfc20026a6c3",
-                "render_signature_sha256": "b162e9f9f15e81b40dbe176835ebfe147d38c4b2d47675632bc1ce5e26033a5c"
+                "render_signature_sha256": "0f4b98ace5014874eb0a26701d7cea9ec41bf3102dff980b7ebce6739aaed681"
               },
               {
                 "member": "minimal-correct-implementation/references/simplicity-ladder.md",
@@ -8775,11 +8775,11 @@
               },
               {
                 "member": "concurrency-control/references/evidence-patterns.md",
-                "maximum_tokens": 2884
+                "maximum_tokens": 2887
               },
               {
                 "member": "configuration-runtime-policy/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2844
+                "maximum_tokens": 2853
               },
               {
                 "member": "configuration-runtime-policy/references/checklist.md",
@@ -8863,7 +8863,7 @@
               },
               {
                 "member": "data-middleware-change-builder/references/evidence-patterns.md",
-                "maximum_tokens": 2865
+                "maximum_tokens": 2866
               },
               {
                 "member": "data-middleware-change-builder/references/recovery-patterns.md",
@@ -9187,7 +9187,7 @@
               },
               {
                 "member": "logging-error-handling/references/evidence-patterns.md",
-                "maximum_tokens": 2869
+                "maximum_tokens": 2879
               },
               {
                 "member": "low-level-systems-extension/references/abi-platform-and-syscall-contracts.md",
@@ -9235,7 +9235,7 @@
               },
               {
                 "member": "model-boundary-mapping/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2703
+                "maximum_tokens": 2720
               },
               {
                 "member": "model-boundary-mapping/references/checklist.md",
@@ -9267,7 +9267,7 @@
               },
               {
                 "member": "payment-trading-extension/references/duplicate-financial-effect-control.md",
-                "maximum_tokens": 2604
+                "maximum_tokens": 2608
               },
               {
                 "member": "payment-trading-extension/references/financial-reconciliation-and-monitoring.md",
@@ -9279,7 +9279,7 @@
               },
               {
                 "member": "payment-trading-extension/references/market-data-and-trading-risk-controls.md",
-                "maximum_tokens": 2640
+                "maximum_tokens": 2662
               },
               {
                 "member": "payment-trading-extension/references/non-custodial-sensitive-data-boundary.md",
@@ -9395,7 +9395,7 @@
               },
               {
                 "member": "reliability-observability-gate/references/evidence-patterns.md",
-                "maximum_tokens": 2482
+                "maximum_tokens": 2484
               },
               {
                 "member": "reliability-observability-gate/references/reliability-output-and-gates.md",
@@ -9519,7 +9519,7 @@
               },
               {
                 "member": "transaction-consistency/references/checklist.md",
-                "maximum_tokens": 2983
+                "maximum_tokens": 2998
               },
               {
                 "member": "version-compatibility/references/checklist.md",
@@ -9644,8 +9644,8 @@
           "token_distribution": {
             "count": 580254,
             "p50": 2423,
-            "p90": 2868,
-            "p95": 2991,
+            "p90": 2869,
+            "p95": 2992,
             "p99": 3241,
             "max": 4058
           },
@@ -10360,11 +10360,11 @@
               },
               {
                 "member": "concurrency-control/references/evidence-patterns.md",
-                "maximum_tokens": 2776
+                "maximum_tokens": 2779
               },
               {
                 "member": "configuration-runtime-policy/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2736
+                "maximum_tokens": 2745
               },
               {
                 "member": "configuration-runtime-policy/references/checklist.md",
@@ -10476,7 +10476,7 @@
               },
               {
                 "member": "data-middleware-change-builder/references/evidence-patterns.md",
-                "maximum_tokens": 2757
+                "maximum_tokens": 2758
               },
               {
                 "member": "data-middleware-change-builder/references/recovery-patterns.md",
@@ -10928,7 +10928,7 @@
               },
               {
                 "member": "logging-error-handling/references/evidence-patterns.md",
-                "maximum_tokens": 2761
+                "maximum_tokens": 2771
               },
               {
                 "member": "low-level-systems-extension/references/abi-platform-and-syscall-contracts.md",
@@ -10976,7 +10976,7 @@
               },
               {
                 "member": "message-queue-design/references/broker-benchmarks.md",
-                "maximum_tokens": 3205
+                "maximum_tokens": 3233
               },
               {
                 "member": "message-queue-design/references/checklist.md",
@@ -10992,7 +10992,7 @@
               },
               {
                 "member": "model-boundary-mapping/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2595
+                "maximum_tokens": 2612
               },
               {
                 "member": "model-boundary-mapping/references/checklist.md",
@@ -11052,7 +11052,7 @@
               },
               {
                 "member": "payment-trading-extension/references/duplicate-financial-effect-control.md",
-                "maximum_tokens": 2496
+                "maximum_tokens": 2500
               },
               {
                 "member": "payment-trading-extension/references/financial-reconciliation-and-monitoring.md",
@@ -11064,7 +11064,7 @@
               },
               {
                 "member": "payment-trading-extension/references/market-data-and-trading-risk-controls.md",
-                "maximum_tokens": 2532
+                "maximum_tokens": 2554
               },
               {
                 "member": "payment-trading-extension/references/non-custodial-sensitive-data-boundary.md",
@@ -11224,7 +11224,7 @@
               },
               {
                 "member": "reliability-observability-gate/references/evidence-patterns.md",
-                "maximum_tokens": 2374
+                "maximum_tokens": 2376
               },
               {
                 "member": "reliability-observability-gate/references/reliability-output-and-gates.md",
@@ -11404,7 +11404,7 @@
               },
               {
                 "member": "transaction-consistency/references/checklist.md",
-                "maximum_tokens": 2875
+                "maximum_tokens": 2890
               },
               {
                 "member": "transaction-consistency/references/evidence-patterns.md",
@@ -11537,10 +11537,10 @@
           "token_distribution": {
             "count": 1299595,
             "p50": 2154,
-            "p90": 2553,
+            "p90": 2554,
             "p95": 2700,
-            "p99": 3050,
-            "max": 3996
+            "p99": 3052,
+            "max": 4001
           },
           "growth_distribution": {
             "status": "unavailable",
@@ -11605,7 +11605,7 @@
               },
               {
                 "member": "engineering-change-analysis",
-                "maximum_tokens": 3996
+                "maximum_tokens": 4001
               },
               {
                 "member": "experience-impact-modeler",
@@ -11643,15 +11643,15 @@
               },
               {
                 "member": "ai-product-extension",
-                "maximum_tokens": 3614
+                "maximum_tokens": 3617
               },
               {
                 "member": "android-platform-extension",
-                "maximum_tokens": 3664
+                "maximum_tokens": 3667
               },
               {
                 "member": "api-contract-design",
-                "maximum_tokens": 3605
+                "maximum_tokens": 3608
               },
               {
                 "member": "architecture-tradeoff-analysis",
@@ -11675,11 +11675,11 @@
               },
               {
                 "member": "beam-professional-usage",
-                "maximum_tokens": 3696
+                "maximum_tokens": 3699
               },
               {
                 "member": "bigdata-product-extension",
-                "maximum_tokens": 3730
+                "maximum_tokens": 3733
               },
               {
                 "member": "business-rule-extraction",
@@ -11691,19 +11691,19 @@
               },
               {
                 "member": "cloud-platform-extension",
-                "maximum_tokens": 3676
+                "maximum_tokens": 3679
               },
               {
                 "member": "commerce-fulfillment-extension",
-                "maximum_tokens": 3710
+                "maximum_tokens": 3713
               },
               {
                 "member": "concurrency-control",
-                "maximum_tokens": 3622
+                "maximum_tokens": 3625
               },
               {
                 "member": "configuration-runtime-policy",
-                "maximum_tokens": 3583
+                "maximum_tokens": 3586
               },
               {
                 "member": "consumer-impact-analysis",
@@ -11715,11 +11715,11 @@
               },
               {
                 "member": "cpp-professional-usage",
-                "maximum_tokens": 3860
+                "maximum_tokens": 3863
               },
               {
                 "member": "cross-platform-client-extension",
-                "maximum_tokens": 3704
+                "maximum_tokens": 3707
               },
               {
                 "member": "cryptography-key-lifecycle",
@@ -11727,19 +11727,19 @@
               },
               {
                 "member": "csharp-dotnet-professional-usage",
-                "maximum_tokens": 3645
+                "maximum_tokens": 3648
               },
               {
                 "member": "dart-professional-usage",
-                "maximum_tokens": 3693
+                "maximum_tokens": 3696
               },
               {
                 "member": "data-format-contract-usage",
-                "maximum_tokens": 3913
+                "maximum_tokens": 3916
               },
               {
                 "member": "data-migration-design",
-                "maximum_tokens": 3629
+                "maximum_tokens": 3632
               },
               {
                 "member": "degradation-circuit-breaking",
@@ -11747,7 +11747,7 @@
               },
               {
                 "member": "dependency-vulnerability-scanning",
-                "maximum_tokens": 3599
+                "maximum_tokens": 3602
               },
               {
                 "member": "design-pattern-selection",
@@ -11771,27 +11771,27 @@
               },
               {
                 "member": "failure-diagnosis",
-                "maximum_tokens": 3928
+                "maximum_tokens": 3931
               },
               {
                 "member": "game-simulation-extension",
-                "maximum_tokens": 3738
+                "maximum_tokens": 3741
               },
               {
                 "member": "go-professional-usage",
-                "maximum_tokens": 3839
+                "maximum_tokens": 3842
               },
               {
                 "member": "graphics-compute-extension",
-                "maximum_tokens": 3747
+                "maximum_tokens": 3750
               },
               {
                 "member": "hosted-app-extension",
-                "maximum_tokens": 3715
+                "maximum_tokens": 3718
               },
               {
                 "member": "idempotency-retry-design",
-                "maximum_tokens": 3704
+                "maximum_tokens": 3707
               },
               {
                 "member": "implementation-structure-design",
@@ -11803,35 +11803,35 @@
               },
               {
                 "member": "ios-ipados-platform-extension",
-                "maximum_tokens": 3675
+                "maximum_tokens": 3678
               },
               {
                 "member": "iot-embedded-extension",
-                "maximum_tokens": 3829
+                "maximum_tokens": 3832
               },
               {
                 "member": "java-jvm-professional-usage",
-                "maximum_tokens": 3833
+                "maximum_tokens": 3836
               },
               {
                 "member": "julia-professional-usage",
-                "maximum_tokens": 3699
+                "maximum_tokens": 3702
               },
               {
                 "member": "kotlin-professional-usage",
-                "maximum_tokens": 3658
+                "maximum_tokens": 3661
               },
               {
                 "member": "linux-desktop-platform-extension",
-                "maximum_tokens": 3649
+                "maximum_tokens": 3652
               },
               {
                 "member": "low-level-systems-extension",
-                "maximum_tokens": 3684
+                "maximum_tokens": 3687
               },
               {
                 "member": "macos-platform-extension",
-                "maximum_tokens": 3661
+                "maximum_tokens": 3664
               },
               {
                 "member": "message-queue-design",
@@ -11839,7 +11839,7 @@
               },
               {
                 "member": "minimal-correct-implementation",
-                "maximum_tokens": 3854
+                "maximum_tokens": 3857
               },
               {
                 "member": "model-boundary-mapping",
@@ -11851,11 +11851,11 @@
               },
               {
                 "member": "nodejs-runtime-professional-usage",
-                "maximum_tokens": 3897
+                "maximum_tokens": 3900
               },
               {
                 "member": "numerical-correctness",
-                "maximum_tokens": 3739
+                "maximum_tokens": 3742
               },
               {
                 "member": "observability",
@@ -11863,11 +11863,11 @@
               },
               {
                 "member": "package-dependency-management",
-                "maximum_tokens": 3996
+                "maximum_tokens": 4001
               },
               {
                 "member": "payment-trading-extension",
-                "maximum_tokens": 3659
+                "maximum_tokens": 3662
               },
               {
                 "member": "permission-boundary-modeling",
@@ -11875,7 +11875,7 @@
               },
               {
                 "member": "php-professional-usage",
-                "maximum_tokens": 3725
+                "maximum_tokens": 3728
               },
               {
                 "member": "privacy-data-lifecycle",
@@ -11883,19 +11883,19 @@
               },
               {
                 "member": "python-professional-usage",
-                "maximum_tokens": 3873
+                "maximum_tokens": 3876
               },
               {
                 "member": "r-professional-usage",
-                "maximum_tokens": 3698
+                "maximum_tokens": 3701
               },
               {
                 "member": "realtime-media-extension",
-                "maximum_tokens": 3731
+                "maximum_tokens": 3734
               },
               {
                 "member": "refactoring",
-                "maximum_tokens": 3746
+                "maximum_tokens": 3749
               },
               {
                 "member": "regression-testing",
@@ -11907,7 +11907,7 @@
               },
               {
                 "member": "repository-context-map",
-                "maximum_tokens": 3996
+                "maximum_tokens": 4001
               },
               {
                 "member": "requirement-clarification",
@@ -11915,19 +11915,19 @@
               },
               {
                 "member": "ruby-professional-usage",
-                "maximum_tokens": 3710
+                "maximum_tokens": 3713
               },
               {
                 "member": "rust-professional-usage",
-                "maximum_tokens": 3860
+                "maximum_tokens": 3863
               },
               {
                 "member": "saas-product-extension",
-                "maximum_tokens": 3712
+                "maximum_tokens": 3715
               },
               {
                 "member": "scientific-computing-extension",
-                "maximum_tokens": 3728
+                "maximum_tokens": 3731
               },
               {
                 "member": "sdk-library-contract-design",
@@ -11935,7 +11935,7 @@
               },
               {
                 "member": "search-analytics-design",
-                "maximum_tokens": 3996
+                "maximum_tokens": 4001
               },
               {
                 "member": "secret-configuration-security",
@@ -11947,7 +11947,7 @@
               },
               {
                 "member": "swift-professional-usage",
-                "maximum_tokens": 3652
+                "maximum_tokens": 3655
               },
               {
                 "member": "targeted-validation-selection",
@@ -11979,11 +11979,11 @@
               },
               {
                 "member": "transaction-consistency",
-                "maximum_tokens": 3698
+                "maximum_tokens": 3701
               },
               {
                 "member": "typescript-professional-usage",
-                "maximum_tokens": 3881
+                "maximum_tokens": 3884
               },
               {
                 "member": "version-compatibility",
@@ -11995,11 +11995,11 @@
               },
               {
                 "member": "web3-product-extension",
-                "maximum_tokens": 3591
+                "maximum_tokens": 3594
               },
               {
                 "member": "windows-platform-extension",
-                "maximum_tokens": 3661
+                "maximum_tokens": 3664
               }
             ],
             "active_reference": [
@@ -12025,63 +12025,63 @@
               },
               {
                 "member": "ai-product-extension/references/ai-evaluation-design-and-analysis.md",
-                "maximum_tokens": 2846
+                "maximum_tokens": 2851
               },
               {
                 "member": "ai-product-extension/references/checklist.md",
-                "maximum_tokens": 3022
+                "maximum_tokens": 3027
               },
               {
                 "member": "ai-product-extension/references/llm-inference-performance.md",
-                "maximum_tokens": 2873
-              },
-              {
-                "member": "ai-product-extension/references/ml-training-and-experiment-engineering.md",
-                "maximum_tokens": 2946
-              },
-              {
-                "member": "ai-product-extension/references/rag-quality-and-retrieval-design.md",
-                "maximum_tokens": 2862
-              },
-              {
-                "member": "android-platform-extension/references/accessibility-representation-input-and-scaling.md",
-                "maximum_tokens": 2883
-              },
-              {
-                "member": "android-platform-extension/references/compatibility-packaging-and-performance-contracts.md",
-                "maximum_tokens": 2683
-              },
-              {
-                "member": "android-platform-extension/references/components-permissions-and-background-contracts.md",
-                "maximum_tokens": 2657
-              },
-              {
-                "member": "android-platform-extension/references/jetpack-compose-contracts.md",
-                "maximum_tokens": 2589
-              },
-              {
-                "member": "android-platform-extension/references/lifecycle-task-and-state-contracts.md",
-                "maximum_tokens": 2584
-              },
-              {
-                "member": "android-platform-extension/references/special-form-factor-boundaries.md",
-                "maximum_tokens": 2584
-              },
-              {
-                "member": "android-platform-extension/references/storage-and-keystore-contracts.md",
-                "maximum_tokens": 2565
-              },
-              {
-                "member": "api-contract-design/references/api-style-and-semantics.md",
                 "maximum_tokens": 2878
               },
               {
+                "member": "ai-product-extension/references/ml-training-and-experiment-engineering.md",
+                "maximum_tokens": 2951
+              },
+              {
+                "member": "ai-product-extension/references/rag-quality-and-retrieval-design.md",
+                "maximum_tokens": 2867
+              },
+              {
+                "member": "android-platform-extension/references/accessibility-representation-input-and-scaling.md",
+                "maximum_tokens": 2888
+              },
+              {
+                "member": "android-platform-extension/references/compatibility-packaging-and-performance-contracts.md",
+                "maximum_tokens": 2688
+              },
+              {
+                "member": "android-platform-extension/references/components-permissions-and-background-contracts.md",
+                "maximum_tokens": 2662
+              },
+              {
+                "member": "android-platform-extension/references/jetpack-compose-contracts.md",
+                "maximum_tokens": 2594
+              },
+              {
+                "member": "android-platform-extension/references/lifecycle-task-and-state-contracts.md",
+                "maximum_tokens": 2589
+              },
+              {
+                "member": "android-platform-extension/references/special-form-factor-boundaries.md",
+                "maximum_tokens": 2589
+              },
+              {
+                "member": "android-platform-extension/references/storage-and-keystore-contracts.md",
+                "maximum_tokens": 2570
+              },
+              {
+                "member": "api-contract-design/references/api-style-and-semantics.md",
+                "maximum_tokens": 2883
+              },
+              {
                 "member": "api-contract-design/references/checklist.md",
-                "maximum_tokens": 2388
+                "maximum_tokens": 2393
               },
               {
                 "member": "api-contract-design/references/evidence-patterns.md",
-                "maximum_tokens": 2648
+                "maximum_tokens": 2653
               },
               {
                 "member": "architecture-impact-reviewer/references/checklist.md",
@@ -12169,27 +12169,27 @@
               },
               {
                 "member": "beam-professional-usage/references/process-messages-and-supervision.md",
-                "maximum_tokens": 2723
+                "maximum_tokens": 2728
               },
               {
                 "member": "bigdata-product-extension/references/consumer-and-schema-contracts.md",
-                "maximum_tokens": 2520
+                "maximum_tokens": 2525
               },
               {
                 "member": "bigdata-product-extension/references/observability-and-privacy.md",
-                "maximum_tokens": 2504
+                "maximum_tokens": 2509
               },
               {
                 "member": "bigdata-product-extension/references/pipeline-replay-and-event-identity.md",
-                "maximum_tokens": 2574
+                "maximum_tokens": 2579
               },
               {
                 "member": "bigdata-product-extension/references/quality-lineage-and-point-in-time-correctness.md",
-                "maximum_tokens": 2568
+                "maximum_tokens": 2573
               },
               {
                 "member": "bigdata-product-extension/references/storage-performance-and-recovery.md",
-                "maximum_tokens": 2514
+                "maximum_tokens": 2519
               },
               {
                 "member": "business-rule-extraction/references/benchmarks-and-patterns.md",
@@ -12221,23 +12221,23 @@
               },
               {
                 "member": "cloud-platform-extension/references/encryption-kms-and-cost-contracts.md",
-                "maximum_tokens": 2805
+                "maximum_tokens": 2810
               },
               {
                 "member": "cloud-platform-extension/references/iam-workload-identity-and-network-contracts.md",
-                "maximum_tokens": 2753
+                "maximum_tokens": 2758
               },
               {
                 "member": "cloud-platform-extension/references/provider-api-and-managed-service-authority.md",
-                "maximum_tokens": 2743
+                "maximum_tokens": 2748
               },
               {
                 "member": "cloud-platform-extension/references/region-failure-domain-consistency-and-quota-contracts.md",
-                "maximum_tokens": 2826
+                "maximum_tokens": 2831
               },
               {
                 "member": "cloud-platform-extension/references/resource-control-and-data-plane-boundaries.md",
-                "maximum_tokens": 2734
+                "maximum_tokens": 2739
               },
               {
                 "member": "commerce-fulfillment-extension/references/reservation-fulfillment-and-return-transitions.md",
@@ -12245,27 +12245,27 @@
               },
               {
                 "member": "concurrency-control/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2806
+                "maximum_tokens": 2811
               },
               {
                 "member": "concurrency-control/references/checklist.md",
-                "maximum_tokens": 2858
+                "maximum_tokens": 2863
               },
               {
                 "member": "concurrency-control/references/evidence-patterns.md",
-                "maximum_tokens": 2725
+                "maximum_tokens": 2733
               },
               {
                 "member": "configuration-runtime-policy/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2680
+                "maximum_tokens": 2694
               },
               {
                 "member": "configuration-runtime-policy/references/checklist.md",
-                "maximum_tokens": 2598
+                "maximum_tokens": 2603
               },
               {
                 "member": "configuration-runtime-policy/references/evidence-patterns.md",
-                "maximum_tokens": 2656
+                "maximum_tokens": 2661
               },
               {
                 "member": "consumer-impact-analysis/references/benchmarks-and-patterns.md",
@@ -12293,23 +12293,23 @@
               },
               {
                 "member": "cpp-professional-usage/references/native-safety-evidence.md",
-                "maximum_tokens": 2994
+                "maximum_tokens": 2999
               },
               {
                 "member": "cross-platform-client-extension/references/bridge-plugin-and-ffi-contracts.md",
-                "maximum_tokens": 2771
+                "maximum_tokens": 2776
               },
               {
                 "member": "cross-platform-client-extension/references/framework-target-evidence-contracts.md",
-                "maximum_tokens": 2893
+                "maximum_tokens": 2898
               },
               {
                 "member": "cross-platform-client-extension/references/parity-and-regression-contracts.md",
-                "maximum_tokens": 2719
+                "maximum_tokens": 2724
               },
               {
                 "member": "cross-platform-client-extension/references/shared-and-target-ownership-contracts.md",
-                "maximum_tokens": 2731
+                "maximum_tokens": 2736
               },
               {
                 "member": "cryptography-key-lifecycle/references/compromise-destruction-and-agility.md",
@@ -12325,15 +12325,15 @@
               },
               {
                 "member": "csharp-dotnet-professional-usage/references/async-resource-and-iterator-contracts.md",
-                "maximum_tokens": 2952
+                "maximum_tokens": 2957
               },
               {
                 "member": "csharp-dotnet-professional-usage/references/runtime-deployment-and-interop-contracts.md",
-                "maximum_tokens": 2951
+                "maximum_tokens": 2956
               },
               {
                 "member": "dart-professional-usage/references/async-streams-and-isolates.md",
-                "maximum_tokens": 2719
+                "maximum_tokens": 2724
               },
               {
                 "member": "data-api-contract-changer/references/checklist.md",
@@ -12349,19 +12349,19 @@
               },
               {
                 "member": "data-format-contract-usage/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 3117
+                "maximum_tokens": 3122
               },
               {
                 "member": "data-format-contract-usage/references/checklist.md",
-                "maximum_tokens": 3071
+                "maximum_tokens": 3076
               },
               {
                 "member": "data-format-contract-usage/references/evidence-patterns.md",
-                "maximum_tokens": 2782
+                "maximum_tokens": 2787
               },
               {
                 "member": "data-format-contract-usage/references/incremental-stream-codecs.md",
-                "maximum_tokens": 3165
+                "maximum_tokens": 3170
               },
               {
                 "member": "data-middleware-change-builder/references/checklist.md",
@@ -12369,7 +12369,7 @@
               },
               {
                 "member": "data-middleware-change-builder/references/evidence-patterns.md",
-                "maximum_tokens": 2630
+                "maximum_tokens": 2631
               },
               {
                 "member": "data-middleware-change-builder/references/recovery-patterns.md",
@@ -12377,27 +12377,27 @@
               },
               {
                 "member": "data-migration-design/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2612
+                "maximum_tokens": 2617
               },
               {
                 "member": "data-migration-design/references/checklist.md",
-                "maximum_tokens": 2389
+                "maximum_tokens": 2394
               },
               {
                 "member": "data-migration-design/references/evidence-patterns.md",
-                "maximum_tokens": 2888
+                "maximum_tokens": 2893
               },
               {
                 "member": "degradation-circuit-breaking/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2435
+                "maximum_tokens": 2438
               },
               {
                 "member": "degradation-circuit-breaking/references/checklist.md",
-                "maximum_tokens": 2231
+                "maximum_tokens": 2234
               },
               {
                 "member": "degradation-circuit-breaking/references/evidence-patterns.md",
-                "maximum_tokens": 2293
+                "maximum_tokens": 2296
               },
               {
                 "member": "delivery-release-gate/references/checklist.md",
@@ -12413,15 +12413,15 @@
               },
               {
                 "member": "dependency-vulnerability-scanning/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2698
+                "maximum_tokens": 2703
               },
               {
                 "member": "dependency-vulnerability-scanning/references/checklist.md",
-                "maximum_tokens": 2500
+                "maximum_tokens": 2505
               },
               {
                 "member": "dependency-vulnerability-scanning/references/evidence-patterns.md",
-                "maximum_tokens": 2899
+                "maximum_tokens": 2904
               },
               {
                 "member": "design-pattern-selection/references/pattern-evidence-record.md",
@@ -12477,35 +12477,35 @@
               },
               {
                 "member": "engineering-change-analysis/references/checklist.md",
-                "maximum_tokens": 2699
+                "maximum_tokens": 2704
               },
               {
                 "member": "engineering-change-analysis/references/diagnosis-only.md",
-                "maximum_tokens": 2887
+                "maximum_tokens": 2892
               },
               {
                 "member": "engineering-change-analysis/references/evidence-patterns.md",
-                "maximum_tokens": 2956
+                "maximum_tokens": 2961
               },
               {
                 "member": "engineering-change-analysis/references/feasibility-experiment-design.md",
-                "maximum_tokens": 2807
+                "maximum_tokens": 2812
               },
               {
                 "member": "engineering-change-analysis/references/implementation-preparation.md",
-                "maximum_tokens": 2974
+                "maximum_tokens": 2979
               },
               {
                 "member": "engineering-change-analysis/references/solution-optimality.md",
-                "maximum_tokens": 2853
+                "maximum_tokens": 2858
               },
               {
                 "member": "engineering-change-analysis/references/source-backed-answer.md",
-                "maximum_tokens": 2756
+                "maximum_tokens": 2761
               },
               {
                 "member": "engineering-change-analysis/references/technical-investigation.md",
-                "maximum_tokens": 2757
+                "maximum_tokens": 2762
               },
               {
                 "member": "experience-impact-modeler/references/checklist.md",
@@ -12533,71 +12533,71 @@
               },
               {
                 "member": "failure-diagnosis/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 3149
+                "maximum_tokens": 3154
               },
               {
                 "member": "failure-diagnosis/references/checklist.md",
-                "maximum_tokens": 2677
+                "maximum_tokens": 2682
               },
               {
                 "member": "failure-diagnosis/references/development-environment-differential.md",
-                "maximum_tokens": 2825
+                "maximum_tokens": 2830
               },
               {
                 "member": "failure-diagnosis/references/evidence-freshness.md",
-                "maximum_tokens": 3093
+                "maximum_tokens": 3098
               },
               {
                 "member": "game-simulation-extension/references/scene-assets-and-save-migration.md",
-                "maximum_tokens": 2704
+                "maximum_tokens": 2709
               },
               {
                 "member": "game-simulation-extension/references/simulation-clock-authority-and-replay.md",
-                "maximum_tokens": 2731
+                "maximum_tokens": 2736
               },
               {
                 "member": "go-professional-usage/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 3029
+                "maximum_tokens": 3034
               },
               {
                 "member": "graphics-compute-extension/references/cuda-hip-execution-and-memory.md",
-                "maximum_tokens": 2883
+                "maximum_tokens": 2888
               },
               {
                 "member": "graphics-compute-extension/references/metal-resource-synchronization.md",
-                "maximum_tokens": 2804
+                "maximum_tokens": 2809
               },
               {
                 "member": "graphics-compute-extension/references/vulkan-synchronization-and-layouts.md",
-                "maximum_tokens": 2791
+                "maximum_tokens": 2796
               },
               {
                 "member": "graphics-compute-extension/references/webgpu-device-and-render-contracts.md",
-                "maximum_tokens": 2813
+                "maximum_tokens": 2818
               },
               {
                 "member": "hosted-app-extension/references/browser-extension-lifecycle-and-messaging.md",
-                "maximum_tokens": 2826
+                "maximum_tokens": 2831
               },
               {
                 "member": "hosted-app-extension/references/ide-extension-host-and-workspace.md",
-                "maximum_tokens": 2827
+                "maximum_tokens": 2832
               },
               {
                 "member": "hosted-app-extension/references/mini-program-lifecycle-and-bridge.md",
-                "maximum_tokens": 2848
+                "maximum_tokens": 2853
               },
               {
                 "member": "idempotency-retry-design/references/checklist.md",
-                "maximum_tokens": 2593
+                "maximum_tokens": 2598
               },
               {
                 "member": "idempotency-retry-design/references/evidence-patterns.md",
-                "maximum_tokens": 2793
+                "maximum_tokens": 2798
               },
               {
                 "member": "idempotency-retry-design/references/industry-benchmarks.md",
-                "maximum_tokens": 2745
+                "maximum_tokens": 2750
               },
               {
                 "member": "implementation-structure-design/references/evidence-patterns.md",
@@ -12661,131 +12661,131 @@
               },
               {
                 "member": "ios-ipados-platform-extension/references/compatibility-signing-and-distribution-contracts.md",
-                "maximum_tokens": 2568
+                "maximum_tokens": 2573
               },
               {
                 "member": "ios-ipados-platform-extension/references/data-keychain-and-extension-contracts.md",
-                "maximum_tokens": 2637
+                "maximum_tokens": 2642
               },
               {
                 "member": "ios-ipados-platform-extension/references/entry-capabilities-and-entitlements-contracts.md",
-                "maximum_tokens": 2676
+                "maximum_tokens": 2681
               },
               {
                 "member": "ios-ipados-platform-extension/references/lifecycle-scenes-and-background-contracts.md",
-                "maximum_tokens": 2603
+                "maximum_tokens": 2608
               },
               {
                 "member": "ios-ipados-platform-extension/references/special-platform-boundaries.md",
-                "maximum_tokens": 2544
+                "maximum_tokens": 2549
               },
               {
                 "member": "ios-ipados-platform-extension/references/ui-form-factor-and-accessibility-contracts.md",
-                "maximum_tokens": 2667
+                "maximum_tokens": 2672
               },
               {
                 "member": "iot-embedded-extension/references/checklist.md",
-                "maximum_tokens": 2989
+                "maximum_tokens": 2994
               },
               {
                 "member": "java-jvm-professional-usage/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 3002
+                "maximum_tokens": 3007
               },
               {
                 "member": "java-jvm-professional-usage/references/scala-types-collections-and-effects.md",
-                "maximum_tokens": 3107
+                "maximum_tokens": 3112
               },
               {
                 "member": "java-jvm-professional-usage/references/spring-runtime-wiring-and-advice.md",
-                "maximum_tokens": 3028
+                "maximum_tokens": 3033
               },
               {
                 "member": "julia-professional-usage/references/arrays-dispatch-and-randomness.md",
-                "maximum_tokens": 2724
+                "maximum_tokens": 2729
               },
               {
                 "member": "kotlin-professional-usage/references/coroutine-flow-state-contracts.md",
-                "maximum_tokens": 3110
+                "maximum_tokens": 3115
               },
               {
                 "member": "kotlin-professional-usage/references/type-interop-and-dsl-contracts.md",
-                "maximum_tokens": 3123
+                "maximum_tokens": 3128
               },
               {
                 "member": "linux-desktop-platform-extension/references/accessibility-platform-deltas.md",
-                "maximum_tokens": 2607
+                "maximum_tokens": 2612
               },
               {
                 "member": "linux-desktop-platform-extension/references/dbus-portal-and-session-integration-contracts.md",
-                "maximum_tokens": 2655
+                "maximum_tokens": 2660
               },
               {
                 "member": "linux-desktop-platform-extension/references/desktop-entry-mime-and-keyring-contracts.md",
-                "maximum_tokens": 2587
-              },
-              {
-                "member": "linux-desktop-platform-extension/references/desktop-environment-input-and-localization-contracts.md",
-                "maximum_tokens": 2647
-              },
-              {
-                "member": "linux-desktop-platform-extension/references/display-session-and-toolkit-contracts.md",
-                "maximum_tokens": 2602
-              },
-              {
-                "member": "linux-desktop-platform-extension/references/packaging-installation-and-update-contracts.md",
-                "maximum_tokens": 2622
-              },
-              {
-                "member": "linux-desktop-platform-extension/references/server-and-system-boundaries.md",
-                "maximum_tokens": 2604
-              },
-              {
-                "member": "low-level-systems-extension/references/abi-platform-and-syscall-contracts.md",
-                "maximum_tokens": 2509
-              },
-              {
-                "member": "low-level-systems-extension/references/ownership-and-concurrency-contracts.md",
-                "maximum_tokens": 2494
-              },
-              {
-                "member": "low-level-systems-extension/references/performance-and-verification-evidence.md",
-                "maximum_tokens": 2487
-              },
-              {
-                "member": "low-level-systems-extension/references/resource-lifecycle-and-error-contracts.md",
-                "maximum_tokens": 2409
-              },
-              {
-                "member": "low-level-systems-extension/references/signals-ffi-atomics-shared-memory-and-fork.md",
-                "maximum_tokens": 2553
-              },
-              {
-                "member": "macos-platform-extension/references/accessibility-platform-deltas.md",
-                "maximum_tokens": 2584
-              },
-              {
-                "member": "macos-platform-extension/references/architecture-and-update-contracts.md",
-                "maximum_tokens": 2616
-              },
-              {
-                "member": "macos-platform-extension/references/file-sandbox-and-entitlement-contracts.md",
                 "maximum_tokens": 2592
               },
               {
+                "member": "linux-desktop-platform-extension/references/desktop-environment-input-and-localization-contracts.md",
+                "maximum_tokens": 2652
+              },
+              {
+                "member": "linux-desktop-platform-extension/references/display-session-and-toolkit-contracts.md",
+                "maximum_tokens": 2607
+              },
+              {
+                "member": "linux-desktop-platform-extension/references/packaging-installation-and-update-contracts.md",
+                "maximum_tokens": 2627
+              },
+              {
+                "member": "linux-desktop-platform-extension/references/server-and-system-boundaries.md",
+                "maximum_tokens": 2609
+              },
+              {
+                "member": "low-level-systems-extension/references/abi-platform-and-syscall-contracts.md",
+                "maximum_tokens": 2514
+              },
+              {
+                "member": "low-level-systems-extension/references/ownership-and-concurrency-contracts.md",
+                "maximum_tokens": 2499
+              },
+              {
+                "member": "low-level-systems-extension/references/performance-and-verification-evidence.md",
+                "maximum_tokens": 2492
+              },
+              {
+                "member": "low-level-systems-extension/references/resource-lifecycle-and-error-contracts.md",
+                "maximum_tokens": 2414
+              },
+              {
+                "member": "low-level-systems-extension/references/signals-ffi-atomics-shared-memory-and-fork.md",
+                "maximum_tokens": 2558
+              },
+              {
+                "member": "macos-platform-extension/references/accessibility-platform-deltas.md",
+                "maximum_tokens": 2589
+              },
+              {
+                "member": "macos-platform-extension/references/architecture-and-update-contracts.md",
+                "maximum_tokens": 2621
+              },
+              {
+                "member": "macos-platform-extension/references/file-sandbox-and-entitlement-contracts.md",
+                "maximum_tokens": 2597
+              },
+              {
                 "member": "macos-platform-extension/references/framework-lifecycle-window-and-document-contracts.md",
-                "maximum_tokens": 2636
+                "maximum_tokens": 2641
               },
               {
                 "member": "macos-platform-extension/references/keychain-xpc-and-helper-contracts.md",
-                "maximum_tokens": 2645
+                "maximum_tokens": 2650
               },
               {
                 "member": "macos-platform-extension/references/signing-notarization-and-distribution-contracts.md",
-                "maximum_tokens": 2588
+                "maximum_tokens": 2593
               },
               {
                 "member": "message-queue-design/references/broker-benchmarks.md",
-                "maximum_tokens": 2938
+                "maximum_tokens": 2966
               },
               {
                 "member": "message-queue-design/references/checklist.md",
@@ -12797,11 +12797,11 @@
               },
               {
                 "member": "minimal-correct-implementation/references/simplicity-ladder.md",
-                "maximum_tokens": 3358
+                "maximum_tokens": 3363
               },
               {
                 "member": "model-boundary-mapping/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2468
+                "maximum_tokens": 2485
               },
               {
                 "member": "model-boundary-mapping/references/checklist.md",
@@ -12825,19 +12825,19 @@
               },
               {
                 "member": "nodejs-runtime-professional-usage/references/event-loop-and-cancellation-contracts.md",
-                "maximum_tokens": 3192
+                "maximum_tokens": 3197
               },
               {
                 "member": "nodejs-runtime-professional-usage/references/process-modules-and-resources-contracts.md",
-                "maximum_tokens": 3305
+                "maximum_tokens": 3310
               },
               {
                 "member": "nodejs-runtime-professional-usage/references/streams-and-backpressure-contracts.md",
-                "maximum_tokens": 3146
+                "maximum_tokens": 3151
               },
               {
                 "member": "numerical-correctness/references/error-budget-and-oracles.md",
-                "maximum_tokens": 2839
+                "maximum_tokens": 2844
               },
               {
                 "member": "observability/references/benchmarks-and-patterns.md",
@@ -12853,23 +12853,23 @@
               },
               {
                 "member": "package-dependency-management/references/api-migration-and-codemod.md",
-                "maximum_tokens": 2613
+                "maximum_tokens": 2618
               },
               {
                 "member": "package-dependency-management/references/checklist.md",
-                "maximum_tokens": 2496
+                "maximum_tokens": 2501
               },
               {
                 "member": "package-dependency-management/references/ecosystem-command-map.md",
-                "maximum_tokens": 3996
+                "maximum_tokens": 4001
               },
               {
                 "member": "package-dependency-management/references/evidence-patterns.md",
-                "maximum_tokens": 3391
+                "maximum_tokens": 3396
               },
               {
                 "member": "payment-trading-extension/references/duplicate-financial-effect-control.md",
-                "maximum_tokens": 2456
+                "maximum_tokens": 2460
               },
               {
                 "member": "payment-trading-extension/references/financial-reconciliation-and-monitoring.md",
@@ -12881,7 +12881,7 @@
               },
               {
                 "member": "payment-trading-extension/references/market-data-and-trading-risk-controls.md",
-                "maximum_tokens": 2492
+                "maximum_tokens": 2514
               },
               {
                 "member": "payment-trading-extension/references/non-custodial-sensitive-data-boundary.md",
@@ -12921,7 +12921,7 @@
               },
               {
                 "member": "php-professional-usage/references/values-errors-and-worker-lifetime.md",
-                "maximum_tokens": 2806
+                "maximum_tokens": 2811
               },
               {
                 "member": "privacy-data-lifecycle/references/data-lifecycle-controls.md",
@@ -12933,19 +12933,19 @@
               },
               {
                 "member": "python-professional-usage/references/asgi-request-resource-lifecycle.md",
-                "maximum_tokens": 3106
+                "maximum_tokens": 3111
               },
               {
                 "member": "python-professional-usage/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 3013
+                "maximum_tokens": 3018
               },
               {
                 "member": "python-professional-usage/references/django-orm-evaluation-and-transactions.md",
-                "maximum_tokens": 3114
+                "maximum_tokens": 3119
               },
               {
                 "member": "python-professional-usage/references/sqlalchemy-session-and-loading.md",
-                "maximum_tokens": 3078
+                "maximum_tokens": 3083
               },
               {
                 "member": "quality-test-gate/references/checklist.md",
@@ -12961,27 +12961,27 @@
               },
               {
                 "member": "r-professional-usage/references/shape-missing-values-and-reproducibility.md",
-                "maximum_tokens": 2717
+                "maximum_tokens": 2722
               },
               {
                 "member": "realtime-media-extension/references/media-processing-completeness-and-seek.md",
-                "maximum_tokens": 2698
+                "maximum_tokens": 2703
               },
               {
                 "member": "realtime-media-extension/references/timing-buffering-and-track-lifecycle.md",
-                "maximum_tokens": 2721
+                "maximum_tokens": 2726
               },
               {
                 "member": "refactoring/references/behavior-preservation-evidence.md",
-                "maximum_tokens": 3188
+                "maximum_tokens": 3193
               },
               {
                 "member": "refactoring/references/checklist.md",
-                "maximum_tokens": 2779
+                "maximum_tokens": 2784
               },
               {
                 "member": "refactoring/references/split-merge-cleanup-patterns.md",
-                "maximum_tokens": 3343
+                "maximum_tokens": 3348
               },
               {
                 "member": "regression-testing/references/benchmarks-and-patterns.md",
@@ -13013,7 +13013,7 @@
               },
               {
                 "member": "reliability-observability-gate/references/evidence-patterns.md",
-                "maximum_tokens": 2247
+                "maximum_tokens": 2249
               },
               {
                 "member": "reliability-observability-gate/references/reliability-output-and-gates.md",
@@ -13025,15 +13025,15 @@
               },
               {
                 "member": "repository-context-map/references/source-generated-boundary-map.md",
-                "maximum_tokens": 2950
+                "maximum_tokens": 2955
               },
               {
                 "member": "repository-context-map/references/task-context-evidence-map.md",
-                "maximum_tokens": 3522
+                "maximum_tokens": 3527
               },
               {
                 "member": "repository-context-map/references/validation-freshness-handoff.md",
-                "maximum_tokens": 2960
+                "maximum_tokens": 2965
               },
               {
                 "member": "requirement-clarification/references/benchmarks-and-patterns.md",
@@ -13049,11 +13049,11 @@
               },
               {
                 "member": "ruby-professional-usage/references/dispatch-blocks-and-concurrency.md",
-                "maximum_tokens": 2780
+                "maximum_tokens": 2785
               },
               {
                 "member": "rust-professional-usage/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2998
+                "maximum_tokens": 3003
               },
               {
                 "member": "saas-product-extension/references/subscription-entitlement-timelines.md",
@@ -13065,7 +13065,7 @@
               },
               {
                 "member": "scientific-computing-extension/references/solver-validity-and-reproducibility.md",
-                "maximum_tokens": 2798
+                "maximum_tokens": 2803
               },
               {
                 "member": "sdk-library-contract-design/references/benchmarks-and-patterns.md",
@@ -13081,19 +13081,19 @@
               },
               {
                 "member": "search-analytics-design/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 3585
+                "maximum_tokens": 3590
               },
               {
                 "member": "search-analytics-design/references/checklist.md",
-                "maximum_tokens": 2862
+                "maximum_tokens": 2867
               },
               {
                 "member": "search-analytics-design/references/evidence-patterns.md",
-                "maximum_tokens": 3359
+                "maximum_tokens": 3364
               },
               {
                 "member": "search-analytics-design/references/experiment-decision-validity.md",
-                "maximum_tokens": 3209
+                "maximum_tokens": 3214
               },
               {
                 "member": "secret-configuration-security/references/benchmarks-and-patterns.md",
@@ -13133,11 +13133,11 @@
               },
               {
                 "member": "swift-professional-usage/references/concurrency-interop-and-ui-contracts.md",
-                "maximum_tokens": 3015
+                "maximum_tokens": 3020
               },
               {
                 "member": "swift-professional-usage/references/value-memory-and-type-contracts.md",
-                "maximum_tokens": 3031
+                "maximum_tokens": 3036
               },
               {
                 "member": "targeted-validation-selection/references/repository-command-entry-evidence.md",
@@ -13205,43 +13205,43 @@
               },
               {
                 "member": "threat-modeling/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2572
+                "maximum_tokens": 2575
               },
               {
                 "member": "threat-modeling/references/checklist.md",
-                "maximum_tokens": 2260
+                "maximum_tokens": 2263
               },
               {
                 "member": "threat-modeling/references/evidence-patterns.md",
-                "maximum_tokens": 2516
+                "maximum_tokens": 2519
               },
               {
                 "member": "transaction-consistency/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2943
+                "maximum_tokens": 2948
               },
               {
                 "member": "transaction-consistency/references/checklist.md",
-                "maximum_tokens": 2824
+                "maximum_tokens": 2844
               },
               {
                 "member": "transaction-consistency/references/evidence-patterns.md",
-                "maximum_tokens": 2937
+                "maximum_tokens": 2942
               },
               {
                 "member": "typescript-professional-usage/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 3073
+                "maximum_tokens": 3078
               },
               {
                 "member": "version-compatibility/references/checklist.md",
-                "maximum_tokens": 2482
+                "maximum_tokens": 2485
               },
               {
                 "member": "version-compatibility/references/compatibility-benchmarks.md",
-                "maximum_tokens": 2496
+                "maximum_tokens": 2499
               },
               {
                 "member": "version-compatibility/references/evidence-patterns.md",
-                "maximum_tokens": 2499
+                "maximum_tokens": 2502
               },
               {
                 "member": "web-security/references/benchmarks-and-patterns.md",
@@ -13257,31 +13257,31 @@
               },
               {
                 "member": "web3-product-extension/references/account-and-cross-domain-execution.md",
-                "maximum_tokens": 2369
+                "maximum_tokens": 2374
               },
               {
                 "member": "web3-product-extension/references/allowances-nonstandard-assets-and-delegated-calls.md",
-                "maximum_tokens": 2372
+                "maximum_tokens": 2377
               },
               {
                 "member": "web3-product-extension/references/custody-and-chain-transactions.md",
-                "maximum_tokens": 2872
+                "maximum_tokens": 2877
               },
               {
                 "member": "web3-product-extension/references/governance-authority.md",
-                "maximum_tokens": 2293
+                "maximum_tokens": 2298
               },
               {
                 "member": "web3-product-extension/references/monitoring-and-independent-assurance.md",
-                "maximum_tokens": 2370
+                "maximum_tokens": 2375
               },
               {
                 "member": "web3-product-extension/references/upgrades-and-deployed-behavior.md",
-                "maximum_tokens": 2354
+                "maximum_tokens": 2359
               },
               {
                 "member": "web3-product-extension/references/verification-evidence.md",
-                "maximum_tokens": 2541
+                "maximum_tokens": 2546
               },
               {
                 "member": "windows-platform-extension/references/architecture-signing-and-distribution-contracts.md",
@@ -13321,7 +13321,7 @@
           "exact_render_signature_count": 211182,
           "token_distribution": {
             "count": 734982,
-            "p50": 2314,
+            "p50": 2315,
             "p90": 2806,
             "p95": 2948,
             "p99": 3175,
@@ -13954,11 +13954,11 @@
               },
               {
                 "member": "concurrency-control/references/evidence-patterns.md",
-                "maximum_tokens": 2243
+                "maximum_tokens": 2246
               },
               {
                 "member": "configuration-runtime-policy/references/benchmarks-and-patterns.md",
-                "maximum_tokens": 2674
+                "maximum_tokens": 2683
               },
               {
                 "member": "configuration-runtime-policy/references/checklist.md",
@@ -14278,7 +14278,7 @@
               },
               {
                 "member": "logging-error-handling/references/evidence-patterns.md",
-                "maximum_tokens": 2135
+                "maximum_tokens": 2145
               },
               {
                 "member": "low-level-systems-extension/references/abi-platform-and-syscall-contracts.md",
@@ -14370,7 +14370,7 @@
               },
               {
                 "member": "payment-trading-extension/references/duplicate-financial-effect-control.md",
-                "maximum_tokens": 2124
+                "maximum_tokens": 2128
               },
               {
                 "member": "payment-trading-extension/references/financial-reconciliation-and-monitoring.md",
@@ -14382,7 +14382,7 @@
               },
               {
                 "member": "payment-trading-extension/references/market-data-and-trading-risk-controls.md",
-                "maximum_tokens": 2160
+                "maximum_tokens": 2182
               },
               {
                 "member": "payment-trading-extension/references/non-custodial-sensitive-data-boundary.md",
@@ -14514,7 +14514,7 @@
               },
               {
                 "member": "reliability-observability-gate/references/evidence-patterns.md",
-                "maximum_tokens": 2311
+                "maximum_tokens": 2313
               },
               {
                 "member": "reliability-observability-gate/references/reliability-output-and-gates.md",
@@ -15264,7 +15264,7 @@
         "registries": {
           "src/registry/professional-skills.yaml": "40194a159effd634bac79e2ceaecd87b7de7f4d88a7fd2914b0a3e5500b18a3e",
           "src/registry/foundation-skills.yaml": "89993810d7b6c1419cd5953460fc46f6a4ebac0a2ad15c90e8e06c49826527df",
-          "src/registry/domain-skills.yaml": "3920fdd3416ffc75b12375bd0d686e6b78f0fefd462c0b88ddd49074f68f072c"
+          "src/registry/domain-skills.yaml": "b25126dea985cee2956dc4b35dbeaea401a597c5087590bc4765595618db6cad"
         },
         "capsule_source": {
           "path": "evals/agent-light-trajectories/cases.yaml",
@@ -15273,17 +15273,17 @@
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "57f183afb32056622bb86c77c4b94e9aa62c8c11090ec5e69eb40c36393abe9c"
+          "sha256": "67a1da4bf0beaac8d87c80b61a9a2181f71b07e5e34a4d2ea564d69b70f47482"
         },
-        "selector_authority_sha256": "88ac90451eac539038f7a78c4f294b90e64660d8dd628b5dbdd2273545c566be",
-        "control_projection_sha256": "4ec5843957a2e26f77f95dd1f1d4debcbf9bc87b66bbed7dc109f8507ad3ffa4",
+        "selector_authority_sha256": "254ca08f1b3de075c5dc02255562248be7ca222f3a07af20d233d2e1d6304a99",
+        "control_projection_sha256": "737fc96e82e4846a44850bd2dc4988625a7f7c6f3b81f7fb682d820c5a05bfda",
         "render_component_inventory": {
           "count": 1698,
-          "mapping_sha256": "1072e3f67ab3e6144b6489d04746d81883533030748b20ea40ccc232f052341f"
+          "mapping_sha256": "8c6bcb33277b461391d37aaf7cb70e7c69852f04f3c5ee5d4cff56c853e90fc9"
         }
       },
       "mapping_row_count": 3195085,
-      "mapping_digest": "bad3d2773622709fa2eaeb5d4ba43bdb1fb615997089a5a6c18dbf90372eb3d5",
+      "mapping_digest": "d36623782c90399f0cdf8dc99d9bf73bb481e3429d078a1d91a8f8e0400974d8",
       "consumer_boundary": {
         "projection_only": true,
         "runtime_consumers": [],
@@ -15349,11 +15349,11 @@
     },
     "max_by_budget_class": {
       "analysis": {
-        "tokens": 2140,
+        "tokens": 2144,
         "soft_target": 4500,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": 2360,
-        "hard_margin_tokens": 2860,
+        "soft_margin_tokens": 2356,
+        "hard_margin_tokens": 2856,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,

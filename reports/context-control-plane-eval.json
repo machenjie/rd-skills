@@ -19,11 +19,11 @@
     },
     "max_by_budget_class": {
       "analysis": {
-        "tokens": 2140,
+        "tokens": 2144,
         "soft_target": 4500,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": 2360,
-        "hard_margin_tokens": 2860,
+        "soft_margin_tokens": 2356,
+        "hard_margin_tokens": 2856,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,

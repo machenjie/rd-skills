@@ -4479,8 +4479,8 @@
         "no task-local cache design decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 58,
-      "decision_rule_count": 5,
+      "line_count": 59,
+      "decision_rule_count": 6,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -4519,8 +4519,8 @@
         "ordinary handler ordering retry duplicates or reconciliation already resolved by Professional references and current context"
       ],
       "layer3_candidates": [],
-      "line_count": 60,
-      "decision_rule_count": 6,
+      "line_count": 61,
+      "decision_rule_count": 7,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -7138,9 +7138,9 @@
         "candidate owner and change surface are known and only consumer test contract or generated impact proof remains; use `repository-impact-inspection`"
       ],
       "layer3_candidates": [],
-      "line_count": 59,
+      "line_count": 57,
       "decision_rule_count": 8,
-      "gotcha_count": 4,
+      "gotcha_count": 2,
       "reference_count": 3,
       "routing_coverage_count": 73,
       "benchmark_coverage_count": 2
@@ -7217,9 +7217,9 @@
         "no task-local skill efficacy benchmark decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 66,
+      "line_count": 61,
       "decision_rule_count": 8,
-      "gotcha_count": 11,
+      "gotcha_count": 6,
       "reference_count": 3,
       "routing_coverage_count": 0,
       "benchmark_coverage_count": 0
