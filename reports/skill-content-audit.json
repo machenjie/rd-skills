@@ -78315,7 +78315,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "829722fd21d9e1860905c64bf718c2269161042e938e3cdc1073b388cc244686",
+        "content_fingerprint": "640eca8cab632e8cca339ee2177963b2eac91977bbc89ff2ed4eafd416219800",
         "document_context": {
           "line_count": 30,
           "line_offset": 0,
@@ -78434,15 +78434,15 @@
             },
             {
               "line": 29,
-              "text": "- Where expiry permits redelivery, let the first attempt outlast its visibility timeout or lease with application retries disabled. Force both handlers to overlap and verify the durable effect occurs once."
+              "text": "- Where expiry permits redelivery, let the first attempt outlast its visibility timeout or lease with application retries disabled. Force overlap when handlers can run concurrently. Observe redelivery and check each durable effect against the consumer contract. For example, a billing contract may require one charge per operation key and a receipt for each delivery."
             },
             {
               "line": 30,
               "text": "- State provider-limit, production-lag, regional-failover, large-replay, and operator-recovery proof limits of local tests with their owner."
             }
           ],
-          "sha256": "829722fd21d9e1860905c64bf718c2269161042e938e3cdc1073b388cc244686",
-          "text": "# Broker Delivery And Recovery Evidence\n\n**Load when:** broker-specific acknowledgement, delivery, ordering, deduplication, retry, terminal failure, outbox, or replay behavior is material.\n\n**Do not load when:** the task is synchronous retry without message/job delivery, or current broker configuration already proves the bounded behavior.\n\nUse current broker/provider documentation and deployed configuration, actual processing time/failure classes, ordering and duplicate consequences, vendor quotas/limits, business recovery objective, and named recovery owner. From the first attempt, size any visibility timeout or lease and determine renewal needs from processing time and broker limits. Only when retry is selected, derive attempts, delay, backoff, jitter, and caps from current evidence. Example values are non-normative.\n\n## Broker Decision Questions\n\n1. What delivery guarantee is effective for the configured producer/consumer path, and where do acknowledgement, offset, visibility/lock renewal, retention, and redelivery occur relative to the durable side effect?\n2. What partition, message-group, session, key, or queue topology defines ordering, and what happens to later messages when one item fails or is paused?\n3. What is the real scope and lifetime of broker deduplication or transactional guarantees, and which downstream side effects still require application idempotency or reconciliation?\n4. Which failures are transient, permanent, malformed, unauthorized, dependency-limited, or poison? Select retry or no-retry first; only for a selected retry derive attempts/delay/backoff/jitter from failure duration, provider guidance, rate limits, processing objective, ordering impact, and overload risk.\n5. Once the configured broker path classifies a failure as terminal\u2014immediately for a non-retryable class or after its evidence-derived retry policy is exhausted\u2014record an observable, policy-permitted disposition and accountable recovery owner. DLQ/dead-letter topic, quarantine/table, pause, reject/drop where policy permits, manual repair, compensating action, or controlled replay are candidates; DLQ is not universal.\n6. When business state and publish intent must commit together, evaluate a supported coordination mechanism using relay-duplication, lag, schema-governance, and recovery proof rather than an assumed exactly-once effect.\n\n## Replay And Failure Outcomes\n\n- Projection/cache rebuild may use deterministic overwrite or upsert when source-of-truth and load protection are proven.\n- Notification, webhook, entitlement, inventory, payment, or ledger effects require consequence-specific duplicate and reconciliation controls before replay.\n- Manual commit/ack is selected only when automatic behavior can acknowledge work before the required durable outcome; verify the actual client/broker mode.\n- When retry amplification can exhaust consumers or block an ordered partition, derive backpressure from observed overload and ordering risk. When the configured path reaches its selected terminal disposition, expose the outcome through an owned signal and operating procedure.\n\n## Evidence Outcomes\n\n- Inspect broker/topic/queue, producer acknowledgement, consumer group/subscription, ordering, retention, visibility/lock, delivery count, terminal routing, and replay configuration actually deployed.\n- Select tests from paths triggered by the actual broker, topology, and effects: duplicate/redelivery, crash before/after effect and acknowledgement, poison/malformed item, ordering blockage, lag/overload, broker outage, replay, and version skew.\n- Where expiry permits redelivery, let the first attempt outlast its visibility timeout or lease with application retries disabled. Force both handlers to overlap and verify the durable effect occurs once.\n- State provider-limit, production-lag, regional-failover, large-replay, and operator-recovery proof limits of local tests with their owner.\n"
+          "sha256": "640eca8cab632e8cca339ee2177963b2eac91977bbc89ff2ed4eafd416219800",
+          "text": "# Broker Delivery And Recovery Evidence\n\n**Load when:** broker-specific acknowledgement, delivery, ordering, deduplication, retry, terminal failure, outbox, or replay behavior is material.\n\n**Do not load when:** the task is synchronous retry without message/job delivery, or current broker configuration already proves the bounded behavior.\n\nUse current broker/provider documentation and deployed configuration, actual processing time/failure classes, ordering and duplicate consequences, vendor quotas/limits, business recovery objective, and named recovery owner. From the first attempt, size any visibility timeout or lease and determine renewal needs from processing time and broker limits. Only when retry is selected, derive attempts, delay, backoff, jitter, and caps from current evidence. Example values are non-normative.\n\n## Broker Decision Questions\n\n1. What delivery guarantee is effective for the configured producer/consumer path, and where do acknowledgement, offset, visibility/lock renewal, retention, and redelivery occur relative to the durable side effect?\n2. What partition, message-group, session, key, or queue topology defines ordering, and what happens to later messages when one item fails or is paused?\n3. What is the real scope and lifetime of broker deduplication or transactional guarantees, and which downstream side effects still require application idempotency or reconciliation?\n4. Which failures are transient, permanent, malformed, unauthorized, dependency-limited, or poison? Select retry or no-retry first; only for a selected retry derive attempts/delay/backoff/jitter from failure duration, provider guidance, rate limits, processing objective, ordering impact, and overload risk.\n5. Once the configured broker path classifies a failure as terminal\u2014immediately for a non-retryable class or after its evidence-derived retry policy is exhausted\u2014record an observable, policy-permitted disposition and accountable recovery owner. DLQ/dead-letter topic, quarantine/table, pause, reject/drop where policy permits, manual repair, compensating action, or controlled replay are candidates; DLQ is not universal.\n6. When business state and publish intent must commit together, evaluate a supported coordination mechanism using relay-duplication, lag, schema-governance, and recovery proof rather than an assumed exactly-once effect.\n\n## Replay And Failure Outcomes\n\n- Projection/cache rebuild may use deterministic overwrite or upsert when source-of-truth and load protection are proven.\n- Notification, webhook, entitlement, inventory, payment, or ledger effects require consequence-specific duplicate and reconciliation controls before replay.\n- Manual commit/ack is selected only when automatic behavior can acknowledge work before the required durable outcome; verify the actual client/broker mode.\n- When retry amplification can exhaust consumers or block an ordered partition, derive backpressure from observed overload and ordering risk. When the configured path reaches its selected terminal disposition, expose the outcome through an owned signal and operating procedure.\n\n## Evidence Outcomes\n\n- Inspect broker/topic/queue, producer acknowledgement, consumer group/subscription, ordering, retention, visibility/lock, delivery count, terminal routing, and replay configuration actually deployed.\n- Select tests from paths triggered by the actual broker, topology, and effects: duplicate/redelivery, crash before/after effect and acknowledgement, poison/malformed item, ordering blockage, lag/overload, broker outage, replay, and version skew.\n- Where expiry permits redelivery, let the first attempt outlast its visibility timeout or lease with application retries disabled. Force overlap when handlers can run concurrently. Observe redelivery and check each durable effect against the consumer contract. For example, a billing contract may require one charge per operation key and a receipt for each delivery.\n- State provider-limit, production-lag, regional-failover, large-replay, and operator-recovery proof limits of local tests with their owner.\n"
         },
         "document_id": "src/foundation/capabilities/message-queue-design/references/broker-benchmarks.md#reference",
         "document_part": "reference",
@@ -164817,7 +164817,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1072,
-      "value": "09e45bc93f0dd61d23ebf4a4a965e20108c3dc86072913ae43dffd3e69d188b1"
+      "value": "fa45260d261bd847beba1c81fe2f632318a4da8b967945e1d24045542ad548cc"
     },
     "summary": {
       "advisory_documents": 312,
@@ -164999,7 +164999,7 @@
           "existing_indexed": 114,
           "indexed": 114,
           "indexed_lines": 3804,
-          "indexed_tokens": 75683,
+          "indexed_tokens": 75711,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
@@ -165072,7 +165072,7 @@
           "existing_indexed": 411,
           "indexed": 411,
           "indexed_lines": 11594,
-          "indexed_tokens": 215668,
+          "indexed_tokens": 215696,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -165118,7 +165118,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1050,
-        "value": "c890bfcf6b974cc54a93e08b59a66e425e33ce4730278f61ef32aede412056d7"
+        "value": "30fce94b6b8a2c1fc9f39929954a1e5e39fe9755564aeef196682e6833f06bdf"
       },
       "source_precedence": [
         "local",
@@ -209918,7 +209918,7 @@
         "owner": "message-queue-design",
         "path": "src/foundation/capabilities/message-queue-design/references/broker-benchmarks.md",
         "reference_type": null,
-        "token_count": 725
+        "token_count": 753
       },
       {
         "advisory_kind": "decision-checklist",
@@ -311475,7 +311475,7 @@
       "existing_indexed_references": 659,
       "indexed_lines": 17854,
       "indexed_reference_entries": 659,
-      "indexed_tokens": 301982,
+      "indexed_tokens": 302010,
       "indexed_unique_paths": 659,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
