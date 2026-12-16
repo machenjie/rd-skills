@@ -1,6 +1,6 @@
 ---
 name: minimal-correct-implementation
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when added code, dependency, abstraction, configuration, or shortcut may exceed current need; skip when minimality is proven."
+description: "`analysis-agent`/`task-agent`/`review-agent`: check unsupported behavior, structures or removals; skip when minimality is proven."
 ---
 
 # minimal-correct-implementation
@@ -10,26 +10,30 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when added code,
 **Use when**
 
 - Accepted behavior may be met by deletion, reuse, standard or native behavior, an installed dependency, or direct local code.
+- A change adds fallback, defaults, retry, validation or compatibility, or removes an existing obligation.
 - A diff adds a wrapper, interface, registry, dependency, file, configuration branch, speculative variant, or deliberate shortcut.
 
 **Do not use when**
 
-- Current requirements and owner boundaries already select one structure with no unresolved existence or minimality decision.
-- The open question is placement, pattern fit, package policy, public contract, clarity, or performance rather than whether added structure is needed.
+- Current requirements and owner boundaries fully justify the changed behavior, structure and protected obligations.
+- The open question is placement, pattern fit, package policy, public contract, clarity, or performance with no remaining necessity question.
 
 ## Skill Role
 
-Decide whether structure exists. Compare delete or omit, repository behavior, standard or native behavior, an installed dependency, direct local code, and new structure in that order. Preserve accepted behavior, invariants, safety, testability, and recovery. Leave placement, pattern relationships, dependency governance, public contracts, and language rules to their owners.
+Decide whether each behavior or structure is necessary. Compare delete or omit, repository behavior, standard or native behavior, an installed dependency, direct local code, and new structure in that order. Preserve accepted behavior, invariants, safety, testability, and recovery. Leave placement, pattern relationships, dependency governance, public contracts, and language rules to their owners.
 
 ## High-Value Rules
 
 - Define present need from current acceptance, non-goals, reachable consumers, and owner boundaries.
-- Reject speculative variant, scale, or reuse stories as present requirements.
+- Require a contract, supported consumer or demonstrated failure for each new behavior. Speculative variants, scale or reuse provide no such evidence.
+- Check the owner's authority for defaults, validation and recovery. Require safe repeated effects for retries and explicit failure semantics for fallback.
+- Preserve compatibility, protections and recovery until evidence covers all affected paths and retirement obligations. An empty search cannot justify removal.
+- When support changes, verify normal outcomes alongside prohibited inputs and side effects to expose accidental extra behavior.
 - Use the simplicity ladder for candidate comparison without trading ownership, effects, contracts, safety, compatibility, rollback, or proof for fewer lines.
 
 ## Anti-Patterns
 
-- Local success substituted for evidence of the minimal correct implementation contract.
+- Accepting an old field because a v2 happy-path test passes, or deleting v1 support while a migration remains active.
 
 ## Stop Conditions
 
@@ -41,7 +45,7 @@ Decide whether structure exists. Compare delete or omit, repository behavior, st
 
 ## Output Contract
 
-- minimality decision with retained or removed structure candidate comparison current force rejected nearer alternatives behavior-preservation proof specialist routes evidence limits and residual risk
+- minimality decision with added or removed behavior and structure, current need, rejected alternatives, preservation proof, specialist routes, evidence limits and residual risk
 
 ## Targeted References
 

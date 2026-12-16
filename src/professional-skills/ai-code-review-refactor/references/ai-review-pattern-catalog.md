@@ -3,13 +3,23 @@
 Load this reference when concrete examples are needed to calibrate hallucinated APIs, silent failure, over-abstraction, helper bags, side-effect pollution, mock-only tests, feature-flag debt, dependency pollution, or other recurring AI-generated failure modes.
 A summary is not the diff.
 
+Treat patterns as leads. Confirm the governing contract and affected paths before reporting a finding.
+
+| Evidence | Judgment |
+|---|---|
+| An explicit v2 contract rejects old fields but a new fallback accepts them | Reproduce acceptance of the forbidden input even when ordinary v2 tests pass. |
+| A supported v1 consumer still needs the old field during migration | Preserve explicit version handling and verify both supported paths and unknown-version rejection. |
+| A new helper introduces another implementation language inside an existing module | Cite the module's build and ownership evidence. Unchanged legacy files and independent tool targets alone show no breach. |
+| An extra branch repeats a guarantee for the complete input domain | Verify identical values, effects, failures and cleanup before recommending omission. |
+| Both local forms satisfy applicable rules and preserve the required outcomes | Offer any style preference separately. |
+
 ## Anti-Examples
 
 | AI Output Pattern | Problem | Correction Direction To Report |
 |---|---|---|
 | `lodash.deepClone(obj)` using a non-existent method | Hallucinated API and unproven clone semantics | Report the invalid API, reachable value-shape impact, and the unresolved clone-equivalence boundary below. |
 | `catch (e) {}` | Silent failure | Report the lost error signal and identify the required observable error policy. |
-| New `AbstractFactory` for one implementation | Over-abstraction | Report the unsupported variation and identify the simplest ownership boundary justified by current behavior. |
+| New `AbstractFactory` with no supported variation or lifecycle boundary | Over-abstraction | Report the unsupported variation and identify the simplest ownership boundary justified by current behavior. |
 | New stateless `Helper` class with unrelated methods | Helper bag | Report the ownership diffusion and identify the behavior's owning object, module, or local boundary. |
 | Policy function writes to database and emits events | Side-effect pollution | Report the mixed responsibilities and identify the policy, orchestration, and adapter boundaries. |
 | Business fixture added to shared test utils | Test ownership pollution | Report the ownership leak and identify the owning module's test boundary. |

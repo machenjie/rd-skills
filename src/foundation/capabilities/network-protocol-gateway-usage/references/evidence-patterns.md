@@ -24,6 +24,8 @@ Network Protocol Gateway Record
 
 ## Blocking Conditions
 
-Block completion when timeout changes lack hop-chain evidence, untrusted proxy headers are accepted, TLS rollout lacks renewal/rollback, or a non-idempotent write is retried without proof that replay is safe within the original deadline and attempt budget. Proven non-delivery can justify retry; timeout or cancellation alone cannot.
+Block completion when timeout changes lack hop-chain evidence, untrusted proxy headers are accepted, or TLS rollout lacks renewal or rollback.
+
+Block completion if a non-idempotent write is retried without proof of safe replay within the original deadline and attempt budget. Proven non-delivery can justify retry. Timeout or cancellation alone cannot.
 
 Block a 5xx causal conclusion when evidence cannot establish the emitting hop and causal chain for the diagnosed version, configuration, and event window. Use applicable logs, correlated traces, probes, or controlled configuration evidence, and state observation limits.

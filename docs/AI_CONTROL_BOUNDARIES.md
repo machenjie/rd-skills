@@ -41,6 +41,51 @@ execution blocker. Report the operation and observed output against the same rea
 task identity. Prior authorization remains effective across retries; after two
 same-path failures another attempt needs a changed hypothesis, material or gap.
 
+## Coding in an evolving repository
+
+Every Task entry uses the shared coding rules when it writes code. Start with
+the owning target, affected contracts and nearby tests. Apply project policy,
+then verify the module's actual build, runtime, conventions, error handling and
+supported consumers. A small local change can stop there. Resolve a conflict
+between a binding rule and a nearby example before copying the example.
+
+Use one implementation language per module. A C++ target may coexist with a
+separately owned Python tool. Do not extend a legacy Python helper in that C++
+target or embed a new script in its tests. Identify modules by responsibility,
+build and delivery evidence. Classify declarations, generated outputs and
+embedded logic by what executes. Preserve unchanged legacy files and regenerate
+derived outputs from their owning sources.
+
+Recheck the relevant revision, worktree and key contents before editing and
+before claiming completion. An already modified file can change again without
+changing its Git status. Revisit affected facts, new consumers and dependent
+tests. For example, a shorter scheduling period may invalidate timeout logic
+while leaving a verified language standard unchanged. Reuse current facts and
+keep other contributors' edits intact.
+
+Where the Professional selector offers them, choose optional guidance by the
+open question. These are candidates, with no automatic batch load.
+
+| Decision | Foundation guidance |
+| --- | --- |
+| Which module and source own the change? | `repository-context-map` |
+| Which consumers and checks depend on the known owner? | `repository-impact-inspection` |
+| Does the change require a new behavior or permit removal? | `minimal-correct-implementation` |
+| Which local error or resource convention applies? | `language-idiom-enforcement` |
+| Could a default, expression or exit change observable effects? | `code-element-professionalism` |
+| Where can a maintainer see the normal path, failures and cleanup? | `code-clarity-maintainability` |
+
+For a v2-only contract that rejects retired fields, a successful v2 test misses
+an accidental fallback. Test the rejection too. During a supported migration,
+preserve and exercise both versions. Check the actual diff for test weakening,
+unnecessary branches and removed obligations. Independent reviewers use
+reachable failures for defects, binding rules and their breaches for policy
+violations, and equivalent coverage for redundancy. Style remains optional.
+
+Prompts guide behavior. A target project can enforce merge restrictions with
+protected CI checks. Preventing writes requires Host controls over the relevant
+write channels. rd-skills installs neither enforcement mechanism.
+
 ## Evidence Boundary
 
 Current source, actual tool output and post-final-edit validation support

@@ -8,20 +8,19 @@ Discover the minimum pre-plan repository context that identifies source of truth
 
 ## High-Value Rules
 
-- Before planning, use bounded repository searches and direct reads to inspect only enough source, registry, generated-boundary, and convention evidence to identify the source of truth, candidate owner, and change surface.
-- Use a supplied exact path, symbol, or owner to prioritize the first direct read rather than establish ownership.
-- End discovery when current source confirms the relevant owning or change role.
-- Once a candidate owner and change surface are known, hand consumer, test, contract, configuration, documentation, and generated-impact proof to `repository-impact-inspection`.
+- Follow applicable project rules into the affected system, module, component and task. Verify ownership through current build targets, deployment and behavior.
+- Resolve each module's implementation language, version, platform and conventions separately. A directory, extension or sibling module cannot establish them.
+- Preserve source identity and freshness for reused facts. Recheck critical inputs and refresh affected decisions when contents, environment or consumers change.
+- Use bounded searches and direct reads until enough evidence supports the decision. A supplied exact path, symbol or owner prioritizes the first read but cannot establish ownership.
+- For a stale graph, missing edge or graph/source mismatch, refresh the graph or explicitly fall back to direct source inspection.
+- End discovery when current source confirms the relevant owning or change role. Once a candidate owner and change surface are known, hand consumer, test, contract, configuration, documentation, and generated-impact proof to `repository-impact-inspection`.
 - Mark unknown ownership or uninspected boundaries as `FACT`, `INFERENCE`, `ASSUMPTION`, or `OPEN QUESTION` with a next investigation owner; unknown is not safe.
-- Separate source authoring content from generated built content and installed artifacts.
-- Do not treat the context map as completion evidence.
+- Separate authoring sources from generated and installed artifacts. Do not treat the context map as completion evidence.
 
 ## Anti-Patterns
 
-- A repository map is not a broad inventory. It is the smallest evidence set that makes the plan reviewable.
-- Generated outputs are impact surfaces, not automatically sources of truth.
-- Tests, docs, and context freshness are part of the map because stale evidence and stale reader guidance cause false completion.
-- Stale graph, missing graph edge, or graph/source mismatch requires graph refresh or explicit direct-source fallback.
+- Treating generated outputs as authoritative simply because they are affected.
+- Copying local practice before resolving conflicts with live contracts. Old summaries can locate evidence but cannot settle those conflicts.
 
 ## Stop Conditions
 

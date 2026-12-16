@@ -1,6 +1,6 @@
 ---
 name: ai-code-review-refactor
-description: "Use the `review-agent` role for diff-review or a bounded snapshot-audit. Find reachable defects and unsupported assumptions. Skip module explanation, unbounded scope, and code implemented by the reviewer."
+description: "Use the `review-agent` role for diff-review or a bounded snapshot-audit. Find defects, binding rule violations and proven redundancy. Skip module explanation, unbounded scope, and code implemented by the reviewer."
 ---
 
 # ai-code-review-refactor
@@ -12,15 +12,20 @@ Support `review-agent` in independently reviewing a current diff or bounded code
 ## Professional Decision Rules
 
 - Inspect the selected diff or snapshot within fixed acceptance and boundary.
-- When a finding is proposed, reject it unless current source evidence establishes a reachable failure path.
-- Classify adjacent risk separately.
+- For functional defects establish a reachable failure path from input through the owner to a violated outcome.
+- For engineering violations cite the binding rule, its scope and the source that breaches it. A forbidden dependency violates its module boundary even when tests pass.
+- Flag added or modified secondary executable logic in the same module, including generated code, scripts, helpers and tests. Exclude unchanged legacy code, pure declarations and independently owned modules.
+- For redundancy prove the same obligation already holds without the addition. Check supported consumers, recovery and effects before recommending removal.
+- Keep style preferences optional. Separate adjacent risks and missing evidence from findings.
 - Record reviewed/unreviewed scope, severity, repair boundary, freshness, proof limits, and residual risk.
 - Preserve the non-mutating assigned review boundary.
 
 ## Stop / Escalation Conditions
 
-- Report inaccessible source, stale evidence, or unbounded scope before issuing a verdict.
-- Leave uninspected paths explicit; send repairs to the implementation owner.
+- In diff-review, block on inaccessible diff. In snapshot-audit, require the fixed source.
+- Report stale evidence and unbounded scope before issuing a verdict.
+- Record out-of-boundary risk as unreviewed without expanding authority.
+- Send repairs to the implementation owner with uninspected paths explicit.
 
 ## Output Contract
 

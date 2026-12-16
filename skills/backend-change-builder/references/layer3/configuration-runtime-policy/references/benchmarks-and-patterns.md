@@ -23,4 +23,9 @@ Use this benchmark-pattern Reference only when precedence, reload, rollout, kill
 
 ## Handoff Boundaries
 
-- Route secrets to `secret-configuration-security`, release mutation to `delivery-release-gate`, graph construction to `dependency-wiring-lifecycle`, stale removal to `cleanup-deletion-governance`, experiment semantics to `experience-impact-modeler` or `bigdata-product-extension`, and variant coverage to `quality-test-gate` or `targeted-validation-selection`.
+- Route secrets to `secret-configuration-security`.
+- Route release mutation to `delivery-release-gate`.
+- Route graph construction to `dependency-wiring-lifecycle`.
+- Route stale removal to `cleanup-deletion-governance`.
+- Route experiment semantics to `experience-impact-modeler` or `bigdata-product-extension`.
+- Route variant coverage to `quality-test-gate` or `targeted-validation-selection`.

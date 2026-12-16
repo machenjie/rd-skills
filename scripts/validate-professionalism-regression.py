@@ -611,14 +611,16 @@ def main(argv: list[str] | None = None) -> int:
         args.release_projection or args.require_expert_content_review
     )
     try:
-        expert_panel_storage_statuses = _validate_current_expert_panel_storage(
-            formal=formal_manifest
-        )
-    except (OSError, json.JSONDecodeError, ValidationProblem, ValueError) as exc:
-        print(f"validate-professionalism-regression: ERROR: {exc}", file=sys.stderr)
-        return 1
-    try:
-        reports = _reports(args.reports_dir)
+        if args.release_projection:
+            reports = _reports(args.reports_dir)
+            expert_panel_storage_statuses = _validate_current_expert_panel_storage(
+                formal=True, content_audit=reports["content"]
+            )
+        else:
+            expert_panel_storage_statuses = _validate_current_expert_panel_storage(
+                formal=formal_manifest
+            )
+            reports = _reports(args.reports_dir)
         _validate_fresh_benchmark_report(reports["benchmarks"])
         content_audit_summary = _content_audit_summary(reports["content"])
         ai_readability_summary = _ai_readability_summary(reports["content"])
@@ -6502,9 +6504,13 @@ def _expert_panel_currentness_drift(exc: Exception) -> bool:
     return expert_panel.attestation_currentness_drift(exc)
 
 
-def _validate_current_expert_panel_storage(*, formal: bool) -> dict[str, str]:
+def _validate_current_expert_panel_storage(
+    *, formal: bool, content_audit: dict[str, Any] | None = None
+) -> dict[str, str]:
     """Validate fixed storage and report per-axis currentness."""
 
+    if content_audit is not None and (not formal or not content_audit):
+        raise ValueError("staged content audit requires nonempty formal evidence")
     tracked_paths = _git_tracked_expert_panel_paths()
     if len(tracked_paths) != len(set(tracked_paths)):
         raise ValueError("duplicate tracked Expert Panel inventory path")
@@ -6605,6 +6611,7 @@ def _validate_current_expert_panel_storage(*, formal: bool) -> dict[str, str]:
                     review_id=review_id,
                     decided_on=decided_on,
                     attestation_selector=header,
+                    content_audit=content_audit,
                 )
             )
             if fixed_path != relative:
@@ -6901,7 +6908,7 @@ def _expert_panel_release_manifest(
             {
                 "axis": value.get("axis", axis),
                 "path": relative,
-                "external_sha256": hashlib.sha256(bound.raw).hexdigest(),
+                "external_sha256": bound.sha256,
                 "size_bytes": len(bound.raw),
                 "review_id": value.get("review_id"),
                 "verdict": value.get("verdict"),

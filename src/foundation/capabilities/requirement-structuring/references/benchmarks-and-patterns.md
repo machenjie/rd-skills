@@ -20,7 +20,11 @@ Convert a mechanism request by asking who triggers it, what must already be true
 
 Map each functional requirement to its scenario and verification owner. Map each non-goal to a forbidden artifact/check and each constraint to a metric/control/standard plus specialist gate. Map each dependency to owner/contract/readiness and each assumption to its safety reason plus expiry. Traceability is created before planning, not retrofitted to justify code.
 
-Route response/capacity/SLO constraints to `performance-budgeting` or `reliability-observability-gate`; API/event/client compatibility to `data-api-contract-changer` or `version-compatibility`; identity/data-visibility risk to `security-privacy-gate` or `permission-boundary-modeling`; migration/retention/deletion to data and release owners; external systems to `integration-change-builder`.
+- Route response, capacity and SLO constraints to `performance-budgeting` or `reliability-observability-gate`.
+- Route API, event and client compatibility to `data-api-contract-changer` or `version-compatibility`.
+- Route identity and data visibility risk to `security-privacy-gate` or `permission-boundary-modeling`.
+- Route migration, retention and deletion to data and release owners.
+- Route external systems to `integration-change-builder`.
 
 ## Evidence And Proof Limits
 

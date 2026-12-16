@@ -101,10 +101,17 @@ class ProfessionalSchema3ClosedFieldMigrationContractTests(unittest.TestCase):
             artifact_path=None,
             validate_baseline=False,
         )
+        projected = PANEL._professional_v2_projection_from_v3(packet)
         self.assertEqual(
-            PANEL._professional_v2_projection_from_v3(packet),
+            projected,
             PANEL._professional_v2_projection_from_v3(copy.deepcopy(packet)),
         )
+        registry = packet["professional_targets"][0]["registry"]
+        legacy_registry = projected["professional_targets"][0]["registry"]
+        self.assertIsNot(legacy_registry, registry)
+        self.assertEqual(registry, legacy_registry)
+        legacy_registry.clear()
+        self.assertTrue(registry)
         self.assertEqual(
             sorted(
                 target["skill_id"]
@@ -1098,6 +1105,11 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
         self.assertNotIn(isolated_name, sys.modules)
 
     def _semantic_grounding_fixture(self) -> tuple[dict, dict]:
+        return copy.deepcopy(self._semantic_grounding_seed())
+
+    @staticmethod
+    @functools.lru_cache(maxsize=1)
+    def _semantic_grounding_seed() -> tuple[dict, dict]:
         # Adjacent grounding checks require distinct target/candidate source
         # vocabularies; identical synthetic bodies cannot supply that boundary.
         packet = _bootstrap_packet()
@@ -1603,6 +1615,8 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                         packet_sha256,
                         voter=voter,
                         skill_ids=fresh_ids,
+                        correction_skill=fresh_ids[0] if voter == 1 else None,
+                        correction_criterion="erroneous-rules",
                     )
                     ballot["schema_version"] = (
                         PANEL.PROFESSIONAL_COMPLETENESS_INCREMENTAL_SCHEMA_VERSION
@@ -1744,8 +1758,113 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                         origin_candidate_material_bindings={},
                     )
 
+                prior = PANEL._load_professional_v3_baseline(
+                    decision_path,
+                    validation_root=validation_root,
+                    forbidden_paths=set(),
+                )
+                self._assert_mixed_successor(
+                    prior, baseline, bindings, plan_carries, disputed=fresh_ids[0]
+                )
+                # A checkpoint still needs the original bytes to recompute
+                # the immediate predecessor's compact origins.
+                fixed.write_bytes(fixed_attestation_bytes + b"\n")
+                with self.assertRaisesRegex(
+                    PANEL.PanelReviewError, "baseline attestation selector is stale"
+                ):
+                    PANEL._load_professional_v3_baseline(
+                        decision_path,
+                        validation_root=validation_root,
+                        forbidden_paths=set(),
+                        validate_evidence=False,
+                    )
+
+    def _assert_mixed_successor(
+        self, prior: dict, baseline: dict, bindings: dict, plan_carries: dict,
+        *, disputed: str,
+    ) -> None:
+        """Preserve both direct origins while reopening the disputed target."""
+
+        rows = prior["record"]["professional_decisions"]
+        self.assertEqual(
+            "unresolved-professional-disagreement",
+            prior["dependencies"][disputed]["final_disposition"],
+        )
+        successor = PANEL._professional_v3_review_plan(
+            current_bindings=bindings,
+            review_contract_fingerprint=prior["record"]["review_contract_fingerprint"],
+            baseline_state=prior,
+        )
+        self.assertEqual(
+            [{"skill_id": disputed, "reason_codes": ["prior-final-not-accepted"]}],
+            successor["fresh_targets"],
+        )
+        self.assertEqual(
+            {"decision": prior["decision_ref"], "packet": prior["packet_ref"]},
+            successor["baseline"],
+        )
+        self.assertNotIn("attestation", prior)
+        next_carries = {
+            row["skill_id"]: row for row in successor["carried_targets"]
+        }
+        self.assertEqual(set(bindings) - {disputed}, set(next_carries))
+        for skill_id, original in plan_carries.items():
+            self.assertEqual(original, next_carries[skill_id])
+        for row in rows:
+            if row["skill_id"] not in plan_carries and row["skill_id"] != disputed:
+                carry = next_carries[row["skill_id"]]
+                self.assertEqual(prior["decision_ref"], carry["origin_decision"])
+                self.assertEqual(
+                    row["target_decision_fingerprint"],
+                    carry["origin_target_decision_fingerprint"],
+                )
+
+        added_id = next(
+            skill_id for skill_id in plan_carries
+            if prior["dependencies"][skill_id]["reviewer_added_candidate_ids_union"]
+        )
+        added = prior["dependencies"][added_id]["reviewer_added_candidate_ids_union"]
+        catalog = baseline["attestation"]["dependency_material_catalog"]
+        self.assertEqual(
+            {candidate: catalog[candidate] for candidate in added},
+            prior["origins"][added_id]["reviewer_added_candidate_material_bindings"],
+        )
+        authority = next_carries[added_id]
+        reference = authority["origin_attestation"]
+        digest = authority["origin_verdict_digest"]
+        resolve = functools.partial(
+            PANEL._professional_v3_attested_origin,
+            skill_id=added_id,
+            reference=reference,
+            verdict_digest=digest,
+        )
+        state = {"baseline_state": prior}
+        self.assertEqual(baseline["origins"][added_id], resolve(state))
+        for field, value in (
+            ("path", "another.json"),
+            ("axis", "readability"),
+            ("kind", PANEL.PROFESSIONAL_COMPLETENESS_DECISION_KIND),
+            ("review_id", "another-round"),
+            ("sha256", "0" * 64),
+        ):
+            with self.subTest(field=field), self.assertRaises(PANEL.PanelReviewError):
+                resolve(state, reference={**reference, field: value})
+        with self.assertRaises(PANEL.PanelReviewError):
+            resolve(state, verdict_digest="0" * 64)
+        with self.assertRaises(PANEL.PanelReviewError):
+            resolve(state, skill_id=disputed)
+        with self.assertRaises(PANEL.PanelReviewError):
+            resolve({"baseline_state": None})
+
     def test_schema3_semantic_grounding_positive_control(self) -> None:
         vote, materials = self._semantic_grounding_fixture()
+        other_vote, other_materials = self._semantic_grounding_fixture()
+        self.assertEqual((vote, materials), (other_vote, other_materials))
+        skill_id = vote["evidence_anchors"][0]["skill_id"]
+        other_vote["criteria"].clear()
+        other_materials[skill_id].clear()
+        self.assertTrue(vote["criteria"])
+        self.assertTrue(materials[skill_id])
         PANEL._validate_professional_v3_semantic_grounding(
             vote,
             materials_by_skill=materials,

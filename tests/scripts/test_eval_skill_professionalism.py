@@ -208,8 +208,22 @@ Role text.
                     row["evidence_case_ids"]["negative_route"]
                 )
                 behavior_case_ids.extend(row["evidence_case_ids"]["behavior"])
-        self.assertEqual(36, len(positive_case_ids))
-        self.assertEqual(36, len(set(positive_case_ids)))
+        ai_cases = by_name["ai-product-extension"]["evidence_case_ids"]
+        for effect, case_ids, previous, suffixes in (
+            ("positive_route", positive_case_ids, 36, ("mechanism", "paraphrase")),
+            ("negative_route", negative_case_ids, 19, ("unchanged",)),
+        ):
+            expansion = {
+                f"expansion-{area}-{suffix}"
+                for area in ("inference", "ml", "rag")
+                for suffix in suffixes
+            }
+            self.assertEqual(
+                expansion,
+                {case for case in ai_cases[effect] if case.startswith("expansion-")},
+            )
+            self.assertEqual(previous, len(set(case_ids) - expansion))
+            self.assertEqual(previous + len(expansion), len(case_ids))
         added_case_ids = (
             "t2b-preparation-payment",
             "t2b-dedicated-payment-analysis",
@@ -223,8 +237,6 @@ Role text.
                 for case_id in added_case_ids
             },
         )
-        self.assertEqual(19, len(negative_case_ids))
-        self.assertEqual(19, len(set(negative_case_ids)))
         self.assertEqual(6, len(behavior_case_ids))
         self.assertEqual(6, len(set(behavior_case_ids)))
 

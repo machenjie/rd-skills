@@ -1098,32 +1098,45 @@ def _canonical_json_sha256(value: object) -> str:
     ).hexdigest()
 
 
-def _path_record(path: Path, *, root: Path, label: str) -> dict[str, str]:
+def _review_material_record(
+    path: Path, *, root: Path, label: str
+) -> dict[str, Any]:
+    """Bind the reviewed text and its digest to one stable read."""
+
     resolved_root = root.resolve()
     resolved = path.resolve()
     try:
         relative = resolved.relative_to(resolved_root).as_posix()
     except ValueError as exc:
         raise PanelReviewError(f"{label} escapes the repository") from exc
-    if not resolved.is_file():
-        raise PanelReviewError(f"{label} is missing: {relative}")
-    return {"path": relative, "sha256": hashlib.sha256(resolved.read_bytes()).hexdigest()}
-
-
-def _review_material_record(
-    path: Path, *, root: Path, label: str
-) -> dict[str, Any]:
-    """Bind complete UTF-8 review material while retaining a stable file digest."""
-
-    record = _path_record(path, root=root, label=label)
     try:
-        content = path.resolve().read_text(encoding="utf-8")
+        initial = resolved.lstat()
+        if not stat.S_ISREG(initial.st_mode):
+            raise PanelReviewError(f"{label} is missing: {relative}")
+        identity = reviewer_manifest._file_identity(initial)
+        with resolved.open("rb") as stream:
+            if reviewer_manifest._file_identity(os.fstat(stream.fileno())) != identity:
+                raise PanelReviewError(f"{label} changed before reading")
+            raw = stream.read()
+            after = os.fstat(stream.fileno())
+        if (
+            len(raw) != initial.st_size
+            or reviewer_manifest._file_identity(after) != identity
+            or reviewer_manifest._file_identity(resolved.lstat()) != identity
+            or path.resolve() != resolved
+        ):
+            raise PanelReviewError(f"{label} changed during reading")
+        content = raw.decode("utf-8")
+    except FileNotFoundError as exc:
+        raise PanelReviewError(f"{label} is missing: {relative}") from exc
     except (OSError, UnicodeError) as exc:
         raise PanelReviewError(f"{label} is not readable UTF-8") from exc
-    if hashlib.sha256(content.encode("utf-8")).hexdigest() != record["sha256"]:
-        raise PanelReviewError(f"{label} UTF-8 content does not match its byte digest")
+    # Universal-newline decoding previously rejected any byte-changing CR normalization.
+    if "\r" in content:
+        raise PanelReviewError(f"{label} UTF-8 content must use LF line endings")
     return {
-        **record,
+        "path": relative,
+        "sha256": hashlib.sha256(raw).hexdigest(),
         "line_count": len(content.splitlines()),
         "content": content,
     }
@@ -10410,9 +10423,9 @@ def _professional_v2_projection_from_v3(
     panel_contract["adjacency_contract"][
         "required_candidate_selection"
     ] = copy.deepcopy(historical_selection)
-    projected_targets = []
-    for target in base_targets:
-        projected = copy.deepcopy(target)
+    # _professional_v3_base_targets already owns a deep copy of each target.
+    projected_targets = base_targets
+    for projected in projected_targets:
         projected["package_fingerprint"] = (
             _canonical_json_sha256(
                 professional_carry.professional_candidate_material_binding(
@@ -10422,7 +10435,6 @@ def _professional_v2_projection_from_v3(
             if "entry_fingerprint" not in projected["registry"]
             else _canonical_json_sha256(projected)
         )
-        projected_targets.append(projected)
     return {
         "schema_version": PROFESSIONAL_COMPLETENESS_SCHEMA_VERSION,
         "kind": PROFESSIONAL_COMPLETENESS_PACKET_KIND,
@@ -10642,6 +10654,14 @@ def _artifact_reference_shape(
             normalized, expected_kind=expected_kind, label=label
         )
     return normalized
+
+
+def _is_professional_attestation_reference(value: object) -> bool:
+    return (
+        isinstance(value, dict)
+        and value.get("kind")
+        == panel_attestation.PROFESSIONAL_COMPLETENESS_ATTESTATION_KIND
+    )
 
 
 def _professional_attestation_reference_shape(
@@ -10983,7 +11003,7 @@ def _professional_v3_review_plan(
         if baseline_state is None:
             raise PanelReviewError("carry plan lacks a validated baseline")
         origin = baseline_state["origins"][skill_id]
-        if "attestation_ref" in baseline_state:
+        if "attestation_ref" in origin:
             carried_targets.append(
                 {
                     "skill_id": skill_id,
@@ -11284,6 +11304,12 @@ def _load_professional_attestation_baseline(
                 "origin_verdict_digest"
             ],
             "finding": copy.deepcopy(row),
+            "reviewer_added_candidate_material_bindings": {
+                candidate_id: attestation["dependency_material_catalog"][candidate_id]
+                for candidate_id in dependencies[skill_id][
+                    "reviewer_added_candidate_ids_union"
+                ]
+            },
         }
     return {
         "attestation_ref": reference,
@@ -11300,6 +11326,33 @@ def _load_professional_attestation_baseline(
         ],
         "attestation": attestation,
     }
+
+
+def _professional_v3_attested_origin(
+    state: dict[str, Any],
+    *,
+    skill_id: str,
+    reference: dict[str, str],
+    verdict_digest: str,
+) -> dict[str, Any]:
+    """Resolve only the compact origin authenticated by this packet's lineage."""
+
+    baseline = state.get("baseline_state")
+    if not isinstance(baseline, dict):
+        raise PanelReviewError("schema-3 carried attestation origin is unavailable")
+    origin = baseline.get("origins", {}).get(skill_id)
+    if (
+        not isinstance(origin, dict)
+        or origin.get("attestation_ref") != reference
+        or origin.get("origin_verdict_digest") != verdict_digest
+        or origin["finding"]["skill_id"] != skill_id
+        or origin["finding"]["provenance"]["origin"]["origin_verdict_digest"]
+        != verdict_digest
+    ):
+        raise PanelReviewError(
+            f"schema-3 carried attestation origin is stale: {skill_id}"
+        )
+    return origin
 
 
 def prepare_professional_completeness_packet_v3(
@@ -13808,11 +13861,7 @@ def _professional_v3_validate_decision_projection(
                     f"schema-3 carried target provenance is stale: {skill_id}"
                 )
             origin_reference = provenance.get("origin_decision")
-            if (
-                isinstance(origin_reference, dict)
-                and origin_reference.get("kind")
-                == panel_attestation.PROFESSIONAL_COMPLETENESS_ATTESTATION_KIND
-            ):
+            if _is_professional_attestation_reference(origin_reference):
                 _professional_attestation_reference_shape(
                     origin_reference,
                     label=f"schema-3 carried target origin {skill_id}",
@@ -14737,39 +14786,20 @@ def aggregate_professional_completeness_ballot_paths_v3(
     for plan_row in state["plan"]["carried_targets"]:
         skill_id = plan_row["skill_id"]
         if "origin_attestation" in plan_row:
-            baseline_state = state.get("baseline_state")
-            if (
-                not isinstance(baseline_state, dict)
-                or "attestation_ref" not in baseline_state
-            ):
-                raise PanelReviewError(
-                    "schema-3 carried attestation origin is unavailable"
-                )
-            origin_state = baseline_state["origins"].get(skill_id)
-            if (
-                not isinstance(origin_state, dict)
-                or origin_state.get("attestation_ref")
-                != plan_row["origin_attestation"]
-                or origin_state.get("origin_verdict_digest")
-                != plan_row["origin_verdict_digest"]
-            ):
-                raise PanelReviewError(
-                    f"schema-3 carried attestation origin is stale: {skill_id}"
-                )
-            finding = origin_state["finding"]
+            origin_state = _professional_v3_attested_origin(
+                state,
+                skill_id=skill_id,
+                reference=plan_row["origin_attestation"],
+                verdict_digest=plan_row["origin_verdict_digest"],
+            )
             origin = {
-                "target_row": _professional_attestation_origin_row(finding),
+                "target_row": _professional_attestation_origin_row(
+                    origin_state["finding"]
+                ),
                 "decision_ref": plan_row["origin_attestation"],
-                "reviewer_added_candidate_material_bindings": {
-                    candidate_id: baseline_state["attestation"][
-                        "dependency_material_catalog"
-                    ][candidate_id]
-                    for candidate_id in finding["dependency_ids"]
-                    if candidate_id
-                    in finding["result"]["review_dependencies"][
-                        "reviewer_added_candidate_ids_union"
-                    ]
-                },
+                "reviewer_added_candidate_material_bindings": origin_state[
+                    "reviewer_added_candidate_material_bindings"
+                ],
             }
         else:
             origin = _load_professional_v3_fresh_origin_target(
@@ -15134,12 +15164,23 @@ def _load_professional_v3_baseline(
         record,
         validation_mode=validation_mode,
     )
+    # Even at a full-fresh checkpoint, an immediate predecessor with compact
+    # origins needs its authenticated findings to recompute its carried rows.
+    rows = record.get("professional_decisions")
+    if not isinstance(rows, list):
+        raise PanelReviewError("schema-3 professional_decisions must be an array")
+    validate_baseline = validate_evidence or any(
+        isinstance(row, dict)
+        and isinstance(provenance := row.get("provenance"), dict)
+        and _is_professional_attestation_reference(provenance.get("origin_decision"))
+        for row in rows
+    )
     _validate_professional_completeness_decision_record_v3(
         record,
         record_path=canonical_path,
         validation_root=validation_root,
         forbidden_paths=forbidden_paths,
-        validate_packet_baseline=validate_evidence,
+        validate_packet_baseline=validate_baseline,
         invocation_cache=cache,
         validation_mode=validation_mode,
     )
@@ -15148,13 +15189,12 @@ def _load_professional_v3_baseline(
             record,
             validation_root=validation_root,
             forbidden_paths={*forbidden_paths, canonical_path},
-        validate_baseline=False,
-        invocation_cache=cache,
-        validation_mode=validation_mode,
-    )
+            validate_baseline=validate_baseline,
+            invocation_cache=cache,
+            validation_mode=validation_mode,
+        )
     )
     decision_ref = _baseline_ref
-    rows = record["professional_decisions"]
     if [row.get("skill_id") for row in rows] != sorted(
         state["bindings"]
     ):
@@ -15192,8 +15232,23 @@ def _load_professional_v3_baseline(
                 raise PanelReviewError(
                     f"schema-3 carried baseline origin depth is stale: {skill_id}"
                 )
+            reference = provenance.get("origin_decision")
+            digest = _lowercase_sha256(
+                provenance.get("origin_target_decision_fingerprint"),
+                label=f"schema-3 baseline origin {skill_id} fingerprint",
+            )
+            if _is_professional_attestation_reference(reference):
+                origins[skill_id] = _professional_v3_attested_origin(
+                    state,
+                    skill_id=skill_id,
+                    reference=_professional_attestation_reference_shape(
+                        reference, label=f"schema-3 baseline origin {skill_id}"
+                    ),
+                    verdict_digest=digest,
+                )
+                continue
             origin_ref = _artifact_reference_shape(
-                provenance.get("origin_decision"),
+                reference,
                 label=f"schema-3 baseline origin {skill_id}",
                 require_review_id=True,
                 expected_kind=PROFESSIONAL_COMPLETENESS_DECISION_KIND,
@@ -15205,10 +15260,7 @@ def _load_professional_v3_baseline(
                 )
             origins[skill_id] = {
                 "decision_ref": origin_ref,
-                "target_decision_fingerprint": _lowercase_sha256(
-                    provenance.get("origin_target_decision_fingerprint"),
-                    label=f"schema-3 baseline origin {skill_id} fingerprint",
-                ),
+                "target_decision_fingerprint": digest,
             }
         else:
             raise PanelReviewError(
@@ -16899,24 +16951,14 @@ def _professional_attestation_projection_from_decision(
         )
         if (
             provenance["mode"] != "fresh"
-            and isinstance(origin_reference, dict)
-            and origin_reference.get("kind")
-            == panel_attestation.PROFESSIONAL_COMPLETENESS_ATTESTATION_KIND
+            and _is_professional_attestation_reference(origin_reference)
         ):
-            baseline_state = state.get("baseline_state")
-            origin_state = (
-                baseline_state.get("origins", {}).get(skill_id)
-                if isinstance(baseline_state, dict)
-                else None
+            origin_state = _professional_v3_attested_origin(
+                state,
+                skill_id=skill_id,
+                reference=origin_reference,
+                verdict_digest=expected_fingerprint,
             )
-            if (
-                not isinstance(origin_state, dict)
-                or origin_state.get("origin_verdict_digest")
-                != expected_fingerprint
-            ):
-                raise PanelReviewError(
-                    f"professional attested origin is stale: {skill_id}"
-                )
             origin_finding = origin_state["finding"]
             carried = copy.deepcopy(origin_finding)
             carried["provenance"]["mode"] = "carried"
@@ -17559,11 +17601,16 @@ def _current_attestation_validation(
     attestation_selector: dict[str, Any],
     promotion_decision_path: Path | None = None,
     promotion_source_bytes: bytes | None = None,
+    content_audit: dict[str, Any] | None = None,
 ) -> tuple[
     str,
     dict[str, Any],
     Callable[[dict[str, Any]], None],
 ]:
+    if content_audit is not None and (
+        promotion_decision_path is not None or promotion_source_bytes is not None
+    ):
+        raise PanelReviewError("promotion cannot substitute its source audit")
     if panel_kind == PROFESSIONAL_COMPLETENESS_PANEL_KIND:
         if promotion_decision_path is not None:
             if not isinstance(promotion_source_bytes, bytes):
@@ -17646,7 +17693,7 @@ def _current_attestation_validation(
             ),
             "expected_professional_current_bindings": current_authority,
         }, lambda _value: None
-    audit = _json_object(
+    audit = content_audit if content_audit is not None else _json_object(
         ROOT / "reports" / "skill-content-audit.json",
         label="current content audit",
     )

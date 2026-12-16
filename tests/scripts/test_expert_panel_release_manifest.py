@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -207,6 +208,11 @@ class ExpertPanelReleaseManifestTests(unittest.TestCase):
                 )
 
             self.assertEqual(captured_commit, manifest["head_commit"])
+            for artifact in manifest["artifacts"]:
+                self.assertEqual(
+                    hashlib.sha256((repository / artifact["path"]).read_bytes()).hexdigest(),
+                    artifact["external_sha256"],
+                )
             self.assertEqual(
                 [
                     mock.call(relative, commit=captured_commit)

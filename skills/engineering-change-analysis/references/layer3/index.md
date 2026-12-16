@@ -2,9 +2,7 @@
 
 # Layer 3 Reference Index
 
-Discovery and build-validation index only. During task execution, open
-the exact `references/layer3/<name>.md` file named by the capsule directly.
-Do not read this index first or preload it as a catalog.
+Discovery and build checks only. Open assigned files directly. Do not preload this index.
 
 - [repository-context-map](repository-context-map.md)
 - [consumer-impact-analysis](consumer-impact-analysis.md)

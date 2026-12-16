@@ -2127,6 +2127,107 @@ class RenderedContextBudgetTests(unittest.TestCase):
         self.assertEqual(1, len(captured))
         return captured[0]
 
+    def test_frontier_token_reuse_matches_whole_rendering_at_boundaries(self) -> None:
+        def measured(texts):
+            return EVAL._render_signature_tokens(
+                {"components": [{"_text": text} for text in texts]}
+            )
+
+        for left in ("# A.", "trailing\r\n", "x!!!", "x/ ", "<|endoftext|>", "x中文"):
+            for right in ("# B", "next", "<!--", "0", "/", "/a", " ", "\r\n", "", "中文"):
+                texts = [left, right, "last."]
+                rendered = "\n\n".join(text.rstrip() for text in texts)
+                with self.subTest(texts=texts):
+                    self.assertEqual(EVAL.count_o200k_base_tokens(rendered), measured(texts))
+
+        limit = EVAL.CONTEXT_BUDGET_LIMITS["task"]["hard_ceiling"]
+        prefix = "# X.\n\nx"
+        for expected in (limit - 1, limit, limit + 1):
+            suffix = " x" * (expected - EVAL.count_o200k_base_tokens(prefix))
+            self.assertEqual(expected, EVAL.count_o200k_base_tokens(prefix + suffix))
+            self.assertEqual(expected, measured(["# X.", "x" + suffix]))
+
+    def test_frontier_unknown_tokenizer_uses_whole_rendering(self) -> None:
+        self.addCleanup(EVAL._known_frontier_tokenizer.cache_clear)
+        encoding = EVAL._o200k_base_encoding()
+        for name, pattern in (("other", encoding._pat_str), ("o200k_base", "changed")):
+            EVAL._known_frontier_tokenizer.cache_clear()
+            with mock.patch.object(EVAL, "_o200k_base_encoding") as get_encoding, mock.patch.object(
+                EVAL, "count_o200k_base_tokens", wraps=EVAL.count_o200k_base_tokens
+            ) as count:
+                get_encoding.return_value.name = name
+                get_encoding.return_value._pat_str = pattern
+                EVAL._render_signature_tokens(
+                    {"components": [{"_text": "A."}, {"_text": "# B"}]}
+                )
+                count.assert_called_once_with("A.\n\n# B")
+
+    def test_frontier_preserves_complete_mapping_order_and_soft_target_ties(self) -> None:
+        def digest(value):
+            return hashlib.sha256(EVAL._canonical_json_text(value).encode()).hexdigest()
+
+        candidates = {name: {} for name in EVAL.ADMISSIBLE_BUDGET_CLASSES}
+        rows = candidates["task"]
+        for owner, stage, text in (
+            ("owner-2", 1, "x"),
+            ("owner", 2, "x x"),
+            ("owner", 10, "y y"),
+            ("owner", 3, "x"),
+        ):
+            refs = ((owner, "reference.md"),)
+            key = (owner, "task", "main", 1, 1, 0, refs, stage, refs, ())
+            component = EVAL._component("fixture", "input.md", text)
+            rows[key] = {
+                "professional_skill": owner,
+                "selected_layer3": ["shared"],
+                "stage_loaded_references": refs,
+                "components": [component],
+                "render_signature": ((component["kind"], component["sha256"]),),
+            }
+
+        expected = hashlib.sha256()
+        winners = []
+        for key in sorted(rows, key=repr):
+            tokens = rows[key]["components"][0]["tokens"]
+            signature = digest(rows[key]["render_signature"])
+            if tokens > 1:
+                winners.append((tokens, digest(key), signature))
+            record = {
+                "budget_class": "task",
+                "canonical_reduction_key": key,
+                "render_signature_sha256": signature,
+                "tokens": tokens,
+            }
+            expected.update((EVAL._canonical_json_text(record) + "\n").encode())
+
+        with mock.patch.dict(EVAL.CONTEXT_BUDGET_LIMITS["task"], soft_target=1), mock.patch.object(
+            EVAL, "_sha256_text", wraps=EVAL._sha256_text
+        ) as hashed:
+            actual = EVAL._dominance_frontier_projection(
+                canonical_candidates=candidates, authority={}, control_projections={}
+            )
+        self.assertEqual(expected.hexdigest(), actual["mapping_digest"])
+        self.assertEqual(len(rows), actual["mapping_row_count"])
+        role = actual["budget_classes"]["task"]
+        self.assertEqual(2, role["over_target_candidate_count"])
+        self.assertEqual(
+            [{"member": "owner-2", "maximum_tokens": 1}],
+            role["outside"]["professional"],
+        )
+        witness, = role["frontier_witnesses"]["layer3"]
+        self.assertEqual(
+            max(winners),
+            (witness["maximum_tokens"], witness["canonical_reduction_key_sha256"],
+             witness["render_signature_sha256"]),
+        )
+        calls = Counter(call.args[0] for call in hashed.call_args_list)
+        for key, row in rows.items():
+            self.assertEqual(
+                int(row["components"][0]["tokens"] > 1),
+                calls[EVAL._canonical_json_text(key)],
+            )
+            self.assertEqual(1, calls[EVAL._canonical_json_text(row["render_signature"])])
+
     def test_parallel_frontier_preserves_complete_serial_projection(self) -> None:
         arguments = self._small_frontier_arguments()
         exact = EVAL._render_signature_tokens
@@ -2135,7 +2236,11 @@ class RenderedContextBudgetTests(unittest.TestCase):
             for key, candidate in sorted(rows.items(), key=lambda item: repr(item[0])):
                 signature = candidate["render_signature"]
                 if signature not in signature_tokens:
-                    signature_tokens[signature] = exact(candidate)
+                    signature_tokens[signature] = EVAL.count_o200k_base_tokens(
+                        "\n\n".join(
+                            item["_text"].rstrip() for item in candidate["components"]
+                        )
+                    )
                 yield key, candidate, signature_tokens[signature]
 
         with mock.patch.object(EVAL, "_measured_frontier_candidates", side_effect=serial_rows):

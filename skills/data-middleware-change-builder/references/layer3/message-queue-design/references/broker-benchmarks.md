@@ -4,7 +4,7 @@
 
 **Do not load when:** the task is synchronous retry without message/job delivery, or current broker configuration already proves the bounded behavior.
 
-Use current broker/provider documentation and deployed configuration, actual processing time/failure classes, ordering and duplicate consequences, vendor quotas/limits, business recovery objective, and named recovery owner. Only when retry is selected, derive attempts, delay, backoff, jitter, visibility windows, and caps from current evidence; example values are non-normative.
+Use current broker/provider documentation and deployed configuration, actual processing time/failure classes, ordering and duplicate consequences, vendor quotas/limits, business recovery objective, and named recovery owner. From the first attempt, size any visibility timeout or lease and determine renewal needs from processing time and broker limits. Only when retry is selected, derive attempts, delay, backoff, jitter, and caps from current evidence. Example values are non-normative.
 
 ## Broker Decision Questions
 
@@ -26,4 +26,5 @@ Use current broker/provider documentation and deployed configuration, actual pro
 
 - Inspect broker/topic/queue, producer acknowledgement, consumer group/subscription, ordering, retention, visibility/lock, delivery count, terminal routing, and replay configuration actually deployed.
 - Select tests from paths triggered by the actual broker, topology, and effects: duplicate/redelivery, crash before/after effect and acknowledgement, poison/malformed item, ordering blockage, lag/overload, broker outage, replay, and version skew.
+- Where expiry permits redelivery, let the first attempt outlast its visibility timeout or lease with application retries disabled. Force overlap when handlers can run concurrently. Observe redelivery and check each durable effect against the consumer contract. For example, a billing contract may require one charge per operation key and a receipt for each delivery.
 - State provider-limit, production-lag, regional-failover, large-replay, and operator-recovery proof limits of local tests with their owner.

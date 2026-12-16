@@ -22,20 +22,20 @@ Protect access, resources, untrusted content, lifecycle, and cleanup across file
 ## High-Value Rules
 
 - Classify file origin, active-content risk, size and archive exposure, expected consumers, and consequence before selecting extension, MIME, structural, malware, or isolation gates.
-- Enforce tenant and object authorization at upload, download, processing, metadata, and delegated-access boundaries from authenticated server context.
+- Enforce tenant and object authorization at upload, download, processing, metadata, and delegated-access boundaries from authenticated server context. Origin, download, and public-access controls depend on the actual rendering and execution boundary.
+- Constrain direct uploads and approve only the generation actually validated. Authorize reads and derivatives against that immutable version or a write-once copy, with fresh validation for replacements.
 - Select a bounded transfer mechanism from object distribution, memory budget, retry semantics, and provider limits.
 - Validate declared type against an allowed content contract and independent content evidence when a mismatch can change execution, rendering, or parsing risk.
 - Derive signed-access method, object scope, content bounds, expiry, and revocation response from the use case, data sensitivity, current policy, and exposure consequence.
 - Define owned raw, quarantined, processed, retained, and deleted states, including abandoned transfers, failed processing, orphan detection, legal hold, and erasure conflicts where applicable.
 - Isolate active or parser-exposed content at its processing boundary. Object keys and metadata need validation and sanitization for their actual storage or interpretation sinks.
-- Select origin, download, and public-access controls from the actual rendering and execution boundary.
 
 ## Anti-Patterns
 
-- Constrain direct upload and approve only the generation actually validated. Authorize reads and derivatives against that immutable version or a write-once copy, with fresh validation for replacements.
-- Browser content type is advisory; polyglot, archive traversal, expansion, and parser risk require controls selected for the accepted formats.
+- Reusing approval after an object key points to different bytes bypasses validation.
+- Trusting the browser's advisory content type in place of controls for polyglot, archive traversal, expansion, and parser risks in the accepted formats.
 - Processing isolation without bounded resources, credentials, network authority, and failure cleanup leaves the storage boundary exposed.
-- Signed access may remain valid until expiry; incident handling needs a credible containment path for the chosen storage system.
+- Granting signed access without a credible incident containment path for the chosen storage system. Signed access may remain valid until expiry.
 
 ## Stop Conditions
 

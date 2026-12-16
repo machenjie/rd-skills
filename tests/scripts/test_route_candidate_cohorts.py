@@ -2827,6 +2827,73 @@ class RouteCandidateCohortTests(unittest.TestCase):
                     _projected_route(observed)["layer3_skills"],
                 )
 
+    def _assert_integration_implementation(
+        self,
+        observed: dict[str, object],
+        analysis_id: str,
+        analysis_layers: list[str],
+        task_layers: list[str],
+    ) -> None:
+        trace = observed["winner_trace"]
+        owner = "implementation-owner:integration-change-builder"
+        self.assertEqual(
+            [(owner, task_layers), (analysis_id, analysis_layers)],
+            [
+                (candidate["candidate_id"], candidate["layer3_skills"])
+                for candidate in trace["raw_candidates"]
+            ],
+        )
+        self.assertEqual(owner, trace["selected_candidate"]["candidate_id"])
+        self.assertEqual(
+            {
+                "path": "direct",
+                "profile": "task-agent",
+                "primary_skill": "integration-change-builder",
+                "layer3_skills": task_layers,
+                "review_skill": None,
+            },
+            _projected_route(observed),
+        )
+
+    def test_external_integration_implementation_requires_its_own_target(self) -> None:
+        for prompt, requested in (
+            ("Analyze an external integration and update a local driver.", False),
+            ("Update a reference to an external integration contract.", False),
+            ("Update a reference to an external integration shared contract.", False),
+            ("Implement a new external integration adapter.", True),
+            ("Fix our external integration order label mapping.", True),
+            ("Implement an external-integration contract.", True),
+            ("Update a reference to an external integration and implement "
+             "an external integration adapter.", True),
+            ("Implement an accepted external integration contract change.", True),
+        ):
+            with self.subTest(prompt=prompt):
+                families = ORACLE.classify_professional_families(prompt)
+                self.assertEqual(
+                    requested,
+                    any(row["routing_family"] == "integration" for row in families),
+                )
+        for objects, expected in (
+            ("a backend change and an external integration provider callback",
+             {"backend", "integration"}),
+            ("an external integration provider callback and a backend change",
+             {"backend", "integration"}),
+            ("a backend change and a reference to an external integration shared contract",
+             {"backend"}),
+        ):
+            with self.subTest(objects=objects):
+                matches = ORACLE.classify_professional_families(f"Implement {objects}.")
+                self.assertEqual(expected, {row["routing_family"] for row in matches})
+        observed = ORACLE.route_with_trace(
+            "Implement an external integration timeout and contract change.",
+            main_execution=_test_main_execution(self._testMethodName),
+        )
+        self._assert_integration_implementation(
+            observed, "external-integration-analysis",
+            ["consumer-impact-analysis", "failure-contract-design"],
+            ["contract-testing"],
+        )
+
     def test_external_integration_prefix_action_stays_clause_local(
         self,
     ) -> None:
@@ -2837,12 +2904,14 @@ class RouteCandidateCohortTests(unittest.TestCase):
                 "consumer",
                 "external-integration-consumer-impact-analysis",
                 ["consumer-impact-analysis"],
+                [],
             ),
             "failure": (
                 "Update an external integration failure contract.",
                 "failure",
                 "external-integration-failure-contract-analysis",
                 ["failure-contract-design"],
+                ["contract-testing", "failure-contract-design"],
             ),
             "reliability": (
                 "Change an external integration degradation behavior.",
@@ -2852,6 +2921,7 @@ class RouteCandidateCohortTests(unittest.TestCase):
                     "degradation-circuit-breaking",
                     "observability",
                 ],
+                [],
             ),
         }
         for label, (
@@ -2859,6 +2929,7 @@ class RouteCandidateCohortTests(unittest.TestCase):
             expected_concern,
             expected_candidate,
             expected_layer3,
+            task_layer3,
         ) in cases.items():
             with self.subTest(label=label):
                 records = (
@@ -2877,18 +2948,8 @@ class RouteCandidateCohortTests(unittest.TestCase):
                         f"{self._testMethodName}:{label}"
                     ),
                 )
-                self.assertEqual(
-                    [expected_candidate],
-                    [
-                        candidate["candidate_id"]
-                        for candidate in observed[
-                            "winner_trace"
-                        ]["raw_candidates"]
-                    ],
-                )
-                self.assertEqual(
-                    expected_layer3,
-                    _projected_route(observed)["layer3_skills"],
+                self._assert_integration_implementation(
+                    observed, expected_candidate, expected_layer3, task_layer3
                 )
 
     def test_external_integration_local_subject_terminates_session(
@@ -3218,18 +3279,11 @@ class RouteCandidateCohortTests(unittest.TestCase):
                         f"{self._testMethodName}:{nominal}"
                     ),
                 )
-                self.assertEqual(
-                    ["external-integration-failure-contract-analysis"],
-                    [
-                        candidate["candidate_id"]
-                        for candidate in observed[
-                            "winner_trace"
-                        ]["raw_candidates"]
-                    ],
-                )
-                self.assertEqual(
+                self._assert_integration_implementation(
+                    observed,
+                    "external-integration-failure-contract-analysis",
                     ["failure-contract-design"],
-                    _projected_route(observed)["layer3_skills"],
+                    ["contract-testing", "failure-contract-design"],
                 )
 
         prompt = (
@@ -3538,6 +3592,14 @@ class RouteCandidateCohortTests(unittest.TestCase):
                         f"{self._testMethodName}:{label}"
                     ),
                 )
+                if label == "deployment":
+                    self._assert_integration_implementation(
+                        observed,
+                        "reliability-signal-analysis",
+                        ["degradation-circuit-breaking", "observability"],
+                        [],
+                    )
+                    continue
                 self.assertEqual(
                     ["reliability-signal-analysis"],
                     [
@@ -3632,6 +3694,14 @@ class RouteCandidateCohortTests(unittest.TestCase):
                         f"{self._testMethodName}:{label}"
                     ),
                 )
+                if label == "modifier-outside-session":
+                    self._assert_integration_implementation(
+                        observed,
+                        "reliability-signal-analysis",
+                        ["degradation-circuit-breaking", "observability"],
+                        [],
+                    )
+                    continue
                 self.assertEqual(
                     ["reliability-signal-analysis"],
                     [
@@ -7400,6 +7470,10 @@ class RouteCandidateCohortTests(unittest.TestCase):
             "frontend-change-builder",
             "installed-client-change-builder",
             "integration-change-builder",
+            "library-tool-product-builder",
+            "platform-infrastructure-change-builder",
+            "quality-test-gate",
+            "reliability-observability-gate",
             "security-privacy-gate",
         }
         self.assertEqual(
@@ -7413,14 +7487,14 @@ class RouteCandidateCohortTests(unittest.TestCase):
         for owner in expected_owners:
             with self.subTest(owner=owner):
                 self.assertIn(domain, layer3_by_primary[owner])
-        self.assertNotIn(domain, layer3_by_primary["quality-test-gate"])
+        self.assertNotIn(domain, layer3_by_primary["repository-tooling-change-builder"])
         self.assertNotIn(
-            "quality-test-gate",
+            "repository-tooling-change-builder",
             domain_authority["domains_by_name"][domain]["used_by"],
         )
         incompatible = _activation_v2_139b_fixed_candidate(
             "activation-v2-139b-incompatible-ai",
-            primary_skill="quality-test-gate",
+            primary_skill="repository-tooling-change-builder",
             profile="task-agent",
             path="direct",
             review_skill="ai-code-review-refactor",
@@ -7502,6 +7576,14 @@ class RouteCandidateCohortTests(unittest.TestCase):
                 "Implement an accepted browser frontend component where prompt "
                 "content enters model context and changes generated summary "
                 "behavior.",
+                "frontend-change-builder",
+                ["ai-product-extension"],
+            ),
+            (
+                "frontend-streaming",
+                "Implement an accepted browser frontend component where prompt "
+                "content enters model context and changes generated summary "
+                "behavior for a streaming response.",
                 "frontend-change-builder",
                 [
                     "ai-product-extension",
@@ -8932,6 +9014,7 @@ class RouteCandidateCohortTests(unittest.TestCase):
         foundations = [
             "permission-boundary-modeling",
             "threat-modeling",
+            "minimal-correct-implementation",
             "regression-testing",
         ]
         context = {
@@ -8943,7 +9026,7 @@ class RouteCandidateCohortTests(unittest.TestCase):
                 "permission-boundary-modeling",
                 "threat-modeling",
             ],
-            "support_foundations": ["minimal-correct-implementation"],
+            "support_foundations": ["minimal-correct-implementation", "refactoring"],
             "review_regression": True,
         }
         candidate = _activation_v2_139c_candidate(
@@ -8975,12 +9058,12 @@ class RouteCandidateCohortTests(unittest.TestCase):
             candidate["eligible_foundation_layer3_skills"],
         )
         self.assertNotIn(
-            "minimal-correct-implementation",
+            "refactoring",
             candidate["eligible_foundation_layer3_skills"],
             "[activation-v2-139c-review-risk-filter] support Foundations "
             "outside the risk owner's authority must remain local exclusions",
         )
-        self.assertEqual(3, len(candidate["eligible_layer3_skills"]))
+        self.assertEqual(4, len(candidate["eligible_layer3_skills"]))
         self.assertNotIn("layer3_overflow", candidate)
 
     def test_139c_build_strips_only_reserved_spoof_values(self) -> None:
@@ -9060,9 +9143,18 @@ class RouteCandidateCohortTests(unittest.TestCase):
         self,
     ) -> None:
         task_id = "activation-v2-139c-marker-winner"
+        prefix = "Select regression tests and validate final changed paths where a "
+        authorized = ORACLE.route_with_trace(
+            prefix + "model decision has delegated authority.",
+            main_execution=_test_main_execution("activation-v2-139c-ai-authorized"),
+        )["winner_trace"]["selected_candidate"]
+        self.assertEqual("implementation-owner:quality-test-gate", authorized["candidate_id"])
+        self.assertEqual(
+            ["ai-product-extension", "regression-testing"],
+            authorized["layer3_skills"],
+        )
         observed = ORACLE.route_with_trace(
-            "Select regression tests and validate final changed paths where a "
-            "model decision has delegated authority.",
+            prefix + "payment refund changes ledger state.",
             main_execution=_test_main_execution(task_id),
         )
         trace = observed["winner_trace"]
@@ -9080,9 +9172,9 @@ class RouteCandidateCohortTests(unittest.TestCase):
         ]
         self.assertEqual(
             [
-                "domain-layer3-incompatible:ai-product-extension:"
+                "domain-layer3-incompatible:payment-trading-extension:"
                 "professional-layer3",
-                "domain-layer3-incompatible:ai-product-extension:reciprocity",
+                "domain-layer3-incompatible:payment-trading-extension:reciprocity",
             ],
             marker_evidence,
             "[activation-v2-139c-marker-order] incompatibility markers must "
@@ -9160,7 +9252,7 @@ class RouteCandidateCohortTests(unittest.TestCase):
             candidate_type="automatic-implementation-owner",
             precedence=4,
             primary_skill="quality-test-gate",
-            domains=["ai-product-extension"],
+            domains=["payment-trading-extension"],
             routing_family="test-validation",
             evidence=["ordinary-owner-evidence"],
         )
@@ -9194,7 +9286,7 @@ class RouteCandidateCohortTests(unittest.TestCase):
         incompatible = _activation_v2_139c_fixed_candidate(
             "a-incompatible-source",
             primary_skill="quality-test-gate",
-            domains=["ai-product-extension"],
+            domains=["payment-trading-extension"],
             evidence=["ordinary-a-evidence"],
         )
         compatible = _activation_v2_139c_fixed_candidate(
@@ -9400,7 +9492,7 @@ class RouteCandidateCohortTests(unittest.TestCase):
                 "unit-testing",
                 "integration-testing",
             ],
-            domains=["ai-product-extension"],
+            domains=["payment-trading-extension"],
             routing_family="test-validation",
             evidence=["ordinary-overflow-evidence"],
         )

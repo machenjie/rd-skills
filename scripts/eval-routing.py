@@ -27,7 +27,6 @@ from deterministic_route_oracle import (
 from validation_utils import (
     CORE_CONTRACTS,
     ValidationProblem,
-    authoritative_build_input_snapshot,
     decision_eval_authority,
     fail_many,
     layer3_selector_authority,
@@ -38,7 +37,6 @@ from validation_utils import (
     load_yaml_file,
     professional_automatic_routing_policy_fingerprint,
     report_output_paths,
-    runtime_asset_build_identity,
     validate_main_assignment,
 )
 
@@ -68,18 +66,6 @@ EVIDENCE_LIMITATIONS = (
     "Fixture agreement does not prove real-host accuracy or the installed user experience.",
     "Prompt matching is a deterministic regression oracle, not a learned or production router.",
 )
-def _authoritative_build_identity() -> str:
-    """Capture one source-bound build identity for a public evaluation."""
-
-    try:
-        return runtime_asset_build_identity(
-            authoritative_build_input_snapshot(ROOT).get("sha256")
-        )
-    except ValueError as exc:
-        raise ValidationProblem(
-            "authoritative build input snapshot sha256 must be 64 lowercase hex"
-        ) from exc
-
 
 def evaluate_decision_document(document: object, authority=None) -> dict[str, Any]:
     """Exercise adjacent behavioral cases against the real routing oracle."""
@@ -115,12 +101,8 @@ def evaluate_decision_document(document: object, authority=None) -> dict[str, An
     return {"schema_version": 1, "status": "fail" if errors else "pass", "case_count": len(results), "passed_count": sum(row["passed"] for row in results), "results": results, "errors": errors}
 
 
-def _evaluate_decision_cases(cases_path: Path, *, authority=None, build_identity=None) -> dict[str, Any]:
-    return evaluate_decision_document(load_yaml_file(cases_path), authority)
-
-
 def evaluate_decision_cases(cases_path: Path = DECISION_CASES, *, authority=None) -> dict[str, Any]:
-    return _evaluate_decision_cases(cases_path, authority=authority)
+    return evaluate_decision_document(load_yaml_file(cases_path), authority)
 
 
 def _compatibility_projection(
@@ -766,25 +748,6 @@ def evaluate_routes(
 ) -> dict[str, Any]:
     """Evaluate current deterministic routes without writing tracked reports."""
 
-    return _evaluate_routes(
-        cases_path,
-        _validate_capability_matrix=_validate_capability_matrix,
-        _validate_boundary_relations=_validate_boundary_relations,
-        professional_registry=professional_registry,
-        build_identity=_authoritative_build_identity(),
-    )
-
-
-def _evaluate_routes(
-    cases_path: Path,
-    *,
-    _validate_capability_matrix: bool,
-    _validate_boundary_relations: bool,
-    professional_registry: object | None,
-    build_identity: str,
-) -> dict[str, Any]:
-    """Evaluate routes under one required source-bound build identity."""
-
     decision_authority = decision_eval_authority(CORE_CONTRACTS)
     compatibility_baseline: dict[str, int] = {}
     compatibility_errors: list[str] = []
@@ -855,11 +818,7 @@ def _evaluate_routes(
             "results": [],
             "errors": errors,
         }
-    decision_eval = _evaluate_decision_cases(
-        DECISION_CASES,
-        authority=decision_authority,
-        build_identity=build_identity,
-    )
+    decision_eval = evaluate_decision_cases(DECISION_CASES, authority=decision_authority)
     errors: list[str] = [*compatibility_errors, *decision_eval["errors"]]
     cases_data = load_yaml_file(cases_path)
     pro_data = (
@@ -1069,12 +1028,11 @@ def _evaluate_routes(
         capability_results = (
             results
             if cases_path.resolve() == CAPABILITY_CASES.resolve()
-            else _evaluate_routes(
+            else evaluate_routes(
                 CAPABILITY_CASES,
                 _validate_capability_matrix=False,
                 _validate_boundary_relations=False,
                 professional_registry=professional_registry,
-                build_identity=build_identity,
             )["results"]
         )
         errors.extend(

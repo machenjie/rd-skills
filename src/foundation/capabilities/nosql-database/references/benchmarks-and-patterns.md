@@ -31,4 +31,11 @@ Use representative maximum-size items and skewed key distributions, old/new sche
 
 Reject store-first design, low-cardinality hot keys, unversioned documents, and index or projection reads used for immediate correctness without the invariant-required consistency or authoritative revalidation. Also reject authoritative data in an eviction-prone cache by default, unowned denormalization, and scans hidden behind convenient APIs.
 
-Route source modeling to `data-model-design`, migration to `data-migration-design`, cross-boundary consistency to `transaction-consistency`, search/OLAP to `search-analytics-design`, cache-only needs to `cache-design`, capacity to `performance-budgeting`, and recovery/operations to `backup-recovery` or `reliability-observability-gate`.
+- Route source modeling to `data-model-design`.
+- Route migration to `data-migration-design`.
+- Route cross-boundary consistency to `transaction-consistency`.
+- Route search and OLAP to `search-analytics-design`.
+- Route cache-only needs to `cache-design`.
+- Route capacity to `performance-budgeting`.
+- Route protected state recovery to `backup-recovery`.
+- Route operational recovery and other operational concerns to `reliability-observability-gate`.

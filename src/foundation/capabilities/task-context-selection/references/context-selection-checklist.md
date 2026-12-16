@@ -9,6 +9,13 @@ Use this checklist for one current decision, including resumed work, not for dow
 - When the context budget forces a choice, state the context-budget tradeoff, displaced evidence, and residual uncertainty.
 - Return selected context, excluded context, refresh triggers, omissions, uncertainty, and residual risk.
 
+## Incremental validity
+
+- Bind facts to their source contents, effective build inputs, dependent decisions and checks.
+- Look for changed consumers, config, registrations and upstream semantics as well as edited files. Recheck critical contents even when HEAD and the dirty path list match.
+- Refresh invalidated facts and dependents. Reuse unrelated verified evidence. Without a reliable comparison, reread the smallest current source slice that settles the question.
+- Filter tool output locally. Preserve authoritative constraints and affected failure paths before keeping history or narrative.
+
 ## Resuming Interrupted Work
 
 For the resumed decision, reconstruct the relevant conversation and

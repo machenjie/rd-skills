@@ -19,4 +19,5 @@ Use this reference when reliability closure depends on runtime evidence, operati
 - Every accepted evidence item names command or validator, report/dashboard/log artifact, exit code when runnable, freshness, and the exact reliability claim it proves.
 - Every evidence item also states what it does not prove: peak traffic, rare dependency behavior, live rollback success, long-tail cost, or recovery under incident pressure.
 - Prefer existing load/profile/query tools, dashboards, alert queries, runbooks, and incident reports before adding new instrumentation or support code.
-- Do not accept a dashboard screenshot alone unless the dashboard itself is the reviewed artifact; pair it with the query, alert rule, report export, or bounded command slice when possible.
+- Do not accept a dashboard screenshot alone unless the dashboard itself is the reviewed artifact.
+- Pair the screenshot with the query, alert rule, report export, or bounded command slice when possible.

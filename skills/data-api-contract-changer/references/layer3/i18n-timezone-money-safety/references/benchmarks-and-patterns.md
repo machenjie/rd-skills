@@ -23,9 +23,11 @@ Runtime CLDR/ICU/tzdata/currency/message-format versions come from the built/dep
 | Recurrence | Rule + local time + IANA zone + gap/overlap/tzdata-change policy. | Reusing one UTC instant/offset across DST. |
 | Duration/deadline/reporting period | Explicit unit/clock/calendar/timezone and boundary inclusivity. | Server-local “today,” wall-clock duration math, or ambiguous month/day boundaries. |
 
-For nonexistent local times, choose rejection or shift behavior from the product contract.
-For ambiguous local times, choose earlier or later behavior from that contract.
-Do not hide either choice in a library default.
+For nonexistent local times, follow the product’s gap policy. It may reject the input, shift it, or skip a scheduled occurrence.
+For ambiguous local times, follow the product contract. It may reject the input, require explicit disambiguation, or select the earlier or later instant.
+When disambiguation is required, verify that the input, such as an explicit offset, selects exactly one candidate for that local time and zone.
+Return no instant on rejection or if required details are missing, invalid, or conflicting. Escalate unknown zones or policies without selecting an instant.
+Do not let library defaults resolve gaps or overlaps.
 Test target-market DST gaps and overlaps, relevant odd offsets, date-only stability, and deployed tzdata compatibility.
 
 ## Money And Numeric Semantics

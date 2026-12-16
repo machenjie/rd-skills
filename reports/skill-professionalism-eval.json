@@ -883,11 +883,11 @@
       ],
       "trigger_signals": [
         "engineering question, analysis, diagnosis, implementation, repair, review, validation, or release request",
-        "work benefits from bounded role separation or independent review"
+        "the main session is asked to coordinate work through subagents"
       ],
       "anti_trigger_signals": [
         "task already belongs to one dispatched analysis, task, or review agent",
-        "the current assignment already specifies the role prompt and route"
+        "the current assignment already specifies the logical role and route"
       ],
       "layer3_candidates": [],
       "line_count": 39,
@@ -1460,7 +1460,14 @@
         "error-code-design",
         "i18n-timezone-money-safety",
         "model-boundary-mapping",
-        "sdk-library-contract-design"
+        "sdk-library-contract-design",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism",
+        "failure-contract-design"
       ],
       "line_count": 71,
       "decision_rule_count": 5,
@@ -1528,7 +1535,15 @@
         "numerical-correctness",
         "realtime-media-extension",
         "game-simulation-extension",
-        "graphics-compute-extension"
+        "graphics-compute-extension",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism",
+        "language-runtime-selection",
+        "failure-contract-design"
       ],
       "line_count": 74,
       "decision_rule_count": 2,
@@ -1634,7 +1649,12 @@
         "graphics-compute-extension",
         "scientific-computing-extension",
         "data-format-contract-usage",
-        "dart-professional-usage"
+        "dart-professional-usage",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "code-clarity-maintainability",
+        "code-element-professionalism",
+        "language-runtime-selection"
       ],
       "line_count": 69,
       "decision_rule_count": 3,
@@ -1703,7 +1723,14 @@
         "dependency-vulnerability-scanning",
         "message-queue-design",
         "saas-product-extension",
-        "commerce-fulfillment-extension"
+        "commerce-fulfillment-extension",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism",
+        "failure-contract-design"
       ],
       "line_count": 65,
       "decision_rule_count": 3,
@@ -1765,7 +1792,13 @@
         "hosted-app-extension",
         "commerce-fulfillment-extension",
         "realtime-media-extension",
-        "data-format-contract-usage"
+        "data-format-contract-usage",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism"
       ],
       "line_count": 68,
       "decision_rule_count": 4,
@@ -1834,7 +1867,13 @@
         "game-simulation-extension",
         "graphics-compute-extension",
         "scientific-computing-extension",
-        "search-analytics-design"
+        "search-analytics-design",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism"
       ],
       "line_count": 74,
       "decision_rule_count": 3,
@@ -1905,7 +1944,13 @@
         "tenant-isolation",
         "cryptography-key-lifecycle",
         "audit-evidence-integrity",
-        "hosted-app-extension"
+        "hosted-app-extension",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism"
       ],
       "line_count": 78,
       "decision_rule_count": 4,
@@ -1968,7 +2013,13 @@
         "network-protocol-gateway-usage",
         "profiling",
         "cloud-platform-extension",
-        "ai-product-extension"
+        "ai-product-extension",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism"
       ],
       "line_count": 75,
       "decision_rule_count": 3,
@@ -2017,7 +2068,14 @@
         "logging-error-handling",
         "observability",
         "secret-configuration-security",
-        "audit-evidence-integrity"
+        "audit-evidence-integrity",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism",
+        "failure-contract-design"
       ],
       "line_count": 70,
       "decision_rule_count": 4,
@@ -2169,10 +2227,14 @@
         "game-simulation-extension",
         "graphics-compute-extension",
         "scientific-computing-extension",
-        "data-format-contract-usage"
+        "data-format-contract-usage",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "language-runtime-selection"
       ],
-      "line_count": 68,
-      "decision_rule_count": 5,
+      "line_count": 74,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 6,
       "routing_coverage_count": 18,
@@ -2300,7 +2362,15 @@
         "hosted-app-extension",
         "realtime-media-extension",
         "game-simulation-extension",
-        "graphics-compute-extension"
+        "graphics-compute-extension",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism",
+        "language-runtime-selection",
+        "failure-contract-design"
       ],
       "line_count": 68,
       "decision_rule_count": 5,
@@ -2353,7 +2423,14 @@
         "cloud-platform-extension",
         "configuration-runtime-policy",
         "dependency-vulnerability-scanning",
-        "ai-product-extension"
+        "ai-product-extension",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism",
+        "language-runtime-selection"
       ],
       "line_count": 70,
       "decision_rule_count": 4,
@@ -2429,7 +2506,13 @@
         "dart-professional-usage",
         "beam-professional-usage",
         "r-professional-usage",
-        "julia-professional-usage"
+        "julia-professional-usage",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "code-clarity-maintainability",
+        "code-element-professionalism",
+        "language-runtime-selection"
       ],
       "line_count": 68,
       "decision_rule_count": 5,
@@ -2560,7 +2643,15 @@
         "game-simulation-extension",
         "graphics-compute-extension",
         "scientific-computing-extension",
-        "ai-product-extension"
+        "ai-product-extension",
+        "repository-context-map",
+        "repository-impact-inspection",
+        "language-idiom-enforcement",
+        "minimal-correct-implementation",
+        "code-clarity-maintainability",
+        "code-element-professionalism",
+        "language-runtime-selection",
+        "failure-contract-design"
       ],
       "line_count": 66,
       "decision_rule_count": 5,
@@ -4388,8 +4479,8 @@
         "no task-local cache design decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 58,
-      "decision_rule_count": 5,
+      "line_count": 59,
+      "decision_rule_count": 6,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -4428,8 +4519,8 @@
         "ordinary handler ordering retry duplicates or reconciliation already resolved by Professional references and current context"
       ],
       "layer3_candidates": [],
-      "line_count": 60,
-      "decision_rule_count": 6,
+      "line_count": 61,
+      "decision_rule_count": 7,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -6998,16 +7089,17 @@
       ],
       "trigger_signals": [
         "minimal correct implementation current need deletion reuse standard library native behavior installed dependency direct local code",
+        "new fallback default retry validation compatibility or removal of protected behavior",
         "wrapper interface registry dependency file configuration branch speculative variant scaffold future flexibility",
         "deliberate shortcut ceiling owner replacement trigger shrink behavior preservation"
       ],
       "anti_trigger_signals": [
-        "requirements and owner boundaries already select one structure with no unresolved existence or minimality decision",
-        "the open question is placement pattern package policy public contract clarity or performance rather than whether structure is needed"
+        "requirements and owner boundaries already justify changed behavior structure and protected obligations",
+        "the open question is placement pattern package policy public contract clarity or performance with no remaining necessity question"
       ],
       "layer3_candidates": [],
-      "line_count": 50,
-      "decision_rule_count": 3,
+      "line_count": 54,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 1,
       "routing_coverage_count": 4,
@@ -7046,9 +7138,9 @@
         "candidate owner and change surface are known and only consumer test contract or generated impact proof remains; use `repository-impact-inspection`"
       ],
       "layer3_candidates": [],
-      "line_count": 59,
-      "decision_rule_count": 7,
-      "gotcha_count": 4,
+      "line_count": 57,
+      "decision_rule_count": 8,
+      "gotcha_count": 2,
       "reference_count": 3,
       "routing_coverage_count": 73,
       "benchmark_coverage_count": 2
@@ -7125,9 +7217,9 @@
         "no task-local skill efficacy benchmark decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 66,
+      "line_count": 61,
       "decision_rule_count": 8,
-      "gotcha_count": 11,
+      "gotcha_count": 6,
       "reference_count": 3,
       "routing_coverage_count": 0,
       "benchmark_coverage_count": 0

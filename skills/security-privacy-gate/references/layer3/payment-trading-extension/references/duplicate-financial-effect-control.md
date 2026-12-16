@@ -1,6 +1,6 @@
 # Duplicate Financial-Effect Control
 
-Use this Reference only for the named duplicate financial-effect decision.
+Use this Reference only for duplicate financial effects or safe reuse of a financial result.
 
 ## Decision Rules
 

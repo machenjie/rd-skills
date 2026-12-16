@@ -39,8 +39,19 @@ def prompt_errors(role_name: str, instructions: str) -> list[str]:
     required = {
         "main-control-agent": ["professional-skill-router.md once"],
         "analysis-agent": ["current-source read/search", "decision-relevant evidence", "read-only", "proof limits"],
-        "task-agent": ["Assigned workers do not dispatch", "Self-checks are not independent review", "bounded search/read", "authorized write scope", "final material edit", "fresh targeted validation", "Self-check", "current requirements or repository evidence"],
-        "review-agent": ["Independently inspect", "current diff", "reachable failure", "new evidence", "read-only"],
+        "task-agent": [
+            "Assigned workers do not dispatch", "Self-checks are not independent review",
+            "bounded search/read", "authorized write scope", "final material edit",
+            "fresh targeted validation", "Self-check", "current requirements or repository evidence",
+            "one implementation language per module", "Legacy secondary languages stay read-only",
+            "key input contents even with unchanged status", "Preserve existing obligations",
+            "Reject weakening tests or safeguards", "Self-check the actual diff",
+        ],
+        "review-agent": [
+            "Independently inspect", "current diff", "reachable failure", "new evidence",
+            "read-only", "binding engineering violations", "proven redundancy",
+            "style preferences optional",
+        ],
     }
     limits = ROLE_PROMPT_CONTRACT_MODEL["instruction_rule_count"]
     count = len([line for line in instructions.splitlines() if line.startswith("- ")])

@@ -9870,12 +9870,20 @@ def layer3_selector_runtime_projection(
                 "runtime selector signals must contain concrete positive and "
                 "nearest-negative evidence"
             )
+        # In _route_impl the diff identifies the review surface. Only the
+        # accompanying question selects expertise. Task and Analysis aliases
+        # can resolve that question before a diff exists.
+        groups = [positive]
+        if "actual-diff" in selector_signals and len(selector_signals) > 1:
+            groups = [[signal for signal in positive if signal != "actual-diff"]]
+            if profile == "review-agent":
+                groups.insert(0, ["actual-diff"])
         selectors.append(
             {
                 "selector_id": record["selector_id"],
                 "selector_kind": "foundation",
                 "selectable_layer3": selectable,
-                "positive_signal_groups": [positive],
+                "positive_signal_groups": groups,
                 "nearest_negative_signals": nearest_negative,
             }
         )

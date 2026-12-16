@@ -10,7 +10,7 @@ Use this reference when a repository context map must separate editable source f
 | Generated artifact | Dist file, report, package output, copied built artifact, or install target. | Impact surface, not edit target unless explicitly source-owned. |
 | Generator | Build script, validator, registry compiler, or packaging command. | Command existence does not prove output freshness. |
 | Runtime delivery | Single built Runtime or installed output. | Delivery impact must stay distinct from source authoring. |
-| Freshness proof | Commit/order, mtime, source hash, report timestamp, or rerun command. | Stale output is selector evidence only. |
+| Freshness proof | Current input and output contents or a fresh generation and comparison. | Stale output is selector evidence only. |
 | Rollback clue | Revert source edit, rerun generator, or discard generated output. | Never require deleting unrelated dirty worktree changes. |
 
 ## Boundary Rules

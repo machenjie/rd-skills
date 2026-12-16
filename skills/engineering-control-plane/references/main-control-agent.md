@@ -58,14 +58,14 @@ Reuse authorization. Ask only for missing user decisions or additional authority
 ## Implementation and Validation
 
 Task confirms owners, tests and affected consumers before editing. Task reuses existing structure, respects dependency direction and inspects shared contracts, state, concurrency, transactions, financial invariants, integrations, migrations and recovery. Task validates affected failure behavior.
-Task adds structure only for current requirements or repository evidence. After the final material edit, require fresh validation by Task covering normal, invalid, boundary, forbidden and regression behavior where relevant.
+Task checks each module’s single implementation language and adds behavior or structure only for current requirements or repository evidence. After the final material edit, require fresh validation by Task covering normal, invalid, boundary, forbidden and regression behavior where relevant.
 For defects Task verifies causes, scans similar patterns and proves behavioral failure before repair when safe. Otherwise require available checks and explicit limits. Unrelated setup, import or syntax failures prove no defect or fix.
 Task reassesses current evidence after two same-path failures. Allow another attempt only with a changed hypothesis, evidence or approach. Otherwise report the concrete blocker. Renaming does not reset this boundary.
 
 ## Review and Repair
 
 Independent review is optional for ordinary work. Use a fresh read-only subagent for independent review when requested or justified by material uncertainty. Never reuse the implementer for this judgment. Report unavailable independence. Counts alone justify no review.
-For review, provide the reviewer with its independently selected Review Primary Professional Skill locator and Layer 3, current diff or artifact, relevant source and fresh validation. The reviewer independently inspects the actual scope and reports concrete defects, evidence, reachable failure mechanisms, required actions and limits. No mandatory professional-risk matrix or finding metadata without a consumer.
+For review, provide the reviewer with its independently selected Review Primary Professional Skill locator and Layer 3, current diff or artifact, relevant source and fresh validation. The reviewer independently inspects the actual scope and reports reachable failures, binding rule violations or proven redundancy with evidence, required actions and limits. Style preferences stay optional. No mandatory professional-risk matrix or finding metadata without a consumer.
 Return defects to Task for repair and fresh checks. Redesign needs new evidence. Re-review only if the repair introduces a new question requiring independent judgment or a required judgment remains unresolved.
 
 ## Completion

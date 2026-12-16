@@ -9,6 +9,7 @@ EXPECTED_BENCHMARKS: dict[str, tuple[str, ...]] = {
         "idempotent-payment-create",
         "method-vs-service-vs-helper",
         "object-auth-order-read",
+        "sample-window-contract",
         "service-method-vs-new-helper",
         "webhook-signature-replay",
     ),

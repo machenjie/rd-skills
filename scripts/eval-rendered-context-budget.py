@@ -17,7 +17,8 @@ import unicodedata
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from itertools import combinations
+from functools import lru_cache
+from itertools import combinations, islice
 from pathlib import Path, PurePosixPath
 from typing import Any
 from validation_utils import (
@@ -28,6 +29,7 @@ from validation_utils import (
     CONTEXT_BUDGET_MODEL,
     CORE_CONTRACTS,
     ValidationProblem,
+    _o200k_base_encoding,
     authoritative_build_input_snapshot,
     behavior_eval_authority,
     count_o200k_base_tokens,
@@ -1443,14 +1445,40 @@ def _calibration_selection_identity(
     )
 
 
-def _render_signature_tokens(candidate: dict[str, Any]) -> int:
-    """Measure one exact rendered component signature without duplicate scanning."""
-
-    return count_o200k_base_tokens(
-        "\n\n".join(
-            component["_text"].rstrip() for component in candidate["components"]
-        )
+@lru_cache(maxsize=1)
+def _known_frontier_tokenizer() -> bool:
+    encoding = _o200k_base_encoding()
+    pattern = getattr(encoding, "_pat_str", None)
+    # Bind the optimization to the complete o200k_base pre-tokenization regex.
+    return (
+        getattr(encoding, "name", None) == "o200k_base"
+        and isinstance(pattern, str)
+        and _sha256_text(pattern)
+        == "2d1b8dc11e89af71459b36004f698ab3693f59fd84f63e8ec2b49564ab857420"
     )
+
+
+@lru_cache(maxsize=4096)
+def _frontier_piece_tokens(text: str, separator: bool) -> int:
+    return count_o200k_base_tokens(text.rstrip() + ("\n\n" if separator else ""))
+
+
+def _render_signature_tokens(candidate: dict[str, Any]) -> int:
+    """Count the exact rendered signature, reusing only proven token boundaries."""
+
+    texts = [component["_text"] for component in candidate["components"]]
+    # In this pattern punctuation may consume trailing newlines and slashes.
+    # With an ASCII non-space, non-slash next, neither that suffix nor the
+    # whitespace alternatives can cross the end of a double newline.
+    if _known_frontier_tokenizer() and all(
+        text and text[0].isascii() and not text[0].isspace() and text[0] != "/"
+        for text in texts
+    ):
+        return sum(
+            _frontier_piece_tokens(text, index < len(texts) - 1)
+            for index, text in enumerate(texts)
+        )
+    return count_o200k_base_tokens("\n\n".join(text.rstrip() for text in texts))
 
 
 FRONTIER_TOKEN_WORKERS = 4
@@ -1463,6 +1491,22 @@ def _render_signature_token_chunk(
     return [_render_signature_tokens(candidate) for candidate in candidates]
 
 
+def _ordered_frontier_keys(candidates_by_key):
+    """Keep repr order without retaining millions of repeated union strings."""
+
+    # The ten-field key has a seven-field prefix ending in the selected
+    # Reference union. In repr the two tuples have a fixed delimiter, so
+    # sorting the prefix then each stage suffix preserves the full-key order.
+    if any(len(key) != 10 for key in candidates_by_key):
+        yield from sorted(candidates_by_key, key=repr)
+        return
+    stages = defaultdict(list)
+    for key in candidates_by_key:
+        stages[key[:7]].append(key)
+    for prefix in sorted(stages, key=repr):
+        yield from sorted(stages[prefix], key=lambda key: repr(key[7:]))
+
+
 def _measured_frontier_candidates(
     candidates_by_key: dict[tuple[Any, ...], dict[str, Any]],
     *,
@@ -1471,10 +1515,10 @@ def _measured_frontier_candidates(
 ):
     """Measure bounded chunks, then yield every candidate in canonical order."""
 
-    ordered = sorted(candidates_by_key.items(), key=lambda item: repr(item[0]))
+    ordered = _ordered_frontier_keys(candidates_by_key)
     batch_size = FRONTIER_TOKEN_WORKERS * FRONTIER_TOKEN_CHUNK_SIZE
-    for start in range(0, len(ordered), batch_size):
-        batch = ordered[start : start + batch_size]
+    while keys := list(islice(ordered, batch_size)):
+        batch = [(key, candidates_by_key[key]) for key in keys]
         pending: dict[tuple[tuple[str, str], ...], dict[str, Any]] = {}
         for _key, candidate in batch:
             signature = candidate["render_signature"]
@@ -1515,24 +1559,13 @@ def _active_reference_ids(candidate: dict[str, Any]) -> list[str]:
     )
 
 
-def _frontier_member_witness(
-    *,
-    member: str,
-    tokens: int,
-    equivalence_key: tuple[Any, ...],
-    render_signature: tuple[tuple[str, str], ...],
-) -> dict[str, Any]:
-    """Bind one member maximum to compact deterministic candidate evidence."""
-
+def _frontier_member_witness(member: str, maximum: tuple[int, str, str]) -> dict[str, Any]:
+    tokens, key_digest, signature_digest = maximum
     return {
         "member": member,
         "maximum_tokens": tokens,
-        "canonical_reduction_key_sha256": _sha256_text(
-            _canonical_json_text(equivalence_key)
-        ),
-        "render_signature_sha256": _sha256_text(
-            _canonical_json_text(render_signature)
-        ),
+        "canonical_reduction_key_sha256": key_digest,
+        "render_signature_sha256": signature_digest,
     }
 
 
@@ -1588,6 +1621,10 @@ def _dominance_frontier_projection(
     mapping_hasher = hashlib.sha256()
     component_fingerprints: set[tuple[str, str, str]] = set()
 
+    @lru_cache(maxsize=4096)
+    def signature_digest(signature: tuple[tuple[str, str], ...]) -> str:
+        return _sha256_text(_canonical_json_text(signature))
+
     with ThreadPoolExecutor(max_workers=FRONTIER_TOKEN_WORKERS) as executor:
         for budget_class in ADMISSIBLE_BUDGET_CLASSES:
             soft_target = CONTEXT_BUDGET_LIMITS[budget_class]["soft_target"]
@@ -1604,7 +1641,7 @@ def _dominance_frontier_projection(
                 "layer3": set(),
                 "active_reference": set(),
             }
-            member_maxima: dict[str, dict[str, tuple[int, str, dict[str, Any]]]] = {
+            member_maxima: dict[str, dict[str, tuple[int, str, str]]] = {
                 "professional": {},
                 "layer3": {},
                 "active_reference": {},
@@ -1627,11 +1664,12 @@ def _dominance_frontier_projection(
                 }
                 over_target = tokens > soft_target
                 over_target_candidate_count += int(over_target)
-                equivalence_key_text = _canonical_json_text(equivalence_key)
-                equivalence_key_rank = _sha256_text(equivalence_key_text)
-                render_signature_sha256 = _sha256_text(
-                    _canonical_json_text(render_signature)
+                # Outside the frontier only the token maximum is published.
+                # Every row, including ties, still contributes to the mapping.
+                equivalence_key_rank = (
+                    _sha256_text(_canonical_json_text(equivalence_key)) if over_target else ""
                 )
+                render_signature_sha256 = signature_digest(render_signature)
                 mapping_hasher.update(
                     (
                         _canonical_json_text(
@@ -1660,12 +1698,7 @@ def _dominance_frontier_projection(
                             member_maxima[member_kind][member] = (
                                 tokens,
                                 equivalence_key_rank,
-                                _frontier_member_witness(
-                                    member=member,
-                                    tokens=tokens,
-                                    equivalence_key=equivalence_key,
-                                    render_signature=render_signature,
-                                ),
+                                render_signature_sha256,
                             )
 
             outside_members = {
@@ -1690,7 +1723,7 @@ def _dominance_frontier_projection(
                 },
                 "frontier_witnesses": {
                     member_kind: [
-                        member_maxima[member_kind][member][2]
+                        _frontier_member_witness(member, member_maxima[member_kind][member])
                         for member in sorted(frontier_members[member_kind])
                     ]
                     for member_kind in frontier_members
@@ -1800,6 +1833,21 @@ def _dominance_frontier_projection(
     }
 
 
+def _maximum_candidates(candidates, maxima, budget_class):
+    """Sort tied upper bounds only while their order can affect a witness."""
+
+    by_bound = defaultdict(list)
+    for key, candidate in candidates.items():
+        by_bound[candidate["component_upper_bound"]].append(key)
+    for bound in sorted(by_bound, reverse=True):
+        keys = by_bound[bound]
+        maximum = maxima[budget_class]
+        if maximum is None or bound > maximum["tokens"]:
+            keys.sort(key=repr)
+        for key in keys:
+            yield key, candidates[key]
+
+
 def _evaluate_admissible_context_compositions(
     *,
     cases: list[tuple[str, dict[str, Any]]],
@@ -1840,6 +1888,10 @@ def _evaluate_admissible_context_compositions(
     capsule_envelopes = _capsule_envelopes(cases)
     component_cache: dict[tuple[str, Path], dict[str, Any]] = {}
     reference_binding_cache: dict[tuple[Any, ...], tuple[str, Path]] = {}
+
+    @lru_cache(maxsize=4096)
+    def signature_part(kind: str, digest: str) -> tuple[str, str]:
+        return kind, digest
 
     def reference_target(
         runtime_name: str,
@@ -2314,6 +2366,10 @@ def _evaluate_admissible_context_compositions(
                                     )
                                 if reference_failed:
                                     continue
+                                # Equality and receipt completeness have already
+                                # been checked. Share the immutable union across
+                                # stages and materialize lists only for reports.
+                                ordered_union = tuple(sorted(selected_union))
                                 for stage in staged_plan["stages"]:
                                     loaded_references = {
                                         tuple(reference)
@@ -2369,6 +2425,8 @@ def _evaluate_admissible_context_compositions(
                                         component["tokens"]
                                         for component in components
                                     )
+                                    ordered_loaded = tuple(sorted(loaded_references))
+                                    ordered_carried = tuple(sorted(carried_predecessors))
                                     equivalence_key = (
                                         professional,
                                         profile,
@@ -2376,13 +2434,13 @@ def _evaluate_admissible_context_compositions(
                                         len(selected),
                                         len(foundations),
                                         len(domains),
-                                        tuple(sorted(selected_union)),
+                                        ordered_union,
                                         stage["stage"],
-                                        tuple(sorted(loaded_references)),
-                                        tuple(sorted(carried_predecessors)),
+                                        ordered_loaded,
+                                        ordered_carried,
                                     )
                                     render_signature = tuple(
-                                        (component["kind"], component["sha256"])
+                                        signature_part(component["kind"], component["sha256"])
                                         for component in components
                                     )
                                     candidate = {
@@ -2396,31 +2454,15 @@ def _evaluate_admissible_context_compositions(
                                         "profile": profile,
                                         "selection_owner": owner,
                                         "professional_skill": professional,
-                                        "selected_layer3": list(selected),
+                                        "selected_layer3": selected,
                                         "selected_layer3_references": sorted(
                                             loaded_nested_logical_ids
                                         ),
-                                        "selected_reference_union": [
-                                            list(reference)
-                                            for reference in sorted(selected_union)
-                                        ],
-                                        "loaded_reference_union": [
-                                            list(reference)
-                                            for reference in sorted(loaded_union)
-                                        ],
+                                        "selected_reference_union": ordered_union,
+                                        "loaded_reference_union": ordered_union,
                                         "stage": stage["stage"],
-                                        "stage_loaded_references": [
-                                            list(reference)
-                                            for reference in sorted(
-                                                loaded_references
-                                            )
-                                        ],
-                                        "stage_carried_predecessors": [
-                                            list(reference)
-                                            for reference in sorted(
-                                                carried_predecessors
-                                            )
-                                        ],
+                                        "stage_loaded_references": ordered_loaded,
+                                        "stage_carried_predecessors": ordered_carried,
                                         "stage_required_output_receipts": stage[
                                             "required_output_receipts"
                                         ],
@@ -2488,12 +2530,8 @@ def _evaluate_admissible_context_compositions(
         dict[str, Any],
     ] = {}
     for budget_class, candidates_by_class in canonical_candidates.items():
-        for equivalence_key, candidate in sorted(
-            candidates_by_class.items(),
-            key=lambda item: (
-                -item[1]["component_upper_bound"],
-                repr(item[0]),
-            ),
+        for equivalence_key, candidate in _maximum_candidates(
+            candidates_by_class, maxima, budget_class
         ):
             maximum = maxima[budget_class]
             if (
@@ -2537,19 +2575,11 @@ def _evaluate_admissible_context_compositions(
                 "selected_layer3_references": candidate[
                     "selected_layer3_references"
                 ],
-                "selected_reference_union": candidate[
-                    "selected_reference_union"
-                ],
-                "loaded_reference_union": candidate[
-                    "loaded_reference_union"
-                ],
+                "selected_reference_union": list(map(list, candidate["selected_reference_union"])),
+                "loaded_reference_union": list(map(list, candidate["loaded_reference_union"])),
                 "stage": candidate["stage"],
-                "stage_loaded_references": candidate[
-                    "stage_loaded_references"
-                ],
-                "stage_carried_predecessors": candidate[
-                    "stage_carried_predecessors"
-                ],
+                "stage_loaded_references": list(map(list, candidate["stage_loaded_references"])),
+                "stage_carried_predecessors": list(map(list, candidate["stage_carried_predecessors"])),
                 "stage_required_output_receipts": candidate[
                     "stage_required_output_receipts"
                 ],

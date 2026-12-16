@@ -445,6 +445,24 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                     "configuration-runtime-policy",
                     "dependency-vulnerability-scanning",
                     "offline-sync-conflict-resolution",
+                    "project-initialization",
+                    "git-professional-usage",
+                    "build-tool-professional-usage",
+                    "package-dependency-management",
+                    "refactoring",
+                    "failure-diagnosis",
+                    "numerical-correctness",
+                    "realtime-media-extension",
+                    "game-simulation-extension",
+                    "graphics-compute-extension",
+                    "repository-context-map",
+                    "repository-impact-inspection",
+                    "language-idiom-enforcement",
+                    "minimal-correct-implementation",
+                    "code-clarity-maintainability",
+                    "code-element-professionalism",
+                    "language-runtime-selection",
+                    "failure-contract-design",
                 ],
                 "task_routable": True,
             },
@@ -496,6 +514,9 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                 "references/same-pattern-scan-and-handoff-evidence.md",
                 "references/index.md",
                 "references/solution-optimality.md",
+                "references/react-render-effects-and-identity.md",
+                "references/server-client-rendering-contracts.md",
+                "references/vue-reactivity-and-effect-lifetime.md",
                 *expected,
             },
             set(contracts),
@@ -746,8 +767,19 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             },
             "minimal-correct-implementation": {
                 "engineering-change-analysis",
+                "data-api-contract-changer",
+                "frontend-change-builder",
                 "backend-change-builder",
+                "data-middleware-change-builder",
+                "integration-change-builder",
+                "quality-test-gate",
+                "security-privacy-gate",
+                "reliability-observability-gate",
+                "logging-design-gate",
+                "installed-client-change-builder",
+                "platform-infrastructure-change-builder",
                 "repository-tooling-change-builder",
+                "library-tool-product-builder",
                 "ai-code-review-refactor",
             },
             "implementation-structure-design": {
@@ -762,6 +794,11 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             },
             "refactoring": {
                 "engineering-change-analysis",
+                "frontend-change-builder",
+                "backend-change-builder",
+                "installed-client-change-builder",
+                "repository-tooling-change-builder",
+                "library-tool-product-builder",
                 "ai-code-review-refactor",
             },
         }
@@ -1593,6 +1630,41 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             errors,
         )
 
+    def test_domain_neighbor_markers_require_whole_words_on_each_surface(self) -> None:
+        cases = (
+            (
+                "payment-trading-extension",
+                "fund",
+                "price display or ordinary orders with refunds and funding but no execution state",
+                ("fund", "funds"),
+            ),
+            (
+                "low-level-systems-extension",
+                "os",
+                "those diagnostic checks across OSes lack a native ABI or resource boundary",
+                ("OS",),
+            ),
+        )
+        for owner, marker, decoy, valid_forms in cases:
+            for term in ("", *valid_forms):
+                with self.subTest(owner=owner, term=term):
+                    text = f"{decoy}. {term}".strip()
+                    errors = DOMAIN_VALIDATOR._neighbor_anti_errors(
+                        {"name": owner, "anti_trigger_signals": [text]},
+                        f"## Do Not Use\n\n{text}",
+                        [{"path": "references/scope.md", "do_not_load_when": text}],
+                        owner,
+                    )
+                    expected = [] if term else [
+                        f"{owner}: {surface} must preserve neighboring anti-trigger marker {marker!r}"
+                        for surface in (
+                            "registry anti_trigger_signals",
+                            "root Do Not Use",
+                            "named reference do_not_load_when",
+                        )
+                    ]
+                    self.assertEqual(expected, errors)
+
     def test_domain_neighbor_anti_trigger_topology_cannot_be_masked(self) -> None:
         registry = load_yaml_file(ROOT / "src/registry/domain-skills.yaml")
         web3 = next(
@@ -1940,14 +2012,6 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                     "unredacted output",
                     "approval substituted for no-leak proof",
                 ),
-                (
-                    "provider/API read",
-                    "authorized owner",
-                    "least privilege",
-                    "bounded scope",
-                    "redaction",
-                    "rollback/forward-fix boundary",
-                ),
             ),
             (
                 "message-queue-design",
@@ -1990,6 +2054,21 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                             1,
                         ),
                     )
+
+            if owner == "secret-configuration-security":
+                # The provider scope and its four adjacent controls form one rule.
+                _assert_unique_contiguous_semantic_window(
+                    self,
+                    units,
+                    (
+                        "provider/API read",
+                        "authorized owner",
+                        "least privilege and bounded scope",
+                        "redaction and a retention boundary",
+                        "stop condition and a rollback/forward-fix boundary",
+                    ),
+                    window_size=5,
+                )
 
     def test_professional_references_fit_readability_and_size_contract(
         self,
@@ -2237,12 +2316,21 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                     "exception owner",
                 ),
                 (
-                    "ai/rag or tool-action boundary",
-                    "tool allowlist",
-                    "permission-aware retrieval",
-                    "prompt-injection or exfiltration red-team cases",
-                    "sandbox/action class",
-                    "redaction rule",
+                    "tool actions",
+                    "allowed and denied actions",
+                    "caller authority and permitted effects",
+                    "action class, allowlist or sandbox",
+                    "redaction for sensitive output",
+                ),
+                (
+                    "retrieval",
+                    "caller can read returned records",
+                    "unauthorized record stays excluded",
+                ),
+                (
+                    "model input or output",
+                    "untrusted prompts cannot authorize actions or expose protected data",
+                    "output validation before a downstream consumer",
                 ),
                 (
                     "exact proof scope",
@@ -2312,13 +2400,17 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                     "unowned external state",
                 ),
                 (
+                    "incident release",
+                    "who owns each incident role",
+                    "who communicates with customers",
+                    "mitigation from resolution",
+                ),
+                (
                     "incident or regulated release",
                     "approval",
-                    "incident role split",
-                    "mitigation versus resolution",
-                    "deploy audit event",
+                    "deployment audit event",
                     "retention owner",
-                    "freshness date",
+                    "date the release evidence",
                 ),
             ),
             (
@@ -2549,8 +2641,8 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                 "references/benchmarks-and-patterns.md",
             ): (
                 (
-                    "structure, meaning, validation, defaults, errors, timing/order, "
-                    "persistence/rollback, generated output, and retained data or messages",
+                    "structure, meaning, validation, defaults, errors, timing and ordering",
+                    "persistence, rollback, generated output and retained data or messages",
                 ),
                 (
                     "old-producer/new-consumer",
@@ -2964,9 +3056,9 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             "ai-product-extension": (25, 10, [10, 7, 5, 3]),
             "iot-embedded-extension": (15, 7, [6, 7, 2]),
             "payment-trading-extension": (
-                28,
+                30,
                 6,
-                [3, 6, 4, 1, 3, 2, 3, 2, 1, 3],
+                [3, 6, 4, 3, 3, 2, 3, 2, 1, 3],
             ),
             "web3-product-extension": (51, 15, [15, 4, 6, 5, 8, 2, 9, 2]),
         }
@@ -3128,7 +3220,7 @@ class ReferenceRegistryJitTest(unittest.TestCase):
         expected_counts = {
             "references/consumer-and-schema-contracts.md": 4,
             "references/pipeline-replay-and-event-identity.md": 4,
-            "references/quality-lineage-and-point-in-time-correctness.md": 3,
+            "references/quality-lineage-and-point-in-time-correctness.md": 5,
             "references/storage-performance-and-recovery.md": 3,
             "references/observability-and-privacy.md": 2,
         }
@@ -3259,12 +3351,13 @@ class ReferenceRegistryJitTest(unittest.TestCase):
         self.assertEqual(5, len(contracts))
         expected_counts = {
             "references/ownership-and-concurrency-contracts.md": 3,
-            "references/abi-platform-and-syscall-contracts.md": 3,
+            "references/abi-platform-and-syscall-contracts.md": 5,
             "references/resource-lifecycle-and-error-contracts.md": 2,
             "references/performance-and-verification-evidence.md": 4,
             "references/signals-ffi-atomics-shared-memory-and-fork.md": 5,
         }
         documents = []
+        reference_types = {item["path"]: item["type"] for item in contracts}
         for relative, groups in expected.items():
             path = ROOT / low_level["path"] / relative
             text = path.read_text(encoding="utf-8")
@@ -3273,18 +3366,12 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                     "path": path.relative_to(ROOT).as_posix(),
                     "layer": "domain",
                     "owner": "low-level-systems-extension",
+                    "kind": reference_types[relative],
                     "text": text,
                 }
             )
             units = _reference_semantic_units(text)
-            facts = AUDIT._markdown_structural_facts(
-                text,
-                next(
-                    contract["type"]
-                    for contract in contracts
-                    if contract["path"] == relative
-                ),
-            )
+            facts = AUDIT._markdown_structural_facts(text, reference_types[relative])
             with self.subTest(relative=relative):
                 self.assertEqual(
                     expected_counts[relative], facts["decision_item_count"]
@@ -3312,13 +3399,51 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                         ),
                     )
 
-        advisories = AUDIT._collect_reference_semantic_advisories(documents)
+        # This fixture supplies exactly one owner's documents. Applying the
+        # entire registry would mark every absent owner's binding as stale.
+        decisions, errors = AUDIT._load_reference_semantic_dispositions()
+        self.assertEqual([], errors)
+        scoped = [
+            entry for entry in decisions["entries"]
+            if entry["skill_owner"] == low_level["name"]
+        ]
+        advisories = AUDIT._collect_reference_semantic_advisories(
+            documents, disposition_entries=scoped
+        )
+        self.assertEqual([], advisories["disposition_contract"]["errors"])
         self.assertEqual(
             [],
             [
                 candidate
                 for candidate in advisories["candidates"]
                 if candidate.get("unresolved")
+            ],
+        )
+        abi_path = f"{low_level['path']}/references/abi-platform-and-syscall-contracts.md"
+        self.assertEqual(
+            [(abi_path, "valid-contextual-rule")],
+            [
+                (item["path"], item["disposition"])
+                for item in advisories["candidates"]
+                if item.get("disposition")
+            ],
+        )
+        changed = [
+            {**doc, "text": doc["text"].replace(
+                "must reach neither allocation nor transfer",
+                "must reach allocation or transfer",
+            )}
+            for doc in documents
+        ]
+        tampered = AUDIT._collect_reference_semantic_advisories(
+            changed, disposition_entries=scoped
+        )
+        self.assertEqual(
+            [(abi_path, "needs-confirmation")],
+            [
+                (item["path"], item["governance_status"])
+                for item in tampered["candidates"]
+                if item.get("unresolved")
             ],
         )
         _metadata, _raw, body = parse_frontmatter(ROOT / low_level["path"] / "SKILL.md")

@@ -3194,7 +3194,7 @@ foundation_skills:
         do_not_load_when: "The language runtime is fixed and no runtime boundary or migration decision changes"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
-    used_by: ["high-risk-design-review"]
+    used_by: ["high-risk-design-review", "frontend-change-builder", "backend-change-builder", "installed-client-change-builder", "platform-infrastructure-change-builder", "repository-tooling-change-builder", "library-tool-product-builder", "ai-code-review-refactor"]
     group: "technology-selection"
     delivery_scope: product
   - name: language-idiom-enforcement
@@ -3226,7 +3226,7 @@ foundation_skills:
         do_not_load_when: "post-edit checks and inspected local examples prove each claim"
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
-    used_by: ["backend-change-builder"]
+    used_by: ["backend-change-builder", "data-api-contract-changer", "frontend-change-builder", "data-middleware-change-builder", "integration-change-builder", "quality-test-gate", "security-privacy-gate", "reliability-observability-gate", "logging-design-gate", "installed-client-change-builder", "platform-infrastructure-change-builder", "repository-tooling-change-builder", "library-tool-product-builder", "ai-code-review-refactor"]
     group: "technology-selection"
     delivery_scope: product
   - name: language-testing-strategy
@@ -3798,7 +3798,7 @@ foundation_skills:
         do_not_load_when: "The code-clarity obligation and affected terminal outcomes are explicit in the changed path"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
-    used_by: ["ai-code-review-refactor"]
+    used_by: ["ai-code-review-refactor", "data-api-contract-changer", "frontend-change-builder", "backend-change-builder", "data-middleware-change-builder", "integration-change-builder", "quality-test-gate", "security-privacy-gate", "reliability-observability-gate", "logging-design-gate", "installed-client-change-builder", "platform-infrastructure-change-builder", "repository-tooling-change-builder", "library-tool-product-builder"]
     group: "engineering-workflow"
     delivery_scope: product
   - name: design-pattern-selection
@@ -3958,7 +3958,7 @@ foundation_skills:
         do_not_load_when: "No safety or retryability claim is being closed."
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
-    used_by: ["engineering-change-analysis", "backend-change-builder", "integration-change-builder", "reliability-observability-gate"]
+    used_by: ["engineering-change-analysis", "backend-change-builder", "integration-change-builder", "reliability-observability-gate", "data-api-contract-changer", "frontend-change-builder", "data-middleware-change-builder", "installed-client-change-builder", "library-tool-product-builder", "logging-design-gate"]
     group: "backend-engineering"
     delivery_scope: product
   - name: configuration-runtime-policy
@@ -4182,10 +4182,10 @@ foundation_skills:
     path: "src/foundation/capabilities/minimal-correct-implementation"
     content_class: compact
     role_support: ["analysis-agent", "task-agent", "review-agent"]
-    trigger_signals: ["minimal correct implementation current need deletion reuse standard library native behavior installed dependency direct local code", "wrapper interface registry dependency file configuration branch speculative variant scaffold future flexibility", "deliberate shortcut ceiling owner replacement trigger shrink behavior preservation"]
-    anti_trigger_signals: ["requirements and owner boundaries already select one structure with no unresolved existence or minimality decision", "the open question is placement pattern package policy public contract clarity or performance rather than whether structure is needed"]
+    trigger_signals: ["minimal correct implementation current need deletion reuse standard library native behavior installed dependency direct local code", "new fallback default retry validation compatibility or removal of protected behavior", "wrapper interface registry dependency file configuration branch speculative variant scaffold future flexibility", "deliberate shortcut ceiling owner replacement trigger shrink behavior preservation"]
+    anti_trigger_signals: ["requirements and owner boundaries already justify changed behavior structure and protected obligations", "the open question is placement pattern package policy public contract clarity or performance with no remaining necessity question"]
     required_inputs: ["current acceptance non-goals and reachable consumers", "existing repository standard native installed-dependency and direct-code candidates", "owner safety validation recovery and deletion boundaries affected by the smaller choice"]
-    output_contract: ["minimality decision with retained or removed structure candidate comparison current force rejected nearer alternatives behavior-preservation proof specialist routes evidence limits and residual risk"]
+    output_contract: ["minimality decision with added or removed behavior and structure, current need, rejected alternatives, preservation proof, specialist routes, evidence limits and residual risk"]
     escalation_signals: ["A smaller implementation can silently remove authorization integrity compatibility accessibility observability recovery or incident evidence"]
     reference_index:
       - path: "references/simplicity-ladder.md"
@@ -4194,7 +4194,7 @@ foundation_skills:
         do_not_load_when: "One repository-conforming candidate already satisfies acceptance and protected obligations with no added structure"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach", "residual-risk"]
-    used_by: ["engineering-change-analysis", "backend-change-builder", "repository-tooling-change-builder", "ai-code-review-refactor"]
+    used_by: ["engineering-change-analysis", "backend-change-builder", "repository-tooling-change-builder", "ai-code-review-refactor", "data-api-contract-changer", "frontend-change-builder", "data-middleware-change-builder", "integration-change-builder", "quality-test-gate", "security-privacy-gate", "reliability-observability-gate", "logging-design-gate", "installed-client-change-builder", "platform-infrastructure-change-builder", "library-tool-product-builder"]
     group: "engineering-workflow"
     delivery_scope: product
   - name: repository-context-map
@@ -4226,7 +4226,7 @@ foundation_skills:
         do_not_load_when: "validation follows the latest edit and no handoff boundary exists"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["validation-plan", "proof-limit"]
-    used_by: ["engineering-change-analysis"]
+    used_by: ["engineering-change-analysis", "data-api-contract-changer", "frontend-change-builder", "backend-change-builder", "data-middleware-change-builder", "integration-change-builder", "quality-test-gate", "security-privacy-gate", "reliability-observability-gate", "logging-design-gate", "installed-client-change-builder", "platform-infrastructure-change-builder", "repository-tooling-change-builder", "library-tool-product-builder", "ai-code-review-refactor"]
     group: "engineering-workflow"
     delivery_scope: product
   - name: agent-tool-permission-sandbox
@@ -4329,7 +4329,7 @@ foundation_skills:
         do_not_load_when: "the local owner and adjacent tests fully bound the impact"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
-    used_by: ["engineering-change-analysis"]
+    used_by: ["engineering-change-analysis", "data-api-contract-changer", "frontend-change-builder", "backend-change-builder", "data-middleware-change-builder", "integration-change-builder", "quality-test-gate", "security-privacy-gate", "reliability-observability-gate", "logging-design-gate", "installed-client-change-builder", "platform-infrastructure-change-builder", "repository-tooling-change-builder", "library-tool-product-builder", "ai-code-review-refactor"]
     group: "repository-intelligence"
     delivery_scope: product
   - name: repeat-failure-analysis
@@ -4452,7 +4452,7 @@ foundation_skills:
         do_not_load_when: "The statement sequence is straight-line local code with no material exit resource transaction concurrency or async boundary"
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["failure-decision", "residual-risk"]
-    used_by: ["ai-code-review-refactor"]
+    used_by: ["ai-code-review-refactor", "data-api-contract-changer", "frontend-change-builder", "backend-change-builder", "data-middleware-change-builder", "integration-change-builder", "quality-test-gate", "security-privacy-gate", "reliability-observability-gate", "logging-design-gate", "installed-client-change-builder", "platform-infrastructure-change-builder", "repository-tooling-change-builder", "library-tool-product-builder"]
     group: "engineering-workflow"
     delivery_scope: product
   - name: git-professional-usage

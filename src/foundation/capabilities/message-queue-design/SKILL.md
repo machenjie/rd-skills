@@ -25,7 +25,8 @@ Protect broker delivery, acknowledgement, ordering, retry, terminal disposition,
 
 - Verify actual delivery, acknowledgement or visibility, ordering, retention, redelivery, and replay semantics.
 - Do not treat synchronous request retry alone as a queue-contract trigger.
-- Place acknowledgement after the durable boundary required by the business effect, and select manual commit, transactional consumption, idempotency, dedupe, or reconciliation only when crash/redelivery semantics and irreversible effects justify them.
+- Place acknowledgement after the durable boundary required by the business effect.
+- Select manual commit, transactional consumption, idempotency, dedupe, or reconciliation only when crash/redelivery semantics and irreversible effects justify them.
 - Classify transient, permanent, malformed, and poison failures by retry eligibility and terminal disposition.
 - Derive retry eligibility, attempts, and delay from current broker and workload evidence.
 - Select an owned terminal disposition for every class. Treat DLQ as one candidate beside quarantine, pause, policy-permitted rejection, compensation, or manual repair.

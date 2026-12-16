@@ -1,5 +1,5 @@
 {
-  "authoring_principles_status": "fail",
+  "authoring_principles_status": "pass",
   "authorities": [
     {
       "consumer_results": [
@@ -128,35 +128,35 @@
           "outcomes": [
             {
               "id": "docs-exact-valid",
-              "status": "not_run"
+              "status": "pass"
             }
           ],
           "producer": "validate-docs-consistency",
-          "producer_status": "not_run"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
             {
               "id": "context-control-valid",
-              "status": "not_run"
+              "status": "pass"
             }
           ],
           "producer": "eval-context-control",
-          "producer_status": "not_run"
+          "producer_status": "pass"
         }
       ],
       "id": "context-budget-authority",
@@ -183,25 +183,25 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
             {
               "id": "context-control-valid",
-              "status": "not_run"
+              "status": "pass"
             }
           ],
           "producer": "eval-context-control",
-          "producer_status": "not_run"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
@@ -215,15 +215,15 @@
             },
             {
               "id": "readability-review-current",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "professional-completeness-review-current",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "professional-review-cost-current",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "professionalism-formal-release-ready",
@@ -351,15 +351,15 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         }
       ],
       "id": "prompt-contract-authority",
@@ -402,15 +402,15 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         }
       ],
       "id": "role-prompt-contract-authority",
@@ -440,11 +440,11 @@
           "outcomes": [
             {
               "id": "docs-exact-valid",
-              "status": "not_run"
+              "status": "pass"
             }
           ],
           "producer": "validate-docs-consistency",
-          "producer_status": "not_run"
+          "producer_status": "pass"
         }
       ],
       "id": "docs-contract-authority",
@@ -474,15 +474,15 @@
           "outcomes": [
             {
               "id": "rendered-context-valid",
-              "status": "fail"
+              "status": "pass"
             },
             {
               "id": "final-goal-context-costs",
-              "status": "fail"
+              "status": "pass"
             }
           ],
           "producer": "eval-rendered-context",
-          "producer_status": "timeout"
+          "producer_status": "pass"
         },
         {
           "outcomes": [
@@ -517,19 +517,19 @@
       "source": "src/control-model/core-contracts.json"
     }
   ],
-  "command_execution_count": 29,
+  "command_execution_count": 31,
   "contract_errors": [],
-  "contract_sha256": "3a4483fd15e5c946ccd2bd6149984f210e08a715764967426e46bd4099aec050",
+  "contract_sha256": "ac393966d98dd53634b84353bd11c26b17edd4a5a4a2e3bc2786d66ce367d439",
   "contract_source": "src/control-model/core-contracts.json",
   "formal_principles_status": "blocked",
   "input_tree": {
     "post": {
-      "file_count": 23408,
-      "sha256": "f1502c00bd8f50ca87bf104866fa78fa888978691b31aa4e42618694b1e5c33a"
+      "file_count": 5718,
+      "sha256": "8c40b65254ea12a73e066b500cb95e22626e94c2c09bac12eb1b39a6bcdc3b31"
     },
     "pre": {
-      "file_count": 23408,
-      "sha256": "f1502c00bd8f50ca87bf104866fa78fa888978691b31aa4e42618694b1e5c33a"
+      "file_count": 5718,
+      "sha256": "8c40b65254ea12a73e066b500cb95e22626e94c2c09bac12eb1b39a6bcdc3b31"
     },
     "unchanged": true
   },
@@ -912,7 +912,7 @@
         },
         {
           "actual_metadata": {
-            "length": 7,
+            "length": 4,
             "type": "string"
           },
           "expected": "pass",
@@ -920,7 +920,7 @@
           "pointer": "/gate_status/formal_release/status",
           "resolution_status": "resolved",
           "source": "reports/skill-content-audit.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -932,11 +932,11 @@
           "pointer": "/semantic_disposition_application/status",
           "resolution_status": "resolved",
           "source": "reports/skill-content-audit.json",
-          "status": "fail"
+          "status": "pass"
         }
       ],
       "producer": "audit-skill-content",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -1909,18 +1909,18 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "fail"
+          "status": "pass"
         }
       ],
       "producer": "validate-docs-consistency",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -2442,14 +2442,14 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2488,7 +2488,7 @@
         }
       ],
       "producer": "eval-rendered-context",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -2501,14 +2501,14 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2581,7 +2581,7 @@
         }
       ],
       "producer": "eval-rendered-context",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -2598,14 +2598,14 @@
       "predicates": [
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/exit_code",
           "resolution_status": "resolved",
           "source": "process",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2644,7 +2644,7 @@
         }
       ],
       "producer": "eval-context-control",
-      "status": "not_run"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -2926,7 +2926,7 @@
           "pointer": "/content_readiness/aggregate/readability_review_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2937,7 +2937,7 @@
           "pointer": "/content_readiness/expert/readability/decision_complete",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2948,7 +2948,7 @@
           "pointer": "/content_readiness/expert/readability/storage_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2959,7 +2959,7 @@
           "pointer": "/content_readiness/expert/readability/source_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -2970,51 +2970,51 @@
           "pointer": "/content_readiness/expert/readability/accepted_for_formal",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 2,
           "operator": "equals",
           "pointer": "/content_readiness/expert/readability/panel_artifact_schema_version",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/content_readiness/expert/readability/tracked_tightening_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/content_readiness/expert/readability/detector_false_positive_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/content_readiness/expert/readability/rewrite_required_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3029,7 +3029,7 @@
         }
       ],
       "producer": "validate-professionalism-regression",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -3060,7 +3060,7 @@
           "pointer": "/content_readiness/aggregate/professional_completeness_review_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3071,7 +3071,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/decision_complete",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3082,7 +3082,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/storage_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3093,7 +3093,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/source_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3104,11 +3104,11 @@
           "pointer": "/content_readiness/expert/professional_completeness/accepted_for_formal",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
-            "length": 61,
+            "length": 79,
             "type": "string"
           },
           "expected": "exact-package-carry-forward-qualified-reviewer-pool-domain-critical-fail-closed",
@@ -3116,18 +3116,18 @@
           "pointer": "/content_readiness/expert/professional_completeness/decision_method",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 3,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/panel_artifact_schema_version",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3138,7 +3138,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/panel_size",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3149,7 +3149,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/evidence_contract_satisfied",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3160,7 +3160,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/review_contract_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3171,7 +3171,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/review_plan_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3182,7 +3182,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/review_binding_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3193,7 +3193,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/provenance_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3204,43 +3204,51 @@
           "pointer": "/content_readiness/expert/professional_completeness/round_lifecycle_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
-          "actual_metadata": null,
+          "actual_metadata": {
+            "type": "integer"
+          },
           "expected": 203,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/qualification_summary/covered_target_count",
-          "resolution_status": "pointer-error",
+          "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
-          "actual_metadata": null,
+          "actual_metadata": {
+            "type": "integer"
+          },
           "expected": 2,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/qualification_summary/required_domain_experts_per_target",
-          "resolution_status": "pointer-error",
+          "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
-          "actual_metadata": null,
+          "actual_metadata": {
+            "type": "integer"
+          },
           "expected": 1,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/qualification_summary/required_architecture_experts_per_target",
-          "resolution_status": "pointer-error",
+          "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
-          "actual_metadata": null,
+          "actual_metadata": {
+            "type": "integer"
+          },
           "expected": 6090,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/evidence_summary/criterion_result_count",
-          "resolution_status": "pointer-error",
+          "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3262,44 +3270,44 @@
           "pointer": "/content_readiness/expert/professional_completeness/applied_target_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 203,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/accepted_current_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/correction_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/unresolved_professional_disagreement_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         }
       ],
       "producer": "validate-professionalism-regression",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -3323,14 +3331,14 @@
         },
         {
           "actual_metadata": {
-            "type": "null"
+            "type": "integer"
           },
           "expected": 3,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/panel_artifact_schema_version",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3341,7 +3349,7 @@
           "pointer": "/content_readiness/expert/professional_completeness/panel_size",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3363,25 +3371,29 @@
           "pointer": "/content_readiness/expert/professional_completeness/review_cost_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
-          "actual_metadata": null,
+          "actual_metadata": {
+            "type": "integer"
+          },
           "expected": 609,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/review_cost/effective_vote_count",
-          "resolution_status": "pointer-error",
+          "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
-          "actual_metadata": null,
+          "actual_metadata": {
+            "type": "integer"
+          },
           "expected": 6090,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/review_cost/effective_criterion_result_count",
-          "resolution_status": "pointer-error",
+          "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "fail"
+          "status": "pass"
         },
         {
           "actual_metadata": {
@@ -3438,7 +3450,7 @@
         }
       ],
       "producer": "validate-professionalism-regression",
-      "status": "fail"
+      "status": "pass"
     },
     {
       "capabilities": [
@@ -3485,7 +3497,7 @@
         },
         {
           "actual_metadata": {
-            "length": 5,
+            "length": 13,
             "type": "string"
           },
           "expected": "current",
@@ -3629,7 +3641,7 @@
   "principles": [
     {
       "authoring_status": "pass",
-      "formal_release_status": "blocked",
+      "formal_release_status": "pass",
       "id": "ai-first",
       "name": "AI First",
       "required_dimensions": [
@@ -3664,11 +3676,11 @@
           "content-audit-formal-release-current"
         ]
       },
-      "status": "partial"
+      "status": "pass"
     },
     {
-      "authoring_status": "not_run",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "core-model",
       "name": "Core Model",
       "required_dimensions": [
@@ -3688,7 +3700,7 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
       "authoring_status": "pass",
@@ -3711,8 +3723,8 @@
       "status": "pass"
     },
     {
-      "authoring_status": "not_run",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "minimum-sufficient-process",
       "name": "Minimum Sufficient Process",
       "required_dimensions": [
@@ -3727,7 +3739,7 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
       "authoring_status": "pass",
@@ -3750,8 +3762,8 @@
       "status": "pass"
     },
     {
-      "authoring_status": "not_run",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "safe-parallelism",
       "name": "Safe Parallelism",
       "required_dimensions": [
@@ -3766,11 +3778,11 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
-      "authoring_status": "fail",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "context-isolation",
       "name": "Context Isolation",
       "required_dimensions": [
@@ -3788,11 +3800,11 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
       "authoring_status": "pass",
-      "formal_release_status": "blocked",
+      "formal_release_status": "pass",
       "id": "professional-skill-injection",
       "name": "Professional Skill Injection",
       "required_dimensions": [
@@ -3821,7 +3833,7 @@
           "professional-completeness-review-current"
         ]
       },
-      "status": "partial"
+      "status": "pass"
     },
     {
       "authoring_status": "pass",
@@ -3868,8 +3880,8 @@
       "status": "pass"
     },
     {
-      "authoring_status": "not_run",
-      "formal_release_status": "blocked",
+      "authoring_status": "pass",
+      "formal_release_status": "pass",
       "id": "single-source-of-truth",
       "name": "Single Source of Truth",
       "required_dimensions": [
@@ -3885,7 +3897,7 @@
         ],
         "formal_release": []
       },
-      "status": "fail"
+      "status": "pass"
     },
     {
       "authoring_status": "pass",
@@ -3949,7 +3961,7 @@
       "status": "pass"
     },
     {
-      "authoring_status": "fail",
+      "authoring_status": "pass",
       "formal_release_status": "blocked",
       "id": "final-goal",
       "name": "Final Goal",
@@ -3974,10 +3986,10 @@
           "professionalism-formal-release-ready"
         ]
       },
-      "status": "fail"
+      "status": "partial"
     }
   ],
-  "principles_status": "fail",
+  "principles_status": "partial",
   "producers": [
     {
       "argv": [
@@ -4317,23 +4329,20 @@
         "validate-built-links",
         "eval-agent-lightweight"
       ],
-      "exit_code": null,
-      "failure_reason_codes": [
-        "process-timeout",
-        "report-not-refreshed"
-      ],
+      "exit_code": 0,
+      "failure_reason_codes": [],
       "id": "eval-rendered-context",
       "release_reports": [],
       "reports": [
         {
-          "fresh": false,
+          "fresh": true,
           "json_object": true,
           "path": "reports/rendered-context-budget.json"
         }
       ],
       "source_unchanged": true,
-      "status": "timeout",
-      "timed_out": true,
+      "status": "pass",
+      "timed_out": false,
       "timeout_seconds": 1200
     },
     {
@@ -4344,15 +4353,13 @@
       "depends_on": [
         "eval-rendered-context"
       ],
-      "exit_code": null,
-      "failure_reason_codes": [
-        "dependency-not-pass"
-      ],
+      "exit_code": 0,
+      "failure_reason_codes": [],
       "id": "validate-docs-consistency",
       "release_reports": [],
       "reports": [],
       "source_unchanged": true,
-      "status": "not_run",
+      "status": "pass",
       "timed_out": false,
       "timeout_seconds": 600
     },
@@ -4497,15 +4504,19 @@
         "eval-agent-lightweight",
         "eval-rendered-context"
       ],
-      "exit_code": null,
-      "failure_reason_codes": [
-        "dependency-not-pass"
-      ],
+      "exit_code": 0,
+      "failure_reason_codes": [],
       "id": "eval-context-control",
       "release_reports": [],
-      "reports": [],
+      "reports": [
+        {
+          "fresh": true,
+          "json_object": true,
+          "path": "reports/context-control-plane-eval.json"
+        }
+      ],
       "source_unchanged": true,
-      "status": "not_run",
+      "status": "pass",
       "timed_out": false,
       "timeout_seconds": 600
     },

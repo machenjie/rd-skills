@@ -1034,9 +1034,9 @@
       "path": "src/professional-skills/ai-code-review-refactor/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 68
+      "line_count": 74
     },
     {
       "name": "change-documentation-gate",
@@ -1584,9 +1584,9 @@
       "path": "src/foundation/capabilities/cache-design/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 6,
       "gotcha_count": 3,
-      "line_count": 58
+      "line_count": 59
     },
     {
       "name": "message-queue-design",
@@ -1594,9 +1594,9 @@
       "path": "src/foundation/capabilities/message-queue-design/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 6,
+      "decision_rule_count": 7,
       "gotcha_count": 3,
-      "line_count": 60
+      "line_count": 61
     },
     {
       "name": "search-analytics-design",
@@ -2254,9 +2254,9 @@
       "path": "src/foundation/capabilities/minimal-correct-implementation/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 3,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 50
+      "line_count": 54
     },
     {
       "name": "repository-context-map",
@@ -2264,9 +2264,9 @@
       "path": "src/foundation/capabilities/repository-context-map/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
-      "gotcha_count": 4,
-      "line_count": 59
+      "decision_rule_count": 8,
+      "gotcha_count": 2,
+      "line_count": 57
     },
     {
       "name": "agent-tool-permission-sandbox",
@@ -2285,8 +2285,8 @@
       "total_score": 100,
       "status": "pass",
       "decision_rule_count": 8,
-      "gotcha_count": 11,
-      "line_count": 66
+      "gotcha_count": 6,
+      "line_count": 61
     },
     {
       "name": "plan-execution-consistency",
