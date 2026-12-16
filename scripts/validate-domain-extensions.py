@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from validation_utils import (
@@ -54,6 +55,11 @@ def _section(body: str, heading: str) -> str:
     return body[content_start:] if end < 0 else body[content_start:end]
 
 
+def _has_neighbor_marker(text: str, marker: str) -> bool:
+    suffix = "s?" if marker in {"static algorithm", "ordinary order", "fund"} else ""
+    return re.search(rf"\b{re.escape(marker)}{suffix}\b", text) is not None
+
+
 def _neighbor_anti_errors(
     entry: dict, body: str, contracts: list[dict[str, str]], context: str
 ) -> list[str]:
@@ -90,7 +96,7 @@ def _neighbor_anti_errors(
             ("root Do Not Use", do_not_use),
             (third_surface, third_text),
         ):
-            if marker not in text:
+            if not _has_neighbor_marker(text, marker):
                 errors.append(
                     f"{context}: {surface} must preserve neighboring anti-trigger marker {marker!r}"
                 )

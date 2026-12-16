@@ -1630,6 +1630,41 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             errors,
         )
 
+    def test_domain_neighbor_markers_require_whole_words_on_each_surface(self) -> None:
+        cases = (
+            (
+                "payment-trading-extension",
+                "fund",
+                "price display or ordinary orders with refunds and funding but no execution state",
+                ("fund", "funds"),
+            ),
+            (
+                "low-level-systems-extension",
+                "os",
+                "those diagnostic checks across OSes lack a native ABI or resource boundary",
+                ("OS",),
+            ),
+        )
+        for owner, marker, decoy, valid_forms in cases:
+            for term in ("", *valid_forms):
+                with self.subTest(owner=owner, term=term):
+                    text = f"{decoy}. {term}".strip()
+                    errors = DOMAIN_VALIDATOR._neighbor_anti_errors(
+                        {"name": owner, "anti_trigger_signals": [text]},
+                        f"## Do Not Use\n\n{text}",
+                        [{"path": "references/scope.md", "do_not_load_when": text}],
+                        owner,
+                    )
+                    expected = [] if term else [
+                        f"{owner}: {surface} must preserve neighboring anti-trigger marker {marker!r}"
+                        for surface in (
+                            "registry anti_trigger_signals",
+                            "root Do Not Use",
+                            "named reference do_not_load_when",
+                        )
+                    ]
+                    self.assertEqual(expected, errors)
+
     def test_domain_neighbor_anti_trigger_topology_cannot_be_masked(self) -> None:
         registry = load_yaml_file(ROOT / "src/registry/domain-skills.yaml")
         web3 = next(
