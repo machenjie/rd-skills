@@ -1,6 +1,6 @@
 # Market Data and Trading-Risk Controls
 
-Use this Reference only for the named market-data and trading-risk decision.
+Use this Reference only for market data, trading risk, or risk controls on refunds, adjustments, or payouts. These controls cover authority, fail-safe behavior, and tamper evidence.
 
 ## Decision Rules
 
