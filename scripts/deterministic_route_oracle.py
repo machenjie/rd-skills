@@ -9926,6 +9926,64 @@ def _professional_mechanism_layers(text: str) -> list[str]:
     return list(dict.fromkeys(selected))
 
 
+def _implementation_failure_layers(
+    family: str, scopes: tuple[str, ...]
+) -> list[str]:
+    """Distinguish open causal questions from changes to caller obligations."""
+
+    diagnosis = False
+    contract = False
+    previous_symptom = False
+    for scope in scopes:
+        follows_symptom = previous_symptom
+        previous_symptom = False
+        if _documentation_only(scope) or re.search(
+            r"\b(?:typo|label|wording|docs|documentation|comments?|background context|inventory|release notes)\b",
+            scope,
+        ):
+            continue
+        previous_symptom = bool(re.search(
+            r"\b(?:failures?|crash(?:es)?|regression|timeouts?|errors?|bug|mismatch)\b", scope,
+        ))
+        # A short follow-up may supply evidence about the preceding symptom.
+        if previous_symptom or follows_symptom:
+            if re.search(
+                r"\b(?:competing|plausible|possible) (?:causes|hypotheses|explanations)\b"
+                r"(?![^.;]{0,40}\b(?:ruled out|excluded|resolved)\b)|"
+                r"\b(?:unknown|unverified|unexplained|unresolved|unclear) (?:root )?cause\b|"
+                r"\b(?:root )?cause (?:is |remains )?(?:unknown|unverified|unresolved|unclear)\b|"
+                r"\bunexplained (?:failure|crash|regression|timeout|error|mismatch)\b",
+                scope,
+            ):
+                diagnosis = True
+        if family != "backend" or not _task_action_intent(scope)["implementation"]:
+            continue
+        # A boundary can change without a reported symptom. Match the object
+        # being changed, excluding qualifiers about obligations to retain.
+        change = re.split(
+            r"\b(?:preserv(?:e|ing)|retain(?:ing)?|(?:with|under) (?:the )?existing)\b",
+            scope, maxsplit=1,
+        )[0]
+        if re.search(
+            r"\b(?:failure|error) (?:mapping|translation|classification|contract|semantics)\b"
+            r"(?!(?: is| are)? fixed\b)",
+            change,
+        ) or (
+            re.search(r"\b(?:failures?|errors?|timeouts?|cancellation|partial outcomes?)\b", change)
+            and re.search(
+                r"\b(?:map|classify|translate|distinguish|treat)\b.{0,60}\b(?:retryable|terminal|partial|degraded)\b",
+                change,
+            )
+        ):
+            contract = True
+    selected = []
+    if contract:
+        selected.append("failure-contract-design")
+    if diagnosis:
+        selected.append("failure-diagnosis")
+    return selected
+
+
 def _implementation_owner_layer3(
     family: str,
     text: str,
@@ -9939,7 +9997,8 @@ def _implementation_owner_layer3(
 
     configuration_risk = _configuration_runtime_policy_risk(text)
     dependency_risk = _dependency_package_risk(text)
-    active_text = " ; ".join(_active_knowledge_scopes(text))
+    active_scopes = _active_knowledge_scopes(text)
+    active_text = " ; ".join(active_scopes)
     # Owner knowledge follows changed objects, never repository technology
     # inventory or a neighboring module mentioned as background.
     text = " ; ".join(
@@ -10216,6 +10275,7 @@ def _implementation_owner_layer3(
         if any(signal in active_text for signal in ("structural refactor", "behavior preserving refactor", "behaviour preserving refactor")):
             if not any(signal in active_text for signal in ("simple rename", "formatting only", "owner is unresolved")):
                 selected.append("refactoring")
+        selected.extend(_implementation_failure_layers(family, active_scopes))
         if any(signal in active_text for signal in ("local ci mismatch", "local passes but ci fails", "environment differential")):
             selected.append("failure-diagnosis")
         languages = _language_semantic_layers(text)

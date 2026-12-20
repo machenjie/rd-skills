@@ -2493,21 +2493,6 @@ Return security authority decisions to the service that owns the protected resou
             "recompute path, profile, Professional owner, Review Skill, Execution "
             "Level, or Level Basis."
         )
-        replacement = (
-            "Main owns selection. Each Analysis, Task, and Review assignment carries "
-            "directly readable Host-resolved paths for Primary SKILL.md, selected Layer 3 "
-            "bodies, and necessary Professional/Layer 3 Reference bodies. Reuse supplied "
-            "content; read missing bodies at those paths. For unresolved References, carry "
-            "the relevant owner partition Host paths and assign conditional discovery to "
-            "the recipient. Exact Layer 3 skips only Layer 3 selection. Only exact "
-            "References, including [], skip Reference selection. For unresolved References, "
-            "read current Primary/selected Layer 3 owner partitions directly at their Host "
-            "paths; match required_by/load_when/do_not_load_when/required_output and "
-            "context_admissibility. Read needed record.path verbatim under that Professional "
-            "Host root after safe relative-path validation. Never guess roots or "
-            "infer Worker discovery from Main discovery. Return unavailable assets to "
-            "Main before affected judgment. Bounded source discovery may precede loading."
-        )
 
         def mechanism_candidates(sentence: str) -> list[tuple[str, str]]:
             report = self.module._collect_root_semantic_advisories(
@@ -2536,15 +2521,23 @@ Return security authority decisions to the service that owns the protected resou
             [("unconditional_mechanism_candidate", "P1")],
             mechanism_candidates(old),
         )
-        self.assertEqual([], mechanism_candidates(replacement))
-
         router = (
             ROOT
             / "src/control-skills/engineering-control-plane/references"
             / "professional-skill-router.md"
         ).read_text(encoding="utf-8")
         self.assertNotIn(old, router)
-        self.assertIn(replacement, router)
+        # Check the actual Domain rule and the cross-reference to Main, whose
+        # assignment and Reference obligations are tested in the prompt suite.
+        self.assertIn("under the control prompt's assignment and Reference rules", router)
+        introduction = router.split("## Domain Modifiers\n", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("through that Professional's generated selector", introduction)
+        self.assertIn("Primary and role remain with the task outcome", introduction)
+        self.assertEqual([], mechanism_candidates(introduction))
+        self.assertEqual(
+            [("unconditional_mechanism_candidate", "P1")],
+            mechanism_candidates(f"{introduction} {old}"),
+        )
 
     def test_frontmatter_fragment_metrics_and_semantics_require_raw_eof_proof(self) -> None:
         body = """# Capability

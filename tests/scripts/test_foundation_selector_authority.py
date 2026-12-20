@@ -3835,6 +3835,17 @@ class _FoundationSelectorSpec:
         self.assertEqual(PRIMARY_SKILL_DIGEST, _sha256(primary_grammar))
         self.assertEqual(REVIEW_SKILL_DIGEST, _sha256(review_grammar))
 
+    def test_admission_prompts_are_portable_across_yaml_loaders(self) -> None:
+        # The built-in loader accepts a bare ": " in a plain scalar. Catch
+        # that regression even in checkouts without optional PyYAML.
+        for line in ADMISSION_CASES.read_text(encoding="utf-8").splitlines():
+            key, _, value = line.strip().partition(": ")
+            if key == "prompt" and ": " in value:
+                self.assertTrue(value.startswith(('"', "'")), line)
+        with mock.patch.object(VALIDATION, "_yaml", None):
+            fallback = VALIDATION.load_yaml_file(ADMISSION_CASES)
+        self.assertEqual(self.admission, fallback)
+
     def test_r0_04_admission_is_source_complete(
         self,
     ) -> None:

@@ -5693,10 +5693,10 @@
         "analysis-agent"
       ],
       "trigger_signals": [
-        "diagnose failures SEV incident response symptoms logs metrics regressions hypotheses root cause and postmortem actions"
+        "A failure has competing explanations or an unverified cause"
       ],
       "anti_trigger_signals": [
-        "no task-local failure diagnosis decision is required"
+        "No causal question remains"
       ],
       "layer3_candidates": [],
       "line_count": 54,
@@ -6822,10 +6822,10 @@
         "analysis-agent"
       ],
       "trigger_signals": [
-        "failure meaning taxonomy retryable terminal timeout cancellation dependency partial degraded boundary translation safe representation cause preservation"
+        "Boundary decisions on error translation, retryability, cancellation or partial outcomes"
       ],
       "anti_trigger_signals": [
-        "no task-local failure contract design decision is required"
+        "Failure meaning stays unchanged"
       ],
       "layer3_candidates": [],
       "line_count": 48,

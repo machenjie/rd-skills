@@ -9,11 +9,11 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when symptoms, l
 
 **Use when**
 
-- diagnose failures SEV incident response symptoms logs metrics regressions hypotheses root cause and postmortem actions
+- A failure has competing explanations or an unverified cause
 
 **Do not use when**
 
-- no task-local failure diagnosis decision is required
+- No causal question remains
 
 ## Skill Role
 

@@ -41,6 +41,168 @@ class SelectorJitDomainParityTests(unittest.TestCase):
             context="focused selector parity",
         )
 
+    def test_task_failure_selection_uses_local_evidence_and_preserves_exact_handoff(self):
+        authority = self._authority()
+        owner = "backend-change-builder"
+        contract = "failure-contract-design"
+        diagnosis = "failure-diagnosis"
+        causes = "A failure has competing explanations or an unverified cause"
+        meaning = "Boundary decisions on error translation, retryability, cancellation or partial outcomes"
+        projection = VALIDATION.layer3_selector_runtime_projection(
+            authority, professional_skill=owner, profile="task-agent",
+            selection_owner="main-control-agent", exact_layer3=None,
+        )
+        for signals, expected in (
+            ([], []),
+            (["coordination", "external-integration"], []),
+            ([causes], [diagnosis]),
+            ([meaning], [contract]),
+            ([causes, meaning], [contract, diagnosis]),
+            ([causes, meaning, "No causal question remains"], [contract]),
+            ([causes, meaning, "Failure meaning stays unchanged"], [diagnosis]),
+        ):
+            with self.subTest(signals=signals):
+                self.assertEqual(expected, VALIDATION.layer3_selector_runtime_selection(
+                    projection, evidence_signals=signals, build_identity="AAAAAAAAAAAAAAAAAAAAAA",
+                ))
+        controls, partitions = VALIDATION.layer3_selector_normalized_control_projections(authority)
+        base = controls[f"{owner}.json"]
+        rules = VALIDATION.layer3_selector_ai_projection(base)["selection"][0]["rules"]
+        for signal, skill in ((causes, diagnosis), (meaning, contract)):
+            rule, = [rule for rule in rules if rule["layer3"] == [skill]]
+            self.assertIn(signal, rule["when"][0])
+        # Exact Layer 3 bypasses selection, never an unresolved Reference decision.
+        selected = [contract, diagnosis]
+        assigned = VALIDATION.layer3_selector_expand_runtime_projection(
+            base, {key: partitions[f"{owner}/{key}.json"] for key in [owner, *selected]},
+            profile="task-agent", selection_owner="main-control-agent",
+            exact_layer3=selected, selected_layer3=selected, exact_references=None,
+        )
+        self.assertFalse(assigned["selector_loaded"])
+        self.assertEqual(selected, assigned["exact_layer3"])
+        self.assertTrue(assigned["reference_selector_loaded"])
+        self.assertEqual({owner, *selected}, {r["owner_skill"] for r in assigned["reference_records"]})
+
+    def test_external_change_vetoes_apply_to_each_selected_member(self):
+        authority = self._authority()
+        consumer = "consumer-impact-analysis"
+        contract = "failure-contract-design"
+        stable_failure = "Failure meaning stays unchanged"
+        stable_consumer = "no task-local consumer impact analysis decision is required"
+        for owner, role in (
+            ("engineering-change-analysis", "analysis-agent"),
+            ("integration-change-builder", "task-agent"),
+        ):
+            view = VALIDATION.layer3_selector_runtime_projection(
+                authority, professional_skill=owner, profile=role,
+                selection_owner="main-control-agent", exact_layer3=None,
+            )
+            for excluded, expected in (
+                ([], [consumer, contract]),
+                ([stable_failure], [consumer]),
+                ([stable_consumer], [contract]),
+                ([stable_failure, stable_consumer], []),
+            ):
+                with self.subTest(owner=owner, excluded=excluded):
+                    self.assertEqual(expected, VALIDATION.layer3_selector_runtime_selection(
+                        view, evidence_signals=["external-integration", *excluded],
+                        build_identity="AAAAAAAAAAAAAAAAAAAAAA",
+                    ))
+
+    def test_review_failure_knowledge_requires_its_own_question(self):
+        authority = self._authority()
+        for owner, skill, question in (
+            ("delivery-release-gate", "failure-diagnosis",
+             "A failure has competing explanations or an unverified cause"),
+            ("reliability-observability-gate", "failure-contract-design",
+             "Boundary decisions on error translation, retryability, cancellation or partial outcomes"),
+            ("logging-design-gate", "failure-contract-design",
+             "Boundary decisions on error translation, retryability, cancellation or partial outcomes"),
+        ):
+            view = VALIDATION.layer3_selector_runtime_projection(
+                authority, professional_skill=owner, profile="review-agent",
+                selection_owner="main-control-agent", exact_layer3=None,
+            )
+            for signals, expected in (
+                (["actual-diff", "external-integration", "coordination"], []),
+                (["actual-diff", question], [skill]),
+            ):
+                with self.subTest(owner=owner, signals=signals):
+                    self.assertEqual(expected, VALIDATION.layer3_selector_runtime_selection(
+                        view, evidence_signals=signals, build_identity="AAAAAAAAAAAAAAAAAAAAAA",
+                    ))
+
+    def test_failure_selection_preserves_the_existing_review_risk_binding(self):
+        for risk, reviewer in (
+            ("recovery", "reliability-observability-gate"),
+            ("production rollout", "delivery-release-gate"),
+            ("logging redaction", "logging-design-gate"),
+        ):
+            for subject, owner in (
+                ("a backend service", "backend-change-builder"),
+                ("the internal Python CLI", "repository-tooling-change-builder"),
+                ("a frontend component", "frontend-change-builder"),
+                ("an installed-client application", "installed-client-change-builder"),
+                ("a distributed library", "library-tool-product-builder"),
+            ):
+                prompt = f"Fix {subject} crash with competing causes"
+                expected = ["failure-diagnosis"]
+                if owner == "backend-change-builder":
+                    prompt += " and change error translation"
+                    expected.insert(0, "failure-contract-design")
+                with self.subTest(owner=owner, risk=risk):
+                    trace = ORACLE.route_with_trace(
+                        f"{prompt} for {risk}.",
+                        main_execution={"producer": "main-control-agent", "task_id": "local-risk"},
+                    )
+                    self.assertEqual(reviewer, trace["winner_trace"]["selected_candidate"]["review_skill"])
+                    self.assertEqual({
+                        "start_profile": "task-agent", "primary_skill": owner,
+                        "layer3_skills": expected, "review_skill": None,
+                    }, trace["route_decision"]["route_result"])
+
+    def test_ordinary_failure_repair_stays_with_the_implementation_owner(self):
+        diagnosis = "failure-diagnosis"
+        contract = "failure-contract-design"
+        for prompt, expected in (
+            ("Fix the backend service intermittent failure with competing causes.", [diagnosis]),
+            ("Change backend service cancellation handling to distinguish retryable and terminal outcomes.", [contract]),
+            ("Change backend service error translation to preserve the original cause.", [contract]),
+            ("Change the existing failure contract for the backend service.", [contract]),
+            ("Fix the backend service failure with competing explanations in the background worker.", [diagnosis]),
+            ("Fix the backend service bug with the existing failure contract.", []),
+            ("Fix a backend service crash. Competing causes have already been ruled out.", []),
+            ("Change backend service cancellation button wording.", []),
+            ("Fix a backend service crash with an unknown root cause.", [diagnosis]),
+            ("Fix the backend service intermittent failure. The root cause remains unknown.", [diagnosis]),
+            ("Fix a backend service crash with two plausible causes.", [diagnosis]),
+            ("Change backend service error translation for partial failures and terminal states.", [contract]),
+            ("Implement a backend service change to classify timeouts as retryable or terminal.", [contract]),
+            ("Update backend service timeout handling to distinguish retryable and terminal failures.", [contract]),
+            ("Fix the backend service crash with competing causes and change failure mapping for partial results.",
+             [contract, diagnosis]),
+            ("Fix an intermittent failure with competing causes in a Rust backend service FFI ownership boundary.",
+             ["low-level-systems-extension", diagnosis, "rust-professional-usage"]),
+            ("Fix the backend service local CI mismatch.", [diagnosis]),
+            ("Fix a backend service crash with a verified cause. Keep failure mapping unchanged.", []),
+            ("Fix the backend service label for retryable vs terminal failures.", []),
+            ("Fix the backend service error translation typo.", []),
+            ("Fix a backend service bug under the existing error translation rules.", []),
+            ("Fix an unrelated backend service bug, preserving the failure contract.", []),
+            ("Fix the backend service bug, failure contract is fixed.", []),
+            ("Fix the backend service field typo without changing failure semantics.", []),
+            ("Fix a backend service typo. Competing causes of past failures are background only.", []),
+        ):
+            with self.subTest(prompt=prompt):
+                decision = ORACLE.route(
+                    prompt, main_execution={"producer": "main-control-agent", "task_id": "local-repair"},
+                )
+                self.assertEqual("direct", decision["path"])
+                self.assertEqual({
+                    "start_profile": "task-agent", "primary_skill": "backend-change-builder",
+                    "layer3_skills": expected, "review_skill": None,
+                }, decision["route_result"])
+
     def test_generator_constraints_survive_ordinary_exact_expansion_and_replay(self) -> None:
         # One generator owner must preserve deterministic build inputs, atomic
         # output replacement, Python cleanup, and the affected consumer proof.

@@ -37,7 +37,10 @@ def prompt_errors(role_name: str, instructions: str) -> list[str]:
         if not (ROOT / "src/control-skills" / CONTROL / "references" / name).is_file():
             errors.append(f"{role_name}: missing control Reference {name}")
     required = {
-        "main-control-agent": ["professional-skill-router.md once"],
+        "main-control-agent": [
+            "professional-skill-router.md once", "project Skill locations",
+            "validate cross-task behavior",
+        ],
         "analysis-agent": ["current-source read/search", "decision-relevant evidence", "read-only", "proof limits"],
         "task-agent": [
             "Assigned workers do not dispatch", "Self-checks are not independent review",
@@ -46,6 +49,8 @@ def prompt_errors(role_name: str, instructions: str) -> list[str]:
             "one implementation language per module", "Legacy secondary languages stay read-only",
             "key input contents even with unchanged status", "Preserve existing obligations",
             "Reject weakening tests or safeguards", "Self-check the actual diff",
+            "new symptoms, recovery risks or consumers", "Test competing causes",
+            "affected facts, decisions and checks",
         ],
         "review-agent": [
             "Independently inspect", "current diff", "reachable failure", "new evidence",
@@ -79,6 +84,8 @@ def prompt_errors(role_name: str, instructions: str) -> list[str]:
             "safe relative path under its Professional root",
             "Core Runtime Asset Resolution",
             "Core Environment Risk Calibration",
+            "Reuse supplied Instructions", "per task and new module",
+            "project Skills and checks within role, goal and permissions",
         ):
             if term.casefold() not in folded:
                 errors.append(f"{error_label}: missing professional delivery safeguard {term!r}")

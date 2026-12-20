@@ -58,6 +58,10 @@ and scope, then loads its local guidance. Main follows up on missing checks
 and summarizes the results. If delegation is blocked it explains why before
 switching to direct work. The examples below use that option.
 
+For [project-specific rules and procedures](OPERATING_MODEL.md#working-with-a-project),
+use the Host's existing Instructions. Point to a local contract or check
+when it applies. Both direct and coordinated use can reuse that guidance.
+
 ## Describe the task
 
 A useful request can be as short as:

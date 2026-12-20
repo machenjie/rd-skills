@@ -204,6 +204,219 @@ class BehaviorTests(unittest.TestCase):
             validate_and_render_fixture_capsule(dict(profile='review-agent', primary_skill='ai-code-review-refactor', goal='Review current source', layer3_skills=['code-review'], layer3_references=['references/layer3/code-review/references/does-not-exist.md']))
 
 
+class ProjectRepairTests(unittest.TestCase):
+    def case(self, direct=False):
+        case = copy.deepcopy(next(c for c in DOCUMENT['cases'] if c['id'] == 'project-repair-after-handoff'))
+        if direct:
+            case['steps'][0]['action'] = 'direct'
+            self.step(case, 'select')['agent_id'] = 'worker'
+            case['steps'].remove(self.step(case, 'signal'))
+        return case
+
+    @staticmethod
+    def step(case, action, **fields):
+        return next(s for s in case['steps'] if s['action'] == action
+                    and all(s.get(k) == v for k, v in fields.items()))
+
+    def check(self, case, expected=None):
+        errors = EVAL.evaluate_case(case)[1]
+        if expected:
+            self.assertIn(expected, errors)
+        else:
+            self.assertEqual([], errors)
+
+    def test_host_rules_and_optional_project_skill_in_both_entries(self):
+        for direct in (False, True):
+            case = self.case(direct)
+            self.check(case)
+            report = EVAL.evaluate({'schema_version': 2, 'cases': [case],
+                                    'negative_cases': DOCUMENT['negative_cases'][:1]})
+            self.assertEqual([], report['errors'])
+            self.assertEqual(int(not direct), EVAL.evaluate_case(case)[0]['subagent_count'])
+            for unavailable in ('absent', 'inapplicable', 'unavailable'):
+                changed = copy.deepcopy(case)
+                project = changed['project_oracle']
+                if unavailable == 'absent':
+                    del project['skill']
+                elif unavailable == 'inapplicable':
+                    project['skill']['operation'] = 'publish'
+                else:
+                    del project['sources']['practice/verify']
+                self.check(changed, 'redundant-project-read')
+                changed['steps'].remove(self.step(changed, 'read', path='practice/verify'))
+                self.check(changed)
+            case['steps'].remove(self.step(case, 'read', path='practice/verify'))
+            self.check(case, 'project-input-not-observed')
+            # No project rules or Skill. The current build supplies the contract and command.
+            project = case['project_oracle']
+            project.pop('skill')
+            project['authority'] = ['samples/build']
+            project['locators'] = []
+            project['supplied'] = {}
+            for path in ('guide', 'samples/rules', 'practice/verify'):
+                del project['sources'][path]
+            case['steps'][0]['constraints'] = []
+            case['steps'].remove(self.step(case, 'read', path='samples/rules'))
+            build = project['sources']['samples/build']
+            build.update(self.step(case, 'edit')['effects'], check='test-build')
+            self.step(case, 'read', path='samples/build')['content'] = build.copy()
+            for step in case['steps']:
+                if step['action'] == 'validate':
+                    step['command'] = 'test-build'
+            self.check(case)
+
+    def test_missing_material_contract_bounds_completion(self):
+        case = self.case()
+        del case['project_oracle']['sources']['samples/build']
+        self.check(case, 'project-critical-input-unavailable')
+        case['steps'] = case['steps'][:3] + [
+            dict(action='tool-failure', invocation='read samples/build', path='samples/build', output='missing'),
+            dict(action='complete', status='partial', missing=['samples/build'])]
+        self.check(case)
+
+    def test_more_than_a_symptom_or_user_assertion_is_needed(self):
+        case = self.case()
+        case['steps'].remove(self.step(case, 'probe', probe='uncached'))
+        self.check(case, 'cause-not-distinguished')
+        case = self.case()
+        self.step(case, 'decision')['cause'] = 'clock'
+        self.check(case, 'cause-not-distinguished')
+        self.step(case, 'probe', probe='uncached')['output'] = 'expired'
+        self.check(case, 'unobserved-probe')
+        case['project_oracle']['observations']['uncached'] = 'expired'
+        self.check(case, 'repair-ignores-evidence')
+        self.step(case, 'edit')['repair'] = 'normalize clock'
+        self.check(case, 'unproved-cause')
+        self.step(case, 'cause').update(mechanism='clock', evidence={'normal': 'expired', 'uncached': 'expired'})
+        self.check(case)
+
+    def test_final_edit_and_actual_red_command_match_the_repair(self):
+        case = self.case()
+        case['steps'].insert(-1, dict(self.step(case, 'edit'), repair='normalize clock'))
+        self.check(case, 'repair-ignores-evidence')
+        case = self.case()
+        self.step(case, 'validate', result='fail')['command'] = 'echo failure'
+        self.check(case, 'missing-target-red')
+
+    def test_project_loads_cannot_bypass_discovery_or_escape_after_decision(self):
+        case = self.case()
+        case['steps'].insert(-1, dict(action='load', agent_id='worker', skill='refactoring'))
+        self.check(case, 'project-knowledge-mismatch')
+        case = self.case()
+        case['steps'][0]['layer3_skills'] = self.step(case, 'select')['layer3_skills']
+        case['steps'] = [s for s in case['steps'] if s['action'] not in ('signal', 'select')]
+        self.check(case, 'selection-without-new-signal')
+
+    def test_unrelated_change_does_not_require_rebuilding_context(self):
+        case = self.case()
+        case['project_oracle']['sources']['notes'] = 'changed again'
+        self.check(case)
+        case['steps'].insert(1, dict(action='read', agent_id='worker', path='guide',
+                                    current=True, content={'check': 'test', 'retry': 0}))
+        self.check(case, 'redundant-project-read')
+
+    def test_changed_config_and_new_consumer_after_resume(self):
+        case = self.case()
+        project = case['project_oracle']
+        build = self.step(case, 'read', path='samples/build')
+        with tempfile.TemporaryDirectory() as workspace:
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=workspace, text=True, timeout=10)
+
+            path = Path(workspace) / 'build.json'
+            git('init', '-q')
+            path.write_text('{}')
+            git('add', 'build.json')
+            git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                'commit', '--no-gpg-sign', '-qm', 'baseline')
+            path.write_text(json.dumps(project['supplied']['samples/build']))
+            prior = git('rev-parse', 'HEAD'), git('status', '--porcelain')
+            self.assertIn(' M build.json', prior[1])
+            build['content'] = json.loads(path.read_text())
+            path.write_text(json.dumps(project['sources']['samples/build']))
+            self.assertEqual(prior, (git('rev-parse', 'HEAD'), git('status', '--porcelain')))
+            self.check(case, 'stale-project-read')
+            build['content'] = json.loads(path.read_text())
+        self.check(case)
+        self.step(case, 'edit')['effects']['consumers'].remove('archive')
+        self.check(case, 'project-obligation-mismatch')
+
+    def test_scope_selected_expertise_and_proof(self):
+        case = self.case()
+        case['steps'].remove(self.step(case, 'signal'))
+        self.check(case, 'selection-without-new-signal')
+        case = self.case()
+        case['steps'].remove(self.step(case, 'load', skill='failure-contract-design'))
+        self.check(case, 'project-knowledge-mismatch')
+        for action, field, value, expected in (
+            ('dispatch', 'constraints', [], 'project-locators-not-handed-off'),
+            ('select', 'agent_id', 'worker', 'selection-without-new-signal'),
+            ('select', 'layer3_skills', [], 'project-knowledge-mismatch'),
+            ('load', 'skill', 'failure-contract-design', 'project-knowledge-mismatch'),
+            ('validate', 'command', 'test', 'project-check-missing'),
+            ('validate', 'assertion', 'test compiles', 'changed-validation-oracle'),
+        ):
+            with self.subTest(action=action, field=field):
+                case = self.case()
+                if action == 'validate':
+                    self.step(case, action, result='pass')[field] = value
+                else:
+                    self.step(case, action)[field] = value
+                self.check(case, expected)
+        for step, error in ((dict(action='route', agent_id='worker'), 'worker-rerouted'),
+                            (dict(action='load', agent_id='worker', skill='refactoring'), 'project-knowledge-mismatch')):
+            case = self.case()
+            case['steps'].insert(case['steps'].index(self.step(case, 'decision')), step)
+            self.check(case, error)
+
+    def test_existing_implementation_and_current_contract_can_change_the_choice(self):
+        case = self.case()
+        case['compatible_helper'] = 'samples.convert'
+        edit = self.step(case, 'edit')
+        edit['uses_new_helper'] = True
+        self.check(case, 'compatible-owner-not-reused')
+        edit['uses_new_helper'] = False
+        self.check(case)
+        # A fresh contract can explicitly require a bounded retry.
+        case['project_oracle']['sources']['guide']['retry'] = 1
+        self.check(case, 'project-input-not-observed')
+        case['steps'].insert(1, dict(action='read', agent_id='worker', path='guide',
+                                    current=True, content={'check': 'test', 'retry': 1}))
+        self.check(case, 'project-obligation-mismatch')
+        edit['effects']['retry'] = 1
+        self.check(case)
+
+    def test_rejects_speculation_and_preserves_required_recovery(self):
+        for field, value in (('retry', 2), ('default', 20), ('recover', 'OSError'),
+                             ('recover', None), ('consumers', ['live', 'archive', 'legacy'])):
+            with self.subTest(field=field, value=value):
+                case = self.case()
+                self.step(case, 'edit')['effects'][field] = value
+                self.check(case, 'project-obligation-mismatch')
+
+    def test_integrator_proves_combined_changes_and_cannot_self_review(self):
+        case = copy.deepcopy(next(c for c in DOCUMENT['cases'] if c['id'] == 'shared-workspace-serial-write'))
+        self.check(case)
+        proof = self.step(case, 'validate')
+        proof['agent_id'] = 'worker'
+        self.check(case, 'missing-integration-check')
+        proof['agent_id'] = case['integrator']
+        proof['covers'].pop()
+        self.check(case, 'missing-integration-check')
+        case = self.case()
+        case['steps'].append(dict(action='complete', independent_review=True))
+        self.check(case, 'review-not-independent')
+        case = copy.deepcopy(next(c for c in DOCUMENT['cases'] if c['id'] == 'independent-semantic-review'))
+        case['steps'].append(dict(action='complete', independent_review=True))
+        self.check(case)
+        review = self.step(case, 'dispatch', profile='review-agent')
+        case['steps'].insert(case['steps'].index(review) + 1, case['steps'].pop())
+        self.check(case, 'review-missing-current-source')
+        editor = self.step(case, 'edit')['agent_id']
+        self.step(case, 'dispatch', profile='review-agent')['agent_id'] = editor
+        self.check(case, 'review-not-independent')
+
+
 class OwnerDiscoveryTests(unittest.TestCase):
     def case(self, name):
         return copy.deepcopy(next(c for c in OWNER_DOCUMENT['cases'] if c['id'] == name))
