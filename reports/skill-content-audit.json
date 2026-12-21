@@ -117,11 +117,11 @@
         "tighten_sentences": 0
       },
       "foundation-capability-body": {
-        "advisory_documents": 81,
+        "advisory_documents": 80,
         "compound_bullets": 0,
         "documents": 157,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 226,
+        "review_as_complex_sentences": 217,
         "tighten_sentences": 0
       },
       "foundation-capability-description": {
@@ -64361,7 +64361,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "ef587274ec2ce1c13662e2d03729eeb806c803e6181cde6a8720f5702c9f2dd7",
+        "content_fingerprint": "c1fb170ad0af4f0cf069363a11c69e21885841a0104f59b178c318947c26c232",
         "document_context": {
           "line_count": 56,
           "line_offset": 4,
@@ -64396,107 +64396,107 @@
             },
             {
               "line": 8,
-              "text": "- PR review feedback needs current-commit triage, even when Git history remains unchanged."
+              "text": "- PR review feedback needs current-commit triage with unchanged Git history."
             },
             {
               "line": 9,
-              "text": ""
+              "text": "- Merges, rebases, or cherry-picks have conflicts, including generated outputs."
             },
             {
               "line": 10,
-              "text": "- Resolve merge, rebase, or cherry-pick conflicts. Use the merge base, ours/theirs, conflict markers, and the source of generated outputs to identify the correct result."
+              "text": "- Dirty worktrees, staged diffs, submodules, or sparse checkouts need ownership separation."
             },
             {
               "line": 11,
-              "text": "- Separate user changes, unrelated staged changes, and unstaged work in a dirty worktree. Check the index, staged diff, submodules, and sparse checkout."
+              "text": "- Branch names, commit boundaries, or bisect isolation need version-control decisions."
             },
             {
               "line": 12,
-              "text": "- Choose branch names, commit messages, or commit boundaries."
+              "text": "- History rewrites, force-with-lease, resets, reverts, or release tags need safety checks."
             },
             {
               "line": 13,
-              "text": "- Isolate a failure by bisecting the relevant history."
+              "text": ""
             },
             {
               "line": 14,
-              "text": "- Verify the upstream ref and protected-branch policy before a history rewrite or force-with-lease update. Check release tags and signed tags."
-            },
-            {
-              "line": 15,
-              "text": "- Assess overwrite and rollback risk before a reset or revert. Identify recovery options from a stash, reflog, or backup branch."
-            },
-            {
-              "line": 16,
-              "text": ""
-            },
-            {
-              "line": 17,
               "text": "**Do not use when**"
             },
             {
-              "line": 18,
+              "line": 15,
               "text": ""
             },
             {
-              "line": 19,
+              "line": 16,
               "text": "- task concerns no version-control behavior or history decision"
             },
             {
-              "line": 20,
+              "line": 17,
               "text": ""
             },
             {
-              "line": 21,
+              "line": 18,
               "text": "## Skill Role"
             },
             {
+              "line": 19,
+              "text": ""
+            },
+            {
+              "line": 20,
+              "text": "Define worktree/index evidence, ownership, conflict resolution, history-mutation limits, nested/generated handling, and recovery proof. Exclude code correctness and administration."
+            },
+            {
+              "line": 21,
+              "text": ""
+            },
+            {
               "line": 22,
-              "text": ""
-            },
-            {
-              "line": 23,
-              "text": "Define worktree/index evidence, change ownership, semantic conflict resolution, history-mutation limits, generated/nested repository handling, recovery, and version-control proof. Exclude code correctness and administration."
-            },
-            {
-              "line": 24,
-              "text": ""
-            },
-            {
-              "line": 25,
               "text": "## High-Value Rules"
             },
             {
-              "line": 26,
+              "line": 23,
               "text": ""
             },
             {
+              "line": 24,
+              "text": "- **Inspect repository state before mutation.** Resolve branch or detached HEAD, upstream, worktree/index changes, conflicts, nested repos, sparse scope, ignored/generated files, and edit ownership."
+            },
+            {
+              "line": 25,
+              "text": "- **Preserve unrelated user work.** Limit staging, cleanup, restoration, and conflict resolution to proven task-owned paths; stop when ownership is unclear."
+            },
+            {
+              "line": 26,
+              "text": "- **Resolve conflicts by semantic authority.** Use merge-base comparison, source-owned regeneration, and combined-behavior checks instead of manual edits to generated outputs."
+            },
+            {
               "line": 27,
-              "text": "- **Inspect repository state before mutation.** Resolve current branch or detached state, upstream, worktree and index changes, conflicts, nested repositories, sparse scope, ignored or generated files, and ownership of pre-existing edits."
+              "text": "- **Verify shared-ref authority before history rewrites.** Confirm published, protected, reviewed, tagged, or consumed ref state before proposing history rewrites."
             },
             {
               "line": 28,
-              "text": "- **Preserve unrelated user work.** Limit staging, cleanup, restoration, and conflict resolution to proven task-owned paths, and stop when ownership cannot be established safely."
+              "text": "- **Bound force-with-lease updates explicitly.** Record exact remote ref, expected object ID, observed lease basis, and concurrent or server-policy proof limits."
             },
             {
               "line": 29,
-              "text": "- **Resolve conflicts by semantic authority.** Resolve source ownership through merge-base comparison, source-owned regeneration, and combined-behavior validation."
+              "text": "- **Keep commits behaviorally coherent.** Separate generated churn, moves, refactors, behavior, migrations, and cleanup when mixing hides causality or recovery."
             },
             {
               "line": 30,
-              "text": "- **Bind history mutation to shared authority.** Determine published/protected/reviewed/tagged/consumed ref state, including exact remote ref, expected object ID, separately observed stable lease basis, and concurrent/server-policy proof limits for force updates."
+              "text": "- **Preserve nested and generated integrity.** Keep submodule identity, source-to-output lineage, executable bits, renames, case behavior, and platform metadata intact."
             },
             {
               "line": 31,
-              "text": "- **Keep commits behaviorally coherent.** Separate generated churn, movement, refactoring, behavior, migration, and cleanup where combining them would hide causality, review, recovery, or bisection evidence."
+              "text": "- **Create a recoverable evidence trail.** Record pre-mutation refs, intended ref changes, conflict decisions, validation, and recovery refs without leaking unrelated diffs."
             },
             {
               "line": 32,
-              "text": "- **Handle nested and generated surfaces explicitly.** Preserve submodule or workspace identity, source-to-output lineage, executable bits, renames, case behavior, and platform-sensitive metadata."
+              "text": ""
             },
             {
               "line": 33,
-              "text": "- **Create a recoverable evidence trail.** Record pre-mutation identity, intended ref changes, conflict decisions, validation, and available recovery references without exposing unrelated diff content."
+              "text": "## Anti-Patterns"
             },
             {
               "line": 34,
@@ -64504,23 +64504,23 @@
             },
             {
               "line": 35,
-              "text": "## Anti-Patterns"
+              "text": "- Discard, overwrite, stage, or rewrite changes whose ownership and scope are unproven."
             },
             {
               "line": 36,
-              "text": ""
+              "text": "- Edit generated-file conflicts manually while leaving authoring source or generators inconsistent."
             },
             {
               "line": 37,
-              "text": "- Discard, overwrite, stage, or rewrite changes whose ownership and scope are not proven."
+              "text": "- Force shared history or collapse unrelated changes because local checks look green."
             },
             {
               "line": 38,
-              "text": "- Resolve generated-file conflicts by hand while leaving the authoritative source or generator inconsistent."
+              "text": ""
             },
             {
               "line": 39,
-              "text": "- Force shared history or collapse unrelated changes because the resulting tree appears correct locally."
+              "text": "## Stop Conditions"
             },
             {
               "line": 40,
@@ -64528,15 +64528,15 @@
             },
             {
               "line": 41,
-              "text": "## Stop Conditions"
+              "text": "- Escalate when edit ownership, conflict semantics, generated source authority, or shared/protected ref authority is unresolved."
             },
             {
               "line": 42,
-              "text": ""
+              "text": "- Escalate when nested repository state is inconsistent or consequential mutation lacks recovery evidence."
             },
             {
               "line": 43,
-              "text": "Escalate when work ownership is ambiguous, shared or protected history lacks authority, conflict semantics are unknown, or generated source authority is unknown. Also escalate when nested repository state is inconsistent or consequential mutation lacks recovery evidence. Stop a force update when the remote tip advanced or the lease basis may have refreshed independently."
+              "text": "- Stop a force update if the remote tip advanced or the lease basis may have refreshed independently."
             },
             {
               "line": 44,
@@ -64591,8 +64591,8 @@
               "text": "| [review feedback triage](references/review-feedback-triage.md) | targeted | Current PR comments require validity triage implementation mapping or reply decisions | No review feedback needs disposition | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
             }
           ],
-          "sha256": "ef587274ec2ce1c13662e2d03729eeb806c803e6181cde6a8720f5702c9f2dd7",
-          "text": "\n# git-professional-usage\n\n## Registry Trigger\n\n**Use when**\n\n- PR review feedback needs current-commit triage, even when Git history remains unchanged.\n\n- Resolve merge, rebase, or cherry-pick conflicts. Use the merge base, ours/theirs, conflict markers, and the source of generated outputs to identify the correct result.\n- Separate user changes, unrelated staged changes, and unstaged work in a dirty worktree. Check the index, staged diff, submodules, and sparse checkout.\n- Choose branch names, commit messages, or commit boundaries.\n- Isolate a failure by bisecting the relevant history.\n- Verify the upstream ref and protected-branch policy before a history rewrite or force-with-lease update. Check release tags and signed tags.\n- Assess overwrite and rollback risk before a reset or revert. Identify recovery options from a stash, reflog, or backup branch.\n\n**Do not use when**\n\n- task concerns no version-control behavior or history decision\n\n## Skill Role\n\nDefine worktree/index evidence, change ownership, semantic conflict resolution, history-mutation limits, generated/nested repository handling, recovery, and version-control proof. Exclude code correctness and administration.\n\n## High-Value Rules\n\n- **Inspect repository state before mutation.** Resolve current branch or detached state, upstream, worktree and index changes, conflicts, nested repositories, sparse scope, ignored or generated files, and ownership of pre-existing edits.\n- **Preserve unrelated user work.** Limit staging, cleanup, restoration, and conflict resolution to proven task-owned paths, and stop when ownership cannot be established safely.\n- **Resolve conflicts by semantic authority.** Resolve source ownership through merge-base comparison, source-owned regeneration, and combined-behavior validation.\n- **Bind history mutation to shared authority.** Determine published/protected/reviewed/tagged/consumed ref state, including exact remote ref, expected object ID, separately observed stable lease basis, and concurrent/server-policy proof limits for force updates.\n- **Keep commits behaviorally coherent.** Separate generated churn, movement, refactoring, behavior, migration, and cleanup where combining them would hide causality, review, recovery, or bisection evidence.\n- **Handle nested and generated surfaces explicitly.** Preserve submodule or workspace identity, source-to-output lineage, executable bits, renames, case behavior, and platform-sensitive metadata.\n- **Create a recoverable evidence trail.** Record pre-mutation identity, intended ref changes, conflict decisions, validation, and available recovery references without exposing unrelated diff content.\n\n## Anti-Patterns\n\n- Discard, overwrite, stage, or rewrite changes whose ownership and scope are not proven.\n- Resolve generated-file conflicts by hand while leaving the authoritative source or generator inconsistent.\n- Force shared history or collapse unrelated changes because the resulting tree appears correct locally.\n\n## Stop Conditions\n\nEscalate when work ownership is ambiguous, shared or protected history lacks authority, conflict semantics are unknown, or generated source authority is unknown. Also escalate when nested repository state is inconsistent or consequential mutation lacks recovery evidence. Stop a force update when the remote tip advanced or the lease basis may have refreshed independently.\n\n## Output Contract\n\n- version-control decision with repository state, ownership boundary, semantic conflict resolution, bounded history mutation, coherent change grouping, generated and nested handling, recovery evidence, and residual risks\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Merge, rebase, recovery, generated-authority, or conflict strategies need calibration | Only read-only worktree inspection is required | review-agent, analysis-agent, task-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Git work affects conflicts, destructive state, remotes, or generated files | No repository state mutation is authorized | review-agent, analysis-agent, task-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims need current worktree, refs, validation, and rollback evidence | No Git mutation or recovery claim needs proof | review-agent, analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |\n| [review feedback triage](references/review-feedback-triage.md) | targeted | Current PR comments require validity triage implementation mapping or reply decisions | No review feedback needs disposition | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
+          "sha256": "c1fb170ad0af4f0cf069363a11c69e21885841a0104f59b178c318947c26c232",
+          "text": "\n# git-professional-usage\n\n## Registry Trigger\n\n**Use when**\n\n- PR review feedback needs current-commit triage with unchanged Git history.\n- Merges, rebases, or cherry-picks have conflicts, including generated outputs.\n- Dirty worktrees, staged diffs, submodules, or sparse checkouts need ownership separation.\n- Branch names, commit boundaries, or bisect isolation need version-control decisions.\n- History rewrites, force-with-lease, resets, reverts, or release tags need safety checks.\n\n**Do not use when**\n\n- task concerns no version-control behavior or history decision\n\n## Skill Role\n\nDefine worktree/index evidence, ownership, conflict resolution, history-mutation limits, nested/generated handling, and recovery proof. Exclude code correctness and administration.\n\n## High-Value Rules\n\n- **Inspect repository state before mutation.** Resolve branch or detached HEAD, upstream, worktree/index changes, conflicts, nested repos, sparse scope, ignored/generated files, and edit ownership.\n- **Preserve unrelated user work.** Limit staging, cleanup, restoration, and conflict resolution to proven task-owned paths; stop when ownership is unclear.\n- **Resolve conflicts by semantic authority.** Use merge-base comparison, source-owned regeneration, and combined-behavior checks instead of manual edits to generated outputs.\n- **Verify shared-ref authority before history rewrites.** Confirm published, protected, reviewed, tagged, or consumed ref state before proposing history rewrites.\n- **Bound force-with-lease updates explicitly.** Record exact remote ref, expected object ID, observed lease basis, and concurrent or server-policy proof limits.\n- **Keep commits behaviorally coherent.** Separate generated churn, moves, refactors, behavior, migrations, and cleanup when mixing hides causality or recovery.\n- **Preserve nested and generated integrity.** Keep submodule identity, source-to-output lineage, executable bits, renames, case behavior, and platform metadata intact.\n- **Create a recoverable evidence trail.** Record pre-mutation refs, intended ref changes, conflict decisions, validation, and recovery refs without leaking unrelated diffs.\n\n## Anti-Patterns\n\n- Discard, overwrite, stage, or rewrite changes whose ownership and scope are unproven.\n- Edit generated-file conflicts manually while leaving authoring source or generators inconsistent.\n- Force shared history or collapse unrelated changes because local checks look green.\n\n## Stop Conditions\n\n- Escalate when edit ownership, conflict semantics, generated source authority, or shared/protected ref authority is unresolved.\n- Escalate when nested repository state is inconsistent or consequential mutation lacks recovery evidence.\n- Stop a force update if the remote tip advanced or the lease basis may have refreshed independently.\n\n## Output Contract\n\n- version-control decision with repository state, ownership boundary, semantic conflict resolution, bounded history mutation, coherent change grouping, generated and nested handling, recovery evidence, and residual risks\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Merge, rebase, recovery, generated-authority, or conflict strategies need calibration | Only read-only worktree inspection is required | review-agent, analysis-agent, task-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Git work affects conflicts, destructive state, remotes, or generated files | No repository state mutation is authorized | review-agent, analysis-agent, task-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims need current worktree, refs, validation, and rollback evidence | No Git mutation or recovery claim needs proof | review-agent, analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |\n| [review feedback triage](references/review-feedback-triage.md) | targeted | Current PR comments require validity triage implementation mapping or reply decisions | No review feedback needs disposition | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
         },
         "document_id": "src/foundation/capabilities/git-professional-usage/SKILL.md#body",
         "document_part": "body",
@@ -64601,7 +64601,7 @@
         "line_offset": 4,
         "owner": "git-professional-usage",
         "path": "src/foundation/capabilities/git-professional-usage/SKILL.md",
-        "review_as_complex_count": 3,
+        "review_as_complex_count": 1,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/git-professional-usage/SKILL.md"
@@ -67522,9 +67522,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "6d13017e77bb8825d52f193b93e4c3a9f3899af6b0a771e79a2b5c36984b0c6b",
+        "content_fingerprint": "fce31dd6c0bf2ca0a15d8f3c383ca2d191447a6b4bdc933e2c65c9848db43197",
         "document_context": {
-          "line_count": 49,
+          "line_count": 52,
           "line_offset": 4,
           "lines": [
             {
@@ -67589,7 +67589,7 @@
             },
             {
               "line": 16,
-              "text": "Define beneficiary-query identity, plan evidence, data distribution, index or query choice, pagination stability, write and storage cost, statistics, rollout, and regression proof. Exclude data-model redesign and production capacity claims."
+              "text": "Define beneficiary-query identity, plan evidence, distribution, index choice, pagination stability, write cost, rollout comparison, and proof limits. Exclude data-model redesign and production capacity claims."
             },
             {
               "line": 17,
@@ -67605,35 +67605,35 @@
             },
             {
               "line": 20,
-              "text": "- **Map the beneficiary query** to its predicates, joins, projection, ordering, pagination, and tenant scope. Justify a read-path index with its frequency, result size, and measured latency or resource cost."
+              "text": "- **Map the beneficiary query.** Justify any read-path index using predicates, joins, sorting, pagination, tenant scope, frequency, and measured latency or resource cost."
             },
             {
               "line": 21,
-              "text": "- **Select documented plan evidence for the engine and version.** Bind the current engine/version, its documented plan command, representative parameters, statistics freshness, and estimated, executed, or telemetry-derived evidence class."
+              "text": "- **Select engine-specific plan evidence.** Bind engine version, documented plan command, representative parameters, statistics freshness, and estimated, executed, or telemetry evidence class."
             },
             {
               "line": 22,
-              "text": "- **Bound plan execution.** Treat estimated plans and/or bounded query telemetry with explicit proof limits as fallback when representative parameters or data, side-effect, lock, and resource boundaries make execution unsafe or unavailable."
+              "text": "- **Bound unsafe plan execution.** Fall back to estimated plans or bounded telemetry with explicit proof limits when execution risks locks, side effects, or load."
             },
             {
               "line": 23,
-              "text": "- **Match index order to access semantics.** Derive leading keys, equality and range behavior, ordering, covering columns, selectivity, null handling, and partial conditions from the current query family rather than isolated folklore."
+              "text": "- **Match index order to access semantics.** Derive leading keys, equality/range order, sorting, covering columns, selectivity, null handling, and partial filters from the query family."
             },
             {
               "line": 24,
-              "text": "- **Account for write and lifecycle cost.** Compare each candidate's insert and update amplification, storage, cache pressure, lock or build behavior, replication, maintenance, backup, and removal ownership."
+              "text": "- **Account for write and lifecycle cost.** Compare insert/update amplification, storage, cache pressure, online build/lock behavior, replication, maintenance, and removal ownership."
             },
             {
               "line": 25,
-              "text": "- **Make pagination stable under change.** Define deterministic ordering, tie breakers, cursor meaning, visibility, duplicates, omissions, and behavior when rows are inserted, deleted, or updated between pages."
+              "text": "- **Make pagination stable under concurrent change.** Define deterministic ordering, tie breakers, cursor semantics, and duplicate/omission handling during concurrent writes."
             },
             {
               "line": 26,
-              "text": "- **Challenge plan stability.** Validate relevant cardinality skew, hot tenants, parameter sensitivity, stale statistics, range extremes, cold cache, and supported engine variations."
+              "text": "- **Challenge plan stability across skew.** Validate cardinality skew, hot tenants, parameter sensitivity, stale statistics, range extremes, cold cache, and engine variations."
             },
             {
               "line": 27,
-              "text": "- Compare plans and workload evidence before and after rollout, noting regression signals and the limits on production capacity claims. The rollout plan also specifies how to fall back or remove the index."
+              "text": "- **Verify rollout and removal fallback.** Compare pre/post plans and workload signals, bound capacity claims, and specify rollback or index removal steps."
             },
             {
               "line": 28,
@@ -67649,15 +67649,15 @@
             },
             {
               "line": 31,
-              "text": "- Add a read-path index without a named beneficiary query, objective, and safe plan evidence or bounded query telemetry that supports the decision."
+              "text": "- Add a read-path index without a named beneficiary query, objective, and supporting plan or telemetry evidence."
             },
             {
               "line": 32,
-              "text": "- Optimize one sampled parameter while ignoring skew, parameter sensitivity, write cost, and competing queries."
+              "text": "- Tune for one sampled parameter while ignoring skew, parameter sensitivity, write cost, and competing queries."
             },
             {
               "line": 33,
-              "text": "- Use offset pagination or an unstable sort where concurrent data change can duplicate or omit results unnoticed."
+              "text": "- Use offset pagination or unstable sorting where concurrent writes silently duplicate or omit rows."
             },
             {
               "line": 34,
@@ -67673,59 +67673,71 @@
             },
             {
               "line": 37,
-              "text": "Escalate a read-path proposal if its beneficiary or objective is unknown, or neither a safe engine/version plan nor bounded query telemetry supports it. Before retiring an index, ask the relational owner which constraints and concurrent writes rely on it. Also escalate when write cost threatens critical paths, online build or rollback is unsafe, pagination identity is ambiguous, or capacity claims exceed tested evidence. Do not claim measured runtime improvement from estimated plans or telemetry that cannot isolate the change."
+              "text": "- Escalate when beneficiary query, objective, safe engine plan, or bounded telemetry is missing."
             },
             {
               "line": 38,
-              "text": ""
+              "text": "- Before retiring an index, confirm with the relational owner which constraints and concurrent writes rely on it."
             },
             {
               "line": 39,
-              "text": "## Output Contract"
+              "text": "- Escalate when write cost threatens critical paths, online build/rollback is unsafe, pagination identity is ambiguous, or capacity claims exceed tested evidence."
             },
             {
               "line": 40,
-              "text": ""
+              "text": "- Do not claim measured runtime improvement from estimated plans or telemetry that cannot isolate the change."
             },
             {
               "line": 41,
-              "text": "- query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, proof limits, and residual owners"
+              "text": ""
             },
             {
               "line": 42,
-              "text": ""
+              "text": "## Output Contract"
             },
             {
               "line": 43,
-              "text": "## Targeted References"
-            },
-            {
-              "line": 44,
               "text": ""
             },
             {
+              "line": 44,
+              "text": "- query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, proof limits, and residual owners"
+            },
+            {
               "line": 45,
-              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
+              "text": ""
             },
             {
               "line": 46,
-              "text": "|---|---|---|---|---|---|"
+              "text": "## Targeted References"
             },
             {
               "line": 47,
-              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Index type, pagination, plan, or write-cost choices compete | No material query plan or access pattern changes | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |"
+              "text": ""
             },
             {
               "line": 48,
-              "text": "| [checklist](references/checklist.md) | decision-checklist | Optimization affects selectivity, ordering, writes, builds, or N-plus-one behavior | The query has no measurable resource or latency risk | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |"
+              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
             },
             {
               "line": 49,
+              "text": "|---|---|---|---|---|---|"
+            },
+            {
+              "line": 50,
+              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Index type, pagination, plan, or write-cost choices compete | No material query plan or access pattern changes | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |"
+            },
+            {
+              "line": 51,
+              "text": "| [checklist](references/checklist.md) | decision-checklist | Optimization affects selectivity, ordering, writes, builds, or N-plus-one behavior | The query has no measurable resource or latency risk | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |"
+            },
+            {
+              "line": 52,
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Optimization claims need current plans, volumes, and benchmark results | No plan or capacity claim is being approved | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "6d13017e77bb8825d52f193b93e4c3a9f3899af6b0a771e79a2b5c36984b0c6b",
-          "text": "\n# indexing-query-optimization\n\n## Registry Trigger\n\n**Use when**\n\n- optimize indexes query plans pagination filters sorting and read paths\n\n**Do not use when**\n\n- no task-local indexing query optimization decision is required\n\n## Skill Role\n\nDefine beneficiary-query identity, plan evidence, data distribution, index or query choice, pagination stability, write and storage cost, statistics, rollout, and regression proof. Exclude data-model redesign and production capacity claims.\n\n## High-Value Rules\n\n- **Map the beneficiary query** to its predicates, joins, projection, ordering, pagination, and tenant scope. Justify a read-path index with its frequency, result size, and measured latency or resource cost.\n- **Select documented plan evidence for the engine and version.** Bind the current engine/version, its documented plan command, representative parameters, statistics freshness, and estimated, executed, or telemetry-derived evidence class.\n- **Bound plan execution.** Treat estimated plans and/or bounded query telemetry with explicit proof limits as fallback when representative parameters or data, side-effect, lock, and resource boundaries make execution unsafe or unavailable.\n- **Match index order to access semantics.** Derive leading keys, equality and range behavior, ordering, covering columns, selectivity, null handling, and partial conditions from the current query family rather than isolated folklore.\n- **Account for write and lifecycle cost.** Compare each candidate's insert and update amplification, storage, cache pressure, lock or build behavior, replication, maintenance, backup, and removal ownership.\n- **Make pagination stable under change.** Define deterministic ordering, tie breakers, cursor meaning, visibility, duplicates, omissions, and behavior when rows are inserted, deleted, or updated between pages.\n- **Challenge plan stability.** Validate relevant cardinality skew, hot tenants, parameter sensitivity, stale statistics, range extremes, cold cache, and supported engine variations.\n- Compare plans and workload evidence before and after rollout, noting regression signals and the limits on production capacity claims. The rollout plan also specifies how to fall back or remove the index.\n\n## Anti-Patterns\n\n- Add a read-path index without a named beneficiary query, objective, and safe plan evidence or bounded query telemetry that supports the decision.\n- Optimize one sampled parameter while ignoring skew, parameter sensitivity, write cost, and competing queries.\n- Use offset pagination or an unstable sort where concurrent data change can duplicate or omit results unnoticed.\n\n## Stop Conditions\n\nEscalate a read-path proposal if its beneficiary or objective is unknown, or neither a safe engine/version plan nor bounded query telemetry supports it. Before retiring an index, ask the relational owner which constraints and concurrent writes rely on it. Also escalate when write cost threatens critical paths, online build or rollback is unsafe, pagination identity is ambiguous, or capacity claims exceed tested evidence. Do not claim measured runtime improvement from estimated plans or telemetry that cannot isolate the change.\n\n## Output Contract\n\n- query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Index type, pagination, plan, or write-cost choices compete | No material query plan or access pattern changes | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Optimization affects selectivity, ordering, writes, builds, or N-plus-one behavior | The query has no measurable resource or latency risk | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Optimization claims need current plans, volumes, and benchmark results | No plan or capacity claim is being approved | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "fce31dd6c0bf2ca0a15d8f3c383ca2d191447a6b4bdc933e2c65c9848db43197",
+          "text": "\n# indexing-query-optimization\n\n## Registry Trigger\n\n**Use when**\n\n- optimize indexes query plans pagination filters sorting and read paths\n\n**Do not use when**\n\n- no task-local indexing query optimization decision is required\n\n## Skill Role\n\nDefine beneficiary-query identity, plan evidence, distribution, index choice, pagination stability, write cost, rollout comparison, and proof limits. Exclude data-model redesign and production capacity claims.\n\n## High-Value Rules\n\n- **Map the beneficiary query.** Justify any read-path index using predicates, joins, sorting, pagination, tenant scope, frequency, and measured latency or resource cost.\n- **Select engine-specific plan evidence.** Bind engine version, documented plan command, representative parameters, statistics freshness, and estimated, executed, or telemetry evidence class.\n- **Bound unsafe plan execution.** Fall back to estimated plans or bounded telemetry with explicit proof limits when execution risks locks, side effects, or load.\n- **Match index order to access semantics.** Derive leading keys, equality/range order, sorting, covering columns, selectivity, null handling, and partial filters from the query family.\n- **Account for write and lifecycle cost.** Compare insert/update amplification, storage, cache pressure, online build/lock behavior, replication, maintenance, and removal ownership.\n- **Make pagination stable under concurrent change.** Define deterministic ordering, tie breakers, cursor semantics, and duplicate/omission handling during concurrent writes.\n- **Challenge plan stability across skew.** Validate cardinality skew, hot tenants, parameter sensitivity, stale statistics, range extremes, cold cache, and engine variations.\n- **Verify rollout and removal fallback.** Compare pre/post plans and workload signals, bound capacity claims, and specify rollback or index removal steps.\n\n## Anti-Patterns\n\n- Add a read-path index without a named beneficiary query, objective, and supporting plan or telemetry evidence.\n- Tune for one sampled parameter while ignoring skew, parameter sensitivity, write cost, and competing queries.\n- Use offset pagination or unstable sorting where concurrent writes silently duplicate or omit rows.\n\n## Stop Conditions\n\n- Escalate when beneficiary query, objective, safe engine plan, or bounded telemetry is missing.\n- Before retiring an index, confirm with the relational owner which constraints and concurrent writes rely on it.\n- Escalate when write cost threatens critical paths, online build/rollback is unsafe, pagination identity is ambiguous, or capacity claims exceed tested evidence.\n- Do not claim measured runtime improvement from estimated plans or telemetry that cannot isolate the change.\n\n## Output Contract\n\n- query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Index type, pagination, plan, or write-cost choices compete | No material query plan or access pattern changes | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Optimization affects selectivity, ordering, writes, builds, or N-plus-one behavior | The query has no measurable resource or latency risk | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Optimization claims need current plans, volumes, and benchmark results | No plan or capacity claim is being approved | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/indexing-query-optimization/SKILL.md#body",
         "document_part": "body",
@@ -67734,7 +67746,7 @@
         "line_offset": 4,
         "owner": "indexing-query-optimization",
         "path": "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
-        "review_as_complex_count": 5,
+        "review_as_complex_count": 1,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/indexing-query-optimization/SKILL.md"
@@ -78800,9 +78812,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "391735c50713d58f9e86c44cd6a75bb888fe2bc087ed8bc76dd284d9df491a13",
+        "content_fingerprint": "39fc67be4b92faa9f280c0029999708d8e8fc6c38eed48998dd9840b950cbbbe",
         "document_context": {
-          "line_count": 54,
+          "line_count": 55,
           "line_offset": 4,
           "lines": [
             {
@@ -78867,7 +78879,7 @@
             },
             {
               "line": 16,
-              "text": "Approve, reject, or defer a service split from business/data ownership, contract stability, failure isolation, deployability, rollback, and operating capacity. Own the integrated decision and transition exit criteria while named specialists retain their mechanisms. Compare the selected benefit, such as reduced coupling or improved fault or resource isolation, with distributed-system and operating costs. A proven compliance or data-boundary constraint can require separation independently of those benefits."
+              "text": "Approve, reject, or defer service splits using data ownership, contract stability, fault isolation, deployability, rollback, and capacity. Own the integrated decision while specialists retain mechanisms."
             },
             {
               "line": 17,
@@ -78883,35 +78895,35 @@
             },
             {
               "line": 20,
-              "text": "- Shared databases, shared schemas, cross-service foreign keys, or direct table reads block independent deployability until data ownership is separated or mediated through contracts/events."
+              "text": "- Separate shared databases, schemas, cross-service foreign keys, or direct table reads before claiming independent deployability."
             },
             {
               "line": 21,
-              "text": "- Extract only behind a versioned API, gRPC, or event contract that excludes ORM and domain internals."
+              "text": "- Extract behind a versioned API, gRPC, or event contract that hides ORM and domain internals."
             },
             {
               "line": 22,
-              "text": "- An independently deployed service names accountable service, release, and incident owners before production. Accepted service levels, failure modes, or platform policy determine its SLO, alert, dashboard, runbook, capacity, and escalation artifacts."
+              "text": "- Name service, release, and incident owners before production; derive SLO, alert, runbook, and capacity artifacts from accepted policy."
             },
             {
               "line": 23,
-              "text": "- Select transaction boundaries through `transaction-consistency`: keep work local or prove the accepted atomic or recoverable cross-participant protocol, including identity, ordering, timeout, participant failure, and recovery limits."
+              "text": "- Resolve cross-service transactions via `transaction-consistency`: keep work local or prove an atomic/recoverable protocol for identity, ordering, timeouts, and recovery."
             },
             {
               "line": 24,
-              "text": "- Define timeout, failure, cancellation, and observability behavior for every new synchronous call. Add retries, circuit breaking, bulkheads, or degradation only when dependency criticality, overload, and failure tests justify the mechanism."
+              "text": "- Define timeout, failure, cancellation, and telemetry for new synchronous calls; add retries, circuit breakers, or bulkheads when failure tests justify them."
             },
             {
               "line": 25,
-              "text": "- Approve a split only when current evidence rejects viable in-process alternatives."
+              "text": "- Require current evidence rejecting viable in-process options before approving a split, unless a proven compliance or data-boundary constraint mandates separation."
             },
             {
               "line": 26,
-              "text": "- Integrate accepted outputs from `module-boundary-design`, `data-api-contract-changer`, `transaction-consistency`, `reliability-observability-gate`, `security-privacy-gate`, and `delivery-release-gate`, with each specialist retaining its mechanism."
+              "text": "- Integrate outputs from `module-boundary-design`, `data-api-contract-changer`, `transaction-consistency`, `reliability-observability-gate`, `security-privacy-gate`, and `delivery-release-gate` while each retains its mechanism."
             },
             {
               "line": 27,
-              "text": "- Plan the transfer of read, write, and traffic authority between the old and new paths for each migration phase. Define the mixed-version checks, observable exit conditions, and triggers for rollback, forward repair, or retirement."
+              "text": "- Sequence read, write, and traffic authority transfer per phase with mixed-version checks, exit criteria, and rollback or retirement triggers."
             },
             {
               "line": 28,
@@ -78927,23 +78939,23 @@
             },
             {
               "line": 31,
-              "text": "- Assume strangler migration or parallel run proves split safety or guarantees rollback to the in-process path."
+              "text": "- Treating strangler migration or parallel runs as proof of split safety or guaranteed rollback."
             },
             {
               "line": 32,
-              "text": "- Expose ORM or domain models as external API DTOs or event schemas."
+              "text": "- Exposing ORM or domain models as external API DTOs or event schemas."
             },
             {
               "line": 33,
-              "text": "- Treat Saga compensation as database undo instead of an explicit refund, release, cancel, or reconcile action."
+              "text": "- Treating Saga compensation as database undo instead of explicit refund, release, cancel, or reconcile actions."
             },
             {
               "line": 34,
-              "text": "- Ignore the added pipeline, telemetry, configuration, capacity, security, and on-call cost when judging a split."
+              "text": "- Ignoring added pipeline, telemetry, security, capacity, and on-call costs when comparing a split against in-process options."
             },
             {
               "line": 35,
-              "text": "- Treat merging a service as failure when independent deployment never materialized or operating cost exceeds isolation value."
+              "text": "- Treating a service merge as failure when operating cost outweighs isolation value."
             },
             {
               "line": 36,
@@ -78959,80 +78971,84 @@
             },
             {
               "line": 39,
-              "text": "Escalate splits crossing financial, entitlement, inventory, identity, regulated-data, critical synchronous, migration/dual-write, public-contract, rollback, ownership, or on-call boundaries. Route production splits through release, reliability, security, and data gates."
+              "text": "- Escalate splits crossing financial, entitlement, inventory, identity, regulated-data, critical synchronous, dual-write, public-contract, rollback, or on-call boundaries."
             },
             {
               "line": 40,
-              "text": ""
+              "text": "- Route production splits through release, reliability, security, and data-contract gates."
             },
             {
               "line": 41,
-              "text": "## Output Contract"
+              "text": ""
             },
             {
               "line": 42,
-              "text": ""
+              "text": "## Output Contract"
             },
             {
               "line": 43,
-              "text": "- State the split decision (approve, reject, or defer), business and runtime boundaries, and reasons for rejection or deferral."
+              "text": ""
             },
             {
               "line": 44,
-              "text": "- Identify code, data, contract, release, and incident owners, the source of truth, and consistency authority."
+              "text": "- State the split decision (approve, reject, or defer), business and runtime boundaries, and reasons for rejection or deferral."
             },
             {
               "line": 45,
-              "text": "- Map dependency and contract changes by phase, including mixed-version behavior, rollback, retirement, and exit conditions."
+              "text": "- Identify code, data, contract, release, and incident owners, the source of truth, and consistency authority."
             },
             {
               "line": 46,
-              "text": "- Cite failure-isolation and operational-readiness evidence, its proof limits, and owners of residual risks."
+              "text": "- Map dependency and contract changes by phase, including mixed-version behavior, rollback, retirement, and exit conditions."
             },
             {
               "line": 47,
-              "text": ""
+              "text": "- Cite failure-isolation and operational-readiness evidence, its proof limits, and owners of residual risks."
             },
             {
               "line": 48,
-              "text": "## Targeted References"
-            },
-            {
-              "line": 49,
               "text": ""
             },
             {
+              "line": 49,
+              "text": "## Targeted References"
+            },
+            {
               "line": 50,
-              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
+              "text": ""
             },
             {
               "line": 51,
-              "text": "|---|---|---|---|---|---|"
+              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
             },
             {
               "line": 52,
-              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | ownership scaling consistency or deployment forces leave extraction options viable | modular-monolith repair satisfies every material split force | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |"
+              "text": "|---|---|---|---|---|---|"
             },
             {
               "line": 53,
-              "text": "| [checklist](references/checklist.md) | decision-checklist | extraction changes data ownership contracts transactions operations or release independence | no independently deployed service boundary is proposed | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |"
+              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | ownership scaling consistency or deployment forces leave extraction options viable | modular-monolith repair satisfies every material split force | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |"
             },
             {
               "line": 54,
+              "text": "| [checklist](references/checklist.md) | decision-checklist | extraction changes data ownership contracts transactions operations or release independence | no independently deployed service boundary is proposed | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |"
+            },
+            {
+              "line": 55,
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | split independence compatibility or operability claims need current proof | current topology contracts owners and validation prove each claim | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "391735c50713d58f9e86c44cd6a75bb888fe2bc087ed8bc76dd284d9df491a13",
-          "text": "\n# microservice-splitting\n\n## Registry Trigger\n\n**Use when**\n\n- evaluate service split boundaries ownership deployment data and operational cost\n\n**Do not use when**\n\n- no task-local microservice splitting decision is required\n\n## Skill Role\n\nApprove, reject, or defer a service split from business/data ownership, contract stability, failure isolation, deployability, rollback, and operating capacity. Own the integrated decision and transition exit criteria while named specialists retain their mechanisms. Compare the selected benefit, such as reduced coupling or improved fault or resource isolation, with distributed-system and operating costs. A proven compliance or data-boundary constraint can require separation independently of those benefits.\n\n## High-Value Rules\n\n- Shared databases, shared schemas, cross-service foreign keys, or direct table reads block independent deployability until data ownership is separated or mediated through contracts/events.\n- Extract only behind a versioned API, gRPC, or event contract that excludes ORM and domain internals.\n- An independently deployed service names accountable service, release, and incident owners before production. Accepted service levels, failure modes, or platform policy determine its SLO, alert, dashboard, runbook, capacity, and escalation artifacts.\n- Select transaction boundaries through `transaction-consistency`: keep work local or prove the accepted atomic or recoverable cross-participant protocol, including identity, ordering, timeout, participant failure, and recovery limits.\n- Define timeout, failure, cancellation, and observability behavior for every new synchronous call. Add retries, circuit breaking, bulkheads, or degradation only when dependency criticality, overload, and failure tests justify the mechanism.\n- Approve a split only when current evidence rejects viable in-process alternatives.\n- Integrate accepted outputs from `module-boundary-design`, `data-api-contract-changer`, `transaction-consistency`, `reliability-observability-gate`, `security-privacy-gate`, and `delivery-release-gate`, with each specialist retaining its mechanism.\n- Plan the transfer of read, write, and traffic authority between the old and new paths for each migration phase. Define the mixed-version checks, observable exit conditions, and triggers for rollback, forward repair, or retirement.\n\n## Anti-Patterns\n\n- Assume strangler migration or parallel run proves split safety or guarantees rollback to the in-process path.\n- Expose ORM or domain models as external API DTOs or event schemas.\n- Treat Saga compensation as database undo instead of an explicit refund, release, cancel, or reconcile action.\n- Ignore the added pipeline, telemetry, configuration, capacity, security, and on-call cost when judging a split.\n- Treat merging a service as failure when independent deployment never materialized or operating cost exceeds isolation value.\n\n## Stop Conditions\n\nEscalate splits crossing financial, entitlement, inventory, identity, regulated-data, critical synchronous, migration/dual-write, public-contract, rollback, ownership, or on-call boundaries. Route production splits through release, reliability, security, and data gates.\n\n## Output Contract\n\n- State the split decision (approve, reject, or defer), business and runtime boundaries, and reasons for rejection or deferral.\n- Identify code, data, contract, release, and incident owners, the source of truth, and consistency authority.\n- Map dependency and contract changes by phase, including mixed-version behavior, rollback, retirement, and exit conditions.\n- Cite failure-isolation and operational-readiness evidence, its proof limits, and owners of residual risks.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | ownership scaling consistency or deployment forces leave extraction options viable | modular-monolith repair satisfies every material split force | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | extraction changes data ownership contracts transactions operations or release independence | no independently deployed service boundary is proposed | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | split independence compatibility or operability claims need current proof | current topology contracts owners and validation prove each claim | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "39fc67be4b92faa9f280c0029999708d8e8fc6c38eed48998dd9840b950cbbbe",
+          "text": "\n# microservice-splitting\n\n## Registry Trigger\n\n**Use when**\n\n- evaluate service split boundaries ownership deployment data and operational cost\n\n**Do not use when**\n\n- no task-local microservice splitting decision is required\n\n## Skill Role\n\nApprove, reject, or defer service splits using data ownership, contract stability, fault isolation, deployability, rollback, and capacity. Own the integrated decision while specialists retain mechanisms.\n\n## High-Value Rules\n\n- Separate shared databases, schemas, cross-service foreign keys, or direct table reads before claiming independent deployability.\n- Extract behind a versioned API, gRPC, or event contract that hides ORM and domain internals.\n- Name service, release, and incident owners before production; derive SLO, alert, runbook, and capacity artifacts from accepted policy.\n- Resolve cross-service transactions via `transaction-consistency`: keep work local or prove an atomic/recoverable protocol for identity, ordering, timeouts, and recovery.\n- Define timeout, failure, cancellation, and telemetry for new synchronous calls; add retries, circuit breakers, or bulkheads when failure tests justify them.\n- Require current evidence rejecting viable in-process options before approving a split, unless a proven compliance or data-boundary constraint mandates separation.\n- Integrate outputs from `module-boundary-design`, `data-api-contract-changer`, `transaction-consistency`, `reliability-observability-gate`, `security-privacy-gate`, and `delivery-release-gate` while each retains its mechanism.\n- Sequence read, write, and traffic authority transfer per phase with mixed-version checks, exit criteria, and rollback or retirement triggers.\n\n## Anti-Patterns\n\n- Treating strangler migration or parallel runs as proof of split safety or guaranteed rollback.\n- Exposing ORM or domain models as external API DTOs or event schemas.\n- Treating Saga compensation as database undo instead of explicit refund, release, cancel, or reconcile actions.\n- Ignoring added pipeline, telemetry, security, capacity, and on-call costs when comparing a split against in-process options.\n- Treating a service merge as failure when operating cost outweighs isolation value.\n\n## Stop Conditions\n\n- Escalate splits crossing financial, entitlement, inventory, identity, regulated-data, critical synchronous, dual-write, public-contract, rollback, or on-call boundaries.\n- Route production splits through release, reliability, security, and data-contract gates.\n\n## Output Contract\n\n- State the split decision (approve, reject, or defer), business and runtime boundaries, and reasons for rejection or deferral.\n- Identify code, data, contract, release, and incident owners, the source of truth, and consistency authority.\n- Map dependency and contract changes by phase, including mixed-version behavior, rollback, retirement, and exit conditions.\n- Cite failure-isolation and operational-readiness evidence, its proof limits, and owners of residual risks.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | ownership scaling consistency or deployment forces leave extraction options viable | modular-monolith repair satisfies every material split force | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | extraction changes data ownership contracts transactions operations or release independence | no independently deployed service boundary is proposed | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | split independence compatibility or operability claims need current proof | current topology contracts owners and validation prove each claim | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/microservice-splitting/SKILL.md#body",
         "document_part": "body",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 4,
         "owner": "microservice-splitting",
         "path": "src/foundation/capabilities/microservice-splitting/SKILL.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/microservice-splitting/SKILL.md"
@@ -96726,7 +96742,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "ef210366ea33b3eda5474ff58c7660e5151e2ce9507f7e6121454b38d9a7a5a9",
+        "content_fingerprint": "fdca79fc427a9f32b4f55e031ff7683ce4da8159e3d76c215769d687cfaf6df5",
         "document_context": {
           "line_count": 53,
           "line_offset": 4,
@@ -96797,7 +96813,7 @@
             },
             {
               "line": 17,
-              "text": "Discover the minimum pre-plan repository context that identifies source of truth, candidate owner, change surface, conventions, generated boundaries, and remaining unknowns. Bounded impact proof remains outside this phase."
+              "text": "Discover minimum pre-plan context: source of truth, candidate owner, change surface, conventions, generated boundaries, and unknowns. Impact proof stays out of scope."
             },
             {
               "line": 18,
@@ -96813,35 +96829,35 @@
             },
             {
               "line": 21,
-              "text": "- Follow applicable project rules into the affected system, module, component and task. Verify ownership through current build targets, deployment and behavior."
+              "text": "- Follow applicable project rules for the affected module; verify ownership via build targets, deployment, and live behavior."
             },
             {
               "line": 22,
-              "text": "- Resolve each module's implementation language, version, platform and conventions separately. A directory, extension or sibling module cannot establish them."
+              "text": "- Resolve each module's language, version, platform, and conventions separately rather than inferring from sibling modules."
             },
             {
               "line": 23,
-              "text": "- Preserve source identity and freshness for reused facts. Recheck critical inputs and refresh affected decisions when contents, environment or consumers change."
+              "text": "- Preserve source identity and freshness for reused facts; recheck critical inputs when files, environment, or consumers change."
             },
             {
               "line": 24,
-              "text": "- Use bounded searches and direct reads until enough evidence supports the decision. A supplied exact path, symbol or owner prioritizes the first read but cannot establish ownership."
+              "text": "- Use bounded searches and direct reads until evidence confirms ownership; supplied paths prioritize reads but prove nothing alone."
             },
             {
               "line": 25,
-              "text": "- For a stale graph, missing edge or graph/source mismatch, refresh the graph or explicitly fall back to direct source inspection."
+              "text": "- Refresh stale graphs or fall back explicitly to direct source reads when edges are missing or contradict source."
             },
             {
               "line": 26,
-              "text": "- End discovery when current source confirms the relevant owning or change role. Once a candidate owner and change surface are known, hand consumer, test, contract, configuration, documentation, and generated-impact proof to `repository-impact-inspection`."
+              "text": "- Stop discovery once source confirms candidate owner and change surface, handing impact proof to `repository-impact-inspection`."
             },
             {
               "line": 27,
-              "text": "- Mark unknown ownership or uninspected boundaries as `FACT`, `INFERENCE`, `ASSUMPTION`, or `OPEN QUESTION` with a next investigation owner; unknown is not safe."
+              "text": "- Label unverified boundaries as `FACT`, `INFERENCE`, `ASSUMPTION`, or `OPEN QUESTION` with a next investigation owner."
             },
             {
               "line": 28,
-              "text": "- Separate authoring sources from generated and installed artifacts. Do not treat the context map as completion evidence."
+              "text": "- Separate authoring sources from generated and installed artifacts by tracing the actual generator and build authority."
             },
             {
               "line": 29,
@@ -96857,11 +96873,11 @@
             },
             {
               "line": 32,
-              "text": "- Treating generated outputs as authoritative simply because they are affected."
+              "text": "- Treating generated outputs as authoritative merely because they are affected, or treating this map as completion proof."
             },
             {
               "line": 33,
-              "text": "- Copying local practice before resolving conflicts with live contracts. Old summaries can locate evidence but cannot settle those conflicts."
+              "text": "- Copying local practice before resolving live contract conflicts; old summaries locate files but cannot settle conflicts."
             },
             {
               "line": 34,
@@ -96877,23 +96893,23 @@
             },
             {
               "line": 37,
-              "text": "- Return through Main to `architecture-impact-reviewer` only when the authoring source, generator, generation authority, or module dependency remains unknown after a bounded generated-artifact trace, or current source reveals a material contradiction."
+              "text": "- Return through Main to `architecture-impact-reviewer` if source, generator, or module dependency stays unknown or contradicted after bounded tracing."
             },
             {
               "line": 38,
-              "text": "- Escalate to `quality-test-gate` when changed-code-to-test mapping is unclear or affected-test selection may miss dependents."
+              "text": "- Escalate to `quality-test-gate` when code-to-test mapping is unclear or affected-test selection risks missing dependents."
             },
             {
               "line": 39,
-              "text": "- Return through Main to `security-privacy-gate` only when source evidence identifies a reachable trust or authority boundary, sensitive-data flow, or privacy lifecycle consequence whose unresolved control decision needs specialist judgment."
+              "text": "- Return through Main to `security-privacy-gate` if source reveals an unresolved trust boundary, sensitive-data flow, or privacy risk."
             },
             {
               "line": 40,
-              "text": "- Return through Main to `delivery-release-gate` when the mapped surface requires an unresolved release, production-exposure, migration-readiness, rollback, or recovery decision. Keep local build, install, and packaging ownership, implementation, and validation with the current owner when no release decision is required."
+              "text": "- Return through Main to `delivery-release-gate` for unresolved release, exposure, migration, or rollback decisions; retain local build/install ownership otherwise."
             },
             {
               "line": 41,
-              "text": "- Block planning when the runtime source of truth cannot be found."
+              "text": "- Block planning when the runtime source of truth cannot be located."
             },
             {
               "line": 42,
@@ -96944,8 +96960,8 @@
               "text": "| [validation freshness handoff](references/validation-freshness-handoff.md) | targeted | validation predates the latest edit or must be transferred across an agent handoff | validation follows the latest edit and no handoff boundary exists | analysis-agent, task-agent, review-agent | validation-plan, proof-limit |"
             }
           ],
-          "sha256": "ef210366ea33b3eda5474ff58c7660e5151e2ce9507f7e6121454b38d9a7a5a9",
-          "text": "\n# repository-context-map\n\n## Registry Trigger\n\n**Use when**\n\n- The source, effective build target, module conventions or generated boundary is unclear or may have changed.\n\n**Do not use when**\n\n- no task-local repository context map decision is required\n- candidate owner and change surface are known and only consumer test contract or generated impact proof remains; use `repository-impact-inspection`\n\n## Skill Role\n\nDiscover the minimum pre-plan repository context that identifies source of truth, candidate owner, change surface, conventions, generated boundaries, and remaining unknowns. Bounded impact proof remains outside this phase.\n\n## High-Value Rules\n\n- Follow applicable project rules into the affected system, module, component and task. Verify ownership through current build targets, deployment and behavior.\n- Resolve each module's implementation language, version, platform and conventions separately. A directory, extension or sibling module cannot establish them.\n- Preserve source identity and freshness for reused facts. Recheck critical inputs and refresh affected decisions when contents, environment or consumers change.\n- Use bounded searches and direct reads until enough evidence supports the decision. A supplied exact path, symbol or owner prioritizes the first read but cannot establish ownership.\n- For a stale graph, missing edge or graph/source mismatch, refresh the graph or explicitly fall back to direct source inspection.\n- End discovery when current source confirms the relevant owning or change role. Once a candidate owner and change surface are known, hand consumer, test, contract, configuration, documentation, and generated-impact proof to `repository-impact-inspection`.\n- Mark unknown ownership or uninspected boundaries as `FACT`, `INFERENCE`, `ASSUMPTION`, or `OPEN QUESTION` with a next investigation owner; unknown is not safe.\n- Separate authoring sources from generated and installed artifacts. Do not treat the context map as completion evidence.\n\n## Anti-Patterns\n\n- Treating generated outputs as authoritative simply because they are affected.\n- Copying local practice before resolving conflicts with live contracts. Old summaries can locate evidence but cannot settle those conflicts.\n\n## Stop Conditions\n\n- Return through Main to `architecture-impact-reviewer` only when the authoring source, generator, generation authority, or module dependency remains unknown after a bounded generated-artifact trace, or current source reveals a material contradiction.\n- Escalate to `quality-test-gate` when changed-code-to-test mapping is unclear or affected-test selection may miss dependents.\n- Return through Main to `security-privacy-gate` only when source evidence identifies a reachable trust or authority boundary, sensitive-data flow, or privacy lifecycle consequence whose unresolved control decision needs specialist judgment.\n- Return through Main to `delivery-release-gate` when the mapped surface requires an unresolved release, production-exposure, migration-readiness, rollback, or recovery decision. Keep local build, install, and packaging ownership, implementation, and validation with the current owner when no release decision is required.\n- Block planning when the runtime source of truth cannot be found.\n\n## Output Contract\n\n- Return a Repository Context Map: inspected files and searches, source of truth, candidate owner, change surface, conventions, generated boundaries, unknowns, evidence limits, and impact-inspection handoff\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [task context evidence map](references/task-context-evidence-map.md) | evidence-pattern | source of truth candidate owner change surface or pre-plan context remains unclear | the candidate owner and change surface are known and only bounded impact proof remains | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [source generated boundary map](references/source-generated-boundary-map.md) | targeted | source generated artifact and authority boundaries are unclear | the authoritative source and regeneration path are explicit | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |\n| [validation freshness handoff](references/validation-freshness-handoff.md) | targeted | validation predates the latest edit or must be transferred across an agent handoff | validation follows the latest edit and no handoff boundary exists | analysis-agent, task-agent, review-agent | validation-plan, proof-limit |"
+          "sha256": "fdca79fc427a9f32b4f55e031ff7683ce4da8159e3d76c215769d687cfaf6df5",
+          "text": "\n# repository-context-map\n\n## Registry Trigger\n\n**Use when**\n\n- The source, effective build target, module conventions or generated boundary is unclear or may have changed.\n\n**Do not use when**\n\n- no task-local repository context map decision is required\n- candidate owner and change surface are known and only consumer test contract or generated impact proof remains; use `repository-impact-inspection`\n\n## Skill Role\n\nDiscover minimum pre-plan context: source of truth, candidate owner, change surface, conventions, generated boundaries, and unknowns. Impact proof stays out of scope.\n\n## High-Value Rules\n\n- Follow applicable project rules for the affected module; verify ownership via build targets, deployment, and live behavior.\n- Resolve each module's language, version, platform, and conventions separately rather than inferring from sibling modules.\n- Preserve source identity and freshness for reused facts; recheck critical inputs when files, environment, or consumers change.\n- Use bounded searches and direct reads until evidence confirms ownership; supplied paths prioritize reads but prove nothing alone.\n- Refresh stale graphs or fall back explicitly to direct source reads when edges are missing or contradict source.\n- Stop discovery once source confirms candidate owner and change surface, handing impact proof to `repository-impact-inspection`.\n- Label unverified boundaries as `FACT`, `INFERENCE`, `ASSUMPTION`, or `OPEN QUESTION` with a next investigation owner.\n- Separate authoring sources from generated and installed artifacts by tracing the actual generator and build authority.\n\n## Anti-Patterns\n\n- Treating generated outputs as authoritative merely because they are affected, or treating this map as completion proof.\n- Copying local practice before resolving live contract conflicts; old summaries locate files but cannot settle conflicts.\n\n## Stop Conditions\n\n- Return through Main to `architecture-impact-reviewer` if source, generator, or module dependency stays unknown or contradicted after bounded tracing.\n- Escalate to `quality-test-gate` when code-to-test mapping is unclear or affected-test selection risks missing dependents.\n- Return through Main to `security-privacy-gate` if source reveals an unresolved trust boundary, sensitive-data flow, or privacy risk.\n- Return through Main to `delivery-release-gate` for unresolved release, exposure, migration, or rollback decisions; retain local build/install ownership otherwise.\n- Block planning when the runtime source of truth cannot be located.\n\n## Output Contract\n\n- Return a Repository Context Map: inspected files and searches, source of truth, candidate owner, change surface, conventions, generated boundaries, unknowns, evidence limits, and impact-inspection handoff\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [task context evidence map](references/task-context-evidence-map.md) | evidence-pattern | source of truth candidate owner change surface or pre-plan context remains unclear | the candidate owner and change surface are known and only bounded impact proof remains | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [source generated boundary map](references/source-generated-boundary-map.md) | targeted | source generated artifact and authority boundaries are unclear | the authoritative source and regeneration path are explicit | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |\n| [validation freshness handoff](references/validation-freshness-handoff.md) | targeted | validation predates the latest edit or must be transferred across an agent handoff | validation follows the latest edit and no handoff boundary exists | analysis-agent, task-agent, review-agent | validation-plan, proof-limit |"
         },
         "document_id": "src/foundation/capabilities/repository-context-map/SKILL.md#body",
         "document_part": "body",
@@ -96954,7 +96970,7 @@
         "line_offset": 4,
         "owner": "repository-context-map",
         "path": "src/foundation/capabilities/repository-context-map/SKILL.md",
-        "review_as_complex_count": 3,
+        "review_as_complex_count": 1,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/repository-context-map/SKILL.md"
@@ -140006,9 +140022,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "4cf7eeb5eff8362437ce98efa3708fb5bf71e32b2017ee5bea5fa07ba92586bf",
+        "content_fingerprint": "7fc966a5b77db97a304da003c618cb59b0fd2040d52db87f4ac9658074e55686",
         "document_context": {
-          "line_count": 77,
+          "line_count": 78,
           "line_offset": 4,
           "lines": [
             {
@@ -140129,55 +140145,55 @@
             },
             {
               "line": 30,
-              "text": "- Honor host-resolved invocations. Route raw text by deliverable. Exclude examples, CI, installers and guided coding."
+              "text": "- Honor host-resolved invocations and route raw text by deliverable, excluding examples, CI, installers and guided coding."
             },
             {
               "line": 31,
-              "text": "- Bind restrictions to objects and phases. Global write bans mean Review. Partial bans preserve other authorizations. Roles grant none."
+              "text": "- Bind restrictions to objects and phases: global write bans select Review, partial bans keep other writes, and roles grant none."
             },
             {
               "line": 32,
-              "text": "- Separate review scope, write authority and protections. Cover project-owned development guidance and module workflows. Trace local impact through applicable upstreams, modules and consumers."
+              "text": "- Separate review scope, write authority and protections across project guidance and workflows, tracing upstream, module and consumer impact."
             },
             {
               "line": 33,
-              "text": "- Separate maintainer capabilities from target delivery. Trace expected entries through host configuration, indexes, references, generators and consumers. Independently enumerate authorized candidates beyond indexed directories, including hidden entries."
+              "text": "- Separate maintainer capabilities from target delivery across host configs, indexes, references, generators and consumers."
             },
             {
               "line": 34,
-              "text": "- Reconcile by source and scope. Investigate differences and incomplete results. Even if empty, derive expected behavior from independent acceptance, decisions and failures."
+              "text": "- Independently enumerate authorized candidates beyond indexed directories, including hidden entries."
             },
             {
               "line": 35,
-              "text": "- Before edits or preservation, test expectations through natural tasks, effective entries, applicable bodies, references and overrides. Names and links cannot establish behavior."
+              "text": "- Reconcile by source and scope, deriving expected behavior from independent acceptance, decisions and failures even when empty."
             },
             {
               "line": 36,
-              "text": "- Apply instruction and workflow decisions independently despite unchanged contracts. Cover all applicable judgments for creation, migration and full review. Otherwise follow impact."
+              "text": "- Test expectations via natural tasks, effective entries, applicable bodies, references and overrides. Names and links cannot establish behavior."
             },
             {
               "line": 37,
-              "text": "- Reuse checks, commands, manuals and workflows. Keep shared rules, navigation and cross-module constraints at root. Localize differences. Respect one implementation language per owned module."
+              "text": "- Apply instruction and workflow decisions independently despite unchanged contracts: cover all judgments for creation, migration or full review, else follow impact."
             },
             {
               "line": 38,
-              "text": "- Distinguish facts, history, approvals, inferences and proposals. Check alternatives and counterevidence. Existing retries, fallbacks and compatibility need policy evidence."
+              "text": "- Reuse checks and workflows, keep shared navigation at root, localize module differences and respect one language per module."
             },
             {
               "line": 39,
-              "text": "- Revalidate inputs and applicability before reuse. Trace changed dependencies and failures. End proven no-ops and harmless typos promptly."
+              "text": "- Distinguish facts, history, approvals, inferences and proposals with counterevidence. Existing retries, fallbacks and compatibility need policy evidence."
             },
             {
               "line": 40,
-              "text": "- Recheck ownership, concurrent edits, handwritten sections and exact text before minimal writes. Edit generation sources."
+              "text": "- Revalidate inputs before reuse, trace changed dependencies and close proven no-ops or harmless typos promptly."
             },
             {
               "line": 41,
-              "text": "- Verify combined behavior, approved exceptions and repeatability."
+              "text": "- Check ownership, concurrent edits, handwritten sections and exact text before minimal source edits, then verify combined behavior and repeatability."
             },
             {
               "line": 42,
-              "text": "- Resume unfinished work after handoffs or expansion. Reconcile original and added obligations with final guidance, accounting for displaced objects and explicit cancellations."
+              "text": "- Resume unfinished work by reconciling original and added obligations with final guidance, accounting for displaced objects and cancellations."
             },
             {
               "line": 43,
@@ -140193,7 +140209,7 @@
             },
             {
               "line": 46,
-              "text": "- Forecasts cannot retire contracts."
+              "text": "- Forecasts cannot retire active contracts."
             },
             {
               "line": 47,
@@ -140229,99 +140245,103 @@
             },
             {
               "line": 55,
-              "text": "- Separate rule approval, this write and ongoing authority. Reading grants no execution rights. Exclude secrets."
+              "text": "- Separate rule approval, this write and ongoing authority. Reading grants no execution rights."
             },
             {
               "line": 56,
-              "text": "- Pause only affected actions for ambiguity, missing prerequisites or conflicts. Preserve originals and isolate unresolved candidates. Offer evidence, options, costs, recommendation and reversal conditions. Accept deferral."
+              "text": "- Exclude secrets from guidance and evidence."
             },
             {
               "line": 57,
-              "text": "- Resolve undecided capability and per-owner Reference selections independently. Exact selections, including explicit empty lists, still require project checks."
+              "text": "- Pause only affected actions for ambiguity, missing prerequisites or conflicts. Keep originals and isolate unresolved candidates."
             },
             {
               "line": 58,
-              "text": "- Report missing material before affected judgment."
+              "text": "- Offer evidence, options, costs, recommendation and reversal conditions when paused, accepting deferral."
             },
             {
               "line": 59,
-              "text": "- Retain locked selections and findings. Return only evidenced gaps without rerouting."
+              "text": "- Resolve undecided capability and owner Reference selections independently. Exact selections, including explicit empty lists, still need project checks."
             },
             {
               "line": 60,
-              "text": "- Fill accessible gaps. Without enumeration assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review."
+              "text": "- Report missing material before affected judgment, retaining locked selections and returning evidenced gaps without rerouting."
             },
             {
               "line": 61,
-              "text": "- Require a supported disposition for every candidate or proven equivalent group. Match each critical obligation to effective content, enforced checks or an explicit gap."
+              "text": "- Fill accessible gaps or assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review."
             },
             {
               "line": 62,
-              "text": ""
+              "text": "- Require a supported disposition for every candidate or proven equivalent group, matching each critical obligation to effective content, enforced checks or an explicit gap."
             },
             {
               "line": 63,
-              "text": "## Output Contract"
+              "text": ""
             },
             {
               "line": 64,
-              "text": ""
+              "text": "## Output Contract"
             },
             {
               "line": 65,
-              "text": "- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps."
+              "text": ""
             },
             {
               "line": 66,
-              "text": "- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits."
+              "text": "- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps."
             },
             {
               "line": 67,
-              "text": "- Summarize broad work with scope changes, reproducible checks, reasons and exceptions. Have coordinators independently compare results against original goals. Otherwise self-check."
+              "text": "- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits."
             },
             {
               "line": 68,
-              "text": "- Distinguish object coverage, verified behavior and pending fixes. Separate reachability, observed reads or invocations, boundary choices and independent results."
+              "text": "- Summarize broad work with scope changes, checks, rationale and exceptions via independent goal reconciliation or self-check."
             },
             {
               "line": 69,
-              "text": ""
+              "text": "- Distinguish object coverage, verified behavior and pending fixes across reachability, observed reads, boundary choices and independent results."
             },
             {
               "line": 70,
-              "text": "## Targeted References"
-            },
-            {
-              "line": 71,
               "text": ""
             },
             {
+              "line": 71,
+              "text": "## Targeted References"
+            },
+            {
               "line": 72,
-              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
+              "text": ""
             },
             {
               "line": 73,
-              "text": "|---|---|---|---|---|---|"
+              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
             },
             {
               "line": 74,
-              "text": "| [instruction decisions](references/instruction-decisions.md) | targeted | Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract | No project instructions are in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | decision-record, residual-risk |"
+              "text": "|---|---|---|---|---|---|"
             },
             {
               "line": 75,
-              "text": "| [workflow decisions](references/workflow-decisions.md) | targeted | Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract | No workflow is in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | selected-approach, validation-plan, proof-limit |"
+              "text": "| [instruction decisions](references/instruction-decisions.md) | targeted | Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract | No project instructions are in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | decision-record, residual-risk |"
             },
             {
               "line": 76,
-              "text": "| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Inventory, coverage, scope changes, entry choice, host delivery, cost or executor behavior need verification | Coverage and delivery are established with no selection, cost or evidence question remaining | task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+              "text": "| [workflow decisions](references/workflow-decisions.md) | targeted | Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract | No workflow is in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | selected-approach, validation-plan, proof-limit |"
             },
             {
               "line": 77,
+              "text": "| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Inventory, coverage, scope changes, entry choice, host delivery, cost or executor behavior need verification | Coverage and delivery are established with no selection, cost or evidence question remaining | task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+            },
+            {
+              "line": 78,
               "text": "| [change and recovery](references/change-and-recovery.md) | targeted | Evidence reuse, impact, expiry, migration, write safety, repeatability or observed failures need investigation | No lifecycle or recovery issue remains after checking current evidence | task-agent, review-agent | decision-record, validation-plan, proof-limit |"
             }
           ],
-          "sha256": "4cf7eeb5eff8362437ce98efa3708fb5bf71e32b2017ee5bea5fa07ba92586bf",
-          "text": "\n# Maintain Project Guidance\n\n## Role\n\n- **Task mode (`task-agent`):** Maintain authorized guidance.\n- **Review mode (`review-agent`):** Audit effective rules read-only.\n\nWork standalone. Preserve assigned routes. Ordinary work needs no Main, maintainer or history.\n\n## When To Use\n\n- Create, migrate or revise project or module agent instructions or local Skills.\n- Review effective agent guidance for quality or stale rules.\n\n## Do Not Use\n\n- Following guidance during implementation.\n- Documentation examples, CI tests or ordinary coding.\n- Development of the maintenance package itself.\n\n## Required Inputs\n\n- Goal, exclusions, acceptance, protected behavior and known consumers.\n- **Task mode (`task-agent`):** project sources and write scope.\n- **Review mode (`review-agent`):** bounded guidance and current evidence.\n\n## Professional Decision Rules\n\n- Honor host-resolved invocations. Route raw text by deliverable. Exclude examples, CI, installers and guided coding.\n- Bind restrictions to objects and phases. Global write bans mean Review. Partial bans preserve other authorizations. Roles grant none.\n- Separate review scope, write authority and protections. Cover project-owned development guidance and module workflows. Trace local impact through applicable upstreams, modules and consumers.\n- Separate maintainer capabilities from target delivery. Trace expected entries through host configuration, indexes, references, generators and consumers. Independently enumerate authorized candidates beyond indexed directories, including hidden entries.\n- Reconcile by source and scope. Investigate differences and incomplete results. Even if empty, derive expected behavior from independent acceptance, decisions and failures.\n- Before edits or preservation, test expectations through natural tasks, effective entries, applicable bodies, references and overrides. Names and links cannot establish behavior.\n- Apply instruction and workflow decisions independently despite unchanged contracts. Cover all applicable judgments for creation, migration and full review. Otherwise follow impact.\n- Reuse checks, commands, manuals and workflows. Keep shared rules, navigation and cross-module constraints at root. Localize differences. Respect one implementation language per owned module.\n- Distinguish facts, history, approvals, inferences and proposals. Check alternatives and counterevidence. Existing retries, fallbacks and compatibility need policy evidence.\n- Revalidate inputs and applicability before reuse. Trace changed dependencies and failures. End proven no-ops and harmless typos promptly.\n- Recheck ownership, concurrent edits, handwritten sections and exact text before minimal writes. Edit generation sources.\n- Verify combined behavior, approved exceptions and repeatability.\n- Resume unfinished work after handoffs or expansion. Reconcile original and added obligations with final guidance, accounting for displaced objects and explicit cancellations.\n\n## High-Value Gotchas\n\n- Forecasts cannot retire contracts.\n\n## Execution Checklist\n\n- **Task mode:** Verify affected behavior.\n- **Review mode:** Challenge near misses.\n\n## Stop / Escalation Conditions\n\n- Separate rule approval, this write and ongoing authority. Reading grants no execution rights. Exclude secrets.\n- Pause only affected actions for ambiguity, missing prerequisites or conflicts. Preserve originals and isolate unresolved candidates. Offer evidence, options, costs, recommendation and reversal conditions. Accept deferral.\n- Resolve undecided capability and per-owner Reference selections independently. Exact selections, including explicit empty lists, still require project checks.\n- Report missing material before affected judgment.\n- Retain locked selections and findings. Return only evidenced gaps without rerouting.\n- Fill accessible gaps. Without enumeration assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review.\n- Require a supported disposition for every candidate or proven equivalent group. Match each critical obligation to effective content, enforced checks or an explicit gap.\n\n## Output Contract\n\n- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps.\n- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits.\n- Summarize broad work with scope changes, reproducible checks, reasons and exceptions. Have coordinators independently compare results against original goals. Otherwise self-check.\n- Distinguish object coverage, verified behavior and pending fixes. Separate reachability, observed reads or invocations, boundary choices and independent results.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [instruction decisions](references/instruction-decisions.md) | targeted | Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract | No project instructions are in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | decision-record, residual-risk |\n| [workflow decisions](references/workflow-decisions.md) | targeted | Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract | No workflow is in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | selected-approach, validation-plan, proof-limit |\n| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Inventory, coverage, scope changes, entry choice, host delivery, cost or executor behavior need verification | Coverage and delivery are established with no selection, cost or evidence question remaining | task-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [change and recovery](references/change-and-recovery.md) | targeted | Evidence reuse, impact, expiry, migration, write safety, repeatability or observed failures need investigation | No lifecycle or recovery issue remains after checking current evidence | task-agent, review-agent | decision-record, validation-plan, proof-limit |"
+          "sha256": "7fc966a5b77db97a304da003c618cb59b0fd2040d52db87f4ac9658074e55686",
+          "text": "\n# Maintain Project Guidance\n\n## Role\n\n- **Task mode (`task-agent`):** Maintain authorized guidance.\n- **Review mode (`review-agent`):** Audit effective rules read-only.\n\nWork standalone. Preserve assigned routes. Ordinary work needs no Main, maintainer or history.\n\n## When To Use\n\n- Create, migrate or revise project or module agent instructions or local Skills.\n- Review effective agent guidance for quality or stale rules.\n\n## Do Not Use\n\n- Following guidance during implementation.\n- Documentation examples, CI tests or ordinary coding.\n- Development of the maintenance package itself.\n\n## Required Inputs\n\n- Goal, exclusions, acceptance, protected behavior and known consumers.\n- **Task mode (`task-agent`):** project sources and write scope.\n- **Review mode (`review-agent`):** bounded guidance and current evidence.\n\n## Professional Decision Rules\n\n- Honor host-resolved invocations and route raw text by deliverable, excluding examples, CI, installers and guided coding.\n- Bind restrictions to objects and phases: global write bans select Review, partial bans keep other writes, and roles grant none.\n- Separate review scope, write authority and protections across project guidance and workflows, tracing upstream, module and consumer impact.\n- Separate maintainer capabilities from target delivery across host configs, indexes, references, generators and consumers.\n- Independently enumerate authorized candidates beyond indexed directories, including hidden entries.\n- Reconcile by source and scope, deriving expected behavior from independent acceptance, decisions and failures even when empty.\n- Test expectations via natural tasks, effective entries, applicable bodies, references and overrides. Names and links cannot establish behavior.\n- Apply instruction and workflow decisions independently despite unchanged contracts: cover all judgments for creation, migration or full review, else follow impact.\n- Reuse checks and workflows, keep shared navigation at root, localize module differences and respect one language per module.\n- Distinguish facts, history, approvals, inferences and proposals with counterevidence. Existing retries, fallbacks and compatibility need policy evidence.\n- Revalidate inputs before reuse, trace changed dependencies and close proven no-ops or harmless typos promptly.\n- Check ownership, concurrent edits, handwritten sections and exact text before minimal source edits, then verify combined behavior and repeatability.\n- Resume unfinished work by reconciling original and added obligations with final guidance, accounting for displaced objects and cancellations.\n\n## High-Value Gotchas\n\n- Forecasts cannot retire active contracts.\n\n## Execution Checklist\n\n- **Task mode:** Verify affected behavior.\n- **Review mode:** Challenge near misses.\n\n## Stop / Escalation Conditions\n\n- Separate rule approval, this write and ongoing authority. Reading grants no execution rights.\n- Exclude secrets from guidance and evidence.\n- Pause only affected actions for ambiguity, missing prerequisites or conflicts. Keep originals and isolate unresolved candidates.\n- Offer evidence, options, costs, recommendation and reversal conditions when paused, accepting deferral.\n- Resolve undecided capability and owner Reference selections independently. Exact selections, including explicit empty lists, still need project checks.\n- Report missing material before affected judgment, retaining locked selections and returning evidenced gaps without rerouting.\n- Fill accessible gaps or assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review.\n- Require a supported disposition for every candidate or proven equivalent group, matching each critical obligation to effective content, enforced checks or an explicit gap.\n\n## Output Contract\n\n- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps.\n- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits.\n- Summarize broad work with scope changes, checks, rationale and exceptions via independent goal reconciliation or self-check.\n- Distinguish object coverage, verified behavior and pending fixes across reachability, observed reads, boundary choices and independent results.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [instruction decisions](references/instruction-decisions.md) | targeted | Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract | No project instructions are in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | decision-record, residual-risk |\n| [workflow decisions](references/workflow-decisions.md) | targeted | Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract | No workflow is in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | selected-approach, validation-plan, proof-limit |\n| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Inventory, coverage, scope changes, entry choice, host delivery, cost or executor behavior need verification | Coverage and delivery are established with no selection, cost or evidence question remaining | task-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [change and recovery](references/change-and-recovery.md) | targeted | Evidence reuse, impact, expiry, migration, write safety, repeatability or observed failures need investigation | No lifecycle or recovery issue remains after checking current evidence | task-agent, review-agent | decision-record, validation-plan, proof-limit |"
         },
         "document_id": "src/professional-skills/maintain-project-guidance/SKILL.md#body",
         "document_part": "body",
@@ -153963,62 +153983,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/git-professional-usage/SKILL.md#body",
-        "finding_id": "c594b6dd2ffe8b0854565f089f226bdbb8bc4ef0162cfbac8f2f37a10e8b44ac",
-        "kind": "sentence-length",
-        "line": 27,
-        "preview": "**Inspect repository state before mutation.** Resolve current branch or detached state, upstream, worktree and index changes, conflicts, nested repositories, sparse scope, ignored ",
-        "sentence": "**Inspect repository state before mutation.** Resolve current branch or detached state, upstream, worktree and index changes, conflicts, nested repositories, sparse scope, ignored or generated files, and ownership of pre-existing edits.",
-        "sentence_fingerprint": "76dbb21905d80adfa3b7d57ba131a12548c156cbcbd4a3e5ad043498af6ad35f",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 239,
-          "end_line": 27,
-          "end_offset": 1453,
-          "lines": [
-            {
-              "line": 27,
-              "text": "- **Inspect repository state before mutation.** Resolve current branch or detached state, upstream, worktree and index changes, conflicts, nested repositories, sparse scope, ignored or generated files, and ownership of pre-existing edits."
-            }
-          ],
-          "sha256": "70386829fc8e234fba6f81c6447af81a3436a3242650c5ee302a6f189ceeae16",
-          "start_column": 3,
-          "start_line": 27,
-          "start_offset": 1217
-        },
-        "words": 30
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/git-professional-usage/SKILL.md#body",
-        "finding_id": "edcb1014a17731a48b480d16cbd0ea99de1918e6b2ef27a415158960cdc64fab",
-        "kind": "sentence-length",
-        "line": 30,
-        "preview": "**Bind history mutation to shared authority.** Determine published/protected/reviewed/tagged/consumed ref state, including exact remote ref, expected object ID, separately observed",
-        "sentence": "**Bind history mutation to shared authority.** Determine published/protected/reviewed/tagged/consumed ref state, including exact remote ref, expected object ID, separately observed stable lease basis, and concurrent/server-policy proof limits for force updates.",
-        "sentence_fingerprint": "f22c862eaddb330ba425ce7ccf917b69e167a50c99417e8426fd174e0c547ad9",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 264,
-          "end_line": 30,
-          "end_offset": 2060,
-          "lines": [
-            {
-              "line": 30,
-              "text": "- **Bind history mutation to shared authority.** Determine published/protected/reviewed/tagged/consumed ref state, including exact remote ref, expected object ID, separately observed stable lease basis, and concurrent/server-policy proof limits for force updates."
-            }
-          ],
-          "sha256": "1047e209f5ae09766c79bdee86362205670d7d6dec62e9313a450acc722bedad",
-          "start_column": 3,
-          "start_line": 30,
-          "start_offset": 1799
-        },
-        "words": 29
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/git-professional-usage/SKILL.md#body",
         "finding_id": "6c6d729b3c1b812072aad12bf7795db12d0f1ac0b67cd6e99997ea210c88e5ba",
         "kind": "sentence-length",
         "line": 47,
@@ -154029,7 +153993,7 @@
         "source_span": {
           "end_column": 221,
           "end_line": 47,
-          "end_offset": 3627,
+          "end_offset": 3049,
           "lines": [
             {
               "line": 47,
@@ -154039,7 +154003,7 @@
           "sha256": "366b1dd2133291293e77b40876cc93e6dad6e6e8f5cfa2f3fb6af99cffa1bc5e",
           "start_column": 3,
           "start_line": 47,
-          "start_offset": 3409
+          "start_offset": 2831
         },
         "words": 25
       },
@@ -154411,139 +154375,27 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/indexing-query-optimization/SKILL.md#body",
-        "finding_id": "ae6dc4001f1ebe1a84d12fd2c39813fa04b3699a3753ad32fb5055c96a18e9bd",
-        "kind": "sentence-length",
-        "line": 21,
-        "preview": "**Select documented plan evidence for the engine and version.** Bind the current engine/version, its documented plan command, representative parameters, statistics freshness, and e",
-        "sentence": "**Select documented plan evidence for the engine and version.** Bind the current engine/version, its documented plan command, representative parameters, statistics freshness, and estimated, executed, or telemetry-derived evidence class.",
-        "sentence_fingerprint": "8f701716f197c66843c8733cbfd36ab04c49c55c9fc83d81c0a16c61da41c5fe",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 239,
-          "end_line": 21,
-          "end_offset": 952,
-          "lines": [
-            {
-              "line": 21,
-              "text": "- **Select documented plan evidence for the engine and version.** Bind the current engine/version, its documented plan command, representative parameters, statistics freshness, and estimated, executed, or telemetry-derived evidence class."
-            }
-          ],
-          "sha256": "157a384a3bbe366d5ad1405c130fe76e01aef5ac2870f26a1c478c407b020032",
-          "start_column": 3,
-          "start_line": 21,
-          "start_offset": 716
-        },
-        "words": 28
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/indexing-query-optimization/SKILL.md#body",
-        "finding_id": "16a2cbd684355a49ea3e05479e0173ab7a9f30643a7feb0b298d47886b720c29",
-        "kind": "sentence-length",
-        "line": 22,
-        "preview": "**Bound plan execution.** Treat estimated plans and/or bounded query telemetry with explicit proof limits as fallback when representative parameters or data, side-effect, lock, and",
-        "sentence": "**Bound plan execution.** Treat estimated plans and/or bounded query telemetry with explicit proof limits as fallback when representative parameters or data, side-effect, lock, and resource boundaries make execution unsafe or unavailable.",
-        "sentence_fingerprint": "e01f54a9022d7a0925b04c7d16cebf23e43f3ae8bb205b563e66617587812373",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 241,
-          "end_line": 22,
-          "end_offset": 1193,
-          "lines": [
-            {
-              "line": 22,
-              "text": "- **Bound plan execution.** Treat estimated plans and/or bounded query telemetry with explicit proof limits as fallback when representative parameters or data, side-effect, lock, and resource boundaries make execution unsafe or unavailable."
-            }
-          ],
-          "sha256": "7832ed23be1632ce03d6a54cd12955994c6d666f3f23896290e85856a1ae73c6",
-          "start_column": 3,
-          "start_line": 22,
-          "start_offset": 955
-        },
-        "words": 31
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/indexing-query-optimization/SKILL.md#body",
-        "finding_id": "55203a7f1500a265d2bc5914388e0008fd74134499f10aa7cc2a28fd78679b75",
-        "kind": "sentence-length",
-        "line": 23,
-        "preview": "**Match index order to access semantics.** Derive leading keys, equality and range behavior, ordering, covering columns, selectivity, null handling, and partial conditions from the",
-        "sentence": "**Match index order to access semantics.** Derive leading keys, equality and range behavior, ordering, covering columns, selectivity, null handling, and partial conditions from the current query family rather than isolated folklore.",
-        "sentence_fingerprint": "765243171e08406fd17d57d5bc9ca32a8c6784eed96033a3344bb916e917cdf0",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 235,
-          "end_line": 23,
-          "end_offset": 1428,
-          "lines": [
-            {
-              "line": 23,
-              "text": "- **Match index order to access semantics.** Derive leading keys, equality and range behavior, ordering, covering columns, selectivity, null handling, and partial conditions from the current query family rather than isolated folklore."
-            }
-          ],
-          "sha256": "9a0302b80057261f82cd97839e396dbc0b0e38dd3b968dca40569d9228268795",
-          "start_column": 3,
-          "start_line": 23,
-          "start_offset": 1196
-        },
-        "words": 31
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/indexing-query-optimization/SKILL.md#body",
-        "finding_id": "743bcd6f5ad7821e8b8eef028ca00931396330fb7dc045a9ff6e0e209f3403c9",
-        "kind": "sentence-length",
-        "line": 24,
-        "preview": "**Account for write and lifecycle cost.** Compare each candidate's insert and update amplification, storage, cache pressure, lock or build behavior, replication, maintenance, backu",
-        "sentence": "**Account for write and lifecycle cost.** Compare each candidate's insert and update amplification, storage, cache pressure, lock or build behavior, replication, maintenance, backup, and removal ownership.",
-        "sentence_fingerprint": "d4e8cb5159c3f24eb2f06f5152b07adb0f71bdd01bec90313ebe5f8a45e065a1",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 208,
-          "end_line": 24,
-          "end_offset": 1636,
-          "lines": [
-            {
-              "line": 24,
-              "text": "- **Account for write and lifecycle cost.** Compare each candidate's insert and update amplification, storage, cache pressure, lock or build behavior, replication, maintenance, backup, and removal ownership."
-            }
-          ],
-          "sha256": "cde9eaa9196620f2f2859b5e6c4542fc787bdf7fbbc655d66734b479bf688989",
-          "start_column": 3,
-          "start_line": 24,
-          "start_offset": 1431
-        },
-        "words": 27
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/indexing-query-optimization/SKILL.md#body",
         "finding_id": "caee0ae7750e643b940ba3c9e55dd1086d0ac725e85c987e9112e92d7a9d1082",
         "kind": "sentence-length",
-        "line": 41,
+        "line": 44,
         "preview": "query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, pr",
         "sentence": "query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, proof limits, and residual owners",
         "sentence_fingerprint": "267e92e6f29a80f4ef1ad89b22ce5b8530901e04421b1630f49e5b645044869e",
         "severity": "advisory",
         "source_span": {
           "end_column": 214,
-          "end_line": 41,
-          "end_offset": 3418,
+          "end_line": 44,
+          "end_offset": 2962,
           "lines": [
             {
-              "line": 41,
+              "line": 44,
               "text": "- query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, proof limits, and residual owners"
             }
           ],
           "sha256": "a60a4b0f63705e6f932b3538ebceedd9a60b66383ac179f889372b95b1436687",
           "start_column": 3,
-          "start_line": 41,
-          "start_offset": 3207
+          "start_line": 44,
+          "start_offset": 2751
         },
         "words": 27
       },
@@ -156812,34 +156664,6 @@
           "start_column": 3,
           "start_line": 27,
           "start_offset": 3758
-        },
-        "words": 26
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/microservice-splitting/SKILL.md#body",
-        "finding_id": "f869b654984f28d9c5b51d7a14c4efb5283e2aa3f5d91a6a81e96841fd6d0e20",
-        "kind": "sentence-length",
-        "line": 23,
-        "preview": "Select transaction boundaries through `transaction-consistency`: keep work local or prove the accepted atomic or recoverable cross-participant protocol, including identity, orderin",
-        "sentence": "Select transaction boundaries through `transaction-consistency`: keep work local or prove the accepted atomic or recoverable cross-participant protocol, including identity, ordering, timeout, participant failure, and recovery limits.",
-        "sentence_fingerprint": "fc71a26c02aa35d266ae3ea53c688f6b7215587490a9e90627b0115ae180a8e1",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 236,
-          "end_line": 23,
-          "end_offset": 1556,
-          "lines": [
-            {
-              "line": 23,
-              "text": "- Select transaction boundaries through `transaction-consistency`: keep work local or prove the accepted atomic or recoverable cross-participant protocol, including identity, ordering, timeout, participant failure, and recovery limits."
-            }
-          ],
-          "sha256": "e778639011b2152d7ef662854ea045a65a811cab9dde22283bbec2dee8820d10",
-          "start_column": 3,
-          "start_line": 23,
-          "start_offset": 1323
         },
         "words": 26
       },
@@ -159367,62 +159191,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/repository-context-map/SKILL.md#body",
-        "finding_id": "5c20ed9050336ff3dee7a48eddd8182ceb34151ded4eeaa6bcd81d990eb292a2",
-        "kind": "sentence-length",
-        "line": 37,
-        "preview": "Return through Main to `architecture-impact-reviewer` only when the authoring source, generator, generation authority, or module dependency remains unknown after a bounded generate",
-        "sentence": "Return through Main to `architecture-impact-reviewer` only when the authoring source, generator, generation authority, or module dependency remains unknown after a bounded generated-artifact trace, or current source reveals a material contradiction.",
-        "sentence_fingerprint": "e7de1cb99ad987899355bf09839330069c7ec7f996eb90294e5256d4cccca5a1",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 252,
-          "end_line": 37,
-          "end_offset": 2515,
-          "lines": [
-            {
-              "line": 37,
-              "text": "- Return through Main to `architecture-impact-reviewer` only when the authoring source, generator, generation authority, or module dependency remains unknown after a bounded generated-artifact trace, or current source reveals a material contradiction."
-            }
-          ],
-          "sha256": "9160f6fb930438eae7dfcb7c7de9cf9d5ea36e3b78719df0273dd126b1be1f1c",
-          "start_column": 3,
-          "start_line": 37,
-          "start_offset": 2266
-        },
-        "words": 30
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/repository-context-map/SKILL.md#body",
-        "finding_id": "d3baab04071938f31e3b84b598f2e5d2ae0830cd37b503bc6637a35029bd0636",
-        "kind": "sentence-length",
-        "line": 39,
-        "preview": "Return through Main to `security-privacy-gate` only when source evidence identifies a reachable trust or authority boundary, sensitive-data flow, or privacy lifecycle consequence w",
-        "sentence": "Return through Main to `security-privacy-gate` only when source evidence identifies a reachable trust or authority boundary, sensitive-data flow, or privacy lifecycle consequence whose unresolved control decision needs specialist judgment.",
-        "sentence_fingerprint": "db665df17d3eba5fcd1ecf5a5f8848abc0d803e8c4b368d038f61fa917700959",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 242,
-          "end_line": 39,
-          "end_offset": 2884,
-          "lines": [
-            {
-              "line": 39,
-              "text": "- Return through Main to `security-privacy-gate` only when source evidence identifies a reachable trust or authority boundary, sensitive-data flow, or privacy lifecycle consequence whose unresolved control decision needs specialist judgment."
-            }
-          ],
-          "sha256": "58e1ea97097d5a13902afcb744d3df3a6ed5728d3ab5b0aae6878392cc2421c4",
-          "start_column": 3,
-          "start_line": 39,
-          "start_offset": 2645
-        },
-        "words": 29
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/repository-context-map/SKILL.md#body",
         "finding_id": "42111b04bac2f0447c0defc341f3917974fc9695110a703073f0b0d4fc2517d9",
         "kind": "sentence-length",
         "line": 45,
@@ -159433,7 +159201,7 @@
         "source_span": {
           "end_column": 207,
           "end_line": 45,
-          "end_offset": 3502,
+          "end_offset": 2763,
           "lines": [
             {
               "line": 45,
@@ -159443,7 +159211,7 @@
           "sha256": "997ffbe6bd0735ef61ca1947fb21c66ea99468d880dd62f7bdfd4a7914054c35",
           "start_column": 3,
           "start_line": 45,
-          "start_offset": 3298
+          "start_offset": 2559
         },
         "words": 25
       },
@@ -165572,17 +165340,17 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "9dcad2a355f5e041424dfad5a75a7753d56985e290c05a2ac3b91a7689f6d867"
+      "value": "967478c639d2e4d07726f452eeedcc084aff1ba2da295ccceb17072014a32784"
     },
     "summary": {
-      "advisory_documents": 310,
-      "advisory_sentences": 675,
+      "advisory_documents": 309,
+      "advisory_sentences": 666,
       "blocker_findings": 0,
       "compound_bullets": 0,
       "documents": 1078,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
-      "review_as_complex_sentences": 668,
+      "review_as_complex_sentences": 659,
       "tighten_sentences": 7
     }
   },
@@ -165873,7 +165641,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "446898019e52ee3e6e2e35eac6283722a66c6066633937ed920b182262c9f693"
+        "value": "9417aaab82c67266521c86853368f4ec126da66a4845b752b64d5056c1f46e93"
       },
       "source_precedence": [
         "local",
@@ -313188,17 +312956,13 @@
         "src/foundation/capabilities/task-context-selection/SKILL.md",
         "src/foundation/capabilities/task-handoff-context/SKILL.md",
         "src/foundation/capabilities/unit-testing/SKILL.md",
-        "src/foundation/capabilities/user-flow-modeling/SKILL.md"
+        "src/foundation/capabilities/user-flow-modeling/SKILL.md",
+        "src/professional-skills/maintain-project-guidance/SKILL.md"
       ],
       "content_tighten_body": [
-        "src/foundation/capabilities/git-professional-usage/SKILL.md",
-        "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
-        "src/foundation/capabilities/microservice-splitting/SKILL.md",
-        "src/foundation/capabilities/repository-context-map/SKILL.md",
         "src/foundation/capabilities/task-dag-decomposition/SKILL.md",
         "src/foundation/capabilities/testability-seam-design/SKILL.md",
-        "src/professional-skills/incident-response-coordinator/SKILL.md",
-        "src/professional-skills/maintain-project-guidance/SKILL.md"
+        "src/professional-skills/incident-response-coordinator/SKILL.md"
       ],
       "domain_over_hard_tokens": [],
       "domain_over_hard_words": [],
@@ -313216,17 +312980,13 @@
         "src/foundation/capabilities/dto-schema-design/SKILL.md",
         "src/foundation/capabilities/extensibility-design/SKILL.md",
         "src/foundation/capabilities/file-storage-processing/SKILL.md",
-        "src/foundation/capabilities/git-professional-usage/SKILL.md",
-        "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
         "src/foundation/capabilities/information-architecture/SKILL.md",
         "src/foundation/capabilities/language-idiom-enforcement/SKILL.md",
         "src/foundation/capabilities/language-runtime-selection/SKILL.md",
         "src/foundation/capabilities/language-testing-strategy/SKILL.md",
         "src/foundation/capabilities/linux-systems-professional-usage/SKILL.md",
-        "src/foundation/capabilities/microservice-splitting/SKILL.md",
         "src/foundation/capabilities/network-protocol-gateway-usage/SKILL.md",
         "src/foundation/capabilities/profiling/SKILL.md",
-        "src/foundation/capabilities/repository-context-map/SKILL.md",
         "src/foundation/capabilities/senior-programming-judgment-core/SKILL.md",
         "src/foundation/capabilities/skill-authoring-expert/SKILL.md",
         "src/foundation/capabilities/skill-efficacy-benchmark/SKILL.md",
@@ -313255,17 +313015,13 @@
         "src/foundation/capabilities/dto-schema-design/SKILL.md",
         "src/foundation/capabilities/extensibility-design/SKILL.md",
         "src/foundation/capabilities/file-storage-processing/SKILL.md",
-        "src/foundation/capabilities/git-professional-usage/SKILL.md",
-        "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
         "src/foundation/capabilities/information-architecture/SKILL.md",
         "src/foundation/capabilities/language-idiom-enforcement/SKILL.md",
         "src/foundation/capabilities/language-runtime-selection/SKILL.md",
         "src/foundation/capabilities/language-testing-strategy/SKILL.md",
         "src/foundation/capabilities/linux-systems-professional-usage/SKILL.md",
-        "src/foundation/capabilities/microservice-splitting/SKILL.md",
         "src/foundation/capabilities/network-protocol-gateway-usage/SKILL.md",
         "src/foundation/capabilities/profiling/SKILL.md",
-        "src/foundation/capabilities/repository-context-map/SKILL.md",
         "src/foundation/capabilities/senior-programming-judgment-core/SKILL.md",
         "src/foundation/capabilities/skill-authoring-expert/SKILL.md",
         "src/foundation/capabilities/skill-efficacy-benchmark/SKILL.md",
@@ -316849,11 +316605,11 @@
         "word_count": 17
       },
       {
-        "content_budget_classification": "TIGHTEN_BODY",
+        "content_budget_classification": "KEEP",
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "ef587274ec2ce1c13662e2d03729eeb806c803e6181cde6a8720f5702c9f2dd7",
+        "content_fingerprint": "c1fb170ad0af4f0cf069363a11c69e21885841a0104f59b178c318947c26c232",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -316861,25 +316617,25 @@
         "decision_density": 1.0,
         "document_id": "src/foundation/capabilities/git-professional-usage/SKILL.md#body",
         "document_part": "body",
-        "high_value_rule_count": 7,
-        "high_value_rule_decision_count": 7,
+        "high_value_rule_count": 8,
+        "high_value_rule_decision_count": 8,
         "high_value_rule_sentence_max": 1,
         "high_value_rules_over_sentence_limit": 0,
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
         "line_count": 56,
-        "max_prose_line_words": 53,
+        "max_prose_line_words": 25,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
-        "over_content_target": true,
+        "over_content_target": false,
         "over_content_target_tokens": false,
-        "over_content_target_words": true,
+        "over_content_target_words": false,
         "owner": "git-professional-usage",
         "path": "src/foundation/capabilities/git-professional-usage/SKILL.md",
-        "token_count": 677,
-        "tutorial_explanatory_density": 0.043,
-        "word_count": 472
+        "token_count": 586,
+        "tutorial_explanatory_density": 0.042,
+        "word_count": 389
       },
       {
         "content_fingerprint": "faca6157622bc927c17c3bb57d0004ec87d7a2db08825b44cc8454cd8dd07999",
@@ -317069,11 +316825,11 @@
         "word_count": 18
       },
       {
-        "content_budget_classification": "TIGHTEN_BODY",
+        "content_budget_classification": "KEEP",
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "6d13017e77bb8825d52f193b93e4c3a9f3899af6b0a771e79a2b5c36984b0c6b",
+        "content_fingerprint": "fce31dd6c0bf2ca0a15d8f3c383ca2d191447a6b4bdc933e2c65c9848db43197",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -317083,23 +316839,23 @@
         "document_part": "body",
         "high_value_rule_count": 8,
         "high_value_rule_decision_count": 8,
-        "high_value_rule_sentence_max": 2,
+        "high_value_rule_sentence_max": 1,
         "high_value_rules_over_sentence_limit": 0,
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
-        "line_count": 49,
-        "max_prose_line_words": 79,
+        "line_count": 52,
+        "max_prose_line_words": 27,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
-        "over_content_target": true,
+        "over_content_target": false,
         "over_content_target_tokens": false,
-        "over_content_target_words": true,
+        "over_content_target_words": false,
         "owner": "indexing-query-optimization",
         "path": "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
-        "token_count": 618,
+        "token_count": 548,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 469
+        "word_count": 396
       },
       {
         "content_fingerprint": "3da26e2e001c6b14d590480ee67d6ac405d7b23e92b4d6eecf83e5ddc488c312",
@@ -317861,11 +317617,11 @@
         "word_count": 17
       },
       {
-        "content_budget_classification": "TIGHTEN_BODY",
+        "content_budget_classification": "KEEP",
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "391735c50713d58f9e86c44cd6a75bb888fe2bc087ed8bc76dd284d9df491a13",
+        "content_fingerprint": "39fc67be4b92faa9f280c0029999708d8e8fc6c38eed48998dd9840b950cbbbe",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -317875,23 +317631,23 @@
         "document_part": "body",
         "high_value_rule_count": 8,
         "high_value_rule_decision_count": 8,
-        "high_value_rule_sentence_max": 2,
+        "high_value_rule_sentence_max": 1,
         "high_value_rules_over_sentence_limit": 0,
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
-        "line_count": 54,
-        "max_prose_line_words": 65,
+        "line_count": 55,
+        "max_prose_line_words": 25,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
-        "over_content_target": true,
+        "over_content_target": false,
         "over_content_target_tokens": false,
-        "over_content_target_words": true,
+        "over_content_target_words": false,
         "owner": "microservice-splitting",
         "path": "src/foundation/capabilities/microservice-splitting/SKILL.md",
-        "token_count": 691,
+        "token_count": 581,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 478
+        "word_count": 386
       },
       {
         "content_fingerprint": "ff384a36ad3ed4c01ed135cd286ef9ef867e5e3a90142ccd04d91fc7fb48f14a",
@@ -319181,11 +318937,11 @@
         "word_count": 23
       },
       {
-        "content_budget_classification": "TIGHTEN_BODY",
+        "content_budget_classification": "KEEP",
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "ef210366ea33b3eda5474ff58c7660e5151e2ce9507f7e6121454b38d9a7a5a9",
+        "content_fingerprint": "fdca79fc427a9f32b4f55e031ff7683ce4da8159e3d76c215769d687cfaf6df5",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -319195,23 +318951,23 @@
         "document_part": "body",
         "high_value_rule_count": 8,
         "high_value_rule_decision_count": 8,
-        "high_value_rule_sentence_max": 2,
+        "high_value_rule_sentence_max": 1,
         "high_value_rules_over_sentence_limit": 0,
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
         "line_count": 53,
-        "max_prose_line_words": 39,
+        "max_prose_line_words": 25,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
-        "over_content_target": true,
+        "over_content_target": false,
         "over_content_target_tokens": false,
-        "over_content_target_words": true,
+        "over_content_target_words": false,
         "owner": "repository-context-map",
         "path": "src/foundation/capabilities/repository-context-map/SKILL.md",
-        "token_count": 640,
+        "token_count": 518,
         "tutorial_explanatory_density": 0.045,
-        "word_count": 471
+        "word_count": 376
       },
       {
         "content_fingerprint": "3debe2d6ed0f3c6f824280e3811cce8dd7b28f039126476f3c2d1ebfa12ac6e5",
@@ -321705,11 +321461,11 @@
         "word_count": 32
       },
       {
-        "content_budget_classification": "TIGHTEN_BODY",
+        "content_budget_classification": "REVIEW_DENSITY",
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": null,
         "content_class_rationale": null,
-        "content_fingerprint": "4cf7eeb5eff8362437ce98efa3708fb5bf71e32b2017ee5bea5fa07ba92586bf",
+        "content_fingerprint": "7fc966a5b77db97a304da003c618cb59b0fd2040d52db87f4ac9658074e55686",
         "content_hard_tokens": 1000,
         "content_hard_words": 650,
         "content_target_tokens": 850,
@@ -321717,7 +321473,7 @@
         "document_id": "src/professional-skills/maintain-project-guidance/SKILL.md#body",
         "document_part": "body",
         "layer": "professional-skill",
-        "line_count": 77,
+        "line_count": 78,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
@@ -321726,8 +321482,8 @@
         "over_content_target_words": true,
         "owner": "maintain-project-guidance",
         "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
-        "token_count": 850,
-        "word_count": 619
+        "token_count": 782,
+        "word_count": 583
       },
       {
         "content_fingerprint": "6936c9925ff3a2cd03c45fc64781eff1e64f8216339de7541c924385afb514bc",
@@ -327386,15 +327142,15 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "bf8646bdfe85f6b78f08cce9485f94273b27764833546aabf066300cafbb149a"
+      "value": "ad4d244f0d0c358088c0c3ffbe836933b5b88217dab3109192b17c9753cccd4c"
     },
     "summary": {
       "agent_facing_root_documents": 414,
       "agent_facing_root_files": 209,
       "content_blockers": 0,
-      "content_keep": 171,
-      "content_review_density": 25,
-      "content_tighten_body": 8,
+      "content_keep": 175,
+      "content_review_density": 26,
+      "content_tighten_body": 3,
       "control_prompts": 4,
       "control_skills": 1,
       "description_document_parts": 205,
@@ -327406,7 +327162,7 @@
       "foundation_capabilities": 157,
       "foundation_compact_capabilities": 135,
       "foundation_compact_over_hard_words": 0,
-      "foundation_compact_over_target_words": 31,
+      "foundation_compact_over_target_words": 27,
       "foundation_complex_capabilities": 22,
       "foundation_complex_over_hard_words": 0,
       "foundation_complex_over_target_words": 0,
@@ -327414,7 +327170,7 @@
       "foundation_low_decision_density": 0,
       "foundation_over_hard_tokens": 0,
       "foundation_over_hard_words": 0,
-      "foundation_over_target_words": 31,
+      "foundation_over_target_words": 27,
       "foundation_rule_count_outside_target": 0,
       "foundation_rules_over_sentence_limit": 0,
       "foundation_rules_without_decision_semantics": 0,
@@ -329440,8 +329196,8 @@
       "actionable_repeated_phrase_count": 0,
       "anti_example_section_length": 0,
       "benchmark_section_length": 0,
-      "bullet_count": 37,
-      "classification": "TIGHTEN_BODY",
+      "bullet_count": 38,
+      "classification": "REVIEW_DENSITY",
       "code_block_count": 0,
       "content_budget_scope": "governed-body-excluding-registry-targeted-references",
       "content_class": null,
@@ -329491,11 +329247,11 @@
       "description_length": 214,
       "findings": [
         "Execution Checklist is thin (few executable checks)",
-        "governed body 619 words exceeds target 550"
+        "governed body 583 words exceeds target 550"
       ],
       "front_loaded_action_score": 80,
       "generic_control_phrase_count": 0,
-      "governed_line_count": 69,
+      "governed_line_count": 70,
       "has_shared_optimality": false,
       "heading_count": 11,
       "high_confidence_control_scaffold": false,
@@ -329508,7 +329264,7 @@
       "largest_section_lines": 16,
       "largest_section_title": "Professional Decision Rules",
       "largest_table_rows": 5,
-      "line_count": 77,
+      "line_count": 78,
       "max_prose_line_words": 0,
       "name": "maintain-project-guidance",
       "optimality_section_length": 0,
@@ -329528,18 +329284,18 @@
       "reference_link_count": 4,
       "repeated_phrase_count": 0,
       "review_reasons": [
-        "classification_tighten_body"
+        "classification_review_density"
       ],
-      "review_state": "TIGHTEN_BODY",
+      "review_state": "REVIEW_CONTEXT",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
-      "suggested_action": "Keep decision-critical guidance. Trim duplication or move low-frequency detail into an existing targeted Reference.",
+      "suggested_action": "Review density and retain the current body only with explicit expert disposition.",
       "table_count": 1,
-      "token_count": 850,
+      "token_count": 782,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 0,
-      "word_count": 619
+      "word_count": 583
     },
     {
       "actionability_applicable": false,
@@ -334810,8 +334566,8 @@
       "actionable_repeated_phrase_count": 0,
       "anti_example_section_length": 6,
       "benchmark_section_length": 0,
-      "bullet_count": 19,
-      "classification": "TIGHTEN_BODY",
+      "bullet_count": 21,
+      "classification": "KEEP",
       "code_block_count": 0,
       "content_budget_scope": "governed-body-excluding-registry-targeted-references",
       "content_class": "compact",
@@ -334820,7 +334576,7 @@
       "content_hard_words": 500,
       "content_target_tokens": null,
       "content_target_words": 400,
-      "context_efficiency_score": 92,
+      "context_efficiency_score": 100,
       "control_boilerplate_density": 0.0,
       "control_scaffold_families": [],
       "control_scaffold_findings": [],
@@ -334828,57 +334584,54 @@
       "decision_density": 1.0,
       "description_findings": [],
       "description_length": 172,
-      "findings": [
-        "governed body 472 words exceeds target 400"
-      ],
-      "front_loaded_action_score": 36,
+      "findings": [],
+      "front_loaded_action_score": 40,
       "generic_control_phrase_count": 0,
       "governed_line_count": 48,
       "has_shared_optimality": false,
       "heading_count": 8,
       "high_confidence_control_scaffold": false,
-      "high_value_rule_count": 7,
-      "high_value_rule_decision_count": 7,
+      "high_value_rule_count": 8,
+      "high_value_rule_decision_count": 8,
       "high_value_rule_sentence_max": 1,
       "high_value_rules_over_sentence_limit": 0,
       "high_value_rules_without_decision_semantics": 0,
       "kind": "foundation-capability",
-      "largest_section_lines": 17,
+      "largest_section_lines": 14,
       "largest_section_title": "Registry Trigger",
       "largest_table_rows": 5,
       "line_count": 56,
-      "max_prose_line_words": 53,
+      "max_prose_line_words": 29,
       "name": "git-professional-usage",
       "optimality_section_length": 0,
       "output_contract_length": 4,
       "over_content_hard": false,
       "over_content_hard_tokens": false,
       "over_content_hard_words": false,
-      "over_content_target": true,
+      "over_content_target": false,
       "over_content_target_tokens": false,
-      "over_content_target_words": true,
+      "over_content_target_words": false,
       "oversized_sections": [],
       "oversized_tables": [],
       "path": "src/foundation/capabilities/git-professional-usage/SKILL.md",
       "professionalism_score": 100,
       "projection_overhead_lines": 8,
-      "recommended_phase": "P1",
+      "recommended_phase": "-",
       "reference_link_count": 4,
       "repeated_phrase_count": 0,
       "review_reasons": [
-        "classification_tighten_body",
         "ai_readability_review_as_complex"
       ],
-      "review_state": "TIGHTEN_BODY",
+      "review_state": "REVIEW_READABILITY",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
-      "suggested_action": "Keep decision-critical guidance. Trim duplication or move low-frequency detail into an existing targeted Reference.",
+      "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 677,
-      "tutorial_explanatory_density": 0.036,
+      "token_count": 586,
+      "tutorial_explanatory_density": 0.034,
       "used_by_count": 6,
-      "word_count": 472
+      "word_count": 389
     },
     {
       "actionability_applicable": false,
@@ -335183,8 +334936,8 @@
       "actionable_repeated_phrase_count": 0,
       "anti_example_section_length": 6,
       "benchmark_section_length": 0,
-      "bullet_count": 14,
-      "classification": "TIGHTEN_BODY",
+      "bullet_count": 18,
+      "classification": "KEEP",
       "code_block_count": 0,
       "content_budget_scope": "governed-body-excluding-registry-targeted-references",
       "content_class": "compact",
@@ -335193,7 +334946,7 @@
       "content_hard_words": 500,
       "content_target_tokens": null,
       "content_target_words": 400,
-      "context_efficiency_score": 92,
+      "context_efficiency_score": 100,
       "control_boilerplate_density": 0.0,
       "control_scaffold_families": [],
       "control_scaffold_findings": [],
@@ -335201,57 +334954,54 @@
       "decision_density": 1.0,
       "description_findings": [],
       "description_length": 180,
-      "findings": [
-        "governed body 469 words exceeds target 400"
-      ],
+      "findings": [],
       "front_loaded_action_score": 40,
       "generic_control_phrase_count": 0,
-      "governed_line_count": 42,
+      "governed_line_count": 45,
       "has_shared_optimality": false,
       "heading_count": 8,
       "high_confidence_control_scaffold": false,
       "high_value_rule_count": 8,
       "high_value_rule_decision_count": 8,
-      "high_value_rule_sentence_max": 2,
+      "high_value_rule_sentence_max": 1,
       "high_value_rules_over_sentence_limit": 0,
       "high_value_rules_without_decision_semantics": 0,
       "kind": "foundation-capability",
       "largest_section_lines": 11,
       "largest_section_title": "High-Value Rules",
       "largest_table_rows": 4,
-      "line_count": 49,
-      "max_prose_line_words": 79,
+      "line_count": 52,
+      "max_prose_line_words": 28,
       "name": "indexing-query-optimization",
       "optimality_section_length": 0,
       "output_contract_length": 4,
       "over_content_hard": false,
       "over_content_hard_tokens": false,
       "over_content_hard_words": false,
-      "over_content_target": true,
+      "over_content_target": false,
       "over_content_target_tokens": false,
-      "over_content_target_words": true,
+      "over_content_target_words": false,
       "oversized_sections": [],
       "oversized_tables": [],
       "path": "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
       "professionalism_score": 100,
       "projection_overhead_lines": 7,
-      "recommended_phase": "P1",
+      "recommended_phase": "-",
       "reference_link_count": 3,
       "repeated_phrase_count": 0,
       "review_reasons": [
-        "classification_tighten_body",
         "ai_readability_review_as_complex"
       ],
-      "review_state": "TIGHTEN_BODY",
+      "review_state": "REVIEW_READABILITY",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
-      "suggested_action": "Keep decision-critical guidance. Trim duplication or move low-frequency detail into an existing targeted Reference.",
+      "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 618,
+      "token_count": 548,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 1,
-      "word_count": 469
+      "word_count": 396
     },
     {
       "actionability_applicable": false,
@@ -336543,8 +336293,8 @@
       "actionable_repeated_phrase_count": 0,
       "anti_example_section_length": 8,
       "benchmark_section_length": 0,
-      "bullet_count": 19,
-      "classification": "TIGHTEN_BODY",
+      "bullet_count": 21,
+      "classification": "KEEP",
       "code_block_count": 0,
       "content_budget_scope": "governed-body-excluding-registry-targeted-references",
       "content_class": "compact",
@@ -336553,7 +336303,7 @@
       "content_hard_words": 500,
       "content_target_tokens": null,
       "content_target_words": 400,
-      "context_efficiency_score": 92,
+      "context_efficiency_score": 100,
       "control_boilerplate_density": 0.0,
       "control_scaffold_families": [],
       "control_scaffold_findings": [],
@@ -336561,57 +336311,54 @@
       "decision_density": 1.0,
       "description_findings": [],
       "description_length": 172,
-      "findings": [
-        "governed body 478 words exceeds target 400"
-      ],
+      "findings": [],
       "front_loaded_action_score": 40,
       "generic_control_phrase_count": 0,
-      "governed_line_count": 47,
+      "governed_line_count": 48,
       "has_shared_optimality": false,
       "heading_count": 8,
       "high_confidence_control_scaffold": false,
       "high_value_rule_count": 8,
       "high_value_rule_decision_count": 8,
-      "high_value_rule_sentence_max": 2,
+      "high_value_rule_sentence_max": 1,
       "high_value_rules_over_sentence_limit": 0,
       "high_value_rules_without_decision_semantics": 0,
       "kind": "foundation-capability",
       "largest_section_lines": 11,
       "largest_section_title": "High-Value Rules",
       "largest_table_rows": 4,
-      "line_count": 54,
-      "max_prose_line_words": 65,
+      "line_count": 55,
+      "max_prose_line_words": 29,
       "name": "microservice-splitting",
       "optimality_section_length": 0,
       "output_contract_length": 7,
       "over_content_hard": false,
       "over_content_hard_tokens": false,
       "over_content_hard_words": false,
-      "over_content_target": true,
+      "over_content_target": false,
       "over_content_target_tokens": false,
-      "over_content_target_words": true,
+      "over_content_target_words": false,
       "oversized_sections": [],
       "oversized_tables": [],
       "path": "src/foundation/capabilities/microservice-splitting/SKILL.md",
       "professionalism_score": 100,
       "projection_overhead_lines": 7,
-      "recommended_phase": "P1",
+      "recommended_phase": "-",
       "reference_link_count": 3,
       "repeated_phrase_count": 0,
       "review_reasons": [
-        "classification_tighten_body",
         "ai_readability_review_as_complex"
       ],
-      "review_state": "TIGHTEN_BODY",
+      "review_state": "REVIEW_READABILITY",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
-      "suggested_action": "Keep decision-critical guidance. Trim duplication or move low-frequency detail into an existing targeted Reference.",
+      "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 691,
+      "token_count": 581,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 1,
-      "word_count": 478
+      "word_count": 386
     },
     {
       "actionability_applicable": false,
@@ -338776,7 +338523,7 @@
       "anti_example_section_length": 5,
       "benchmark_section_length": 0,
       "bullet_count": 19,
-      "classification": "TIGHTEN_BODY",
+      "classification": "KEEP",
       "code_block_count": 0,
       "content_budget_scope": "governed-body-excluding-registry-targeted-references",
       "content_class": "compact",
@@ -338785,7 +338532,7 @@
       "content_hard_words": 500,
       "content_target_tokens": null,
       "content_target_words": 400,
-      "context_efficiency_score": 92,
+      "context_efficiency_score": 100,
       "control_boilerplate_density": 0.0,
       "control_scaffold_families": [],
       "control_scaffold_findings": [],
@@ -338793,9 +338540,7 @@
       "decision_density": 1.0,
       "description_findings": [],
       "description_length": 168,
-      "findings": [
-        "governed body 471 words exceeds target 400"
-      ],
+      "findings": [],
       "front_loaded_action_score": 40,
       "generic_control_phrase_count": 0,
       "governed_line_count": 46,
@@ -338804,7 +338549,7 @@
       "high_confidence_control_scaffold": false,
       "high_value_rule_count": 8,
       "high_value_rule_decision_count": 8,
-      "high_value_rule_sentence_max": 2,
+      "high_value_rule_sentence_max": 1,
       "high_value_rules_over_sentence_limit": 0,
       "high_value_rules_without_decision_semantics": 0,
       "kind": "foundation-capability",
@@ -338819,31 +338564,30 @@
       "over_content_hard": false,
       "over_content_hard_tokens": false,
       "over_content_hard_words": false,
-      "over_content_target": true,
+      "over_content_target": false,
       "over_content_target_tokens": false,
-      "over_content_target_words": true,
+      "over_content_target_words": false,
       "oversized_sections": [],
       "oversized_tables": [],
       "path": "src/foundation/capabilities/repository-context-map/SKILL.md",
       "professionalism_score": 100,
       "projection_overhead_lines": 7,
-      "recommended_phase": "P1",
+      "recommended_phase": "-",
       "reference_link_count": 3,
       "repeated_phrase_count": 0,
       "review_reasons": [
-        "classification_tighten_body",
         "ai_readability_review_as_complex"
       ],
-      "review_state": "TIGHTEN_BODY",
+      "review_state": "REVIEW_READABILITY",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
-      "suggested_action": "Keep decision-critical guidance. Trim duplication or move low-frequency detail into an existing targeted Reference.",
+      "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 640,
+      "token_count": 518,
       "tutorial_explanatory_density": 0.038,
       "used_by_count": 15,
-      "word_count": 471
+      "word_count": 376
     },
     {
       "actionability_applicable": false,
@@ -343320,13 +343064,13 @@
     "actionability_applicable_items": 0,
     "actionable_common_line_count": 9,
     "classifications": {
-      "KEEP": 171,
-      "REVIEW_DENSITY": 25,
-      "TIGHTEN_BODY": 8
+      "KEEP": 175,
+      "REVIEW_DENSITY": 26,
+      "TIGHTEN_BODY": 3
     },
     "content_blockers": 0,
-    "content_review_density_candidates": 25,
-    "content_tighten_candidates": 8,
+    "content_review_density_candidates": 26,
+    "content_tighten_candidates": 3,
     "control_boilerplate_risks": 0,
     "description_checked_by_kind": {
       "control-skill": 1,
@@ -343369,8 +343113,8 @@
       "ai_readability_review_as_complex": 148,
       "ai_readability_tighten": 7,
       "classification_block": 0,
-      "classification_review_density": 25,
-      "classification_tighten_body": 8,
+      "classification_review_density": 26,
+      "classification_tighten_body": 3,
       "control_boilerplate_risk": 0,
       "description_authoring_advisory": 19,
       "professional_governed_lines_over_80": 0,
@@ -343381,9 +343125,9 @@
     "review_states": {
       "KEEP": 40,
       "KEEP_WITH_ADVISORY": 12,
-      "REVIEW_CONTEXT": 3,
-      "REVIEW_READABILITY": 141,
-      "TIGHTEN_BODY": 8
+      "REVIEW_CONTEXT": 4,
+      "REVIEW_READABILITY": 145,
+      "TIGHTEN_BODY": 3
     },
     "split_candidates": 0,
     "weak_front_loaded_action_all_items": 0,

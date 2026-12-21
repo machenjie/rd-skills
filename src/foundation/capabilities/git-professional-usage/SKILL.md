@@ -9,14 +9,11 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when merges, reb
 
 **Use when**
 
-- PR review feedback needs current-commit triage, even when Git history remains unchanged.
-
-- Resolve merge, rebase, or cherry-pick conflicts. Use the merge base, ours/theirs, conflict markers, and the source of generated outputs to identify the correct result.
-- Separate user changes, unrelated staged changes, and unstaged work in a dirty worktree. Check the index, staged diff, submodules, and sparse checkout.
-- Choose branch names, commit messages, or commit boundaries.
-- Isolate a failure by bisecting the relevant history.
-- Verify the upstream ref and protected-branch policy before a history rewrite or force-with-lease update. Check release tags and signed tags.
-- Assess overwrite and rollback risk before a reset or revert. Identify recovery options from a stash, reflog, or backup branch.
+- PR review feedback needs current-commit triage with unchanged Git history.
+- Merges, rebases, or cherry-picks have conflicts, including generated outputs.
+- Dirty worktrees, staged diffs, submodules, or sparse checkouts need ownership separation.
+- Branch names, commit boundaries, or bisect isolation need version-control decisions.
+- History rewrites, force-with-lease, resets, reverts, or release tags need safety checks.
 
 **Do not use when**
 
@@ -24,27 +21,30 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when merges, reb
 
 ## Skill Role
 
-Define worktree/index evidence, change ownership, semantic conflict resolution, history-mutation limits, generated/nested repository handling, recovery, and version-control proof. Exclude code correctness and administration.
+Define worktree/index evidence, ownership, conflict resolution, history-mutation limits, nested/generated handling, and recovery proof. Exclude code correctness and administration.
 
 ## High-Value Rules
 
-- **Inspect repository state before mutation.** Resolve current branch or detached state, upstream, worktree and index changes, conflicts, nested repositories, sparse scope, ignored or generated files, and ownership of pre-existing edits.
-- **Preserve unrelated user work.** Limit staging, cleanup, restoration, and conflict resolution to proven task-owned paths, and stop when ownership cannot be established safely.
-- **Resolve conflicts by semantic authority.** Resolve source ownership through merge-base comparison, source-owned regeneration, and combined-behavior validation.
-- **Bind history mutation to shared authority.** Determine published/protected/reviewed/tagged/consumed ref state, including exact remote ref, expected object ID, separately observed stable lease basis, and concurrent/server-policy proof limits for force updates.
-- **Keep commits behaviorally coherent.** Separate generated churn, movement, refactoring, behavior, migration, and cleanup where combining them would hide causality, review, recovery, or bisection evidence.
-- **Handle nested and generated surfaces explicitly.** Preserve submodule or workspace identity, source-to-output lineage, executable bits, renames, case behavior, and platform-sensitive metadata.
-- **Create a recoverable evidence trail.** Record pre-mutation identity, intended ref changes, conflict decisions, validation, and available recovery references without exposing unrelated diff content.
+- **Inspect repository state before mutation.** Resolve branch or detached HEAD, upstream, worktree/index changes, conflicts, nested repos, sparse scope, ignored/generated files, and edit ownership.
+- **Preserve unrelated user work.** Limit staging, cleanup, restoration, and conflict resolution to proven task-owned paths; stop when ownership is unclear.
+- **Resolve conflicts by semantic authority.** Use merge-base comparison, source-owned regeneration, and combined-behavior checks instead of manual edits to generated outputs.
+- **Verify shared-ref authority before history rewrites.** Confirm published, protected, reviewed, tagged, or consumed ref state before proposing history rewrites.
+- **Bound force-with-lease updates explicitly.** Record exact remote ref, expected object ID, observed lease basis, and concurrent or server-policy proof limits.
+- **Keep commits behaviorally coherent.** Separate generated churn, moves, refactors, behavior, migrations, and cleanup when mixing hides causality or recovery.
+- **Preserve nested and generated integrity.** Keep submodule identity, source-to-output lineage, executable bits, renames, case behavior, and platform metadata intact.
+- **Create a recoverable evidence trail.** Record pre-mutation refs, intended ref changes, conflict decisions, validation, and recovery refs without leaking unrelated diffs.
 
 ## Anti-Patterns
 
-- Discard, overwrite, stage, or rewrite changes whose ownership and scope are not proven.
-- Resolve generated-file conflicts by hand while leaving the authoritative source or generator inconsistent.
-- Force shared history or collapse unrelated changes because the resulting tree appears correct locally.
+- Discard, overwrite, stage, or rewrite changes whose ownership and scope are unproven.
+- Edit generated-file conflicts manually while leaving authoring source or generators inconsistent.
+- Force shared history or collapse unrelated changes because local checks look green.
 
 ## Stop Conditions
 
-Escalate when work ownership is ambiguous, shared or protected history lacks authority, conflict semantics are unknown, or generated source authority is unknown. Also escalate when nested repository state is inconsistent or consequential mutation lacks recovery evidence. Stop a force update when the remote tip advanced or the lease basis may have refreshed independently.
+- Escalate when edit ownership, conflict semantics, generated source authority, or shared/protected ref authority is unresolved.
+- Escalate when nested repository state is inconsistent or consequential mutation lacks recovery evidence.
+- Stop a force update if the remote tip advanced or the lease basis may have refreshed independently.
 
 ## Output Contract
 
