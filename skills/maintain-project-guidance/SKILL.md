@@ -14,19 +14,19 @@ Work standalone. Preserve assigned routes. Ordinary work needs no Main, maintain
 
 ## Professional Decision Rules
 
-- Honor host-resolved invocations and route raw text by deliverable, excluding examples, CI, installers and guided coding.
-- Bind restrictions to objects and phases: global write bans select Review, partial bans keep other writes, and roles grant none.
-- Separate review scope, write authority and protections across project guidance and workflows, tracing upstream, module and consumer impact.
-- Separate maintainer capabilities from target delivery across host configs, indexes, references, generators and consumers.
+- Honor host invocations and route raw text by deliverable, excluding examples, CI, installers and guided coding.
+- Bind restrictions to objects and phases: global bans select Review, partial bans keep other writes, roles grant none.
+- Separate review scope, write authority and protections across guidance and workflows, tracing consumer impact.
+- Separate maintainer capabilities from target delivery across configs, indexes, references, generators and consumers.
 - Independently enumerate authorized candidates beyond indexed directories, including hidden entries.
-- Reconcile by source and scope, deriving expected behavior from independent acceptance, decisions and failures even when empty.
+- Reconcile by source and scope, deriving expectations from independent acceptance, decisions and failures even when empty.
 - Test expectations via natural tasks, effective entries, applicable bodies, references and overrides. Names and links cannot establish behavior.
-- Apply instruction and workflow decisions independently despite unchanged contracts: cover all judgments for creation, migration or full review, else follow impact.
-- Reuse checks and workflows, keep shared navigation at root, localize module differences and respect one language per module.
-- Distinguish facts, history, approvals, inferences and proposals with counterevidence. Existing retries, fallbacks and compatibility need policy evidence.
-- Revalidate inputs before reuse, trace changed dependencies and close proven no-ops or harmless typos promptly.
-- Check ownership, concurrent edits, handwritten sections and exact text before minimal source edits, then verify combined behavior and repeatability.
-- Resume unfinished work by reconciling original and added obligations with final guidance, accounting for displaced objects and cancellations.
+- Apply instruction and workflow decisions independently despite unchanged contracts: cover creation, migration or full review, else impact.
+- Reuse checks and workflows, place shared navigation at root, localize differences and keep one language per module.
+- Distinguish facts, history, approvals, inferences and proposals; retries, fallbacks and compatibility need policy evidence.
+- Revalidate inputs before reuse, trace dependency drift and close proven no-ops or typos promptly.
+- Check ownership, concurrent edits and handwritten sections before minimal edits, verifying combined behavior and repeatability.
+- Resume unfinished work by reconciling original and added obligations with final guidance, including displaced or canceled objects.
 
 ## Stop / Escalation Conditions
 
@@ -34,17 +34,18 @@ Work standalone. Preserve assigned routes. Ordinary work needs no Main, maintain
 - Exclude secrets from guidance and evidence.
 - Pause only affected actions for ambiguity, missing prerequisites or conflicts. Keep originals and isolate unresolved candidates.
 - Offer evidence, options, costs, recommendation and reversal conditions when paused, accepting deferral.
-- Resolve undecided capability and owner Reference selections independently. Exact selections, including explicit empty lists, still need project checks.
-- Report missing material before affected judgment, retaining locked selections and returning evidenced gaps without rerouting.
+- Resolve undecided selections independently. Exact selections, including explicit empty lists, still need project checks.
+- Report missing material before affected judgment.
+- Return evidenced gaps without rerouting.
 - Fill accessible gaps or assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review.
-- Require a supported disposition for every candidate or proven equivalent group, matching each critical obligation to effective content, enforced checks or an explicit gap.
+- Support every candidate or proven equivalent group, matching each critical obligation to effective content, enforced checks or an explicit gap.
 
 ## Output Contract
 
 - **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps.
 - **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits.
-- Summarize broad work with scope changes, checks, rationale and exceptions via independent goal reconciliation or self-check.
-- Distinguish object coverage, verified behavior and pending fixes across reachability, observed reads, boundary choices and independent results.
+- Summarize broad work with scope deltas, checks, rationale and exceptions via reconciliation or self-check.
+- Distinguish coverage, verified behavior and pending fixes across reachability, observed reads, boundaries and results.
 
 ## JIT Loading
 

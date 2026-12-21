@@ -140022,9 +140022,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "7fc966a5b77db97a304da003c618cb59b0fd2040d52db87f4ac9658074e55686",
+        "content_fingerprint": "71b5c6e3db1ed9e1a45bc75b347a857c4b12d10fb2a500dcf0ad804dc9e7b1a7",
         "document_context": {
-          "line_count": 78,
+          "line_count": 79,
           "line_offset": 4,
           "lines": [
             {
@@ -140145,19 +140145,19 @@
             },
             {
               "line": 30,
-              "text": "- Honor host-resolved invocations and route raw text by deliverable, excluding examples, CI, installers and guided coding."
+              "text": "- Honor host invocations and route raw text by deliverable, excluding examples, CI, installers and guided coding."
             },
             {
               "line": 31,
-              "text": "- Bind restrictions to objects and phases: global write bans select Review, partial bans keep other writes, and roles grant none."
+              "text": "- Bind restrictions to objects and phases: global bans select Review, partial bans keep other writes, roles grant none."
             },
             {
               "line": 32,
-              "text": "- Separate review scope, write authority and protections across project guidance and workflows, tracing upstream, module and consumer impact."
+              "text": "- Separate review scope, write authority and protections across guidance and workflows, tracing consumer impact."
             },
             {
               "line": 33,
-              "text": "- Separate maintainer capabilities from target delivery across host configs, indexes, references, generators and consumers."
+              "text": "- Separate maintainer capabilities from target delivery across configs, indexes, references, generators and consumers."
             },
             {
               "line": 34,
@@ -140165,7 +140165,7 @@
             },
             {
               "line": 35,
-              "text": "- Reconcile by source and scope, deriving expected behavior from independent acceptance, decisions and failures even when empty."
+              "text": "- Reconcile by source and scope, deriving expectations from independent acceptance, decisions and failures even when empty."
             },
             {
               "line": 36,
@@ -140173,27 +140173,27 @@
             },
             {
               "line": 37,
-              "text": "- Apply instruction and workflow decisions independently despite unchanged contracts: cover all judgments for creation, migration or full review, else follow impact."
+              "text": "- Apply instruction and workflow decisions independently despite unchanged contracts: cover creation, migration or full review, else impact."
             },
             {
               "line": 38,
-              "text": "- Reuse checks and workflows, keep shared navigation at root, localize module differences and respect one language per module."
+              "text": "- Reuse checks and workflows, place shared navigation at root, localize differences and keep one language per module."
             },
             {
               "line": 39,
-              "text": "- Distinguish facts, history, approvals, inferences and proposals with counterevidence. Existing retries, fallbacks and compatibility need policy evidence."
+              "text": "- Distinguish facts, history, approvals, inferences and proposals; retries, fallbacks and compatibility need policy evidence."
             },
             {
               "line": 40,
-              "text": "- Revalidate inputs before reuse, trace changed dependencies and close proven no-ops or harmless typos promptly."
+              "text": "- Revalidate inputs before reuse, trace dependency drift and close proven no-ops or typos promptly."
             },
             {
               "line": 41,
-              "text": "- Check ownership, concurrent edits, handwritten sections and exact text before minimal source edits, then verify combined behavior and repeatability."
+              "text": "- Check ownership, concurrent edits and handwritten sections before minimal edits, verifying combined behavior and repeatability."
             },
             {
               "line": 42,
-              "text": "- Resume unfinished work by reconciling original and added obligations with final guidance, accounting for displaced objects and cancellations."
+              "text": "- Resume unfinished work by reconciling original and added obligations with final guidance, including displaced or canceled objects."
             },
             {
               "line": 43,
@@ -140261,87 +140261,91 @@
             },
             {
               "line": 59,
-              "text": "- Resolve undecided capability and owner Reference selections independently. Exact selections, including explicit empty lists, still need project checks."
+              "text": "- Resolve undecided selections independently. Exact selections, including explicit empty lists, still need project checks."
             },
             {
               "line": 60,
-              "text": "- Report missing material before affected judgment, retaining locked selections and returning evidenced gaps without rerouting."
+              "text": "- Report missing material before affected judgment."
             },
             {
               "line": 61,
-              "text": "- Fill accessible gaps or assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review."
+              "text": "- Return evidenced gaps without rerouting."
             },
             {
               "line": 62,
-              "text": "- Require a supported disposition for every candidate or proven equivalent group, matching each critical obligation to effective content, enforced checks or an explicit gap."
+              "text": "- Fill accessible gaps or assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review."
             },
             {
               "line": 63,
-              "text": ""
+              "text": "- Support every candidate or proven equivalent group, matching each critical obligation to effective content, enforced checks or an explicit gap."
             },
             {
               "line": 64,
-              "text": "## Output Contract"
+              "text": ""
             },
             {
               "line": 65,
-              "text": ""
+              "text": "## Output Contract"
             },
             {
               "line": 66,
-              "text": "- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps."
+              "text": ""
             },
             {
               "line": 67,
-              "text": "- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits."
+              "text": "- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps."
             },
             {
               "line": 68,
-              "text": "- Summarize broad work with scope changes, checks, rationale and exceptions via independent goal reconciliation or self-check."
+              "text": "- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits."
             },
             {
               "line": 69,
-              "text": "- Distinguish object coverage, verified behavior and pending fixes across reachability, observed reads, boundary choices and independent results."
+              "text": "- Summarize broad work with scope deltas, checks, rationale and exceptions via reconciliation or self-check."
             },
             {
               "line": 70,
-              "text": ""
+              "text": "- Distinguish coverage, verified behavior and pending fixes across reachability, observed reads, boundaries and results."
             },
             {
               "line": 71,
-              "text": "## Targeted References"
-            },
-            {
-              "line": 72,
               "text": ""
             },
             {
+              "line": 72,
+              "text": "## Targeted References"
+            },
+            {
               "line": 73,
-              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
+              "text": ""
             },
             {
               "line": 74,
-              "text": "|---|---|---|---|---|---|"
+              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
             },
             {
               "line": 75,
-              "text": "| [instruction decisions](references/instruction-decisions.md) | targeted | Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract | No project instructions are in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | decision-record, residual-risk |"
+              "text": "|---|---|---|---|---|---|"
             },
             {
               "line": 76,
-              "text": "| [workflow decisions](references/workflow-decisions.md) | targeted | Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract | No workflow is in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | selected-approach, validation-plan, proof-limit |"
+              "text": "| [instruction decisions](references/instruction-decisions.md) | targeted | Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract | No project instructions are in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | decision-record, residual-risk |"
             },
             {
               "line": 77,
-              "text": "| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Inventory, coverage, scope changes, entry choice, host delivery, cost or executor behavior need verification | Coverage and delivery are established with no selection, cost or evidence question remaining | task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+              "text": "| [workflow decisions](references/workflow-decisions.md) | targeted | Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract | No workflow is in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | selected-approach, validation-plan, proof-limit |"
             },
             {
               "line": 78,
+              "text": "| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Inventory, coverage, scope changes, entry choice, host delivery, cost or executor behavior need verification | Coverage and delivery are established with no selection, cost or evidence question remaining | task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+            },
+            {
+              "line": 79,
               "text": "| [change and recovery](references/change-and-recovery.md) | targeted | Evidence reuse, impact, expiry, migration, write safety, repeatability or observed failures need investigation | No lifecycle or recovery issue remains after checking current evidence | task-agent, review-agent | decision-record, validation-plan, proof-limit |"
             }
           ],
-          "sha256": "7fc966a5b77db97a304da003c618cb59b0fd2040d52db87f4ac9658074e55686",
-          "text": "\n# Maintain Project Guidance\n\n## Role\n\n- **Task mode (`task-agent`):** Maintain authorized guidance.\n- **Review mode (`review-agent`):** Audit effective rules read-only.\n\nWork standalone. Preserve assigned routes. Ordinary work needs no Main, maintainer or history.\n\n## When To Use\n\n- Create, migrate or revise project or module agent instructions or local Skills.\n- Review effective agent guidance for quality or stale rules.\n\n## Do Not Use\n\n- Following guidance during implementation.\n- Documentation examples, CI tests or ordinary coding.\n- Development of the maintenance package itself.\n\n## Required Inputs\n\n- Goal, exclusions, acceptance, protected behavior and known consumers.\n- **Task mode (`task-agent`):** project sources and write scope.\n- **Review mode (`review-agent`):** bounded guidance and current evidence.\n\n## Professional Decision Rules\n\n- Honor host-resolved invocations and route raw text by deliverable, excluding examples, CI, installers and guided coding.\n- Bind restrictions to objects and phases: global write bans select Review, partial bans keep other writes, and roles grant none.\n- Separate review scope, write authority and protections across project guidance and workflows, tracing upstream, module and consumer impact.\n- Separate maintainer capabilities from target delivery across host configs, indexes, references, generators and consumers.\n- Independently enumerate authorized candidates beyond indexed directories, including hidden entries.\n- Reconcile by source and scope, deriving expected behavior from independent acceptance, decisions and failures even when empty.\n- Test expectations via natural tasks, effective entries, applicable bodies, references and overrides. Names and links cannot establish behavior.\n- Apply instruction and workflow decisions independently despite unchanged contracts: cover all judgments for creation, migration or full review, else follow impact.\n- Reuse checks and workflows, keep shared navigation at root, localize module differences and respect one language per module.\n- Distinguish facts, history, approvals, inferences and proposals with counterevidence. Existing retries, fallbacks and compatibility need policy evidence.\n- Revalidate inputs before reuse, trace changed dependencies and close proven no-ops or harmless typos promptly.\n- Check ownership, concurrent edits, handwritten sections and exact text before minimal source edits, then verify combined behavior and repeatability.\n- Resume unfinished work by reconciling original and added obligations with final guidance, accounting for displaced objects and cancellations.\n\n## High-Value Gotchas\n\n- Forecasts cannot retire active contracts.\n\n## Execution Checklist\n\n- **Task mode:** Verify affected behavior.\n- **Review mode:** Challenge near misses.\n\n## Stop / Escalation Conditions\n\n- Separate rule approval, this write and ongoing authority. Reading grants no execution rights.\n- Exclude secrets from guidance and evidence.\n- Pause only affected actions for ambiguity, missing prerequisites or conflicts. Keep originals and isolate unresolved candidates.\n- Offer evidence, options, costs, recommendation and reversal conditions when paused, accepting deferral.\n- Resolve undecided capability and owner Reference selections independently. Exact selections, including explicit empty lists, still need project checks.\n- Report missing material before affected judgment, retaining locked selections and returning evidenced gaps without rerouting.\n- Fill accessible gaps or assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review.\n- Require a supported disposition for every candidate or proven equivalent group, matching each critical obligation to effective content, enforced checks or an explicit gap.\n\n## Output Contract\n\n- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps.\n- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits.\n- Summarize broad work with scope changes, checks, rationale and exceptions via independent goal reconciliation or self-check.\n- Distinguish object coverage, verified behavior and pending fixes across reachability, observed reads, boundary choices and independent results.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [instruction decisions](references/instruction-decisions.md) | targeted | Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract | No project instructions are in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | decision-record, residual-risk |\n| [workflow decisions](references/workflow-decisions.md) | targeted | Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract | No workflow is in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | selected-approach, validation-plan, proof-limit |\n| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Inventory, coverage, scope changes, entry choice, host delivery, cost or executor behavior need verification | Coverage and delivery are established with no selection, cost or evidence question remaining | task-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [change and recovery](references/change-and-recovery.md) | targeted | Evidence reuse, impact, expiry, migration, write safety, repeatability or observed failures need investigation | No lifecycle or recovery issue remains after checking current evidence | task-agent, review-agent | decision-record, validation-plan, proof-limit |"
+          "sha256": "71b5c6e3db1ed9e1a45bc75b347a857c4b12d10fb2a500dcf0ad804dc9e7b1a7",
+          "text": "\n# Maintain Project Guidance\n\n## Role\n\n- **Task mode (`task-agent`):** Maintain authorized guidance.\n- **Review mode (`review-agent`):** Audit effective rules read-only.\n\nWork standalone. Preserve assigned routes. Ordinary work needs no Main, maintainer or history.\n\n## When To Use\n\n- Create, migrate or revise project or module agent instructions or local Skills.\n- Review effective agent guidance for quality or stale rules.\n\n## Do Not Use\n\n- Following guidance during implementation.\n- Documentation examples, CI tests or ordinary coding.\n- Development of the maintenance package itself.\n\n## Required Inputs\n\n- Goal, exclusions, acceptance, protected behavior and known consumers.\n- **Task mode (`task-agent`):** project sources and write scope.\n- **Review mode (`review-agent`):** bounded guidance and current evidence.\n\n## Professional Decision Rules\n\n- Honor host invocations and route raw text by deliverable, excluding examples, CI, installers and guided coding.\n- Bind restrictions to objects and phases: global bans select Review, partial bans keep other writes, roles grant none.\n- Separate review scope, write authority and protections across guidance and workflows, tracing consumer impact.\n- Separate maintainer capabilities from target delivery across configs, indexes, references, generators and consumers.\n- Independently enumerate authorized candidates beyond indexed directories, including hidden entries.\n- Reconcile by source and scope, deriving expectations from independent acceptance, decisions and failures even when empty.\n- Test expectations via natural tasks, effective entries, applicable bodies, references and overrides. Names and links cannot establish behavior.\n- Apply instruction and workflow decisions independently despite unchanged contracts: cover creation, migration or full review, else impact.\n- Reuse checks and workflows, place shared navigation at root, localize differences and keep one language per module.\n- Distinguish facts, history, approvals, inferences and proposals; retries, fallbacks and compatibility need policy evidence.\n- Revalidate inputs before reuse, trace dependency drift and close proven no-ops or typos promptly.\n- Check ownership, concurrent edits and handwritten sections before minimal edits, verifying combined behavior and repeatability.\n- Resume unfinished work by reconciling original and added obligations with final guidance, including displaced or canceled objects.\n\n## High-Value Gotchas\n\n- Forecasts cannot retire active contracts.\n\n## Execution Checklist\n\n- **Task mode:** Verify affected behavior.\n- **Review mode:** Challenge near misses.\n\n## Stop / Escalation Conditions\n\n- Separate rule approval, this write and ongoing authority. Reading grants no execution rights.\n- Exclude secrets from guidance and evidence.\n- Pause only affected actions for ambiguity, missing prerequisites or conflicts. Keep originals and isolate unresolved candidates.\n- Offer evidence, options, costs, recommendation and reversal conditions when paused, accepting deferral.\n- Resolve undecided selections independently. Exact selections, including explicit empty lists, still need project checks.\n- Report missing material before affected judgment.\n- Return evidenced gaps without rerouting.\n- Fill accessible gaps or assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review.\n- Support every candidate or proven equivalent group, matching each critical obligation to effective content, enforced checks or an explicit gap.\n\n## Output Contract\n\n- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps.\n- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits.\n- Summarize broad work with scope deltas, checks, rationale and exceptions via reconciliation or self-check.\n- Distinguish coverage, verified behavior and pending fixes across reachability, observed reads, boundaries and results.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [instruction decisions](references/instruction-decisions.md) | targeted | Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract | No project instructions are in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | decision-record, residual-risk |\n| [workflow decisions](references/workflow-decisions.md) | targeted | Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract | No workflow is in scope, a typo changes no behavior or current evidence settles every affected judgment | task-agent, review-agent | selected-approach, validation-plan, proof-limit |\n| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Inventory, coverage, scope changes, entry choice, host delivery, cost or executor behavior need verification | Coverage and delivery are established with no selection, cost or evidence question remaining | task-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [change and recovery](references/change-and-recovery.md) | targeted | Evidence reuse, impact, expiry, migration, write safety, repeatability or observed failures need investigation | No lifecycle or recovery issue remains after checking current evidence | task-agent, review-agent | decision-record, validation-plan, proof-limit |"
         },
         "document_id": "src/professional-skills/maintain-project-guidance/SKILL.md#body",
         "document_part": "body",
@@ -165340,7 +165344,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "967478c639d2e4d07726f452eeedcc084aff1ba2da295ccceb17072014a32784"
+      "value": "16efe711e3a705152ceb0fe5a453e1234fe010340a626d1cfd6473268631cfab"
     },
     "summary": {
       "advisory_documents": 309,
@@ -165641,7 +165645,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "9417aaab82c67266521c86853368f4ec126da66a4845b752b64d5056c1f46e93"
+        "value": "fbee1ca66db3999f5399177eea3e086c2390e4fe32d6724eb1682309701cdd33"
       },
       "source_precedence": [
         "local",
@@ -312956,8 +312960,7 @@
         "src/foundation/capabilities/task-context-selection/SKILL.md",
         "src/foundation/capabilities/task-handoff-context/SKILL.md",
         "src/foundation/capabilities/unit-testing/SKILL.md",
-        "src/foundation/capabilities/user-flow-modeling/SKILL.md",
-        "src/professional-skills/maintain-project-guidance/SKILL.md"
+        "src/foundation/capabilities/user-flow-modeling/SKILL.md"
       ],
       "content_tighten_body": [
         "src/foundation/capabilities/task-dag-decomposition/SKILL.md",
@@ -313041,8 +313044,7 @@
       "professional_over_hard_words": [],
       "professional_over_target_tokens": [],
       "professional_over_target_words": [
-        "src/professional-skills/incident-response-coordinator/SKILL.md",
-        "src/professional-skills/maintain-project-guidance/SKILL.md"
+        "src/professional-skills/incident-response-coordinator/SKILL.md"
       ]
     },
     "documents": [
@@ -321461,11 +321463,11 @@
         "word_count": 32
       },
       {
-        "content_budget_classification": "REVIEW_DENSITY",
+        "content_budget_classification": "KEEP",
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": null,
         "content_class_rationale": null,
-        "content_fingerprint": "7fc966a5b77db97a304da003c618cb59b0fd2040d52db87f4ac9658074e55686",
+        "content_fingerprint": "71b5c6e3db1ed9e1a45bc75b347a857c4b12d10fb2a500dcf0ad804dc9e7b1a7",
         "content_hard_tokens": 1000,
         "content_hard_words": 650,
         "content_target_tokens": 850,
@@ -321473,17 +321475,17 @@
         "document_id": "src/professional-skills/maintain-project-guidance/SKILL.md#body",
         "document_part": "body",
         "layer": "professional-skill",
-        "line_count": 78,
+        "line_count": 79,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
-        "over_content_target": true,
+        "over_content_target": false,
         "over_content_target_tokens": false,
-        "over_content_target_words": true,
+        "over_content_target_words": false,
         "owner": "maintain-project-guidance",
         "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
-        "token_count": 782,
-        "word_count": 583
+        "token_count": 739,
+        "word_count": 545
       },
       {
         "content_fingerprint": "6936c9925ff3a2cd03c45fc64781eff1e64f8216339de7541c924385afb514bc",
@@ -327142,14 +327144,14 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "ad4d244f0d0c358088c0c3ffbe836933b5b88217dab3109192b17c9753cccd4c"
+      "value": "c3f18435a81b4f981a781d7f8785ddedd2fa0491f252425ca520a8b50e2c3d58"
     },
     "summary": {
       "agent_facing_root_documents": 414,
       "agent_facing_root_files": 209,
       "content_blockers": 0,
-      "content_keep": 175,
-      "content_review_density": 26,
+      "content_keep": 176,
+      "content_review_density": 25,
       "content_tighten_body": 3,
       "control_prompts": 4,
       "control_skills": 1,
@@ -327178,7 +327180,7 @@
       "professional_over_hard_tokens": 0,
       "professional_over_hard_words": 0,
       "professional_over_target_tokens": 0,
-      "professional_over_target_words": 2,
+      "professional_over_target_words": 1,
       "professional_skills": 27,
       "semantic_disposition_applied": 43,
       "semantic_disposition_configured": 43,
@@ -329196,8 +329198,8 @@
       "actionable_repeated_phrase_count": 0,
       "anti_example_section_length": 0,
       "benchmark_section_length": 0,
-      "bullet_count": 38,
-      "classification": "REVIEW_DENSITY",
+      "bullet_count": 39,
+      "classification": "KEEP",
       "code_block_count": 0,
       "content_budget_scope": "governed-body-excluding-registry-targeted-references",
       "content_class": null,
@@ -329206,7 +329208,7 @@
       "content_hard_words": 650,
       "content_target_tokens": 850,
       "content_target_words": 550,
-      "context_efficiency_score": 92,
+      "context_efficiency_score": 100,
       "control_boilerplate_density": 0.0,
       "control_scaffold_families": [
         "profile-mode"
@@ -329246,12 +329248,11 @@
       "description_findings": [],
       "description_length": 214,
       "findings": [
-        "Execution Checklist is thin (few executable checks)",
-        "governed body 583 words exceeds target 550"
+        "Execution Checklist is thin (few executable checks)"
       ],
       "front_loaded_action_score": 80,
       "generic_control_phrase_count": 0,
-      "governed_line_count": 70,
+      "governed_line_count": 71,
       "has_shared_optimality": false,
       "heading_count": 11,
       "high_confidence_control_scaffold": false,
@@ -329264,7 +329265,7 @@
       "largest_section_lines": 16,
       "largest_section_title": "Professional Decision Rules",
       "largest_table_rows": 5,
-      "line_count": 78,
+      "line_count": 79,
       "max_prose_line_words": 0,
       "name": "maintain-project-guidance",
       "optimality_section_length": 0,
@@ -329272,30 +329273,28 @@
       "over_content_hard": false,
       "over_content_hard_tokens": false,
       "over_content_hard_words": false,
-      "over_content_target": true,
+      "over_content_target": false,
       "over_content_target_tokens": false,
-      "over_content_target_words": true,
+      "over_content_target_words": false,
       "oversized_sections": [],
       "oversized_tables": [],
       "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
       "professionalism_score": 88,
       "projection_overhead_lines": 8,
-      "recommended_phase": "P1",
+      "recommended_phase": "-",
       "reference_link_count": 4,
       "repeated_phrase_count": 0,
-      "review_reasons": [
-        "classification_review_density"
-      ],
-      "review_state": "REVIEW_CONTEXT",
+      "review_reasons": [],
+      "review_state": "KEEP",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
-      "suggested_action": "Review density and retain the current body only with explicit expert disposition.",
+      "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 782,
+      "token_count": 739,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 0,
-      "word_count": 583
+      "word_count": 545
     },
     {
       "actionability_applicable": false,
@@ -343064,12 +343063,12 @@
     "actionability_applicable_items": 0,
     "actionable_common_line_count": 9,
     "classifications": {
-      "KEEP": 175,
-      "REVIEW_DENSITY": 26,
+      "KEEP": 176,
+      "REVIEW_DENSITY": 25,
       "TIGHTEN_BODY": 3
     },
     "content_blockers": 0,
-    "content_review_density_candidates": 26,
+    "content_review_density_candidates": 25,
     "content_tighten_candidates": 3,
     "control_boilerplate_risks": 0,
     "description_checked_by_kind": {
@@ -343113,7 +343112,7 @@
       "ai_readability_review_as_complex": 148,
       "ai_readability_tighten": 7,
       "classification_block": 0,
-      "classification_review_density": 26,
+      "classification_review_density": 25,
       "classification_tighten_body": 3,
       "control_boilerplate_risk": 0,
       "description_authoring_advisory": 19,
@@ -343123,9 +343122,9 @@
       "weak_front_loaded_action": 0
     },
     "review_states": {
-      "KEEP": 40,
+      "KEEP": 41,
       "KEEP_WITH_ADVISORY": 12,
-      "REVIEW_CONTEXT": 4,
+      "REVIEW_CONTEXT": 3,
       "REVIEW_READABILITY": 145,
       "TIGHTEN_BODY": 3
     },
