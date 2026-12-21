@@ -165669,20 +165669,14 @@
       "status": "pass"
     },
     "formal_release": {
-      "blockers": [
-        {
-          "id": "semantic-decision-application-invalid",
-          "message": "semantic fixed detector contract is stale"
-        }
-      ],
-      "status": "blocked"
+      "blockers": [],
+      "status": "pass"
     },
     "limitations": [
-      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness.",
-      "Formal release remains blocked: semantic-decision-application-invalid: semantic fixed detector contract is stale"
+      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness."
     ],
     "schema_version": 1,
-    "selected_gate": "authoring"
+    "selected_gate": "formal-release"
   },
   "optimality_files": [],
   "raw_common_lines": {
@@ -327503,22 +327497,19 @@
   },
   "schema_version": 10,
   "semantic_disposition_application": {
-    "applied_count": 0,
-    "completed_rewrite_count": 0,
+    "applied_count": 145,
+    "completed_rewrite_count": 1,
     "decision": {
       "path": "evals/expert-panel/semantic-disposition.json",
-      "sha256": null
+      "sha256": "719d5cbb7f429296bc7f68a43928e12911837cd23c0cf8217b654a71cdcc7c66"
     },
     "decision_kind": "changeforge.semantic-disposition-attestation",
-    "error": {
-      "id": "semantic-decision-application-invalid",
-      "message": "semantic fixed detector contract is stale"
-    },
+    "error": null,
     "kind": "changeforge.semantic-disposition-application",
-    "review_id": null,
+    "review_id": "semantic-20261221-683511a8",
     "schema_version": 1,
-    "status": "invalid",
-    "target_count": 0
+    "status": "current",
+    "target_count": 146
   },
   "skill_detector": {
     "classification_values": [
