@@ -4,7 +4,7 @@
 
 **Do not load when:** a bounded source check finds no performance path change, or a dedicated performance owner already has the accepted question and evidence.
 
-Derive thresholds from the current repository baseline, representative workload, user/business objective, platform policy, and measured evidence; traffic multipliers and resource formulas are analytical aids, not fixed gates.
+Derive thresholds from the current repository baseline, representative workload, user/business objective, platform policy, and measured evidence. Traffic multipliers and resource formulas are analytical aids, not fixed gates.
 
 ## Decision Questions
 

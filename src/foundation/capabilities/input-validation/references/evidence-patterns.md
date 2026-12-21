@@ -14,7 +14,7 @@ Load this reference when authority, representation, canonicalization, bounds, st
 
 ## Freshness And Closure
 
-- Treat prior schemas, generated clients, provider docs, incident notes, validation reports, samples, and compaction summaries as search leads until current entry points, parsers, consumers, state, mappings, and owner match.
+- Treat prior schemas, generated clients, provider docs, incident notes, validation reports, samples, and compaction summaries as search leads. They remain leads until current entry points, parsers, consumers, state, mappings, and owner match.
 - Re-run applicable negative and compatibility cases after the final route, schema, parser, normalization, mapper, state check, provider client, fixture, generated artifact, or rejection-contract edit.
 - Map final confidence to current source/config paths, parsed outcomes, fixtures, consumer evidence, owner evidence, and explicit residual entry points, payloads, states, and external behavior.
 - Keep production payload diversity, provider behavior, deployment limits, future fields, and unknown callers outside proven scope unless verified. Exclude untested interleavings, idempotency, and adjacent security decisions too.

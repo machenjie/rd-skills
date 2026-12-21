@@ -2,7 +2,7 @@
 
 - Keep raw values out of prompts, commands, diffs, fixtures, screenshots, reports, and retained scanner output. Validate transformation-aware redaction with representative secret-bearing shapes and downstream sinks.
 
-Use this evidence-pattern Reference only when a no-leak, least-privilege, redaction, rotation, or recovery claim needs fresh proof; skip when no secret/config security claim awaits validation.
+Use this evidence-pattern Reference only when a no-leak, least-privilege, redaction, rotation, or recovery claim needs fresh proof. It does not apply when no secret/config security claim awaits validation.
 
 ## Evidence Map
 

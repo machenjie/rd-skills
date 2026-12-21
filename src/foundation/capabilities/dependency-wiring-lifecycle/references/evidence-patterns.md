@@ -17,8 +17,8 @@ Use this reference when wiring closure depends on validation freshness, prior so
 
 ## Current Evidence And Freshness
 
-- Treat repository inspection, DI/container reports, generated clients, prior task evidence, prior incidents, validation output, and test fixture history as selectors until current source, config, tests, and owner evidence confirm them.
-- Accept prior "graph is acyclic", "singleton is safe", "client is reused", "cleanup works", or "test override is equivalent" only when current constructors, providers, config variants, generated artifacts, and validation still match.
+- Treat repository inspection, DI/container reports, generated clients, prior task evidence, prior incidents, validation output, and test fixture history as selectors. They remain selectors until current source, config, tests, and owner evidence confirm them.
+- Prior "graph is acyclic", "singleton is safe", "client is reused", "cleanup works", or "test override is equivalent" claims stay unverified. Acceptance holds only when current constructors, providers, config variants, generated artifacts, and validation still match.
 - Mark wiring evidence stale after edits to composition roots, constructors, factories, providers, config binding, generated clients, module boundaries, lifecycle hooks, test fixtures, shutdown paths, or build outputs.
 - Map each final wiring or lifecycle claim to fresh evidence for the affected graph surface. Otherwise, record the claim as not run with its residual risk.
 

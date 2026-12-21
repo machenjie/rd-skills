@@ -16,7 +16,7 @@ Use this reference when search or analytics closure depends on validation freshn
 
 ## Current Evidence And Freshness
 
-- Treat repository inspection, prior task evidence, generated clients, dashboards, telemetry, support signals, and prior validation as selectors until current schemas, queries, ingestion jobs, tests, and owner evidence confirm them.
+- Treat repository inspection, prior task evidence, generated clients, dashboards, telemetry, support signals, and prior validation as selectors. They remain selectors until current schemas, queries, ingestion jobs, tests, and owner evidence confirm them.
 - Recheck prior "index has field", "metric is reconciled", "permission filter is global", or "freshness objective is met" claims against current source, generated artifacts, dashboards, and validation.
 - Mark evidence stale after edits to indexed fields, analyzers, query builders, permissions, ingestion jobs, or freshness targets. Metric, dashboard, reindex, generated-client, test, report, or build edits also stale it.
 - Map each changed search or analytics decision to a command, query, dashboard, report, owner review, or explicit not-run residual risk. Material decisions include engine, schema, query, ingestion, freshness, permission, erasure, fallback, metric or relevance, tool output, and handoff.

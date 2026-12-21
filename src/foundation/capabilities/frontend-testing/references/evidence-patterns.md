@@ -1,6 +1,6 @@
 # Frontend Testing Evidence Patterns
 
-Use this reference when frontend-testing closure depends on repository inspection, prior task evidence, observable action sequence, validation freshness, command output, report artifacts, tool permission boundaries, or a changed-behavior-to-test map. Keep it as an evidence map, not a second frontend testing tutorial.
+Use this reference when frontend-testing closure depends on repository inspection, prior task evidence, observable action sequence, or validation freshness. It also covers command output, report artifacts, tool permission boundaries, and a changed-behavior-to-test map. Keep it as an evidence map, not a second frontend testing tutorial.
 
 ## Changed-Behavior-To-Test Map
 

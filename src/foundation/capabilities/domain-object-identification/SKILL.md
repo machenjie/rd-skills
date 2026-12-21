@@ -40,7 +40,7 @@ Escalate when object boundaries affect consistency, tenant ownership, money move
 
 Escalate when term renaming or reuse can change permissions, data ownership, API/event meaning, metrics, audit interpretation, or cross-service writer authority.
 
-Escalate when differing lifecycle, identity, or owner semantics for the same term leave its authority or translation unresolved; accepted bounded-context meanings retain their explicit mapping.
+Escalate when differing lifecycle, identity, or owner semantics for the same term leave its authority or translation unresolved. Accepted bounded-context meanings retain their explicit mapping.
 
 ## Output Contract
 

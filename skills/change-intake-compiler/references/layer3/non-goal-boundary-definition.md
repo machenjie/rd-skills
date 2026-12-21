@@ -24,5 +24,5 @@ Define exclusions, deferred decisions, unchanged behavior, version and environme
 
 ## Stop Conditions
 
-Escalate when an exclusion conflicts with accepted behavior, contract, safety, compatibility, or ownership; required dependencies cross the boundary; an assumption lacks authority; or consequential excluded behavior cannot be checked.
+Escalate when an exclusion conflicts with accepted behavior, contract, safety, compatibility, or ownership. Other triggers are required dependencies crossing the boundary, assumptions lacking authority, or consequential excluded behavior that cannot be checked.
 

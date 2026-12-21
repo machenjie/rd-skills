@@ -29,4 +29,4 @@ A component test does not prove browser layout or history. A browser test does n
 
 Use fixtures that reflect the current contract and reject mocks tied to implementation details. Exercise user actions and relevant failure states when testing dynamic views. Low-level events alone cannot prove user behavior. Pair snapshots with semantic assertions and state the limits of automated accessibility checks. Choose the narrowest level that proves the behavior before expanding the E2E suite.
 
-Route test-level sufficiency to `test-strategy`, form rules to `form-validation-design`, API lifecycle to `frontend-api-integration`, route behavior to `routing-navigation-design`, design-system state/accessibility to `design-system-rules`, and final command/freshness selection to `quality-test-gate`.
+Route test-level sufficiency to `test-strategy`, form rules to `form-validation-design`, and API lifecycle to `frontend-api-integration`. Design-system state/accessibility goes to `design-system-rules`, route behavior to `routing-navigation-design`, and final command/freshness selection to `quality-test-gate`.

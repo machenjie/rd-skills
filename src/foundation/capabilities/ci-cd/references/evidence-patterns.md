@@ -16,7 +16,7 @@ Use this reference when CI/CD closure depends on changed-pipeline validation, re
 
 ## Current Evidence And Freshness
 
-- Treat prior green builds, task evidence, inspection output, generated reports, dist output, and agent summaries as selectors until current workflows, registry entries, validation scripts, and fresh command output confirm them.
+- Treat prior green builds, task evidence, inspection output, generated reports, dist output, and agent summaries as selectors. They stay unconfirmed until current workflows, registry entries, validation scripts, and fresh command output confirm them.
 - Accept a prior CI claim only while current workflow, configuration, report paths, and validators still match. Examples include "CI is green", "checks block", "artifact is signed", "rollback hook exists", "affected tests are correct", and "no secrets in pipeline".
 - Reject or downgrade memory that lacks date, owner, changed-path scope, command, exit code/status, artifact/report path, provider boundary, or residual-risk owner.
 - Mark evidence stale after edits to workflow files, lockfiles, test selection, cache keys, generated inputs, or artifact rules. Permission, registry, report, dist, build-script, or validator changes also stale it.

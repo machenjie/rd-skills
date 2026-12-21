@@ -21,10 +21,10 @@ Use this reference when dependency approval depends on repository inspection, pr
 
 ## Current Evidence And Freshness
 
-- Treat prior task evidence, Renovate/Dependabot notes, old scan reports, generated dependency reports, and prior agent output as discovery inputs until current manifests, lockfiles, graph commands, scans, and tests confirm them.
-- Accept a prior "safe dependency", "scan green", "license approved", "native build works", or "generated client current" claim only when current package-manager resolution, runtime target, generated artifacts, and validation commands still match.
+- Treat prior task evidence, Renovate/Dependabot notes, old scan reports, generated dependency reports, and prior agent output as discovery inputs. They stay unconfirmed until current manifests, lockfiles, graph commands, scans, and tests confirm them.
+- Accept a prior "safe dependency", "scan green", "license approved", "native build works", or "generated client current" claim only when matched. Current package-manager resolution, runtime target, generated artifacts, and validation commands still match it.
 - Mark evidence stale after edits to manifests, lockfiles, package-manager config, workspace layout, generated sources, container image digests, runtime versions, CI install mode, scanner config, fixtures, or build outputs.
-- Record inspected and skipped boundaries: manifests, lockfiles, workspace config, package-manager version, generated outputs, container base images, native-extension platforms, CI install commands, vulnerability/license scanners, SBOM, package publishing, and prior exceptions.
+- Record inspected and skipped boundaries: manifests, lockfiles, workspace config, package-manager version, generated outputs, and container base images. The record also covers native-extension platforms, CI install commands, vulnerability/license scanners, SBOM, package publishing, and prior exceptions.
 - Map every final approval claim to a current command, report/artifact path, source diff, owner approval, or explicit not-verified residual risk.
 
 - If package registry, advisory database, OpenSSF, SLSA/provenance, or license service lookup, cite source URL/service, timestamp, package coordinates, timeout, and absence of production credentials.

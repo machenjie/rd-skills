@@ -9,6 +9,6 @@ Use this evidence-pattern Reference only for the named same-pattern-scan-and-han
 - Bind a similar-pattern absence claim to recorded search evidence.
 - Treat design-system wrappers, generated clients, shared hooks, and global stores as higher-blast-radius surfaces and return unresolved architecture or security ownership.
 - Record the tool operation, its authority, and the scope of its supporting tests.
-- Bind permission, isolation, recovery, and redaction evidence to the operation's actual authority changes, mutations, or sensitive flows; the tool category alone does not require these controls.
+- Bind permission, isolation, recovery, and redaction evidence to the operation's actual authority changes, mutations, or sensitive flows. The tool category alone does not require these controls.
 
 Close with inspected boundaries, placement rationale, state and failure map, accessibility and security evidence, current tests and artifacts, proof limits, residual risk, and the next owner.

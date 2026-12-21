@@ -17,7 +17,7 @@ Use this reference when scope-boundary closure depends on forbidden-artifact pro
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, previous plans, issue comments, generated artifacts, and prior validation as selectors until current source, docs, tests, registry, and owner evidence confirm them.
-- Accept a prior "out of scope", "deferred", "v2", "no schema change", or "not present" claim only when current route, schema, UI, permission, job, flag, event, docs, and tests still match it.
+- Accept a prior "out of scope", "deferred", "v2", "no schema change", or "not present" claim only when evidence still matches. That match covers current route, schema, UI, permission, job, flag, event, docs, and tests.
 - Mark scope evidence stale after edits to APIs, schemas, migrations, permissions, routes, jobs, or events. Feature flags, docs, tests, generated artifacts, release notes, or builds also stale it.
 - For the current scope boundary, tie included behavior, excluded surfaces, forbidden placeholders, deferred decisions, compatibility constraints, validators, and handoff owners to fresh task-local evidence. Unavailable validation or owner confirmation remains named residual risk.
 

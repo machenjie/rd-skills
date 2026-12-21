@@ -1,6 +1,6 @@
 # Test Data Management Benchmarks And Patterns
 
-Load this Reference for a named fixture ownership, isolation, privacy, determinism, volume, external sandbox, or cleanup decision; skip a single inline value owned by one test.
+Load this Reference for a named fixture ownership, isolation, privacy, determinism, volume, external sandbox, or cleanup decision. A single inline value owned by one test is skipped.
 
 ## Artifact Ownership
 

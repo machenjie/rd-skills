@@ -24,7 +24,7 @@ Use this reference when closure depends on current repository inspection, prior 
 ## Tool Permission Boundary
 
 - Heap dumps, traces, flame graphs, and production profiles require an owner, timestamped workload scope, sensitive-data redaction, retention limit, and explicit representativeness limit.
-- For retained native, FFI, sanitizer, or kernel diagnostics, record the applicable platform and flags, generated inputs, crash or stall risk, cleanup boundary, secret-bearing output handling, and untested platforms or flags.
+- For retained native, FFI, sanitizer, or kernel diagnostics, record the applicable platform and flags, generated inputs, and crash or stall risk. The record also covers the cleanup boundary, secret-bearing output handling, and untested platforms or flags.
 
 ## Handoff Evidence Shape
 

@@ -3,7 +3,7 @@
 Use this reference when reliability closure depends on runtime evidence, operational reports, or incident artifacts. Load only the rows matching the changed reliability surface.
 
 ## Evidence Map
-- **SLI/SLO or alert change:** capture the signal query, applicable objective or threshold calculation, the selected query/report/view evidence, applicable alert route, owner, test or validator command, exit code, and stale-window risk. Include error-budget denominator, windows, and burn-rate math only for burn-rate alerts; capacity or other threshold alerts need their own calculation and trigger proof.
+- **SLI/SLO or alert change:** capture the signal query, applicable objective or threshold calculation, selected query/report/view evidence, and applicable alert route. Other captured items are owner, test or validator command, exit code, and stale-window risk. Include error-budget denominator, windows, and burn-rate math only for burn-rate alerts; capacity or other threshold alerts need their own calculation and trigger proof.
 - **Latency, throughput, or capacity change:** prove baseline, target budget, profile/load/query output, resource headroom, dataset or traffic assumption, and peak-load limit.
 - **Retry, timeout, breaker, fallback, or degradation change:** prove the accepted failure and terminal outcomes, selected telemetry fields, negative tests, and applicable recovery trigger.
 - **Selected retry or fallback controls:** prove idempotency when retries can repeat effects, and user semantics when fallback or degradation is selected.

@@ -1,6 +1,6 @@
 # File Storage Processing Evidence Patterns
 
-Use this reference when file-storage closure depends on validation freshness, prior source or task evidence claims, scanner or policy reports, malicious fixture artifacts, tool permission boundaries, or proof limits. Keep it as an evidence map, not a second storage security catalog.
+Use this reference when file-storage closure depends on validation freshness, prior source or task evidence claims, or proof limits. Scanner or policy reports, malicious fixture artifacts, and tool permission boundaries also trigger it. Keep it as an evidence map, not a second storage security catalog.
 
 ## File-Storage-To-Validation Map
 

@@ -21,11 +21,11 @@ Extract decisions from current policy, contracts, code, data, examples, and owne
 
 ## High-Value Rules
 
-- **Name source and authority separately.** A code path, document, example, or data pattern shows current behavior; identify which current contract, policy, invariant, or accountable owner can decide the intended rule.
+- **Name source and authority separately.** A code path, document, example, or data pattern shows current behavior. Current contracts, policies, invariants, or accountable owners define the intended rule.
 - **Normalize each decision boundary.** Express trigger, relevant facts, allowed and denied outcomes, state transition or calculation, effective scope, exceptions, and evidence of precedence without copying prose mechanically.
 - **Distinguish invariant from workflow.** Preserve conditions protecting valid business state, treating UI order, approvals, handoffs, and habits as mechanisms unless authoritative rules govern them.
-- **Resolve overlap and precedence explicitly.** Show how general, product, tenant, jurisdiction, temporal, and exception rules interact; do not infer precedence from file order or the last code branch inspected.
-- **Preserve precision and uncertainty.** Carry units, currency, timezone, rounding, effective dates, subject scope, and unknown or contradictory terms into the extracted result instead of silently choosing a convenient interpretation.
+- **Resolve overlap and precedence explicitly.** Map how general, product, tenant, jurisdiction, temporal, and exception rules interact. Precedence is not inferred from file order or the last inspected code branch.
+- **Preserve precision and uncertainty.** Carry units, currency, timezone, rounding, effective dates, subject scope, and unknown or contradictory terms. The extracted result keeps them explicit rather than silently choosing a convenient interpretation.
 - **Locate rule enforcement.** Inspect where writers, validators and readers enforce, observe or bypass the rule, including stored state and external enforcement points.
 - **Identify coverage gaps.** Record missing or duplicated enforcement and leave architectural decisions to the owner.
 - **Test the decision surface.** Derive positive, boundary, negative, conflicting, stale, and exception cases that can falsify the normalized rule. Hand implementation and final acceptance to the relevant owners.

@@ -30,4 +30,4 @@ Load for a named dependency-criticality, ceiling, timeout/retry, circuit, fallba
 - Test timeout/rate/5xx/slow/hung/partial outcomes, circuit transitions, cancellation cleanup, fallback age/permission, isolation, and recovery ramp after final edit.
 - Local faults do not prove provider production behavior, traffic correlation, capacity, objective impact, or incident recovery; name residual owner.
 
-Gateway ceilings stay with `network-protocol-gateway-usage`; idempotency/effect safety with `idempotency-retry-design`; lifecycle/pools with `dependency-wiring-lifecycle`; async backlog with `async-job-design`; capacity with `performance-budgeting`; telemetry/runbooks with `observability`; security-critical fallback with `security-privacy-gate`.
+Gateway ceilings stay with `network-protocol-gateway-usage`, idempotency/effect safety with `idempotency-retry-design`, lifecycle/pools with `dependency-wiring-lifecycle`, and async backlog with `async-job-design`. Capacity stays with `performance-budgeting`, telemetry/runbooks with `observability`, and security-critical fallback with `security-privacy-gate`.

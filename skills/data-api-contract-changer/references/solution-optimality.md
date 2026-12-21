@@ -4,7 +4,7 @@
 
 **Do not load when:** the change is demonstrably additive and bounded with no affected consumer, storage, query, migration, or coexistence decision.
 
-Derive thresholds from the current repository baseline, representative workload, user/business objective, platform policy, and measured evidence; pagination, versioning, indexing, and migration techniques are candidates, not defaults.
+Derive thresholds from the current repository baseline, representative workload, user/business objective, platform policy, and measured evidence. Pagination, versioning, indexing, and migration techniques are candidates, not defaults.
 
 ## Decision Questions
 

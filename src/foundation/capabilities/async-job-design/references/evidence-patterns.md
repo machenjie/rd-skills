@@ -6,7 +6,7 @@ Use this reference when async job closure depends on repository inspection, prio
 
 - Treat repository inspection, prior task evidence, runbooks, dashboards, old incidents, generated reports, and prior validation as selectors until current source confirms the job topology.
 - Mark evidence stale after edits to enqueue sites, schemas, idempotency stores, workers, or broker config. Status, retry, DLQ, runbook, dashboard, fixture, report, or validator changes also stale it.
-- Accept a prior "job is safe" claim only when the current enqueue path, worker handler, status store, idempotency key, observability signal, and validation command still match.
+- Accept a prior "job is safe" claim only when current implementation and verification still match. That covers the enqueue path, worker handler, status store, idempotency key, observability signal, and validation command.
 - Re-run affected checks after final material edits or state the not-run limit, owner, and residual risk.
 
 ## Async Claim-To-Evidence Map

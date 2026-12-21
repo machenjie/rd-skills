@@ -10,7 +10,7 @@ Detect material ambiguity, search local evidence, classify blockers, bound assum
 
 - **Clarify only decision-changing ambiguity.** Name the missing or conflicting fact, affected behavior or risk, plausible interpretations, and what implementation or validation would differ.
 - **Search current local evidence before asking.** Inspect request context, contracts, repo structure, schemas, config, tests, examples, and accepted decisions, treating stale evidence as leads.
-- **Classify the decision boundary.** Block when interpretations could change public behavior, data, permission, safety, compatibility, irreversible effects, or acceptance; continue with a bounded assumption for reversible local choices.
+- **Classify the decision boundary.** Block when interpretations could change public behavior, data, permission, safety, compatibility, irreversible effects, or acceptance. Reversible local choices proceed with a bounded assumption.
 - **Make assumptions explicit and testable.** State selected interpretation, source or rationale, affected scope, consequence if wrong, validation path, and signal that reopens the decision.
 - **Offer bounded options when authority is external.** Present viable choices with material tradeoffs and a recommended default only where current evidence supports one, avoiding broad preference questions.
 - **Record what can proceed and what waits.** Separate safe analysis or implementation slices from blocked decisions, dependencies, and externally owned evidence so uncertainty does not freeze unrelated work.
@@ -24,5 +24,5 @@ Detect material ambiguity, search local evidence, classify blockers, bound assum
 
 ## Stop Conditions
 
-Escalate when decision authority is unavailable, current sources conflict, a safe bounded assumption cannot contain consequence, or the unresolved choice affects irreversible, regulated, financial, security, privacy, safety, or public compatibility behavior.
+Escalate when decision authority is unavailable, current sources conflict, or a safe bounded assumption cannot contain consequence. Unresolved choices affecting irreversible, regulated, financial, security, privacy, safety, or public compatibility behavior also warrant escalation.
 

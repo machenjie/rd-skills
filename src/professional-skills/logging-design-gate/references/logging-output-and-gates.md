@@ -20,7 +20,7 @@ Do not load when no logging behavior changes, the root or compact checklist clos
 - Require policy-consistent omission or tested transformation for classified data.
 - **Correlation:** preserve the boundary-supported linkage needed for the question without requiring unrelated identifiers or exposing raw identity.
 - **Volume and cardinality:** when rate or value space is material, record assumptions and cost/noise impact. Measured sampling, aggregation, rate control, lower level, metrics, shorter retention, or no log follows that evidence.
-- **Retention, access, and sinks:** when classification or platform policy changes these boundaries, name the selected separation and owner; do not invent universal sinks or periods.
+- **Retention, access, and sinks:** when classification or platform policy changes these boundaries, name the selected separation and owner. Universal sinks or periods are not invented.
 - **Failure visibility:** distinguish decision-relevant validation, retry, fallback, degradation, and terminal states without claiming unobserved states.
 
 ## Evidence And Limits

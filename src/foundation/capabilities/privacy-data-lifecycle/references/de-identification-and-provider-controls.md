@@ -29,7 +29,7 @@ Record:
 - retention, deletion propagation, backup expiry, correction, export, and exit
 - incident notification, unavailable evidence, contract authority, and reassessment trigger
 
-Stop transfer when a provider cannot state where the data goes, why it is processed, who can receive it, how deletion propagates, or how service exit removes continuing copies.
+Stop transfer when a provider cannot state where data goes, why it is processed, or who can receive it. Missing answers on how deletion propagates or how service exit removes continuing copies also stop transfer.
 
 ## Primary Sources
 

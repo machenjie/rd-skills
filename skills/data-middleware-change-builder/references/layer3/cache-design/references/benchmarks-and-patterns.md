@@ -4,7 +4,7 @@
 
 **Do not load when:** the root Skill already determines the bounded cache behavior or no cache topology/source-load decision changes.
 
-Select thresholds and mechanisms from the current source of truth, process/pod/region topology, key distribution, expiry shape, write rate, origin capacity, stale tolerance, data classification, platform capability, and measured traffic. Cache-aside and every defensive mechanism are candidates, not defaults.
+Select thresholds and mechanisms from the current source of truth, process/pod/region topology, key distribution, expiry shape, and write rate. Origin capacity, stale tolerance, data classification, platform capability, and measured traffic also govern those choices. Cache-aside and every defensive mechanism are candidates, not defaults.
 
 ## Decision Questions
 

@@ -17,7 +17,7 @@ Use this reference when containerization closure depends on validation freshness
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, old digests, runbooks, registry reports, and previous scans as selectors until current source and fresh validation confirm them.
-- Accept prior "base is approved", "image runs non-root", "secrets are excluded", or "scan is clean" claims only when current Dockerfile, context, CI, deploy refs, and final image evidence still match.
+- Accept prior "base is approved", "image runs non-root", "secrets are excluded", or "scan is clean" claims only when evidence still matches. That match covers the current Dockerfile, context, CI, deploy refs, and final image evidence.
 - Mark evidence stale after edits to Dockerfile, Containerfile, `.dockerignore`, entrypoint, lockfiles, base digests, deploy manifests, CI image build, scan reports, SBOMs, or generated artifacts.
 - Map each final image or deployment claim to current evidence: command, test, report, registry artifact, owner review, or explicit not-run residual risk. Coverage includes affected image claims, exceptions, deploy references, runtime behavior, scan results, and handoffs.
 

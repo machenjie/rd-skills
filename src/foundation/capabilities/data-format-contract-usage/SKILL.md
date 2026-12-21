@@ -25,7 +25,7 @@ Define format dialect, parser and serializer semantics, schema evolution, canoni
 
 ## High-Value Rules
 
-- **Name the effective format contract.** Identify dialect and version, schema source, parser and serializer implementations, validation mode, encoding, canonicalization, and the persisted or transmitted boundaries that depend on them.
+- **Name the effective format contract.** Record dialect, version, schema source, parser/serializer implementations, validation mode, encoding, canonicalization, and dependent persisted or transmitted boundaries.
 - **Model semantic states explicitly.** Distinguish absent, null, empty, defaulted, unknown, duplicate, invalid, truncated, and unrecognized values wherever consumers or round trips treat them differently.
 - **Protect evolution identifiers and meaning.** Evaluate structural and behavioral compatibility while preserving field identity, wire types, enum behavior, aliases, defaults, and unknown fields.
 - **Test mixed reader and writer versions.** Exercise current supported combinations, round trips, unknown values, old persisted data, rollback, and generated models using representative fixtures and consumer evidence.

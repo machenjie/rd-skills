@@ -23,13 +23,13 @@ Define task grouping, labels, canonical content ownership, findability, visibili
 
 ## High-Value Rules
 
-- Derive grouping from a named actor's task, decision, and vocabulary; database tables, service boundaries, and organization charts are evidence, not the default user hierarchy.
+- Derive grouping from a named actor's task, decision, and vocabulary. Database tables, service boundaries, and organization charts are evidence, not the default user hierarchy.
 - Define label scope, owner, lifecycle, role meaning, and locale ambiguity where interpretation changes; internal terms are not user language.
 - Name the canonical source, projections, edit authority, freshness signal, archive or deletion behavior, and stale-copy treatment before the same information appears in multiple surfaces.
-- Choose search, browse, navigation, direct entry, or assisted discovery from the actor's known context and task; a single discovery mode is not assumed to serve every entry condition.
+- Select search, browse, navigation, direct entry, or assisted discovery from the actor's known context and task. A single discovery mode is not assumed to serve every entry condition.
 - Distinguish visible, locked, hidden, and contextual presentation only when current product and policy evidence supports the distinction; information architecture does not grant authority.
 - For cross-module and deep-link entry, preserve destination meaning, required context, return path, and lifecycle behavior while leaving mechanics with the routing owner.
-- Represent reachable empty, unavailable, archived, stale, partial, or permission-limited structures only when their meaning or next action differs; do not expand a generic state catalog.
+- Define reachable empty, unavailable, archived, stale, partial, or permission-limited structures only when their meaning or next action differs. A generic state catalog is not expanded.
 
 ## Anti-Patterns
 

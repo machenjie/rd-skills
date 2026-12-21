@@ -1,6 +1,6 @@
 # Frontend API Integration Evidence Patterns
 
-Use this reference when frontend API integration closure depends on validation freshness, operation-level proof, race or auth evidence, prior source or task evidence claims, tool permission boundaries, or proof limits. Keep it as an evidence map, not a second lifecycle matrix.
+Use this reference when frontend API integration closure depends on validation freshness, operation-level proof, or proof limits. It also covers race or auth evidence, prior source or task evidence claims, and tool permission boundaries. Keep it as an evidence map, not a second lifecycle matrix.
 
 ## Operation-To-Validation Map
 
@@ -17,7 +17,7 @@ Use this reference when frontend API integration closure depends on validation f
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, generated clients, mocks, stories, and prior validation as selectors until current API client, component, schema, mocks, and tests confirm them.
-- Accept prior "React Query handles it", "client retries safely", "auth wrapper covers 401", or "mock matches contract" claims only when current source and validation still match the changed operation.
+- Prior "React Query handles it", "client retries safely", "auth wrapper covers 401", or "mock matches contract" claims stay unverified. Acceptance holds only when current source and validation still match the changed operation.
 - Mark evidence stale after edits to endpoints, generated clients, consumed fields, cache keys, auth handlers, retry wrappers, pagination, optimistic updates, mocks, tests, reports, or build outputs.
 - Map triggered lifecycle, retry, auth, schema, cache, pagination, optimistic-update, telemetry, and handoff decisions for changed operations. Link each to command, test, report, review, or residual risk.
 

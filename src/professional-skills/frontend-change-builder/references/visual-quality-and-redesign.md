@@ -21,7 +21,7 @@
 ## Example: An Unclear Save Action
 
 - A settings page's Save action is easy to miss. Size alone does not explain the problem: inspect its grouping and position, its emphasis relative to secondary actions, and competing primary actions.
-- If placement or emphasis causes the gap, adjust grouping, position, or emphasis through existing components and tokens; enlarging the button or rebuilding the page may leave the cause intact.
+- If placement or emphasis causes the gap, adjust grouping, position, or emphasis through existing components and tokens. Enlarging the button or rebuilding the page may leave the cause intact.
 - For frequent data-scanning tasks, preserve useful density. More whitespace or larger headings can make comparison harder; use them only when they address the actual gap.
 - This example connects symptom, cause, and local repair; it is not a mandatory redesign sequence for every change.
 

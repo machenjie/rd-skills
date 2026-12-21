@@ -3,7 +3,7 @@
 Use this reference when a release plan needs concrete proof for approval, rollback, audit retention, incident hotfix, or repeated failed-attempt closure. Keep evidence bounded to the release obligation and avoid copying full command output into the handoff.
 
 ## Evidence Map
-- **Pipeline or artifact:** record pipeline run, immutable artifact tag or digest, build provenance, test gate, exit code, artifact location, and what the run does not prove about production config.
+- **Pipeline or artifact:** record pipeline run, immutable artifact tag or digest, build provenance, test gate, exit code, and artifact location. The record also states what the run does not prove about production config.
 - **Config or secret:** record typed config validation, target environment diff, secret reference source, rotation compatibility, redacted output rule, and rollback or disable path.
 - **Migration or backfill:** record forward command, rollback command or forward-fix decision, old/new version compatibility, lock/runtime impact, reconciliation signal, and owner.
 - **Helm, Kubernetes, or IaC:** record rendered diff or plan, policy/security review boundary, state lock or GitOps sync status, apply command, rollback scope, drift check, and unowned external state.

@@ -27,7 +27,7 @@ These records bind release identity, compatibility, exposure, recovery, authorit
 
 ## Anti-Patterns
 
-- Calling the previous binary a complete restoration without accounting for schema, config, jobs, routes, provider, or visible state. A scoped rollback may retain named compatible additive state with proof and explicit limits; do not reverse schema merely to make all state look old.
+- Calling the previous binary a complete restoration without accounting for schema, config, jobs, routes, provider, or visible state. A scoped rollback may retain named compatible additive state with proof and explicit limits. Rollbacks do not reverse schema merely to make all state look old.
 - Treating canary, blue-green, rolling, flags, approvals, or incident roles as universal.
 - Inventing traffic, metric, watch, or deadline thresholds without baseline and consequence evidence.
 - Deleting old artifacts or compatibility paths before the exposure and recovery windows that need them have closed.

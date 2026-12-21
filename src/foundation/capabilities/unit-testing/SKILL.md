@@ -21,12 +21,12 @@ Prove local observable behavior through deterministic seams, faithful doubles, s
 
 ## High-Value Rules
 
-- **Separate ordinary behavior proof from regression proof.** Recreate changed inputs, states, branches, or dependency responses and assert applicable caller-visible success, error, state, event, or forbidden-effect outcomes without inventing a prior failure.
+- **Separate ordinary behavior proof from regression proof.** Recreate changed inputs, states, branches, or dependency responses. Applicable caller-visible success, error, state, event, or forbidden-effect outcomes are asserted without inventing a prior failure.
 - **Consume known-failure evidence conditionally.** When an accepted defect, incident, or review finding exists, use `regression-testing` for causal trigger, counterfactual, fixture, and same-pattern decisions.
 - **Assert stable observable behavior.** Prefer public outcomes and invariants over private call order, covering denied or absent effects where silent mutation matters.
 - **Control relevant nondeterminism.** Place owned seams around clock, randomness, identifiers, scheduling, environment, and mutable global state only where they affect the rule under test.
 - **Match doubles to the risky contract.** Preserve required dependency semantics without inferring infrastructure behavior from a convenient fake.
-- **Challenge consequential assertions proportionately.** Invert a guard or perturb a fixture when it materially improves confidence; require red-before-fix, mutation, or fault evidence only under the selected regression contract.
+- **Challenge consequential assertions proportionately.** Validate them by inverting a guard or perturbing a fixture when it materially improves confidence. Red-before-fix, mutation, or fault evidence is required only under the selected regression contract.
 - **Own isolation and cleanup.** Reset changed state and release fixtures, scheduled work, or temporary resources across success, failure, and cancellation paths.
 - **State the proof boundary.** Unit evidence covers inspected local behavior, not framework wiring, persistence constraints, serialization, network compatibility, provider behavior, production timing, or release readiness.
 

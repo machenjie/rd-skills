@@ -18,7 +18,7 @@ Load this reference when client state authority, cache lifetime, session reset, 
 12. **Optimistic mutation:** retain the prior-state or operation evidence needed by the selected recovery strategy. Prevent duplicate intent. Reconcile server truth. Roll back, forward-reconcile, or expose partial/unknown outcomes with a safe user recovery path.
 13. **Concurrency:** define stale response, overlapping mutation, version/etag, reorder, cross-tab, and subscription race behavior; last-write-wins is a decision requiring consequence evidence.
 14. **Current convention:** inspect existing query, store, authentication, and persistence helpers before introducing another owner or reset path, with accepted and rejected reuse recorded.
-15. **Routes and proof:** send API cancellation/error mapping to `frontend-api-integration`, UI states to `interaction-state-modeling`, forms to `form-validation-design`, identity authority to `authentication-authorization`, sensitive persistence to `security-privacy-gate`, and executable cache/reset/race proof to `frontend-testing`.
+15. **Routes and proof:** send API cancellation/error mapping to `frontend-api-integration`, UI states to `interaction-state-modeling`, and forms to `form-validation-design`. Identity authority stays with `authentication-authorization`, sensitive persistence with `security-privacy-gate`, and executable cache/reset/race proof with `frontend-testing`.
 
 ## Proof Limits
 

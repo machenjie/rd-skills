@@ -17,7 +17,7 @@ Use this reference when repository-persistence closure depends on validation fre
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, old conventions, generated clients, schema docs, and prior tests as selectors until current callers, mappers, schema/config, and fresh validation confirm them.
-- Accept prior "repository pattern is established", "OSIV disabled", "tenant filter always applied", or "integration tests cover it" claims only when current source and validation still match.
+- Prior "repository established", "OSIV disabled", "tenant filter enforced", or "integration tests cover it" claims stay unverified until current source and validation confirm them.
 - Mark evidence stale after edits to repository interfaces, methods, mappers, transaction policy, tenant filters, error translation, schema, generated clients, tests, reports, or build outputs.
 - Map each changed repository decision to a current command, test, report, owner review, or explicit not-run residual risk.
 - Add a handoff when closure crosses an owner boundary.

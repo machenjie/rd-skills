@@ -16,4 +16,4 @@ This guide resolves local expression hazards that can change permission, validat
 ## Proof And Routing
 
 Exercise applicable value classes, conversion boundaries, ordering, error and cleanup paths, and side-effect absence. Type and static checks leave domain equivalence, runtime overload behavior, and unexercised schedules outside their proof.
-Route language coercion and evaluation rules to `language-idiom-enforcement`, hidden effects to `data-side-effect-flow-tracing`, public shape to the API owner, and runtime cost or safety to `language-performance-safety`.
+Route language coercion and evaluation rules to `language-idiom-enforcement`. Hidden effects stay with `data-side-effect-flow-tracing`, public shape with the API owner, and runtime cost or safety with `language-performance-safety`.

@@ -16,8 +16,8 @@ Use this reference when form-validation closure depends on validation freshness,
 
 ## Current Evidence And Freshness
 
-- Treat repository inspection, prior task evidence, old form patterns, stories, screenshots, and prior validations as selectors until current form, backend schema, API error contract, tests, and validation output confirm them.
-- Accept prior "form library covers validation", "backend errors already map", "idempotency exists", or "CSRF handled globally" claims only when current source and tests still match the changed form.
+- Treat repository inspection, prior task evidence, old form patterns, stories, screenshots, and prior validations as selectors. They remain selectors until current form, backend schema, API error contract, tests, and validation output confirm them.
+- Accept prior "form library covers validation", "backend errors already map", "idempotency exists", or "CSRF handled globally" only when evidence still matches. That match covers current source and tests for the changed form.
 - Mark evidence stale after edits to field rules, backend schema, API error shape, async check, submit state, idempotency key, CSRF mechanism, tests, stories, reports, or generated artifacts.
 - For each final-handoff claim about a field rule, async check, submit transition, backend error, applicable CSRF or idempotency control, or partial-failure path, name supporting evidence. Evidence is a command, test, report, owner review, or explicit not-run residual risk.
 

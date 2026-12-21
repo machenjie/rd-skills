@@ -25,6 +25,6 @@ Use current broker/provider documentation and deployed configuration, actual pro
 ## Evidence Outcomes
 
 - Inspect broker/topic/queue, producer acknowledgement, consumer group/subscription, ordering, retention, visibility/lock, delivery count, terminal routing, and replay configuration actually deployed.
-- Select tests from paths triggered by the actual broker, topology, and effects: duplicate/redelivery, crash before/after effect and acknowledgement, poison/malformed item, ordering blockage, lag/overload, broker outage, replay, and version skew.
+- Select tests from paths triggered by the actual broker, topology, and effects. Triggered paths include duplicate/redelivery, crash before/after effect and acknowledgement, poison/malformed item, ordering blockage, lag/overload, broker outage, replay, and version skew.
 - Where expiry permits redelivery, let the first attempt outlast its visibility timeout or lease with application retries disabled. Force overlap when handlers can run concurrently. Observe redelivery and check each durable effect against the consumer contract. For example, a billing contract may require one charge per operation key and a receipt for each delivery.
 - State provider-limit, production-lag, regional-failover, large-replay, and operator-recovery proof limits of local tests with their owner.

@@ -17,7 +17,7 @@ Use this reference when closure depends on repository inspection, prior task evi
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, old cleanup notes, generated reports, prior validation, and observable action sequence as selectors until current source confirms them.
-- Accept prior "unused", "no consumer", "flag complete", "fallback obsolete", or "generated artifact safe" claims only when current source, generated inputs, telemetry/report paths, and validator mappings still match.
+- Accept prior "unused", "no consumer", "flag complete", "fallback obsolete", or "generated artifact safe" claims only when evidence still matches. That match covers current source, generated inputs, telemetry/report paths, and validator mappings.
 - Reject or downgrade memory that lacks date, owner, inspected path scope, command/report artifact, validation freshness, or residual-risk owner.
 - Mark evidence stale after edits to source, registries, config, generated artifacts, docs, reports, tests, validators, package/install outputs, or cleanup records.
 - For each final deletion-safety claim, cite current source, graph or search evidence, telemetry or report, validator output, owner approval, or explicit not-run residual risk. The handoff also names unsearched dynamic or external consumers.

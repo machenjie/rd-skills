@@ -4,9 +4,7 @@
 
 ## Decision Boundary
 
-This focused Layer 3 Domain Skill modifies the selected Professional decision
-for `analysis-agent`, `task-agent`, and `review-agent` with confirmed cloud
-authority; it never becomes the Professional owner. Infrastructure source
+This focused Layer 3 Domain Skill modifies the selected Professional decision for `analysis-agent`, `task-agent`, and `review-agent` with confirmed cloud authority. It preserves that boundary and never becomes the Professional owner. Infrastructure source
 remains with `platform-infrastructure-change-builder`.
 
 ## Professional Decision Rules

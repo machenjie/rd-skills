@@ -14,7 +14,7 @@ Load this reference when closing changed-behavior, denied-outcome, deterministic
 | Final command is fresh | Current source/test/fixture/double/config paths, command, result, final-edit ordering | Skipped tests and different runtime configurations remain unknown |
 | Unit scope is honest | Local behavior proved, skipped boundaries named, next evidence owner, residual risk | System compatibility, concurrency, scale, and production behavior are not inferred |
 
-Treat old test results, reports, coverage notes, prior claims, fixtures, and generated inputs as selectors until current source, test, seam, double, cleanup, and command evidence match the final change. Record skipped entry points and externally owned effects.
+Treat old test results, reports, coverage notes, prior claims, fixtures, and generated inputs as selectors. They remain selectors until current source, test, seam, double, cleanup, and command evidence match the final change. Record skipped entry points and externally owned effects.
 
 Block closure when changed local behavior is unproved, required denied or forbidden-effect behavior is unproved, nondeterminism lacks a controlled seam, or a double hides risky semantics. Also block failed cleanup and unit evidence used to approve a real boundary.
 

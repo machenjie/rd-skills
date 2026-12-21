@@ -6,7 +6,7 @@ Resolve the named question: competing owner, behavior or invariant, shared contr
 
 An Engineering Brief is optional, for complex cross-agent work needing stable decisions. If needed, retain Goal, important constraints/invariants, key decisions, validation, and unresolved issues. Do not require a complete Brief, Task Contract, First Executable Slice, DAG, or independent Review before ordinary implementation.
 
-Preserve settled decisions. Reopen only the affected questions when new evidence invalidates an important judgment; do not re-analyze on task switches, ordinary discovery, repair, or a preference for a different design.
+Preserve settled decisions. Reopen only the affected questions when new evidence invalidates an important judgment. Re-analysis does not apply to task switches, ordinary discovery, repair, or a preference for a different design.
 
 ## Evidence Discipline
 

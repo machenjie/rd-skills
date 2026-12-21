@@ -31,7 +31,7 @@ Use this reference when `microservice-splitting` needs deeper split-force calibr
 | Merge or recombine | Independence never materialized or cost exceeds isolation value | Deployment coupling evidence, remaining split benefits, owner agreement, migration/rollback plan |
 
 ## Distributed Consistency Patterns
-- Keep a workflow in-process when required atomicity or recovery cannot be established across the actual participants; missing compensation alone does not reject a supported atomic protocol.
+- Keep a workflow in-process when required atomicity or recovery cannot be established across the actual participants. Missing compensation alone does not reject a supported atomic protocol.
 - Choose Saga orchestration for one visible command owner, or choreography only with mature event ownership and observable replay/ordering.
 - Use the accepted publication/consumption protocol.
 - Select outbox and inbox/dedup where their durable coupling is required.

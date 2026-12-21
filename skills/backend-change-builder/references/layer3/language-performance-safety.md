@@ -13,7 +13,7 @@ Define measured runtime cost, allocation and retention shape, scheduler interact
 - **Protect scheduler and blocking boundaries.** If the runtime requires it, move blocking or CPU-heavy work off latency-sensitive executors. Define the receiving executor’s admission limits, cancellation behavior and overload response.
 - **Bound growth and fan-out.** Derive limits for buffers, batches, queues, caches, retries, tasks, and per-request work from trusted inputs, observed distribution, capacity evidence, and failure consequence.
 - **Own reusable resource lifecycle.** Define client, pool, stream, cursor, subscription, timer, file, and lock ownership—including refresh and cleanup—across success, error, timeout, cancellation, and shutdown.
-- **Prove concurrency outcomes.** Exercise races, contention, cancellation, queue saturation, and allowed terminal states with current stress or fault evidence; reasoning alone does not establish scheduler behavior.
+- **Prove concurrency outcomes.** Validate races, contention, cancellation, queue saturation, and allowed terminal states with current stress or fault evidence. Reasoning alone does not establish scheduler behavior.
 - **Treat unsafe and foreign boundaries as explicit contracts.** Record ownership, lifetime, alignment, thread rules, error and unwind behavior, validation, and the specialist evidence needed for the changed boundary.
 
 ## Anti-Patterns
