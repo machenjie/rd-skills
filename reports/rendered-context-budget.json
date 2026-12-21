@@ -53,7 +53,7 @@
       "soft_target_applied_to_exit": false,
       "hard_ceiling_applied_to_exit": true,
       "selection_count": 3195939,
-      "selection_identity_sha256": "ac0c447478ab2c1a9a68ec60beff6179f42e5f8545c7b65d5d9da83741cdc9eb",
+      "selection_identity_sha256": "f88d92cc1fab3d6616e31b9f4b792ed8755cf16d692297704ef5274eee98fbc6",
       "identity_excludes_budget_fields": [
         "soft_target",
         "hard_ceiling"
@@ -289,8 +289,8 @@
     "runtime": "recommended",
     "skill_count": 28,
     "canonical_serialization": "name and description from each top-level SKILL.md",
-    "tokens": 1342,
-    "sha256": "28f7d03999a02b284b67b19e4aef4552b5f5f9ea64d637dc16dc7685ae2bebfb",
+    "tokens": 1350,
+    "sha256": "612f992924865465e51aa4a20aeee576d3082533316b9dd4e89be1b11dabfe4a",
     "entries": [
       {
         "path": "dist/universal/skills/recommended/acceptance-criteria-builder/SKILL.md",
@@ -399,8 +399,8 @@
       },
       {
         "path": "dist/universal/skills/recommended/maintain-project-guidance/SKILL.md",
-        "sha256": "e0451907e93fbbdb205cdc92bcbfca8714646fdb2461908b1ce58ec2b69e7c54",
-        "tokens": 48
+        "sha256": "6d27b92fd1a34941024ef6f4604f95ebe2e5e7ff42a02202d01014564105fc08",
+        "tokens": 56
       },
       {
         "path": "dist/universal/skills/recommended/platform-infrastructure-change-builder/SKILL.md",
@@ -8913,7 +8913,7 @@
               },
               {
                 "member": "maintain-project-guidance",
-                "maximum_tokens": 2282
+                "maximum_tokens": 2328
               },
               {
                 "member": "platform-infrastructure-change-builder",
@@ -9573,19 +9573,19 @@
               },
               {
                 "member": "maintain-project-guidance/references/change-and-recovery.md",
-                "maximum_tokens": 2266
+                "maximum_tokens": 2286
               },
               {
                 "member": "maintain-project-guidance/references/entry-and-evidence.md",
-                "maximum_tokens": 2282
+                "maximum_tokens": 2290
               },
               {
                 "member": "maintain-project-guidance/references/instruction-decisions.md",
-                "maximum_tokens": 2209
+                "maximum_tokens": 2328
               },
               {
                 "member": "maintain-project-guidance/references/workflow-decisions.md",
-                "maximum_tokens": 2222
+                "maximum_tokens": 2257
               },
               {
                 "member": "model-boundary-mapping/references/benchmarks-and-patterns.md",
@@ -10034,7 +10034,7 @@
               },
               {
                 "member": "maintain-project-guidance",
-                "maximum_tokens": 2174
+                "maximum_tokens": 2220
               },
               {
                 "member": "platform-infrastructure-change-builder",
@@ -11290,19 +11290,19 @@
               },
               {
                 "member": "maintain-project-guidance/references/change-and-recovery.md",
-                "maximum_tokens": 2158
+                "maximum_tokens": 2178
               },
               {
                 "member": "maintain-project-guidance/references/entry-and-evidence.md",
-                "maximum_tokens": 2174
+                "maximum_tokens": 2182
               },
               {
                 "member": "maintain-project-guidance/references/instruction-decisions.md",
-                "maximum_tokens": 2101
+                "maximum_tokens": 2220
               },
               {
                 "member": "maintain-project-guidance/references/workflow-decisions.md",
-                "maximum_tokens": 2114
+                "maximum_tokens": 2149
               },
               {
                 "member": "message-queue-design/references/broker-benchmarks.md",
@@ -13720,7 +13720,7 @@
               },
               {
                 "member": "maintain-project-guidance",
-                "maximum_tokens": 1958
+                "maximum_tokens": 2004
               },
               {
                 "member": "quality-test-gate",
@@ -14696,19 +14696,19 @@
               },
               {
                 "member": "maintain-project-guidance/references/change-and-recovery.md",
-                "maximum_tokens": 1942
+                "maximum_tokens": 1962
               },
               {
                 "member": "maintain-project-guidance/references/entry-and-evidence.md",
-                "maximum_tokens": 1958
+                "maximum_tokens": 1966
               },
               {
                 "member": "maintain-project-guidance/references/instruction-decisions.md",
-                "maximum_tokens": 1885
+                "maximum_tokens": 2004
               },
               {
                 "member": "maintain-project-guidance/references/workflow-decisions.md",
-                "maximum_tokens": 1898
+                "maximum_tokens": 1933
               },
               {
                 "member": "minimal-correct-implementation/references/simplicity-ladder.md",
@@ -15653,28 +15653,28 @@
       },
       "source_fingerprints": {
         "registries": {
-          "src/registry/professional-skills.yaml": "682c7f5b9c7fa229aead843f6e102c9d59f43a145e5ee3ba1883afd95939a539",
+          "src/registry/professional-skills.yaml": "b944da00ec876d06eaed2cfca1fb95131bf124d52c8eba8845d183af6c1bda49",
           "src/registry/foundation-skills.yaml": "2630c5e77a3240546a2feec7164d1ea3018de9df74f9a886c170474265542742",
           "src/registry/domain-skills.yaml": "b25126dea985cee2956dc4b35dbeaea401a597c5087590bc4765595618db6cad"
         },
         "capsule_source": {
           "path": "evals/agent-light-trajectories/cases.yaml",
-          "sha256": "04e1f9b509732ea7283b770bb9fd427cc4d19485840ef3972b1db8990de7603b"
+          "sha256": "19ca7648ec0d3b472af1011a7408e548d0d685978fc9c410a4aa732f29be80b9"
         },
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "7426408c164b317dbd50568dbedbb59c9d4f937f5f263518398af6ce287e2da9"
+          "sha256": "106a602a13164cc57e2758e554822f1155bb44d103f7b506ec15b76991d56ef4"
         },
-        "selector_authority_sha256": "b16f18c712e65bc50c51bea1a500630a82fe1ea8e814e055f6982583d8458982",
-        "control_projection_sha256": "76e938b18453382c4634b123be2ab70a0b47ff480b4410f3143a90296371e377",
+        "selector_authority_sha256": "bdb35a00af261392a90a8c67bcb7d41ce7ea29fe9ab0ce62a21cd773eaf57cbf",
+        "control_projection_sha256": "4b29d11d099f5f3e20b08d8e6fad702ebdc19c2d0f21a7771dd24787a966710f",
         "render_component_inventory": {
           "count": 1718,
-          "mapping_sha256": "d1dcad4eb198ae90c630fad19e94092e2c8b21c701259861c5321ec0958294d2"
+          "mapping_sha256": "7d5524a87f5789e5c6629178e7be0ea2d6659efb9d07fb48362c28bab49a3d40"
         }
       },
       "mapping_row_count": 3195935,
-      "mapping_digest": "1a3fc4ea39426b3ce3ceb69d46715d8b63774482652acd6aa053d7b8a4555f87",
+      "mapping_digest": "27116d8e15dbe7c8c915fc7b54cd2348ad8344f45eade702d81c1ee2354b7eb1",
       "consumer_boundary": {
         "projection_only": true,
         "runtime_consumers": [],
@@ -15803,7 +15803,7 @@
     },
     "max_duplicate_rule_token_ratio": 0.0,
     "duplicate_rule_token_ratio_margin": 0.03,
-    "max_discovery_metadata_tokens": 1342,
+    "max_discovery_metadata_tokens": 1350,
     "loaded_layer3_reference_count": 5,
     "measured_layer3_reference_component_count": 20,
     "loaded_layer3_reference_logical_ids": [

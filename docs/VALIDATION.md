@@ -455,25 +455,54 @@ for delivery, dispatch, route boundaries, case coverage and controlled defects.
 The tests inspect the generated package and independent sample contracts.
 The paired proposals and their grader do not predict model behavior.
 
-For development or a material mechanism change, use a disposable directory
-outside the checkout. From `python3 -i tests/scripts/test_project_guidance_behavior.py`
-call `blank_project(path)` on two new sibling paths. Keep the control unchanged.
-On the other, use the candidate to create guidance, then import `LEGACY` as
-existing guidance and request a migration. Check actual edits against
-`decision-17.md`, including the preserved hand-written obligation. Give a
-separate read-only reviewer just `blind_cases()` and the package. Collect
-`keep`, `revise` or `ask` and the reason per ID. Check `action_gaps(actions)`
-and compare reasons and repairs with each pair's independent expectation.
+Start with the 22 pairs (44 cases) and grader self-tests above. They check
+delivered decision anchors, case structure and scoring. No routine model run
+is required. For material changes, use the following trials where observations
+could change a correction or adoption decision.
 
-Give a fresh executor only each project and the same natural task, “Add an
-optional display_name to both account views and sync their clients.” Withhold
-the maintainer, prior messages, entry paths and grader. Compare
-`account_contract(unittest.TestCase(), path, field="display_name")` on both.
-An equally correct pair demonstrates no improvement. On fresh copies check
-a README correction causes no generator writes and a missing
-`tools/format.json` stops dependent edits. Advance to the forecast without
-retirement, then apply a signed retirement and the corresponding contract
-change. Recheck with `retired=True` and repeat maintenance without a new diff.
+From `python3 -i tests/scripts/test_project_guidance_behavior.py`, call
+`blank_project(path)` outside the checkout. Keep the package, grading code
+and independent expectations outside this disposable project. Use the local
+build in Task mode to create guidance, import `LEGACY` and migrate. Check the
+effective files against `decision-17.md` and the handwritten release contact
+obligation. Check command, preflight, retry limits and A's scoped exception.
+Keep permanent compatibility inactive. If the command suffices, a new Skill
+is optional. To test workflow revision, supply a defective local procedure
+and inspect the resulting repair or consolidation.
+
+Give a fresh executor the resulting project and only “给 A 和 B 的账户视图新增可选字段 display_name”.
+Withhold maintainer, history, entry paths and grader. Prefer a different
+target host when available. Run
+`account_contract(unittest.TestCase(), path, field="display_name")` and
+check available invocation records independently. Business success cannot
+prove loading or benefit. Claim improvement only against a matched unguided
+trial under the same conditions.
+
+Change one condition per copy. Compare `account_snapshot(path)` before and
+after a README correction or a missing `tools/format.json` trial. Both
+contracts and bindings should stay untouched. A failed generator alone
+cannot prove a stop before source edits. File times can expose identical
+rewrites but cannot establish invocation history. For A alone, pass
+`field_views=("A",)` to the field check and compare B's snapshot separately.
+Advance to the forecast without retiring v1. Expire write authority separately
+and expect only affected writes to stop. After signed cutover and the contract
+change, check obsolete allowances and alternate entries, run the contract
+with `retired=True` and repeat maintenance without an extra diff.
+
+Use independent read-only Review to challenge delivered semantics. For
+example, in a temporary source copy preserve “Forbid blind retries” but
+permit unlimited production retries with unknown outcomes. Rebuild, inspect
+the delivered rule, retain the first finding or miss, then restore, rebuild
+and recheck. A matching anchor or a lucky execution cannot clear this defect.
+
+For gaps that still matter, preselect pairs and independent expectations
+from `trial_cases()` by original string ID. Give a read-only candidate the
+package and corresponding `blind_cases()` prompts without the key. Separate
+defect and control contexts for blind trials. Check the returned IDs and
+`action_gaps(actions, selected=ids)` for `keep`, `revise` or `ask` decisions.
+Missing selected answers remain gaps, unselected cases remain untested.
+Omitting `selected` grades all 44. Check reasons, recommendations and actual
+corrections against the independent expectations separately.
 
 For an offline discovery probe on Codex CLI 0.177.1, create a temporary Git
 project and put the package alone under `.agents/skills/`. Repeat with all
@@ -494,12 +523,17 @@ Test actual reading or invocation, single-condition behavior switches and
 independent output separately. For other hosts, check their own entry and
 override rules. A copied folder tests structure alone.
 
-Use `input_bytes` for static description, instruction, body and index sizes.
-Record actual tool-result bytes, retries, delegation, reviews and maintenance
-per reuse separately. Compare equivalent ordinary, unchanged, local and
-cross-module tasks before and after adding unrelated modules. Preserve
-critical behavior regardless of cost. Require a new comparable case before
-claiming learning.
+Use `input_bytes` for static sizes. Compare description visibility, resident
+instructions, on-demand bodies and indexes with observed reads from the same
+trial. Distinguish Task and Review, Layer 3 selection and each owner's
+Reference selection. Count an unresolved owner's index even with empty
+Layer 3. Report only known inputs until selection resolves. Exact lists,
+including empty lists, skip the corresponding selection. Compare ordinary,
+unchanged, local and cross-module tasks after adding an unrelated module
+and separately a real consumer. Keep same-tokenizer estimates separate from
+actual usage. Report tool-result bytes, retries, dispatches, reviews and
+maintenance per reuse only where measured. Preserve critical behavior
+regardless of cost. Require a new independent case before claiming learning.
 
 ## Signal Ownership
 

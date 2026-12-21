@@ -39,6 +39,14 @@ def runtime_layer3_reference_path(value: object, label: str = "layer3_reference"
     return value
 
 
+def unresolved_reference_owners(step: dict[str, Any]) -> list[str]:
+    """Only known owners with unresolved Reference selections need partitions."""
+    owners = [step["primary_skill"]] if step.get("professional_references") is None else []
+    if step.get("layer3_references") is None:
+        owners.extend(step.get("layer3_skills") or [])
+    return owners
+
+
 def validate_and_render_fixture_capsule(
     step: dict[str, Any], *, professional_root: Path | None = None,
 ) -> str:
@@ -48,8 +56,10 @@ def validate_and_render_fixture_capsule(
     authority = professional_routing_authority()
     if primary not in authority["primary_skills_by_profile"].get(role, []):
         raise FixtureCapsuleError("Primary Professional is not authorized for this Profile")
-    layer3 = step.get("layer3_skills", [])
-    if not isinstance(layer3, list) or len(set(layer3)) != len(layer3):
+    unresolved_layer3 = step.get("layer3_skills") is None
+    layer3 = [] if unresolved_layer3 else step["layer3_skills"]
+    if (not isinstance(layer3, list) or not all(isinstance(name, str) for name in layer3)
+            or len(set(layer3)) != len(layer3)):
         raise FixtureCapsuleError("Layer 3 selection must contain an ordered list of unique Skills")
     if any(name not in authority["layer3_candidates_by_primary"][primary] for name in layer3):
         raise FixtureCapsuleError("Layer 3 selection is not authorized for the Primary Professional")
@@ -85,7 +95,12 @@ def validate_and_render_fixture_capsule(
         lines.extend(["", f"Validation: {step['validation']}"])
     if step.get("brief"):
         lines.extend(["", step["brief"]])
-    lines.extend(["", "Layer 3 exact:" + ("" if layer3 else " []")])
+    if unresolved_layer3:
+        lines.extend(["", f"Layer 3 unresolved: read {host_root / 'references/runtime/selector.json'}"])
+        if step.get("layer3_references") is None:
+            lines.append("Read each newly selected owner's Reference partition after selection.")
+    else:
+        lines.extend(["", "Layer 3 exact:" + ("" if layer3 else " []")])
     lines.extend(f"- {host_root / 'references/layer3' / (name + '.md')}" for name in layer3)
     lines.extend(["", "## Reference Delivery"])
     for path in step.get("professional_references") or []:
@@ -100,14 +115,12 @@ def validate_and_render_fixture_capsule(
         if not entry or role not in entry["required_by"] or not (root / rows[owner]["path"] / local).is_file():
             raise FixtureCapsuleError("nested Reference must be current and authorized for this Profile")
         lines.append(f"- {host_root / path}")
-    unresolved_owners = ([primary] if step.get("professional_references") is None else [])
-    if step.get("layer3_references") is None:
-        unresolved_owners.extend(layer3)
+    unresolved_owners = unresolved_reference_owners(step)
     if unresolved_owners:
         lines.append("References unresolved for: " + ", ".join(unresolved_owners) + ". Exact Layer 3 skips only Layer 3 selection.")
         lines.append("Read these owner partitions directly for Reference loading rules:")
         lines.extend(f"- {host_root / 'references/runtime/reference-records' / (owner + '.json')}" for owner in unresolved_owners)
         lines.append("Match required_by, load_when, do_not_load_when and required_output; honor any context_admissibility relationships. Read each needed record.path verbatim under the Primary Professional Host root after safe relative-path validation. No catalog preload or inferred roots.")
-    else:
+    elif not unresolved_layer3 or step.get("layer3_references") is not None:
         lines.append("References exact: " + ("as listed above" if step.get("professional_references") or step.get("layer3_references") else "[]") + "; skip Reference selection.")
     return "\n".join(lines).rstrip() + "\n"

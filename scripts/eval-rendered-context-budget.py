@@ -53,7 +53,10 @@ from validation_utils import (
     runtime_reference_record_target,
     runtime_reference_partition_errors,
 )
-from fixture_capsule_contract import FIXTURE_HOST_SKILLS_ROOT, FixtureCapsuleError, runtime_layer3_reference_path, validate_and_render_fixture_capsule
+from fixture_capsule_contract import (
+    FIXTURE_HOST_SKILLS_ROOT, FixtureCapsuleError, runtime_layer3_reference_path,
+    unresolved_reference_owners, validate_and_render_fixture_capsule,
+)
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -576,7 +579,7 @@ def _runtime_reference_partition(
         / "references/runtime/reference-records"
         / f"{owner}.json"
     )
-    if partition_path.is_symlink() or not partition_path.is_file():
+    if _uses_symlink(partition_path, professional_root) or not partition_path.is_file():
         raise ValueError(
             f"{primary}: Runtime Reference partition for {owner!r} is missing or symlinked"
         )
@@ -717,6 +720,8 @@ def _layer3_reference_registry_errors(
         return [f"{case_id}: dispatch step {index} layer3_references must be a list"]
     errors: list[str] = []
     selected = step.get("layer3_skills")
+    if selected is None and not raw:
+        return []
     if not isinstance(selected, list):
         return [f"{case_id}: dispatch step {index} layer3_skills must be a list"]
     for raw_path in raw:
@@ -2942,10 +2947,10 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
             primary = str(raw_step.get("primary_skill") or "")
             canonical_capsule = validate_and_render_fixture_capsule(
                 raw_step, professional_root=FIXTURE_HOST_SKILLS_ROOT / primary)
-            layer3 = raw_step.get("layer3_skills", [])
-            if not isinstance(layer3, list):
-                errors.append(f"{case_id}: dispatch step {index} layer3_skills must be a list")
-                continue
+            layer3 = raw_step.get("layer3_skills")
+            if layer3 is None:
+                errors.append(f"{case_id}: dispatch step {index}: Layer 3 selection remains unresolved; "
+                              "measured context includes only known inputs")
             layer3_references = raw_step.get("layer3_references")
             if "utility_capsule" in raw_step:
                 layer3_references = []
@@ -2955,9 +2960,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                 )
                 continue
             references = raw_step.get("professional_references")
-            unresolved_owners = [primary] if references is None else []
-            if layer3_references is None:
-                unresolved_owners.extend(layer3)
+            unresolved_owners = unresolved_reference_owners(raw_step)
             if unresolved_owners:
                 errors.append(
                     f"{case_id}: dispatch step {index}: Reference body selection remains unresolved "
@@ -2969,7 +2972,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
             )
             for host in HOST_PROMPT_ROOTS:
                 profile_path = _profile_path(host, primary, role)
-                if not profile_path.is_file():
+                if _uses_symlink(profile_path, HOST_PROMPT_ROOTS[host]) or not profile_path.is_file():
                     errors.append(f"missing role prompt {_relative(profile_path)}")
                     continue
                 for runtime_name in (RUNTIME_NAME,):
@@ -2983,10 +2986,16 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                     manifest = runtime_manifest
                     if primary:
                         primary_path = DIST_SKILLS / runtime_name / primary / "SKILL.md"
-                        if not primary_path.is_file():
+                        if _uses_symlink(primary_path, DIST_SKILLS / runtime_name) or not primary_path.is_file():
                             errors.append(f"missing primary Skill {_relative(primary_path)}")
                             continue
                         components.append(_file_component("primary_skill", primary_path))
+                        if layer3 is None:
+                            selector = primary_path.parent / "references/runtime/selector.json"
+                            if _uses_symlink(selector, primary_path.parent) or not selector.is_file():
+                                errors.append(f"{case_id}: missing or symlinked selector {_relative(selector)}")
+                                continue
+                            components.append(_file_component("layer3_selector", selector))
                         reference_failed = False
                         for owner in unresolved_owners:
                             try:
@@ -3029,7 +3038,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                         if reference_failed:
                             continue
                         layer3_failed = False
-                        for name in layer3:
+                        for name in layer3 or []:
                             try:
                                 layer3_path = _layer3_path(
                                     runtime_name, primary, str(name), manifest
@@ -3038,7 +3047,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                                 errors.append(f"{case_id}: dispatch step {index}: {exc}")
                                 layer3_failed = True
                                 break
-                            if not layer3_path.is_file():
+                            if _uses_symlink(layer3_path, DIST_SKILLS / runtime_name) or not layer3_path.is_file():
                                 errors.append(
                                     f"{case_id}: dispatch step {index} missing Layer 3 artifact "
                                     f"{_relative(layer3_path)}"
@@ -3095,7 +3104,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                             "role": role,
                             "mode": raw_step.get("mode"),
                             "primary_skill": primary or None,
-                            "layer3_skills": [str(item) for item in layer3],
+                            "layer3_skills": layer3,
                             "layer3_references": layer3_references,
                             "loaded_layer3_reference_count": len(layer3_references or []),
                             "loaded_layer3_reference_logical_ids": [
@@ -3103,7 +3112,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                             ],
                             "professional_references": references,
                             "unresolved_reference_owners": unresolved_owners,
-                            "reference_selection_complete": not unresolved_owners,
+                            "reference_selection_complete": layer3 is not None and not unresolved_owners,
                             "canonical_capsule_tokens": count_o200k_base_tokens(
                                 canonical_capsule
                             ),

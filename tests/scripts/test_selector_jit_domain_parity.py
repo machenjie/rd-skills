@@ -165,6 +165,17 @@ class SelectorJitDomainParityTests(unittest.TestCase):
         diagnosis = "failure-diagnosis"
         contract = "failure-contract-design"
         for prompt, expected in (
+            *((f"Implement an accepted backend service fix for an error with an unknown cause "
+               f"in the {name} renderer.", [diagnosis]) for name in ("invoice", "label")),
+            *((f"Implement an accepted backend service fix for an unexplained timeout "
+               f"in the {name} exporter.", [diagnosis]) for name in ("spreadsheet", "documentation")),
+            ("Fix a backend service crash with an unknown cause in the inventory service.", [diagnosis]),
+            ("Fix a backend service crash with an unknown cause in documentation.", [diagnosis]),
+            ("Implement an accepted backend service change to the label for an unexplained timeout.", []),
+            ("Implement an accepted backend service change to the label text for an unexplained timeout.", []),
+            ("Implement an accepted backend service fix for a timeout with a verified cause. "
+             "No causal question remains.", []),
+            ("Implement an accepted backend service error contract change.", [contract]),
             ("Fix the backend service intermittent failure with competing causes.", [diagnosis]),
             ("Change backend service cancellation handling to distinguish retryable and terminal outcomes.", [contract]),
             ("Change backend service error translation to preserve the original cause.", [contract]),

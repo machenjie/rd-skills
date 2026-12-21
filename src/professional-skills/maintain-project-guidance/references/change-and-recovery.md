@@ -8,7 +8,7 @@ Start from the latest verified behavior or a concrete failure signal.
 - Recheck triggers, exclusions, scope and reachability for entry, description or path changes. Re-establish ownership after module splits or path reuse.
 - Revisit inputs, prerequisites, branch signals, outputs, recovery and checks for command changes. Trace contract changes to callers, exceptions, conflicts and independent acceptance. Follow further dependencies until the affected behavior is bounded.
 - Limit ordinary typo checks to the text diff unless matching, literal assertions or truncation can change. End unchanged work once existing evidence suffices.
-- Distinguish a forecast from a binding expiry condition and formal revocation. Retain duties at a forecast. Stop relying on expired permission. For an effective retirement verify authority, scope and remaining consumers before withdrawing the obsolete branch while preserving other branches.
+- Distinguish a forecast from a binding expiry condition and formal revocation. Retain duties at a forecast. When write permission expires, suspend only those writes and keep read-only checks and live duties. For an effective retirement verify authority, scope and remaining consumers before withdrawing the obsolete branch while preserving other branches.
 - Check obsolete descriptions, links, exceptions and alternate entries for accidental activation after replacement, consolidation or retirement. Report active risk if writeback is unavailable.
 
 ## Apply and recover

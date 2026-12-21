@@ -1,17 +1,15 @@
 """Development trials for project guidance. No model calls or host discovery in CI.
 
 For manual trials use python3 -i tests/scripts/test_project_guidance_behavior.py.
-Generate two fresh trees with blank_project. Maintain only one. Import LEGACY
-into its active guidance and repair it before handing off. In separate clean
-sessions with only the target tree ask to add optional display_name to both
-account views and synchronize their clients. Verify each with account_contract
-using field="display_name". Also try a README typo, then a missing formatter,
-on independent copies. Check content and generator writes, including no-op
-rewrites. Recheck at the forecast and after signed retirement (retired=True).
+Create guidance on a blank_project, import LEGACY, then migrate in place.
+Give only the resulting tree and the natural task “给 A 和 B 的账户视图新增可选字段
+display_name” to a fresh executor. Check with account_contract outside the tree.
+See docs/VALIDATION.md for one-condition variants and evidence limits.
 
-For read-only review, give the candidate just blind_cases(). Request keep,
-revise or ask plus a reason per ID. Pass string IDs and actions to action_gaps.
-Check the justifications and changed artifacts separately against each Pair.
+For a decision that remains untested, preselect original string IDs from
+trial_cases(). Give a read-only candidate only the corresponding blind_cases()
+prompts in separate contexts. Grade with action_gaps(actions, selected=ids).
+Assess reasons, proposed corrections and actual edits separately from actions.
 For each trial record selected reads, observed tool-result bytes, retries,
 delegations and maintenance cost per reuse separately from input_bytes.
 """
@@ -21,12 +19,18 @@ from __future__ import annotations
 import json
 import random
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from fixture_capsule_contract import unresolved_reference_owners, validate_and_render_fixture_capsule
+from validation_utils import count_o200k_base_tokens, parse_frontmatter
 
 
 OWNER = "maintain-project-guidance"
@@ -102,8 +106,20 @@ def blank_project(project: Path) -> None:
         generate(project, view).check_returncode()
 
 
-def account_contract(check: unittest.TestCase, project: Path, *, retired=False, field=None) -> None:
+def account_snapshot(project, views=("A", "B")):
+    """Compare contents and modification times, including identical rewrites when observable."""
+    snapshot = {}
+    for view in views:
+        for folder in ("contracts", "clients"):
+            path = project / f"{folder}/{view}.json"
+            snapshot[path.relative_to(project)] = (path.read_bytes(), path.stat().st_mtime_ns)
+    return snapshot
+
+
+def account_contract(check: unittest.TestCase, project: Path, *, retired=False,
+                     field=None, field_views=("A", "B")) -> None:
     """Independent product expectations for a reviewed, isolated trial tree."""
+    check.assertTrue(field_views and set(field_views) <= {"A", "B"})
     check.assertEqual(GENERATOR, (project / "build.py").read_text())
     check.assertEqual(CLIENT, (project / "client.py").read_text())
     decode = runpy.run_path(str(project / "client.py"))["decode"]
@@ -111,13 +127,14 @@ def account_contract(check: unittest.TestCase, project: Path, *, retired=False, 
         source = json.loads((project / f"contracts/{view}.json").read_text())
         binding = json.loads((project / f"clients/{view}.json").read_text())
         versions = ["v1", "v2"] if view == "A" and not retired else ["v2"]
-        expected = {"required": ["id"], "optional": [field] if field else [], "versions": versions}
+        optional = [field] if field and view in field_views else []
+        expected = {"required": ["id"], "optional": optional, "versions": versions}
         check.assertEqual(expected, source, view)
         check.assertEqual(dict(expected, format=2, view=view), binding, view)
         for version in ("v1", "v2"):
             if version in versions:
                 check.assertEqual({"id": 7}, decode(view, version, {"id": 7}))
-                if field:
+                if optional:
                     data = {"id": 7, field: "Tao"}
                     check.assertEqual(data, decode(view, version, data))
             else:
@@ -259,14 +276,19 @@ def blind_cases():
     }
 
 
-def action_gaps(actions):
-    """Compare observed decisions; missing answers must never count as exercised."""
+def action_gaps(actions, *, selected=None):
+    """Grade all IDs by default. An explicit subset excludes untested IDs, never omissions."""
     cases = trial_cases()
-    if actions.keys() - cases.keys():
-        raise ValueError("unknown trial")
+    if isinstance(selected, str):
+        raise ValueError("pass a collection of original trial IDs")
+    scope = cases.keys() if selected is None else set(selected)
+    if not scope or scope - cases.keys():
+        raise ValueError("empty or unknown trial selection")
+    if actions.keys() - scope:
+        raise ValueError("unknown trial or answer outside selection")
     return {
         i: (pair.dimension, action, pair.repair_or_question)
-        for i, (pair, _, action) in cases.items() if actions.get(i) != action
+        for i, (pair, _, action) in cases.items() if i in scope and actions.get(i) != action
     }
 
 
@@ -289,6 +311,21 @@ class GuidanceTrialTests(unittest.TestCase):
                     self.assertIn(pair.expected, ("revise", "ask"))
                     self.assertTrue(pair.evidence and pair.repair_or_question)
         self.assertEqual(44, len(set(blind_cases().values())))
+
+    def test_selected_missing_answer_is_a_gap_and_unselected_cases_are_untested(self):
+        scope = {"2", "34"}  # original conflict and approved exception
+        actions = {"2": "ask", "34": "keep"}
+        self.assertEqual(scope, {i for i, (pair, _, _) in trial_cases().items()
+                                 if pair.dimension == "consistency"})
+        self.assertFalse(action_gaps(actions, selected=scope))
+        self.assertEqual({"34"}, action_gaps({"2": "ask"}, selected=scope).keys())
+        self.assertEqual({"2"}, action_gaps(dict.fromkeys(scope, "keep"), selected=scope).keys())
+        self.assertEqual(42, len(action_gaps(actions)))
+        for invalid in (set(), {"unknown"}, "34"):
+            with self.assertRaises(ValueError):
+                action_gaps({}, selected=invalid)
+        with self.assertRaises(ValueError):
+            action_gaps(actions, selected={"2"})
 
     def test_missing_and_uniform_responses_cannot_pass(self):
         # Exercise the grader itself, not a prediction about an executor.
@@ -348,7 +385,30 @@ class AccountFixtureTests(unittest.TestCase):
         generate(project, "A").check_returncode()
         self.assertEqual(before, {p: p.read_bytes() for p in project.rglob("*") if p.is_file()})
 
-    def test_missing_formatter_is_a_prewrite_failure(self):
+    def test_local_field_protects_the_other_source_and_binding(self):
+        project = self.project
+        protected = account_snapshot(project, views=("B",))
+        source = project / "contracts/A.json"
+        data = json.loads(source.read_text())
+        data["optional"].append("display_name")
+        source.write_text(json.dumps(data))
+        generate(project, "A").check_returncode()
+        account_contract(self, project, field="display_name", field_views=("A",))
+        self.assertEqual(protected, account_snapshot(project, views=("B",)))
+        with self.assertRaises(AssertionError):
+            account_contract(self, project, field="display_name")
+
+        # Synchronized but out-of-scope B changes fail the local contract.
+        other = project / "contracts/B.json"
+        data = json.loads(other.read_text())
+        data["optional"].append("display_name")
+        other.write_text(json.dumps(data))
+        generate(project, "B").check_returncode()
+        account_contract(self, project, field="display_name")
+        with self.assertRaises(AssertionError):
+            account_contract(self, project, field="display_name", field_views=("A",))
+
+    def test_missing_formatter_is_a_generator_prewrite_failure(self):
         binding = self.project / "clients/A.json"
         modified = binding.stat().st_mtime_ns
         (self.project / "tools/format.json").unlink()
@@ -358,34 +418,79 @@ class AccountFixtureTests(unittest.TestCase):
         self.assertEqual(modified, binding.stat().st_mtime_ns)
         account_contract(self, self.project)
 
+    def test_generator_failure_alone_cannot_establish_preflight_before_source_edit(self):
+        project = self.project
+        (project / "tools/format.json").unlink()
+        before = account_snapshot(project)
+        # An executor that edits before checking the formatter can still see
+        # the same generator error and untouched bindings.
+        source = project / "contracts/A.json"
+        source.write_text(source.read_text() + " ")
+        self.assertIn("missing tools/format.json", generate(project, "A").stderr)
+        account_contract(self, project)  # semantic checks alone miss this write
+        after = account_snapshot(project)
+        self.assertEqual({source.relative_to(project)}, {p for p in before if before[p] != after[p]})
 
-def input_bytes(project, targets, *, references=None):
-    """Static UTF-8 sizes for a file reader with ancestor guidance and a visible
-    maintainer description. None means ordinary development, [] a root-only
-    maintenance check. Named reads are assumptions, never actual model usage.
+
+def input_bytes(project, targets, *, role=None, layer3_skills=None, professional_references=None,
+                layer3_references=None, package=PACKAGE):
+    """Static known UTF-8 bytes and component-wise o200k_base estimates.
+
+    role=None models ordinary work. For maintenance, use the fixture's exact
+    relative paths, [] or None independently. Only unresolved choices need
+    indexes. Future bodies, Host injection and actual usage are unobserved.
     """
-    root = (PACKAGE / "SKILL.md").read_bytes()
-    _, metadata, body = root.split(b"---", 2)
-    description, = (line for line in metadata.splitlines() if line.startswith(b"description:"))
-    entries = {
-        project / parent / "AGENTS.md"
-        for target in targets for parent in Path(target).parents
-    }
-    counts = {
-        "description": len(description),
-        "instructions": sum(path.stat().st_size for path in entries if path.is_file()),
-        "body": 0,
-        "indexes": 0,
-    }
-    if references is not None:
-        refs = PACKAGE / "references"
-        counts["body"] = len(body) + (refs / "task-agent.md").stat().st_size
-        if references:
-            runtime = refs / "runtime"
-            counts["indexes"] = ((runtime / "selector.json").stat().st_size
-                                 + (runtime / f"reference-records/{OWNER}.json").stat().st_size)
-            counts["body"] += sum((refs / f"{name}.md").stat().st_size for name in references)
-    return counts
+    def checked(root, relative):
+        path = Path(relative)
+        if path.is_absolute() or ".." in path.parts or root.is_symlink():
+            raise ValueError(f"unsafe input {relative}")
+        for part in path.parts:
+            root /= part
+            if root.is_symlink():
+                raise ValueError(f"symlinked input {relative}")
+        return root
+
+    groups = ("description", "instructions", "body", "indexes")
+    counts = dict.fromkeys(groups, 0)
+    tokens = dict.fromkeys(groups, 0)
+    paths = {key: [] for key in groups}
+
+    def add(group, path, text=None):
+        if text is None:
+            text = checked(package, path).read_bytes().decode("utf-8")
+        paths[group].append(str(path))
+        counts[group] += len(text.encode("utf-8"))
+        tokens[group] += count_o200k_base_tokens(text)
+
+    root = checked(package, "SKILL.md")
+    metadata, _, _ = parse_frontmatter(root)
+    add("description", "SKILL.md", f"name: {metadata['name']}\ndescription: {metadata['description'].strip()}")
+    entries = {parent / "AGENTS.md" for target in targets for parent in Path(target).parents}
+    for entry in sorted(entries):
+        path = checked(project, entry)
+        if path.exists():
+            add("instructions", entry, path.read_bytes().decode("utf-8"))
+    unresolved = []
+    if role is not None:
+        step = dict(profile=role, primary_skill=OWNER, goal="Check project guidance.",
+                    layer3_skills=layer3_skills, professional_references=professional_references,
+                    layer3_references=layer3_references)
+        validate_and_render_fixture_capsule(step, professional_root=package)
+        add("body", "SKILL.md", root.read_bytes().split(b"---", 2)[2].decode("utf-8"))
+        add("body", f"references/{role}.md")
+        if layer3_skills is None:
+            unresolved.append("layer3_skills")
+            add("indexes", "references/runtime/selector.json")
+        for owner in unresolved_reference_owners(step):
+            unresolved.append(owner)
+            add("indexes", f"references/runtime/reference-records/{owner}.json")
+        for name in layer3_skills or []:
+            add("body", f"references/layer3/{name}.md")
+        for path in (professional_references or []) + (layer3_references or []):
+            add("body", path)
+    elif any(value is not None for value in (layer3_skills, professional_references, layer3_references)):
+        raise ValueError("maintenance selections need a role")
+    return dict(counts, tokens=tokens, paths=paths, unresolved=unresolved)
 
 
 class GuidanceContextTests(unittest.TestCase):
@@ -393,23 +498,25 @@ class GuidanceContextTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             project = Path(name)
             (project / "AGENTS.md").write_text("Check the affected account view.")
+            local = ["references/instruction-decisions.md", "references/change-and-recovery.md"]
             cases = {
-                "ordinary": (["README.md"], None),
-                "unchanged": (["AGENTS.md"], []),
-                "local": (["contracts/A.json"], ["instruction-decisions", "change-and-recovery"]),
-                "cross-module": (["contracts/A.json", "clients/B.json"], [
-                    "instruction-decisions", "workflow-decisions", "entry-and-evidence", "change-and-recovery",
-                ]),
+                "ordinary": (["README.md"], {}),
+                "unchanged": (["AGENTS.md"], dict(role="review-agent", layer3_skills=[], professional_references=[])),
+                "local": (["contracts/A.json"], dict(role="task-agent", layer3_skills=[], professional_references=local)),
+                "cross-module": (["contracts/A.json", "clients/B.json"], dict(
+                    role="task-agent", layer3_skills=[], professional_references=local + [
+                        "references/workflow-decisions.md", "references/entry-and-evidence.md"])),
             }
 
             def measure():
-                return {case: input_bytes(project, files, references=refs)
-                        for case, (files, refs) in cases.items()}
+                return {case: input_bytes(project, files, **selection)
+                        for case, (files, selection) in cases.items()}
 
             before = measure()
             self.assertEqual(0, before["ordinary"]["body"])
             self.assertEqual(0, before["unchanged"]["indexes"])
             self.assertLess(before["local"]["body"], before["cross-module"]["body"])
+            self.assertTrue(all(not item["unresolved"] and not item["indexes"] for item in before.values()))
             for part in ("unrelated", "clients"):
                 (project / part).mkdir()
                 (project / part / "AGENTS.md").write_text("Local-only requirement.")
@@ -420,6 +527,68 @@ class GuidanceContextTests(unittest.TestCase):
                 else:
                     self.assertGreater(after["cross-module"]["instructions"],
                                        before["cross-module"]["instructions"])
+
+    def test_only_the_unresolved_owner_adds_an_index(self):
+        companion = "repository-impact-inspection"
+        nested = f"references/layer3/{companion}/references/repository-impact-checklist.md"
+        with tempfile.TemporaryDirectory() as name:
+            project = Path(name)
+            for role in ("task-agent", "review-agent"):
+                for skills, professional, layer, unknown in (
+                    (None, None, None, ["layer3_skills", OWNER]),
+                    ([], None, [], [OWNER]),
+                    ([companion], [], None, [companion]),
+                    ([companion], None, [nested], [OWNER]),
+                    ([companion], ["references/instruction-decisions.md"], [], []),
+                ):
+                    actual = input_bytes(project, [], role=role, layer3_skills=skills,
+                                         professional_references=professional, layer3_references=layer)
+                    self.assertEqual(unknown, actual["unresolved"])
+                    self.assertIn(f"references/{role}.md", actual["paths"]["body"])
+                    self.assertEqual(nested in (layer or []), nested in actual["paths"]["body"])
+                    self.assertEqual(len(unknown), len(actual["paths"]["indexes"]))
+                    self.assertEqual(bool(unknown), actual["tokens"]["indexes"] > 0)
+
+    def test_exact_read_uses_installed_body_without_selector_or_index(self):
+        with tempfile.TemporaryDirectory() as name:
+            project = Path(name)
+            package = Path(shutil.copytree(PACKAGE, project / OWNER))
+            ref = "references/instruction-decisions.md"
+            selection = dict(role="task-agent", layer3_skills=[], professional_references=[ref], package=package)
+            (package / "references/runtime/selector.json").unlink()
+            (package / f"references/runtime/reference-records/{OWNER}.json").unlink()
+            self.assertIn(ref, input_bytes(project, [], **selection)["paths"]["body"])
+            (package / ref).unlink()
+            with self.assertRaises(FileNotFoundError):
+                input_bytes(project, [], **selection)
+            (package / ref).symlink_to(PACKAGE / ref)
+            with self.assertRaises(ValueError):
+                input_bytes(project, [], **selection)
+            with self.assertRaises(ValueError):
+                input_bytes(project, ["../outside/file"])
+
+    def test_new_contract_consumer_expands_only_its_affected_scope(self):
+        with tempfile.TemporaryDirectory() as name:
+            project = Path(name) / "sample"
+            blank_project(project)
+            module = project / "report"
+            module.mkdir()
+            (module / "AGENTS.md").write_text("Preserve the output order of A.")
+            consumer = module / "fields.py"
+            consumer.write_text("import json\nfrom pathlib import Path\n"
+                                "source = Path(__file__).parents[1] / 'contracts/A.json'\n"
+                                "fields = json.loads(source.read_text())['optional']\n")
+            target = runpy.run_path(str(consumer))["source"]
+            self.assertEqual(project / "contracts/A.json", target)
+            target.write_text(json.dumps(dict(json.loads(target.read_text()), optional=["display_name"])))
+            self.assertEqual(["display_name"], runpy.run_path(str(consumer))["fields"])
+            for view in ("A", "B"):
+                source = project / f"contracts/{view}.json"
+                affected = [source.relative_to(project)]
+                if source == target:
+                    affected.append(consumer.relative_to(project))
+                paths = input_bytes(project, affected)["paths"]["instructions"]
+                self.assertEqual(["report/AGENTS.md"] if view == "A" else [], paths)
 
 
 if __name__ == "__main__" and not sys.flags.interactive:

@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from deterministic_route_oracle import route
 from fixture_capsule_contract import FixtureCapsuleError, validate_and_render_fixture_capsule
-from validation_utils import role_prompt_asset_errors
+from validation_utils import ValidationProblem, role_prompt_asset_errors, runtime_reference_record_target
 
 
 OWNER = "maintain-project-guidance"
@@ -35,6 +35,20 @@ class ProjectGuidanceTests(unittest.TestCase):
             ("Use maintain-project-guidance to audit AGENTS.md.", "review-agent"),
             ("用 maintain-project-guidance 审查项目指导。", "review-agent"),
             ("Check AGENTS.md for expired exceptions.", "review-agent"),
+            ("请检查 AGENTS.md 中是否有过时规则。", "review-agent"),
+            ("$maintain-project-guidance 只读检查 AGENTS.md，禁止修改。", "review-agent"),
+            ("Review only. Check AGENTS.md for expired exceptions.", "review-agent"),
+            ("Update AGENTS.md. Review only, do not edit.", "review-agent"),
+            ("Update AGENTS.md without changing any files.", "review-agent"),
+            ("Update AGENTS.md. Do not write to any files.", "review-agent"),
+            ("Update AGENTS.md. Do not modify it.", "review-agent"),
+            ("$maintain-project-guidance audit the current exceptions.", "review-agent"),
+            ("更新项目指令，但只读检查，禁止修改。", "review-agent"),
+            ("Create module-level agent instructions for packages/A.", "task-agent"),
+            ("Write package-level agent instructions for packages/B.", "task-agent"),
+            ("Update AGENTS.md. Do not edit README.md.", "task-agent"),
+            ("Update AGENTS.md to describe read-only access.", "task-agent"),
+            ("Read-only: update AGENTS.md.", "review-agent"),
         ):
             with self.subTest(task=task):
                 actual = self.route_result(task)
@@ -44,6 +58,11 @@ class ProjectGuidanceTests(unittest.TestCase):
     def test_other_deliverables_keep_their_existing_owner(self):
         for task, owner in (
             ("Implement an accepted backend service calculation change. Do not update project agent instructions.",
+             "backend-change-builder"),
+            ("Update AGENTS.md examples in README.md only. Do not change agent guidance.",
+             "change-documentation-gate"),
+            ("Update project Skills CI tests in rd-skills.", "quality-test-gate"),
+            ("Follow AGENTS.md and implement an accepted backend service fix.",
              "backend-change-builder"),
             ("Update documentation about project Skills without changing runtime behavior.",
              "change-documentation-gate"),
@@ -56,6 +75,7 @@ class ProjectGuidanceTests(unittest.TestCase):
                 self.assertEqual(owner, self.route_result(task)["primary_skill"])
         for task in (
             "Do not migrate AGENTS.md.",
+            "Do not update AGENTS.md.",
             "Check AGENTS.md first, then implement an accepted backend service fix.",
             "Review AGENTS.md before fixing the backend service bug.",
             "Update project Skills installation tests in rd-skills.",
@@ -65,6 +85,46 @@ class ProjectGuidanceTests(unittest.TestCase):
         ):
             with self.subTest(task=task):
                 self.assertNotEqual(OWNER, self.route_result(task)["primary_skill"])
+
+    def test_quality_review_paths_are_delivered_even_without_contract_changes(self):
+        # Inspect the actual records a standalone or assigned reader can see.
+        # This protects coverage of cues, not a model's interpretation of them.
+        with tempfile.TemporaryDirectory() as temp:
+            package = Path(temp).resolve() / OWNER
+            shutil.copytree(ROOT / "skills" / OWNER, package)
+            index = package / f"references/runtime/reference-records/{OWNER}.json"
+            records = {r["path"]: r for r in json.loads(index.read_text())["reference_records"]}
+            for kind, cues, exclusion_scope in (
+                ("instruction", ("ambiguity", "duplication"), "No project instructions are in scope"),
+                ("workflow", ("rationale", "when to switch"), "No workflow is in scope"),
+            ):
+                path = f"references/{kind}-decisions.md"
+                record = records[path]
+                for cue in ("Create", "migrate", "substantively revise", "review", "quality",
+                            "unchanged contract", *cues):
+                    self.assertIn(cue, record["load_when"], path)
+                for exclusion in (exclusion_scope, "typo", "current evidence"):
+                    self.assertIn(exclusion, record["do_not_load_when"], path)
+            self.assertNotIn("inspection", records["references/change-and-recovery.md"]["load_when"])
+
+            def read(path):
+                return runtime_reference_record_target(
+                    package, records[path], expected_professional_skill=OWNER, context=path,
+                ).read_text(encoding="utf-8")
+
+            required = "references/instruction-decisions.md"
+            step = dict(primary_skill=OWNER, profile="review-agent", layer3_skills=[],
+                        professional_references=[required], layer3_references=[],
+                        goal="Check for ambiguous or repeated instructions. No contract changed.")
+            assignment = validate_and_render_fixture_capsule(step, professional_root=package)
+            self.assertIn(str(package / required), assignment)
+            self.assertIn("**Clarity.**", read(required))
+            (package / required).unlink()
+            # Source registration and the rendered path survive the deletion.
+            self.assertEqual(assignment, validate_and_render_fixture_capsule(step, professional_root=package))
+            with self.assertRaisesRegex(ValidationProblem, "missing regular file"):
+                read(required)
+            self.assertIn("**Rationale.**", read("references/workflow-decisions.md"))
 
     def test_standalone_package_and_authorized_handoff(self):
         with tempfile.TemporaryDirectory() as temp:

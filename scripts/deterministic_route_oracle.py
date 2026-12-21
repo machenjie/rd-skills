@@ -4517,42 +4517,57 @@ def _explicit_absence_or_unchanged(text: str) -> bool:
 
 
 def _project_guidance_role(text: str) -> str | None:
-    """Recognize guidance as the deliverable in deterministic routing fixtures."""
+    """Bind positive requests to the deliverable, then apply write limits."""
     invocation = re.match(
         r"^(?:please |请)?(?:use |invoke |使用\s*|用\s*)?\$?maintain-project-guidance"
-        r"(?=$|[\s:：,.!])(?: to |[\s:：,.!]*)", text,
+        r"(?=$|[\s:：,，.!])(?: to |[\s:：,，.!]*)", text,
     )
     if invocation:
         text = text[invocation.end():]
-        if not text:
-            return "task-agent"
-    request = re.match(
-        r"^(?:please )?(?P<action>create|write|update|maintain|migrate|repair|audit|review|check) "
-        r"(?:(?:the|our|this|existing|current|a|an) )*"
-        r"(?:agents\.md|(?:project|repository|repo)(?:'s)? (?:agent |coding agent )?"
-        r"(?:guidance|instructions|skills?)|(?:project-local|local) skills?)\b",
-        text,
+    target = (
+        r"(?:agents\.md(?![a-z0-9])|(?:project|repository|repo|(?:module|package)[- ]level)"
+        r"(?:'s)? (?:agent |coding agent )?(?:guidance|instructions|skills?)\b|"
+        r"(?:project-local|local) skills?\b|agent (?:guidance|instructions)\b|"
+        r"(?:本|当前|这个)?(?:项目|仓库|模块)(?:的)?\s*(?:agent|智能体)?\s*"
+        r"(?:指导|指令|本地技能|本地\s*skills?))"
     )
-    if request:
-        remainder = text[request.end():]
+    # A prohibition alone is not an assignment. A restriction on a different
+    # file must not turn a requested guidance edit into an audit.
+    read_only = re.search(
+        r"(?:^|[.,;:!?]\s*|\bbut )read[- ]only\b|"
+        r"\b(?:(?:review|audit) only|only (?:review|audit)|no edits?)\b|只读|仅(?:检查|审查)|"
+        r"(?:\b(?:do not|don't) (?:edit|modify|update|change|write(?: to)?)\b|"
+        r"\bwithout (?:editing|modifying|updating|changing|writing(?: to)?)\b|"
+        r"(?:禁止|不要|不得)(?:修改|更新|写入))\s*(?:the )?"
+        rf"(?={target}|(?:it|them|anything|(?:any|this|that) files?)\b|$|[.,;!?，。；])", text,
+    )
+    for clause in re.split(r"[。；！？]|[.!?;](?=\s|$)|\bbut\b|(?<=only)[,:]", text):
+        clause = clause.strip()
+        request = re.match(
+            r"(?:please |请)?(?:帮我)?(?:read[- ]only |只读|仅)?"
+            r"(?:(?P<audit>audit|review|check|inspect|审查|检查|审计)|"
+            r"create|write|update|maintain|migrate|repair|revise|创建|编写|维护|更新|迁移|修订)"
+            r"\s*(?:(?:the|our|this|existing|current|a|an|only) )*", clause,
+        )
+        if not request:
+            continue
+        obj = clause[request.end():]
+        match = re.match(target, obj)
+        if not match and not (invocation and request["audit"]):
+            continue
+        remainder = obj[match.end():] if match else obj
         if re.match(
-            r" (?:package|installation|installer|generator|documentation|parser|loader|validator|tests?|"
-            r"for (?:end users|customers|operators)|in (?:the )?readme)\b", remainder,
+            r"(?:package|installation|installer|generator|documentation|parser|loader|validator|"
+            r"(?:ci |regression )?tests?|for (?:end users|customers|operators)|"
+            r"(?:examples? )?in (?:the )?(?:readme|docs|documentation)|readme)\b|"
+            r"说明|文档|生成器|安装器|测试|后|[，, ]*(?:再|然后)", remainder.lstrip(),
         ):
-            return None
-        if request["action"] in {"audit", "review", "check"}:
-            if re.match(r"[,; ]+(?:first|before|then|and then)\b", remainder):
-                return None
-            return "review-agent"
+            continue
+        if request["audit"] and re.match(r"[,; ]+(?:first|before|then|and then)\b", remainder):
+            continue
+        return "review-agent" if read_only or request["audit"] else "task-agent"
+    if invocation and not text:
         return "task-agent"
-    chinese = re.match(
-        r"^(?:请)?(?:帮我)?(创建|编写|维护|更新|迁移|修订|审查|检查|审计)\s*"
-        r"(?:本|当前|这个)?(?:项目|仓库)(?:的)?\s*(?:agent|智能体)?\s*"
-        r"(?:指导|指令|本地技能|本地\s*skills?)"
-        r"(?!说明|文档|生成器|安装器|测试|后|[，, ]*(?:再|然后))", text,
-    )
-    if chinese:
-        return "review-agent" if chinese[1] in {"审查", "检查", "审计"} else "task-agent"
     return None
 
 
@@ -7275,6 +7290,7 @@ _TASK_ACTION_PREFIX_RE = re.compile(
 _TEST_VALIDATION_TASK_OBJECT_SIGNALS = (
     "regression test",
     "regression tests",
+    "ci tests",
     "test proof",
     "test coverage",
     "validation freshness",
@@ -9979,9 +9995,12 @@ def _implementation_failure_layers(
     for scope in scopes:
         follows_symptom = previous_symptom
         previous_symptom = False
-        if _documentation_only(scope) or re.search(
-            r"\b(?:typo|label|wording|docs|documentation|comments?|background context|inventory|release notes)\b",
-            scope,
+        # Exclude edits to copy itself, not a component whose name includes
+        # a copy noun (e.g. a label renderer or a documentation exporter).
+        subject = re.split(r"\b(?:for|about|in|of|on|with|describing)\b", scope, maxsplit=1)[0]
+        if re.search(
+            r"\b(?:typo|label(?: text)?|wording|copy|docs|documentation|guide|help text|comments?|"
+            r"background context|inventory|release notes)(?: only)?$", subject.rstrip(),
         ):
             continue
         previous_symptom = bool(re.search(
@@ -15953,7 +15972,12 @@ def _route_impl(
         )
 
     documentation_change = (
-        (
+        re.match(
+            r"^(?:please )?(?:edit|revise|update|write) (?:the )?"
+            r"(?:[\w. -]+ examples? in (?:the )?)?readme(?:\.md)?(?: only)?(?:[.!;]|$)",
+            text,
+        ) is not None
+        or (
             all(
                 signal in text
                 for signal in (

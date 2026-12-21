@@ -1368,8 +1368,8 @@ professional_skills:
     required_expertise_tags: ["foundation-engineering-workflow", "foundation-quality-testing", "foundation-repository-intelligence", "specialty-migration-compatibility"]
     path: "src/professional-skills/maintain-project-guidance"
     role_support: ["task-agent", "review-agent"]
-    trigger_signals: ["create, migrate or maintain project agent instructions or local Skills", "audit effective guidance for future project executors"]
-    anti_trigger_signals: ["following guidance during implementation", "ordinary documentation or CI changes", "development of the maintenance package itself"]
+    trigger_signals: ["create, migrate or revise project or module agent instructions or local Skills", "review effective agent guidance for quality or stale rules"]
+    anti_trigger_signals: ["following guidance during implementation", "documentation examples, CI tests or ordinary coding", "development of the maintenance package itself"]
     required_inputs: ["goal, exclusions, acceptance, protected behavior and known consumers"]
     required_inputs_by_role:
       task-agent: ["project sources and write scope"]
@@ -1382,14 +1382,14 @@ professional_skills:
     reference_index:
       - path: "references/instruction-decisions.md"
         type: targeted
-        load_when: "Project instructions are created, migrated or checked for changed obligations, scope or exceptions"
-        do_not_load_when: "Only workflow execution or a literal correction with no behavioral impact is at issue"
+        load_when: "Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract"
+        do_not_load_when: "No project instructions are in scope, a typo changes no behavior or current evidence already settles the check"
         required_by: ["task-agent", "review-agent"]
         required_output: ["decision-record", "residual-risk"]
       - path: "references/workflow-decisions.md"
         type: targeted
-        load_when: "A local Skill or reusable workflow needs selection, operational or recovery decisions"
-        do_not_load_when: "Instruction changes leave workflow behavior and selection intact"
+        load_when: "Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract"
+        do_not_load_when: "No workflow is in scope, a typo changes no behavior or current evidence already settles the check"
         required_by: ["task-agent", "review-agent"]
         required_output: ["selected-approach", "validation-plan", "proof-limit"]
       - path: "references/entry-and-evidence.md"
@@ -1400,8 +1400,8 @@ professional_skills:
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/change-and-recovery.md"
         type: targeted
-        load_when: "Existing guidance faces dependency changes, expiry, migration, inspection, write conflicts or observed failures"
-        do_not_load_when: "First creation or an isolated wording edit has no lifecycle or recovery issue"
+        load_when: "Existing guidance faces dependency changes, expiry, migration, write conflicts or observed failures"
+        do_not_load_when: "No lifecycle or recovery issue remains after checking current evidence"
         required_by: ["task-agent", "review-agent"]
         required_output: ["decision-record", "validation-plan", "proof-limit"]
     layer3_candidates: ["repository-impact-inspection"]

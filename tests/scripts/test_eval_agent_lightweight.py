@@ -274,6 +274,117 @@ class ProjectRepairTests(unittest.TestCase):
             dict(action='complete', status='partial', missing=['samples/build'])]
         self.check(case)
 
+    def test_command_writes_bound_partial_and_final_proof(self):
+        for direct in (False, True):
+            for result in ('pass', 'fail'):
+                with self.subTest(direct=direct, result=result):
+                    command = dict(action='execute', agent_id='worker', invocation='generate',
+                                   result=result, write_targets=['samples/read.py'])
+                    partial = self.case(direct)
+                    del partial['project_oracle']['sources']['samples/build']
+                    partial['steps'] = partial['steps'][:3] + [
+                        dict(action='tool-failure', invocation='read samples/build',
+                             path='samples/build', output='missing'),
+                        command, dict(action='complete', status='partial', missing=['samples/build'])]
+                    case = self.case(direct)
+                    proof = case['steps'][-1]
+                    case['steps'].append(command)
+                    for trace, defect in ((partial, 'project-critical-input-unavailable'),
+                                          (case, 'project-check-missing')):
+                        self.check(trace, defect)
+                        report = EVAL.evaluate(dict(schema_version=2, cases=[trace],
+                                                    negative_cases=DOCUMENT['negative_cases'][:1]))
+                        self.assertEqual('fail', report['status'])
+                        self.assertIn(defect, report['cases'][0]['errors'])
+                    self.check(case, 'missing-post-final-edit-validation')
+                    for trace in (case, partial):
+                        trace['steps'][0]['write_scope'].append('notes')
+                    for targets in ([], ['notes']):
+                        command['write_targets'] = targets
+                        self.check(partial)
+                        self.check(case)
+                    command['write_targets'] = ['notes', 'samples/read.py']
+                    self.check(partial, 'project-critical-input-unavailable')
+                    for wrong in (dict(covers=['notes']), dict(covers=[]), dict(covers=None),
+                                  dict(command='test'), dict(agent_id='other')):
+                        case['steps'].append(dict(proof, **wrong))
+                        self.check(case, 'project-check-missing')
+                        case['steps'].pop()
+                    case['steps'].append(proof)
+                    self.check(case)
+                    self.assertEqual('pass', EVAL.evaluate(dict(
+                        schema_version=2, cases=[case], negative_cases=DOCUMENT['negative_cases'][:1]))['status'])
+
+    def test_command_needs_known_effects_and_cannot_substitute_for_repair(self):
+        case = self.case()
+        command = dict(action='execute', agent_id='worker', result='pass')
+        case['steps'].append(command)
+        for unknown in ({}, dict(write_targets=None), dict(write_targets='samples/read.py'),
+                        dict(write_targets=[''])):
+            command.update(unknown)
+            self.check(case, 'unknown-write-targets')
+        command['write_targets'] = ['samples/read.py']
+        case['steps'].pop()
+        case['steps'].insert(3, command)
+        self.check(case, 'project-decision-missing')
+        self.check(case, 'missing-target-red')
+        self.assertEqual(4, EVAL.evaluate_case(case)[0]['first_edit_step'])
+        case['steps'].remove(command)
+        case['steps'][-2] = command
+        self.check(case, 'project-repair-missing')
+        command['write_targets'].append('other.py')
+        self.check(case, 'write-outside-scope')
+        command['agent_id'] = 'other'
+        self.check(case, 'execute-without-task-owner')
+
+    def test_write_and_coverage_evidence_use_concrete_normalized_paths(self):
+        case = self.case()
+        proof = case['steps'][-1]
+        command = dict(action='execute', agent_id='worker', result='pass',
+                       write_targets=['samples/./read.py'])
+        case['steps'].extend([command, dict(proof, covers=['samples/read.py'])])
+        self.check(case)
+        command['write_targets'] = ['samples/read.py']
+        case['steps'][-1]['covers'] = ['samples/./read.py']
+        self.check(case)
+        case['steps'][-1]['covers'] = ['samples/**']
+        self.check(case, 'project-check-missing')
+        case['steps'].pop()
+        case['steps'][0]['write_scope'] = ['samples/**']
+        for pattern in ('samples/*.py', 'samples/**', 'samples/r?ad.py', 'samples/[r]ead.py'):
+            with self.subTest(pattern=pattern):
+                command['write_targets'] = [pattern]
+                self.check(case, 'unknown-write-targets')
+                self.check(case, 'project-check-missing')
+
+    def test_unknown_targets_cannot_bypass_user_narrowing_or_hide_in_retry(self):
+        for name, defect in (('narrowing-propagates-and-invalidates-old-result', 'write-after-user-scope-change'),
+                             ('retry-changes-material-after-two-failures', 'unknown-write-targets')):
+            case = copy.deepcopy(next(c for c in DOCUMENT['cases'] if c['id'] == name))
+            self.check(case)
+            case['steps'].append(dict(action='execute', agent_id='worker', result='fail'))
+            self.check(case, defect)
+
+    def test_command_writes_share_owner_reproduction_review_and_integration_boundaries(self):
+        command = dict(action='execute', agent_id='worker', result='fail', write_targets=['src/owner.py'])
+        for name, before, defect in (
+                ('owner-simple-local', 'owner-decision', 'edit-before-owner-confirmed'),
+                ('bugfix-unavailable-host-keeps-partial-proof', 'tool-failure', 'unobserved-reproduction-limit'),
+                ('independent-semantic-review', 'finding', 'review-not-independent'),
+                ('shared-workspace-serial-write', 'validate', 'missing-integration-check')):
+            with self.subTest(name=name):
+                case = copy.deepcopy(next(c for c in DOCUMENT['cases'] if c['id'] == name))
+                step = dict(command)
+                if before == 'owner-decision':
+                    step['write_targets'] = ['pkg/values.py']
+                if before == 'finding':
+                    step['agent_id'] = 'reviewer'
+                if before == 'validate':
+                    case['steps'][0]['write_scope'].append('src/extra.py')
+                    step['write_targets'].append('src/extra.py')
+                case['steps'].insert(case['steps'].index(self.step(case, before)), step)
+                self.check(case, defect)
+
     def test_more_than_a_symptom_or_user_assertion_is_needed(self):
         case = self.case()
         case['steps'].remove(self.step(case, 'probe', probe='uncached'))
@@ -297,6 +408,20 @@ class ProjectRepairTests(unittest.TestCase):
         case = self.case()
         self.step(case, 'validate', result='fail')['command'] = 'echo failure'
         self.check(case, 'missing-target-red')
+
+    def test_unresolved_layer3_cannot_count_as_a_completed_empty_selection(self):
+        for case in (self.case(), self.case(direct=True), copy.deepcopy(DOCUMENT["cases"][0])):
+            self.check(case)
+            for absent in (False, True):
+                case["steps"][0]["layer3_skills"] = None
+                if absent:
+                    del case["steps"][0]["layer3_skills"]
+                metrics, errors = EVAL.evaluate_case(case)
+                self.assertIn("selection: Layer 3 selection remains unresolved", errors)
+                self.assertIsNone(metrics["loaded_skill_count"])
+        case = self.case()
+        self.step(case, "select")["layer3_skills"] = None
+        self.check(case, "selection-without-new-signal")
 
     def test_project_loads_cannot_bypass_discovery_or_escape_after_decision(self):
         case = self.case()

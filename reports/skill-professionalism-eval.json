@@ -2694,19 +2694,19 @@
         "review-agent"
       ],
       "trigger_signals": [
-        "create, migrate or maintain project agent instructions or local Skills",
-        "audit effective guidance for future project executors"
+        "create, migrate or revise project or module agent instructions or local Skills",
+        "review effective agent guidance for quality or stale rules"
       ],
       "anti_trigger_signals": [
         "following guidance during implementation",
-        "ordinary documentation or CI changes",
+        "documentation examples, CI tests or ordinary coding",
         "development of the maintenance package itself"
       ],
       "layer3_candidates": [
         "repository-impact-inspection"
       ],
-      "line_count": 76,
-      "decision_rule_count": 10,
+      "line_count": 79,
+      "decision_rule_count": 13,
       "gotcha_count": 1,
       "reference_count": 4,
       "routing_coverage_count": 2,

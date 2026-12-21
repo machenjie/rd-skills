@@ -82,7 +82,7 @@
     },
     "max_duplicate_rule_token_ratio": 0.0,
     "duplicate_rule_token_ratio_margin": 0.03,
-    "max_discovery_metadata_tokens": 1342,
+    "max_discovery_metadata_tokens": 1350,
     "loaded_layer3_reference_count": 5,
     "measured_layer3_reference_component_count": 20,
     "loaded_layer3_reference_logical_ids": [
