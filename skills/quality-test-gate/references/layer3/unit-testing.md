@@ -19,11 +19,11 @@ Prove local observable behavior through deterministic seams, faithful doubles, s
 
 ## Anti-Patterns
 
-- Call an ordinary behavior test a regression guard without an accepted prior failure, or claim known-failure coverage without reproducing its mechanism.
-- Couple tests to private structure so a behavior-preserving refactor invalidates the evidence.
-- Retry or quarantine leaked-state failures, or promote a green unit command to system proof.
+- Label an ordinary behavior test a regression guard without an accepted prior failure, or claim known-failure coverage without reproducing its trigger.
+- Couple tests to private structure so behavior-preserving refactors break proof.
+- Quarantine leaked-state failures or promote a green unit command to system proof.
 
 ## Stop Conditions
 
-Escalate when behavior or invariants are unclear, the causal failure cannot be represented locally, a required seam lacks an owner, or the double cannot preserve material boundary semantics. Also escalate when cleanup can contaminate other evidence or the claim depends on a real integration outside unit scope.
+Escalate unclear behavior or invariants, unrepresentable causal failures, unowned seams, or unfaithful doubles. Escalate cleanup that can contaminate other evidence or claims requiring real integration outside unit scope.
 

@@ -17,7 +17,7 @@ Use this evidence-pattern Reference only when a compatibility claim needs curren
 
 - Strong evidence inspects current contracts, consumers, generated artifacts, telemetry, migration/config paths, tests, freshness, and proof limits.
 - Record weak or missing local-only searches, docs-only removal, schema-only diffs, happy-path fixtures, stale reports, absent matrices, rollback gaps, unknown consumers, or ownerless claims instead of treating them as closure.
-- Record evidence as invalid when a supported old reader or promised rollback cannot interpret new state, a retained strict consumer fails required unknown handling, or a breaking change contradicts its authorized version class. A retired or explicitly unsupported direction is a declared limit, not a claim of compatibility.
+- Record evidence as invalid when a supported old reader or promised rollback cannot interpret new state. Also mark it invalid when a retained strict consumer fails unknown handling or a breaking change contradicts its authorized version class. A retired or explicitly unsupported direction is a declared limit, not a claim of compatibility.
 - For telemetry, registry, flag, migration, notification, or rollback actions, record owner, scope, permission, dry-run/staging proof, stop, recovery, and redaction.
 
 ## Anti-Patterns

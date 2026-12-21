@@ -33,10 +33,10 @@ Define task grouping, labels, canonical content ownership, findability, visibili
 
 ## Anti-Patterns
 
-- The navigation tree mirrors database or service structure while actor tasks and vocabulary remain unexamined.
-- Content is copied across surfaces without a canonical owner, freshness contract, or archive and deletion behavior.
-- Hidden or locked presentation is used as an authorization rule or selected by convention without current role evidence.
-- One role, locale, channel, or observed discovery path is generalized to every actor and entry condition.
+- Mirror database or service trees in navigation without examining actor tasks and vocabulary.
+- Copy content across surfaces without a canonical owner, freshness contract, or archive/deletion behavior.
+- Treat hidden or locked presentation as authorization without current role evidence.
+- Generalize one role, locale, channel, or discovery path to every actor and entry condition.
 
 ## Stop Conditions
 

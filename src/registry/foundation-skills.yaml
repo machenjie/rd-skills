@@ -309,7 +309,8 @@ foundation_skills:
     anti_trigger_signals: ["no task-local acceptance standard definition decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
     output_contract:
-      - "acceptance-standard decision with per-criterion condition/action/result, rejection or pass-fail condition, evidence/validator mapping and freshness, missing/stale disposition, decision owner, proof limits, residual-risk owner, and material release consequence"
+      - "acceptance-standard criteria with condition, action, expected result, pass-fail rejection rule, and decision owner"
+      - "verification mapping with evidence freshness, missing/stale disposition, proof limits, residual-risk owner, and release consequence"
       - "boundary statement that criterion readiness does not establish implementation correctness or release readiness; current proof judgment remains with `quality-test-gate` or the applicable specialist gate"
     escalation_signals: ["Vague acceptance standards make done subjective and difficult to test"]
     reference_index:
@@ -3185,7 +3186,9 @@ foundation_skills:
       matcher_evidence: [actual-engineering-brief, binding-verified, acceptance-accepted, high-risk-review, runtime-choice-open]
       negative_families: [lexical-near-miss, explicit-anti-or-adjacent, alternate-professional-owner, artifact-authority-invalid]
     required_inputs: ["hard workload semantic platform deployment safety and support constraints", "current approved runtime and feasible runtime candidates", "concurrency memory ecosystem toolchain lifecycle FFI migration exit and representative evidence"]
-    output_contract: ["language-runtime decision with selected candidate, rejected alternatives, hard-constraint evidence, workload and semantic fit, concurrency, memory, lifecycle, ecosystem, deployment, FFI, migration, rollback, exit, specialist routes, proof limits, residual risk, and unresolved owner"]
+    output_contract:
+      - "language-runtime decision with selected and rejected candidates, hard-constraint evidence, semantic/concurrency/memory fit, ecosystem, and deployment/migration/exit plan"
+      - "cross-runtime FFI/coexistence obligations, specialist routes, proof limits, residual risk, and unresolved owner"
     escalation_signals: ["A runtime choice can hide boundary-validation scheduler memory lifecycle build-lane supply-chain FFI or retirement risk"]
     reference_index:
       - path: "references/benchmarks-and-patterns.md"

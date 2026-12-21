@@ -8,7 +8,7 @@ Define job identity, acceptance and commit boundaries, lifecycle, scheduling, co
 
 ## High-Value Rules
 
-- **Define logical job identity and authority.** Bind task meaning to tenant or subject, inputs, version, initiator, deduplication scope, and which current source may create, cancel, retry, or inspect the work.
+- **Define logical job identity and authority.** Bind task meaning to tenant or subject, inputs, version, initiator, and deduplication scope. Name the authoritative source allowed to create, cancel, retry, or inspect work.
 - **Coordinate acceptance with durable intent.** Map crashes before and after request response, job record, enqueue, business effect, progress update, and acknowledgement so accepted work cannot disappear silently or execute twice.
 - **Model lifecycle and unknown outcomes.** Define queued, leased or running, blocked, cancelling, completed, failed, exhausted, and repair states only where semantics differ, including stale leases and lost worker responses.
 - **Bound concurrency and scheduling.** Derive worker, tenant, key, dependency, priority, fairness, deadline, and overlap controls from current side effects, capacity, and ordering requirements.

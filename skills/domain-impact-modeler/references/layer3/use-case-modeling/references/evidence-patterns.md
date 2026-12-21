@@ -28,4 +28,6 @@ Use this reference when use-case closure depends on current repository inspectio
 
 ## Blocking Conditions
 
-Block closure when actors and goals span multiple use cases, a required precondition gate is unenforced or a material prerequisite/assumption lacks source and ownership, postconditions are UI-only, or alternate paths lack durable outcomes. Also block implicit external actors, stale prior evidence, validation predating the final edit, and state mutation without permission, isolation, and rollback disclosure.
+- Block closure when actors and goals span multiple use cases, postconditions are UI-only, or alternate paths lack durable outcomes.
+- Block closure when a required precondition gate is unenforced, or a material prerequisite or assumption lacks source and ownership.
+- Block closure for implicit external actors, stale prior evidence, validation predating the final edit, or state mutation lacking permission, isolation, and rollback disclosure.

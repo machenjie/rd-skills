@@ -18,35 +18,30 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when Skill chang
 
 ## Skill Role
 
-Evaluate whether a Skill, role prompt, route, Reference, or benchmark improves agent behavior. Compare the same task under baseline and treatment using defects, routing, evidence quality, and overhead.
+Evaluate whether a Skill, role prompt, route, Reference, or benchmark improves agent behavior by comparing baseline and treatment on the same task.
 
 ## High-Value Rules
 
-- Reject real-world efficacy claims without representative baseline and treatment evidence for the same task.
+- Reject empirical efficacy claims without representative baseline and treatment evidence for the same task.
 - A comparison missing its baseline or treatment is incomplete, has no evidence class, and supports no efficacy claim.
 - A complete structural baseline/treatment comparison with live behavior not collected has evidence class `structural_only` and final verdict `not_enough_evidence`.
-- A valid complete live comparison has evidence class `live_agent` and uses the Core behavior-evaluation verdict mapping. A valid nondiscriminating `live_agent` comparison is `no_effect`.
-- Define the benchmark's task, baseline, treatment, metrics, verdict, caveats, and reproducible input boundary. Benchmark reports should name what changed, what improved, what did not, and what remains unmeasured.
-- Measure token and turn overhead or record `not_collected` with an explicit caveat.
-- If routing, Review, or code quality regresses, classify even a lower-cost treatment as `regression`. Cost cannot override correctness.
-- Classify changed Skill, role prompt, routing, reference, validation, and benchmark surfaces as behavioral unless current evidence proves docs-only impact.
+- A valid complete live comparison has evidence class `live_agent` and uses the Core behavior-evaluation verdict mapping. Nondiscriminating live comparisons are `no_effect`.
+- Define task, allow-listed baseline/treatment bindings, metrics, verdict, caveats, and deltas with Core-derived blind bindings, separated oracle/captures, and verified capture digests.
+- Measure token and turn overhead, or explicitly record `not_collected` with a caveat rather than silently omitting overhead.
+- When routing, Review, or code quality regresses, classify the treatment as `regression`. Neither lower cost nor aggregate averages override a per-case NEW regression.
+- Classify changed Skill, prompt, routing, reference, validation, and benchmark surfaces as behavioral unless current diff evidence proves docs-only impact.
 
 ## Anti-Patterns
 
-- Citing structural validation of schema and evaluation plumbing as proof of live agent productivity or improvement.
-- A reference treatment without an explicit required allow-list is unbounded and invalid.
-- Blind bindings, metrics, directions, evidence classes, or verdicts not derived from Core are invalid.
-- A packet that co-locates the oracle, observations, verifier-owned captures, or post-capture reveal, or binds opaque arms differently, is invalid.
-- Capture metadata is not live evidence without capture bytes, digest, ordered baseline/candidate source identity, provenance, and controlled-binding agreement.
-- Aggregate averages cannot override a per-case NEW regression.
+- Cite structural schema validation as proof of live agent improvement.
+- Compare unbounded reference treatments, non-Core bindings, or capture metadata lacking bytes, digests, and provenance.
+- Use aggregate averages to mask a per-case NEW regression.
 
 ## Stop Conditions
 
-- Escalate when a change makes an empirical efficacy claim without baseline/treatment data.
-- Escalate when a fixture passes by matching keywords but does not test the professional behavior claimed.
-- Escalate when token or turn overhead is omitted.
-- Escalate when a benchmark omits over-routing or under-routing risk.
-- Escalate when benchmark data includes raw prompts, secrets, user-specific source material, or unbounded command output.
+- Escalate empirical efficacy claims lacking baseline/treatment data, or fixtures that pass via keyword matching instead of claimed behavior.
+- Escalate silently omitted token/turn overhead (neither measured nor declared `not_collected` with caveat) or missing over-/under-routing risk.
+- Escalate benchmarks containing raw prompts, secrets, user-specific archives, or unbounded command logs.
 
 ## Output Contract
 

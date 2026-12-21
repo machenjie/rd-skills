@@ -46,6 +46,11 @@ packaging context for another agent.
 - Treating a recent timestamp alone as proof of freshness for current state.
 - Loading familiar material without a named decision use, or dropping source identity and material omissions under budget pressure.
 
+## Execution Checklist
+
+1. Name the decision, compare candidate source/freshness/use, and keep minimum non-redundant evidence.
+2. Record exclusions, omissions, refresh triggers, budget tradeoffs, and residual uncertainty.
+
 ## Stop Conditions
 
 - Return `insufficient` when a material fact lacks source identity or a defensible freshness basis.

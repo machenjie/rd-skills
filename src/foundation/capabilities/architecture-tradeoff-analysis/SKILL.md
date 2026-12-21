@@ -37,7 +37,9 @@ Compare feasible architecture options against hard constraints, material consequ
 
 ## Stop Conditions
 
-Escalate when the decision boundary or owner is unclear, candidate feasibility is unproved, a hard constraint lacks authority, or decisive evidence is inaccessible. Also escalate when exit would strand data, contracts, or ownership, or the choice changes a public contract, trust boundary, compliance scope, availability objective, vendor dependency, or irreversible operating commitment.
+- Escalate when decision boundary or owner is unclear, feasibility is unproved, a hard constraint lacks authority, or decisive evidence is inaccessible.
+- Escalate when exit would strand data, contracts, or ownership.
+- Escalate when the choice changes a public contract, trust boundary, compliance scope, availability objective, vendor dependency, or irreversible operating commitment.
 
 ## Output Contract
 

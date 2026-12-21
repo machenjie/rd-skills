@@ -24,19 +24,19 @@ Resolve cross-cutting judgment only when no narrower capability owns it, coverin
 
 ## High-Value Rules
 
-- **Start from purpose and current facts.** Name the changed outcome, affected actors or systems, authoritative sources, assumptions, and proof limits before proposing structure.
-- **Model behavior through objects, states, and rules.** Identify identity, ownership, relationships, transitions, invariants, authority, and invalid outcomes that code needs to preserve.
-- **Trace boundaries and side effects.** Follow validation, permission, persistence, external calls, events, cache, files, time, randomness, failure, retry, cleanup, and recovery relevant to the change.
-- **Reuse by semantic fit and ownership.** Prefer existing boundaries that already own the behavior, and justify new shared structure by distinct consumers, stable contract, placement, and expected change direction.
-- **Choose the smallest complete change.** Include implementation, migration, compatibility, cleanup, documentation, and operational effects required by the outcome while excluding speculative generalization.
-- **Map claims to evidence.** Select focused tests, static checks, builds, contract comparisons, runtime observations, logs, and negative proof capable of falsifying material behavior claims.
-- **State residual risk and handoff.** Separate verified, inferred, unverified, blocked, and externally owned facts, and name the owner or trigger for unresolved consequential behavior.
+- **Start from purpose and facts.** Name the outcome, affected actors/systems, authoritative sources, assumptions, and proof limits before proposing structure.
+- **Model behavior via objects, states, and rules.** Identify identity, ownership, relationships, transitions, invariants, authority, and invalid outcomes code must preserve.
+- **Trace boundaries and side effects.** Follow validation, permissions, persistence, external calls, events, cache, files, time, randomness, failure, retry, cleanup, and recovery.
+- **Reuse by semantic fit and ownership.** Prefer existing owning boundaries; justify new shared structure by distinct consumers, stable contract, placement, and change direction.
+- **Choose the smallest complete change.** Include required implementation, migration, compatibility, cleanup, docs, and operational effects while excluding speculative generalization.
+- **Map claims to falsifiable evidence.** Select tests, static checks, builds, contract diffs, telemetry, and negative proof capable of rejecting material claims.
+- **State residual risk and handoff.** Separate verified, inferred, unverified, blocked, and externally owned facts, naming owners for unresolved risks.
 
 ## Anti-Patterns
 
-- Treat code shape, framework convention, or familiar pattern as authority for business behavior.
-- Add a shared abstraction, state, dependency, or process without a current consumer, owner, and decision consequence.
-- Claim completion from implementation or a green command while failure, side effects, consumers, and proof limits remain unexamined.
+- Treat code shape, framework convention, or familiar patterns as business-behavior authority.
+- Add shared abstractions, state, dependencies, or processes without a current consumer, owner, and decision consequence.
+- Claim completion from green commands while failure paths, side effects, consumers, and proof limits remain unexamined.
 
 ## Stop Conditions
 

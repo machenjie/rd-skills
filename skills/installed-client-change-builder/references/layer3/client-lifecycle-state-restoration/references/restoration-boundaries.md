@@ -41,7 +41,7 @@ Do not infer that every client receives the same background or termination event
 
 ## Required Record
 
-Return the affected lifecycle states, last reliable persistence point, snapshot contents and exclusions, identity and version binding, duplicate-initialization behavior, stale-work handling, effect reconciliation, exercised interruption paths, and explicit non-inferences.
+Return the affected lifecycle states, last reliable persistence point, snapshot contents and exclusions, and identity/version binding. Also record duplicate-initialization behavior, stale-work handling, effect reconciliation, exercised interruption paths, and explicit non-inferences.
 
 ## Anti-Patterns
 

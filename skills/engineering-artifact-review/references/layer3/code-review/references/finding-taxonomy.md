@@ -4,14 +4,10 @@ Load this reference only when a review needs detailed finding taxonomy, severity
 
 ## Industry Benchmarks
 
-- Secure-review and taxonomy sources: **OWASP Code Review Guide v2**, **OWASP
-  ASVS v4**, **OWASP Top 10 2021**, **OWASP API Security Top 10 2023**,
-  **CWE Top 25 2024**, **Microsoft SDL Code Review**, and **SAFECode
-  Fundamental Practices** 4.3.
-- Review and evidence sources: **Google Engineering Practices - Code Review
-  Guide**, **Conventional Comments**, **NIST SP 800-218 SSDF**, **A Practical
-  Guide to Static Analysis**, **SonarQube**, **Semgrep**, **CodeQL**, and
-  **Architecture Decision Records**.
+- Secure-review sources: **OWASP Code Review Guide v2**, **OWASP ASVS v4**, **OWASP Top 10 2021**, and **OWASP API Security Top 10 2023**.
+- Taxonomy and SDL sources: **CWE Top 25 2024**, **Microsoft SDL Code Review**, and **SAFECode Fundamental Practices** 4.3.
+- Review guides: **Google Engineering Practices - Code Review Guide**, **Conventional Comments**, **NIST SP 800-218 SSDF**, and **Architecture Decision Records**.
+- Static-analysis sources: **A Practical Guide to Static Analysis**, **SonarQube**, **Semgrep**, and **CodeQL**.
 - AI-generated surfaces include invented APIs/configuration, version mismatch,
   null/error propagation gaps, and unsupported assumptions.
 

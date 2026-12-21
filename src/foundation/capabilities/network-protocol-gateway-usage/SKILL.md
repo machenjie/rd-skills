@@ -23,7 +23,7 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when HTTP/TLS/DN
 
 ## Skill Role
 
-Trace client-to-origin behavior across name resolution, transport, proxies, retries, headers, protocol upgrades, caching, and telemetry. Own hop-chain deadline and retry ceilings; `degradation-circuit-breaking` owns application/dependency resilience and out-of-chain local deadlines, leaving no shared or unowned boundary.
+Trace client-to-origin behavior across DNS, transport, proxies, retries, headers, upgrades, caching, and telemetry. Own hop-chain deadline and retry ceilings; `degradation-circuit-breaking` owns local deadlines and application resilience.
 
 ## High-Value Rules
 
@@ -38,10 +38,10 @@ Trace client-to-origin behavior across name resolution, transport, proxies, retr
 
 ## Anti-Patterns
 
-- A gateway error identifies the reporting hop, not necessarily the slow or failed component.
-- Raising a timeout without capacity, cancellation, and backpressure evidence can preserve work after callers have left.
-- Accepting forwarded identity from an untrusted peer lets a client spoof origin, scheme, host, or authority.
-- Shared caching of authorization-dependent responses can cross user or tenant boundaries.
+- Treat a gateway error as proof the gateway failed rather than an upstream hop.
+- Raise timeouts without capacity, cancellation, and backpressure evidence.
+- Accept forwarded identity from untrusted peers, enabling spoofing.
+- Cache authorization-dependent responses across shared user or tenant boundaries.
 
 ## Stop Conditions
 

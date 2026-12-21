@@ -25,9 +25,9 @@ Skill does not define field names, format, phases, routing, or closure.
 
 ## Inputs
 
-- downstream consumer, purpose, and the decision or next action they own
+- downstream consumer, purpose, and owned decision or next action
 - candidate decision-changing claims, exact artifacts, latest diff, and validation
-- unresolved decisions, constraints, findings, owners, exclusions, and known conflicts
+- unresolved decisions, constraints, findings, owners, exclusions, and conflicts
 
 ## High-Value Rules
 
@@ -42,14 +42,14 @@ Skill does not define field names, format, phases, routing, or closure.
 
 ## Anti-Patterns
 
-- Treating a summary without exact artifacts, latest diff, or fresh validation as proof of inspected changes.
-- Assuming passing evidence for one claim covers omitted constraints or findings.
+- Treating summaries without exact artifacts, latest diff, or fresh validation as proof.
+- Assuming one passing check covers omitted constraints or findings.
 - Dropping contradictions silently because shorter handoffs hide reconciliation risks.
 
 ## Execution Checklist
 
-1. Identify consumer, purpose, exact artifacts, latest diff, and fresh validation before summarizing.
-2. Verify unresolved decisions, omissions, reload triggers, contradictions, and proof limits remain explicit.
+1. Name consumer, purpose, exact artifacts, latest diff, and fresh validation first.
+2. Keep unresolved decisions, omissions, reload triggers, contradictions, and proof limits explicit.
 
 ## Stop Conditions
 

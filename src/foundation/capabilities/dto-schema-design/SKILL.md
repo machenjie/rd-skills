@@ -17,33 +17,35 @@ description: "`task-agent`: use when DTO fields, validation, nullability, defaul
 
 ## Skill Role
 
-Design versioned transfer contracts that decouple API, event, form, SDK, view, and integration shapes from domain and persistence models. Define null/default semantics, validation, serialization, mapping ownership, compatibility, and sensitive-field filtering.
+Design versioned transfer contracts decoupling API, event, form, SDK, and integration shapes from internal models. Define null/default semantics, validation, serialization, mapping, compatibility, and sensitive-field filtering.
 
 ## High-Value Rules
 
-- **DTOs are contract boundaries, not internal models.** A database migration, ORM rename, or domain refactor must not automatically rename or expose DTO fields.
-- Validate request DTOs with an allowlisted decoder or explicit mapper before domain logic can consume them. The mapper protects internal fields, and the protocol and compatibility policy govern unknown fields.
-- **Null, absent, empty, and defaulted are different states.** For each nullable or optional field, specify whether `null`, missing, empty string/list/object, and default value mean clear, no-op, unknown, not-applicable, or zero-content.
-- Require a field whenever the protocol mandates its presence, including audit or routing fields that the business logic could otherwise omit. Specify absence, default and compatibility behavior for optional fields.
-- **Serialization format drives field conventions.** JSON and GraphQL normally use `camelCase`; Protobuf uses `snake_case`; XML/SOAP may use `PascalCase`. Mixed conventions in one DTO require a migration rationale.
-- Choose each field's representation from its meaning and how consumers use it.
+- **DTOs are contract boundaries, not internal models.** Database migrations, ORM renames, or domain refactors cannot automatically rename or expose DTO fields.
+- Validate request DTOs via an allowlisted decoder or explicit mapper before domain logic runs. Protocol and compatibility policy govern unknown fields.
+- **Keep null, absent, empty, and defaulted distinct.** Specify for each optional or nullable field whether `null`, missing, empty, or default means clear, no-op, unknown, or zero-content.
+- Mandate protocol-required fields (including audit or routing fields) even when business logic could omit them. Define absence, default, and compatibility behavior for optional fields.
+- **Follow serialization format conventions.** Use `camelCase` for JSON/GraphQL, `snake_case` for Protobuf, and `PascalCase` where XML/SOAP expects it; justify mixed conventions.
+- Choose field representations by meaning and consumer use:
   | Field | Representation and validation |
   | --- | --- |
-  | Money | Exact decimal or scaled integer with ISO currency, non-ISO currency, or other asset identity. Authoritative scale and validation rules for precision, rounding, and overflow |
-  | Time | Instant, date only, or future local time with a specified time zone and daylight-saving policy |
+  | Money | Exact decimal or scaled integer with currency/asset ID and scale/rounding/overflow rules |
+  | Time | Instant, date-only, or local time with zone and DST policy |
   | Identifier | Stable, opaque value |
-  | Enum | Explicit consumer behavior for unknown values |
-- **Schema evolution is compatibility-first.** Add optional fields safely; treat removal, rename, type change, optional-to-required, validation tightening, and semantic change as breaking until proven otherwise.
-- **Sensitive and permission-dependent fields are explicit.** Define allowed consumers, redaction or filtering, and denied-case validation for tenant, permission, PII, financial, health, token, and audit fields.
+  | Enum | Explicit consumer handling for unknown values |
+- **Evolve schemas compatibility-first.** Treat removal, rename, type change, optional-to-required, validation tightening, and semantic change as breaking until proven otherwise.
+- **Control sensitive and permission-dependent fields.** Define allowed consumers, filtering or redaction, and denied-case checks for tenant, permission, PII, financial, health, token, and audit fields.
 
 ## Anti-Patterns
 
-- Renaming a public DTO field solely because its storage or domain counterpart changed exposes clients to an unreviewed contract change.
-- Treating a missing field as an explicit `null`, empty value, or default collapses distinct client operations.
+- Rename a public DTO field because its storage or domain counterpart changed.
+- Collapse missing fields with explicit `null`, empty values, or defaults.
 
 ## Stop Conditions
 
-Escalate public or unknown consumers when missing evidence prevents an owned bounded compatibility judgment. Also escalate unresolved permission/tenant/sensitive/mutation-bearing fields, PATCH nullability changes, enum growth without unknown handling, new required fields, unversioned meaning changes, persistence leakage, stale generation, or unproved consumer absence.
+- Escalate public or unknown consumers when missing evidence blocks a bounded compatibility judgment, or when consumer absence is unproved.
+- Escalate unresolved permission, tenant, sensitive, or mutation-bearing fields to `security-privacy-gate`.
+- Escalate PATCH nullability shifts, enum growth without unknown handling, new required fields, unversioned meaning changes, persistence leakage, or stale code generation.
 
 ## Output Contract
 

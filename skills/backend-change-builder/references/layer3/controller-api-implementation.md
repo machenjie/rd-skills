@@ -19,11 +19,11 @@ Implement transport parsing, structural validation handoff, trusted identity ext
 
 ## Anti-Patterns
 
-- Put pricing, eligibility, permission, state-transition, or persistence decisions in controller branches.
-- Trust subject, tenant, role, scope, resource ownership, or internal identifiers supplied in ordinary request fields.
-- Return raw exceptions, persistence entities, internal identifiers, or framework defaults that bypass the owned external contract.
+- Embed pricing, eligibility, permission, state-transition, or persistence decisions in controller branches.
+- Trust subject, tenant, role, scope, ownership, or internal IDs from ordinary request fields.
+- Return raw exceptions, persistence entities, internal IDs, or framework defaults bypassing the external contract.
 
 ## Stop Conditions
 
-Escalate when the API contract or identity authority is unclear, object authorization exists only in transport code, untrusted payload work is unbounded, or streaming or multipart ownership is unknown. Also escalate when error mapping can leak sensitive detail or consequential writes lack domain and security ownership.
+Escalate unclear API contracts or identity authority, transport-only authorization, unbounded payload work, or unknown streaming/multipart ownership. Also escalate error mappings that leak sensitive detail or consequential writes lacking domain and security ownership.
 
