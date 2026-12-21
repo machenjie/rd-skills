@@ -20,7 +20,7 @@ Use this reference when controller closure depends on repository inspection, pri
 ## Current Evidence And Freshness
 
 - Accept repository inspection only when it includes handlers, middleware/auth extraction, validators, mappers, service boundaries, tests, specs, generated artifacts, and route registration after the final edit.
-- Verify every accepted claim against current source, contract, and command output, using prior evidence, old documentation, generated examples, reviews, and compaction summaries only as selectors.
+- Verify accepted claims against current source, contract, and command output. Treat prior evidence, old docs, generated examples, reviews, and summaries as selectors.
 - Mark controller evidence stale after edits to route registration, middleware, auth context, validators, DTOs, error catalog, mappers, service signatures, generated files, examples, tests, or validation reports.
 - Record skipped boundaries explicitly: alternate routes, jobs, internal RPC, admin/support tools, generated clients, gateway transformations, logs, telemetry, and unknown consumers.
 - Map final confidence to current artifacts: source path, graph result, spec path, generated diff, test command, validator report, fixture, owner review, or explicit residual risk.

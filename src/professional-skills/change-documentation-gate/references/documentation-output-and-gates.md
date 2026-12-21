@@ -44,7 +44,7 @@ documentation_matrix:
 ## Gate-Specific Checks
 
 - **API docs**: when an API or schema documentation surface is affected, reconcile its public shape and error model with final source and contract tests. Also reconcile examples, applicable rate limits, generated-client impact, and deprecation policy. List unverified dimensions or consumers.
-- **Migration docs**: document the executable recovery path available to the named audience—rollback, restore, forward repair, or containment—with commands or steps and expected outcomes; a bare "run migration" instruction is insufficient.
+- **Migration docs**: document the audience's executable recovery path (rollback, restore, forward repair, or containment) with steps and expected outcomes. A bare "run migration" instruction is insufficient.
 - **Runbooks**: each operational step needs an observation or action, expected result, and escalation when the result differs; preserve these when editing the procedure.
 - **ADRs**: record alternatives before implementation when possible, with evidence limits stated for any retroactive ADR.
 - **Release notes**: write in audience language, group by `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, or `Security`, and avoid commit-log dumps.

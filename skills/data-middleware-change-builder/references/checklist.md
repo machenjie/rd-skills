@@ -10,7 +10,7 @@
 - Define storage lifecycle, permissions, and recovery.
 - Check migration forward path, accepted recovery or containment and irreversible limits, online/offline execution, batching, lock risk, and resumability.
 - Confirm dependency lifecycle for clients, pools, streams, subscriptions, and shutdown cleanup.
-- Reuse current signals and checks that prove the changed mechanism; add metrics, alerts, release-watch signals, or regression tests only for actual gaps or required operating decisions.
+- Reuse current signals and checks that prove the changed mechanism. Add metrics, alerts, release-watch signals, or regression tests when real gaps or operating decisions require them.
 - Record validation command, validator, output/report artifact, exit code, evidence limit, residual risk, and owner.
 
 ## Professional Decision Rules

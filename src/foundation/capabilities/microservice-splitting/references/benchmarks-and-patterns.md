@@ -6,7 +6,7 @@ Use this reference when `microservice-splitting` needs deeper split-force calibr
 - **Strangler / branch by abstraction / consumer contracts:** phase behind routing or internal seams and prove mixed-version compatibility before traffic and releases move.
 - **Outbox/inbox and Saga:** preserve event identity and the selected protocol's duplicate, failure, and recovery behavior.
 - **Compensation and reconciliation:** require these mechanisms when the selected recovery protocol uses them.
-- **SRE:** for an independently deployed runtime, derive ownership, service levels, alerts, dashboard/runbook, capacity, cost, and security artifacts from its actual failure modes and operating policy; omit untriggered artifacts with rationale.
+- **SRE:** for an independent runtime, derive ownership, SLOs, alerts, runbooks, capacity, cost, and security artifacts from failure modes and policy. Omit untriggered artifacts with rationale.
 ## Split Force Calibration
 | Force or readiness condition | Supporting evidence | Reject the claimed benefit or defer an unsafe split when |
 | --- | --- | --- |

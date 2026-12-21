@@ -12,6 +12,6 @@
 - Validate response shape before rendering or storing API data.
 - Define optimistic update rollback, durable confirmation, conflict behavior, and user-visible failure copy.
 - Define telemetry: trace propagation, safe diagnostics, token/PII redaction, and browser destination allowlist when relevant.
-- Map each operation, lifecycle state, retry/idempotency rule, auth branch, schema, cache rule, pagination edge, optimistic update, and telemetry rule to a validator/test or residual risk.
+- Map operations, lifecycle states, retry/idempotency, auth branches, schemas, caching, pagination, optimistic updates, and telemetry to a validator, test, or residual risk.
 - Add tests for timeout, cancellation, stale response, retry dedup, auth expiry, denied state, malformed response, pagination, cache invalidation, optimistic rollback, and error recovery.
 - State handoff boundaries and evidence limits so frontend integration evidence is not over-claimed as server contract, deployed auth, real browser, or production third-party proof.

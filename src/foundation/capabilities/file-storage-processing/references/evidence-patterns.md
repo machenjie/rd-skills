@@ -20,7 +20,7 @@ Use this reference when file-storage closure depends on validation freshness, pr
 - Treat repository inspection, prior task evidence, previous scanner output, old bucket policy reports, and incident notes as selectors until current source, policy, and validation confirm them.
 - Accept a prior storage-safety claim only while current routes, storage policy, processor configuration, scanner path, cleanup job, and tests still match. Examples include "bucket is private", "scanner exists", "cleanup runs", "metadata is stripped", and "streaming is safe".
 - Mark evidence stale after edits to upload/download routes, signed-URL policy, object key shape, scanners, processors, lifecycle rules, cleanup jobs, bucket/IAM/KMS policy, CDN rules, tests, reports, or build outputs.
-- For each final-handoff claim about a file class, state transition, access rule, scan gate, processor, lifecycle rule, storage policy, or cleanup, name supporting command, test, report, manual artifact, or explicit residual risk.
+- For each handoff claim about file classes, states, access, scanning, processing, lifecycle, policy, or cleanup, cite supporting evidence. Name the command, test, report, artifact, or residual risk.
 
 - For a cloud bucket/IAM/KMS/CDN policy read, scanner update, or telemetry query, treat the operation as external or credential-scoped. Use bounded approved credentials where required for that operation.
 - Record scope, timestamp, redaction, and evidence owner for that policy read, scanner update, or telemetry query.

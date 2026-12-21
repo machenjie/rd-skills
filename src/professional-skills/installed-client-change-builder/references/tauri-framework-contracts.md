@@ -16,4 +16,4 @@ skip when those boundaries and platform behavior remain unchanged.
 ## Sources And Version Limit
 
 Sources checked 2026-09-12: [capabilities](https://v2.tauri.app/security/capabilities/), [deep linking](https://v2.tauri.app/plugin/deep-linking/), [onOpenUrl](https://v2.tauri.app/reference/javascript/deep-link/#onopenurl), [dependency versions](https://v2.tauri.app/develop/updating-dependencies/#sync-npm-packages-and-cargo-crates-versions), and [distribution](https://v2.tauri.app/distribute/).
-Version limit: these are Tauri 2 contracts. Check repository pins and supported targets; the cited pages do not establish Tauri 1 behavior or the project's plugin mobile support, target triples, signing, or installer behavior.
+Version limit: these are Tauri 2 contracts. Check repository pins and supported targets. Cited pages do not establish Tauri 1 behavior or project plugin mobile support, target triples, signing, or installer behavior.

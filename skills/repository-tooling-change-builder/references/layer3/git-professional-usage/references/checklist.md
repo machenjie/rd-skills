@@ -9,5 +9,5 @@
 - Review commit hygiene: staged diff only, unrelated changes excluded, commit split boundaries, branch naming convention, commit message behavior/risk statement, and signature/tag expectations when relevant.
 - Check branch ownership and protection before a remote update. For a force update, verify the exact remote ref and expected object ID against an independently observed, stable lease. Stop if the tip advances.
 - For a release, verify the signed-tag status and who will communicate rollback. Record the limits of server policy and checks for concurrent updates.
-- Validate with the smallest command, test, generator, diff, or report that can fail for the changed Git boundary, then state what it proves and does not prove.
+- Validate with the smallest command, test, generator, diff, or report that can fail for the changed Git boundary. Explicit limits distinguish what it proves from what remains unproved.
 - Treat repository inspection, prior task evidence, old diffs, previous command output, branch summaries, and old CI logs as selectors only until current worktree/ref/source evidence confirms them.

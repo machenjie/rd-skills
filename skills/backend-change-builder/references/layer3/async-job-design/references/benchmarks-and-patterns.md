@@ -28,7 +28,7 @@ Retries preserve the original job/message identity plus trace, correlation and c
 
 ## Idempotency, Enqueue, And Ack Boundary
 
-- Bind the logical key to operation, caller, tenant or resource scope, and payload identity, excluding changed meaning and covering the full retry or replay window.
+- Bind the logical key to operation, caller, tenant or resource scope, and payload identity. Exclude changed meaning and cover the full retry or replay window.
 - Prefer a conditional write or natural unique key for the claim.
 - A processing reservation may precede the effect.
 - Record success and its reusable result atomically with the effect or after confirmed completion.

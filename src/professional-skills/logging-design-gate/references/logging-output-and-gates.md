@@ -19,10 +19,10 @@ Do not load when no logging behavior changes, the root or compact checklist clos
 - **Fields:** include only purpose-required stable fields and their sources.
 - Require policy-consistent omission or tested transformation for classified data.
 - **Correlation:** preserve the boundary-supported linkage needed for the question without requiring unrelated identifiers or exposing raw identity.
-- **Volume and cardinality:** when rate or value space is material, record assumptions and cost/noise impact, then choose measured sampling, aggregation, rate control, lower level, metric conversion, shorter retention, or no log.
+- **Volume and cardinality:** when rate or value space is material, record assumptions and cost/noise impact. Measured sampling, aggregation, rate control, lower level, metrics, shorter retention, or no log follows that evidence.
 - **Retention, access, and sinks:** when classification or platform policy changes these boundaries, name the selected separation and owner; do not invent universal sinks or periods.
 - **Failure visibility:** distinguish decision-relevant validation, retry, fallback, degradation, and terminal states without claiming unobserved states.
 
 ## Evidence And Limits
 
-Tie each gate to final-edit tests, captured events, schema/redaction checks, logger configuration, sink evidence, or measurements. Local evidence does not prove production traffic, sink configuration, retention, downstream transformation, or unusual framework paths; name each unverified boundary and residual leakage or diagnosability risk.
+Tie each gate to final-edit tests, captured events, schema/redaction checks, logger configuration, sink evidence, or measurements. Local evidence does not prove production traffic, sink config, retention, downstream transforms, or unusual framework paths. Name each unverified boundary and residual leakage or diagnosability risk.

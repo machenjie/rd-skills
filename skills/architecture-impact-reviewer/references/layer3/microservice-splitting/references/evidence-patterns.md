@@ -25,7 +25,7 @@ Use this reference when closure depends on current repository inspection, prior 
 ## Tool Permission Boundary
 
 - Production traffic switches, dual writes, backfills, and service deployments require accepted ownership, staged proof, a stop signal, and rollback or forward-fix paths for both sides of the split.
-- When database, queue, incident, telemetry, or cost evidence supports a candidate split, record its environment and observation window and qualify the conclusion with unobserved coupling or mixed-version behavior.
+- When database, queue, incident, telemetry, or cost evidence supports a split, record environment and observation window. Qualify conclusions with unobserved coupling or mixed-version behavior.
 
 ## Handoff Evidence Shape
 

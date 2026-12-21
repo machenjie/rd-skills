@@ -15,8 +15,8 @@ Preserve settled decisions. Reopen only the affected questions when new evidence
   unknowns. An unknown cannot be reported as no impact.
 - Treat generated reports, dependency graphs, examples, and prior analysis as
   selectors until current source confirms them.
-- Scan for the same failure or ownership pattern before proposing a local fix;
-  record searched scope, related occurrences, and why the change is local or broad.
+- Scan for the same failure or ownership pattern before proposing a local fix.
+  Record searched scope, related occurrences, and why the change is local or broad.
 - Map each changed surface to a validation signal and state what that signal cannot prove.
 - Do not use provider-only checks as proof of downstream consumer behavior.
 

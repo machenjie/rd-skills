@@ -10,7 +10,7 @@ Define the initial repository scaffold, bootstrap contract, source/generated aut
 
 - Derive the scaffold from accepted product, runtime, deployment, ownership, and consumer boundaries.
 - Do not import a template structure whose assumptions remain unverified.
-- For affected authored or generated surfaces, identify source authority and committed-or-derived policy; add an explicit owner or dependency direction where ambiguity can change generation, cleanup, or delivery.
+- Define source authority, committed-or-derived policy, and explicit ownership for affected authored or generated surfaces wherever ambiguity could alter generation, cleanup, or delivery.
 - Prove bootstrap from a clean checkout without ambient caches, unrecorded global tools, generated leftovers, local credentials, or oral setup knowledge. The documented failure path names required external services and their absence.
 - Define toolchain and package-manager identity, lockfile ownership, workspace roots, entry points, and local/CI command parity without prescribing one runner or folder catalog. Hand dependency policy to `package-dependency-management` and vulnerability acceptance to `dependency-vulnerability-scanning`.
 - Use non-secret placeholders and startup validation while leaving secret lifecycle and behavior-changing configuration policy to their owning Skills.

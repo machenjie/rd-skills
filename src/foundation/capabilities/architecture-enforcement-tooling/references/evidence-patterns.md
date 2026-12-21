@@ -19,7 +19,7 @@ Use this reference when closure depends on rule-to-validation freshness, prior s
 - Treat repository inspection, prior task evidence, prior drift incidents, generated reports, CI history, and old suppressions as selectors until current source, config, generated outputs, and command results confirm them.
 - Accept prior "graph is acyclic", "rule is enforced", "suppression is safe", or "public export is unused" only when current graph, imports, exports, generated paths, CI config, and validation still match.
 - Mark evidence stale after edits to imports, exports, package graph, generated sources, CI jobs, lockfiles, lint/type configs, suppressions, baselines, build cache inputs, or affected-test rules.
-- Map every enforced rule, exception, suppression, baseline, failing example, CI command, tool dependency, public export, and residual unenforced rule to fresh evidence or explicit residual risk.
+- Map enforced rules, exceptions, suppressions, baselines, failing examples, CI commands, tool dependencies, public exports, and unenforced rules to fresh evidence or residual risk.
 
 - If new dependency, plugin, action, binary, or image, record dependency review, lockfile impact, reproducible install, rollback, and owner.
 - If CI gate mutation or release-blocking policy, record pipeline owner, rollout mode, unblock path, rollback, and communication path.

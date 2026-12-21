@@ -21,7 +21,7 @@ Define event meaning, producers and consumers, publication boundaries, delivery 
 
 ## High-Value Rules
 
-- **Define event meaning and authority.** Name the business fact or request, authoritative producer, subject identity, occurrence time, schema source, and distinction from internal commands or transport envelopes.
+- **Define event meaning and authority.** Name the fact or request, producer, subject identity, occurrence time, and schema source, distinguishing it from commands or transport envelopes.
 - **Map the current topology.** Trace producers, publication points, channels, filters, partitions, consumers, side effects, dead or delayed paths, and external ownership using fresh configuration and code evidence.
 - **Coordinate state change and publication.** Select an owned consistency pattern from mapped crash, loss, and duplication windows.
 - **Specify delivery, identity, and ordering together.** Define repeat identity, partition or subject ordering, concurrency, deduplication scope, late arrival, gaps, and behavior when global order is unavailable.

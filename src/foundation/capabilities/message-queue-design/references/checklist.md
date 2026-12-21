@@ -5,7 +5,7 @@
 - When handler duration can exceed delivery ownership or visibility, derive extension, renewal, cancellation, and shutdown behavior from broker and workload evidence.
 - Treat expiry or rebalance overlap as concurrent delivery.
 - Derive ownership checks, fencing, duplicate-safe effects, or reconciliation from the side-effect guarantees.
-- For duplicate delivery, redelivery, and replay, select natural idempotence, durable outcome reuse, conditional effects, or reconciliation from business identity, result reuse, and distinguished broker, caller, and handler retry ownership.
+- For duplicate delivery, redelivery, and replay, choose idempotence, outcome reuse, conditional effects, or reconciliation from business identity. Separate broker, caller, and handler retry ownership.
 - For schema evolution or replay, validate old messages against mixed deployed consumers and current business semantics. When replay can outlive broker or deduplication retention, define duplicate-safe effects and reconciliation without expired deduplication state.
 - Classify the failure as transient, permanent, malformed, unauthorized, dependency-limited or poison. Decide whether to retry. For a retry, justify the attempt limit, delay, backoff and jitter with provider and workload evidence.
 - When failure is terminal or retry is exhausted, name an owned, observable disposition selected from broker semantics and policy.

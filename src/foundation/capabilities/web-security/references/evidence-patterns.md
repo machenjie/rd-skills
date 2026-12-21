@@ -17,4 +17,4 @@ Load this reference when route reachability, control placement, framework behavi
 - Treat prior reviews, framework defaults, scanner output, browser captures, generated routes, architecture notes, and compaction summaries as search leads until current routes, sinks, configuration, owner, and environment match.
 - Re-run applicable hostile and denied cases after the final route, template, helper, middleware, resolver, redirect, upload, storage, permission handoff, response-policy, or deployment edit.
 - Map final confidence to current source/config paths, parsed outcomes, browser or deployment artifacts when relevant, sibling-scan scope, owner evidence, and explicit residual paths.
-- Keep production resolver/egress state, external storage or delivery, proxy overrides, undiscovered routes, live attacker behavior, authentication lifecycle, and permission-policy completeness outside the proven boundary unless independently verified.
+- Keep production resolver/egress state, external delivery, proxy overrides, and undiscovered routes outside proven scope unless verified. Exclude live attackers, auth lifecycles, and full policy completeness too.

@@ -1,8 +1,8 @@
 # Transaction Consistency Checklist
 
-- For a transaction boundary under review, name the business or consistency invariant that determines its atomic scope; split or remove a boundary with no such invariant.
+- For a reviewed transaction boundary, name the business or consistency invariant defining its atomic scope. Split or remove any boundary lacking such an invariant.
 - For the named invariant, define the minimal data and operations required to commit atomically.
-- Verify the selected isolation, lock, conflict, timeout, connection, datastore, and replica-read boundary, including read-your-writes and stale-read recovery derived from replication guarantees and the named invariant.
+- Verify isolation, lock, conflict, timeout, connection, datastore, and replica-read boundaries. Read-your-writes and stale-read recovery follow from replication guarantees and the named invariant.
 - Choose remote-call and commit ordering from the invariant, external protocol, lock and latency evidence, failure window, and available compensation or reconciliation.
 - Choose optimistic checks, locks, constraints, conditional writes, or serialization from anomaly, contention, latency, and storage guarantees.
 - Exercise concurrent uniqueness races, conflict visibility, and recovery where relevant.

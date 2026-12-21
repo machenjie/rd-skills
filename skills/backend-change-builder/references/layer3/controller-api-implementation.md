@@ -13,7 +13,7 @@ Implement transport parsing, structural validation handoff, trusted identity ext
 - Derive the subject from trusted authentication and treat caller-supplied tenant selectors as untrusted. Accept the selected tenant only through verified claims or an authorization-owner membership check, rejecting conflicting caller fields.
 - Pass resource-action decisions to the authoritative authorization owner.
 - **Map responses from the current contract.** Preserve status class, headers, body, content negotiation, pagination or streaming semantics, caching, and no-content behavior without returning persistence or internal domain representations.
-- **Map failures by stable external meaning.** Translate recognized validation, absence, authentication, authorization, conflict, domain, dependency, and unexpected failures according to the current API contract while redacting internal detail.
+- **Map failures by stable external meaning.** Translate validation, absence, auth, conflict, domain, dependency, and unexpected failures per the current API contract while redacting internal detail.
 - **Bound streaming and expensive work.** Define body, multipart, decompression, buffering, upload, download, cancellation, timeout, and connection-lifecycle behavior from current capacity and abuse constraints.
 - **Test transport behavior at the boundary.** Exercise routing, parsing, malformed input, trusted context, application invocation, response mapping, redaction, cancellation, and affected contract fixtures without replacing real integration proof.
 

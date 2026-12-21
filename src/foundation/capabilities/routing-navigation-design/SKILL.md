@@ -26,7 +26,7 @@ Define route identity, parameter and state semantics, navigation intent, guards,
 - **Preserve navigation intent through authentication and recovery.** Validate return targets, tenant and account context, stale state, and open-redirect boundaries before resuming an interrupted path.
 - **Make redirects deliberate and bounded.** State source, destination, parameter preservation, loop prevention, history replacement or addition, compatibility window, and fallback when the destination is unavailable.
 - **Model history and back behavior by user task.** Cover entry from internal navigation, direct link, refresh, external launcher, modal or nested flow, completion, cancellation, and expired state without assuming one stack shape.
-- **Give asynchronous destinations honest states.** Distinguish resolving, denied, missing, stale, failed, redirected, pending, and completed outcomes; preserve uncertainty for operations whose server result is not known.
+- **Give async destinations honest states.** Distinguish resolving, denied, missing, stale, failed, redirected, pending, and completed outcomes, preserving uncertainty when server results remain unknown.
 - **Prove canonicalization and recovery paths.** Exercise affected aliases, malformed and encoded parameters, tenant changes, deep links, refreshes, redirect chains, and back transitions with current router and platform evidence.
 
 ## Anti-Patterns

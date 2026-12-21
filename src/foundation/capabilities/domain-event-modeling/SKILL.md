@@ -21,7 +21,7 @@ Define a domain event's business meaning, authoritative producer, commit timing,
 
 ## High-Value Rules
 
-- **Model a completed domain fact.** Name the past event, business meaning, subject, occurrence time, producer authority, and distinction from a command, request, snapshot, or technical notification.
+- **Model a completed domain fact.** Name the past event, meaning, subject, occurrence time, and producer authority, distinguishing it from commands, requests, snapshots, or technical notifications.
 - **Tie emission to the authoritative transition.** Define which state change establishes the fact, transaction or consistency boundary, publication record, and behavior when commit or publication succeeds alone.
 - **Keep payload sufficient and owned.** Include stable identity, tenant or subject binding, event version, causation and correlation, and consumer-needed facts without exposing mutable internal models or unnecessary sensitive data.
 - **Specify identity and ordering semantics.** Define logical event identity, duplicate behavior, subject or partition order, late and out-of-order handling, and what consumers may infer when gaps occur.
