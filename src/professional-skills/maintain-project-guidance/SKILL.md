@@ -39,7 +39,7 @@ Work standalone. Preserve assigned routes. Ordinary work needs no Main, maintain
 - Before edits or preservation, test expectations through natural tasks, effective entries, applicable bodies, references and overrides. Names and links cannot establish behavior.
 - Apply instruction and workflow decisions independently despite unchanged contracts. Cover all applicable judgments for creation, migration and full review. Otherwise follow impact.
 - Reuse checks, commands, manuals and workflows. Keep shared rules, navigation and cross-module constraints at root. Localize differences. Respect one implementation language per owned module.
-- Distinguish facts, history, approvals, inferences and proposals. Check rules against counterevidence. Compatibility, fallbacks and retries require policy evidence.
+- Distinguish facts, history, approvals, inferences and proposals. Check alternatives and counterevidence. Existing retries, fallbacks and compatibility need policy evidence.
 - Revalidate inputs and applicability before reuse. Trace changed dependencies and failures. End proven no-ops and harmless typos promptly.
 - Recheck ownership, concurrent edits, handwritten sections and exact text before minimal writes. Edit generation sources.
 - Verify combined behavior, approved exceptions and repeatability.
@@ -58,10 +58,10 @@ Work standalone. Preserve assigned routes. Ordinary work needs no Main, maintain
 
 - Separate rule approval, this write and ongoing authority. Reading grants no execution rights. Exclude secrets.
 - Pause only affected actions for ambiguity, missing prerequisites or conflicts. Preserve originals and isolate unresolved candidates. Offer evidence, options, costs, recommendation and reversal conditions. Accept deferral.
-- Resolve capability and per-owner Reference selections independently. Distinguish unresolved selections from exact lists, including explicit empty lists. Always check project evidence.
+- Resolve undecided capability and per-owner Reference selections independently. Exact selections, including explicit empty lists, still require project checks.
 - Report missing material before affected judgment.
 - Retain locked selections and findings. Return only evidenced gaps without rerouting.
-- Fill accessible gaps. Without enumeration assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools.
+- Fill accessible gaps. Without enumeration assess supplied material only. Never infer full coverage from samples, counts, read logs or failed tools when closing a review.
 - Require a supported disposition for every candidate or proven equivalent group. Match each critical obligation to effective content, enforced checks or an explicit gap.
 
 ## Output Contract
