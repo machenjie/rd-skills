@@ -16,7 +16,7 @@ Use this reference when frontend API integration closure depends on validation f
 
 ## Current Evidence And Freshness
 
-- Treat repository inspection, prior task evidence, generated clients, mocks, stories, and prior validation as selectors until current API client, component, schema, mocks, and tests confirm them.
+- Treat repository inspection, prior evidence, generated clients, mocks, stories, and old validation as selectors until current code, schemas, and tests confirm them.
 - Prior "React Query handles it", "client retries safely", "auth wrapper covers 401", or "mock matches contract" claims stay unverified. Acceptance holds only when current source and validation still match the changed operation.
 - Mark evidence stale after edits to endpoints, generated clients, consumed fields, cache keys, auth handlers, retry wrappers, pagination, optimistic updates, mocks, tests, reports, or build outputs.
 - Map triggered lifecycle, retry, auth, schema, cache, pagination, optimistic-update, telemetry, and handoff decisions for changed operations. Link each to command, test, report, review, or residual risk.

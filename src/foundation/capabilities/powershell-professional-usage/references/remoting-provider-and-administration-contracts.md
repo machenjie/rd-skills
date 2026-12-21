@@ -16,7 +16,7 @@ Load for named remoting, credential, provider, module, or administration work.
 - Verify serialized shape and no secrets in output, logs, transcripts, or commands.
 - Real provider changes require an explicitly authorized, isolated, recoverable test provider; exercise applicable absent/present/conflicting state, denied permission, literal-path, and accepted recovery behavior. Distinguish test cleanup from provider rollback, compensation, or reconciliation.
 - For repeat-safe desired-state administration, run once from the authorized initial state and capture the resulting state. Run again from that post-first-run state; a valid second run causes no unintended mutation and retains passing post-state checks.
-- For an intentionally non-idempotent operation, execute it once, verify the exact effect and post-state, and prove rollback, compensation, or reconciliation rather than invoking it again.
+- For an intentionally non-idempotent operation, run it once to verify its effect and post-state. Rollback, compensation, or reconciliation proof replaces a second invocation.
 
 ## Primary Sources
 

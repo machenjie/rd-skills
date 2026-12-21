@@ -21,7 +21,7 @@ Load this reference for API contract decisions, public/partner/mobile contracts,
 ## Status Code Discipline
 
 - `200`, `201`, `202`, and `204` distinguish returned success, created resource, accepted async work, and no-content success. `201` location and `202` operation links follow the contract; `204` carries no body.
-- `400` represents the protocol-selected malformed/invalid request; `409` a state conflict; `410` permanent removal; `422` understood but unprocessable content only when selected by method and representation semantics; `428` a required precondition.
+- `400` signals a malformed request, `409` a state conflict, `410` permanent removal, and `428` a required precondition. `422` applies to understood unprocessable content when selected by method and representation semantics.
 - `401` means unauthenticated and `403` unauthorized. Use `404` for absence or a documented existence-hiding policy, never as an unexplained authorization substitute.
 - `429` includes `Retry-After` only from authoritative retry timing. `5xx` is server failure, not a client or business-rule error.
 

@@ -1,7 +1,7 @@
 # Concurrency Control Checklist
 
 - Map each shared resource to actors, invariant, current source path, transaction or queue boundary, and overlapping execution scenario.
-- Choose the narrowest control from atomic statements, optimistic versions, constraints, compare-and-swap, scoped locks, queue partitioning, outcome storage, leases, or fencing based on the actual invariant and platform guarantees.
+- Choose the narrowest control from atomic statements, optimistic versions, constraints, CAS, scoped locks, partitioning, leases, or fencing. Selection follows the actual invariant and platform guarantees.
 - Record rejected mechanisms and why they were too broad, too weak, too slow, or owned by another capability.
 - For each actor facing a concurrency conflict, define detection and caller-visible terminal outcomes. Specify retry, backoff, or timeout behavior when that actor can retry or wait.
 - When equivalent submissions or workers can overlap, select a control from the actual overlap window and business identity. The choice also depends on in-flight behavior, winning-effect authority, loser outcome, result reuse, effect semantics, and storage guarantees.

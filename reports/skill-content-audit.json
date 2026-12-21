@@ -121,7 +121,7 @@
         "compound_bullets": 0,
         "documents": 157,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 116,
+        "review_as_complex_sentences": 115,
         "tighten_sentences": 0
       },
       "foundation-capability-description": {
@@ -133,11 +133,11 @@
         "tighten_sentences": 0
       },
       "foundation-reference": {
-        "advisory_documents": 107,
+        "advisory_documents": 103,
         "compound_bullets": 0,
         "documents": 412,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 174,
+        "review_as_complex_sentences": 167,
         "tighten_sentences": 0
       },
       "professional-reference": {
@@ -27402,7 +27402,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "2c2cd213dc8adb9c759f28b5eff0740e5375376acbba8c6db3b262983b8e4e2b",
+        "content_fingerprint": "31ad65245a489b3dfedb38f2dafcce368f2b431c04fc5771ac043cd39a668c93",
         "document_context": {
           "line_count": 33,
           "line_offset": 0,
@@ -27501,7 +27501,7 @@
             },
             {
               "line": 24,
-              "text": "- `400` represents the protocol-selected malformed/invalid request; `409` a state conflict; `410` permanent removal; `422` understood but unprocessable content only when selected by method and representation semantics; `428` a required precondition."
+              "text": "- `400` signals a malformed request, `409` a state conflict, `410` permanent removal, and `428` a required precondition. `422` applies to understood unprocessable content when selected by method and representation semantics."
             },
             {
               "line": 25,
@@ -27540,17 +27540,17 @@
               "text": "Use expand-contract only with current writer/reader coordination and rollback evidence. A GraphQL addition or `@deprecated(reason)` still requires schema-policy compliance and current consumer proof."
             }
           ],
-          "sha256": "2c2cd213dc8adb9c759f28b5eff0740e5375376acbba8c6db3b262983b8e4e2b",
-          "text": "# API Style and Semantics Reference\n\nLoad this reference for API contract decisions, public/partner/mobile contracts, ambiguous protocol choices, retry/idempotency/status-code disputes, long-running operations, or versioning/deprecation design.\n\n## API Style Selection Matrix\n\n- REST/JSON fits public or browser resource interactions and cacheable reads; specify cursor or page semantics and the governing media/URL version policy.\n- gRPC fits internal polyglot RPC or streaming when browser access and HTTP debuggability are not primary.\n- For a selected gRPC contract, version packages, preserve deployed wire compatibility, and migrate consumers for incompatible change.\n- GraphQL fits aggregated client reads only when resolver cost is controlled; use schema-policy additions/deprecations and connection pagination.\n- Events and webhooks fit owned asynchronous notification, not synchronous completion; bind event identity, ordering/offset, schema compatibility, and versioned type.\n- A long-running operation exposes an operation identity plus polling or callback only when work exceeds the request budget.\n\n## Idempotency and Method Semantics\n\n- GET/HEAD remain safe and idempotent requested semantics; OPTIONS describes capability or preflight rather than business mutation.\n- PUT is idempotent only for the contract's full-replacement effect. DELETE defines the repeated resource outcome and its documented synchronous, accepted, absent, or gone response.\n- POST is not idempotent by default. Consequential duplicates require contract-owned operation identity with carrier, scope, expiry, mismatch, and result-replay behavior.\n- PATCH uses explicitly selected ordered-patch, merge-patch, or domain-command semantics and states concurrency and replay behavior.\n\n## Status Code Discipline\n\n- `200`, `201`, `202`, and `204` distinguish returned success, created resource, accepted async work, and no-content success. `201` location and `202` operation links follow the contract; `204` carries no body.\n- `400` represents the protocol-selected malformed/invalid request; `409` a state conflict; `410` permanent removal; `422` understood but unprocessable content only when selected by method and representation semantics; `428` a required precondition.\n- `401` means unauthenticated and `403` unauthorized. Use `404` for absence or a documented existence-hiding policy, never as an unexplained authorization substitute.\n- `429` includes `Retry-After` only from authoritative retry timing. `5xx` is server failure, not a client or business-rule error.\n\n## Versioning Approach\n\nApply the governing published API and consumer-compatibility policy before selecting a versioning mechanism.\nAn additive field or endpoint avoids a version change only when consumer evidence preserves validation, exhaustive matching, generated clients, defaults, ordering, and side effects.\nFor removal, required fields, or observable semantic change, select a major version, compatibility bridge, or coordinated migration from policy and consumer evidence. For the selected transition, document mixed-version behavior, deprecation, and rollback.\nUse expand-contract only with current writer/reader coordination and rollback evidence. A GraphQL addition or `@deprecated(reason)` still requires schema-policy compliance and current consumer proof.\n"
+          "sha256": "31ad65245a489b3dfedb38f2dafcce368f2b431c04fc5771ac043cd39a668c93",
+          "text": "# API Style and Semantics Reference\n\nLoad this reference for API contract decisions, public/partner/mobile contracts, ambiguous protocol choices, retry/idempotency/status-code disputes, long-running operations, or versioning/deprecation design.\n\n## API Style Selection Matrix\n\n- REST/JSON fits public or browser resource interactions and cacheable reads; specify cursor or page semantics and the governing media/URL version policy.\n- gRPC fits internal polyglot RPC or streaming when browser access and HTTP debuggability are not primary.\n- For a selected gRPC contract, version packages, preserve deployed wire compatibility, and migrate consumers for incompatible change.\n- GraphQL fits aggregated client reads only when resolver cost is controlled; use schema-policy additions/deprecations and connection pagination.\n- Events and webhooks fit owned asynchronous notification, not synchronous completion; bind event identity, ordering/offset, schema compatibility, and versioned type.\n- A long-running operation exposes an operation identity plus polling or callback only when work exceeds the request budget.\n\n## Idempotency and Method Semantics\n\n- GET/HEAD remain safe and idempotent requested semantics; OPTIONS describes capability or preflight rather than business mutation.\n- PUT is idempotent only for the contract's full-replacement effect. DELETE defines the repeated resource outcome and its documented synchronous, accepted, absent, or gone response.\n- POST is not idempotent by default. Consequential duplicates require contract-owned operation identity with carrier, scope, expiry, mismatch, and result-replay behavior.\n- PATCH uses explicitly selected ordered-patch, merge-patch, or domain-command semantics and states concurrency and replay behavior.\n\n## Status Code Discipline\n\n- `200`, `201`, `202`, and `204` distinguish returned success, created resource, accepted async work, and no-content success. `201` location and `202` operation links follow the contract; `204` carries no body.\n- `400` signals a malformed request, `409` a state conflict, `410` permanent removal, and `428` a required precondition. `422` applies to understood unprocessable content when selected by method and representation semantics.\n- `401` means unauthenticated and `403` unauthorized. Use `404` for absence or a documented existence-hiding policy, never as an unexplained authorization substitute.\n- `429` includes `Retry-After` only from authoritative retry timing. `5xx` is server failure, not a client or business-rule error.\n\n## Versioning Approach\n\nApply the governing published API and consumer-compatibility policy before selecting a versioning mechanism.\nAn additive field or endpoint avoids a version change only when consumer evidence preserves validation, exhaustive matching, generated clients, defaults, ordering, and side effects.\nFor removal, required fields, or observable semantic change, select a major version, compatibility bridge, or coordinated migration from policy and consumer evidence. For the selected transition, document mixed-version behavior, deprecation, and rollback.\nUse expand-contract only with current writer/reader coordination and rollback evidence. A GraphQL addition or `@deprecated(reason)` still requires schema-policy compliance and current consumer proof.\n"
         },
         "document_id": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "api-contract-design",
         "path": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md"
@@ -40758,7 +40758,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "3e57edf3235c07dde94a7369c8adb5f0f4155c961c4989db024b16a09f1d76c1",
+        "content_fingerprint": "badaed79394ab8c530646f31ada7417432afdbee712289f024be405fbffaf29b",
         "document_context": {
           "line_count": 26,
           "line_offset": 0,
@@ -40777,7 +40777,7 @@
             },
             {
               "line": 4,
-              "text": "- Choose the narrowest control from atomic statements, optimistic versions, constraints, compare-and-swap, scoped locks, queue partitioning, outcome storage, leases, or fencing based on the actual invariant and platform guarantees."
+              "text": "- Choose the narrowest control from atomic statements, optimistic versions, constraints, CAS, scoped locks, partitioning, leases, or fencing. Selection follows the actual invariant and platform guarantees."
             },
             {
               "line": 5,
@@ -40868,8 +40868,8 @@
               "text": "3. Verify deterministic race outcomes and the forbidden stale or duplicate effect."
             }
           ],
-          "sha256": "3e57edf3235c07dde94a7369c8adb5f0f4155c961c4989db024b16a09f1d76c1",
-          "text": "# Concurrency Control Checklist\n\n- Map each shared resource to actors, invariant, current source path, transaction or queue boundary, and overlapping execution scenario.\n- Choose the narrowest control from atomic statements, optimistic versions, constraints, compare-and-swap, scoped locks, queue partitioning, outcome storage, leases, or fencing based on the actual invariant and platform guarantees.\n- Record rejected mechanisms and why they were too broad, too weak, too slow, or owned by another capability.\n- For each actor facing a concurrency conflict, define detection and caller-visible terminal outcomes. Specify retry, backoff, or timeout behavior when that actor can retry or wait.\n- When equivalent submissions or workers can overlap, select a control from the actual overlap window and business identity. The choice also depends on in-flight behavior, winning-effect authority, loser outcome, result reuse, effect semantics, and storage guarantees.\n- For lock-based coordination, inspect hold times, blocking I/O, contended resources and cleanup after partial acquisition. If actors can hold one lock while waiting on another, trace the acquisition order for a possible cycle.\n- When cancellation, timeout, or lease expiry ends ownership, stop renewal. Verify current ownership before release. Fence later side effects from the expired owner.\n- Define cleanup when renewal, cancellation, and completion race.\n- When an event follows a state change, bind publication to committed state with a storage- and topology-supported mechanism. Expose and recover the crash window without allowing rolled-back state to produce a consumer-visible event.\n- For any version, pointer, slot, or ownership value that can wrap or be reused, test ABA and stale-observer paths. Choose a generation, epoch, token identity, or equivalent non-reuse proof from lifetime and storage guarantees.\n- When scheduling or contention can starve an actor or invert priority, define accepted degradation, mitigation authority, and terminal outcome from representative wait, queue, and priority-interaction measurements.\n- Select deterministic overlap, stress, race, redelivery, cancellation, expiry, and starvation evidence from reachable risks. For executed validation, name the command, outcome, exit status, and artifact or report.\n- When ownership, expiry, or ordering depends on time, identify the authoritative lease or token state and relevant platform clock behavior. Require current ownership evidence before effects instead of inferring ownership from wall-clock order alone.\n\n## Anti-Patterns\n\n- Protect the whole `read \u2192 decide \u2192 act` sequence with a store-enforced atomic operation or synchronization shared by every participating writer. Check lock scope against the process, replica and failure boundaries; a process-local lock cannot serialize an independent writer.\n- Enqueue deduplication does not make consumer side effects exactly once.\n\n## Execution Checklist\n\n1. Identify resources, invariants, overlap, and atomicity gaps.\n2. Specify the control and the response to conflicts. Include retry identity, nested lock order or stale-owner fencing where that mechanism relies on it.\n3. Verify deterministic race outcomes and the forbidden stale or duplicate effect.\n"
+          "sha256": "badaed79394ab8c530646f31ada7417432afdbee712289f024be405fbffaf29b",
+          "text": "# Concurrency Control Checklist\n\n- Map each shared resource to actors, invariant, current source path, transaction or queue boundary, and overlapping execution scenario.\n- Choose the narrowest control from atomic statements, optimistic versions, constraints, CAS, scoped locks, partitioning, leases, or fencing. Selection follows the actual invariant and platform guarantees.\n- Record rejected mechanisms and why they were too broad, too weak, too slow, or owned by another capability.\n- For each actor facing a concurrency conflict, define detection and caller-visible terminal outcomes. Specify retry, backoff, or timeout behavior when that actor can retry or wait.\n- When equivalent submissions or workers can overlap, select a control from the actual overlap window and business identity. The choice also depends on in-flight behavior, winning-effect authority, loser outcome, result reuse, effect semantics, and storage guarantees.\n- For lock-based coordination, inspect hold times, blocking I/O, contended resources and cleanup after partial acquisition. If actors can hold one lock while waiting on another, trace the acquisition order for a possible cycle.\n- When cancellation, timeout, or lease expiry ends ownership, stop renewal. Verify current ownership before release. Fence later side effects from the expired owner.\n- Define cleanup when renewal, cancellation, and completion race.\n- When an event follows a state change, bind publication to committed state with a storage- and topology-supported mechanism. Expose and recover the crash window without allowing rolled-back state to produce a consumer-visible event.\n- For any version, pointer, slot, or ownership value that can wrap or be reused, test ABA and stale-observer paths. Choose a generation, epoch, token identity, or equivalent non-reuse proof from lifetime and storage guarantees.\n- When scheduling or contention can starve an actor or invert priority, define accepted degradation, mitigation authority, and terminal outcome from representative wait, queue, and priority-interaction measurements.\n- Select deterministic overlap, stress, race, redelivery, cancellation, expiry, and starvation evidence from reachable risks. For executed validation, name the command, outcome, exit status, and artifact or report.\n- When ownership, expiry, or ordering depends on time, identify the authoritative lease or token state and relevant platform clock behavior. Require current ownership evidence before effects instead of inferring ownership from wall-clock order alone.\n\n## Anti-Patterns\n\n- Protect the whole `read \u2192 decide \u2192 act` sequence with a store-enforced atomic operation or synchronization shared by every participating writer. Check lock scope against the process, replica and failure boundaries; a process-local lock cannot serialize an independent writer.\n- Enqueue deduplication does not make consumer side effects exactly once.\n\n## Execution Checklist\n\n1. Identify resources, invariants, overlap, and atomicity gaps.\n2. Specify the control and the response to conflicts. Include retry identity, nested lock order or stale-owner fencing where that mechanism relies on it.\n3. Verify deterministic race outcomes and the forbidden stale or duplicate effect.\n"
         },
         "document_id": "src/foundation/capabilities/concurrency-control/references/checklist.md#reference",
         "document_part": "reference",
@@ -40878,7 +40878,7 @@
         "line_offset": 0,
         "owner": "concurrency-control",
         "path": "src/foundation/capabilities/concurrency-control/references/checklist.md",
-        "review_as_complex_count": 2,
+        "review_as_complex_count": 1,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/concurrency-control/references/checklist.md"
@@ -59898,7 +59898,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "ca982088894f6861183f86a588d75e0b3f8bf79f674db2327babca923d4e84e4",
+        "content_fingerprint": "9fded853910249fcbf5a2e15f40843579f2aca46a8ac9b4d84d575d438feb6b7",
         "document_context": {
           "line_count": 50,
           "line_offset": 4,
@@ -59989,7 +59989,7 @@
             },
             {
               "line": 22,
-              "text": "- **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation."
+              "text": "- **Use hypotheses to choose discriminating observations.** Derive predictions per plausible cause, seek counter-evidence, and update confidence when observations conflict rather than confirming assumptions."
             },
             {
               "line": 23,
@@ -60104,8 +60104,8 @@
               "text": "| [development environment differential](references/development-environment-differential.md) | targeted | Local CI or developer environments disagree about the same command | The verified failure is independent of the execution environment | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
             }
           ],
-          "sha256": "ca982088894f6861183f86a588d75e0b3f8bf79f674db2327babca923d4e84e4",
-          "text": "\n# failure-diagnosis\n\n## Registry Trigger\n\n**Use when**\n\n- A failure has competing explanations or an unverified cause\n\n**Do not use when**\n\n- No causal question remains\n\n## Skill Role\n\nBound symptoms, calibrate hypotheses, establish reproduction or equivalent causal proof, state proof limits, and justify corrective action without claiming downstream ownership.\n\n## High-Value Rules\n\n- Record the affected behavior, impact, onset, scope, healthy comparison, and source of the observations.\n- Treat an absent signal as negative evidence when the observation method could reliably detect it within the affected scope.\n- **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation.\n- **Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence.\n- **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits.\n- When several mechanisms remain credible, track the competing hypotheses and what evidence rules each one out. The format can fit the risk unless the task or incident policy specifies a table.\n- **Require a credible causal boundary before correction.** The smallest correction closes the verified mechanism, includes its regression oracle, and stays separate from broader improvement.\n- **Preserve uncertainty and freshness.** Cite the timestamp, version, topology, configuration and source identity supporting each causal claim. For an unresolved path, stale evidence or an externally owned mechanism, name who can obtain the next observation and what it must establish.\n\n## Anti-Patterns\n\n- Stop at a deployment, request, operator action, or other trigger without explaining the enabling system condition.\n- Treat correlation, a single successful retry, one familiar failure mode, or absence from sampled logs as causal proof.\n- Declare a cause after the fix appears to work while the failure mechanism, counterfactual, and residual uncertainty remain untested.\n\n## Stop Conditions\n\nEscalate financial, safety, security, privacy, regulatory, destructive-data, conflicting-evidence, or harmful-observation consequences under current incident policy. Also escalate unavailable production evidence, unresolved authority, or risk without an accountable owner.\n\n## Output Contract\n\n- bounded diagnosis with symptoms, timeline, evidence provenance, causal hypotheses, discriminating observations, verified or provisional cause, reproduction or equivalent proof, corrective rationale, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A real symptom needs competing hypotheses or causal reconstruction | The verified failure mechanism is already established | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Diagnosis spans triggers, contributors, timelines, and falsifying checks | No unresolved symptom or causal question remains | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence freshness](references/evidence-freshness.md) | evidence-pattern | Cause claims depend on current logs, traces, commands, or source | No diagnostic conclusion awaits freshness review | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |\n| [development environment differential](references/development-environment-differential.md) | targeted | Local CI or developer environments disagree about the same command | The verified failure is independent of the execution environment | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
+          "sha256": "9fded853910249fcbf5a2e15f40843579f2aca46a8ac9b4d84d575d438feb6b7",
+          "text": "\n# failure-diagnosis\n\n## Registry Trigger\n\n**Use when**\n\n- A failure has competing explanations or an unverified cause\n\n**Do not use when**\n\n- No causal question remains\n\n## Skill Role\n\nBound symptoms, calibrate hypotheses, establish reproduction or equivalent causal proof, state proof limits, and justify corrective action without claiming downstream ownership.\n\n## High-Value Rules\n\n- Record the affected behavior, impact, onset, scope, healthy comparison, and source of the observations.\n- Treat an absent signal as negative evidence when the observation method could reliably detect it within the affected scope.\n- **Use hypotheses to choose discriminating observations.** Derive predictions per plausible cause, seek counter-evidence, and update confidence when observations conflict rather than confirming assumptions.\n- **Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence.\n- **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits.\n- When several mechanisms remain credible, track the competing hypotheses and what evidence rules each one out. The format can fit the risk unless the task or incident policy specifies a table.\n- **Require a credible causal boundary before correction.** The smallest correction closes the verified mechanism, includes its regression oracle, and stays separate from broader improvement.\n- **Preserve uncertainty and freshness.** Cite the timestamp, version, topology, configuration and source identity supporting each causal claim. For an unresolved path, stale evidence or an externally owned mechanism, name who can obtain the next observation and what it must establish.\n\n## Anti-Patterns\n\n- Stop at a deployment, request, operator action, or other trigger without explaining the enabling system condition.\n- Treat correlation, a single successful retry, one familiar failure mode, or absence from sampled logs as causal proof.\n- Declare a cause after the fix appears to work while the failure mechanism, counterfactual, and residual uncertainty remain untested.\n\n## Stop Conditions\n\nEscalate financial, safety, security, privacy, regulatory, destructive-data, conflicting-evidence, or harmful-observation consequences under current incident policy. Also escalate unavailable production evidence, unresolved authority, or risk without an accountable owner.\n\n## Output Contract\n\n- bounded diagnosis with symptoms, timeline, evidence provenance, causal hypotheses, discriminating observations, verified or provisional cause, reproduction or equivalent proof, corrective rationale, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A real symptom needs competing hypotheses or causal reconstruction | The verified failure mechanism is already established | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Diagnosis spans triggers, contributors, timelines, and falsifying checks | No unresolved symptom or causal question remains | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence freshness](references/evidence-freshness.md) | evidence-pattern | Cause claims depend on current logs, traces, commands, or source | No diagnostic conclusion awaits freshness review | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |\n| [development environment differential](references/development-environment-differential.md) | targeted | Local CI or developer environments disagree about the same command | The verified failure is independent of the execution environment | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
         },
         "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
         "document_part": "body",
@@ -60114,7 +60114,7 @@
         "line_offset": 4,
         "owner": "failure-diagnosis",
         "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
-        "review_as_complex_count": 3,
+        "review_as_complex_count": 2,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md"
@@ -62926,7 +62926,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "8a3fe60652b1857569803206d947c975b9ecc34ada4a7748f0b9fd67ef6e7d02",
+        "content_fingerprint": "d4ca637a5bb4360e60cfacee624c0511bdec994d133f6fe65ae48bcb5990b565",
         "document_context": {
           "line_count": 25,
           "line_offset": 0,
@@ -63017,7 +63017,7 @@
             },
             {
               "line": 22,
-              "text": "- For each final-handoff claim about a field rule, async check, submit transition, backend error, applicable CSRF or idempotency control, or partial-failure path, name supporting evidence. Evidence is a command, test, report, owner review, or explicit not-run residual risk."
+              "text": "- For each handoff claim on field rules, async checks, submit transitions, errors, CSRF, idempotency, or partial failures, name supporting evidence. Evidence is a command, test, report, owner review, or explicit not-run residual risk."
             },
             {
               "line": 23,
@@ -63032,8 +63032,8 @@
               "text": "- If production telemetry or session/security review, keep access read-only or approved-connector-scoped, aggregate sensitive labels, and redact tenant/user/secret-bearing fields."
             }
           ],
-          "sha256": "8a3fe60652b1857569803206d947c975b9ecc34ada4a7748f0b9fd67ef6e7d02",
-          "text": "# Form Validation Design Evidence Patterns\n\nUse this reference when form-validation closure depends on validation freshness, backend-authority proof, async or duplicate-submit evidence, prior source or task evidence claims, tool permission boundaries, or proof limits. Keep it as an evidence map, not a second form checklist.\n\n## Form-Claim-To-Validation Map\n\n| Form claim | Minimum evidence | What it proves | What it does not prove |\n| --- | --- | --- | --- |\n| For each changed form rule whose bypass could breach a trust boundary, authorization decision, business invariant, durable-state constraint, or public contract, identify the backend schema, handler, or policy that enforces it and label presentation-only or interaction-only rules as frontend-owned. | Field list, backend schema/handler path, bypass or denied-case test, and frontend UX-only note | Inspected rules are enforced outside the browser | All API clients or future fields remain covered |\n| Frontend timing is safe | Change/blur/submit timing, rule authority, field preservation, and test or review artifact | The inspected form gives recoverable UX feedback | Backend authority or assistive technology behavior is fully proven |\n| Async validation avoids stale success | Request key, debounce, cancellation or ignore rule, submit-time recheck, and delayed-response test | Older async responses cannot validate the current value in tested path | Provider race behavior or all latency distributions are covered |\n| Duplicate submit is controlled | Idempotency key scope, server dedupe expectation, UI in-flight state, retry behavior, and duplicate-submit test | Inspected logical submission is protected from obvious duplicates | Server dedupe implementation is correct unless separately verified |\n| CSRF/session protection is present | Session mechanism, CSRF method, token placement, denied or review evidence, and security owner | Inspected browser mutation has a declared CSRF control | XSS, full threat model, or deployed cookie policy is proven |\n| Backend errors are safely mapped | Problem details or violations shape, field/form/global map, internal-message suppression, and test | Inspected errors become actionable safe messages | Legal copy, localization, or all backend exception paths are approved |\n| Partial failure is recoverable | Per-item status, retry scope, idempotency scope, preservation rule, and partial-failure test | Inspected multi-item flow avoids duplicate retry of successes | All provider rollback or compensating actions are proven |\n\n## Current Evidence And Freshness\n\n- Treat repository inspection, prior task evidence, old form patterns, stories, screenshots, and prior validations as selectors. They remain selectors until current form, backend schema, API error contract, tests, and validation output confirm them.\n- Accept prior \"form library covers validation\", \"backend errors already map\", \"idempotency exists\", or \"CSRF handled globally\" only when evidence still matches. That match covers current source and tests for the changed form.\n- Mark evidence stale after edits to field rules, backend schema, API error shape, async check, submit state, idempotency key, CSRF mechanism, tests, stories, reports, or generated artifacts.\n- For each final-handoff claim about a field rule, async check, submit transition, backend error, applicable CSRF or idempotency control, or partial-failure path, name supporting evidence. Evidence is a command, test, report, owner review, or explicit not-run residual risk.\n\n- If live form submission, payment/auth/admin mutation, or production config change, record environment, owner approval, stop condition, rollback plan, and redaction rule.\n- If production telemetry or session/security review, keep access read-only or approved-connector-scoped, aggregate sensitive labels, and redact tenant/user/secret-bearing fields.\n"
+          "sha256": "d4ca637a5bb4360e60cfacee624c0511bdec994d133f6fe65ae48bcb5990b565",
+          "text": "# Form Validation Design Evidence Patterns\n\nUse this reference when form-validation closure depends on validation freshness, backend-authority proof, async or duplicate-submit evidence, prior source or task evidence claims, tool permission boundaries, or proof limits. Keep it as an evidence map, not a second form checklist.\n\n## Form-Claim-To-Validation Map\n\n| Form claim | Minimum evidence | What it proves | What it does not prove |\n| --- | --- | --- | --- |\n| For each changed form rule whose bypass could breach a trust boundary, authorization decision, business invariant, durable-state constraint, or public contract, identify the backend schema, handler, or policy that enforces it and label presentation-only or interaction-only rules as frontend-owned. | Field list, backend schema/handler path, bypass or denied-case test, and frontend UX-only note | Inspected rules are enforced outside the browser | All API clients or future fields remain covered |\n| Frontend timing is safe | Change/blur/submit timing, rule authority, field preservation, and test or review artifact | The inspected form gives recoverable UX feedback | Backend authority or assistive technology behavior is fully proven |\n| Async validation avoids stale success | Request key, debounce, cancellation or ignore rule, submit-time recheck, and delayed-response test | Older async responses cannot validate the current value in tested path | Provider race behavior or all latency distributions are covered |\n| Duplicate submit is controlled | Idempotency key scope, server dedupe expectation, UI in-flight state, retry behavior, and duplicate-submit test | Inspected logical submission is protected from obvious duplicates | Server dedupe implementation is correct unless separately verified |\n| CSRF/session protection is present | Session mechanism, CSRF method, token placement, denied or review evidence, and security owner | Inspected browser mutation has a declared CSRF control | XSS, full threat model, or deployed cookie policy is proven |\n| Backend errors are safely mapped | Problem details or violations shape, field/form/global map, internal-message suppression, and test | Inspected errors become actionable safe messages | Legal copy, localization, or all backend exception paths are approved |\n| Partial failure is recoverable | Per-item status, retry scope, idempotency scope, preservation rule, and partial-failure test | Inspected multi-item flow avoids duplicate retry of successes | All provider rollback or compensating actions are proven |\n\n## Current Evidence And Freshness\n\n- Treat repository inspection, prior task evidence, old form patterns, stories, screenshots, and prior validations as selectors. They remain selectors until current form, backend schema, API error contract, tests, and validation output confirm them.\n- Accept prior \"form library covers validation\", \"backend errors already map\", \"idempotency exists\", or \"CSRF handled globally\" only when evidence still matches. That match covers current source and tests for the changed form.\n- Mark evidence stale after edits to field rules, backend schema, API error shape, async check, submit state, idempotency key, CSRF mechanism, tests, stories, reports, or generated artifacts.\n- For each handoff claim on field rules, async checks, submit transitions, errors, CSRF, idempotency, or partial failures, name supporting evidence. Evidence is a command, test, report, owner review, or explicit not-run residual risk.\n\n- If live form submission, payment/auth/admin mutation, or production config change, record environment, owner approval, stop condition, rollback plan, and redaction rule.\n- If production telemetry or session/security review, keep access read-only or approved-connector-scoped, aggregate sensitive labels, and redact tenant/user/secret-bearing fields.\n"
         },
         "document_id": "src/foundation/capabilities/form-validation-design/references/evidence-patterns.md#reference",
         "document_part": "reference",
@@ -63042,7 +63042,7 @@
         "line_offset": 0,
         "owner": "form-validation-design",
         "path": "src/foundation/capabilities/form-validation-design/references/evidence-patterns.md",
-        "review_as_complex_count": 3,
+        "review_as_complex_count": 2,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/form-validation-design/references/evidence-patterns.md"
@@ -63606,7 +63606,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "6e1aa754df92007168477335398b4304c81743d9a7935330ee6200a7509b124b",
+        "content_fingerprint": "1efea9b66055db9dd872c3d660e7fbe6fb3b2dee98361a84265ab5d9efa1703e",
         "document_context": {
           "line_count": 25,
           "line_offset": 0,
@@ -63685,7 +63685,7 @@
             },
             {
               "line": 19,
-              "text": "- Treat repository inspection, prior task evidence, generated clients, mocks, stories, and prior validation as selectors until current API client, component, schema, mocks, and tests confirm them."
+              "text": "- Treat repository inspection, prior evidence, generated clients, mocks, stories, and old validation as selectors until current code, schemas, and tests confirm them."
             },
             {
               "line": 20,
@@ -63712,8 +63712,8 @@
               "text": "- If production telemetry or monitoring query, keep access read-only or approved-connector-scoped, aggregate sensitive labels, and redact tenant/user/secret-bearing fields."
             }
           ],
-          "sha256": "6e1aa754df92007168477335398b4304c81743d9a7935330ee6200a7509b124b",
-          "text": "# Frontend API Integration Evidence Patterns\n\nUse this reference when frontend API integration closure depends on validation freshness, operation-level proof, or proof limits. It also covers race or auth evidence, prior source or task evidence claims, and tool permission boundaries. Keep it as an evidence map, not a second lifecycle matrix.\n\n## Operation-To-Validation Map\n\n| Integration claim | Minimum evidence | What it proves | What it does not prove |\n| --- | --- | --- | --- |\n| Request lifecycle is bounded | Operation list, timeout, cancellation trigger, stale-response rule, and test or review artifact | Inspected operations cannot obviously hang or overwrite current UI state | All browsers, providers, or production latency distributions are safe |\n| Mutation retry is safe or disabled | Method, side-effect class, idempotency requirement, retry stop condition, unknown-timeout behavior, and test | Inspected mutation avoids obvious duplicate effects | Server dedupe implementation is correct unless separately verified |\n| Auth expiry is recoverable | Expiry response, protected cache disposition and the session owner\u2019s recovery path. Exercise sign-in directly for sessions without refresh, or the permitted bounded refresh and its failure path. | The inspected branch reaches the expected sign-in or denied state and avoids a refresh loop. | Deployed identity-provider behavior or token storage security |\n| Response shape is validated | Schema or guard source, consumed fields, malformed fixture, invalid-shape state, and test | Inspected response cannot crash the render path for tested malformed shape | Server contract or all provider variants are compatible |\n| Pagination remains coherent | Pagination type, sort/tiebreaker, cursor/filter binding, empty/end states, and edge test or residual risk | Inspected list behavior handles declared pagination edges | All concurrent inserts/deletes or deep page behavior are proven |\n| Cache freshness is intentional | Cache key, user/tenant scope, freshness or stale allowance, retention or eviction policy, invalidation triggers, reset trigger, applicable library-option mapping, and test | Inspected cached data has explicit freshness, retention, and reset rules | Production cache pressure or all permission changes are covered |\n| Telemetry is safe | Trace/log fields, redaction rule, destination allowlist, token/PII exclusion, and review artifact | Inspected diagnostics avoid obvious secret or PII exposure | External monitoring configuration is fully verified |\n\n## Current Evidence And Freshness\n\n- Treat repository inspection, prior task evidence, generated clients, mocks, stories, and prior validation as selectors until current API client, component, schema, mocks, and tests confirm them.\n- Prior \"React Query handles it\", \"client retries safely\", \"auth wrapper covers 401\", or \"mock matches contract\" claims stay unverified. Acceptance holds only when current source and validation still match the changed operation.\n- Mark evidence stale after edits to endpoints, generated clients, consumed fields, cache keys, auth handlers, retry wrappers, pagination, optimistic updates, mocks, tests, reports, or build outputs.\n- Map triggered lifecycle, retry, auth, schema, cache, pagination, optimistic-update, telemetry, and handoff decisions for changed operations. Link each to command, test, report, review, or residual risk.\n\n- If live API call, production auth test, third-party mutation, or browser credential change, record environment, owner approval, stop condition, rollback plan, and redaction rule.\n- If production telemetry or monitoring query, keep access read-only or approved-connector-scoped, aggregate sensitive labels, and redact tenant/user/secret-bearing fields.\n"
+          "sha256": "1efea9b66055db9dd872c3d660e7fbe6fb3b2dee98361a84265ab5d9efa1703e",
+          "text": "# Frontend API Integration Evidence Patterns\n\nUse this reference when frontend API integration closure depends on validation freshness, operation-level proof, or proof limits. It also covers race or auth evidence, prior source or task evidence claims, and tool permission boundaries. Keep it as an evidence map, not a second lifecycle matrix.\n\n## Operation-To-Validation Map\n\n| Integration claim | Minimum evidence | What it proves | What it does not prove |\n| --- | --- | --- | --- |\n| Request lifecycle is bounded | Operation list, timeout, cancellation trigger, stale-response rule, and test or review artifact | Inspected operations cannot obviously hang or overwrite current UI state | All browsers, providers, or production latency distributions are safe |\n| Mutation retry is safe or disabled | Method, side-effect class, idempotency requirement, retry stop condition, unknown-timeout behavior, and test | Inspected mutation avoids obvious duplicate effects | Server dedupe implementation is correct unless separately verified |\n| Auth expiry is recoverable | Expiry response, protected cache disposition and the session owner\u2019s recovery path. Exercise sign-in directly for sessions without refresh, or the permitted bounded refresh and its failure path. | The inspected branch reaches the expected sign-in or denied state and avoids a refresh loop. | Deployed identity-provider behavior or token storage security |\n| Response shape is validated | Schema or guard source, consumed fields, malformed fixture, invalid-shape state, and test | Inspected response cannot crash the render path for tested malformed shape | Server contract or all provider variants are compatible |\n| Pagination remains coherent | Pagination type, sort/tiebreaker, cursor/filter binding, empty/end states, and edge test or residual risk | Inspected list behavior handles declared pagination edges | All concurrent inserts/deletes or deep page behavior are proven |\n| Cache freshness is intentional | Cache key, user/tenant scope, freshness or stale allowance, retention or eviction policy, invalidation triggers, reset trigger, applicable library-option mapping, and test | Inspected cached data has explicit freshness, retention, and reset rules | Production cache pressure or all permission changes are covered |\n| Telemetry is safe | Trace/log fields, redaction rule, destination allowlist, token/PII exclusion, and review artifact | Inspected diagnostics avoid obvious secret or PII exposure | External monitoring configuration is fully verified |\n\n## Current Evidence And Freshness\n\n- Treat repository inspection, prior evidence, generated clients, mocks, stories, and old validation as selectors until current code, schemas, and tests confirm them.\n- Prior \"React Query handles it\", \"client retries safely\", \"auth wrapper covers 401\", or \"mock matches contract\" claims stay unverified. Acceptance holds only when current source and validation still match the changed operation.\n- Mark evidence stale after edits to endpoints, generated clients, consumed fields, cache keys, auth handlers, retry wrappers, pagination, optimistic updates, mocks, tests, reports, or build outputs.\n- Map triggered lifecycle, retry, auth, schema, cache, pagination, optimistic-update, telemetry, and handoff decisions for changed operations. Link each to command, test, report, review, or residual risk.\n\n- If live API call, production auth test, third-party mutation, or browser credential change, record environment, owner approval, stop condition, rollback plan, and redaction rule.\n- If production telemetry or monitoring query, keep access read-only or approved-connector-scoped, aggregate sensitive labels, and redact tenant/user/secret-bearing fields.\n"
         },
         "document_id": "src/foundation/capabilities/frontend-api-integration/references/evidence-patterns.md#reference",
         "document_part": "reference",
@@ -63722,7 +63722,7 @@
         "line_offset": 0,
         "owner": "frontend-api-integration",
         "path": "src/foundation/capabilities/frontend-api-integration/references/evidence-patterns.md",
-        "review_as_complex_count": 2,
+        "review_as_complex_count": 1,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/frontend-api-integration/references/evidence-patterns.md"
@@ -71080,7 +71080,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "21e21f716f2c3c3865fad940f0c283ac8ef6c9071647a0a9d65b1a3038cd1356",
+        "content_fingerprint": "dd61cec43ad32a8c4bda787ce325dc546a752ebcee88a30c843bc1abbf2f67bb",
         "document_context": {
           "line_count": 14,
           "line_offset": 0,
@@ -71111,7 +71111,7 @@
             },
             {
               "line": 7,
-              "text": "- Treat repository inspection, prior task evidence, bug reports, generated context, stories, and old tests as selectors until current source, backend signals, stories, and fresh validation confirm them."
+              "text": "- Treat repository inspection, prior evidence, bug reports, generated context, stories, and old tests as selectors until current source, backend signals, and validation confirm them."
             },
             {
               "line": 8,
@@ -71142,17 +71142,17 @@
               "text": "Return freshness, tool authority, proof limits, and residual risk."
             }
           ],
-          "sha256": "21e21f716f2c3c3865fad940f0c283ac8ef6c9071647a0a9d65b1a3038cd1356",
-          "text": "# State Evidence Freshness and Tool Boundary\n\nUse this evidence-pattern Reference only for the named state-evidence-freshness-and-tool-boundary decision.\n\n## Evidence Contract\n\n- Treat repository inspection, prior task evidence, bug reports, generated context, stories, and old tests as selectors until current source, backend signals, stories, and fresh validation confirm them.\n- Mark evidence stale after changes to API mapping, state ownership, disabled conditions, optimistic updates, timeouts, ARIA, stories, tests, reports, or generated artifacts.\n- Bind each handoff claim to its current command, test, story, or owner review.\n- Record missing evidence as not-run residual risk.\n- For live experiments, production flags, configuration, or backend mutation, require environment, approval, stop, rollback, and redaction.\n- Keep production telemetry, session replay, and support queries read-only or approved-connector scoped and redact private state.\n\nReturn freshness, tool authority, proof limits, and residual risk.\n"
+          "sha256": "dd61cec43ad32a8c4bda787ce325dc546a752ebcee88a30c843bc1abbf2f67bb",
+          "text": "# State Evidence Freshness and Tool Boundary\n\nUse this evidence-pattern Reference only for the named state-evidence-freshness-and-tool-boundary decision.\n\n## Evidence Contract\n\n- Treat repository inspection, prior evidence, bug reports, generated context, stories, and old tests as selectors until current source, backend signals, and validation confirm them.\n- Mark evidence stale after changes to API mapping, state ownership, disabled conditions, optimistic updates, timeouts, ARIA, stories, tests, reports, or generated artifacts.\n- Bind each handoff claim to its current command, test, story, or owner review.\n- Record missing evidence as not-run residual risk.\n- For live experiments, production flags, configuration, or backend mutation, require environment, approval, stop, rollback, and redaction.\n- Keep production telemetry, session replay, and support queries read-only or approved-connector scoped and redact private state.\n\nReturn freshness, tool authority, proof limits, and residual risk.\n"
         },
         "document_id": "src/foundation/capabilities/interaction-state-modeling/references/state-evidence-freshness-and-tool-boundary.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "interaction-state-modeling",
         "path": "src/foundation/capabilities/interaction-state-modeling/references/state-evidence-freshness-and-tool-boundary.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/interaction-state-modeling/references/state-evidence-freshness-and-tool-boundary.md"
@@ -89929,7 +89929,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "b1a8b0695f0ff375e1d0be2294cf03ac6719349307be857bf15e0cbb81e24711",
+        "content_fingerprint": "bea707dd89a6ad53c99e1cbd4dca4f563139b0d94fb163453773e0355c538cbb",
         "document_context": {
           "line_count": 42,
           "line_offset": 0,
@@ -90008,7 +90008,7 @@
             },
             {
               "line": 19,
-              "text": "- For an intentionally non-idempotent operation, execute it once, verify the exact effect and post-state, and prove rollback, compensation, or reconciliation rather than invoking it again."
+              "text": "- For an intentionally non-idempotent operation, run it once to verify its effect and post-state. Rollback, compensation, or reconciliation proof replaces a second invocation."
             },
             {
               "line": 20,
@@ -90103,17 +90103,17 @@
               "text": "Record endpoint/identity, serialization/secrets, provider/module resolution, state transition, repeat proof, limits, and residual risk."
             }
           ],
-          "sha256": "b1a8b0695f0ff375e1d0be2294cf03ac6719349307be857bf15e0cbb81e24711",
-          "text": "# PowerShell Remoting, Provider, And Administration Contracts\n\nLoad for named remoting, credential, provider, module, or administration work.\n\n## Boundary Decisions\n\n- Bind remote endpoint/transport/evaluation/session/timeout/cancellation/retry/partial-result/cleanup and wrong-host/hidden-target failure.\n- Bind serialized type/properties/method loss/depth/size/culture/time/reconstruction and live-object rejection.\n- Bind identity/authorization, credential scope/lifetime, second hop, transport, audit/redaction, and leak/privilege-broadening rejection.\n- Bind provider path/type/permission/rollback/platform, module resolution/manifest/version/dependencies/exports/session, and file-system/authoring-host assumption rejection.\n- Bind Repeat-safety classification, desired-state predicate, current read, minimal mutation, `ShouldProcess`, lock/restart, verification/recovery, and second-run contract.\n\n## Required Proof\n\n- Exercise one/many/unreachable/unauthorized/partial/cancellation/cleanup behavior.\n- Verify serialized shape and no secrets in output, logs, transcripts, or commands.\n- Real provider changes require an explicitly authorized, isolated, recoverable test provider; exercise applicable absent/present/conflicting state, denied permission, literal-path, and accepted recovery behavior. Distinguish test cleanup from provider rollback, compensation, or reconciliation.\n- For repeat-safe desired-state administration, run once from the authorized initial state and capture the resulting state. Run again from that post-first-run state; a valid second run causes no unintended mutation and retains passing post-state checks.\n- For an intentionally non-idempotent operation, execute it once, verify the exact effect and post-state, and prove rollback, compensation, or reconciliation rather than invoking it again.\n\n## Primary Sources\n\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote_requirements?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pssessions?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ps-remoting-second-hop?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/scripting/security/security-features?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_providers?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_module_manifests?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_shouldprocess?view=powershell-7.6\n\nOfficial pages were recorded as accessed on 2026-07-24.\n\n## Version And Inference Limits\n\n- Record editions/versions, OS/host, transport/session policy, modules/providers, and target state; rolling docs prove none.\n- Do not generalize across WinRM/WSMan, SSH, JEA, policy, or client/server version.\n- Provider syntax, `SecureString`, and `ShouldProcess` do not prove filesystem, secret storage, idempotency, or rollback.\n\n## Required Record\n\nRecord endpoint/identity, serialization/secrets, provider/module resolution, state transition, repeat proof, limits, and residual risk.\n"
+          "sha256": "bea707dd89a6ad53c99e1cbd4dca4f563139b0d94fb163453773e0355c538cbb",
+          "text": "# PowerShell Remoting, Provider, And Administration Contracts\n\nLoad for named remoting, credential, provider, module, or administration work.\n\n## Boundary Decisions\n\n- Bind remote endpoint/transport/evaluation/session/timeout/cancellation/retry/partial-result/cleanup and wrong-host/hidden-target failure.\n- Bind serialized type/properties/method loss/depth/size/culture/time/reconstruction and live-object rejection.\n- Bind identity/authorization, credential scope/lifetime, second hop, transport, audit/redaction, and leak/privilege-broadening rejection.\n- Bind provider path/type/permission/rollback/platform, module resolution/manifest/version/dependencies/exports/session, and file-system/authoring-host assumption rejection.\n- Bind Repeat-safety classification, desired-state predicate, current read, minimal mutation, `ShouldProcess`, lock/restart, verification/recovery, and second-run contract.\n\n## Required Proof\n\n- Exercise one/many/unreachable/unauthorized/partial/cancellation/cleanup behavior.\n- Verify serialized shape and no secrets in output, logs, transcripts, or commands.\n- Real provider changes require an explicitly authorized, isolated, recoverable test provider; exercise applicable absent/present/conflicting state, denied permission, literal-path, and accepted recovery behavior. Distinguish test cleanup from provider rollback, compensation, or reconciliation.\n- For repeat-safe desired-state administration, run once from the authorized initial state and capture the resulting state. Run again from that post-first-run state; a valid second run causes no unintended mutation and retains passing post-state checks.\n- For an intentionally non-idempotent operation, run it once to verify its effect and post-state. Rollback, compensation, or reconciliation proof replaces a second invocation.\n\n## Primary Sources\n\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_remote_requirements?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pssessions?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ps-remoting-second-hop?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/scripting/security/security-features?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_providers?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_module_manifests?view=powershell-7.6\n- https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_shouldprocess?view=powershell-7.6\n\nOfficial pages were recorded as accessed on 2026-07-24.\n\n## Version And Inference Limits\n\n- Record editions/versions, OS/host, transport/session policy, modules/providers, and target state; rolling docs prove none.\n- Do not generalize across WinRM/WSMan, SSH, JEA, policy, or client/server version.\n- Provider syntax, `SecureString`, and `ShouldProcess` do not prove filesystem, secret storage, idempotency, or rollback.\n\n## Required Record\n\nRecord endpoint/identity, serialization/secrets, provider/module resolution, state transition, repeat proof, limits, and residual risk.\n"
         },
         "document_id": "src/foundation/capabilities/powershell-professional-usage/references/remoting-provider-and-administration-contracts.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "powershell-professional-usage",
         "path": "src/foundation/capabilities/powershell-professional-usage/references/remoting-provider-and-administration-contracts.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/powershell-professional-usage/references/remoting-provider-and-administration-contracts.md"
@@ -112983,7 +112983,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "ab9d8990f80d0498940492666fcca229aabd1670613f90116bd99ca3e40ca9e5",
+        "content_fingerprint": "2c40e15b7e834192fd55b83a7b59855f51dcf964f2bffebe3996c37d2adbde1e",
         "document_context": {
           "line_count": 54,
           "line_offset": 0,
@@ -113106,7 +113106,7 @@
             },
             {
               "line": 30,
-              "text": "Select checks from affected matrix boundaries and supported topologies. Preserve missing, conflicting, forged, stale, and valid context cases for every affected tenant entry; absent brokers, job APIs, or deployment variants are not new implementation requirements."
+              "text": "Select checks from affected matrix boundaries and supported topologies. Preserve missing, conflicting, forged, stale, and valid context cases for affected tenant entries. Absent brokers, job APIs, or deployment variants are not new implementation requirements."
             },
             {
               "line": 31,
@@ -113205,17 +113205,17 @@
               "text": "- If mixed-tenant items would share one tenant scope, reject the work as an isolation failure."
             }
           ],
-          "sha256": "ab9d8990f80d0498940492666fcca229aabd1670613f90116bd99ca3e40ca9e5",
-          "text": "# Tenant Async, Queue, And Execution-Context Isolation\n\n**Load when:** Tenant provenance crosses messages, jobs, callbacks, workers, retries, DLQs, replays, shared compute, temporary state, or execution-context boundaries.\n\n**Do not load when:** No asynchronous or compute-context tenant boundary changes and current evidence covers derivation, propagation, reset, and terminal handling.\n\n**Required by:** `analysis-agent`, `task-agent`, `review-agent`\n\n**Required output:** `boundary-decision`, `validation-plan`, `proof-limit`\n\n## One Decision\n\nSelect a tenant-context propagation and execution-isolation contract that fails closed across asynchronous ownership and reuse.\n\n## Decision Matrix\n\n| Boundary | Required decision | Failure signal |\n|---|---|---|\n| Authority | Trusted source, immutable tenant, conflict handling, freshness | Payload tenant replaces authenticated provenance |\n| Envelope | Tenant, schema/version, producer trust, validation | Consumer accepts missing or forged tenant |\n| Queue/topic | Shared/dedicated topology, routing, access, order, quota | Tenant reaches another tenant's entity |\n| Job | Tenant-bound ID, initiator, dedupe, status, cancel, result | Status or result uses a global key |\n| Consumer | Revalidate, install context, clean up, acknowledge, terminate | Reused worker retains prior tenant |\n| Retry/replay | Preserve tenant, scope DLQ/quarantine, authorize selection | Replay changes tenant or bypasses isolation |\n| Batch | Homogeneous scope or per-item scope and failure policy | Batch scope covers mixed tenants |\n| Compute | Namespace, local cache, temp path, credentials, pool reset | Shared state crosses tenants |\n\n## Verification\n\nSelect checks from affected matrix boundaries and supported topologies. Preserve missing, conflicting, forged, stale, and valid context cases for every affected tenant entry; absent brokers, job APIs, or deployment variants are not new implementation requirements.\n\n- For message consumers, publish missing, conflicting, forged, stale, and valid tenant envelopes through the real consumer.\n- Reuse affected workers, connections, callbacks, or temporary state across alternating tenants.\n- Exercise applicable retry, DLQ, replay, cancellation, duplicate, and late-completion paths.\n- For affected batch or job APIs, test mixed-tenant batches or identical job identifiers under two tenants.\n- Verify each supported shared or dedicated queue/compute variant with its actual identities.\n\n## Primary Sources\n\n- [Azure messaging approaches for multitenant solutions](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/messaging)\n- [Azure compute approaches for multitenant solutions](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/compute)\n- [Azure tenant integration and data access approaches](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/integration)\n- [Kubernetes multi-tenancy](https://kubernetes.io/docs/concepts/security/multi-tenancy/)\n\nOfficial platform pages were accessed on 2026-07-26.\n\n## Proof Limits\n\nTopology and namespaces do not prove context propagation, broker authorization, worker cleanup, or fairness. Tests prove only exercised producers, consumers, identities, retries, platforms, and resource configurations.\n\n## Failure Evidence\n\n- Async context loss uses no tenant or the prior tenant.\n- If mixed-tenant items would share one tenant scope, reject the work as an isolation failure.\n"
+          "sha256": "2c40e15b7e834192fd55b83a7b59855f51dcf964f2bffebe3996c37d2adbde1e",
+          "text": "# Tenant Async, Queue, And Execution-Context Isolation\n\n**Load when:** Tenant provenance crosses messages, jobs, callbacks, workers, retries, DLQs, replays, shared compute, temporary state, or execution-context boundaries.\n\n**Do not load when:** No asynchronous or compute-context tenant boundary changes and current evidence covers derivation, propagation, reset, and terminal handling.\n\n**Required by:** `analysis-agent`, `task-agent`, `review-agent`\n\n**Required output:** `boundary-decision`, `validation-plan`, `proof-limit`\n\n## One Decision\n\nSelect a tenant-context propagation and execution-isolation contract that fails closed across asynchronous ownership and reuse.\n\n## Decision Matrix\n\n| Boundary | Required decision | Failure signal |\n|---|---|---|\n| Authority | Trusted source, immutable tenant, conflict handling, freshness | Payload tenant replaces authenticated provenance |\n| Envelope | Tenant, schema/version, producer trust, validation | Consumer accepts missing or forged tenant |\n| Queue/topic | Shared/dedicated topology, routing, access, order, quota | Tenant reaches another tenant's entity |\n| Job | Tenant-bound ID, initiator, dedupe, status, cancel, result | Status or result uses a global key |\n| Consumer | Revalidate, install context, clean up, acknowledge, terminate | Reused worker retains prior tenant |\n| Retry/replay | Preserve tenant, scope DLQ/quarantine, authorize selection | Replay changes tenant or bypasses isolation |\n| Batch | Homogeneous scope or per-item scope and failure policy | Batch scope covers mixed tenants |\n| Compute | Namespace, local cache, temp path, credentials, pool reset | Shared state crosses tenants |\n\n## Verification\n\nSelect checks from affected matrix boundaries and supported topologies. Preserve missing, conflicting, forged, stale, and valid context cases for affected tenant entries. Absent brokers, job APIs, or deployment variants are not new implementation requirements.\n\n- For message consumers, publish missing, conflicting, forged, stale, and valid tenant envelopes through the real consumer.\n- Reuse affected workers, connections, callbacks, or temporary state across alternating tenants.\n- Exercise applicable retry, DLQ, replay, cancellation, duplicate, and late-completion paths.\n- For affected batch or job APIs, test mixed-tenant batches or identical job identifiers under two tenants.\n- Verify each supported shared or dedicated queue/compute variant with its actual identities.\n\n## Primary Sources\n\n- [Azure messaging approaches for multitenant solutions](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/messaging)\n- [Azure compute approaches for multitenant solutions](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/compute)\n- [Azure tenant integration and data access approaches](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/integration)\n- [Kubernetes multi-tenancy](https://kubernetes.io/docs/concepts/security/multi-tenancy/)\n\nOfficial platform pages were accessed on 2026-07-26.\n\n## Proof Limits\n\nTopology and namespaces do not prove context propagation, broker authorization, worker cleanup, or fairness. Tests prove only exercised producers, consumers, identities, retries, platforms, and resource configurations.\n\n## Failure Evidence\n\n- Async context loss uses no tenant or the prior tenant.\n- If mixed-tenant items would share one tenant scope, reject the work as an isolation failure.\n"
         },
         "document_id": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "tenant-isolation",
         "path": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md"
@@ -146966,34 +146966,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md#reference",
-        "finding_id": "b146d3c118a8da4b02b132f6255d9eb2a3c9c639bd1c9eff37961d7ff580b462",
-        "kind": "sentence-length",
-        "line": 24,
-        "preview": "`400` represents the protocol-selected malformed/invalid request; `409` a state conflict; `410` permanent removal; `422` understood but unprocessable content only when selected by ",
-        "sentence": "`400` represents the protocol-selected malformed/invalid request; `409` a state conflict; `410` permanent removal; `422` understood but unprocessable content only when selected by method and representation semantics; `428` a required precondition.",
-        "sentence_fingerprint": "f38c3977522661a2e8f5b956e9003702dab049d32d33539748e08538b1e1561e",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 250,
-          "end_line": 24,
-          "end_offset": 2256,
-          "lines": [
-            {
-              "line": 24,
-              "text": "- `400` represents the protocol-selected malformed/invalid request; `409` a state conflict; `410` permanent removal; `422` understood but unprocessable content only when selected by method and representation semantics; `428` a required precondition."
-            }
-          ],
-          "sha256": "d87cc2e5c11bafb13705604f5a83483fa1d920d24d8d7227b771086c9d71a2bd",
-          "start_column": 3,
-          "start_line": 24,
-          "start_offset": 2009
-        },
-        "words": 30
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/foundation/capabilities/architecture-enforcement-tooling/references/evidence-patterns.md#reference",
         "finding_id": "830bbc4a5fda611bff21c6620b773b5d28f528e4a83ab6d3b0c62cd6195f19ec",
         "kind": "sentence-length",
@@ -147863,34 +147835,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/concurrency-control/references/checklist.md#reference",
-        "finding_id": "085129e9710dec936606fde2424070d1145bce31a184e7d33f84a09fdb4c239a",
-        "kind": "sentence-length",
-        "line": 4,
-        "preview": "Choose the narrowest control from atomic statements, optimistic versions, constraints, compare-and-swap, scoped locks, queue partitioning, outcome storage, leases, or fencing based",
-        "sentence": "Choose the narrowest control from atomic statements, optimistic versions, constraints, compare-and-swap, scoped locks, queue partitioning, outcome storage, leases, or fencing based on the actual invariant and platform guarantees.",
-        "sentence_fingerprint": "0a3868efa4e16c4173b8cddfc88fe01d5e47004fb49820390cef25591f8da80e",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 232,
-          "end_line": 4,
-          "end_offset": 401,
-          "lines": [
-            {
-              "line": 4,
-              "text": "- Choose the narrowest control from atomic statements, optimistic versions, constraints, compare-and-swap, scoped locks, queue partitioning, outcome storage, leases, or fencing based on the actual invariant and platform guarantees."
-            }
-          ],
-          "sha256": "7c8fd17e3246d3ae624aa4764404a6dbc140a1a824549b89d32e068466a4c2d0",
-          "start_column": 3,
-          "start_line": 4,
-          "start_offset": 172
-        },
-        "words": 28
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/concurrency-control/references/checklist.md#reference",
         "finding_id": "56b2fef3618de8c6a5e369d4478cfda581ebb64f4f74acb295719b38d7177607",
         "kind": "sentence-length",
         "line": 13,
@@ -147901,7 +147845,7 @@
         "source_span": {
           "end_column": 216,
           "end_line": 13,
-          "end_offset": 2100,
+          "end_offset": 2074,
           "lines": [
             {
               "line": 13,
@@ -147911,7 +147855,7 @@
           "sha256": "3732bf9853b7dd34c41aea638d936393fc201285604e60dae34f1f4e070ca00f",
           "start_column": 3,
           "start_line": 13,
-          "start_offset": 1887
+          "start_offset": 1861
         },
         "words": 26
       },
@@ -149459,34 +149403,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
-        "finding_id": "5c8630f1de7e4f4f3d855deb9a4ccca3b3b4e848316e35ac1354f424c46886a4",
-        "kind": "sentence-length",
-        "line": 22,
-        "preview": "**Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when ob",
-        "sentence": "**Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation.",
-        "sentence_fingerprint": "afe5441dfd3d6fdddb44203e130b65e61f2a48919fcade584ee456e96996d2f3",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 246,
-          "end_line": 22,
-          "end_offset": 863,
-          "lines": [
-            {
-              "line": 22,
-              "text": "- **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation."
-            }
-          ],
-          "sha256": "48fcd2a2b3c8a9552162145a0f3ba84e0f57c8811cba8903bb0493c9b6eb42ff",
-          "start_column": 3,
-          "start_line": 22,
-          "start_offset": 620
-        },
-        "words": 29
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/failure-diagnosis/SKILL.md#body",
         "finding_id": "67a68ea12d50c18d1c54ec516623b693f88aaac86890cb52f3315674eaf4115a",
         "kind": "sentence-length",
         "line": 23,
@@ -149497,7 +149413,7 @@
         "source_span": {
           "end_column": 220,
           "end_line": 23,
-          "end_offset": 1083,
+          "end_offset": 1045,
           "lines": [
             {
               "line": 23,
@@ -149507,7 +149423,7 @@
           "sha256": "e1c5f3746686721b3872db76026b6363d3d09bdb0beece09c2e86be3f2d995e4",
           "start_column": 3,
           "start_line": 23,
-          "start_offset": 866
+          "start_offset": 828
         },
         "words": 29
       },
@@ -149525,7 +149441,7 @@
         "source_span": {
           "end_column": 249,
           "end_line": 24,
-          "end_offset": 1332,
+          "end_offset": 1294,
           "lines": [
             {
               "line": 24,
@@ -149535,7 +149451,7 @@
           "sha256": "7ee7193a18ebd9c1d483261c48d73b962f11fb1896e0e24ab3067c865262f792",
           "start_column": 3,
           "start_line": 24,
-          "start_offset": 1086
+          "start_offset": 1048
         },
         "words": 28
       },
@@ -149934,34 +149850,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/foundation/capabilities/form-validation-design/references/evidence-patterns.md#reference",
-        "finding_id": "be86bb1a14a6dd55a37bb5fc9eccb15a35fcd4d2d9be2552c3b2c33366896acc",
-        "kind": "sentence-length",
-        "line": 22,
-        "preview": "For each final-handoff claim about a field rule, async check, submit transition, backend error, applicable CSRF or idempotency control, or partial-failure path, name supporting evi",
-        "sentence": "For each final-handoff claim about a field rule, async check, submit transition, backend error, applicable CSRF or idempotency control, or partial-failure path, name supporting evidence.",
-        "sentence_fingerprint": "618c29128321fe4585653fdedcf4df91ee3a1e6c12f7b52ac7b395d3540e20c4",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 189,
-          "end_line": 22,
-          "end_offset": 3434,
-          "lines": [
-            {
-              "line": 22,
-              "text": "- For each final-handoff claim about a field rule, async check, submit transition, backend error, applicable CSRF or idempotency control, or partial-failure path, name supporting evidence. Evidence is a command, test, report, owner review, or explicit not-run residual risk."
-            }
-          ],
-          "sha256": "5b9e9cf87ec44cdb7288593eee1bc5fc398a8cae0880a2cfe95bf67b64debc2e",
-          "start_column": 3,
-          "start_line": 22,
-          "start_offset": 3248
-        },
-        "words": 25
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/foundation/capabilities/frontend-api-integration/SKILL.md#body",
         "finding_id": "99dc690eeda2ce840ce1af1495bfd11f34602cb679000f8a5747742bac917849",
         "kind": "sentence-length",
@@ -150075,34 +149963,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/frontend-api-integration/references/evidence-patterns.md#reference",
-        "finding_id": "cf7c1a5d8e76ac7244be58a04ead6b9aad7e593c3a7abbe7a0909f11d6bdf9fd",
-        "kind": "sentence-length",
-        "line": 19,
-        "preview": "Treat repository inspection, prior task evidence, generated clients, mocks, stories, and prior validation as selectors until current API client, component, schema, mocks, and tests",
-        "sentence": "Treat repository inspection, prior task evidence, generated clients, mocks, stories, and prior validation as selectors until current API client, component, schema, mocks, and tests confirm them.",
-        "sentence_fingerprint": "cb62af6e435b54b30ffb51d133fad10b885dee3494118c317c539e18dad335ed",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 197,
-          "end_line": 19,
-          "end_offset": 2767,
-          "lines": [
-            {
-              "line": 19,
-              "text": "- Treat repository inspection, prior task evidence, generated clients, mocks, stories, and prior validation as selectors until current API client, component, schema, mocks, and tests confirm them."
-            }
-          ],
-          "sha256": "0750354715afc731834b875c5949b39854373207774b4a3ae0186d3a46ac5aa3",
-          "start_column": 3,
-          "start_line": 19,
-          "start_offset": 2573
-        },
-        "words": 26
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/frontend-api-integration/references/evidence-patterns.md#reference",
         "finding_id": "4a40e9a0b574ee6ae6cd57d404a46c3a64d16b2e8f41ad2a3721630800da4b93",
         "kind": "sentence-length",
         "line": 21,
@@ -150113,7 +149973,7 @@
         "source_span": {
           "end_column": 200,
           "end_line": 21,
-          "end_offset": 3196,
+          "end_offset": 3166,
           "lines": [
             {
               "line": 21,
@@ -150123,7 +149983,7 @@
           "sha256": "15b9051a38a2222144aaf03555e1b8319c9b8eec547d3beb1f873d7ef5e59ca0",
           "start_column": 3,
           "start_line": 21,
-          "start_offset": 2999
+          "start_offset": 2969
         },
         "words": 26
       },
@@ -150826,34 +150686,6 @@
           "start_offset": 2995
         },
         "words": 25
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/interaction-state-modeling/references/state-evidence-freshness-and-tool-boundary.md#reference",
-        "finding_id": "2113194235049415ce940857a97cb94511afde119d4d311f82762b2ac1d29f72",
-        "kind": "sentence-length",
-        "line": 7,
-        "preview": "Treat repository inspection, prior task evidence, bug reports, generated context, stories, and old tests as selectors until current source, backend signals, stories, and fresh vali",
-        "sentence": "Treat repository inspection, prior task evidence, bug reports, generated context, stories, and old tests as selectors until current source, backend signals, stories, and fresh validation confirm them.",
-        "sentence_fingerprint": "667b57386f253e669aa5b40da82c9dad282c3b0895c95996fa217a308890b795",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 203,
-          "end_line": 7,
-          "end_offset": 379,
-          "lines": [
-            {
-              "line": 7,
-              "text": "- Treat repository inspection, prior task evidence, bug reports, generated context, stories, and old tests as selectors until current source, backend signals, stories, and fresh validation confirm them."
-            }
-          ],
-          "sha256": "00853eedbfbabfa2ca455ececc857bcc47930d1f89067cce8d32bef9dc8ccf63",
-          "start_column": 3,
-          "start_line": 7,
-          "start_offset": 179
-        },
-        "words": 27
       },
       {
         "band": "review-as-complex",
@@ -152678,34 +152510,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/foundation/capabilities/powershell-professional-usage/references/remoting-provider-and-administration-contracts.md#reference",
-        "finding_id": "70c4e02f1316be8f2b1cd96a69e24e025bc0fa33cbd85dbe54ac5c27020380ce",
-        "kind": "sentence-length",
-        "line": 19,
-        "preview": "For an intentionally non-idempotent operation, execute it once, verify the exact effect and post-state, and prove rollback, compensation, or reconciliation rather than invoking it ",
-        "sentence": "For an intentionally non-idempotent operation, execute it once, verify the exact effect and post-state, and prove rollback, compensation, or reconciliation rather than invoking it again.",
-        "sentence_fingerprint": "96649a83b15e5f385b4e36938ae87012a813dafc38db452a9d5c1fa0b2aec589",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 189,
-          "end_line": 19,
-          "end_offset": 1830,
-          "lines": [
-            {
-              "line": 19,
-              "text": "- For an intentionally non-idempotent operation, execute it once, verify the exact effect and post-state, and prove rollback, compensation, or reconciliation rather than invoking it again."
-            }
-          ],
-          "sha256": "2077d77b7d60bde9380c8a7c5840feb640101ac1550c877b9a5c9d47058d8859",
-          "start_column": 3,
-          "start_line": 19,
-          "start_offset": 1644
-        },
-        "words": 25
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/foundation/capabilities/privacy-data-lifecycle/SKILL.md#body",
         "finding_id": "1f5cada9bb2f1d5fedb0207a25d7520f702e79ca196f30389fa85c367d9124db",
         "kind": "sentence-length",
@@ -154358,34 +154162,6 @@
           "start_offset": 2144
         },
         "words": 28
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md#reference",
-        "finding_id": "5d7a43d760cdd6b0c9b3bf87cabe563f91e1371fa3e0e06a573b2d4da8a20e7a",
-        "kind": "sentence-length",
-        "line": 30,
-        "preview": "Preserve missing, conflicting, forged, stale, and valid context cases for every affected tenant entry; absent brokers, job APIs, or deployment variants are not new implementation r",
-        "sentence": "Preserve missing, conflicting, forged, stale, and valid context cases for every affected tenant entry; absent brokers, job APIs, or deployment variants are not new implementation requirements.",
-        "sentence_fingerprint": "8fa06a7e1ba04747fc11efeb13af78410fbd1493da684f7f42f4aadd88bdd3ac",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 265,
-          "end_line": 30,
-          "end_offset": 1948,
-          "lines": [
-            {
-              "line": 30,
-              "text": "Select checks from affected matrix boundaries and supported topologies. Preserve missing, conflicting, forged, stale, and valid context cases for every affected tenant entry; absent brokers, job APIs, or deployment variants are not new implementation requirements."
-            }
-          ],
-          "sha256": "9c6ebfb795fece109ede58cc41a989d8cdde0dd2275363066afdd1c6c4cfc016",
-          "start_column": 73,
-          "start_line": 30,
-          "start_offset": 1756
-        },
-        "words": 26
       },
       {
         "band": "review-as-complex",
@@ -156196,17 +155972,17 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "ed6867215a33171392a98c527cd5e25745413f70e2336abd9a64fc9ed462705f"
+      "value": "72117d5f76e8f95721b094a5441e61fd7127727321a3a7fabeb074dbfd5e49cb"
     },
     "summary": {
-      "advisory_documents": 212,
-      "advisory_sentences": 350,
+      "advisory_documents": 208,
+      "advisory_sentences": 342,
       "blocker_findings": 0,
       "compound_bullets": 0,
       "documents": 1078,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
-      "review_as_complex_sentences": 350,
+      "review_as_complex_sentences": 342,
       "tighten_sentences": 0
     }
   },
@@ -156293,11 +156069,17 @@
       "status": "pass"
     },
     "formal_release": {
-      "blockers": [],
-      "status": "pass"
+      "blockers": [
+        {
+          "id": "semantic-decision-application-invalid",
+          "message": "semantic fixed missing target lacks a rewrite majority"
+        }
+      ],
+      "status": "blocked"
     },
     "limitations": [
-      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness."
+      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness.",
+      "Formal release remains blocked: semantic-decision-application-invalid: semantic fixed missing target lacks a rewrite majority"
     ],
     "schema_version": 1,
     "selected_gate": "authoring"
@@ -156385,14 +156167,14 @@
           "existing_indexed": 133,
           "indexed": 133,
           "indexed_lines": 2160,
-          "indexed_tokens": 37630,
+          "indexed_tokens": 37624,
           "structural_advisory_references": 0
         },
         "evidence-pattern": {
           "existing_indexed": 166,
           "indexed": 166,
           "indexed_lines": 4624,
-          "indexed_tokens": 82760,
+          "indexed_tokens": 82743,
           "structural_advisory_references": 0
         },
         "index": {
@@ -156413,7 +156195,7 @@
           "existing_indexed": 218,
           "indexed": 218,
           "indexed_lines": 6854,
-          "indexed_tokens": 96370,
+          "indexed_tokens": 96365,
           "structural_advisory_references": 0
         },
         "template": {
@@ -156451,7 +156233,7 @@
           "existing_indexed": 411,
           "indexed": 411,
           "indexed_lines": 11595,
-          "indexed_tokens": 215866,
+          "indexed_tokens": 215838,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -156497,7 +156279,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "e06a7a2b325f61a866dc070c771de48eaaaa9c5624367d8276c25e812eb08697"
+        "value": "1e8bcd9f38ee2767e25cbeb9bbb1b6242079cf680fcd33be8ae227e6e82ea49b"
       },
       "source_precedence": [
         "local",
@@ -174559,7 +174341,7 @@
         "owner": "api-contract-design",
         "path": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md",
         "reference_type": null,
-        "token_count": 633
+        "token_count": 630
       },
       {
         "advisory_kind": "decision-checklist",
@@ -181763,7 +181545,7 @@
         "owner": "concurrency-control",
         "path": "src/foundation/capabilities/concurrency-control/references/checklist.md",
         "reference_type": null,
-        "token_count": 602
+        "token_count": 596
       },
       {
         "advisory_kind": "evidence-pattern",
@@ -193657,7 +193439,7 @@
         "owner": "form-validation-design",
         "path": "src/foundation/capabilities/form-validation-design/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 743
+        "token_count": 736
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -194005,7 +193787,7 @@
         "owner": "frontend-api-integration",
         "path": "src/foundation/capabilities/frontend-api-integration/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 707
+        "token_count": 701
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -198038,7 +197820,7 @@
         "owner": "interaction-state-modeling",
         "path": "src/foundation/capabilities/interaction-state-modeling/references/state-evidence-freshness-and-tool-boundary.md",
         "reference_type": null,
-        "token_count": 198
+        "token_count": 194
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -207616,7 +207398,7 @@
         "owner": "powershell-professional-usage",
         "path": "src/foundation/capabilities/powershell-professional-usage/references/remoting-provider-and-administration-contracts.md",
         "reference_type": null,
-        "token_count": 735
+        "token_count": 733
       },
       {
         "advisory_kind": "targeted",
@@ -258802,7 +258584,7 @@
         },
         {
           "candidate_id": "4e1fb30970f7dae1d005fe416304dcd30959ada25c235785328d1000d7806176",
-          "content_fingerprint": "a51dc28c9c25c76c29020d90c18b28f3386d72bd168544d2587c32a953925132",
+          "content_fingerprint": "0268bd68f2bdf3cef6df31605b56054d3b753108f3148657a0d7d89639f6567c",
           "detector_status": "candidate",
           "disposition": "valid-contextual-rule",
           "disposition_record": {
@@ -258811,8 +258593,8 @@
             "decision_owner": "sem-action-conditions-01: API contract owner | semantic-contract-scope-v1: API contract owner | semantic-evidence-reviewer-03: API contract owner",
             "disposition": "valid-contextual-rule",
             "evidence": {
-              "content_fingerprint": "a51dc28c9c25c76c29020d90c18b28f3386d72bd168544d2587c32a953925132",
-              "fingerprint": "55d6f1c39be9d90955b357b44244a1ba0e93c9944fb683433857d4809cce912e",
+              "content_fingerprint": "0268bd68f2bdf3cef6df31605b56054d3b753108f3148657a0d7d89639f6567c",
+              "fingerprint": "90527a56e6585219b573fd323ade44d91c7717f2f8f627b459e19423e7b582c3",
               "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:4e1fb30970f7dae1d005fe416304dcd30959ada25c235785328d1000d7806176; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The status lines tie unprocessable input, hiding existence, and retry timing to explicit protocol and policy choices. (src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md:24) | semantic-contract-scope-v1: Status selection binds 422 to representation semantics, 404 hiding to policy, and retry advice to authoritative timing. | semantic-evidence-reviewer-03: The status mapping conditions 422 on representation semantics, 404 on disclosure policy and Retry-After on authoritative timing.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
@@ -258820,7 +258602,7 @@
             "path": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md",
             "priority": "P1",
             "reason": "sem-action-conditions-01: The status lines tie unprocessable input, hiding existence, and retry timing to explicit protocol and policy choices. (src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md:24) | semantic-contract-scope-v1: Status selection binds 422 to representation semantics, 404 hiding to policy, and retry advice to authoritative timing. | semantic-evidence-reviewer-03: The status mapping conditions 422 on representation semantics, 404 on disclosure policy and Retry-After on authoritative timing.",
-            "record_fingerprint": "58126b496289e676ae1774a1138d4039aea8e7c46a34f00a246191dea284d532",
+            "record_fingerprint": "5501b6cd229896d414c25c8967653799afb2537d720c043f8886ab66903503f4",
             "review_after": null,
             "skill_owner": "api-contract-design",
             "source_selector": {
@@ -258838,38 +258620,15 @@
             }
           },
           "downgrade_reasons": [
-            "same_sentence_conditional_language",
             "scoped_only_restriction"
           ],
-          "evidence_fingerprint": "55d6f1c39be9d90955b357b44244a1ba0e93c9944fb683433857d4809cce912e",
+          "evidence_fingerprint": "90527a56e6585219b573fd323ade44d91c7717f2f8f627b459e19423e7b582c3",
           "finding": "unconditional_absolute_candidate",
-          "fingerprint": "3623b8d0f3202e9c924a750429f7c742009bd2e132b5ce96617ab1743710b968",
+          "fingerprint": "2bc76d9c81e5fc6e0e3f522daf15f2b9b5868ff8d6fe05daa20022bc8cd60cb1",
           "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation",
-          "occurrence_count": 3,
+          "occurrence_count": 2,
           "occurrences": [
-            {
-              "content_fingerprint": "a08246453ef82f80e6f274fb61e5b4cff69886133ff26bf154e5d9690e2ab01f",
-              "detector_status": "downgraded",
-              "downgrade_reason": "same_sentence_conditional_language",
-              "layer": "foundation",
-              "lines": {
-                "end": 24,
-                "start": 24
-              },
-              "owner": "api-contract-design",
-              "path": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md",
-              "preview": "`400` represents the protocol-selected malformed/invalid request; `409` a state conflict; `410` permanent removal; `422` understood but unprocessable content only when selected by method and representation semantics; `428` a required precondition.",
-              "semantic_contexts": [
-                "heading:status code discipline",
-                "reference-kind:targeted",
-                "unit-kind:list-item"
-              ],
-              "signals": [
-                "only"
-              ],
-              "tokens": 50
-            },
             {
               "content_fingerprint": "cc41199439aa6bb328b09daa03dfd54fc02ed36a80fd459d154926e35d81e7e2",
               "detector_status": "candidate",
@@ -258916,7 +258675,7 @@
           ],
           "owner": "api-contract-design",
           "path": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md",
-          "preview": "`400` represents the protocol-selected malformed/invalid request; `409` a state conflict; `410` permanent removal; `422` understood but unprocessable content only when selected by method and representation semantics; `428` a required precondition.",
+          "preview": "Use `404` for absence or a documented existence-hiding policy, never as an unexplained authorization substitute.",
           "priority": "P1",
           "resolved": true,
           "scope": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md",
@@ -258938,8 +258697,8 @@
               "unit-kind:list-item"
             ]
           },
-          "tokens": 50,
-          "total_tokens": 87,
+          "tokens": 22,
+          "total_tokens": 37,
           "unresolved": false
         },
         {
@@ -262141,99 +261900,6 @@
           },
           "tokens": 21,
           "total_tokens": 21,
-          "unresolved": false
-        },
-        {
-          "candidate_id": "5da1898d98c2026a12ce8685026c4f68a78aa34f77b0fd141b2f6079c7ff8085",
-          "content_fingerprint": "b74377e22591825871a89eeade177ed79d5f1502234b36b957dc8df24e83a1a7",
-          "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
-          "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: Changed asynchronous tenant context entry | semantic-contract-scope-v1: Tenant verification matrix and actual entry points | semantic-evidence-reviewer-03: Affected tenant boundary and supported topology (async-queue-and-execution-context-isolation.md L30)",
-            "candidate_id": "5da1898d98c2026a12ce8685026c4f68a78aa34f77b0fd141b2f6079c7ff8085",
-            "decision_owner": "sem-action-conditions-01: Tenant isolation owner | semantic-contract-scope-v1: Tenant isolation owner | semantic-evidence-reviewer-03: Tenant isolation owner",
-            "disposition": "valid-contextual-rule",
-            "evidence": {
-              "content_fingerprint": "b74377e22591825871a89eeade177ed79d5f1502234b36b957dc8df24e83a1a7",
-              "fingerprint": "0d06d7881e4ffe013c645767978ced30a4c4c3f5120238cc562228e3ab386579",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:5da1898d98c2026a12ce8685026c4f68a78aa34f77b0fd141b2f6079c7ff8085; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The tenant context cases apply to affected entries on supported topologies, with absent brokers explicitly excluded. (src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md:30) | semantic-contract-scope-v1: Negative context cases apply to affected tenant entries in supported topologies. | semantic-evidence-reviewer-03: The matrix covers actual tenant entry points and permits absent brokers and unsupported topologies to stay outside implementation.; dissenting_rationales=none"
-            },
-            "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Exercise missing, forged, conflicting, stale and valid context where reachable. | semantic-contract-scope-v1: Exercise supported consumers and disclose absent variants. | semantic-evidence-reviewer-03: Check stale, missing and conflicting context.",
-            "path": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md",
-            "priority": "P1",
-            "reason": "sem-action-conditions-01: The tenant context cases apply to affected entries on supported topologies, with absent brokers explicitly excluded. (src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md:30) | semantic-contract-scope-v1: Negative context cases apply to affected tenant entries in supported topologies. | semantic-evidence-reviewer-03: The matrix covers actual tenant entry points and permits absent brokers and unsupported topologies to stay outside implementation.",
-            "record_fingerprint": "4a6b3b2882b5b2976e959c044bf418a1d216ff2c76ab3424e15e772d109d9d61",
-            "review_after": null,
-            "skill_owner": "tenant-isolation",
-            "source_selector": {
-              "finding": "unconditional_absolute_candidate",
-              "owner": "tenant-isolation",
-              "path": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md",
-              "rule_identity": "unconditional_absolute_candidate",
-              "selector_kind": "source-rule",
-              "selector_version": "reference-semantic-source-selector-v2",
-              "semantic_section": [
-                "heading:verification",
-                "reference-kind:targeted",
-                "unit-kind:paragraph"
-              ]
-            }
-          },
-          "evidence_fingerprint": "0d06d7881e4ffe013c645767978ced30a4c4c3f5120238cc562228e3ab386579",
-          "finding": "unconditional_absolute_candidate",
-          "fingerprint": "c567a698a6fd2123e802b731af44ac4ede3a983d5cecdceeedf024daf1c6c51f",
-          "governance_status": "resolved-valid-contextual-rule",
-          "layer": "foundation",
-          "occurrence_count": 1,
-          "occurrences": [
-            {
-              "content_fingerprint": "77c33848b9bd5bd79e984fd554aa2aabdcff910fb34908e911a94e34f8569a8c",
-              "detector_status": "candidate",
-              "layer": "foundation",
-              "lines": {
-                "end": 30,
-                "start": 30
-              },
-              "owner": "tenant-isolation",
-              "path": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md",
-              "preview": "Preserve missing, conflicting, forged, stale, and valid context cases for every affected tenant entry; absent brokers, job APIs, or deployment variants are not new implementation requirements.",
-              "semantic_contexts": [
-                "heading:verification",
-                "reference-kind:targeted",
-                "unit-kind:paragraph"
-              ],
-              "signals": [
-                "every"
-              ],
-              "tokens": 35
-            }
-          ],
-          "owner": "tenant-isolation",
-          "path": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md",
-          "preview": "Preserve missing, conflicting, forged, stale, and valid context cases for every affected tenant entry; absent brokers, job APIs, or deployment variants are not new implementation requirements.",
-          "priority": "P1",
-          "resolved": true,
-          "scope": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md",
-          "signals": [
-            "every"
-          ],
-          "skill_owner": "tenant-isolation",
-          "source_selector": {
-            "finding": "unconditional_absolute_candidate",
-            "owner": "tenant-isolation",
-            "path": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md",
-            "rule_identity": "unconditional_absolute_candidate",
-            "selector_kind": "source-rule",
-            "selector_version": "reference-semantic-source-selector-v2",
-            "semantic_section": [
-              "heading:verification",
-              "reference-kind:targeted",
-              "unit-kind:paragraph"
-            ]
-          },
-          "tokens": 35,
-          "total_tokens": 35,
           "unresolved": false
         },
         {
@@ -299525,9 +299191,9 @@
         "value": "23e563506bab6056bd13a8e70bf80bec30208c3fc4d4110ae4b748189e64b8b7"
       },
       "disposition_contract": {
-        "applied_count": 101,
+        "applied_count": 100,
         "common_errors": [],
-        "configured_count": 101,
+        "configured_count": 100,
         "entries": [
           {
             "authority_or_condition": "sem-evidence-proof-21: Shared four-tier evidence-quality label taxonomy (Strong, Weak, Missing, Invalid) across four independently loaded Foundation references whose bullet criteria are entirely domain-specific; the templated_block_candidate detector matched structural labels rather than boilerplate prose. | sem-policy-scope-21: The templated_block_candidate detector matched only the four shared evidence-quality tier headings (Strong/Weak/Missing/Invalid evidence) via markdown-output-fields; every file populates those labels with distinct capability-specific verification criteria. | sem-rule-context-21: Detector matched only the four shared evidence-quality taxonomy labels (Strong/Weak/Missing/Invalid evidence) across four selectively loaded Foundation evidence maps whose bullet definitions are completely domain-specific.",
@@ -300489,8 +300155,8 @@
             "decision_owner": "sem-action-conditions-01: API contract owner | semantic-contract-scope-v1: API contract owner | semantic-evidence-reviewer-03: API contract owner",
             "disposition": "valid-contextual-rule",
             "evidence": {
-              "content_fingerprint": "a51dc28c9c25c76c29020d90c18b28f3386d72bd168544d2587c32a953925132",
-              "fingerprint": "55d6f1c39be9d90955b357b44244a1ba0e93c9944fb683433857d4809cce912e",
+              "content_fingerprint": "0268bd68f2bdf3cef6df31605b56054d3b753108f3148657a0d7d89639f6567c",
+              "fingerprint": "90527a56e6585219b573fd323ade44d91c7717f2f8f627b459e19423e7b582c3",
               "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:4e1fb30970f7dae1d005fe416304dcd30959ada25c235785328d1000d7806176; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The status lines tie unprocessable input, hiding existence, and retry timing to explicit protocol and policy choices. (src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md:24) | semantic-contract-scope-v1: Status selection binds 422 to representation semantics, 404 hiding to policy, and retry advice to authoritative timing. | semantic-evidence-reviewer-03: The status mapping conditions 422 on representation semantics, 404 on disclosure policy and Retry-After on authoritative timing.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
@@ -300498,7 +300164,7 @@
             "path": "src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md",
             "priority": "P1",
             "reason": "sem-action-conditions-01: The status lines tie unprocessable input, hiding existence, and retry timing to explicit protocol and policy choices. (src/foundation/capabilities/api-contract-design/references/api-style-and-semantics.md:24) | semantic-contract-scope-v1: Status selection binds 422 to representation semantics, 404 hiding to policy, and retry advice to authoritative timing. | semantic-evidence-reviewer-03: The status mapping conditions 422 on representation semantics, 404 on disclosure policy and Retry-After on authoritative timing.",
-            "record_fingerprint": "58126b496289e676ae1774a1138d4039aea8e7c46a34f00a246191dea284d532",
+            "record_fingerprint": "5501b6cd229896d414c25c8967653799afb2537d720c043f8886ab66903503f4",
             "review_after": null,
             "skill_owner": "api-contract-design",
             "source_selector": {
@@ -300736,38 +300402,6 @@
                 "reference-kind:evidence-pattern",
                 "table-header:what it proves",
                 "unit-kind:table-cell"
-              ]
-            }
-          },
-          {
-            "authority_or_condition": "sem-action-conditions-01: Changed asynchronous tenant context entry | semantic-contract-scope-v1: Tenant verification matrix and actual entry points | semantic-evidence-reviewer-03: Affected tenant boundary and supported topology (async-queue-and-execution-context-isolation.md L30)",
-            "candidate_id": "5da1898d98c2026a12ce8685026c4f68a78aa34f77b0fd141b2f6079c7ff8085",
-            "decision_owner": "sem-action-conditions-01: Tenant isolation owner | semantic-contract-scope-v1: Tenant isolation owner | semantic-evidence-reviewer-03: Tenant isolation owner",
-            "disposition": "valid-contextual-rule",
-            "evidence": {
-              "content_fingerprint": "b74377e22591825871a89eeade177ed79d5f1502234b36b957dc8df24e83a1a7",
-              "fingerprint": "0d06d7881e4ffe013c645767978ced30a4c4c3f5120238cc562228e3ab386579",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=reference:5da1898d98c2026a12ce8685026c4f68a78aa34f77b0fd141b2f6079c7ff8085; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The tenant context cases apply to affected entries on supported topologies, with absent brokers explicitly excluded. (src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md:30) | semantic-contract-scope-v1: Negative context cases apply to affected tenant entries in supported topologies. | semantic-evidence-reviewer-03: The matrix covers actual tenant entry points and permits absent brokers and unsupported topologies to stay outside implementation.; dissenting_rationales=none"
-            },
-            "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-action-conditions-01: Exercise missing, forged, conflicting, stale and valid context where reachable. | semantic-contract-scope-v1: Exercise supported consumers and disclose absent variants. | semantic-evidence-reviewer-03: Check stale, missing and conflicting context.",
-            "path": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md",
-            "priority": "P1",
-            "reason": "sem-action-conditions-01: The tenant context cases apply to affected entries on supported topologies, with absent brokers explicitly excluded. (src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md:30) | semantic-contract-scope-v1: Negative context cases apply to affected tenant entries in supported topologies. | semantic-evidence-reviewer-03: The matrix covers actual tenant entry points and permits absent brokers and unsupported topologies to stay outside implementation.",
-            "record_fingerprint": "4a6b3b2882b5b2976e959c044bf418a1d216ff2c76ab3424e15e772d109d9d61",
-            "review_after": null,
-            "skill_owner": "tenant-isolation",
-            "source_selector": {
-              "finding": "unconditional_absolute_candidate",
-              "owner": "tenant-isolation",
-              "path": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md",
-              "rule_identity": "unconditional_absolute_candidate",
-              "selector_kind": "source-rule",
-              "selector_version": "reference-semantic-source-selector-v2",
-              "semantic_section": [
-                "heading:verification",
-                "reference-kind:targeted",
-                "unit-kind:paragraph"
               ]
             }
           },
@@ -302824,13 +302458,13 @@
             "p0_unresolved": 0,
             "p1_unresolved": 0,
             "p2_unresolved": 0,
-            "raw": 752,
-            "resolved": 94,
+            "raw": 751,
+            "resolved": 93,
             "rewrite": 0,
             "time_bounded_exception": 0,
             "unresolved": 0,
             "untriaged": 0,
-            "valid_contextual_rule": 66
+            "valid_contextual_rule": 65
           }
         },
         "detector_downgraded_candidates": 658,
@@ -302851,8 +302485,8 @@
         "p0_unresolved_candidates": 0,
         "p1_unresolved_candidates": 0,
         "p2_unresolved_candidates": 0,
-        "raw_candidates": 759,
-        "resolved_candidates": 101,
+        "raw_candidates": 758,
+        "resolved_candidates": 100,
         "rewrite_candidates": 0,
         "strict_unresolved": {
           "fixed_number_candidates": 0,
@@ -302863,7 +302497,7 @@
         "time_bounded_exception_candidates": 0,
         "unresolved_candidates": 0,
         "untriaged_candidates": 0,
-        "valid_contextual_rule_candidates": 66
+        "valid_contextual_rule_candidates": 65
       }
     },
     "summary": {
@@ -302881,7 +302515,7 @@
       "existing_indexed_references": 663,
       "indexed_lines": 17966,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 304262,
+      "indexed_tokens": 304234,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -302902,14 +302536,14 @@
       "references_with_empty_headings": 0,
       "semantic_absolute_p0_p1_unresolved": 0,
       "semantic_detector_downgraded_candidates": 658,
-      "semantic_disposition_applied": 101,
-      "semantic_disposition_configured": 101,
+      "semantic_disposition_applied": 100,
+      "semantic_disposition_configured": 100,
       "semantic_disposition_errors": 0,
       "semantic_fixed_number_unresolved": 0,
       "semantic_needs_confirmation_candidates": 0,
       "semantic_p2_rewrite_advisories": 0,
-      "semantic_raw_candidates": 759,
-      "semantic_resolved_candidates": 101,
+      "semantic_raw_candidates": 758,
+      "semantic_resolved_candidates": 100,
       "semantic_rewrite_candidates": 0,
       "semantic_templated_group_unresolved": 0,
       "semantic_unresolved_candidates": 0,
@@ -302950,13 +302584,13 @@
           "status": "pass"
         },
         "foundation": {
-          "disposition_applied_count": 57,
-          "disposition_configured_count": 57,
+          "disposition_applied_count": 56,
+          "disposition_configured_count": 56,
           "errors": [],
           "existing_reference_count": 411,
           "indexed_reference_count": 411,
           "semantic_absolute_p0_p1_unresolved_count": 0,
-          "semantic_candidate_count": 439,
+          "semantic_candidate_count": 438,
           "semantic_fixed_number_unresolved_count": 0,
           "semantic_templated_group_unresolved_count": 0,
           "semantic_unresolved_count": 0,
@@ -306388,7 +306022,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "ca982088894f6861183f86a588d75e0b3f8bf79f674db2327babca923d4e84e4",
+        "content_fingerprint": "9fded853910249fcbf5a2e15f40843579f2aca46a8ac9b4d84d575d438feb6b7",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -306412,9 +306046,9 @@
         "over_content_target_words": false,
         "owner": "failure-diagnosis",
         "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
-        "token_count": 525,
+        "token_count": 519,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 394
+        "word_count": 388
       },
       {
         "content_fingerprint": "6cbff0f58d0fd4e9d55781ba7cdc51cb5c1a0f1328449ef73cf3631c57c273be",
@@ -314209,7 +313843,7 @@
         },
         {
           "candidate_id": "d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5",
-          "context_fingerprint": "009c20659240da9e19b321298579ef86bb48f92a3c5e56dc2fe90e5c3ffb7296",
+          "context_fingerprint": "4674f4ad505ce3b36e896e1641f145dd28f5aa6e60e0a72ef8a8275e509d05ea",
           "disposition": "valid-contextual-rule",
           "disposition_record": {
             "authority_or_condition": "sem-action-conditions-01: A bounded failure needs causal explanation, particularly when reproduction is unsafe or evidence conflicts. | semantic-contract-scope-v1: Failure diagnosis high-value rules for competing hypotheses, unavailable reproduction, and evidence freshness | semantic-evidence-reviewer-03: Failure diagnosis decisions and evidence boundaries at failure-diagnosis/SKILL.md lines 26, 28 and 31",
@@ -314218,8 +313852,8 @@
             "disposition": "valid-contextual-rule",
             "document_part": "body",
             "evidence": {
-              "context_fingerprint": "009c20659240da9e19b321298579ef86bb48f92a3c5e56dc2fe90e5c3ffb7296",
-              "occurrence_fingerprint": "aeb76ef09a7b6833372697500d80339cfb18ab620afaea7e933444fe55b37351",
+              "context_fingerprint": "4674f4ad505ce3b36e896e1641f145dd28f5aa6e60e0a72ef8a8275e509d05ea",
+              "occurrence_fingerprint": "606b4ae354ec1eb8cf00fac4d106851966da2143c114ab2254c84a1610b09c70",
               "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Lines 26, 28 and 31 of failure-diagnosis/SKILL.md pair plausible explanations with discriminating observations, permit causal evidence when reproduction is unsafe, and bind conclusions to the relevant observation and version. | semantic-contract-scope-v1: Plausible mechanisms call for discriminating predictions. Unsafe reproduction calls for a causal chain, while stale or externally owned observations require an owner and a statement of what would resolve uncertainty. | semantic-evidence-reviewer-03: Hypotheses need observations capable of distinguishing causes. Unsafe reproduction can be replaced by a causal evidence chain, and unresolved explanations retain the observation owner and provenance.; dissenting_rationales=none"
             },
             "finding": "unconditional_mechanism_candidate",
@@ -314227,7 +313861,7 @@
             "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
             "priority": "P1",
             "reason": "sem-action-conditions-01: Lines 26, 28 and 31 of failure-diagnosis/SKILL.md pair plausible explanations with discriminating observations, permit causal evidence when reproduction is unsafe, and bind conclusions to the relevant observation and version. | semantic-contract-scope-v1: Plausible mechanisms call for discriminating predictions. Unsafe reproduction calls for a causal chain, while stale or externally owned observations require an owner and a statement of what would resolve uncertainty. | semantic-evidence-reviewer-03: Hypotheses need observations capable of distinguishing causes. Unsafe reproduction can be replaced by a causal evidence chain, and unresolved explanations retain the observation owner and provenance.",
-            "record_fingerprint": "18bc5a4e8a4b4ceef647c4b3fcb5cd09f7d00ace5f78123fb8ec6c5fa1a68575",
+            "record_fingerprint": "9ae0c30238ad604bfcc6c1534fec128413af98b6ad04dfd059fcf1fcbc441154",
             "review_after": null,
             "skill_owner": "failure-diagnosis",
             "source_selector": {
@@ -314245,33 +313879,15 @@
           },
           "document_part": "body",
           "finding": "unconditional_mechanism_candidate",
-          "fingerprint": "a98247f333722a0e0e1e2ac7627d67610ef8a14a3647dc4dc560dea26a8af7a7",
+          "fingerprint": "7f5b1659edcb5adfc6f8128c7029f978b5a177dbb07ce1dda20c80b0d9b010c1",
           "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation-capability",
-          "occurrence_count": 3,
-          "occurrence_fingerprint": "aeb76ef09a7b6833372697500d80339cfb18ab620afaea7e933444fe55b37351",
+          "occurrence_count": 2,
+          "occurrence_fingerprint": "606b4ae354ec1eb8cf00fac4d106851966da2143c114ab2254c84a1610b09c70",
           "occurrences": [
             {
-              "content_fingerprint": "05b6d4a9bc45b6031cf1b42a35e73446a8ff8e0b2fe9ee55f9566a07cb5c2cb6",
-              "context_fingerprint": "acd6de04d87d4155559d6b940ff602547b916b4fc8032b483c4a728e285325b7",
-              "document_part": "body",
-              "layer": "foundation-capability",
-              "lines": {
-                "end": 26,
-                "start": 26
-              },
-              "owner": "failure-diagnosis",
-              "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
-              "preview": "**Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence",
-              "signals": [
-                "each",
-                "mechanism"
-              ],
-              "tokens": 25
-            },
-            {
               "content_fingerprint": "398ad78da7aae956a50ab077322a2b886cfbaa0291c78535d7d2f78ae5c4a850",
-              "context_fingerprint": "bc469ebc8cc5f96fabc6fab9ad72e1da4996d7f2aa265ec83765e61a52b29a10",
+              "context_fingerprint": "56ed7a7bea4762d2554084439994c4e273a38745d1c849a94f07f98eae9d0db8",
               "document_part": "body",
               "layer": "foundation-capability",
               "lines": {
@@ -314289,7 +313905,7 @@
             },
             {
               "content_fingerprint": "7e7e2239144972f738d7de103ebc8e1e99f0c4524b21dae5591a6facc2f8de9b",
-              "context_fingerprint": "8638082d64bd53530d0bad449986c342ee6f8474afbfdfc4b2b40d84e9fbef5c",
+              "context_fingerprint": "7245c187c3c8acea12314c6adb58adb8a1541c200d01aaa77013fbb2c04cfab9",
               "document_part": "body",
               "layer": "foundation-capability",
               "lines": {
@@ -314308,11 +313924,10 @@
           ],
           "owner": "failure-diagnosis",
           "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
-          "preview": "**Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence",
+          "preview": "environment-specific, require a coherent causal evidence chain, alternative explanations considered",
           "priority": "P1",
           "resolved": true,
           "signals": [
-            "each",
             "mechanism",
             "must",
             "require"
@@ -314330,8 +313945,8 @@
               "heading:high-value rules"
             ]
           },
-          "tokens": 25,
-          "total_tokens": 64,
+          "tokens": 13,
+          "total_tokens": 39,
           "unresolved": false
         },
         {
@@ -316631,8 +316246,8 @@
             "disposition": "valid-contextual-rule",
             "document_part": "body",
             "evidence": {
-              "context_fingerprint": "009c20659240da9e19b321298579ef86bb48f92a3c5e56dc2fe90e5c3ffb7296",
-              "occurrence_fingerprint": "aeb76ef09a7b6833372697500d80339cfb18ab620afaea7e933444fe55b37351",
+              "context_fingerprint": "4674f4ad505ce3b36e896e1641f145dd28f5aa6e60e0a72ef8a8275e509d05ea",
+              "occurrence_fingerprint": "606b4ae354ec1eb8cf00fac4d106851966da2143c114ab2254c84a1610b09c70",
               "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Lines 26, 28 and 31 of failure-diagnosis/SKILL.md pair plausible explanations with discriminating observations, permit causal evidence when reproduction is unsafe, and bind conclusions to the relevant observation and version. | semantic-contract-scope-v1: Plausible mechanisms call for discriminating predictions. Unsafe reproduction calls for a causal chain, while stale or externally owned observations require an owner and a statement of what would resolve uncertainty. | semantic-evidence-reviewer-03: Hypotheses need observations capable of distinguishing causes. Unsafe reproduction can be replaced by a causal evidence chain, and unresolved explanations retain the observation owner and provenance.; dissenting_rationales=none"
             },
             "finding": "unconditional_mechanism_candidate",
@@ -316640,7 +316255,7 @@
             "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
             "priority": "P1",
             "reason": "sem-action-conditions-01: Lines 26, 28 and 31 of failure-diagnosis/SKILL.md pair plausible explanations with discriminating observations, permit causal evidence when reproduction is unsafe, and bind conclusions to the relevant observation and version. | semantic-contract-scope-v1: Plausible mechanisms call for discriminating predictions. Unsafe reproduction calls for a causal chain, while stale or externally owned observations require an owner and a statement of what would resolve uncertainty. | semantic-evidence-reviewer-03: Hypotheses need observations capable of distinguishing causes. Unsafe reproduction can be replaced by a causal evidence chain, and unresolved explanations retain the observation owner and provenance.",
-            "record_fingerprint": "18bc5a4e8a4b4ceef647c4b3fcb5cd09f7d00ace5f78123fb8ec6c5fa1a68575",
+            "record_fingerprint": "9ae0c30238ad604bfcc6c1534fec128413af98b6ad04dfd059fcf1fcbc441154",
             "review_after": null,
             "skill_owner": "failure-diagnosis",
             "source_selector": {
@@ -316943,7 +316558,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "9804b8b789cdd85b609a264e0272103c7dd3341416f3d639890eeb30bf7e10d1"
+      "value": "4d5ba0c40e1265b6afb6af2262dd378c80399f4756ea6283e469f57a9989ad94"
     },
     "summary": {
       "agent_facing_root_documents": 414,
@@ -317054,19 +316669,22 @@
   },
   "schema_version": 10,
   "semantic_disposition_application": {
-    "applied_count": 142,
-    "completed_rewrite_count": 1,
+    "applied_count": 0,
+    "completed_rewrite_count": 0,
     "decision": {
       "path": "evals/expert-panel/semantic-disposition.json",
-      "sha256": "5ff632fb9fc11855514abacb987ac8274877482da1dfb29cea337fb08423b082"
+      "sha256": null
     },
     "decision_kind": "changeforge.semantic-disposition-attestation",
-    "error": null,
+    "error": {
+      "id": "semantic-decision-application-invalid",
+      "message": "semantic fixed missing target lacks a rewrite majority"
+    },
     "kind": "changeforge.semantic-disposition-application",
-    "review_id": "semantic-20261222-945832bb",
+    "review_id": null,
     "schema_version": 1,
-    "status": "current",
-    "target_count": 143
+    "status": "invalid",
+    "target_count": 0
   },
   "skill_detector": {
     "classification_values": [
@@ -320100,10 +319718,8 @@
       "recommended_phase": "-",
       "reference_link_count": 3,
       "repeated_phrase_count": 0,
-      "review_reasons": [
-        "ai_readability_review_as_complex"
-      ],
-      "review_state": "REVIEW_READABILITY",
+      "review_reasons": [],
+      "review_state": "KEEP",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
@@ -323930,10 +323546,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 525,
+      "token_count": 519,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 8,
-      "word_count": 394
+      "word_count": 388
     },
     {
       "actionability_applicable": false,
@@ -325107,10 +324723,8 @@
       "recommended_phase": "-",
       "reference_link_count": 7,
       "repeated_phrase_count": 0,
-      "review_reasons": [
-        "ai_readability_review_as_complex"
-      ],
-      "review_state": "REVIEW_READABILITY",
+      "review_reasons": [],
+      "review_state": "KEEP",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
@@ -330281,10 +329895,8 @@
       "recommended_phase": "-",
       "reference_link_count": 3,
       "repeated_phrase_count": 0,
-      "review_reasons": [
-        "ai_readability_review_as_complex"
-      ],
-      "review_state": "REVIEW_READABILITY",
+      "review_reasons": [],
+      "review_state": "KEEP",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
@@ -332774,7 +332386,7 @@
       "actionable_duplicate_content": 15,
       "ai_readability_compound_bullet": 0,
       "ai_readability_hard_fail": 0,
-      "ai_readability_review_as_complex": 126,
+      "ai_readability_review_as_complex": 123,
       "ai_readability_tighten": 0,
       "classification_block": 0,
       "classification_review_density": 0,
@@ -332787,10 +332399,10 @@
       "weak_front_loaded_action": 0
     },
     "review_states": {
-      "KEEP": 63,
+      "KEEP": 66,
       "KEEP_WITH_ADVISORY": 14,
       "REVIEW_CONTEXT": 1,
-      "REVIEW_READABILITY": 126
+      "REVIEW_READABILITY": 123
     },
     "split_candidates": 0,
     "weak_front_loaded_action_all_items": 0,

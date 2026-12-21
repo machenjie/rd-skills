@@ -23,7 +23,7 @@ Bound symptoms, calibrate hypotheses, establish reproduction or equivalent causa
 
 - Record the affected behavior, impact, onset, scope, healthy comparison, and source of the observations.
 - Treat an absent signal as negative evidence when the observation method could reliably detect it within the affected scope.
-- **Use hypotheses to choose discriminating observations.** Derive predictions from each plausible mechanism, seek both supporting and counter-evidence, and update confidence when observations conflict instead of searching only for confirmation.
+- **Use hypotheses to choose discriminating observations.** Derive predictions per plausible cause, seek counter-evidence, and update confidence when observations conflict rather than confirming assumptions.
 - **Separate symptom, trigger, mechanism, root cause, and contributors.** Accept a root-cause claim only when it explains the observed boundary and a counterfactual change would prevent or materially contain recurrence.
 - **Prefer controlled reproduction without making it universal.** When reproduction is unsafe, unstable, destructive, or environment-specific, require a coherent causal evidence chain, alternative explanations considered, and explicit proof limits.
 - When several mechanisms remain credible, track the competing hypotheses and what evidence rules each one out. The format can fit the risk unless the task or incident policy specifies a table.
