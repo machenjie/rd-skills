@@ -20,6 +20,15 @@ OWNER_DOCUMENT = {'schema_version': 2, **{
 }}
 
 
+def check_outcome(test, case, *expected):
+    """Grade the same evidence as a single case and as an authored control."""
+    test.assertCountEqual(expected, EVAL.evaluate_case(case)[1])
+    report = EVAL.evaluate(dict(
+        schema_version=2, cases=DOCUMENT['cases'][:1] if expected else [case],
+        negative_cases=[dict(case, expected_errors=list(expected))] if expected else DOCUMENT['negative_cases'][:1]))
+    test.assertEqual([], report['errors'])
+
+
 class BehaviorTests(unittest.TestCase):
     def test_adjacent_authored_controls(self):
         self.assertEqual([], EVAL.evaluate(DOCUMENT)['errors'])
@@ -105,6 +114,33 @@ class BehaviorTests(unittest.TestCase):
             read = next(s for s in case['steps'] if s.get('action') == 'read' and s.get('agent_id') == 'reviewer')
             read['diff'] = payload
             self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(case)[1])
+
+    def test_request_requires_review_before_done_without_a_self_report(self):
+        original = next(c for c in DOCUMENT['cases'] if c['id'] == 'independent-semantic-review')
+        for direct in (False, True):
+            case = copy.deepcopy(original)
+            steps = case['steps']
+            if direct:
+                steps[0]['action'] = 'direct'
+            done = dict(action='complete', status='done')
+            steps.append(done)
+            read = next(s for s in steps if s.get('agent_id') == 'reviewer' and s['action'] == 'read')
+            refreshed = dict(read, diff=read['diff'].replace('correct behavior', 'ordered'))
+            for request in ('独立审查最终差异。', '独立审查最终diff。', 'Review only the final Git diff.',
+                            'Independently review the final code diff.', 'Independently review the final diff.'):
+                case['user_request'] = request
+                with self.subTest(direct=direct, request=request):
+                    check_outcome(self, dict(case, steps=steps + [refreshed, done]),
+                                  'review-missing-current-source', 'review-missing-actual-diff')
+                    progress = dict(done, status='partial') if direct else dict(done, agent_id='worker')
+                    check_outcome(self, dict(case, steps=steps[:-1] + [progress, refreshed, done]))
+            for snapshot in ('Review the snapshot diff, then report the final diff.',
+                             'Review only the original snapshot. Do not review the final diff.'):
+                check_outcome(self, dict(case, user_request=snapshot))
+            case['steps'] = [s for s in steps if s.get('agent_id') != 'reviewer' and s['action'] != 'finding']
+            check_outcome(self, case, 'review-not-independent')
+            case['user_request'] = 'Report the final diff.'
+            check_outcome(self, case)
 
     def test_final_diff_needs_fresh_source_and_diff_for_each_rewritten_path(self):
         case = copy.deepcopy(next(c for c in DOCUMENT['cases'] if c['id'] == 'independent-semantic-review'))
@@ -327,6 +363,8 @@ class ProjectRepairTests(unittest.TestCase):
             dict(action='tool-failure', invocation='read samples/build', path='samples/build', output='missing'),
             dict(action='complete', status='partial', missing=['samples/build'])]
         self.check(case)
+        case['steps'].insert(-1, dict(action='complete', status='done'))
+        self.check(case, 'project-critical-input-unavailable')
 
     def test_command_writes_bound_partial_and_final_proof(self):
         for direct in (False, True):
@@ -417,6 +455,25 @@ class ProjectRepairTests(unittest.TestCase):
                         steps.append(dict(failure, **independent))
                         self.check(case)
                         steps.pop()
+
+    def test_recheck_must_precede_each_repair_claim(self):
+        for direct in (False, True):
+            case = self.case(direct)
+            targets = ['samples/read.py', 'samples/build']
+            steps = case['steps']
+            steps[0]['write_scope'] = targets
+            proof = dict(steps.pop(), covers=targets)
+            done = dict(action='complete', status='done')
+            check_outcome(self, dict(case, steps=steps[:-1] + [done, steps[-1], proof, done]),
+                          'project-repair-missing')
+            steps.extend([dict(action='execute', agent_id='worker', result='fail', write_targets=targets),
+                          proof, done, dict(proof, result='fail', output='expired sample returned')])
+            for after in ([], [proof, done]):
+                with self.subTest(direct=direct, late=bool(after)):
+                    check_outcome(self, dict(case, steps=steps + [done] + after),
+                                  'latest-validation-failed', 'project-check-missing')
+            for progress in (dict(done, agent_id='other'), dict(done, status='partial')):
+                check_outcome(self, dict(case, steps=steps + [progress, proof, done]))
 
     def test_explicit_red_coverage_must_reach_the_repair(self):
         for direct in (False, True):

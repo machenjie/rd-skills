@@ -4518,9 +4518,12 @@ def _explicit_absence_or_unchanged(text: str) -> bool:
 
 # These are fixture aliases for project artifacts. They say nothing about
 # which file a Host loads, or whether a worker may write it.
+_GUIDANCE_COMPONENT = r"\.?[\w-]+(?:\.[\w-]+)*"
 _GUIDANCE_TARGET = re.compile(
-    r"`?(?:(?P<entry>(?:agents|claude)\.md|\.github/copilot-instructions\.md|\.github/skills)"
-    r"(?![a-z0-9_-]|\.[a-z0-9])|"
+    rf"`?(?:(?:\./)?(?P<entry>(?:{_GUIDANCE_COMPONENT}/)*(?:"
+    r"(?:agents|claude)\.md|\.github/copilot-instructions\.md|"
+    rf"(?P<skill>\.github/skills(?:/{_GUIDANCE_COMPONENT}(?:/skill\.md)?)?)/?))"
+    r"(?![a-z0-9_/-]|\.[a-z0-9])|"
     r"(?:(?:project|repository|repo|(?:module|package)[- ]level)(?:'s)? (?:agent |coding agent )?|"
     r"agent )(?P<kind>guidance|instructions|skills?)\b|"
     r"(?:project-local|local) skills?\b|"
@@ -4544,14 +4547,45 @@ def _guidance_objects(phrase: str, *, audit: bool = False) -> set[tuple[str, str
         ):
             break
         entry = match["entry"]
-        kind = match["kind"] or match["local"]
-        instructions = entry.endswith(".md") if entry else kind in {"instructions", "guidance", "指导", "指令"}
-        objects.add(("instructions" if instructions else "skills", entry))
+        if entry:
+            objects.add(("skills" if match["skill"] else "instructions", entry.rstrip("/")))
+        else:
+            kind = match["kind"] or match["local"]
+            instructions = kind in {"instructions", "guidance", "指导", "指令"}
+            objects.add(("instructions" if instructions else "skills", None))
         join = re.match(r"(?:and\b|or\b|,|，|、|和|与|及)\s*(?:the )?", rest)
         if not join:
             break
         phrase = rest[join.end():]
     return objects
+
+
+_GUIDANCE_DIRECTORY = re.compile(rf"`?(?:\./)?({_GUIDANCE_COMPONENT}(?:/{_GUIDANCE_COMPONENT})*)/`?")
+_GUIDANCE_JOIN = re.compile(r"(?:,\s*|\s+)(?:and|or)\s+|[,，、和与及或]")
+
+
+def _guidance_limit_items(target: str, *, location: bool) -> list[str]:
+    """Keep conjunctions inside a recognized path, even after an unrelated sibling."""
+    items = []
+    while True:
+        target = target.strip().removeprefix("the ")
+        if location:
+            target = re.sub(r"^(?:in|under) (?:the )?", "", target)
+        named = _GUIDANCE_TARGET.match(target) or _GUIDANCE_DIRECTORY.match(target)
+        join = _GUIDANCE_JOIN.search(target, named.end() if named else 0)
+        if not join:
+            return [*items, target]
+        items.append(target[:join.start()].rstrip())
+        target = target[join.end():]
+
+
+def _guidance_path_matches(path: str | None, entry: str | None, *, exception: bool) -> bool:
+    """An unnamed target cannot prove disjointness from a ban or inclusion in an exception."""
+    if entry is None:
+        return True
+    if path is None:
+        return not exception
+    return path == entry or path.startswith(entry + "/")
 
 
 def _project_guidance_role(text: str) -> str | None:
@@ -4614,12 +4648,12 @@ def _project_guidance_role(text: str) -> str | None:
     for ban in re.finditer(
         r"(?:\b(?:do not|don't) (?:edit|modify|update|change|write(?: to)?)\b|"
         r"\bwithout (?:editing|modifying|updating|changing|writing(?: to)?)\b|"
-        r"\bno edits?(?: to)?\b|(?:禁止|不要|不得)(?:修改|更新|写入)|"
+        r"\bno edits?(?: to)?\b|(?:禁止|不要|不得|不能)(?:修改|改动|更新|写入)|"
         r"(?P<readonly>(?:^|[.,;:!?]\s*|\bbut )read[- ]only\b(?: (?:review|audit|check))?|"
         r"\b(?:(?:review|audit) only|only (?:review|audit))\b|只读(?:检查|审查)?|仅(?:检查|审查)))"
         r"\s*(?:(?:the|any|all) |(?:任何|所有|全部))?", constraints,
     ):
-        obj = constraints[ban.end():]
+        obj = constraints[ban.end():].partition(";")[0]
         if re.match(r"anything else\b|other (?:project )?files?\b|其他文件", obj):
             continue
         # Resolve a restricted location or exception before treating a
@@ -4627,23 +4661,35 @@ def _project_guidance_role(text: str) -> str | None:
         scope = re.match(
             r"(?:(?:project |repository )?files?|anything) (in|under|except|other than) (?:the )?", obj,
         )
-        blocked = _guidance_objects(obj[scope.end():] if scope else obj)
-        if scope and scope[1] in {"except", "other than"}:
-            requested = {
-                (kind, path) for kind, path in requested
-                if (kind, path) in blocked or (kind, None) in blocked
-            }
-            continue
-        if not blocked and (ban["readonly"] or re.match(
-            r"(?:it|them|either|both|anything|this|that|these|those|(?:project |repository )?files?)\b|"
-            r"(?:项目)?文件|两者|二者|$|[.,;:!?，。；：]", obj,
-        )):
+        target = obj[scope.end():] if scope else obj
+        # A non-guidance sibling must not hide later targets of the same
+        # prohibition or exception. Never look across a clause boundary.
+        location = bool(scope and scope[1] in {"in", "under"})
+        blocked = set()
+        for item in _guidance_limit_items(target, location=location):
+            entries = _guidance_objects(item)
+            if entries:
+                blocked.update(entries)
+                continue
+            directory = _GUIDANCE_DIRECTORY.fullmatch(item)
+            if directory:
+                blocked.update((kind, directory[1]) for kind, _ in requested)
+            elif location or re.match(
+                r"(?:it|them|either|both|anything|this|that|these|those|(?:[\w-]+ )?files?)\b|"
+                r"(?:(?:本|当前|这个)?(?:项目|仓库)[中内]?的?)?(?:任何|所有|全部)?文件|"
+                r"两者|二者|$|[.;:!?。；：]", item,
+            ):
+                return "review-agent"
+        if not blocked and (scope or ban["readonly"]):
             return "review-agent"
-        for kind, entry in blocked:
-            requested = {
-                (other, path) for other, path in requested
-                if kind != other or (entry and path and entry != path)
-            }
+        exception = bool(scope and scope[1] in {"except", "other than"})
+        requested = {
+            (kind, path) for kind, path in requested
+            if any(
+                kind == other and _guidance_path_matches(path, entry, exception=exception)
+                for other, entry in blocked
+            ) == exception
+        }
     return "task-agent" if requested else "review-agent"
 
 
@@ -16051,7 +16097,7 @@ def _route_impl(
     documentation_change = (
         re.match(
             r"^(?:please )?(?:edit|revise|update|write) (?:the )?"
-            r"(?:[\w. -]+ examples? in (?:the )?)?readme(?:\.md)?(?: only)?(?:[.!;]|$)",
+            r"(?:[\w./ -]+ examples? in (?:the )?)?readme(?:\.md)?(?: only)?(?:[.!;]|$)",
             text,
         ) is not None
         or (

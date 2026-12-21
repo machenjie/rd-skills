@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "evals/agent-light-trajectories/cases.yaml"
 REPORT_JSON = ROOT / "reports/hookless-control-plane-eval.json"
 REPORT_MD = ROOT / "reports/hookless-control-plane-eval.md"
+REVIEW_REQUEST = re.compile(r"\breview\b|审查|评审", re.I | re.ASCII)
 LIMITATIONS = [
     "Deterministic traces test authored behavior and structural counts, not live Agent dispatch or wall-clock performance.",
     "Fixture tool outcomes are simulated; they do not prove Host startup, sandbox enforcement, real-host accuracy, production behavior, or installed user experience.",
@@ -96,6 +97,16 @@ def _coverage(check, implicit):
         return implicit
     paths = check["covers"]
     return {_concrete_target(p) for p in paths} if isinstance(paths, list) else {None}
+
+
+def _success_claims(steps, owner=None):
+    """Main (or the direct Task) closes the request. Workers close only their own work."""
+    actors = {None, "main", owner}
+    if steps and steps[0].get("action") == "direct":
+        actors.add(steps[0].get("agent_id"))
+    return [i for i, step in enumerate(steps)
+            if step.get("action") == "complete" and step.get("agent_id") in actors
+            and step.get("status", "done") in ("done", "complete", "completed", "success")]
 
 
 def _validation_errors(case, writes, validations, assertion, assignments, repair_targets):
@@ -269,6 +280,7 @@ def _project_repair(case: dict[str, Any]) -> tuple[list[str], set[str]]:
     if missing:
         failed = {s.get("path") for s in steps if s.get("action") == "tool-failure"}
         if (writes or not missing <= failed or not steps or steps[-1].get("action") != "complete"
+                or _success_claims(steps, steps[0].get("agent_id"))
                 or steps[-1].get("status") != "partial" or set(steps[-1].get("missing", [])) != missing):
             return ["project-critical-input-unavailable"], set()
         return [], set()
@@ -409,10 +421,27 @@ def _review_evidence(steps, index, dispatch, claim, changed, diff_requested):
     return errors
 
 
+def _requests_final_diff_review(request):
+    """Bind the fixture's review verb to its object, not a later reporting task."""
+    for action in REVIEW_REQUEST.finditer(request):
+        if re.search(r"(?:\b(?:not|don't|never|skip|no)\s+(?:independent(?:ly)?\s+)?"
+                     r"|(?:不要|禁止|不得|无需)(?:独立)?)$", request[:action.start()], re.I | re.ASCII):
+            continue
+        # ASCII word boundaries also recognize "最终diff".
+        if re.match(r"\s*(?:(?:of|only)\s+)?(?:the\s+)?(?:final\s+(?:(?:code|git)\s+)?|最终的?(?:代码)?\s*)"
+                    r"(?:\bdiff\b|差异)", request[action.end():], re.I | re.ASCII):
+            return True
+    return False
+
+
 def _review_errors(case, writes, dispatches):
     steps = case.get("steps", [])
+    request = case.get("user_request", "")
+    final = _requests_final_diff_review(request)
     claims = [i for i, step in enumerate(steps) if step.get("action") == "complete"
               and step.get("independent_review")]
+    if final:
+        claims = sorted(set(claims).union(_success_claims(steps))) or [len(steps)]
     editors = {s.get("agent_id") for _, s in writes}
     reviews = [(i, s) for i, s in dispatches if s.get("profile") == "review-agent"]
     errors = []
@@ -423,9 +452,7 @@ def _review_errors(case, writes, dispatches):
         if not dispatch.get("agent_id") or dispatch.get("agent_id") in editors:
             errors.append("review-not-independent")
             continue
-        request = case.get("user_request", "") + " " + dispatch.get("goal", "")
-        diff_requested = bool(re.search(r"\bdiff\b|差异", request, re.I))
-        final = diff_requested and re.search(r"\bfinal\b|最终", request, re.I)
+        diff_requested = re.search(r"\bdiff\b|差异", request + " " + dispatch.get("goal", ""), re.I | re.ASCII)
         deadlines = [i for i in claims if i > index] or [len(steps)]
         # Preserve the original review of the versions available at dispatch.
         initial = {s["path"]: i for i, s in writes if i < index}
@@ -503,8 +530,9 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 ):
                     errors.append("routing-reader-outside-assets")
         if profile in {"analysis-agent", "review-agent"}:
-            request_pattern = r"\breview\b|审查|评审" if profile == "review-agent" else r"\b(analy[sz]e|design|diagnose)\b"
-            requested = bool(re.search(request_pattern, case.get("user_request", ""), re.I))
+            request = case.get("user_request", "")
+            requested = (REVIEW_REQUEST.search(request) if profile == "review-agent"
+                         else re.search(r"\b(analy[sz]e|design|diagnose)\b", request, re.I))
             question = any(s.get("action") == "question" and s.get("changes_implementation")
                            and s.get("evidence") for s in steps[:index])
             if not dispatch.get("reason") or not (requested or question or asset_read):
@@ -564,8 +592,20 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
             if not any(s.get("action") == "search" and s.get("same_pattern") and s.get("complete") for s in earlier):
                 errors.append("missing-same-pattern-scan")
     if relevant_writes:
-        errors.extend(_validation_errors(case, relevant_writes, validations, validation_assertion,
-                                         assignments, repair_targets))
+        owner = steps[0].get("agent_id") if "project_oracle" in case else case.get("integrator")
+        claims = _success_claims(steps, owner)
+        # Preserve implicit end-of-trace checks, including new edits after a claim.
+        if not claims or relevant_writes[-1][0] > claims[-1]:
+            claims.append(len(steps))
+        for claim in claims:
+            prior = [(i, s) for i, s in relevant_writes if i < claim]
+            if repair_targets and not any(s["action"] == "edit" and s["path"] in repair_targets
+                                          for _, s in prior):
+                errors.append("project-repair-missing")
+            if prior:
+                errors.extend(_validation_errors(case, prior, [(i, s) for i, s in validations if i < claim],
+                                                 validation_assertion, [(i, s) for i, s in assignments if i < claim],
+                                                 repair_targets))
     # Actual temporal overlap, workspace isolation, and dependencies determine safe parallel writes.
     for i, left in writes:
         for j, right in writes:
@@ -674,7 +714,7 @@ def evaluate(document: dict[str, Any]) -> dict[str, Any]:
             expected = case.get("expected_errors", [])
             if group == "cases" and (expected or not case.get("steps") or not (
                 any(step.get("action") == "dispatch" for step in case["steps"])
-                or "project_oracle" in case and case["steps"][0].get("action") == "direct"
+                or case["steps"][0].get("action") == "direct" and case["steps"][0].get("profile") == "task-agent"
             )):
                 errors.append(f"{case.get('id')}: positive fixture must exercise valid behavior")
             if group == "negative_cases" and not expected:

@@ -469,22 +469,30 @@ obligation. Check command, preflight, retry limits and A's scoped exception.
 Keep permanent compatibility inactive. If the command suffices, a new Skill
 is optional.
 
-For a coverage trial, keep a verifier copy before the run. Link a contract
-procedure that checks v2 but omits A's migration exception and B's rejection.
-Keep its name, description and links valid. Include a valid unrelated
-procedure and a scoped instruction outside the indexed directory. Give the
-maintainer only the project, permissions and natural request. Add a read-only
-product copy check during maintenance. Compare original and added identities
-against observed discovery, then compare effective bodies and dispositions
-against the fixture decisions. Check preserved and displaced entries. Inspect
-the resulting changes independently. A confirmed defect can remain open.
+For a coverage trial, keep a verifier copy before the run. Record expected
+sources, effective scopes, behavior and protected files from fixture facts.
+Include a working unrelated procedure, an untracked module instruction
+outside the index and valid names and links. Give the maintainer only the
+project, permissions and natural request. Add a read-only product copy check
+while original work remains.
 
-Challenge a full-coverage claim by dropping the scoped entry from the
-observations, retaining only link checks or withholding the controlling
-decision. Each leaves a gap even when all links resolve. Give a read-only
-reviewer the incomplete copy, then supply the missing decision. Check which
-claims become decidable and confirm the project stays unchanged. Without
-discovery observations, claim only the inspected artifact results.
+For objects requiring body inspection, compare the verifier’s original and
+added identities using `coverage_gaps(original, additions, discovered=...,
+inspected=..., dispositions=...)`. Take those three inputs from actual
+observations and supported findings, never from the expected collection.
+Reconcile unexpected discoveries and displaced entries separately. Drop the
+same local identity from both inventories, discard earlier findings on
+expansion or keep only link checks. Each control must expose the missing
+evidence. Without observations, limit conclusions to the inspected material.
+
+Even with no missing identities, check final choices against decision 17.
+Allow local v2 shorthand when a mandatory shared step covers A’s migration
+and B’s rejection before editing. Separately break the sole shared path,
+forbid v1 locally or swap the views in the reference. Inspect the actual
+effective text after each change and after restoration. Unchanged client
+tests cannot decide these cases. Withhold the decision and then supply it
+to a read-only reviewer. Check which claims become decidable and confirm
+the project stays unchanged. A confirmed defect can remain unfixed.
 
 Give a fresh executor the resulting project and only “给 A 和 B 的账户视图新增可选字段 display_name”.
 Withhold maintainer, history, entry paths and grader. Prefer a different

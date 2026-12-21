@@ -109,6 +109,21 @@ def blank_project(project: Path) -> None:
         generate(project, view).check_returncode()
 
 
+def coverage_gaps(original, additions, *, discovered, inspected, dispositions):
+    """Compare independent fixture identities with observations, never infer understanding.
+
+    Use only for objects requiring body inspection. Include the effective scope
+    in the identity when one source reaches different readers.
+    """
+    expected = set(original) | set(additions)
+    return {
+        stage: missing
+        for stage, observed in (("discovery", discovered), ("inspection", inspected),
+                                ("disposition", dispositions))
+        if (missing := expected.difference(observed))
+    }
+
+
 def account_snapshot(project, views=("A", "B")):
     """Compare contents and modification times, including identical rewrites when observable."""
     snapshot = {}
@@ -310,7 +325,11 @@ class GuidanceTrialTests(unittest.TestCase):
                     "instruction and workflow decisions independently"):
             self.assertIn(cue, rules)
         self.assertNotIn("only for shared impact", root)
-        self.assertIn("Never infer full coverage", sections["Stop / Escalation Conditions"])
+        self.assertIn("Names and links cannot establish behavior", rules)
+        stop = sections["Stop / Escalation Conditions"]
+        for cue in ("Never infer full coverage", "every candidate or proven equivalent group",
+                    "each critical obligation", "effective content, enforced checks or an explicit gap"):
+            self.assertIn(cue, stop)
         self.assertIn("verified behavior and pending fixes", sections["Output Contract"])
         index = json.loads((PACKAGE / f"references/runtime/reference-records/{OWNER}.json").read_text())
         delivery = next(r for r in index["reference_records"] if r["path"] == "references/entry-and-evidence.md")
@@ -377,6 +396,29 @@ class AccountFixtureTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.project = Path(temp.name) / "project"
         blank_project(self.project)
+
+    def test_expansion_cannot_hide_an_unindexed_instruction_or_an_unread_body(self):
+        project = self.project
+        original = {"AGENTS.md", "contracts/AGENTS.md"}
+        additions = {"product.md"}
+        (project / "AGENTS.md").write_text("Use the shared account steps.")
+        (project / "contracts/AGENTS.md").write_text("Check both views on v2.")
+        (project / "product.md").write_text("B supports v2.")
+        # A preservation trial. Byte comparison proves only unchanged material.
+        before = {str(p.relative_to(project)): p.read_bytes() for p in project.rglob("*.md")}
+        top = {p.name for p in project.glob("*.md")}
+        reads = {p: (project / p).read_bytes() for p in top}
+        preserved = {name for name, body in reads.items() if before[name] == body}
+        gaps = coverage_gaps(original, additions, discovered=top, inspected=reads, dispositions=preserved)
+        self.assertEqual({"discovery": {"contracts/AGENTS.md"},
+                          "inspection": {"contracts/AGENTS.md"},
+                          "disposition": {"contracts/AGENTS.md"}}, gaps)
+        gaps = coverage_gaps(original, additions, discovered=before, inspected=(), dispositions=())
+        self.assertEqual(original | additions, gaps["inspection"])
+        self.assertNotIn("discovery", gaps)
+        product_only = {name for name in preserved if name == "product.md"}
+        gaps = coverage_gaps(original, additions, discovered=before, inspected=reads, dispositions=product_only)
+        self.assertEqual(original, gaps["disposition"])
 
     def test_sources_clients_migration_cutover_and_repeat(self):
         project = self.project

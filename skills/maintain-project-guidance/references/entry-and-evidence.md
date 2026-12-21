@@ -6,23 +6,24 @@ Compare the intended reader’s effective inputs with what the maintainer can in
 
 - Start broad maintenance with the project's own development instructions and local procedures. For a module, follow applicable parent rules and affected consumers. Record exclusions separately from write permissions and protected outputs.
 - Derive expected entries from target discovery rules, active configuration, indexes, imports, generators and readers. Treat product runtime content, third-party material and installed packages as separate unless explicitly in scope.
-- Independently search the authorized project or module boundary beyond indexed directories. Include hidden, nested, path-scoped, unregistered and untracked candidates.
+- Derive search roots and filters independently from the authorized project or module boundary.
+- Search beyond indexed directories. Include hidden, nested, path-scoped, unregistered and untracked candidates.
 - Compare moves and deletions against prior evidence.
 - Check known ignored locations selectively. Avoid unbounded walks, secrets and external link traversal. Reading a procedure grants no execution authority.
 - Investigate each side of the difference. Check empty results, pagination, truncation, access failures and unmounted modules before concluding absence.
 - If both sides are empty, trace obligations from acceptance, approved decisions and known failures.
 - Skip creation without a preventable mistake.
-- Identify objects by actual source and effective scope. Group entries only after demonstrating behavioral equivalence.
+- Identify objects by actual source and effective scope. Distinguish active, inactive, externally owned and unresolved entries. Justify exclusions. Group entries only after demonstrating behavioral equivalence.
 - Inspect local overrides separately even for identical names.
 - Test a disputed cue against a natural task.
 - If one entry adds “or modify”, trace an existing tool change through both effective paths, bodies, required references and controlling project evidence.
-- Preserve harmless shorthand. For actual divergence, correct the affected action within authority or ask for resolution.
+- Keep shorthand when a required shared rule or enforced check covers the exception before action. Check for contradictory local restrictions and unreachable references. For actual divergence, correct the affected action within authority or ask for resolution.
 
 ## Close coverage
 
 - Keep object or equivalent group, scope, disposition evidence and gaps in existing plans, tool results or handoffs. Restore missing context from current evidence. Add new work without losing unfinished obligations.
 - Before closure, use available set differences or equivalent comparisons. Match original and added objects and duties to the final effective combination and supported dispositions. Account for removed and replaced entries too.
-- Investigate unmatched identities. A listed, linked or marked item still needs evidence for its behavior. A proven defect can complete the review with repair outstanding.
+- Investigate unmatched identities. Even after reading everything, trace independent obligations and exceptions back to the final reader's choices. Trace rules back to their authority. A proven defect can complete the review with repair outstanding.
 - Cite a repeatable check or a locatable result and summarize reasons and unresolved exceptions. Leave out exhaustive tables. Have the coordinator reconcile returned gaps against the original goal when assigned. Otherwise self-check and report limits.
 
 ## Choose a reachable entry
@@ -37,7 +38,7 @@ Compare the intended reader’s effective inputs with what the maintainer can in
 
 ## Bound the evidence
 
-- Prefer available diffs, static checks, contract tests or authorized safe trials. Preserve an independent expectation exposing each critical mistake even in combined checks. Distinguish a warning, a detected failure and a configured block on write or merge.
+- Prefer available diffs, static checks, contract tests or authorized safe trials. Preserve an independent expectation exposing each critical mistake even in combined checks. Claim blocking only for errors an integrated external check actually prevents at write or merge.
 - Record reachability separately from an observed read or native invocation.
 - Use available traces for loading, a single-condition task variant for boundary understanding and independent tests for the output.
 - Reuse evidence only for comparable content, tasks, host capabilities and execution conditions. A tool change can preserve contract evidence while reopening natural selection. Report exactly which observation is missing.
