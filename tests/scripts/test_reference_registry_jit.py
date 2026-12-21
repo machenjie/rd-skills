@@ -2714,8 +2714,9 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             "form-validation-design": ((
                 "frontend validation",
                 "backend schema",
-                "trusted enforcement authority",
-                "neither duplicates nor replaces",
+                "trusted server boundary",
+                "mirror disclosure-safe ux hints",
+                "without diverging or replacing",
             ),),
             "message-queue-design": (
                 (
@@ -3183,7 +3184,7 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             "**Prove consumer compatibility**: verify every active consumer can read the deployed schema transition."
         )
         new_consumer_rule = (
-            "**Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition, with inventory gaps recorded as a blocking proof limit."
+            "**Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition. Inventory gaps remain a blocking proof limit."
         )
         retired_candidate_id = (
             "e0778b818d80094cdea70791ab55d215a79f6e7630ac1b755fae960fff26cb9d"

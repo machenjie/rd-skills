@@ -1,9 +1,6 @@
 # Accessibility Representation, Input, and Scaling
 
-Load this Reference only when Android Views or Compose changes representation,
-TalkBack, Switch Access, Voice Access, keyboard or D-pad input, accessibility
-focus, interaction alternatives, font or display scaling, or Android-specific
-accessibility evidence.
+Load this Reference when Android Views or Compose changes representation, TalkBack, Switch/Voice Access, or D-pad input. Accessibility focus, interaction alternatives, font/display scaling, and Android accessibility proof also trigger it.
 
 Do not load it when Android behavior is unchanged or the task only names an
 Android accessibility API.

@@ -1,6 +1,6 @@
 # Design System Evidence Patterns
 
-Use this reference when design-system closure requires repository or prior-task evidence, execution output, validation freshness, tool permission boundaries, visual, accessibility, or responsive proof limits, or final handoff readiness. Keep it as an evidence map, not a second component tutorial.
+Use this reference when design-system closure needs repository/prior evidence, execution output, validation freshness, or tool-permission boundaries. Visual, accessibility, responsive proof limits, and handoff readiness also apply. Keep it as an evidence map, not a second component tutorial.
 
 ## Design-System-To-Validation Map
 

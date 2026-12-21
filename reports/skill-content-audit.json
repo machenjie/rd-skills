@@ -109,11 +109,11 @@
         "tighten_sentences": 0
       },
       "domain-reference": {
-        "advisory_documents": 13,
+        "advisory_documents": 11,
         "compound_bullets": 0,
         "documents": 123,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 13,
+        "review_as_complex_sentences": 11,
         "tighten_sentences": 0
       },
       "foundation-capability-body": {
@@ -121,7 +121,7 @@
         "compound_bullets": 0,
         "documents": 157,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 163,
+        "review_as_complex_sentences": 158,
         "tighten_sentences": 0
       },
       "foundation-capability-description": {
@@ -133,11 +133,11 @@
         "tighten_sentences": 0
       },
       "foundation-reference": {
-        "advisory_documents": 141,
+        "advisory_documents": 139,
         "compound_bullets": 0,
         "documents": 412,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 267,
+        "review_as_complex_sentences": 262,
         "tighten_sentences": 0
       },
       "professional-reference": {
@@ -145,7 +145,7 @@
         "compound_bullets": 0,
         "documents": 122,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 63,
+        "review_as_complex_sentences": 62,
         "tighten_sentences": 0
       },
       "professional-skill-body": {
@@ -3621,9 +3621,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "6ded2ea38bef95244b9efc6bb1a463b5cb2d0b6a891c083a972db3e76a3e1ce0",
+        "content_fingerprint": "c83b4f3e4d1befcef375762bc7e356df8b0fd84053329ae2f79096764f219e19",
         "document_context": {
-          "line_count": 46,
+          "line_count": 43,
           "line_offset": 0,
           "lines": [
             {
@@ -3636,19 +3636,19 @@
             },
             {
               "line": 3,
-              "text": "Load this Reference only when Android Views or Compose changes representation,"
+              "text": "Load this Reference when Android Views or Compose changes representation, TalkBack, Switch/Voice Access, or D-pad input. Accessibility focus, interaction alternatives, font/display scaling, and Android accessibility proof also trigger it."
             },
             {
               "line": 4,
-              "text": "TalkBack, Switch Access, Voice Access, keyboard or D-pad input, accessibility"
+              "text": ""
             },
             {
               "line": 5,
-              "text": "focus, interaction alternatives, font or display scaling, or Android-specific"
+              "text": "Do not load it when Android behavior is unchanged or the task only names an"
             },
             {
               "line": 6,
-              "text": "accessibility evidence."
+              "text": "Android accessibility API."
             },
             {
               "line": 7,
@@ -3656,172 +3656,160 @@
             },
             {
               "line": 8,
-              "text": "Do not load it when Android behavior is unchanged or the task only names an"
-            },
-            {
-              "line": 9,
-              "text": "Android accessibility API."
-            },
-            {
-              "line": 10,
-              "text": ""
-            },
-            {
-              "line": 11,
               "text": "Required by `analysis-agent`. Task and Review consume the paired implementation and review evidence Reference through the accepted decision carrier."
             },
             {
-              "line": 12,
+              "line": 9,
               "text": ""
             },
             {
-              "line": 13,
+              "line": 10,
               "text": "Return `decision-record`."
             },
             {
-              "line": 14,
+              "line": 11,
               "text": ""
             },
             {
-              "line": 15,
+              "line": 12,
               "text": "## Decision Rules"
             },
             {
-              "line": 16,
+              "line": 13,
               "text": ""
             },
             {
-              "line": 17,
+              "line": 14,
               "text": "- Reuse `accessibility-inclusive-design` for shared semantic, focus, alternative, scaling, and evidence rules."
             },
             {
-              "line": 18,
+              "line": 15,
               "text": "- Define the effective Views or Compose representation consumed by accessibility services and tests."
             },
             {
-              "line": 19,
+              "line": 16,
               "text": "- Preserve one complete meaning, state, role, action, and traversal unit when Compose merges descendants."
             },
             {
-              "line": 20,
+              "line": 17,
               "text": "- Treat `clearAndSetSemantics` as replacement of descendant meaning for accessibility, autofill, and test consumers."
             },
             {
-              "line": 21,
+              "line": 18,
               "text": "- Preserve separate keyboard, D-pad, accessibility-focus, and service-action paths when the changed control supports them."
             },
             {
-              "line": 22,
+              "line": 19,
               "text": "- Specify explicit focus order only when Android defaults do not match the visible and task order."
             },
             {
-              "line": 23,
+              "line": 20,
               "text": "- Provide an equivalent action when a gesture, drag, timed input, or pointer path is not operable through the required service or input device."
             },
             {
-              "line": 24,
+              "line": 21,
               "text": "- Require support at the declared maximum font and display scaling instead of extrapolating from default density."
             },
             {
-              "line": 25,
+              "line": 22,
               "text": "- Do not derive nonlinear font dimensions from one scalar when the supported Android behavior is nonlinear."
             },
             {
-              "line": 26,
+              "line": 23,
               "text": "- Apply the Foundation focus-restoration and one-time-announcement rules across configuration recreation, process-death restoration, and navigation return."
             },
             {
-              "line": 27,
+              "line": 24,
               "text": "- Restore focus to a still-valid continuing-task target after each lifecycle entry."
             },
             {
-              "line": 28,
+              "line": 25,
               "text": "- Replace an invalid prior accessibility-focus target with a still-valid continuing-task target from current task order."
             },
             {
-              "line": 29,
+              "line": 26,
               "text": "- Suppress stale asynchronous completions and repeated effects after those lifecycle entries."
             },
             {
-              "line": 30,
+              "line": 27,
               "text": "- Bind pane and live-region behavior to the same lifecycle entries."
             },
             {
-              "line": 31,
+              "line": 28,
               "text": "- For those entries, do not emit the pane or live-region announcement twice."
             },
             {
-              "line": 32,
+              "line": 29,
               "text": ""
             },
             {
-              "line": 33,
+              "line": 30,
               "text": "## Primary Sources"
             },
             {
-              "line": 34,
+              "line": 31,
               "text": ""
             },
             {
-              "line": 35,
+              "line": 32,
               "text": "- [Principles for improving app accessibility](https://developer.android.com/guide/topics/ui/accessibility/principles)"
             },
             {
-              "line": 36,
+              "line": 33,
               "text": "- [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics)"
             },
             {
-              "line": 37,
+              "line": 34,
               "text": "- [Merging and clearing Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/merging-clearing)"
             },
             {
-              "line": 38,
+              "line": 35,
               "text": "- [Support keyboard navigation](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/navigation)"
             },
             {
-              "line": 39,
+              "line": 36,
               "text": "- [Android 14 nonlinear font scaling](https://developer.android.com/about/versions/14/features#accessibility)"
             },
             {
-              "line": 40,
+              "line": 37,
               "text": "- [Compose accessibility testing](https://developer.android.com/develop/ui/compose/accessibility/testing)"
             },
             {
-              "line": 41,
+              "line": 38,
               "text": ""
             },
             {
-              "line": 42,
+              "line": 39,
               "text": "## Source Limits"
             },
             {
-              "line": 43,
+              "line": 40,
               "text": ""
             },
             {
-              "line": 44,
+              "line": 41,
               "text": "These pages do not prove repository framework versions, the effective runtime"
             },
             {
-              "line": 45,
+              "line": 42,
               "text": "tree, custom-control behavior, supported devices, actual service output, or"
             },
             {
-              "line": 46,
+              "line": 43,
               "text": "complete user testing."
             }
           ],
-          "sha256": "6ded2ea38bef95244b9efc6bb1a463b5cb2d0b6a891c083a972db3e76a3e1ce0",
-          "text": "# Accessibility Representation, Input, and Scaling\n\nLoad this Reference only when Android Views or Compose changes representation,\nTalkBack, Switch Access, Voice Access, keyboard or D-pad input, accessibility\nfocus, interaction alternatives, font or display scaling, or Android-specific\naccessibility evidence.\n\nDo not load it when Android behavior is unchanged or the task only names an\nAndroid accessibility API.\n\nRequired by `analysis-agent`. Task and Review consume the paired implementation and review evidence Reference through the accepted decision carrier.\n\nReturn `decision-record`.\n\n## Decision Rules\n\n- Reuse `accessibility-inclusive-design` for shared semantic, focus, alternative, scaling, and evidence rules.\n- Define the effective Views or Compose representation consumed by accessibility services and tests.\n- Preserve one complete meaning, state, role, action, and traversal unit when Compose merges descendants.\n- Treat `clearAndSetSemantics` as replacement of descendant meaning for accessibility, autofill, and test consumers.\n- Preserve separate keyboard, D-pad, accessibility-focus, and service-action paths when the changed control supports them.\n- Specify explicit focus order only when Android defaults do not match the visible and task order.\n- Provide an equivalent action when a gesture, drag, timed input, or pointer path is not operable through the required service or input device.\n- Require support at the declared maximum font and display scaling instead of extrapolating from default density.\n- Do not derive nonlinear font dimensions from one scalar when the supported Android behavior is nonlinear.\n- Apply the Foundation focus-restoration and one-time-announcement rules across configuration recreation, process-death restoration, and navigation return.\n- Restore focus to a still-valid continuing-task target after each lifecycle entry.\n- Replace an invalid prior accessibility-focus target with a still-valid continuing-task target from current task order.\n- Suppress stale asynchronous completions and repeated effects after those lifecycle entries.\n- Bind pane and live-region behavior to the same lifecycle entries.\n- For those entries, do not emit the pane or live-region announcement twice.\n\n## Primary Sources\n\n- [Principles for improving app accessibility](https://developer.android.com/guide/topics/ui/accessibility/principles)\n- [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics)\n- [Merging and clearing Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/merging-clearing)\n- [Support keyboard navigation](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/navigation)\n- [Android 14 nonlinear font scaling](https://developer.android.com/about/versions/14/features#accessibility)\n- [Compose accessibility testing](https://developer.android.com/develop/ui/compose/accessibility/testing)\n\n## Source Limits\n\nThese pages do not prove repository framework versions, the effective runtime\ntree, custom-control behavior, supported devices, actual service output, or\ncomplete user testing.\n"
+          "sha256": "c83b4f3e4d1befcef375762bc7e356df8b0fd84053329ae2f79096764f219e19",
+          "text": "# Accessibility Representation, Input, and Scaling\n\nLoad this Reference when Android Views or Compose changes representation, TalkBack, Switch/Voice Access, or D-pad input. Accessibility focus, interaction alternatives, font/display scaling, and Android accessibility proof also trigger it.\n\nDo not load it when Android behavior is unchanged or the task only names an\nAndroid accessibility API.\n\nRequired by `analysis-agent`. Task and Review consume the paired implementation and review evidence Reference through the accepted decision carrier.\n\nReturn `decision-record`.\n\n## Decision Rules\n\n- Reuse `accessibility-inclusive-design` for shared semantic, focus, alternative, scaling, and evidence rules.\n- Define the effective Views or Compose representation consumed by accessibility services and tests.\n- Preserve one complete meaning, state, role, action, and traversal unit when Compose merges descendants.\n- Treat `clearAndSetSemantics` as replacement of descendant meaning for accessibility, autofill, and test consumers.\n- Preserve separate keyboard, D-pad, accessibility-focus, and service-action paths when the changed control supports them.\n- Specify explicit focus order only when Android defaults do not match the visible and task order.\n- Provide an equivalent action when a gesture, drag, timed input, or pointer path is not operable through the required service or input device.\n- Require support at the declared maximum font and display scaling instead of extrapolating from default density.\n- Do not derive nonlinear font dimensions from one scalar when the supported Android behavior is nonlinear.\n- Apply the Foundation focus-restoration and one-time-announcement rules across configuration recreation, process-death restoration, and navigation return.\n- Restore focus to a still-valid continuing-task target after each lifecycle entry.\n- Replace an invalid prior accessibility-focus target with a still-valid continuing-task target from current task order.\n- Suppress stale asynchronous completions and repeated effects after those lifecycle entries.\n- Bind pane and live-region behavior to the same lifecycle entries.\n- For those entries, do not emit the pane or live-region announcement twice.\n\n## Primary Sources\n\n- [Principles for improving app accessibility](https://developer.android.com/guide/topics/ui/accessibility/principles)\n- [Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/semantics)\n- [Merging and clearing Compose semantics](https://developer.android.com/develop/ui/compose/accessibility/merging-clearing)\n- [Support keyboard navigation](https://developer.android.com/develop/ui/views/touch-and-input/keyboard-input/navigation)\n- [Android 14 nonlinear font scaling](https://developer.android.com/about/versions/14/features#accessibility)\n- [Compose accessibility testing](https://developer.android.com/develop/ui/compose/accessibility/testing)\n\n## Source Limits\n\nThese pages do not prove repository framework versions, the effective runtime\ntree, custom-control behavior, supported devices, actual service output, or\ncomplete user testing.\n"
         },
         "document_id": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "android-platform-extension",
         "path": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md"
@@ -5647,7 +5635,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "06d8bc12c3ad1c848a20a07485820249530287e131b9ae42e08149ed2749dfab",
+        "content_fingerprint": "ef26b78c8252fd3341139055c14bc4ca3db8dec8845c172e152a3318f984f613",
         "document_context": {
           "line_count": 10,
           "line_offset": 0,
@@ -5678,7 +5666,7 @@
             },
             {
               "line": 7,
-              "text": "- **Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition, with inventory gaps recorded as a blocking proof limit."
+              "text": "- **Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition. Inventory gaps remain a blocking proof limit."
             },
             {
               "line": 8,
@@ -5693,17 +5681,17 @@
               "text": "- Separate structural compatibility from semantic consumer compatibility. Treat changes to grain, meaning, units, defaults, ordering, or correction as contract changes, and cover active readers plus replay within the compatibility window."
             }
           ],
-          "sha256": "06d8bc12c3ad1c848a20a07485820249530287e131b9ae42e08149ed2749dfab",
-          "text": "# Consumer and Schema Contracts\n\nUse this Reference only for the named BigData consumer-and-schema-contracts decision.\n\n## Decision Rules\n\n- **Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition, with inventory gaps recorded as a blocking proof limit.\n- Identify authoritative source systems, sinks, owners, freshness contracts, classified fields, and downstream consumers for affected assets.\n- Make metric meaning explicit: grain, dimensions, filters, time-zone and calendar rules, aggregation, correction, and consumer-visible null or default behavior.\n- Separate structural compatibility from semantic consumer compatibility. Treat changes to grain, meaning, units, defaults, ordering, or correction as contract changes, and cover active readers plus replay within the compatibility window.\n"
+          "sha256": "ef26b78c8252fd3341139055c14bc4ca3db8dec8845c172e152a3318f984f613",
+          "text": "# Consumer and Schema Contracts\n\nUse this Reference only for the named BigData consumer-and-schema-contracts decision.\n\n## Decision Rules\n\n- **Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition. Inventory gaps remain a blocking proof limit.\n- Identify authoritative source systems, sinks, owners, freshness contracts, classified fields, and downstream consumers for affected assets.\n- Make metric meaning explicit: grain, dimensions, filters, time-zone and calendar rules, aggregation, correction, and consumer-visible null or default behavior.\n- Separate structural compatibility from semantic consumer compatibility. Treat changes to grain, meaning, units, defaults, ordering, or correction as contract changes, and cover active readers plus replay within the compatibility window.\n"
         },
         "document_id": "src/domain-extensions/bigdata-product-extension/references/consumer-and-schema-contracts.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "bigdata-product-extension",
         "path": "src/domain-extensions/bigdata-product-extension/references/consumer-and-schema-contracts.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/domain-extensions/bigdata-product-extension/references/consumer-and-schema-contracts.md"
@@ -34319,7 +34307,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "ed4b6b1f264fd60aebf661a1cc95833453469f53b1cc282d1f0ca008747814f8",
+        "content_fingerprint": "f03d914b4e1e4a65f1cd4523e4821369038c11ded506381c12de99a7a00fb1e1",
         "document_context": {
           "line_count": 49,
           "line_offset": 4,
@@ -34410,7 +34398,7 @@
             },
             {
               "line": 22,
-              "text": "- **Distinguish invariant from workflow.** Preserve conditions that protect valid business state while treating UI order, approvals, handoffs, and operational habits as mechanisms unless an authoritative rule makes them consequential."
+              "text": "- **Distinguish invariant from workflow.** Preserve conditions protecting valid business state, treating UI order, approvals, handoffs, and habits as mechanisms unless authoritative rules govern them."
             },
             {
               "line": 23,
@@ -34521,8 +34509,8 @@
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Rule completeness depends on fresh entry-point and replay evidence | No rule-authority claim is being finalized | analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "ed4b6b1f264fd60aebf661a1cc95833453469f53b1cc282d1f0ca008747814f8",
-          "text": "\n# business-rule-extraction\n\n## Registry Trigger\n\n**Use when**\n\n- extract invariants policies calculations constraints and decision authority\n\n**Do not use when**\n\n- no task-local business rule extraction decision is required\n\n## Skill Role\n\nExtract decisions from current policy, contracts, code, data, examples, and owner evidence. Normalize conditions, outcomes, invariants, precedence, uncertainty, and enforcement boundaries without redesigning the domain.\n\n## High-Value Rules\n\n- **Name source and authority separately.** A code path, document, example, or data pattern shows current behavior; identify which current contract, policy, invariant, or accountable owner can decide the intended rule.\n- **Normalize each decision boundary.** Express trigger, relevant facts, allowed and denied outcomes, state transition or calculation, effective scope, exceptions, and evidence of precedence without copying prose mechanically.\n- **Distinguish invariant from workflow.** Preserve conditions that protect valid business state while treating UI order, approvals, handoffs, and operational habits as mechanisms unless an authoritative rule makes them consequential.\n- **Resolve overlap and precedence explicitly.** Show how general, product, tenant, jurisdiction, temporal, and exception rules interact; do not infer precedence from file order or the last code branch inspected.\n- **Preserve precision and uncertainty.** Carry units, currency, timezone, rounding, effective dates, subject scope, and unknown or contradictory terms into the extracted result instead of silently choosing a convenient interpretation.\n- **Locate rule enforcement.** Inspect where writers, validators and readers enforce, observe or bypass the rule, including stored state and external enforcement points.\n- **Identify coverage gaps.** Record missing or duplicated enforcement and leave architectural decisions to the owner.\n- **Test the decision surface.** Derive positive, boundary, negative, conflicting, stale, and exception cases that can falsify the normalized rule. Hand implementation and final acceptance to the relevant owners.\n\n## Anti-Patterns\n\n- Treat the most recent code path, UI wording, or example as authoritative without checking contract and owner evidence.\n- Merge distinct policy, calculation, eligibility, permission, and workflow concerns into one vague rule.\n- Hide ambiguity behind a polished requirement or invent precedence, default, exception, or threshold absent from current authority.\n\n## Stop Conditions\n\nEscalate when authoritative sources conflict, ownership is absent, a material exception or precedence is unknown, or implementation differs from policy without accepted authority. Escalate for specialist review when extraction crosses a regulated, financial, permission, safety, or destructive-data boundary.\n\n## Output Contract\n\n- normalized business-rule set with source and authority, conditions, outcomes, invariants, precedence, precision, exceptions, enforcement map, falsifying cases, and unresolved terms\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Rule authority, precedence, or decision-table representation remains contested | One authoritative rule owner and enforcement layer are established | analysis-agent, task-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Rules span exceptions, effective dates, precedence, or bypass entry points | No business decision or invariant changes | analysis-agent, task-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Rule completeness depends on fresh entry-point and replay evidence | No rule-authority claim is being finalized | analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "f03d914b4e1e4a65f1cd4523e4821369038c11ded506381c12de99a7a00fb1e1",
+          "text": "\n# business-rule-extraction\n\n## Registry Trigger\n\n**Use when**\n\n- extract invariants policies calculations constraints and decision authority\n\n**Do not use when**\n\n- no task-local business rule extraction decision is required\n\n## Skill Role\n\nExtract decisions from current policy, contracts, code, data, examples, and owner evidence. Normalize conditions, outcomes, invariants, precedence, uncertainty, and enforcement boundaries without redesigning the domain.\n\n## High-Value Rules\n\n- **Name source and authority separately.** A code path, document, example, or data pattern shows current behavior; identify which current contract, policy, invariant, or accountable owner can decide the intended rule.\n- **Normalize each decision boundary.** Express trigger, relevant facts, allowed and denied outcomes, state transition or calculation, effective scope, exceptions, and evidence of precedence without copying prose mechanically.\n- **Distinguish invariant from workflow.** Preserve conditions protecting valid business state, treating UI order, approvals, handoffs, and habits as mechanisms unless authoritative rules govern them.\n- **Resolve overlap and precedence explicitly.** Show how general, product, tenant, jurisdiction, temporal, and exception rules interact; do not infer precedence from file order or the last code branch inspected.\n- **Preserve precision and uncertainty.** Carry units, currency, timezone, rounding, effective dates, subject scope, and unknown or contradictory terms into the extracted result instead of silently choosing a convenient interpretation.\n- **Locate rule enforcement.** Inspect where writers, validators and readers enforce, observe or bypass the rule, including stored state and external enforcement points.\n- **Identify coverage gaps.** Record missing or duplicated enforcement and leave architectural decisions to the owner.\n- **Test the decision surface.** Derive positive, boundary, negative, conflicting, stale, and exception cases that can falsify the normalized rule. Hand implementation and final acceptance to the relevant owners.\n\n## Anti-Patterns\n\n- Treat the most recent code path, UI wording, or example as authoritative without checking contract and owner evidence.\n- Merge distinct policy, calculation, eligibility, permission, and workflow concerns into one vague rule.\n- Hide ambiguity behind a polished requirement or invent precedence, default, exception, or threshold absent from current authority.\n\n## Stop Conditions\n\nEscalate when authoritative sources conflict, ownership is absent, a material exception or precedence is unknown, or implementation differs from policy without accepted authority. Escalate for specialist review when extraction crosses a regulated, financial, permission, safety, or destructive-data boundary.\n\n## Output Contract\n\n- normalized business-rule set with source and authority, conditions, outcomes, invariants, precedence, precision, exceptions, enforcement map, falsifying cases, and unresolved terms\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Rule authority, precedence, or decision-table representation remains contested | One authoritative rule owner and enforcement layer are established | analysis-agent, task-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Rules span exceptions, effective dates, precedence, or bypass entry points | No business decision or invariant changes | analysis-agent, task-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Rule completeness depends on fresh entry-point and replay evidence | No rule-authority claim is being finalized | analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/business-rule-extraction/SKILL.md#body",
         "document_part": "body",
@@ -34531,7 +34519,7 @@
         "line_offset": 4,
         "owner": "business-rule-extraction",
         "path": "src/foundation/capabilities/business-rule-extraction/SKILL.md",
-        "review_as_complex_count": 5,
+        "review_as_complex_count": 4,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/business-rule-extraction/SKILL.md"
@@ -36347,7 +36335,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "f978395e838a097d517d64fa9cb2cfcba2e71908f78e2ed3aafcee38f912867c",
+        "content_fingerprint": "0dac1a8f7042a54e84b4c9e1f1dd9ef372ea3e15052023e8db41509969d36c40",
         "document_context": {
           "line_count": 50,
           "line_offset": 4,
@@ -36438,7 +36426,7 @@
             },
             {
               "line": 22,
-              "text": "- **Name the deletion unit and exit condition.** Distinguish code, contract, path, flag, fallback, data, config, metric, job, credential, or generated artifact with its removal proof."
+              "text": "- **Name the deletion unit and exit condition.** Distinguish code, contract, path, flag, fallback, data, config, metric, job, or artifact with its removal proof."
             },
             {
               "line": 23,
@@ -36553,8 +36541,8 @@
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Deletion safety depends on fresh callers, telemetry, or consumer evidence | No unused-or-safe-to-remove claim is being approved | review-agent, task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "f978395e838a097d517d64fa9cb2cfcba2e71908f78e2ed3aafcee38f912867c",
-          "text": "\n# cleanup-deletion-governance\n\n## Registry Trigger\n\n**Use when**\n\n- Retire dead code, deprecated APIs, feature flags, expired fallbacks, or compatibility branches after an expand-contract migration.\n- Trace callers, including runtime, generated, and reflection-based references that can reach the deletion path.\n- Use telemetry to check disuse and rollback needs before closing the cleanup issue.\n\n**Do not use when**\n\n- no task-local cleanup deletion governance decision is required\n\n## Skill Role\n\nDefine deletion reachability, compatibility and state exit conditions, generated and operational residue, cleanup sequencing, rollback limits, and proof of absence. Exclude broad refactoring and contract migration.\n\n## High-Value Rules\n\n- **Name the deletion unit and exit condition.** Distinguish code, contract, path, flag, fallback, data, config, metric, job, credential, or generated artifact with its removal proof.\n- **Scan producers and consumers across mechanisms.** Inspect static refs, dynamic loading, reflection, config, templates, generated code, scripts, plugins, persisted IDs, queues, dashboards, and external consumers.\n- **Separate unreachable from unused.** Combine repository evidence with runtime, compatibility, ownership, or policy proof for hidden consumers, disclosing where absence remains unproved.\n- **Respect state and mixed-version lifecycles.** Account for old records, queued work, caches, rollback versions, staged rollouts, dormant tenants, and replay before deleting readers, writers, or bridges.\n- **Order cleanup around ownership transfer.** Remove code, tests, telemetry, config, docs, generated files, and operational remnants without leaving unowned state.\n- **Preserve a bounded recovery path.** Name reversible steps, retained migration evidence, forward repair, and the point after which deleted state cannot be restored.\n- **Verify absence after mutation.** Re-run targeted scans, builds, contract checks, behavior tests, generated-output checks, and telemetry queries with explicit freshness and limits.\n\n## Anti-Patterns\n\n- Delete from local text search while dynamic, generated, configured, persisted, or external consumption remains possible.\n- Remove a flag or fallback while old state, rollback code, queued work, or dormant consumers still depend on it.\n- Leave dead config, metrics, alerts, credentials, generated files, docs, or operator paths after deletion.\n\n## Stop Conditions\n\nEscalate unbounded consumption, unauthorized exit conditions, unreadable old or rollback state, irreversible deletion, governed data, or loss of the sole observation or recovery path.\n\n## Output Contract\n\n- deletion decision with bounded unit, consumer and state evidence, exit condition, ordered cleanup, rollback or forward-repair limits, post-mutation proof, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Deletion, staging, conversion, or retention strategies remain viable | The artifact has an accepted removal lifecycle | review-agent, task-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Removal crosses public contracts, runtime registration, flags, or rollback | A private artifact has no reachable or generated consumers | review-agent, task-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Deletion safety depends on fresh callers, telemetry, or consumer evidence | No unused-or-safe-to-remove claim is being approved | review-agent, task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "0dac1a8f7042a54e84b4c9e1f1dd9ef372ea3e15052023e8db41509969d36c40",
+          "text": "\n# cleanup-deletion-governance\n\n## Registry Trigger\n\n**Use when**\n\n- Retire dead code, deprecated APIs, feature flags, expired fallbacks, or compatibility branches after an expand-contract migration.\n- Trace callers, including runtime, generated, and reflection-based references that can reach the deletion path.\n- Use telemetry to check disuse and rollback needs before closing the cleanup issue.\n\n**Do not use when**\n\n- no task-local cleanup deletion governance decision is required\n\n## Skill Role\n\nDefine deletion reachability, compatibility and state exit conditions, generated and operational residue, cleanup sequencing, rollback limits, and proof of absence. Exclude broad refactoring and contract migration.\n\n## High-Value Rules\n\n- **Name the deletion unit and exit condition.** Distinguish code, contract, path, flag, fallback, data, config, metric, job, or artifact with its removal proof.\n- **Scan producers and consumers across mechanisms.** Inspect static refs, dynamic loading, reflection, config, templates, generated code, scripts, plugins, persisted IDs, queues, dashboards, and external consumers.\n- **Separate unreachable from unused.** Combine repository evidence with runtime, compatibility, ownership, or policy proof for hidden consumers, disclosing where absence remains unproved.\n- **Respect state and mixed-version lifecycles.** Account for old records, queued work, caches, rollback versions, staged rollouts, dormant tenants, and replay before deleting readers, writers, or bridges.\n- **Order cleanup around ownership transfer.** Remove code, tests, telemetry, config, docs, generated files, and operational remnants without leaving unowned state.\n- **Preserve a bounded recovery path.** Name reversible steps, retained migration evidence, forward repair, and the point after which deleted state cannot be restored.\n- **Verify absence after mutation.** Re-run targeted scans, builds, contract checks, behavior tests, generated-output checks, and telemetry queries with explicit freshness and limits.\n\n## Anti-Patterns\n\n- Delete from local text search while dynamic, generated, configured, persisted, or external consumption remains possible.\n- Remove a flag or fallback while old state, rollback code, queued work, or dormant consumers still depend on it.\n- Leave dead config, metrics, alerts, credentials, generated files, docs, or operator paths after deletion.\n\n## Stop Conditions\n\nEscalate unbounded consumption, unauthorized exit conditions, unreadable old or rollback state, irreversible deletion, governed data, or loss of the sole observation or recovery path.\n\n## Output Contract\n\n- deletion decision with bounded unit, consumer and state evidence, exit condition, ordered cleanup, rollback or forward-repair limits, post-mutation proof, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Deletion, staging, conversion, or retention strategies remain viable | The artifact has an accepted removal lifecycle | review-agent, task-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Removal crosses public contracts, runtime registration, flags, or rollback | A private artifact has no reachable or generated consumers | review-agent, task-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Deletion safety depends on fresh callers, telemetry, or consumer evidence | No unused-or-safe-to-remove claim is being approved | review-agent, task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/cleanup-deletion-governance/SKILL.md#body",
         "document_part": "body",
@@ -36563,7 +36551,7 @@
         "line_offset": 4,
         "owner": "cleanup-deletion-governance",
         "path": "src/foundation/capabilities/cleanup-deletion-governance/SKILL.md",
-        "review_as_complex_count": 3,
+        "review_as_complex_count": 2,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/cleanup-deletion-governance/SKILL.md"
@@ -40177,7 +40165,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "0aa949325185fda37e9a4cb8f2ae8255837946102ef70a23e9c432c3c7349b0a",
+        "content_fingerprint": "f46a161455e1e5d8c4d0e15cf33867ee811d24731d348f68cda914ac589921af",
         "document_context": {
           "line_count": 56,
           "line_offset": 0,
@@ -40372,7 +40360,7 @@
             },
             {
               "line": 48,
-              "text": "- Report a **finding** with its consequence and a reachable failure for a functional defect, an applicable rule and breach for an engineering violation, or equivalent coverage for redundancy."
+              "text": "- Report a **finding** with its consequence and reachable failure for functional defects. Engineering violations cite the breached rule; redundancy cites equivalent coverage."
             },
             {
               "line": 49,
@@ -40407,17 +40395,17 @@
               "text": "  surfaces have explicit non-findings and proof limits."
             }
           ],
-          "sha256": "0aa949325185fda37e9a4cb8f2ae8255837946102ef70a23e9c432c3c7349b0a",
-          "text": "# Code Review Finding Taxonomy\n\nLoad this reference only when a review needs detailed finding taxonomy, severity calibration, industry benchmark mapping, or examples for borderline findings. Do not load it for ordinary review guidance.\n\n## Industry Benchmarks\n\n- Secure-review sources: **OWASP Code Review Guide v2**, **OWASP ASVS v4**, **OWASP Top 10 2021**, and **OWASP API Security Top 10 2023**.\n- Taxonomy and SDL sources: **CWE Top 25 2024**, **Microsoft SDL Code Review**, and **SAFECode Fundamental Practices** 4.3.\n- Review guides: **Google Engineering Practices - Code Review Guide**, **Conventional Comments**, **NIST SP 800-218 SSDF**, and **Architecture Decision Records**.\n- Static-analysis sources: **A Practical Guide to Static Analysis**, **SonarQube**, **Semgrep**, and **CodeQL**.\n- AI-generated surfaces include invented APIs/configuration, version mismatch,\n  null/error propagation gaps, and unsupported assumptions.\n\n## Severity Classification\n\n| Severity | Definition | Merge policy |\n| --- | --- | --- |\n| **Critical** | Catastrophic reachable consequence, irreversible loss/corruption, or equivalent safety/availability harm under current recovery limits. | Follow current policy; normally block absent authoritative acceptance. |\n| **High** | Material reachable user, contract, security, data, or availability harm with significant exposure or difficult recovery. | Correct or obtain accountable acceptance under current policy. |\n| **Medium** | Bounded impact/exposure/reversibility or material maintainability/operational risk. | Correct or track with owner and due condition. |\n| **Low** | Localized concern without demonstrated operational consequence. | Advisory unless current policy says otherwise. |\n| **Non-finding** | Named high-risk surface checked with no supported defect. | Record explicitly with proof limits. |\n\nDerive severity from reachable consequence, exposure, reversibility, evidence\nconfidence, and current policy. Tests affect reachability confidence; they do\nnot set severity alone.\n\n## Code Review Checklist By Surface\n\n| Surface | Key checks |\n| --- | --- |\n| **Correctness / contract** | Logic, invariant, error, compatibility, boundary, side-effect, and observable-output preservation. |\n| **Security** | Injection, authorization, tenant/data exposure, deserialization, SSRF/redirect, cryptography, and secret handling. |\n| **API / Hallucination** | Verify API/signature/version plus config keys, flags, dependency presence, and provider behavior from current source; inaccessible claims remain a finding or evidence gap. |\n| **Concurrency** | Shared state, lock ordering, cancellation, idempotency, duplicate effects, and admissible schedules. |\n| **Dependencies** | Vulnerability, license, provenance, version, install-time behavior, and artifact impact. |\n| **Performance** | Unbounded work/fan-out, N+1, blocking, pagination, cache contract, and measured resource consequence. |\n| **Resource lifecycle** | Client/pool reuse and closure of streams, timers, listeners, cursors, files, sockets, or handles. |\n| **Config / Infra** | Target identity, environment separation, hard-coded authority, IaC blast radius, recovery, and secret exposure. |\n| **Tests / evidence** | Changed behavior and critical failures proved at the causal boundary; green status alone does not close risk. |\n\n## Approval, Finding, And Evidence Boundary\n\n- Return a bounded specialist need to Main when a material domain question\n  remains unresolved, including actual authorization, payment, cryptographic,\n  privacy, migration, or native-system risks. A surface label alone does not\n  require another review.\n- Report a **finding** with its consequence and a reachable failure for a functional defect, an applicable rule and breach for an engineering violation, or equivalent coverage for redundancy.\n- Include exceptional effects in the comparison. Style preferences stay optional.\n- Report an **evidence gap** when a material surface cannot be verified.\n\nDo not manufacture severity from uncertainty.\n- Failing or missing tests lower confidence by naming unproved behavior; test\n  state alone neither creates nor erases severity.\n- Approve only when current-policy blockers are absent and required high-risk\n  surfaces have explicit non-findings and proof limits.\n"
+          "sha256": "f46a161455e1e5d8c4d0e15cf33867ee811d24731d348f68cda914ac589921af",
+          "text": "# Code Review Finding Taxonomy\n\nLoad this reference only when a review needs detailed finding taxonomy, severity calibration, industry benchmark mapping, or examples for borderline findings. Do not load it for ordinary review guidance.\n\n## Industry Benchmarks\n\n- Secure-review sources: **OWASP Code Review Guide v2**, **OWASP ASVS v4**, **OWASP Top 10 2021**, and **OWASP API Security Top 10 2023**.\n- Taxonomy and SDL sources: **CWE Top 25 2024**, **Microsoft SDL Code Review**, and **SAFECode Fundamental Practices** 4.3.\n- Review guides: **Google Engineering Practices - Code Review Guide**, **Conventional Comments**, **NIST SP 800-218 SSDF**, and **Architecture Decision Records**.\n- Static-analysis sources: **A Practical Guide to Static Analysis**, **SonarQube**, **Semgrep**, and **CodeQL**.\n- AI-generated surfaces include invented APIs/configuration, version mismatch,\n  null/error propagation gaps, and unsupported assumptions.\n\n## Severity Classification\n\n| Severity | Definition | Merge policy |\n| --- | --- | --- |\n| **Critical** | Catastrophic reachable consequence, irreversible loss/corruption, or equivalent safety/availability harm under current recovery limits. | Follow current policy; normally block absent authoritative acceptance. |\n| **High** | Material reachable user, contract, security, data, or availability harm with significant exposure or difficult recovery. | Correct or obtain accountable acceptance under current policy. |\n| **Medium** | Bounded impact/exposure/reversibility or material maintainability/operational risk. | Correct or track with owner and due condition. |\n| **Low** | Localized concern without demonstrated operational consequence. | Advisory unless current policy says otherwise. |\n| **Non-finding** | Named high-risk surface checked with no supported defect. | Record explicitly with proof limits. |\n\nDerive severity from reachable consequence, exposure, reversibility, evidence\nconfidence, and current policy. Tests affect reachability confidence; they do\nnot set severity alone.\n\n## Code Review Checklist By Surface\n\n| Surface | Key checks |\n| --- | --- |\n| **Correctness / contract** | Logic, invariant, error, compatibility, boundary, side-effect, and observable-output preservation. |\n| **Security** | Injection, authorization, tenant/data exposure, deserialization, SSRF/redirect, cryptography, and secret handling. |\n| **API / Hallucination** | Verify API/signature/version plus config keys, flags, dependency presence, and provider behavior from current source; inaccessible claims remain a finding or evidence gap. |\n| **Concurrency** | Shared state, lock ordering, cancellation, idempotency, duplicate effects, and admissible schedules. |\n| **Dependencies** | Vulnerability, license, provenance, version, install-time behavior, and artifact impact. |\n| **Performance** | Unbounded work/fan-out, N+1, blocking, pagination, cache contract, and measured resource consequence. |\n| **Resource lifecycle** | Client/pool reuse and closure of streams, timers, listeners, cursors, files, sockets, or handles. |\n| **Config / Infra** | Target identity, environment separation, hard-coded authority, IaC blast radius, recovery, and secret exposure. |\n| **Tests / evidence** | Changed behavior and critical failures proved at the causal boundary; green status alone does not close risk. |\n\n## Approval, Finding, And Evidence Boundary\n\n- Return a bounded specialist need to Main when a material domain question\n  remains unresolved, including actual authorization, payment, cryptographic,\n  privacy, migration, or native-system risks. A surface label alone does not\n  require another review.\n- Report a **finding** with its consequence and reachable failure for functional defects. Engineering violations cite the breached rule; redundancy cites equivalent coverage.\n- Include exceptional effects in the comparison. Style preferences stay optional.\n- Report an **evidence gap** when a material surface cannot be verified.\n\nDo not manufacture severity from uncertainty.\n- Failing or missing tests lower confidence by naming unproved behavior; test\n  state alone neither creates nor erases severity.\n- Approve only when current-policy blockers are absent and required high-risk\n  surfaces have explicit non-findings and proof limits.\n"
         },
         "document_id": "src/foundation/capabilities/code-review/references/finding-taxonomy.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "code-review",
         "path": "src/foundation/capabilities/code-review/references/finding-taxonomy.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/code-review/references/finding-taxonomy.md"
@@ -46664,7 +46652,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "5a0d435b6d31e6f38cf2e2d6baccccec333a5ec5e5b150327db56ad428c0b876",
+        "content_fingerprint": "3261acd5dba3f9e2a082162d314f43df3da376ce4800898c24640cf8c3abe323",
         "document_context": {
           "line_count": 40,
           "line_offset": 0,
@@ -46815,7 +46803,7 @@
             },
             {
               "line": 37,
-              "text": "- Apply normalization defined by the selected specification and contract; guessed vendor, product, or version aliases and collapsed missing, empty, `ANY`, or `NA` states remain invalid."
+              "text": "- Apply normalization defined by the selected specification and contract. Guessed vendor, product, or version aliases and collapsed missing, empty, `ANY`, or `NA` states remain invalid."
             },
             {
               "line": 38,
@@ -46830,8 +46818,8 @@
               "text": "- If the caller also needs a version range or ordering policy, decide that separately."
             }
           ],
-          "sha256": "5a0d435b6d31e6f38cf2e2d6baccccec333a5ec5e5b150327db56ad428c0b876",
-          "text": "# Data Format Contract Benchmarks And Patterns\n\n- RFC 8259 JSON and JSON Schema 2020-12.\n- OpenAPI 3.1 for HTTP schema contracts.\n- YAML 1.2 plus safe-loader guidance.\n- RFC 4180 CSV baseline plus spreadsheet formula-injection defenses.\n- XML parser security guidance for XXE and entity expansion.\n- Protobuf field evolution and reserved-field guidance.\n- Avro schema resolution and Confluent Schema Registry compatibility modes.\n- Parquet schema evolution and data lake reader/writer compatibility.\n\n## Format Matrix\n\n| Format | Critical contract | Rejected shortcut |\n| --- | --- | --- |\n| JSON | duplicate/null/unknown/number/time policy | assume parser defaults are universal |\n| YAML | safe loader and scalar coercion policy | parse untrusted config with unsafe loader |\n| XML | XXE disabled and namespace policy | allow external entity resolution |\n| CSV | delimiter, quote, encoding, formula guard | \"comma split\" parser |\n| CPE | selected specification version, binding/form, logical values, escaping, normalization, and component relations | compare bound strings or versions lexically |\n| Protobuf | field number and reserved policy | reuse removed field number |\n| Avro | reader/writer schema compatibility | change defaults without old-data test |\n| Parquet | nullable/type/partition evolution | rewrite schema without old-reader check |\n\n## Compatibility Classes\n\nUse backward when new readers can read old data, and forward when old readers can read new data. Use full when both directions work. Use transitive when compatibility is required across the complete historical version set. Use breaking when coordinated rollout or migration is required.\n\n## Parser Security\n\nUnsafe YAML loaders, XML external entities, Python pickle-like deserialization, CSV formulas, duplicate JSON keys, huge nesting, and unbounded payload size are security surfaces. Return a specialist need to Main when a changed parser trust, authority, executable sink, resource-exhaustion, or privacy boundary leaves a material security or privacy judgment unresolved.\n\n## CPE Decision Pattern\n\n- Select the governing CPE version and accepted external form. For CPE 2.3, distinguish WFN, formatted-string binding, and legacy URI binding per contract.\n- Parse or unbind that form into logical attributes before deciding identity. Preserve `ANY` and `NA` as distinct values and separate escaped literals from wildcards.\n- Apply normalization defined by the selected specification and contract; guessed vendor, product, or version aliases and collapsed missing, empty, `ANY`, or `NA` states remain invalid.\n- Compare each source CPE attribute with its target counterpart, including version.\n- Record both the component relations and the overall CPE matching relation.\n- If the caller also needs a version range or ordering policy, decide that separately.\n"
+          "sha256": "3261acd5dba3f9e2a082162d314f43df3da376ce4800898c24640cf8c3abe323",
+          "text": "# Data Format Contract Benchmarks And Patterns\n\n- RFC 8259 JSON and JSON Schema 2020-12.\n- OpenAPI 3.1 for HTTP schema contracts.\n- YAML 1.2 plus safe-loader guidance.\n- RFC 4180 CSV baseline plus spreadsheet formula-injection defenses.\n- XML parser security guidance for XXE and entity expansion.\n- Protobuf field evolution and reserved-field guidance.\n- Avro schema resolution and Confluent Schema Registry compatibility modes.\n- Parquet schema evolution and data lake reader/writer compatibility.\n\n## Format Matrix\n\n| Format | Critical contract | Rejected shortcut |\n| --- | --- | --- |\n| JSON | duplicate/null/unknown/number/time policy | assume parser defaults are universal |\n| YAML | safe loader and scalar coercion policy | parse untrusted config with unsafe loader |\n| XML | XXE disabled and namespace policy | allow external entity resolution |\n| CSV | delimiter, quote, encoding, formula guard | \"comma split\" parser |\n| CPE | selected specification version, binding/form, logical values, escaping, normalization, and component relations | compare bound strings or versions lexically |\n| Protobuf | field number and reserved policy | reuse removed field number |\n| Avro | reader/writer schema compatibility | change defaults without old-data test |\n| Parquet | nullable/type/partition evolution | rewrite schema without old-reader check |\n\n## Compatibility Classes\n\nUse backward when new readers can read old data, and forward when old readers can read new data. Use full when both directions work. Use transitive when compatibility is required across the complete historical version set. Use breaking when coordinated rollout or migration is required.\n\n## Parser Security\n\nUnsafe YAML loaders, XML external entities, Python pickle-like deserialization, CSV formulas, duplicate JSON keys, huge nesting, and unbounded payload size are security surfaces. Return a specialist need to Main when a changed parser trust, authority, executable sink, resource-exhaustion, or privacy boundary leaves a material security or privacy judgment unresolved.\n\n## CPE Decision Pattern\n\n- Select the governing CPE version and accepted external form. For CPE 2.3, distinguish WFN, formatted-string binding, and legacy URI binding per contract.\n- Parse or unbind that form into logical attributes before deciding identity. Preserve `ANY` and `NA` as distinct values and separate escaped literals from wildcards.\n- Apply normalization defined by the selected specification and contract. Guessed vendor, product, or version aliases and collapsed missing, empty, `ANY`, or `NA` states remain invalid.\n- Compare each source CPE attribute with its target counterpart, including version.\n- Record both the component relations and the overall CPE matching relation.\n- If the caller also needs a version range or ordering policy, decide that separately.\n"
         },
         "document_id": "src/foundation/capabilities/data-format-contract-usage/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -46840,7 +46828,7 @@
         "line_offset": 0,
         "owner": "data-format-contract-usage",
         "path": "src/foundation/capabilities/data-format-contract-usage/references/benchmarks-and-patterns.md",
-        "review_as_complex_count": 2,
+        "review_as_complex_count": 1,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/data-format-contract-usage/references/benchmarks-and-patterns.md"
@@ -52067,7 +52055,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "4e937a4c8909787245c7b7410561217da1dda4119b2031763d8059e730339aab",
+        "content_fingerprint": "056ec629b79fdfa0cab19c6d25814b94bd7f2fc2f7a2cb56113e45ac20ce9bfe",
         "document_context": {
           "line_count": 28,
           "line_offset": 0,
@@ -52082,7 +52070,7 @@
             },
             {
               "line": 3,
-              "text": "Use this reference when design-system closure requires repository or prior-task evidence, execution output, validation freshness, tool permission boundaries, visual, accessibility, or responsive proof limits, or final handoff readiness. Keep it as an evidence map, not a second component tutorial."
+              "text": "Use this reference when design-system closure needs repository/prior evidence, execution output, validation freshness, or tool-permission boundaries. Visual, accessibility, responsive proof limits, and handoff readiness also apply. Keep it as an evidence map, not a second component tutorial."
             },
             {
               "line": 4,
@@ -52185,8 +52173,8 @@
               "text": "- If design-token publish, package release, or deployed design-system update, require approval, version/rollback plan, changelog, and consumer impact record."
             }
           ],
-          "sha256": "4e937a4c8909787245c7b7410561217da1dda4119b2031763d8059e730339aab",
-          "text": "# Design System Evidence Patterns\n\nUse this reference when design-system closure requires repository or prior-task evidence, execution output, validation freshness, tool permission boundaries, visual, accessibility, or responsive proof limits, or final handoff readiness. Keep it as an evidence map, not a second component tutorial.\n\n## Design-System-To-Validation Map\n\n| Design-system claim | Minimum evidence | What it proves | What it does not prove |\n| --- | --- | --- | --- |\n| Current design-system source is known | Component source, docs, stories, tokens, tests, and relevant registry/config entries inspected | The proposal targets the inspected current component and token surface | Uninspected packages, stale Storybook deployments, or downstream forks are safe |\n| Existing component reuse is valid | Accepted component plus rejected closest alternatives, consumer list, and state/story evidence | A new primitive is not needed for the inspected interaction | Future surfaces or uninspected product variants will never need a new primitive |\n| Variant or token choice is sanctioned | Axis/value decision, token source, invalid combinations, contrast evidence for affected color pairs, and owner when non-standard | The selected axis and token follow the design-system contract for inspected themes | Every browser, theme override, or future token rename is safe |\n| Accessibility behavior is concrete | Identify the applicable WCAG success criterion. For a static contrast change, measure foreground/background pairs in affected themes. For interactions, exercise affected keys and focus, inspect exposed name, role, state or value, and check live announcements when content changes are announced. | The measurement or automated/manual check verifies the named property or behavior. | Untested interactions, screen-reader certification or specialist approval |\n| Responsive behavior is bounded | Breakpoint map, overflow/truncation rule, touch-target check, and screenshot/story/manual artifact | The task remains represented across inspected viewport classes | Physical-device ergonomics, zoom behavior, or all locales are fully covered |\n| New component decision is governed | Current semantic responsibility, consumers, maintenance boundary, owner, API, docs/stories/tests plan, and deprecation policy; apply a numeric threshold only when an explicit project policy requires it | Shared component creation or rejection has a reviewable governance basis | Future API stability is guaranteed without later review |\n| current source, tests, or validation is fresh | Current-source confirmation of remembered components, stories, consumers, tokens, and tests | Prior context still matches the inspected source for this decision | Uninspected branches, old generated artifacts, or abandoned prototypes are current |\n| Release or build evidence is aligned | Validator, build, install, Storybook, screenshot, accessibility, or report path with exit code when runnable | The authored change produced the cited local artifact or result | Actual production browser behavior, device behavior, or user impact is certified |\n\n## Current Evidence And Freshness\n\n- Treat repository inspection, prior task evidence, previous design reviews, generated UI, old screenshots, Storybook links, and prior validation reports as discovery inputs until current source confirms them.\n- Accept a previous \"use this component\", \"variant is supported\", \"token exists\", \"accessible\", or \"responsive\" claim only when current component source, stories, tokens, tests, and validation artifacts still match it.\n- Mark evidence stale after edits to component APIs, stories, tokens, theming, layout breakpoints, accessibility behavior, fixtures, validators, routing rules, build outputs, or installation outputs.\n- Record inspected and skipped surfaces: components, consumers, stories, design tokens, theme files, tests, docs, generated artifacts, browser screenshots, accessibility reports, and release/build outputs.\n- For each final design-system claim about an inspected changed surface, cite a current command, validator, screenshot, story, report, or review artifact. An unsupported claim remains not run with named residual risk.\n\n- If browser, device, or screenshot verification, record viewport/device, artifact path, missing states, and whether interaction was manually exercised.\n- If production analytics, session replay, customer screenshots, or support exports, require permission, redact tenant/user/secret-bearing values, and state retention limits.\n- If design-token publish, package release, or deployed design-system update, require approval, version/rollback plan, changelog, and consumer impact record.\n"
+          "sha256": "056ec629b79fdfa0cab19c6d25814b94bd7f2fc2f7a2cb56113e45ac20ce9bfe",
+          "text": "# Design System Evidence Patterns\n\nUse this reference when design-system closure needs repository/prior evidence, execution output, validation freshness, or tool-permission boundaries. Visual, accessibility, responsive proof limits, and handoff readiness also apply. Keep it as an evidence map, not a second component tutorial.\n\n## Design-System-To-Validation Map\n\n| Design-system claim | Minimum evidence | What it proves | What it does not prove |\n| --- | --- | --- | --- |\n| Current design-system source is known | Component source, docs, stories, tokens, tests, and relevant registry/config entries inspected | The proposal targets the inspected current component and token surface | Uninspected packages, stale Storybook deployments, or downstream forks are safe |\n| Existing component reuse is valid | Accepted component plus rejected closest alternatives, consumer list, and state/story evidence | A new primitive is not needed for the inspected interaction | Future surfaces or uninspected product variants will never need a new primitive |\n| Variant or token choice is sanctioned | Axis/value decision, token source, invalid combinations, contrast evidence for affected color pairs, and owner when non-standard | The selected axis and token follow the design-system contract for inspected themes | Every browser, theme override, or future token rename is safe |\n| Accessibility behavior is concrete | Identify the applicable WCAG success criterion. For a static contrast change, measure foreground/background pairs in affected themes. For interactions, exercise affected keys and focus, inspect exposed name, role, state or value, and check live announcements when content changes are announced. | The measurement or automated/manual check verifies the named property or behavior. | Untested interactions, screen-reader certification or specialist approval |\n| Responsive behavior is bounded | Breakpoint map, overflow/truncation rule, touch-target check, and screenshot/story/manual artifact | The task remains represented across inspected viewport classes | Physical-device ergonomics, zoom behavior, or all locales are fully covered |\n| New component decision is governed | Current semantic responsibility, consumers, maintenance boundary, owner, API, docs/stories/tests plan, and deprecation policy; apply a numeric threshold only when an explicit project policy requires it | Shared component creation or rejection has a reviewable governance basis | Future API stability is guaranteed without later review |\n| current source, tests, or validation is fresh | Current-source confirmation of remembered components, stories, consumers, tokens, and tests | Prior context still matches the inspected source for this decision | Uninspected branches, old generated artifacts, or abandoned prototypes are current |\n| Release or build evidence is aligned | Validator, build, install, Storybook, screenshot, accessibility, or report path with exit code when runnable | The authored change produced the cited local artifact or result | Actual production browser behavior, device behavior, or user impact is certified |\n\n## Current Evidence And Freshness\n\n- Treat repository inspection, prior task evidence, previous design reviews, generated UI, old screenshots, Storybook links, and prior validation reports as discovery inputs until current source confirms them.\n- Accept a previous \"use this component\", \"variant is supported\", \"token exists\", \"accessible\", or \"responsive\" claim only when current component source, stories, tokens, tests, and validation artifacts still match it.\n- Mark evidence stale after edits to component APIs, stories, tokens, theming, layout breakpoints, accessibility behavior, fixtures, validators, routing rules, build outputs, or installation outputs.\n- Record inspected and skipped surfaces: components, consumers, stories, design tokens, theme files, tests, docs, generated artifacts, browser screenshots, accessibility reports, and release/build outputs.\n- For each final design-system claim about an inspected changed surface, cite a current command, validator, screenshot, story, report, or review artifact. An unsupported claim remains not run with named residual risk.\n\n- If browser, device, or screenshot verification, record viewport/device, artifact path, missing states, and whether interaction was manually exercised.\n- If production analytics, session replay, customer screenshots, or support exports, require permission, redact tenant/user/secret-bearing values, and state retention limits.\n- If design-token publish, package release, or deployed design-system update, require approval, version/rollback plan, changelog, and consumer impact record.\n"
         },
         "document_id": "src/foundation/capabilities/design-system-rules/references/evidence-patterns.md#reference",
         "document_part": "reference",
@@ -52195,7 +52183,7 @@
         "line_offset": 0,
         "owner": "design-system-rules",
         "path": "src/foundation/capabilities/design-system-rules/references/evidence-patterns.md",
-        "review_as_complex_count": 3,
+        "review_as_complex_count": 2,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/design-system-rules/references/evidence-patterns.md"
@@ -62405,7 +62393,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "549d67b1a9a784325176e6939e6b1a26e797e2320792ed19f7352fc94377b3ca",
+        "content_fingerprint": "542cbb25e232cda791b20f1a51dce24b4269cc9ad71ce97e3b0b68ff0e6fc439",
         "document_context": {
           "line_count": 49,
           "line_offset": 4,
@@ -62500,7 +62488,7 @@
             },
             {
               "line": 23,
-              "text": "- **Give submission a stable operation boundary.** Prevent duplicates, preserve unknown outcomes, and align retry or cancellation with idempotency across accepted, pending, completed, rejected, and failed states. Retain safe user input during error recovery."
+              "text": "- **Give submission a stable operation boundary.** Prevent duplicates, preserve unknown outcomes, and align retry or cancellation with idempotency across terminal and pending states. Retain safe user input during error recovery."
             },
             {
               "line": 24,
@@ -62607,8 +62595,8 @@
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Form claims need fresh backend, race, and duplicate-submit proof | No authority or submission-safety claim awaits validation | task-agent, analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "549d67b1a9a784325176e6939e6b1a26e797e2320792ed19f7352fc94377b3ca",
-          "text": "\n# form-validation-design\n\n## Registry Trigger\n\n**Use when**\n\n- design form fields validation messages submission states and error recovery\n\n**Do not use when**\n\n- no task-local form validation design decision is required\n\n## Skill Role\n\nDefine field meaning, client and authoritative validation handoff, async ordering, submit identity, error mapping, recovery, accessibility, and form evidence. Exclude business-rule authority and API contracts.\n\n## High-Value Rules\n\n- **Define field meaning and canonical value.** Name source, optionality, empty and null behavior, normalization, units, locale, sensitive classification, and the authoritative business object or command each field affects. Avoid leaking sensitive state during error recovery.\n- **Split immediate guidance from authoritative validation.** Use client checks for timely structural feedback while preserving server, domain, permission, uniqueness, and current-state decisions at their owned boundaries.\n- **Order asynchronous validation safely.** Bind results to field value, form identity, user or tenant context, and request generation so stale responses cannot clear or replace newer errors.\n- **Give submission a stable operation boundary.** Prevent duplicates, preserve unknown outcomes, and align retry or cancellation with idempotency across accepted, pending, completed, rejected, and failed states. Retain safe user input during error recovery.\n- **Route ambient-credential mutations to security review.** When browsers attach credentials without an explicit per-request authorization act, require `web-security` and the selected security owners. Their decision defines request-integrity controls and proves cross-site denial.\n- **Map errors to actionable recovery.** Preserve field, form, conflict, permission, dependency, and unexpected meanings. Focus or announce relevant feedback.\n- Revalidate dependent fields after an edit. Reconcile stale drafts, concurrent changes and server normalization by retaining authorized edits, surfacing conflicts and clearing inaccessible fields.\n- **Prove representative interaction paths.** Exercise keyboard and assistive use, invalid and boundary values, async races, duplicate submission, timeout, server rejection, recovery, and preserved-input behavior relevant to the task.\n\n## Anti-Patterns\n\n- Treat client validation as authority for permission, uniqueness, eligibility, current state, or consequential writes.\n- Clear user input after an error or let a stale async response overwrite current field or form state.\n- Disable submission with no discoverable reason, or show generic errors that cannot guide correction or safe retry.\n\n## Stop Conditions\n\nEscalate when field or business authority is unknown, submission can duplicate consequential effects, stale validation cannot be ordered, or sensitive values lack a handling policy. Also escalate when server errors cannot map safely, accessible recovery is unverified, or ambient-credential mutation lacks owned request-integrity and cross-site denied-path proof.\n\n## Output Contract\n\n- form-validation decision with field semantics, validation authority, async ordering, submission identity, error and recovery behavior, accessibility evidence, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Validation authority, async timing, duplicate submission, or recovery remains open | A copy-only edit leaves form behavior unchanged | task-agent, analysis-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Form changes business rules, session protection, errors, or partial failure | No field, submit, or recovery behavior changes | task-agent, analysis-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Form claims need fresh backend, race, and duplicate-submit proof | No authority or submission-safety claim awaits validation | task-agent, analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "542cbb25e232cda791b20f1a51dce24b4269cc9ad71ce97e3b0b68ff0e6fc439",
+          "text": "\n# form-validation-design\n\n## Registry Trigger\n\n**Use when**\n\n- design form fields validation messages submission states and error recovery\n\n**Do not use when**\n\n- no task-local form validation design decision is required\n\n## Skill Role\n\nDefine field meaning, client and authoritative validation handoff, async ordering, submit identity, error mapping, recovery, accessibility, and form evidence. Exclude business-rule authority and API contracts.\n\n## High-Value Rules\n\n- **Define field meaning and canonical value.** Name source, optionality, empty and null behavior, normalization, units, locale, sensitive classification, and the authoritative business object or command each field affects. Avoid leaking sensitive state during error recovery.\n- **Split immediate guidance from authoritative validation.** Use client checks for timely structural feedback while preserving server, domain, permission, uniqueness, and current-state decisions at their owned boundaries.\n- **Order asynchronous validation safely.** Bind results to field value, form identity, user or tenant context, and request generation so stale responses cannot clear or replace newer errors.\n- **Give submission a stable operation boundary.** Prevent duplicates, preserve unknown outcomes, and align retry or cancellation with idempotency across terminal and pending states. Retain safe user input during error recovery.\n- **Route ambient-credential mutations to security review.** When browsers attach credentials without an explicit per-request authorization act, require `web-security` and the selected security owners. Their decision defines request-integrity controls and proves cross-site denial.\n- **Map errors to actionable recovery.** Preserve field, form, conflict, permission, dependency, and unexpected meanings. Focus or announce relevant feedback.\n- Revalidate dependent fields after an edit. Reconcile stale drafts, concurrent changes and server normalization by retaining authorized edits, surfacing conflicts and clearing inaccessible fields.\n- **Prove representative interaction paths.** Exercise keyboard and assistive use, invalid and boundary values, async races, duplicate submission, timeout, server rejection, recovery, and preserved-input behavior relevant to the task.\n\n## Anti-Patterns\n\n- Treat client validation as authority for permission, uniqueness, eligibility, current state, or consequential writes.\n- Clear user input after an error or let a stale async response overwrite current field or form state.\n- Disable submission with no discoverable reason, or show generic errors that cannot guide correction or safe retry.\n\n## Stop Conditions\n\nEscalate when field or business authority is unknown, submission can duplicate consequential effects, stale validation cannot be ordered, or sensitive values lack a handling policy. Also escalate when server errors cannot map safely, accessible recovery is unverified, or ambient-credential mutation lacks owned request-integrity and cross-site denied-path proof.\n\n## Output Contract\n\n- form-validation decision with field semantics, validation authority, async ordering, submission identity, error and recovery behavior, accessibility evidence, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Validation authority, async timing, duplicate submission, or recovery remains open | A copy-only edit leaves form behavior unchanged | task-agent, analysis-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Form changes business rules, session protection, errors, or partial failure | No field, submit, or recovery behavior changes | task-agent, analysis-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Form claims need fresh backend, race, and duplicate-submit proof | No authority or submission-safety claim awaits validation | task-agent, analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/form-validation-design/SKILL.md#body",
         "document_part": "body",
@@ -62617,7 +62605,7 @@
         "line_offset": 4,
         "owner": "form-validation-design",
         "path": "src/foundation/capabilities/form-validation-design/SKILL.md",
-        "review_as_complex_count": 6,
+        "review_as_complex_count": 5,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/form-validation-design/SKILL.md"
@@ -68298,7 +68286,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "2b4fa4b3d6020f30913f50ed726b599fd903ea11e81b8013fcba727e7328119e",
+        "content_fingerprint": "8b64357e475e9d1935595daee0f3ead9c77124a2ffa957e247191d8fbb46fb9a",
         "document_context": {
           "line_count": 49,
           "line_offset": 4,
@@ -68393,7 +68381,7 @@
             },
             {
               "line": 23,
-              "text": "- A label states scope, owner, lifecycle, role meaning, and locale-sensitive ambiguity where those facts can change interpretation; internal terms do not become user language by repetition."
+              "text": "- Define label scope, owner, lifecycle, role meaning, and locale ambiguity where interpretation changes; internal terms are not user language."
             },
             {
               "line": 24,
@@ -68500,8 +68488,8 @@
               "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing task group label ownership visibility findability lifecycle or handoff choices can change the information structure | Current information owners labels visibility rules and discovery paths settle the affected structure | analysis-agent, task-agent | option-comparison, selected-approach |"
             }
           ],
-          "sha256": "2b4fa4b3d6020f30913f50ed726b599fd903ea11e81b8013fcba727e7328119e",
-          "text": "\n# information-architecture\n\n## Registry Trigger\n\n**Use when**\n\n- User-facing information hierarchy, grouping, labels, findability, canonical ownership, visibility, lifecycle, or cross-module discovery changes.\n- Actors must locate, interpret, enter, revisit, or leave information across navigation, search, browse, direct entry, or operational handoffs.\n\n**Do not use when**\n\n- The open decision is an ordered journey, route mechanics, interaction-state detail, component layout, or visual styling.\n- No user-facing hierarchy, label, ownership, visibility, lifecycle, or findability decision changes.\n\n## Skill Role\n\nDefine task grouping, labels, canonical content ownership, findability, visibility presentation, lifecycle placement, and cross-module discovery. Exclude actor discovery, journey order, routing, authorization, and interaction-state detail.\n\n## High-Value Rules\n\n- Derive grouping from a named actor's task, decision, and vocabulary; database tables, service boundaries, and organization charts are evidence, not the default user hierarchy.\n- A label states scope, owner, lifecycle, role meaning, and locale-sensitive ambiguity where those facts can change interpretation; internal terms do not become user language by repetition.\n- Name the canonical source, projections, edit authority, freshness signal, archive or deletion behavior, and stale-copy treatment before the same information appears in multiple surfaces.\n- Choose search, browse, navigation, direct entry, or assisted discovery from the actor's known context and task; a single discovery mode is not assumed to serve every entry condition.\n- Distinguish visible, locked, hidden, and contextual presentation only when current product and policy evidence supports the distinction; information architecture does not grant authority.\n- For cross-module and deep-link entry, preserve destination meaning, required context, return path, and lifecycle behavior while leaving mechanics with the routing owner.\n- Represent reachable empty, unavailable, archived, stale, partial, or permission-limited structures only when their meaning or next action differs; do not expand a generic state catalog.\n\n## Anti-Patterns\n\n- Mirror database or service trees in navigation without examining actor tasks and vocabulary.\n- Copy content across surfaces without a canonical owner, freshness contract, or archive/deletion behavior.\n- Treat hidden or locked presentation as authorization without current role evidence.\n- Generalize one role, locale, channel, or discovery path to every actor and entry condition.\n\n## Stop Conditions\n\n- Route actor, journey, interaction, navigation, authorization, component, design-system, implementation, acceptance, and executable-proof decisions to their named owners.\n\n## Output Contract\n\n- information-architecture decision with task grouping, labels, canonical ownership, findability, visibility, lifecycle, handoffs, current evidence, proof limits, residual risk, and specialist routes\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing task group label ownership visibility findability lifecycle or handoff choices can change the information structure | Current information owners labels visibility rules and discovery paths settle the affected structure | analysis-agent, task-agent | option-comparison, selected-approach |"
+          "sha256": "8b64357e475e9d1935595daee0f3ead9c77124a2ffa957e247191d8fbb46fb9a",
+          "text": "\n# information-architecture\n\n## Registry Trigger\n\n**Use when**\n\n- User-facing information hierarchy, grouping, labels, findability, canonical ownership, visibility, lifecycle, or cross-module discovery changes.\n- Actors must locate, interpret, enter, revisit, or leave information across navigation, search, browse, direct entry, or operational handoffs.\n\n**Do not use when**\n\n- The open decision is an ordered journey, route mechanics, interaction-state detail, component layout, or visual styling.\n- No user-facing hierarchy, label, ownership, visibility, lifecycle, or findability decision changes.\n\n## Skill Role\n\nDefine task grouping, labels, canonical content ownership, findability, visibility presentation, lifecycle placement, and cross-module discovery. Exclude actor discovery, journey order, routing, authorization, and interaction-state detail.\n\n## High-Value Rules\n\n- Derive grouping from a named actor's task, decision, and vocabulary; database tables, service boundaries, and organization charts are evidence, not the default user hierarchy.\n- Define label scope, owner, lifecycle, role meaning, and locale ambiguity where interpretation changes; internal terms are not user language.\n- Name the canonical source, projections, edit authority, freshness signal, archive or deletion behavior, and stale-copy treatment before the same information appears in multiple surfaces.\n- Choose search, browse, navigation, direct entry, or assisted discovery from the actor's known context and task; a single discovery mode is not assumed to serve every entry condition.\n- Distinguish visible, locked, hidden, and contextual presentation only when current product and policy evidence supports the distinction; information architecture does not grant authority.\n- For cross-module and deep-link entry, preserve destination meaning, required context, return path, and lifecycle behavior while leaving mechanics with the routing owner.\n- Represent reachable empty, unavailable, archived, stale, partial, or permission-limited structures only when their meaning or next action differs; do not expand a generic state catalog.\n\n## Anti-Patterns\n\n- Mirror database or service trees in navigation without examining actor tasks and vocabulary.\n- Copy content across surfaces without a canonical owner, freshness contract, or archive/deletion behavior.\n- Treat hidden or locked presentation as authorization without current role evidence.\n- Generalize one role, locale, channel, or discovery path to every actor and entry condition.\n\n## Stop Conditions\n\n- Route actor, journey, interaction, navigation, authorization, component, design-system, implementation, acceptance, and executable-proof decisions to their named owners.\n\n## Output Contract\n\n- information-architecture decision with task grouping, labels, canonical ownership, findability, visibility, lifecycle, handoffs, current evidence, proof limits, residual risk, and specialist routes\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing task group label ownership visibility findability lifecycle or handoff choices can change the information structure | Current information owners labels visibility rules and discovery paths settle the affected structure | analysis-agent, task-agent | option-comparison, selected-approach |"
         },
         "document_id": "src/foundation/capabilities/information-architecture/SKILL.md#body",
         "document_part": "body",
@@ -68510,7 +68498,7 @@
         "line_offset": 4,
         "owner": "information-architecture",
         "path": "src/foundation/capabilities/information-architecture/SKILL.md",
-        "review_as_complex_count": 4,
+        "review_as_complex_count": 3,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/information-architecture/SKILL.md"
@@ -69345,7 +69333,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "df4e72f874ed3dc2311371a1e8b3a128dc6b2ab80df8bb950debbcdaf2bbea72",
+        "content_fingerprint": "ad3c967c67256ed31b7f2934f9df4bdd071a71c6384ab2fffa7e5c217512559b",
         "document_context": {
           "line_count": 48,
           "line_offset": 4,
@@ -69436,7 +69424,7 @@
             },
             {
               "line": 22,
-              "text": "- **Bound parser and downstream work.** Derive size, count, depth, expansion, range, precision, allocation, query, and fan-out limits\u2014plus partial-input behavior\u2014from product, capacity, and abuse constraints."
+              "text": "- **Bound parser and downstream work.** Derive size, count, depth, expansion, range, precision, allocation, query, fan-out, and partial-input limits from capacity and abuse constraints."
             },
             {
               "line": 23,
@@ -69543,8 +69531,8 @@
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | authority representation canonicalization bounds state replay write-surface rejection compatibility or external-response claims need fresh proof | no task-local validation claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "df4e72f874ed3dc2311371a1e8b3a128dc6b2ab80df8bb950debbcdaf2bbea72",
-          "text": "\n# input-validation\n\n## Registry Trigger\n\n**Use when**\n\n- define input source authority parsing canonicalization structural and resource bounds current-state constraints writable fields rejection and external-response validation\n\n**Do not use when**\n\n- no task-local input boundary accepted representation state constraint writable field rejection or external-response decision changes\n\n## Skill Role\n\nDefine input authority, decoding and canonicalization order, structural and resource bounds, current-state constraints, writable fields, rejection semantics, and external-response validation. Exclude business-rule and permission policy.\n\n## High-Value Rules\n\n- **Name source authority before validation.** Distinguish caller data, authenticated context, server-owned state, provider responses, configuration, generated values, and derived fields so untrusted input cannot override authority.\n- **Define one accepted representation.** Specify decoding, normalization, Unicode, whitespace, case, path, numeric, date, identifier, and duplicate-field behavior before equality, lookup, signing, or policy checks.\n- **Bound parser and downstream work.** Derive size, count, depth, expansion, range, precision, allocation, query, and fan-out limits\u2014plus partial-input behavior\u2014from product, capacity, and abuse constraints.\n- **Separate structure from business and state constraints.** Validate shape at the boundary, then apply authoritative eligibility, lifecycle, uniqueness, ownership, and cross-record rules where current state is available.\n- **Allowlist writable fields and transitions.** Map accepted input only to owner-authorized commands, fields, identities, and state changes.\n- **Make rejection stable and non-leaking.** Preserve machine meaning, field association, safe detail, retryability, and compatibility without exposing secrets, object existence, internal topology, or parser internals.\n- **Validate external responses before trust.** Check schema, identity binding, freshness, signatures where applicable, limits, unknown values, and failure behavior before persisting or acting on provider data.\n\n## Anti-Patterns\n\n- Validate before canonicalization, then compare or authorize a differently decoded representation.\n- Use schema success as proof of business validity, ownership, safe resource use, or external-response authenticity.\n- Bind request objects directly to persistence or domain state, allowing omitted or unexpected fields to mutate authority-owned values.\n\n## Stop Conditions\n\nEscalate when input or state authority is ambiguous, canonical forms can collide, or resource bounds cannot contain untrusted work. Also escalate when writable fields cross permission or invariant boundaries, rejection leaks sensitive state, or external data authenticity and freshness cannot be established.\n\n## Output Contract\n\n- input-validation decision with source authority, canonical representation, structural and resource bounds, state constraints, writable fields, rejection semantics, external-response checks, and proof limits\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | competing authority representation bounds current-state writable-field rejection compatibility or external-response patterns remain viable | one bounded input decision is already complete from the root contract | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | several input boundaries representations constraint classes state checks writable fields rejection outcomes or consumer effects must close together | one bounded field or boundary is already complete from the root contract | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | authority representation canonicalization bounds state replay write-surface rejection compatibility or external-response claims need fresh proof | no task-local validation claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "ad3c967c67256ed31b7f2934f9df4bdd071a71c6384ab2fffa7e5c217512559b",
+          "text": "\n# input-validation\n\n## Registry Trigger\n\n**Use when**\n\n- define input source authority parsing canonicalization structural and resource bounds current-state constraints writable fields rejection and external-response validation\n\n**Do not use when**\n\n- no task-local input boundary accepted representation state constraint writable field rejection or external-response decision changes\n\n## Skill Role\n\nDefine input authority, decoding and canonicalization order, structural and resource bounds, current-state constraints, writable fields, rejection semantics, and external-response validation. Exclude business-rule and permission policy.\n\n## High-Value Rules\n\n- **Name source authority before validation.** Distinguish caller data, authenticated context, server-owned state, provider responses, configuration, generated values, and derived fields so untrusted input cannot override authority.\n- **Define one accepted representation.** Specify decoding, normalization, Unicode, whitespace, case, path, numeric, date, identifier, and duplicate-field behavior before equality, lookup, signing, or policy checks.\n- **Bound parser and downstream work.** Derive size, count, depth, expansion, range, precision, allocation, query, fan-out, and partial-input limits from capacity and abuse constraints.\n- **Separate structure from business and state constraints.** Validate shape at the boundary, then apply authoritative eligibility, lifecycle, uniqueness, ownership, and cross-record rules where current state is available.\n- **Allowlist writable fields and transitions.** Map accepted input only to owner-authorized commands, fields, identities, and state changes.\n- **Make rejection stable and non-leaking.** Preserve machine meaning, field association, safe detail, retryability, and compatibility without exposing secrets, object existence, internal topology, or parser internals.\n- **Validate external responses before trust.** Check schema, identity binding, freshness, signatures where applicable, limits, unknown values, and failure behavior before persisting or acting on provider data.\n\n## Anti-Patterns\n\n- Validate before canonicalization, then compare or authorize a differently decoded representation.\n- Use schema success as proof of business validity, ownership, safe resource use, or external-response authenticity.\n- Bind request objects directly to persistence or domain state, allowing omitted or unexpected fields to mutate authority-owned values.\n\n## Stop Conditions\n\nEscalate when input or state authority is ambiguous, canonical forms can collide, or resource bounds cannot contain untrusted work. Also escalate when writable fields cross permission or invariant boundaries, rejection leaks sensitive state, or external data authenticity and freshness cannot be established.\n\n## Output Contract\n\n- input-validation decision with source authority, canonical representation, structural and resource bounds, state constraints, writable fields, rejection semantics, external-response checks, and proof limits\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | competing authority representation bounds current-state writable-field rejection compatibility or external-response patterns remain viable | one bounded input decision is already complete from the root contract | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | several input boundaries representations constraint classes state checks writable fields rejection outcomes or consumer effects must close together | one bounded field or boundary is already complete from the root contract | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | authority representation canonicalization bounds state replay write-surface rejection compatibility or external-response claims need fresh proof | no task-local validation claim awaits proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/input-validation/SKILL.md#body",
         "document_part": "body",
@@ -69553,7 +69541,7 @@
         "line_offset": 4,
         "owner": "input-validation",
         "path": "src/foundation/capabilities/input-validation/SKILL.md",
-        "review_as_complex_count": 4,
+        "review_as_complex_count": 3,
         "source_selector": {
           "kind": "yaml-body",
           "path": "src/foundation/capabilities/input-validation/SKILL.md"
@@ -77731,7 +77719,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "03ff4c2e8c346f4150fb8b647e660346e353240f67c95d16a22cb8df72a0e7bc",
+        "content_fingerprint": "cfc3f966b7428fc02bef4e012512839d432282964fc4a130db83c469fef0c785",
         "document_context": {
           "line_count": 23,
           "line_offset": 0,
@@ -77770,7 +77758,7 @@
             },
             {
               "line": 9,
-              "text": "- **Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity needed to reconstruct a causal path without confusing retries with distinct business operations."
+              "text": "- **Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity to reconstruct causal paths. Retries stay distinct from new business operations."
             },
             {
               "line": 10,
@@ -77829,8 +77817,8 @@
               "text": "Expected outcomes use stable remediation and consequence level; unexpected failures keep safe cause, opaque results and retry/correlation. Allowlist fields, propagate context, bound labels and use stable codes. Final-edit fixtures prove named paths, not production sinks/traffic, uninspected adapters, retry policy or protected audit closure; route these to owners."
             }
           ],
-          "sha256": "03ff4c2e8c346f4150fb8b647e660346e353240f67c95d16a22cb8df72a0e7bc",
-          "text": "# Logging And Error Handling Benchmarks And Patterns\n\nUse when the logging/error mechanism remains unresolved; skip when current policy selects it.\n\n## Root-Relocated Error And Diagnostic Rules\n\n- **Define error ownership and external meaning.** Preserve causal context across layers while translating at owned boundaries across user, domain, dependency, transient, permanent, cancellation, and unexpected outcomes.\n- **Log an owned diagnostic event, not arbitrary data.** Name audience, decision enabled, event point, stable identity, outcome, and retention need before selecting fields or severity.\n- **Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity needed to reconstruct a causal path without confusing retries with distinct business operations.\n- **Classify terminal outcome accurately.** Avoid reporting handled intermediate retries, expected denial, cancellation, or fallback as terminal errors, and avoid hiding exhausted or partially applied work behind informational success.\n- **Minimize sensitive content.** Exclude secrets and raw bodies by default, and transform personal or regulated fields according to current policy.\n- **Bound content expansion.** Bound message, stack, collection, key, and payload expansion.\n- **Control volume and cardinality at the source.** Derive event rate, level, sampling, aggregation, dynamic labels, and hot-path detail from current diagnostic need, cost, and incident consequence.\n- **Separate diagnostics from audit records.** Name the security-relevant outcome and the accepted audit dependency.\n- Record unresolved audit requirements for semantics, integrity, retention, access, sink, or durability.\n- Hand each open gap to a named specialist. A protected-record claim stays open until its requirements are verified.\n- Reject logging the same exception at each layer when it produces duplicate noise without additional ownership or action.\n- Reject storing raw requests, tokens, personal data, stack detail, or dynamic high-cardinality values merely because they might help later.\n- Reject treating a fallback or retry as success while the original failure, final disposition, or lost effect cannot be reconstructed.\n\n## Comparison And Proof Limits\n\nExpected outcomes use stable remediation and consequence level; unexpected failures keep safe cause, opaque results and retry/correlation. Allowlist fields, propagate context, bound labels and use stable codes. Final-edit fixtures prove named paths, not production sinks/traffic, uninspected adapters, retry policy or protected audit closure; route these to owners.\n"
+          "sha256": "cfc3f966b7428fc02bef4e012512839d432282964fc4a130db83c469fef0c785",
+          "text": "# Logging And Error Handling Benchmarks And Patterns\n\nUse when the logging/error mechanism remains unresolved; skip when current policy selects it.\n\n## Root-Relocated Error And Diagnostic Rules\n\n- **Define error ownership and external meaning.** Preserve causal context across layers while translating at owned boundaries across user, domain, dependency, transient, permanent, cancellation, and unexpected outcomes.\n- **Log an owned diagnostic event, not arbitrary data.** Name audience, decision enabled, event point, stable identity, outcome, and retention need before selecting fields or severity.\n- **Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity to reconstruct causal paths. Retries stay distinct from new business operations.\n- **Classify terminal outcome accurately.** Avoid reporting handled intermediate retries, expected denial, cancellation, or fallback as terminal errors, and avoid hiding exhausted or partially applied work behind informational success.\n- **Minimize sensitive content.** Exclude secrets and raw bodies by default, and transform personal or regulated fields according to current policy.\n- **Bound content expansion.** Bound message, stack, collection, key, and payload expansion.\n- **Control volume and cardinality at the source.** Derive event rate, level, sampling, aggregation, dynamic labels, and hot-path detail from current diagnostic need, cost, and incident consequence.\n- **Separate diagnostics from audit records.** Name the security-relevant outcome and the accepted audit dependency.\n- Record unresolved audit requirements for semantics, integrity, retention, access, sink, or durability.\n- Hand each open gap to a named specialist. A protected-record claim stays open until its requirements are verified.\n- Reject logging the same exception at each layer when it produces duplicate noise without additional ownership or action.\n- Reject storing raw requests, tokens, personal data, stack detail, or dynamic high-cardinality values merely because they might help later.\n- Reject treating a fallback or retry as success while the original failure, final disposition, or lost effect cannot be reconstructed.\n\n## Comparison And Proof Limits\n\nExpected outcomes use stable remediation and consequence level; unexpected failures keep safe cause, opaque results and retry/correlation. Allowlist fields, propagate context, bound labels and use stable codes. Final-edit fixtures prove named paths, not production sinks/traffic, uninspected adapters, retry policy or protected audit closure; route these to owners.\n"
         },
         "document_id": "src/foundation/capabilities/logging-error-handling/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -77839,7 +77827,7 @@
         "line_offset": 0,
         "owner": "logging-error-handling",
         "path": "src/foundation/capabilities/logging-error-handling/references/benchmarks-and-patterns.md",
-        "review_as_complex_count": 5,
+        "review_as_complex_count": 4,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/logging-error-handling/references/benchmarks-and-patterns.md"
@@ -120611,7 +120599,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "aae3cab00028e977dc675cdd3ae5924fedb37b590073d756992f23d32f9f29c4",
+        "content_fingerprint": "7ea5230dd4443bc88075ec4a12947e248e56d53a2cdf87facd0bf39efeefd41d",
         "document_context": {
           "line_count": 25,
           "line_offset": 0,
@@ -120690,7 +120678,7 @@
             },
             {
               "line": 19,
-              "text": "- Record weak or missing local-only searches, docs-only removal, schema-only diffs, happy-path fixtures, stale reports, absent matrices, rollback gaps, unknown consumers, or ownerless claims instead of treating them as closure."
+              "text": "- Record weak or missing local searches, docs-only removals, schema-only diffs, happy-path fixtures, or stale reports instead of closure. Absent matrices, rollback gaps, unknown consumers, and ownerless claims are also gaps."
             },
             {
               "line": 20,
@@ -120717,17 +120705,17 @@
               "text": "- Do not assume consumers upgrade together, call behavior-changing additions safe, or remove a bridge by calendar without usage, stored-data, queue, and rollback evidence."
             }
           ],
-          "sha256": "aae3cab00028e977dc675cdd3ae5924fedb37b590073d756992f23d32f9f29c4",
-          "text": "# Version Compatibility Evidence Patterns\n\nUse this evidence-pattern Reference only when a compatibility claim needs current consumer, old/new, retirement, rollback, or proof-limit evidence.\n\n## Evidence Records\n\n| Claim | Minimum current evidence | Explicit limit |\n| --- | --- | --- |\n| API/DTO | Schema diff, structure/meaning/default/error review, consumer list, and contract fixture. | Unknown consumers, generated clients, and partners remain unproved. |\n| Event/schema | Registry mode, producer-consumer matrix, replay fixture/window, and consumer inventory. | Lagged consumers, DLQ behavior, and unregistered schemas remain unproved. |\n| Data/config rollback | Reader-writer matrix, config bridge/precedence, migration phase, rollback query, and release order. | Production distributions or deployment skews not represented by this evidence remain proof limits. |\n| SDK/package/export | Public/generated API diff, semver decision, downstream compile/test, and change note. | Unpublished consumers or language runtimes not exercised by this evidence remain proof limits. |\n| Retirement | Usage telemetry, threshold/window, notification/approval, owner, and removal validation. | Future or uninstrumented use remains unproved. |\n| Reused evidence | Current source, generated artifacts, telemetry, accepted/rejected prior evidence, validator/report, and final-edit freshness. | Later contract, client, config, topic, or deployment edits invalidate it. |\n\n## Evidence Status And Authority\n\n- Strong evidence inspects current contracts, consumers, generated artifacts, telemetry, migration/config paths, tests, freshness, and proof limits.\n- Record weak or missing local-only searches, docs-only removal, schema-only diffs, happy-path fixtures, stale reports, absent matrices, rollback gaps, unknown consumers, or ownerless claims instead of treating them as closure.\n- Record evidence as invalid when a supported old reader or promised rollback cannot interpret new state. Also mark it invalid when a retained strict consumer fails unknown handling or a breaking change contradicts its authorized version class. A retired or explicitly unsupported direction is a declared limit, not a claim of compatibility.\n- For telemetry, registry, flag, migration, notification, or rollback actions, record owner, scope, permission, dry-run/staging proof, stop, recovery, and redaction.\n\n## Anti-Patterns\n\n- Do not assume consumers upgrade together, call behavior-changing additions safe, or remove a bridge by calendar without usage, stored-data, queue, and rollback evidence.\n"
+          "sha256": "7ea5230dd4443bc88075ec4a12947e248e56d53a2cdf87facd0bf39efeefd41d",
+          "text": "# Version Compatibility Evidence Patterns\n\nUse this evidence-pattern Reference only when a compatibility claim needs current consumer, old/new, retirement, rollback, or proof-limit evidence.\n\n## Evidence Records\n\n| Claim | Minimum current evidence | Explicit limit |\n| --- | --- | --- |\n| API/DTO | Schema diff, structure/meaning/default/error review, consumer list, and contract fixture. | Unknown consumers, generated clients, and partners remain unproved. |\n| Event/schema | Registry mode, producer-consumer matrix, replay fixture/window, and consumer inventory. | Lagged consumers, DLQ behavior, and unregistered schemas remain unproved. |\n| Data/config rollback | Reader-writer matrix, config bridge/precedence, migration phase, rollback query, and release order. | Production distributions or deployment skews not represented by this evidence remain proof limits. |\n| SDK/package/export | Public/generated API diff, semver decision, downstream compile/test, and change note. | Unpublished consumers or language runtimes not exercised by this evidence remain proof limits. |\n| Retirement | Usage telemetry, threshold/window, notification/approval, owner, and removal validation. | Future or uninstrumented use remains unproved. |\n| Reused evidence | Current source, generated artifacts, telemetry, accepted/rejected prior evidence, validator/report, and final-edit freshness. | Later contract, client, config, topic, or deployment edits invalidate it. |\n\n## Evidence Status And Authority\n\n- Strong evidence inspects current contracts, consumers, generated artifacts, telemetry, migration/config paths, tests, freshness, and proof limits.\n- Record weak or missing local searches, docs-only removals, schema-only diffs, happy-path fixtures, or stale reports instead of closure. Absent matrices, rollback gaps, unknown consumers, and ownerless claims are also gaps.\n- Record evidence as invalid when a supported old reader or promised rollback cannot interpret new state. Also mark it invalid when a retained strict consumer fails unknown handling or a breaking change contradicts its authorized version class. A retired or explicitly unsupported direction is a declared limit, not a claim of compatibility.\n- For telemetry, registry, flag, migration, notification, or rollback actions, record owner, scope, permission, dry-run/staging proof, stop, recovery, and redaction.\n\n## Anti-Patterns\n\n- Do not assume consumers upgrade together, call behavior-changing additions safe, or remove a bridge by calendar without usage, stored-data, queue, and rollback evidence.\n"
         },
         "document_id": "src/foundation/capabilities/version-compatibility/references/evidence-patterns.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "version-compatibility",
         "path": "src/foundation/capabilities/version-compatibility/references/evidence-patterns.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/version-compatibility/references/evidence-patterns.md"
@@ -144884,7 +144872,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "eb9758f4445695d03f0a7cc9cd53e7f2e5aa780858f4c728e38e355b9aa494ab",
+        "content_fingerprint": "d4c7c133f64ff7bd1fa354d6576f8fe87aaa8c3402e3511dc56258df8baf351f",
         "document_context": {
           "line_count": 21,
           "line_offset": 0,
@@ -144935,7 +144923,7 @@
             },
             {
               "line": 12,
-              "text": "- **Privacy or compliance change:** prove classification, purpose, minimization, retention, deletion, and other affected lifecycle outcomes and individual consequences against supplied policy or control authority with current source and validation."
+              "text": "- **Privacy or compliance change:** prove classification, purpose, minimization, retention, deletion, and individual consequences against supplied policy or control authority. Current source and fresh validation ground each claim."
             },
             {
               "line": 13,
@@ -144974,8 +144962,8 @@
               "text": "- Require fix evidence or explicit approved remediation with owner and release consequence before closing Critical or High risk supported only by compensating-control language."
             }
           ],
-          "sha256": "eb9758f4445695d03f0a7cc9cd53e7f2e5aa780858f4c728e38e355b9aa494ab",
-          "text": "# Security Privacy Evidence Patterns\n\nUse this reference when a security or privacy gate needs evidence that can support a severity decision, block condition, or accepted residual risk. Load only the rows matching the reviewed security boundary or privacy lifecycle consequence.\n\n## Evidence Map\n- **Authorization or tenant isolation:** capture actor/object matrix, owner-derived identity, denied cross-user or cross-tenant test, same-pattern scan scope, command, exit code, and residual bypass risk.\n- **Input/output, injection, SSRF, or file boundary:** identify the actual source, sink, and selected control.\n- **Selected input/output controls:** prove applicable validation/canonicalization, parameter binding or contextual encoding, malicious-input denial, and safe errors/logs.\n- **Fetch or execution controls:** require no-fetch-before-denial or sandbox evidence only when the reachable boundary needs those controls.\n- **Secrets or credentials:** prove secret scan output, storage boundary, rotation owner, log/container/CI exposure check, revocation status, and residual propagation risk.\n- **Dependency, supply-chain, or IaC/cloud change:** prove scanner or policy command, report artifact, effective permission or exposure diff, Critical/High disposition, rollback path, and exception owner.\n- **Privacy or compliance change:** prove classification, purpose, minimization, retention, deletion, and other affected lifecycle outcomes and individual consequences against supplied policy or control authority with current source and validation.\n- **Tool actions:** exercise allowed and denied actions against the target, caller authority and permitted effects. Evidence includes the applicable action class, allowlist or sandbox and redaction for sensitive output.\n- **Retrieval:** check that the caller can read returned records and that an unauthorized record stays excluded.\n- **Model input or output:** verify that untrusted prompts cannot authorize actions or expose protected data. Check output validation before a downstream consumer renders the result or acts on it.\n\n## Evidence Rules\n- Every accepted evidence item names command or validator, report artifact, exit code when runnable, severity/control basis, freshness, and the exact risk it proves or rules out.\n- For each security or privacy evidence item used by the gate, state its exact proof scope and any material unproven boundary. Examples include third-party environment posture, unknown tenants, undiscovered gadget chains, untested prompts, or production-only IAM inheritance.\n- Prefer existing SAST, dependency, secret, IaC, authz, and abuse-case tests before adding new scanners or broad manual checklists.\n- Require fix evidence or explicit approved remediation with owner and release consequence before closing Critical or High risk supported only by compensating-control language.\n"
+          "sha256": "d4c7c133f64ff7bd1fa354d6576f8fe87aaa8c3402e3511dc56258df8baf351f",
+          "text": "# Security Privacy Evidence Patterns\n\nUse this reference when a security or privacy gate needs evidence that can support a severity decision, block condition, or accepted residual risk. Load only the rows matching the reviewed security boundary or privacy lifecycle consequence.\n\n## Evidence Map\n- **Authorization or tenant isolation:** capture actor/object matrix, owner-derived identity, denied cross-user or cross-tenant test, same-pattern scan scope, command, exit code, and residual bypass risk.\n- **Input/output, injection, SSRF, or file boundary:** identify the actual source, sink, and selected control.\n- **Selected input/output controls:** prove applicable validation/canonicalization, parameter binding or contextual encoding, malicious-input denial, and safe errors/logs.\n- **Fetch or execution controls:** require no-fetch-before-denial or sandbox evidence only when the reachable boundary needs those controls.\n- **Secrets or credentials:** prove secret scan output, storage boundary, rotation owner, log/container/CI exposure check, revocation status, and residual propagation risk.\n- **Dependency, supply-chain, or IaC/cloud change:** prove scanner or policy command, report artifact, effective permission or exposure diff, Critical/High disposition, rollback path, and exception owner.\n- **Privacy or compliance change:** prove classification, purpose, minimization, retention, deletion, and individual consequences against supplied policy or control authority. Current source and fresh validation ground each claim.\n- **Tool actions:** exercise allowed and denied actions against the target, caller authority and permitted effects. Evidence includes the applicable action class, allowlist or sandbox and redaction for sensitive output.\n- **Retrieval:** check that the caller can read returned records and that an unauthorized record stays excluded.\n- **Model input or output:** verify that untrusted prompts cannot authorize actions or expose protected data. Check output validation before a downstream consumer renders the result or acts on it.\n\n## Evidence Rules\n- Every accepted evidence item names command or validator, report artifact, exit code when runnable, severity/control basis, freshness, and the exact risk it proves or rules out.\n- For each security or privacy evidence item used by the gate, state its exact proof scope and any material unproven boundary. Examples include third-party environment posture, unknown tenants, undiscovered gadget chains, untested prompts, or production-only IAM inheritance.\n- Prefer existing SAST, dependency, secret, IaC, authz, and abuse-case tests before adding new scanners or broad manual checklists.\n- Require fix evidence or explicit approved remediation with owner and release consequence before closing Critical or High risk supported only by compensating-control language.\n"
         },
         "document_id": "src/professional-skills/security-privacy-gate/references/evidence-patterns.md#reference",
         "document_part": "reference",
@@ -144984,7 +144972,7 @@
         "line_offset": 0,
         "owner": "security-privacy-gate",
         "path": "src/professional-skills/security-privacy-gate/references/evidence-patterns.md",
-        "review_as_complex_count": 2,
+        "review_as_complex_count": 1,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/professional-skills/security-privacy-gate/references/evidence-patterns.md"
@@ -146422,46 +146410,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md#reference",
-        "finding_id": "10ef3c185f309a8eb0c70bb1cb8864ab2ed5f42be90b37aa2789f4ac9611b610",
-        "kind": "sentence-length",
-        "line": 3,
-        "preview": "Load this Reference only when Android Views or Compose changes representation, TalkBack, Switch Access, Voice Access, keyboard or D-pad input, accessibility focus, interaction alte",
-        "sentence": "Load this Reference only when Android Views or Compose changes representation, TalkBack, Switch Access, Voice Access, keyboard or D-pad input, accessibility focus, interaction alternatives, font or display scaling, or Android-specific accessibility evidence.",
-        "sentence_fingerprint": "8d6a61a040bbfba0de3f2430d9b7c7497692287085a96e2b99ef7384792a8566",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 24,
-          "end_line": 6,
-          "end_offset": 310,
-          "lines": [
-            {
-              "line": 3,
-              "text": "Load this Reference only when Android Views or Compose changes representation,"
-            },
-            {
-              "line": 4,
-              "text": "TalkBack, Switch Access, Voice Access, keyboard or D-pad input, accessibility"
-            },
-            {
-              "line": 5,
-              "text": "focus, interaction alternatives, font or display scaling, or Android-specific"
-            },
-            {
-              "line": 6,
-              "text": "accessibility evidence."
-            }
-          ],
-          "sha256": "a776bcc6e88d9ce867c5b6b4bd2b034ac89952535e81d26afee1bf8c4fcd2297",
-          "start_column": 1,
-          "start_line": 3,
-          "start_offset": 52
-        },
-        "words": 32
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/domain-extensions/android-platform-extension/references/jetpack-compose-contracts.md#reference",
         "finding_id": "cbf4947e73780e3d16012c5b931db6d7e6f77867199c5712a92bc82fbfbe5104",
         "kind": "sentence-length",
@@ -146530,34 +146478,6 @@
           "start_offset": 1187
         },
         "words": 25
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/domain-extensions/bigdata-product-extension/references/consumer-and-schema-contracts.md#reference",
-        "finding_id": "cf09c9b3e93ba1575e5226a7c4da80fd8860af5969ac1ef0f6dc984a9abcde20",
-        "kind": "sentence-length",
-        "line": 7,
-        "preview": "**Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition, with inventory gaps recorded as a blo",
-        "sentence": "**Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition, with inventory gaps recorded as a blocking proof limit.",
-        "sentence_fingerprint": "7584c84497733c40ad6dfefd86d7ac9d6d610fb6b0546a47dea13c4dcb720bd8",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 201,
-          "end_line": 7,
-          "end_offset": 339,
-          "lines": [
-            {
-              "line": 7,
-              "text": "- **Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition, with inventory gaps recorded as a blocking proof limit."
-            }
-          ],
-          "sha256": "d997b36cdbdc05f27cf2464ae19b38725f9d25c1a406ad37b8aca39b63ebdd57",
-          "start_column": 3,
-          "start_line": 7,
-          "start_offset": 141
-        },
-        "words": 27
       },
       {
         "band": "review-as-complex",
@@ -147651,34 +147571,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/business-rule-extraction/SKILL.md#body",
-        "finding_id": "ae16f2ef67e184ffd7b563340016679f13f5a3630700bd21a4fd88bd25ae5e3a",
-        "kind": "sentence-length",
-        "line": 22,
-        "preview": "**Distinguish invariant from workflow.** Preserve conditions that protect valid business state while treating UI order, approvals, handoffs, and operational habits as mechanisms un",
-        "sentence": "**Distinguish invariant from workflow.** Preserve conditions that protect valid business state while treating UI order, approvals, handoffs, and operational habits as mechanisms unless an authoritative rule makes them consequential.",
-        "sentence_fingerprint": "11dc8d64d7f979d154112c5ba311cf58b45db9947944a57911f8e7c5b404b40d",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 235,
-          "end_line": 22,
-          "end_offset": 1164,
-          "lines": [
-            {
-              "line": 22,
-              "text": "- **Distinguish invariant from workflow.** Preserve conditions that protect valid business state while treating UI order, approvals, handoffs, and operational habits as mechanisms unless an authoritative rule makes them consequential."
-            }
-          ],
-          "sha256": "bc52e390abb1ebff7cf5581f9b391fd1e55d2536088034ae2869527cea12fcca",
-          "start_column": 3,
-          "start_line": 22,
-          "start_offset": 932
-        },
-        "words": 29
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/business-rule-extraction/SKILL.md#body",
         "finding_id": "4004cf64b90d7c086ad77ec41ddbbe640a6f32594f7616c49e2622ef75ce2afb",
         "kind": "sentence-length",
         "line": 23,
@@ -147689,7 +147581,7 @@
         "source_span": {
           "end_column": 213,
           "end_line": 23,
-          "end_offset": 1377,
+          "end_offset": 1343,
           "lines": [
             {
               "line": 23,
@@ -147699,7 +147591,7 @@
           "sha256": "229c80d5f20e23bca8dc0f1744ce4a77aa96b1f6bdc4522c3be906cbb468c440",
           "start_column": 3,
           "start_line": 23,
-          "start_offset": 1167
+          "start_offset": 1133
         },
         "words": 29
       },
@@ -147717,7 +147609,7 @@
         "source_span": {
           "end_column": 236,
           "end_line": 24,
-          "end_offset": 1613,
+          "end_offset": 1579,
           "lines": [
             {
               "line": 24,
@@ -147727,7 +147619,7 @@
           "sha256": "da2dba0d747d19503c9874d7bebfa5d24f593dbf0fcc2111f1a8c717cd232358",
           "start_column": 3,
           "start_line": 24,
-          "start_offset": 1380
+          "start_offset": 1346
         },
         "words": 29
       },
@@ -147903,34 +147795,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/cleanup-deletion-governance/SKILL.md#body",
-        "finding_id": "90fc4d9f5da72713b3556b1b44fb11fba66fbf45c63987d0a6024f8ecdb44c26",
-        "kind": "sentence-length",
-        "line": 22,
-        "preview": "**Name the deletion unit and exit condition.** Distinguish code, contract, path, flag, fallback, data, config, metric, job, credential, or generated artifact with its removal proof",
-        "sentence": "**Name the deletion unit and exit condition.** Distinguish code, contract, path, flag, fallback, data, config, metric, job, credential, or generated artifact with its removal proof.",
-        "sentence_fingerprint": "75a1cc1ab73fb23d4cb754a1b58e547209666a6c416990c510bcb035da109bb3",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 184,
-          "end_line": 22,
-          "end_offset": 921,
-          "lines": [
-            {
-              "line": 22,
-              "text": "- **Name the deletion unit and exit condition.** Distinguish code, contract, path, flag, fallback, data, config, metric, job, credential, or generated artifact with its removal proof."
-            }
-          ],
-          "sha256": "f49a89daa75aae02a290e26ce5ada4195430b2da4dbaa64907c8da58f512a87f",
-          "start_column": 3,
-          "start_line": 22,
-          "start_offset": 740
-        },
-        "words": 25
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/cleanup-deletion-governance/SKILL.md#body",
         "finding_id": "e233b9a08c1c57e410220e3dd1272d9e1b32f458ba630945de6a6ae111f8acf6",
         "kind": "sentence-length",
         "line": 23,
@@ -147941,7 +147805,7 @@
         "source_span": {
           "end_column": 216,
           "end_line": 23,
-          "end_offset": 1137,
+          "end_offset": 1115,
           "lines": [
             {
               "line": 23,
@@ -147951,7 +147815,7 @@
           "sha256": "0688db979e6a0d65458a5d96ce756da155b3eb7f3a8b0c9a283afc73ad48c8ec",
           "start_column": 3,
           "start_line": 23,
-          "start_offset": 924
+          "start_offset": 902
         },
         "words": 25
       },
@@ -147969,7 +147833,7 @@
         "source_span": {
           "end_column": 206,
           "end_line": 25,
-          "end_offset": 1532,
+          "end_offset": 1510,
           "lines": [
             {
               "line": 25,
@@ -147979,7 +147843,7 @@
           "sha256": "92d8fd744ae46c618c44b6362faed0fdc4e8cc3ace02be3104e8936a59ff6b0f",
           "start_column": 3,
           "start_line": 25,
-          "start_offset": 1329
+          "start_offset": 1307
         },
         "words": 26
       },
@@ -148630,34 +148494,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/foundation/capabilities/code-review/references/finding-taxonomy.md#reference",
-        "finding_id": "38b0ab98b8f4a9a4a118a32ed945b5b7260f99a571a39e7f4b79c518d24369a7",
-        "kind": "sentence-length",
-        "line": 48,
-        "preview": "Report a **finding** with its consequence and a reachable failure for a functional defect, an applicable rule and breach for an engineering violation, or equivalent coverage for re",
-        "sentence": "Report a **finding** with its consequence and a reachable failure for a functional defect, an applicable rule and breach for an engineering violation, or equivalent coverage for redundancy.",
-        "sentence_fingerprint": "e5fe966e28852baf8950710d08e3359be35d6fc6a513ae82baea6039fb1ab844",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 192,
-          "end_line": 48,
-          "end_offset": 3833,
-          "lines": [
-            {
-              "line": 48,
-              "text": "- Report a **finding** with its consequence and a reachable failure for a functional defect, an applicable rule and breach for an engineering violation, or equivalent coverage for redundancy."
-            }
-          ],
-          "sha256": "3cca3f8962152bd7bb774ec178931fda37873075fbc5245418da578a873d2c6c",
-          "start_column": 3,
-          "start_line": 48,
-          "start_offset": 3644
-        },
-        "words": 28
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/foundation/capabilities/concurrency-control/references/checklist.md#reference",
         "finding_id": "085129e9710dec936606fde2424070d1145bce31a184e7d33f84a09fdb4c239a",
         "kind": "sentence-length",
@@ -149302,34 +149138,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/foundation/capabilities/data-format-contract-usage/references/benchmarks-and-patterns.md#reference",
-        "finding_id": "a35f598e469a095a0d989e7aea247c7e02bf9c6e1fe3c363b768903c7b200760",
-        "kind": "sentence-length",
-        "line": 37,
-        "preview": "Apply normalization defined by the selected specification and contract; guessed vendor, product, or version aliases and collapsed missing, empty, `ANY`, or `NA` states remain inval",
-        "sentence": "Apply normalization defined by the selected specification and contract; guessed vendor, product, or version aliases and collapsed missing, empty, `ANY`, or `NA` states remain invalid.",
-        "sentence_fingerprint": "f02ebfd1ac4b3007df0f56ac5ad9ddb786ed49c338188a7ab4f0d9bafa004564",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 186,
-          "end_line": 37,
-          "end_offset": 2588,
-          "lines": [
-            {
-              "line": 37,
-              "text": "- Apply normalization defined by the selected specification and contract; guessed vendor, product, or version aliases and collapsed missing, empty, `ANY`, or `NA` states remain invalid."
-            }
-          ],
-          "sha256": "111c906f3534554b9ec32b1c95f4f2ebbb4a411b9814cfd134920ea49dbd6e3b",
-          "start_column": 3,
-          "start_line": 37,
-          "start_offset": 2405
-        },
-        "words": 25
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/foundation/capabilities/data-model-design/SKILL.md#body",
         "finding_id": "09793f0fec328848f5f17b0037660f3e4c5b593fcd7c2e52f1bdc317d37c5db5",
         "kind": "sentence-length",
@@ -149947,34 +149755,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/design-system-rules/references/evidence-patterns.md#reference",
-        "finding_id": "4cd2c8967b7ece47caac97efcee4ab41abdd901f47aa24c25d4569150fb935ea",
-        "kind": "sentence-length",
-        "line": 3,
-        "preview": "Use this reference when design-system closure requires repository or prior-task evidence, execution output, validation freshness, tool permission boundaries, visual, accessibility,",
-        "sentence": "Use this reference when design-system closure requires repository or prior-task evidence, execution output, validation freshness, tool permission boundaries, visual, accessibility, or responsive proof limits, or final handoff readiness.",
-        "sentence_fingerprint": "2b51a609a08a80e100bc45d2571d71af4c7b21550910ec8cbdcff7d80c9235aa",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 237,
-          "end_line": 3,
-          "end_offset": 271,
-          "lines": [
-            {
-              "line": 3,
-              "text": "Use this reference when design-system closure requires repository or prior-task evidence, execution output, validation freshness, tool permission boundaries, visual, accessibility, or responsive proof limits, or final handoff readiness. Keep it as an evidence map, not a second component tutorial."
-            }
-          ],
-          "sha256": "b73c37f866bd6d52c131fc78780e08ba505ed6bae3116cf73bae1b0bd782b6f1",
-          "start_column": 1,
-          "start_line": 3,
-          "start_offset": 35
-        },
-        "words": 28
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/design-system-rules/references/evidence-patterns.md#reference",
         "finding_id": "084a2c511376ea1c897da55990eae5e9703bb0ea357e75a46b03d659c4fbcda8",
         "kind": "sentence-length",
         "line": 20,
@@ -149985,7 +149765,7 @@
         "source_span": {
           "end_column": 210,
           "end_line": 20,
-          "end_offset": 3372,
+          "end_offset": 3367,
           "lines": [
             {
               "line": 20,
@@ -149995,7 +149775,7 @@
           "sha256": "d5c8d6db23f33246d86eeed0a5e7b5f7d946922a365424fc413270eb7fbfec81",
           "start_column": 3,
           "start_line": 20,
-          "start_offset": 3165
+          "start_offset": 3160
         },
         "words": 27
       },
@@ -150013,7 +149793,7 @@
         "source_span": {
           "end_column": 219,
           "end_line": 21,
-          "end_offset": 3591,
+          "end_offset": 3586,
           "lines": [
             {
               "line": 21,
@@ -150023,7 +149803,7 @@
           "sha256": "6469bdef6a6981fb1816d97907ee4caaea55f996d9305ce357ee429a9dace920",
           "start_column": 3,
           "start_line": 21,
-          "start_offset": 3375
+          "start_offset": 3370
         },
         "words": 29
       },
@@ -151403,34 +151183,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/form-validation-design/SKILL.md#body",
-        "finding_id": "6bb4953f8b1f701b227f462601bcbee5638a42501bd8421c05384cbdc0682381",
-        "kind": "sentence-length",
-        "line": 23,
-        "preview": "**Give submission a stable operation boundary.** Prevent duplicates, preserve unknown outcomes, and align retry or cancellation with idempotency across accepted, pending, completed",
-        "sentence": "**Give submission a stable operation boundary.** Prevent duplicates, preserve unknown outcomes, and align retry or cancellation with idempotency across accepted, pending, completed, rejected, and failed states.",
-        "sentence_fingerprint": "39d083c9e71818d51634d412f95a3104b3ffc84f0309265e88458a9b56467f9e",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 213,
-          "end_line": 23,
-          "end_offset": 1374,
-          "lines": [
-            {
-              "line": 23,
-              "text": "- **Give submission a stable operation boundary.** Prevent duplicates, preserve unknown outcomes, and align retry or cancellation with idempotency across accepted, pending, completed, rejected, and failed states. Retain safe user input during error recovery."
-            }
-          ],
-          "sha256": "4ddcdaf45ab9de9234cdbec371b27db1056f261ab214909957ca6003e7ab58b9",
-          "start_column": 3,
-          "start_line": 23,
-          "start_offset": 1164
-        },
-        "words": 26
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/form-validation-design/SKILL.md#body",
         "finding_id": "b3ca943c07d4dcb89f0a812a54b8d74703e10574fdbfd9756537f074e9aa28db",
         "kind": "sentence-length",
         "line": 27,
@@ -151441,7 +151193,7 @@
         "source_span": {
           "end_column": 235,
           "end_line": 27,
-          "end_offset": 2294,
+          "end_offset": 2264,
           "lines": [
             {
               "line": 27,
@@ -151451,7 +151203,7 @@
           "sha256": "6007c42b83478174b34c29d27ff0212aa7ffe7f84181d77b538edfc3e872f92e",
           "start_column": 3,
           "start_line": 27,
-          "start_offset": 2062
+          "start_offset": 2032
         },
         "words": 28
       },
@@ -151469,7 +151221,7 @@
         "source_span": {
           "end_column": 182,
           "end_line": 37,
-          "end_offset": 2856,
+          "end_offset": 2826,
           "lines": [
             {
               "line": 37,
@@ -151479,7 +151231,7 @@
           "sha256": "d13760e642e937059e93bc781799acb55389be80c7275ec0f136e84c165dbb3f",
           "start_column": 1,
           "start_line": 37,
-          "start_offset": 2675
+          "start_offset": 2645
         },
         "words": 25
       },
@@ -152635,34 +152387,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/information-architecture/SKILL.md#body",
-        "finding_id": "d856e3e13a778eeeb473eb8ff5646be550d93f22854f76de4606de519f7e944f",
-        "kind": "sentence-length",
-        "line": 23,
-        "preview": "A label states scope, owner, lifecycle, role meaning, and locale-sensitive ambiguity where those facts can change interpretation; internal terms do not become user language by repe",
-        "sentence": "A label states scope, owner, lifecycle, role meaning, and locale-sensitive ambiguity where those facts can change interpretation; internal terms do not become user language by repetition.",
-        "sentence_fingerprint": "b255276bf15e936c66f8b8121aade5fd9a66074642a12bdb1eaffaae615aa4c4",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 190,
-          "end_line": 23,
-          "end_offset": 1247,
-          "lines": [
-            {
-              "line": 23,
-              "text": "- A label states scope, owner, lifecycle, role meaning, and locale-sensitive ambiguity where those facts can change interpretation; internal terms do not become user language by repetition."
-            }
-          ],
-          "sha256": "3a766458eaab3169f6b027e416db73b77bec190c8c802bc2fa913715290abf66",
-          "start_column": 3,
-          "start_line": 23,
-          "start_offset": 1060
-        },
-        "words": 26
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/information-architecture/SKILL.md#body",
         "finding_id": "d3ef1a62520ca89cb6842641f7b99459d423d678d23e8a5eb197b75f9bbcc68f",
         "kind": "sentence-length",
         "line": 25,
@@ -152673,7 +152397,7 @@
         "source_span": {
           "end_column": 185,
           "end_line": 25,
-          "end_offset": 1621,
+          "end_offset": 1574,
           "lines": [
             {
               "line": 25,
@@ -152683,7 +152407,7 @@
           "sha256": "30a5c48dd95fbd51dfa4afa3ff1f01c8d1cb18429cdf56c2953565204348929c",
           "start_column": 3,
           "start_line": 25,
-          "start_offset": 1439
+          "start_offset": 1392
         },
         "words": 29
       },
@@ -152701,7 +152425,7 @@
         "source_span": {
           "end_column": 188,
           "end_line": 28,
-          "end_offset": 2171,
+          "end_offset": 2124,
           "lines": [
             {
               "line": 28,
@@ -152711,7 +152435,7 @@
           "sha256": "29aad15e699b87fe4ec2ddd0646500b8493a1b6697d6d68ccc7ff64fa6782d7f",
           "start_column": 3,
           "start_line": 28,
-          "start_offset": 1986
+          "start_offset": 1939
         },
         "words": 25
       },
@@ -152747,34 +152471,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/input-validation/SKILL.md#body",
-        "finding_id": "569136b8b35f4e72353849d6a87b348dd52c2b4886c524732ee92c5aa35aee8c",
-        "kind": "sentence-length",
-        "line": 22,
-        "preview": "**Bound parser and downstream work.** Derive size, count, depth, expansion, range, precision, allocation, query, and fan-out limits\u2014plus partial-input behavior\u2014from product, capaci",
-        "sentence": "**Bound parser and downstream work.** Derive size, count, depth, expansion, range, precision, allocation, query, and fan-out limits\u2014plus partial-input behavior\u2014from product, capacity, and abuse constraints.",
-        "sentence_fingerprint": "e3c7c3da06b8e580af9deb00493b51652ce59d880d5b5f321e126e6a87262108",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 209,
-          "end_line": 22,
-          "end_offset": 1318,
-          "lines": [
-            {
-              "line": 22,
-              "text": "- **Bound parser and downstream work.** Derive size, count, depth, expansion, range, precision, allocation, query, and fan-out limits\u2014plus partial-input behavior\u2014from product, capacity, and abuse constraints."
-            }
-          ],
-          "sha256": "a1c6aa900d202e053c079e15f0978a390f3fe7f2e1dcaa9ca2bf3301db54552d",
-          "start_column": 3,
-          "start_line": 22,
-          "start_offset": 1112
-        },
-        "words": 26
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/input-validation/SKILL.md#body",
         "finding_id": "611f4a7db0d4c9fb3177c5b486872f1c030f45502708c9caed96d2f9c4c6f28e",
         "kind": "sentence-length",
         "line": 23,
@@ -152785,7 +152481,7 @@
         "source_span": {
           "end_column": 223,
           "end_line": 23,
-          "end_offset": 1541,
+          "end_offset": 1518,
           "lines": [
             {
               "line": 23,
@@ -152795,7 +152491,7 @@
           "sha256": "890313ed42e65c51e80c40a7a526549516bad35ba7a1ba16780a626f513d72c2",
           "start_column": 3,
           "start_line": 23,
-          "start_offset": 1321
+          "start_offset": 1298
         },
         "words": 27
       },
@@ -152813,7 +152509,7 @@
         "source_span": {
           "end_column": 211,
           "end_line": 26,
-          "end_offset": 2113,
+          "end_offset": 2090,
           "lines": [
             {
               "line": 26,
@@ -152823,7 +152519,7 @@
           "sha256": "02d7f3b95709b33a5c2fd2fe45e1d522cb5ee9ff20256a76ce0c9e2155d85aa2",
           "start_column": 3,
           "start_line": 26,
-          "start_offset": 1905
+          "start_offset": 1882
         },
         "words": 26
       },
@@ -153839,34 +153535,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/logging-error-handling/references/benchmarks-and-patterns.md#reference",
-        "finding_id": "15c4b5455ae0d0d84aba46819e920be4d54162e01c4f13fdd29bde7be13f8847",
-        "kind": "sentence-length",
-        "line": 9,
-        "preview": "**Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity needed to reconstruct a causa",
-        "sentence": "**Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity needed to reconstruct a causal path without confusing retries with distinct business operations.",
-        "sentence_fingerprint": "6f952156f0b237269f8117cd1c24f9eb77e5ccf99c9f7e2a3e71cf510965efc4",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 250,
-          "end_line": 9,
-          "end_offset": 850,
-          "lines": [
-            {
-              "line": 9,
-              "text": "- **Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity needed to reconstruct a causal path without confusing retries with distinct business operations."
-            }
-          ],
-          "sha256": "7dfd81d12942b7fdaa409a63c18e7dc8f053508e99b75db7f3551588a6b1ff0a",
-          "start_column": 3,
-          "start_line": 9,
-          "start_offset": 603
-        },
-        "words": 32
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/logging-error-handling/references/benchmarks-and-patterns.md#reference",
         "finding_id": "a9563b67959f075bf4279aaf284f86288b3db07bd294a5a5f305ba448eb5a176",
         "kind": "sentence-length",
         "line": 10,
@@ -153877,7 +153545,7 @@
         "source_span": {
           "end_column": 236,
           "end_line": 10,
-          "end_offset": 1086,
+          "end_offset": 1070,
           "lines": [
             {
               "line": 10,
@@ -153887,7 +153555,7 @@
           "sha256": "bcd234d2ba230b09eac76d098c2ab17dc2e029703bc6992ebde2d140b44994a3",
           "start_column": 3,
           "start_line": 10,
-          "start_offset": 853
+          "start_offset": 837
         },
         "words": 28
       },
@@ -153905,7 +153573,7 @@
         "source_span": {
           "end_column": 199,
           "end_line": 13,
-          "end_offset": 1527,
+          "end_offset": 1511,
           "lines": [
             {
               "line": 13,
@@ -153915,7 +153583,7 @@
           "sha256": "3fcf7da5038a52ba99392ba563412e6f7b7c95113385fd986f21072fe43f5832",
           "start_column": 3,
           "start_line": 13,
-          "start_offset": 1331
+          "start_offset": 1315
         },
         "words": 26
       },
@@ -158974,34 +158642,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/foundation/capabilities/version-compatibility/references/evidence-patterns.md#reference",
-        "finding_id": "30e48857dc9c08d49e79310ee248fec9f56380503e5e97c97578ef8e15810146",
-        "kind": "sentence-length",
-        "line": 19,
-        "preview": "Record weak or missing local-only searches, docs-only removal, schema-only diffs, happy-path fixtures, stale reports, absent matrices, rollback gaps, unknown consumers, or ownerles",
-        "sentence": "Record weak or missing local-only searches, docs-only removal, schema-only diffs, happy-path fixtures, stale reports, absent matrices, rollback gaps, unknown consumers, or ownerless claims instead of treating them as closure.",
-        "sentence_fingerprint": "cfc8ad0ef6a4f8b89c3142dfb0fa692bad84e6ea96a98eef1f614e3a4650766d",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 228,
-          "end_line": 19,
-          "end_offset": 1870,
-          "lines": [
-            {
-              "line": 19,
-              "text": "- Record weak or missing local-only searches, docs-only removal, schema-only diffs, happy-path fixtures, stale reports, absent matrices, rollback gaps, unknown consumers, or ownerless claims instead of treating them as closure."
-            }
-          ],
-          "sha256": "659ef344ac14574eda379c391e087cb43a205aa0c2cb926bdeb21cacd138c663",
-          "start_column": 3,
-          "start_line": 19,
-          "start_offset": 1645
-        },
-        "words": 29
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/foundation/capabilities/web-security/references/evidence-patterns.md#reference",
         "finding_id": "e036f4fb5b7d9ef31b350112ac93579db672780e77a8e4d7486353d524fc5cbd",
         "kind": "sentence-length",
@@ -160859,34 +160499,6 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/professional-skills/security-privacy-gate/references/evidence-patterns.md#reference",
-        "finding_id": "9e3f0083140bb97c5e767fbf572d67b5693041b44a70d4d06acf510efd3cd881",
-        "kind": "sentence-length",
-        "line": 12,
-        "preview": "**Privacy or compliance change:** prove classification, purpose, minimization, retention, deletion, and other affected lifecycle outcomes and individual consequences against suppli",
-        "sentence": "**Privacy or compliance change:** prove classification, purpose, minimization, retention, deletion, and other affected lifecycle outcomes and individual consequences against supplied policy or control authority with current source and validation.",
-        "sentence_fingerprint": "44e9da3894496a43e6aa4a3b5d0046205f1a482bbe27f21ab1a7203a83aa167d",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 249,
-          "end_line": 12,
-          "end_offset": 1551,
-          "lines": [
-            {
-              "line": 12,
-              "text": "- **Privacy or compliance change:** prove classification, purpose, minimization, retention, deletion, and other affected lifecycle outcomes and individual consequences against supplied policy or control authority with current source and validation."
-            }
-          ],
-          "sha256": "3cf76df3a01b5706b1309e7d47b468215a5fc30615adfe8f3827a27800e2f210",
-          "start_column": 3,
-          "start_line": 12,
-          "start_offset": 1305
-        },
-        "words": 29
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/professional-skills/security-privacy-gate/references/evidence-patterns.md#reference",
         "finding_id": "db309b3ceb47f781714d3c5df79cb0280e5b504f136552c555f99c77e10a1c39",
         "kind": "sentence-length",
         "line": 18,
@@ -160897,7 +160509,7 @@
         "source_span": {
           "end_column": 179,
           "end_line": 18,
-          "end_offset": 2279,
+          "end_offset": 2261,
           "lines": [
             {
               "line": 18,
@@ -160907,7 +160519,7 @@
           "sha256": "73671a355aee428006586437b03fe188b5e0832aa690734dd6312744fcaded91",
           "start_column": 3,
           "start_line": 18,
-          "start_offset": 2103
+          "start_offset": 2085
         },
         "words": 26
       },
@@ -160948,17 +160560,17 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "e407ccfa0f059c8bf38d97bd2fca2ff2f2541a3e7b92ae29ca76c7fc01b576e0"
+      "value": "96c87b16346b512684966018b3ad49f355568e70759dc4c2441a506d7eb29082"
     },
     "summary": {
-      "advisory_documents": 268,
-      "advisory_sentences": 518,
+      "advisory_documents": 264,
+      "advisory_sentences": 505,
       "blocker_findings": 0,
       "compound_bullets": 0,
       "documents": 1078,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
-      "review_as_complex_sentences": 518,
+      "review_as_complex_sentences": 505,
       "tighten_sentences": 0
     }
   },
@@ -161130,7 +160742,7 @@
           "existing_indexed": 114,
           "indexed": 114,
           "indexed_lines": 3807,
-          "indexed_tokens": 75727,
+          "indexed_tokens": 75728,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
@@ -161144,7 +160756,7 @@
           "existing_indexed": 166,
           "indexed": 166,
           "indexed_lines": 4624,
-          "indexed_tokens": 82549,
+          "indexed_tokens": 82551,
           "structural_advisory_references": 0
         },
         "index": {
@@ -161164,8 +160776,8 @@
         "targeted": {
           "existing_indexed": 218,
           "indexed": 218,
-          "indexed_lines": 6857,
-          "indexed_tokens": 96362,
+          "indexed_lines": 6854,
+          "indexed_tokens": 96349,
           "structural_advisory_references": 0
         },
         "template": {
@@ -161191,8 +160803,8 @@
         "domain": {
           "existing_indexed": 123,
           "indexed": 123,
-          "indexed_lines": 3284,
-          "indexed_tokens": 34659,
+          "indexed_lines": 3281,
+          "indexed_tokens": 34652,
           "missing": 0,
           "orphan": 0,
           "physical": 123,
@@ -161203,7 +160815,7 @@
           "existing_indexed": 411,
           "indexed": 411,
           "indexed_lines": 11595,
-          "indexed_tokens": 215596,
+          "indexed_tokens": 215594,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -161214,7 +160826,7 @@
           "existing_indexed": 122,
           "indexed": 122,
           "indexed_lines": 2938,
-          "indexed_tokens": 50056,
+          "indexed_tokens": 50055,
           "missing": 0,
           "orphan": 0,
           "physical": 122,
@@ -161249,7 +160861,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "61a531c212bfcdd0180bf24d4769aeb8be40fd2d164eb93742462471b6fce6f3"
+        "value": "1adfc21faca8df0368fc0f07bbe78d0bd9f911a2858f1c3bde3e0be9dd59c2b2"
       },
       "source_precedence": [
         "local",
@@ -176917,7 +176529,7 @@
         "owner": "security-privacy-gate",
         "path": "src/professional-skills/security-privacy-gate/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 522
+        "token_count": 521
       },
       {
         "advisory_kind": "index",
@@ -186247,7 +185859,7 @@
         "owner": "code-review",
         "path": "src/foundation/capabilities/code-review/references/finding-taxonomy.md",
         "reference_type": null,
-        "token_count": 882
+        "token_count": 876
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -189646,7 +189258,7 @@
         "owner": "data-format-contract-usage",
         "path": "src/foundation/capabilities/data-format-contract-usage/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 562
+        "token_count": 563
       },
       {
         "advisory_kind": "decision-checklist",
@@ -192663,7 +192275,7 @@
         "owner": "design-system-rules",
         "path": "src/foundation/capabilities/design-system-rules/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 851
+        "token_count": 852
       },
       {
         "advisory_kind": "targeted",
@@ -227531,7 +227143,7 @@
         "owner": "version-compatibility",
         "path": "src/foundation/capabilities/version-compatibility/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 495
+        "token_count": 497
       },
       {
         "advisory_kind": "evidence-pattern",
@@ -229750,7 +229362,7 @@
         "decision_headings": [
           {
             "level": 2,
-            "line": 15,
+            "line": 12,
             "title": "Decision Rules"
           }
         ],
@@ -229762,10 +229374,10 @@
             "decision_item_count": 15,
             "heading": "Decision Rules",
             "heading_lines": [
-              15
+              12
             ],
             "level": 2,
-            "line": 15,
+            "line": 12,
             "list_item_count": 15,
             "table_item_count": 0
           }
@@ -229851,17 +229463,17 @@
         "h2_plus_headings": [
           {
             "level": 2,
-            "line": 15,
+            "line": 12,
             "title": "Decision Rules"
           },
           {
             "level": 2,
-            "line": 33,
+            "line": 30,
             "title": "Primary Sources"
           },
           {
             "level": 2,
-            "line": 42,
+            "line": 39,
             "title": "Source Limits"
           }
         ],
@@ -229871,12 +229483,12 @@
         "invalid_decision_section_headings": [],
         "kind": "targeted",
         "layer": "domain",
-        "line_count": 46,
+        "line_count": 43,
         "max_decision_section_item_count": 15,
         "owner": "android-platform-extension",
         "path": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md",
         "reference_type": null,
-        "token_count": 582
+        "token_count": 577
       },
       {
         "advisory_kind": "evidence-pattern",
@@ -231472,7 +231084,7 @@
         "owner": "bigdata-product-extension",
         "path": "src/domain-extensions/bigdata-product-extension/references/consumer-and-schema-contracts.md",
         "reference_type": null,
-        "token_count": 153
+        "token_count": 151
       },
       {
         "advisory_kind": "targeted",
@@ -246446,49 +246058,28 @@
         },
         {
           "candidate_id": "046ba25ded2b9271a53e144c20fad6b0285a1140651cff5cd2371c71455f55cd",
-          "content_fingerprint": "af31cb86244b62033ff3e39321c12acb45dc684f876d69ab01e4560aa911bec3",
+          "content_fingerprint": "218b2c7f54f9989f2d812aed16979b25ccafc44cbfd2aa472f16d44c0b1894c6",
           "detector_status": "downgraded",
           "disposition": null,
           "disposition_record": null,
           "downgrade_reasons": [
             "same_sentence_conditional_language"
           ],
-          "evidence_fingerprint": "d93f6dfbb32fc006fbb5713cb621d95d7b99ff2eaac03c87ab724a6459b04419",
+          "evidence_fingerprint": "81bcb67282231dd85ccf37275be146cd11070b017c8ed5c7c1b7dc4eb6c8b3a9",
           "finding": "unconditional_absolute_candidate",
-          "fingerprint": "0c20134f185c46a0b9c02fed78401b072deeb0286c1c4c80c9c85a01b478d20f",
+          "fingerprint": "029298d76594bdadb16303058cac40cf0478a122e3568c1a9590551cef98a47c",
           "governance_status": "detector-downgraded",
           "layer": "domain",
-          "occurrence_count": 2,
+          "occurrence_count": 1,
           "occurrences": [
-            {
-              "content_fingerprint": "9044ac6df7ec65698f0164ebbdf0e5e28a22f1c8d0eaa783bd7a0b2421386fb1",
-              "detector_status": "downgraded",
-              "downgrade_reason": "same_sentence_conditional_language",
-              "layer": "domain",
-              "lines": {
-                "end": 6,
-                "start": 3
-              },
-              "owner": "android-platform-extension",
-              "path": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md",
-              "preview": "Load this Reference only when Android Views or Compose changes representation, TalkBack, Switch Access, Voice Access, keyboard or D-pad input, accessibility focus, interaction alternatives, font or display scaling, or Android-specific accessibility evidence.",
-              "semantic_contexts": [
-                "reference-kind:targeted",
-                "unit-kind:paragraph"
-              ],
-              "signals": [
-                "only"
-              ],
-              "tokens": 44
-            },
             {
               "content_fingerprint": "3d48c9a7c46d0ec5041a35ea7eba6b0ceb33c788b9404fffefb9a740d7ed06cc",
               "detector_status": "downgraded",
               "downgrade_reason": "same_sentence_conditional_language",
               "layer": "domain",
               "lines": {
-                "end": 9,
-                "start": 8
+                "end": 6,
+                "start": 5
               },
               "owner": "android-platform-extension",
               "path": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md",
@@ -246505,7 +246096,7 @@
           ],
           "owner": "android-platform-extension",
           "path": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md",
-          "preview": "Load this Reference only when Android Views or Compose changes representation, TalkBack, Switch Access, Voice Access, keyboard or D-pad input, accessibility focus, interaction alternatives, font or display scaling, or Android-specific accessibility evidence.",
+          "preview": "Do not load it when Android behavior is unchanged or the task only names an Android accessibility API.",
           "priority": null,
           "resolved": false,
           "scope": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md",
@@ -246525,8 +246116,8 @@
               "unit-kind:paragraph"
             ]
           },
-          "tokens": 44,
-          "total_tokens": 63,
+          "tokens": 19,
+          "total_tokens": 19,
           "unresolved": false
         },
         {
@@ -291577,8 +291168,8 @@
               "downgrade_reason": "same_sentence_conditional_language",
               "layer": "domain",
               "lines": {
-                "end": 22,
-                "start": 22
+                "end": 19,
+                "start": 19
               },
               "owner": "android-platform-extension",
               "path": "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md",
@@ -307720,9 +307311,9 @@
       "effective_required_output": 663,
       "exactly_one_h1": 663,
       "existing_indexed_references": 663,
-      "indexed_lines": 17969,
+      "indexed_lines": 17966,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 303981,
+      "indexed_tokens": 303971,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -309469,7 +309060,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "ed4b6b1f264fd60aebf661a1cc95833453469f53b1cc282d1f0ca008747814f8",
+        "content_fingerprint": "f03d914b4e1e4a65f1cd4523e4821369038c11ded506381c12de99a7a00fb1e1",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -309493,9 +309084,9 @@
         "over_content_target_words": false,
         "owner": "business-rule-extraction",
         "path": "src/foundation/capabilities/business-rule-extraction/SKILL.md",
-        "token_count": 546,
+        "token_count": 542,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 395
+        "word_count": 390
       },
       {
         "content_fingerprint": "6ff5bc1a5a282a6ad629c653f543cdaaf4c5206d3abb4aea7a87d26f73d4bad4",
@@ -309601,7 +309192,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "f978395e838a097d517d64fa9cb2cfcba2e71908f78e2ed3aafcee38f912867c",
+        "content_fingerprint": "0dac1a8f7042a54e84b4c9e1f1dd9ef372ea3e15052023e8db41509969d36c40",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -309625,9 +309216,9 @@
         "over_content_target_words": false,
         "owner": "cleanup-deletion-governance",
         "path": "src/foundation/capabilities/cleanup-deletion-governance/SKILL.md",
-        "token_count": 546,
+        "token_count": 543,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 374
+        "word_count": 372
       },
       {
         "content_fingerprint": "a91add56d42b10bae4adb4143f25e703aff2878fa6f4dc0eaab7059835be55fa",
@@ -311361,7 +310952,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "complex",
         "content_class_rationale": "This card couples field semantics, client and server authority, asynchronous validation ordering, submission identity, error recovery, accessibility, and request-integrity routing because they govern one user-visible state transition.",
-        "content_fingerprint": "549d67b1a9a784325176e6939e6b1a26e797e2320792ed19f7352fc94377b3ca",
+        "content_fingerprint": "542cbb25e232cda791b20f1a51dce24b4269cc9ad71ce97e3b0b68ff0e6fc439",
         "content_hard_tokens": 900,
         "content_hard_words": 600,
         "content_target_tokens": null,
@@ -311385,9 +310976,9 @@
         "over_content_target_words": false,
         "owner": "form-validation-design",
         "path": "src/foundation/capabilities/form-validation-design/SKILL.md",
-        "token_count": 580,
+        "token_count": 573,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 424
+        "word_count": 421
       },
       {
         "content_fingerprint": "752391d33de2d0acfaffb35612c4aade0dd7807bc45315c14486349b755e076b",
@@ -311757,7 +311348,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "2b4fa4b3d6020f30913f50ed726b599fd903ea11e81b8013fcba727e7328119e",
+        "content_fingerprint": "8b64357e475e9d1935595daee0f3ead9c77124a2ffa957e247191d8fbb46fb9a",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -311781,9 +311372,9 @@
         "over_content_target_words": false,
         "owner": "information-architecture",
         "path": "src/foundation/capabilities/information-architecture/SKILL.md",
-        "token_count": 548,
+        "token_count": 540,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 387
+        "word_count": 380
       },
       {
         "content_fingerprint": "1b36ae0d2d1456fc8b38dd00dad2c39ada58729a9c2b306a76a3b69caf8fd13d",
@@ -311845,7 +311436,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "df4e72f874ed3dc2311371a1e8b3a128dc6b2ab80df8bb950debbcdaf2bbea72",
+        "content_fingerprint": "ad3c967c67256ed31b7f2934f9df4bdd071a71c6384ab2fffa7e5c217512559b",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -311869,9 +311460,9 @@
         "over_content_target_words": false,
         "owner": "input-validation",
         "path": "src/foundation/capabilities/input-validation/SKILL.md",
-        "token_count": 537,
+        "token_count": 532,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 373
+        "word_count": 372
       },
       {
         "content_fingerprint": "9c634aafbfb4c17dcee4c98fe83140ea5e463bf517bd2231c98cd1de5e8af85f",
@@ -321784,7 +321375,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "fd4afd0d54260d07e4f33adf094a2fbe8f08bbb1a7addf5f316ae331bf239be6"
+      "value": "fedf97318e945355115a2431c6591db6453278f83d63ba10a360b0ae3bf6666f"
     },
     "summary": {
       "agent_facing_root_documents": 414,
@@ -325831,10 +325422,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 546,
+      "token_count": 542,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 1,
-      "word_count": 395
+      "word_count": 390
     },
     {
       "actionability_applicable": false,
@@ -326053,10 +325644,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 546,
+      "token_count": 543,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 1,
-      "word_count": 374
+      "word_count": 372
     },
     {
       "actionability_applicable": false,
@@ -328959,7 +328550,7 @@
       "description_findings": [],
       "description_length": 167,
       "findings": [],
-      "front_loaded_action_score": 40,
+      "front_loaded_action_score": 36,
       "generic_control_phrase_count": 0,
       "governed_line_count": 42,
       "has_shared_optimality": false,
@@ -329002,10 +328593,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 580,
+      "token_count": 573,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 1,
-      "word_count": 424
+      "word_count": 421
     },
     {
       "actionability_applicable": false,
@@ -329668,10 +329259,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 548,
+      "token_count": 540,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 1,
-      "word_count": 387
+      "word_count": 380
     },
     {
       "actionability_applicable": false,
@@ -329820,10 +329411,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 537,
+      "token_count": 532,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 2,
-      "word_count": 373
+      "word_count": 372
     },
     {
       "actionability_applicable": false,
@@ -336317,10 +335908,9 @@
       "reference_link_count": 5,
       "repeated_phrase_count": 1,
       "review_reasons": [
-        "ai_readability_review_as_complex",
         "actionable_duplicate_content"
       ],
-      "review_state": "REVIEW_READABILITY",
+      "review_state": "KEEP_WITH_ADVISORY",
       "risk_of_change": "low",
       "routing_clarity_score": 100,
       "split_candidate_score": 0,
@@ -337639,7 +337229,7 @@
       "actionable_duplicate_content": 15,
       "ai_readability_compound_bullet": 0,
       "ai_readability_hard_fail": 0,
-      "ai_readability_review_as_complex": 139,
+      "ai_readability_review_as_complex": 138,
       "ai_readability_tighten": 0,
       "classification_block": 0,
       "classification_review_density": 0,
@@ -337653,9 +337243,9 @@
     },
     "review_states": {
       "KEEP": 52,
-      "KEEP_WITH_ADVISORY": 12,
+      "KEEP_WITH_ADVISORY": 13,
       "REVIEW_CONTEXT": 1,
-      "REVIEW_READABILITY": 139
+      "REVIEW_READABILITY": 138
     },
     "split_candidates": 0,
     "weak_front_loaded_action_all_items": 0,

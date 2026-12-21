@@ -9,7 +9,7 @@ Define task grouping, labels, canonical content ownership, findability, visibili
 ## High-Value Rules
 
 - Derive grouping from a named actor's task, decision, and vocabulary; database tables, service boundaries, and organization charts are evidence, not the default user hierarchy.
-- A label states scope, owner, lifecycle, role meaning, and locale-sensitive ambiguity where those facts can change interpretation; internal terms do not become user language by repetition.
+- Define label scope, owner, lifecycle, role meaning, and locale ambiguity where interpretation changes; internal terms are not user language.
 - Name the canonical source, projections, edit authority, freshness signal, archive or deletion behavior, and stale-copy treatment before the same information appears in multiple surfaces.
 - Choose search, browse, navigation, direct entry, or assisted discovery from the actor's known context and task; a single discovery mode is not assumed to serve every entry condition.
 - Distinguish visible, locked, hidden, and contextual presentation only when current product and policy evidence supports the distinction; information architecture does not grant authority.

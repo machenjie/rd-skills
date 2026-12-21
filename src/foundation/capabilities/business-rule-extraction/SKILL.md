@@ -23,7 +23,7 @@ Extract decisions from current policy, contracts, code, data, examples, and owne
 
 - **Name source and authority separately.** A code path, document, example, or data pattern shows current behavior; identify which current contract, policy, invariant, or accountable owner can decide the intended rule.
 - **Normalize each decision boundary.** Express trigger, relevant facts, allowed and denied outcomes, state transition or calculation, effective scope, exceptions, and evidence of precedence without copying prose mechanically.
-- **Distinguish invariant from workflow.** Preserve conditions that protect valid business state while treating UI order, approvals, handoffs, and operational habits as mechanisms unless an authoritative rule makes them consequential.
+- **Distinguish invariant from workflow.** Preserve conditions protecting valid business state, treating UI order, approvals, handoffs, and habits as mechanisms unless authoritative rules govern them.
 - **Resolve overlap and precedence explicitly.** Show how general, product, tenant, jurisdiction, temporal, and exception rules interact; do not infer precedence from file order or the last code branch inspected.
 - **Preserve precision and uncertainty.** Carry units, currency, timezone, rounding, effective dates, subject scope, and unknown or contradictory terms into the extracted result instead of silently choosing a convenient interpretation.
 - **Locate rule enforcement.** Inspect where writers, validators and readers enforce, observe or bypass the rule, including stored state and external enforcement points.

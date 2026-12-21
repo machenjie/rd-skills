@@ -6,7 +6,7 @@ Use when the logging/error mechanism remains unresolved; skip when current polic
 
 - **Define error ownership and external meaning.** Preserve causal context across layers while translating at owned boundaries across user, domain, dependency, transient, permanent, cancellation, and unexpected outcomes.
 - **Log an owned diagnostic event, not arbitrary data.** Name audience, decision enabled, event point, stable identity, outcome, and retention need before selecting fields or severity.
-- **Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity needed to reconstruct a causal path without confusing retries with distinct business operations.
+- **Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity to reconstruct causal paths. Retries stay distinct from new business operations.
 - **Classify terminal outcome accurately.** Avoid reporting handled intermediate retries, expected denial, cancellation, or fallback as terminal errors, and avoid hiding exhausted or partially applied work behind informational success.
 - **Minimize sensitive content.** Exclude secrets and raw bodies by default, and transform personal or regulated fields according to current policy.
 - **Bound content expansion.** Bound message, stack, collection, key, and payload expansion.
