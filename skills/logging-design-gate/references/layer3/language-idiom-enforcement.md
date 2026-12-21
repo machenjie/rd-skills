@@ -25,5 +25,5 @@ Select language-native idioms affecting correctness, ownership, failure handling
 
 ## Stop Conditions
 
-Resolve conflicts from current contracts, supported versions, and consumers within authorized scope. Ask for a user decision only when sources leave behavior ambiguous or a breaking change needs approval; report unavailable semantic validation without blocking on style alone.
+Resolve conflicts from current contracts, supported versions, and consumers within authorized scope. Ask for a user decision only when sources leave behavior ambiguous or a breaking change needs approval. Report unavailable semantic validation without blocking on style alone.
 

@@ -10,7 +10,7 @@ Define locale authority, translation fallback, temporal semantics, timezone conv
 
 - **Separate canonical value from presentation.** Preserve language-neutral identifiers, instants, civil dates, quantities, currency, and numeric values through domain and storage boundaries; localize only at the owned presentation or parsing boundary.
 - **Name locale and timezone authority.** Resolve user preference, tenant or business context, device or request hints, and fallback precedence explicitly; do not infer business timezone or language from machine defaults.
-- **Model temporal kind before conversion.** Distinguish instant, local civil time, date-only, duration, recurrence, and calendar period, then define daylight-saving gaps, overlaps, offset changes, and clock uncertainty for the affected operation.
+- **Model temporal kind before conversion.** Distinguish instant, local civil time, date-only, duration, recurrence, and calendar period, including daylight-saving gaps, overlaps, offset changes, and clock uncertainty.
 - **Carry currency and rounding semantics with money.** Preserve currency identity, precision or scale, calculation rounding stage, allocation behavior, display rounding, and reconciliation source from the current business contract.
 - **Treat parsing, formatting, sorting, and searching as distinct contracts.** Define accepted localized input, canonical storage, display output, collation, normalization, and equality so presentation changes cannot alter identity silently.
 - **Make fallback and missing content observable.** Distinguish untranslated, intentionally inherited, unsupported, and invalid resources; prevent fallback from hiding policy, legal, safety, or transactional wording gaps.

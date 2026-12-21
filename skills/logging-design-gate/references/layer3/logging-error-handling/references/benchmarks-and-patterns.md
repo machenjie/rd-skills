@@ -4,7 +4,7 @@ Use when the logging/error mechanism remains unresolved; skip when current polic
 
 ## Root-Relocated Error And Diagnostic Rules
 
-- **Define error ownership and external meaning.** Preserve causal context across layers while translating only at owned boundaries; distinguish user, domain, dependency, transient, permanent, cancellation, and unexpected outcomes relevant to caller action.
+- **Define error ownership and external meaning.** Preserve causal context across layers while translating at owned boundaries across user, domain, dependency, transient, permanent, cancellation, and unexpected outcomes.
 - **Log an owned diagnostic event, not arbitrary data.** Name audience, decision enabled, event point, stable identity, outcome, and retention need before selecting fields or severity.
 - **Preserve correlation across attempts and effects.** Carry request, operation, trace, job, message, tenant-safe, and real or effective actor identity needed to reconstruct a causal path without confusing retries with distinct business operations.
 - **Classify terminal outcome accurately.** Avoid reporting handled intermediate retries, expected denial, cancellation, or fallback as terminal errors, and avoid hiding exhausted or partially applied work behind informational success.
