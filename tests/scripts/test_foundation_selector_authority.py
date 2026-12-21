@@ -52,6 +52,7 @@ FOUNDATION_EFFECTS = ("selected", "domain-owned", "adjacent", "simple")
 # The selector expansion followed the original 457 admission cases. Keep
 # their inventory digests independent of the explicit additions.
 EXPANDED_PRIMARY = "library-tool-product-builder"
+GUIDANCE_OWNER = "maintain-project-guidance"
 EXPANDED_FOUNDATIONS = frozenset({
     "project-initialization", "git-professional-usage", "numerical-correctness",
     "php-professional-usage", "ruby-professional-usage", "dart-professional-usage",
@@ -62,7 +63,7 @@ EXPANDED_DOMAINS = (
     "hosted-app-extension", "realtime-media-extension",
     "game-simulation-extension", "graphics-compute-extension",
 )
-ADMISSION_COUNTS = {"professional": 110, "foundation": 348, "domain": 72}
+ADMISSION_COUNTS = {"professional": 114, "foundation": 348, "domain": 72}
 ADMISSION_COUNT = sum(ADMISSION_COUNTS.values())
 LANGUAGE_ADMISSION_TRIPLES = frozenset(
     ("foundation", skill, effect)
@@ -3825,11 +3826,15 @@ class _FoundationSelectorSpec:
         self.assertIsInstance(review, tuple)
         self.assertEqual(tuple(sorted(set(primary))), primary)
         self.assertEqual(tuple(sorted(set(review))), review)
-        self.assertEqual(25, len(primary))
+        self.assertEqual(26, len(primary))
         self.assertIn(EXPANDED_PRIMARY, primary)
-        self.assertEqual(10, len(review))
-        primary_grammar = _lf_grammar(name for name in primary if name != EXPANDED_PRIMARY)
-        review_grammar = _lf_grammar(review)
+        self.assertIn(GUIDANCE_OWNER, primary)
+        self.assertEqual(11, len(review))
+        self.assertIn(GUIDANCE_OWNER, review)
+        primary_grammar = _lf_grammar(
+            name for name in primary if name not in (EXPANDED_PRIMARY, GUIDANCE_OWNER)
+        )
+        review_grammar = _lf_grammar(name for name in review if name != GUIDANCE_OWNER)
         self.assertEqual(630, len(primary_grammar))
         self.assertEqual(244, len(review_grammar))
         self.assertEqual(PRIMARY_SKILL_DIGEST, _sha256(primary_grammar))
@@ -3871,6 +3876,7 @@ class _FoundationSelectorSpec:
             (layer, skill, effect)
             for layer, names, effects in (
                 ("professional", (EXPANDED_PRIMARY,), PROFESSIONAL_EFFECTS),
+                ("professional", (GUIDANCE_OWNER,), PROFESSIONAL_EFFECTS[1:]),
                 ("foundation", EXPANDED_FOUNDATIONS, FOUNDATION_EFFECTS),
                 ("domain", EXPANDED_DOMAINS, DOMAIN_EFFECTS),
             )
@@ -6629,7 +6635,7 @@ class _FoundationSelectorSpec:
         }
         self.assertEqual(
             {
-                "professional": 110,
+                "professional": 114,
                 "special": 16,
                 "pre-f03-ordinary": 76,
                 "f03": 28,
@@ -7082,8 +7088,14 @@ class LanguageAuthorizationTests(unittest.TestCase):
                 if owner in {"change-documentation-gate", "delivery-release-gate"}:
                     self.assertTrue(coding.isdisjoint(visible))
                     continue
-                self.assertTrue(coding <= visible, sorted(coding - visible))
-                for name in coding:
+                if owner == GUIDANCE_OWNER:
+                    # Project guidance traces dependencies but does not implement code.
+                    required = {"repository-impact-inspection"}
+                    self.assertEqual(required, visible)
+                else:
+                    required = coding
+                    self.assertTrue(coding <= visible, sorted(coding - visible))
+                for name in required:
                     records = partitions[f"{owner}/{name}.json"]["reference_records"]
                     self.assertTrue(any(role in entry["required_by"] for entry in records))
                 unresolved = VALIDATION.layer3_selector_runtime_projection(

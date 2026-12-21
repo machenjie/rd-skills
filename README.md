@@ -17,7 +17,7 @@ From your project directory, use Node.js and `npx` to choose Skills and a coding
 npx skills add machenjie/rd-skills
 ```
 
-Choose just the Skills you need. Each of the 26 Professional Skills includes
+Choose just the Skills you need. Each of the 27 Professional Skills includes
 its own role prompts and supporting material. Your AI can use one directly or
 combine several. The optional `engineering-control-plane` Skill coordinates
 work when you invoke it. With permission to use subagents, it dispatches
@@ -41,6 +41,10 @@ npx skills add machenjie/rd-skills --skill '*' --agent codex -y
 
 See [Quickstart](docs/QUICKSTART.md) for individual Skills, user scope,
 verification, and the optional Python installer.
+
+For project-owned agent instructions and local Skills, see
+[maintaining project guidance](docs/USAGE.md#maintain-project-agent-guidance).
+Ordinary development can use the resulting guidance directly.
 
 ## First task
 

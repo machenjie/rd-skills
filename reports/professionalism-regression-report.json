@@ -8,17 +8,20 @@
   "baseline_comparison": "not-numerically-comparable",
   "evidence_scope": "deterministic-fixtures",
   "content_audit_summary": {
-    "skill_detector_fingerprint": "1837bee7b9aa1d3dff02cbaba4a13bbc2350f0a962c8ac7adc633457bef20998",
+    "skill_detector_fingerprint": "9da4a0d6498ac6e6f6080a23ef0258d0af3adb403fce3ddf16fb45203eb0b11c",
     "audit_gate_status": {
       "selected_gate": "authoring",
       "authoring": "pass",
-      "formal_release": "pass"
+      "formal_release": "blocked"
     },
     "semantic_disposition_application": {
-      "status": "current",
-      "error": null
+      "status": "invalid",
+      "error": {
+        "id": "semantic-decision-application-invalid",
+        "message": "semantic fixed detector contract is stale"
+      }
     },
-    "content_review_density_candidates": 25,
+    "content_review_density_candidates": 26,
     "content_tighten_candidates": 7,
     "content_blockers": 0,
     "weak_front_loaded_skills": 0,
@@ -28,7 +31,7 @@
     "review_states": {
       "KEEP": 40,
       "KEEP_WITH_ADVISORY": 12,
-      "REVIEW_CONTEXT": 3,
+      "REVIEW_CONTEXT": 4,
       "REVIEW_READABILITY": 141,
       "TIGHTEN_BODY": 7
     },
@@ -39,7 +42,7 @@
       "ai_readability_review_as_complex": 148,
       "ai_readability_tighten": 7,
       "classification_block": 0,
-      "classification_review_density": 25,
+      "classification_review_density": 26,
       "classification_tighten_body": 7,
       "control_boilerplate_risk": 0,
       "description_authoring_advisory": 19,
@@ -53,8 +56,8 @@
     "source": "skill-content-audit.json#ai_readability",
     "readiness_scope": "agent-facing-ai-readability",
     "schema_version": 2,
-    "source_fingerprint": "a9f5311747197903328aae7a420f99ab9dfb4b16497d76b5606e92f5317d98a7",
-    "source_fingerprint_document_count": 1072,
+    "source_fingerprint": "95d54eec2a0250f28a459627d303656cce327bb914f18215abafb84dd6095e21",
+    "source_fingerprint_document_count": 1078,
     "contract": {
       "bullet_decision_max": 1,
       "complex_target_words": 32,
@@ -63,7 +66,7 @@
       "ordinary_target_words": 24,
       "schema_version": 2
     },
-    "documents": 1072,
+    "documents": 1078,
     "advisory_documents": 310,
     "review_as_complex_sentences": 668,
     "tighten_sentences": 7,
@@ -156,7 +159,7 @@
       "professional-reference": {
         "advisory_documents": 39,
         "compound_bullets": 0,
-        "documents": 118,
+        "documents": 122,
         "hard_fail_sentences": 0,
         "review_as_complex_sentences": 77,
         "tighten_sentences": 1
@@ -164,7 +167,7 @@
       "professional-skill-body": {
         "advisory_documents": 2,
         "compound_bullets": 0,
-        "documents": 26,
+        "documents": 27,
         "hard_fail_sentences": 0,
         "review_as_complex_sentences": 2,
         "tighten_sentences": 0
@@ -172,7 +175,7 @@
       "professional-skill-description": {
         "advisory_documents": 3,
         "compound_bullets": 0,
-        "documents": 26,
+        "documents": 27,
         "hard_fail_sentences": 0,
         "review_as_complex_sentences": 3,
         "tighten_sentences": 0
@@ -187,11 +190,11 @@
     "decision_item_limit": 15,
     "effective_preface_schema_version": 3,
     "strict_ready_basis": "reference-strict-v4",
-    "source_fingerprint": "6a613ab339bd35c9bf96fcd4693afdd7ae3daabd1809a23ec09304d18b1993f3",
-    "source_fingerprint_document_count": 1050,
-    "indexed_references": 659,
-    "existing_indexed_references": 659,
-    "physical_markdown_references": 660,
+    "source_fingerprint": "2947e4804a5d71c5ecc7a29ad350cb05233139144d42957249d8f770d0b30f53",
+    "source_fingerprint_document_count": 1056,
+    "indexed_references": 663,
+    "existing_indexed_references": 663,
+    "physical_markdown_references": 664,
     "missing_indexed_references": 0,
     "non_template_orphan_references": 0,
     "missing_h1_references": 0,
@@ -200,14 +203,14 @@
     "template_assets": 9,
     "template_multiple_h1_references": 0,
     "unindexed_template_assets": 1,
-    "missing_reference_type_prefaces": 637,
-    "missing_load_when_prefaces": 601,
-    "missing_do_not_load_when_prefaces": 601,
-    "effective_reference_types": 659,
-    "effective_load_when": 659,
-    "effective_do_not_load_when": 659,
-    "effective_required_by": 659,
-    "effective_required_output": 659,
+    "missing_reference_type_prefaces": 641,
+    "missing_load_when_prefaces": 605,
+    "missing_do_not_load_when_prefaces": 605,
+    "effective_reference_types": 663,
+    "effective_load_when": 663,
+    "effective_do_not_load_when": 663,
+    "effective_required_by": 663,
+    "effective_required_output": 663,
     "missing_effective_reference_types": 0,
     "missing_effective_load_when": 0,
     "missing_effective_do_not_load_when": 0,
@@ -226,8 +229,8 @@
       "exact_normalized_duplicate_block",
       "templated_block_candidate"
     ],
-    "semantic_raw_candidates": 760,
-    "semantic_detector_downgraded_candidates": 657,
+    "semantic_raw_candidates": 763,
+    "semantic_detector_downgraded_candidates": 660,
     "semantic_untriaged_candidates": 0,
     "semantic_needs_confirmation_candidates": 0,
     "semantic_rewrite_candidates": 0,
@@ -253,9 +256,9 @@
     "source": "skill-content-audit.json#root_content",
     "readiness_scope": "agent-facing-root-content",
     "strict_ready_basis": "root-strict-v5",
-    "source_fingerprint": "33a5b7f53993562b534492d8d57973e368606f4feb7c78764e562fd1c2a7eed3",
-    "source_fingerprint_document_count": 412,
-    "agent_facing_root_documents": 412,
+    "source_fingerprint": "5de9579d89757c7d05255ef2ca2bfd84dc94a14eccfe52ced40bb6f57d8aa3d2",
+    "source_fingerprint_document_count": 414,
+    "agent_facing_root_documents": 414,
     "foundation_compact_capabilities": 135,
     "foundation_complex_capabilities": 22,
     "foundation_over_target_words": 31,
@@ -272,10 +275,10 @@
     "foundation_tutorial_density": 0,
     "foundation_low_decision_density": 0,
     "content_keep": 171,
-    "content_review_density": 25,
+    "content_review_density": 26,
     "content_tighten_body": 7,
     "content_blockers": 0,
-    "professional_over_target_words": 1,
+    "professional_over_target_words": 2,
     "professional_over_hard_words": 0,
     "professional_over_target_tokens": 0,
     "professional_over_hard_tokens": 0,
@@ -312,7 +315,7 @@
     "schema_version": 10,
     "reference": {
       "scope": "reference-content",
-      "source_fingerprint": "6a613ab339bd35c9bf96fcd4693afdd7ae3daabd1809a23ec09304d18b1993f3",
+      "source_fingerprint": "2947e4804a5d71c5ecc7a29ad350cb05233139144d42957249d8f770d0b30f53",
       "strict_ready_basis": "reference-strict-v4",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -320,7 +323,7 @@
     },
     "root": {
       "scope": "agent-facing-root-content",
-      "source_fingerprint": "33a5b7f53993562b534492d8d57973e368606f4feb7c78764e562fd1c2a7eed3",
+      "source_fingerprint": "5de9579d89757c7d05255ef2ca2bfd84dc94a14eccfe52ced40bb6f57d8aa3d2",
       "strict_ready_basis": "root-strict-v5",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -340,7 +343,7 @@
         "attestation_status": "panel-majority-stale",
         "attestation_source": "config/professionalism-release-review.yaml#readability_review_attestation",
         "attestation_schema_version": 5,
-        "attestation_config_fingerprint": "98ed45fbfe0b03aa707f174b6d63aa1d9717269ef099d0e28b897687495d74db",
+        "attestation_config_fingerprint": "1c4dffbd8ba702ddea40f154a8019957f32ceab636a7ba3825580d3c36f20952",
         "source_fingerprints": {
           "actionability_detector_contract": null,
           "readability_detector_contract": null,
@@ -349,7 +352,7 @@
         "current_source_fingerprints": {
           "actionability_detector_contract": "22966f0ba1ebcd8146ee238e0c2bc79c03a064efd56dcfff8c7eb89d82f9a105",
           "readability_detector_contract": "f224da76c77a25ed73086603711647c0d728bbab7669870224a7031f3a6cca4f",
-          "readability_target_manifest": "a42b7f4f359db6472877b6e7f735cd9eadbeb89ea6d14f9d866e9a88fccf220e"
+          "readability_target_manifest": "4a2bacc7ba2e87eaf6c1cef0c571e99d8eab0076095d20da29e16738ac27c927"
         },
         "attested_by": null,
         "attested_on": null,
@@ -366,7 +369,7 @@
         "readability_dispositions": [],
         "actionability_dispositions": [],
         "panel_artifact_schema_version": null,
-        "required_density_disposition_count": 32,
+        "required_density_disposition_count": 33,
         "applied_density_disposition_count": 0,
         "required_readability_disposition_count": 310,
         "applied_readability_disposition_count": 0,
@@ -391,14 +394,14 @@
         "attestation_status": "panel-majority-stale",
         "attestation_source": "config/professionalism-release-review.yaml#professional_completeness_review_attestation",
         "attestation_schema_version": 5,
-        "attestation_config_fingerprint": "98ed45fbfe0b03aa707f174b6d63aa1d9717269ef099d0e28b897687495d74db",
+        "attestation_config_fingerprint": "1c4dffbd8ba702ddea40f154a8019957f32ceab636a7ba3825580d3c36f20952",
         "source_fingerprints": {},
         "current_source_fingerprints": {},
         "attested_by": null,
         "attested_on": null,
         "evidence": [],
         "limitations": [
-          "A canonical compact attestation is current only when strict target-local validation accepts all 203 non-Control Skill packages with zero professional corrections or unresolved professional disagreements.",
+          "A canonical compact attestation is current only when strict target-local validation accepts all 204 non-Control Skill packages with zero professional corrections or unresolved professional disagreements.",
           "Reviewer declarations are static. They do not prove identity, qualifications, or experience.",
           "Static panel evidence does not prove real-host Profile startup, wall-clock performance, provider behavior, production accuracy, or installed user experience.",
           "Canonical byte proxies do not prove actual token use, reviewer effort, or latency.",
@@ -433,7 +436,7 @@
         },
         "review_cost_current": false,
         "review_cost": null,
-        "required_target_count": 203,
+        "required_target_count": 204,
         "fresh_target_count": 0,
         "carried_forward_target_count": 0,
         "applied_target_count": 0,
@@ -465,7 +468,7 @@
     "required_skill_count": 10,
     "pass_count": 10,
     "fail_count": 0,
-    "not_required_count": 194,
+    "not_required_count": 195,
     "failing_skills": [],
     "status": "pass"
   },
@@ -481,32 +484,32 @@
     "status": "pass",
     "unchanged": {
       "fresh_target_count": 0,
-      "carried_forward_target_count": 203,
+      "carried_forward_target_count": 204,
       "input_ratio_ppm": 0
     },
     "routing_neutral_isolated_material_binding_sensitivity": {
-      "case_count": 203,
-      "full_rereview_deduplicated_capsule_input_bytes_proxy": 134106129,
+      "case_count": 204,
+      "full_rereview_deduplicated_capsule_input_bytes_proxy": 135278493,
       "fresh_target_count": {
         "min": 2,
-        "sum": 2696,
-        "mean_milli": 13280,
+        "sum": 2707,
+        "mean_milli": 13269,
         "p95": 27,
         "max": 48
       },
       "input_ratio_ppm": {
-        "min": 32991,
-        "sum": 24813351,
-        "mean": 122233,
-        "p95": 211450,
-        "max": 320575
+        "min": 29055,
+        "sum": 24745672,
+        "mean": 121302,
+        "p95": 210173,
+        "max": 318795
       },
       "named_isolated_case": {
         "skill_id": "acceptance-criteria-builder",
         "fresh_target_count": 4,
-        "carried_forward_target_count": 199,
-        "canonical_capsule_input_bytes_proxy": 6665535,
-        "input_ratio_ppm": 49703
+        "carried_forward_target_count": 200,
+        "canonical_capsule_input_bytes_proxy": 6684963,
+        "input_ratio_ppm": 49416
       }
     },
     "representative_routing_adjacency_mutation": {
@@ -514,14 +517,14 @@
       "fresh_target_ids": [
         "acceptance-criteria-builder"
       ],
-      "carried_forward_target_count": 202,
+      "carried_forward_target_count": 203,
       "reason_codes": [
         "review-unit-binding-changed"
       ],
       "cost_threshold_applied": false
     },
     "review_contract_change": {
-      "fresh_target_count": 203,
+      "fresh_target_count": 204,
       "carried_forward_target_count": 0,
       "input_ratio_ppm": 1000000
     },
@@ -547,6 +550,12 @@
       "severity": "error"
     },
     {
+      "category": "semantic-disposition-application-release-gate",
+      "target": "skill-content-audit.json#semantic_disposition_application",
+      "message": "semantic-decision-application-invalid: semantic fixed detector contract is stale",
+      "severity": "error"
+    },
+    {
       "category": "readability-review-release-gate",
       "target": "config/professionalism-release-review.yaml#readability_review_attestation",
       "message": "formal release requires a checked-in three-expert majority readability and actionability review over current Root, Reference, AI-readability, and Skill-detector fingerprints with no tracked tightening, unresolved detector false positives, or rewrite-required decisions; status=panel-majority-stale; tracked_tightening_count=None; detector_false_positive_count=None; rewrite_required_count=None",
@@ -555,7 +564,7 @@
     {
       "category": "professional-completeness-review-release-gate",
       "target": "config/professionalism-release-review.yaml#professional_completeness_review_attestation",
-      "message": "formal release requires a checked-in schema-3 Professional Completeness round with exact package carry-forward, current review contract, plan, bindings, provenance, chain head, and review-cost evidence; every fresh Skill needs two qualified domain reviewers and one architecture reviewer, and all 203 effective packages need source evidence, no required corrections, and no unresolved domain-critical disagreement; status=panel-majority-stale; applied_target_count=0; evidence_contract_satisfied=False; correction_count=None; unresolved_professional_disagreement_count=None; professional_review_cost_fixture_status=pass",
+      "message": "formal release requires a checked-in schema-3 Professional Completeness round with exact package carry-forward, current review contract, plan, bindings, provenance, chain head, and review-cost evidence; every fresh Skill needs two qualified domain reviewers and one architecture reviewer, and all 204 effective packages need source evidence, no required corrections, and no unresolved domain-critical disagreement; status=panel-majority-stale; applied_target_count=0; evidence_contract_satisfied=False; correction_count=None; unresolved_professional_disagreement_count=None; professional_review_cost_fixture_status=pass",
       "severity": "error"
     }
   ],
@@ -563,19 +572,19 @@
     {
       "category": "content-efficiency-advisory",
       "target": "skill-content-audit.json",
-      "message": "actionable_duplicate_line_count=9, content_review_density_candidates=25, content_tighten_candidates=7, description_recommended_over_budget_count=15",
+      "message": "actionable_duplicate_line_count=9, content_review_density_candidates=26, content_tighten_candidates=7, description_recommended_over_budget_count=15",
       "severity": "warning"
     },
     {
       "category": "skill-review-state-advisory",
       "target": "skill-content-audit.json",
-      "message": "KEEP_WITH_ADVISORY=12, REVIEW_CONTEXT=3, REVIEW_READABILITY=141, TIGHTEN_BODY=7",
+      "message": "KEEP_WITH_ADVISORY=12, REVIEW_CONTEXT=4, REVIEW_READABILITY=141, TIGHTEN_BODY=7",
       "severity": "warning"
     },
     {
       "category": "root-content-efficiency-advisory",
       "target": "skill-content-audit.json#root_content",
-      "message": "foundation_over_target_words=31, professional_over_target_words=1, content_review_density=25, content_tighten_body=7",
+      "message": "foundation_over_target_words=31, professional_over_target_words=2, content_review_density=26, content_tighten_body=7",
       "severity": "warning"
     },
     {
@@ -586,8 +595,8 @@
     }
   ],
   "summary": {
-    "skills_checked": 204,
-    "professional_skills_checked": 26,
+    "skills_checked": 205,
+    "professional_skills_checked": 27,
     "benchmark_cases_checked": 46,
     "benchmark_comparisons_passed": 46,
     "promoted_samples_checked": 2,
@@ -595,7 +604,7 @@
     "coverage_gate_passes": 10,
     "coverage_gate_failures": 0,
     "blocker_count": 0,
-    "release_blocker_count": 3,
+    "release_blocker_count": 4,
     "advisory_count": 4
   },
   "limitations": [
@@ -606,6 +615,7 @@
     "reference_content_summary.strict_ready is Reference-only and preserves the reference-strict-v4 contract; it does not attest Root content or expert review.",
     "Root strict readiness is recomputed from fresh agent-facing Root source and blocks the authoring gate when its strict structural or semantic contract fails.",
     "AI-readability uses one three-reviewer full-coverage panel; Professional Completeness uses a separate per-Skill qualified reviewer pool with domain-critical fail-closed decisions. Neither axis can substitute for the other, and pending or stale evidence does not redefine the authoring gate.",
-    "Coverage gates are recomputed from deterministic routing, captured benchmark, and captured pressure fixtures; they do not prove live-agent behavior."
+    "Coverage gates are recomputed from deterministic routing, captured benchmark, and captured pressure fixtures; they do not prove live-agent behavior.",
+    "Formal release remains blocked: semantic-decision-application-invalid: semantic fixed detector contract is stale"
   ]
 }

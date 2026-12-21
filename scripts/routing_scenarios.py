@@ -97,6 +97,8 @@ AUTHORING_PRIMARY_ROWS = (
     ('active multi-responder incident command mitigation coordination communications or handoff', 'analysis-agent', 'incident-response-coordinator', 'reliability-observability-gate'),
     ('logging implementation', 'task-agent', 'logging-design-gate', 'logging-design-gate'),
     ('explicit release rollout or rollback plan analysis', 'analysis-agent', 'delivery-release-gate', 'delivery-release-gate'),
+    ('create migrate or maintain project agent instructions or project Skills', 'task-agent', 'maintain-project-guidance', 'maintain-project-guidance'),
+    ('audit project agent instructions or project Skills', 'review-agent', 'maintain-project-guidance', 'maintain-project-guidance'),
     ('documentation implementation', 'task-agent', 'change-documentation-gate', 'change-documentation-gate'),
     ('bounded fixed-commit or current-code snapshot audit', 'review-agent', 'ai-code-review-refactor', 'ai-code-review-refactor'),
 )

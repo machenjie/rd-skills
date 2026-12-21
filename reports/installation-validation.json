@@ -8,17 +8,17 @@
     "Static prompt and local lifecycle checks do not prove real-host accuracy or the installed user experience."
   ],
   "measurement_scope": "built Skill roots, role prompt templates, OpenAI Skill zips, and local install lifecycle",
-  "runtime_top_level_skill_count": 27,
+  "runtime_top_level_skill_count": 28,
   "schema_version": 2,
   "status": "pass",
   "summary": {
-    "built_skill_directories": 324,
+    "built_skill_directories": 336,
     "error_count": 0,
     "legacy_profile_migrations": 3,
     "obsolete_runtime_artifacts": 0,
-    "role_prompt_files": 492,
+    "role_prompt_files": 516,
     "role_prompt_roots": 12,
     "skill_roots": 12,
-    "zip_count": 27
+    "zip_count": 28
   }
 }

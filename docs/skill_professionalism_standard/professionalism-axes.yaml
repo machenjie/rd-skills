@@ -183,6 +183,14 @@ items:
       - behavior preservation
       - generated test quality
       - repair and re review evidence
+  maintain-project-guidance:
+    axes:
+      - project instruction authority and module scope
+      - independent acceptance and error prevention
+      - project Skill selection and exclusions
+      - executor reachability and proof limits
+      - exception expiry and recovery
+      - guidance preservation or change
   change-documentation-gate:
     axes:
       - affected documentation inventory

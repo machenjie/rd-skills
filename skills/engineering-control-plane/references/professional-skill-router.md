@@ -1,5 +1,5 @@
 # Professional Skill Router
-Choose one Primary Professional by requested outcome and behavior owner. Implementation requests start with Task, including bounded owner and test discovery. Language, inventory and adjacent modules do not determine ownership.
+Choose one Primary Professional by requested outcome and behavior owner. Implementation requests start with Task, including bounded owner and test discovery. Language, inventory and adjacent modules do not determine ownership. Choose project guidance for maintaining instructions or Skills that future project agents consume. Following them, writing ordinary docs, changing CI or developing rd-skills itself stays with the existing owner.
 Quality owns standalone tests, proof, validation infrastructure and strategy. Implementation owners test their changes. Integration owns shared contracts or delivery between runtime components or providers. Joining worker results stays with the designated integrator.
 Main selects expertise for this Primary under the control prompt's assignment and Reference rules. Load only its generated `references/runtime/selector.json` when Layer 3 is unresolved. Select needed Layer 3 by positive evidence and anti-triggers. Validate each selected item against the Professional, selected role, and reciprocal Domain authorization. When selecting expertise, never truncate an invalid selection or load the full Foundation/Domain catalog.
 Check concrete risks before affected decisions, including compatibility, concurrency, transactions and recovery. Load to verify or challenge a choice even if it stands. Familiarity cannot waive a required check. Skip duplicates and speculative associations. Knowledge adds no requirements. Update only affected selections on new evidence. Correct locator errors against the current selection.
@@ -41,6 +41,8 @@ The Review column suggests expertise. It creates no review obligation. For a req
 | logging implementation | task-agent | logging-design-gate | logging-design-gate |
 | release implementation | task-agent | delivery-release-gate | delivery-release-gate |
 | explicit release rollout or rollback plan analysis | analysis-agent | delivery-release-gate | delivery-release-gate |
+| create migrate or maintain project agent instructions or project Skills | task-agent | maintain-project-guidance | maintain-project-guidance |
+| audit project agent instructions or project Skills | review-agent | maintain-project-guidance | maintain-project-guidance |
 | documentation implementation | task-agent | change-documentation-gate | change-documentation-gate |
 | bounded fixed-commit or current-code snapshot audit | review-agent | ai-code-review-refactor | ai-code-review-refactor |
 | general diff review | review-agent | ai-code-review-refactor | ai-code-review-refactor |

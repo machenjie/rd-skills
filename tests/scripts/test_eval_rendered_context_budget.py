@@ -102,7 +102,7 @@ def _build_runtime_subject(subject: Path) -> None:
         AGENT_SKILL_ROOTS=tuple(rebased(path) for path in BUILD.AGENT_SKILL_ROOTS),
     ):
         result = BUILD.build_profile(BUILD.RUNTIME_PROFILE)
-    if result["top_level_count"] != 27 or {p.stem for p in (subject / "dist/universal/skills/recommended/engineering-control-plane/references").glob("*-agent.md")} != {"main-control-agent"}:
+    if result["top_level_count"] != 28 or {p.stem for p in (subject / "dist/universal/skills/recommended/engineering-control-plane/references").glob("*-agent.md")} != {"main-control-agent"}:
         raise AssertionError(f"temporary Runtime build is incomplete: {result}")
 
 

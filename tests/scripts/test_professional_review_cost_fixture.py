@@ -248,7 +248,7 @@ class ProfessionalReviewCostFixtureTests(unittest.TestCase):
             set(sensitivity),
         )
         self.assertEqual(PANEL.PROFESSIONAL_PACKAGE_COUNT, sensitivity["case_count"])
-        self.assertEqual(203, REGRESSION.expert_panel.PROFESSIONAL_PACKAGE_COUNT)
+        self.assertEqual(204, REGRESSION.expert_panel.PROFESSIONAL_PACKAGE_COUNT)
         within_ceilings = all((
             sensitivity["fresh_target_count"]["max"]
             <= thresholds["maximum_fresh_target_count"],

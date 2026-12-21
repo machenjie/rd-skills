@@ -519,17 +519,17 @@
   ],
   "command_execution_count": 31,
   "contract_errors": [],
-  "contract_sha256": "ac393966d98dd53634b84353bd11c26b17edd4a5a4a2e3bc2786d66ce367d439",
+  "contract_sha256": "c9dc16c4b6d5191b272c350135ea89e7af0b6b6aad663578181151e18b0bc504",
   "contract_source": "src/control-model/core-contracts.json",
   "formal_principles_status": "blocked",
   "input_tree": {
     "post": {
-      "file_count": 5718,
-      "sha256": "75689ee0f2ce367fdc86efbeacc8014325b60c80685ae70830d15195edd049f1"
+      "file_count": 5739,
+      "sha256": "d1280b58f5e9edd9411f4e52c2867a97de80027dae447ae6fcd01096850bd787"
     },
     "pre": {
-      "file_count": 5718,
-      "sha256": "75689ee0f2ce367fdc86efbeacc8014325b60c80685ae70830d15195edd049f1"
+      "file_count": 5739,
+      "sha256": "d1280b58f5e9edd9411f4e52c2867a97de80027dae447ae6fcd01096850bd787"
     },
     "unchanged": true
   },
@@ -912,7 +912,7 @@
         },
         {
           "actual_metadata": {
-            "length": 4,
+            "length": 7,
             "type": "string"
           },
           "expected": "pass",
@@ -920,7 +920,7 @@
           "pointer": "/gate_status/formal_release/status",
           "resolution_status": "resolved",
           "source": "reports/skill-content-audit.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
@@ -932,11 +932,11 @@
           "pointer": "/semantic_disposition_application/status",
           "resolution_status": "resolved",
           "source": "reports/skill-content-audit.json",
-          "status": "pass"
+          "status": "fail"
         }
       ],
       "producer": "audit-skill-content",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "capabilities": [
@@ -3208,7 +3208,7 @@
         },
         {
           "actual_metadata": null,
-          "expected": 203,
+          "expected": 204,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/qualification_summary/covered_target_count",
           "resolution_status": "pointer-error",
@@ -3235,7 +3235,7 @@
         },
         {
           "actual_metadata": null,
-          "expected": 6090,
+          "expected": 6120,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/evidence_summary/criterion_result_count",
           "resolution_status": "pointer-error",
@@ -3246,7 +3246,7 @@
           "actual_metadata": {
             "type": "integer"
           },
-          "expected": 203,
+          "expected": 204,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/required_target_count",
           "resolution_status": "resolved",
@@ -3257,7 +3257,7 @@
           "actual_metadata": {
             "type": "integer"
           },
-          "expected": 203,
+          "expected": 204,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/applied_target_count",
           "resolution_status": "resolved",
@@ -3268,7 +3268,7 @@
           "actual_metadata": {
             "type": "null"
           },
-          "expected": 203,
+          "expected": 204,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/accepted_current_count",
           "resolution_status": "resolved",
@@ -3347,7 +3347,7 @@
           "actual_metadata": {
             "type": "integer"
           },
-          "expected": 203,
+          "expected": 204,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/required_target_count",
           "resolution_status": "resolved",
@@ -3367,7 +3367,7 @@
         },
         {
           "actual_metadata": null,
-          "expected": 609,
+          "expected": 612,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/review_cost/effective_vote_count",
           "resolution_status": "pointer-error",
@@ -3376,7 +3376,7 @@
         },
         {
           "actual_metadata": null,
-          "expected": 6090,
+          "expected": 6120,
           "operator": "equals",
           "pointer": "/content_readiness/expert/professional_completeness/review_cost/effective_criterion_result_count",
           "resolution_status": "pointer-error",
@@ -3399,7 +3399,7 @@
           "actual_metadata": {
             "type": "integer"
           },
-          "expected": 203,
+          "expected": 204,
           "operator": "equals",
           "pointer": "/professional_review_cost_fixtures/routing_neutral_isolated_material_binding_sensitivity/case_count",
           "resolution_status": "resolved",

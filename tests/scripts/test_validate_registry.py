@@ -194,7 +194,8 @@ class FoundationOwnershipRegistryTests(unittest.TestCase):
             for entry in self.professional
             if "review-agent" in entry["role_support"]
         }
-        self.assertEqual(10, len(expected))
+        self.assertEqual(11, len(expected))
+        self.assertIn("maintain-project-guidance", expected)
         self.assertEqual(expected, set(selector(self.professional)))
 
         future = copy.deepcopy(self.professional)

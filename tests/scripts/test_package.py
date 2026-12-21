@@ -167,7 +167,7 @@ class PackageSafetyTests(unittest.TestCase):
                 for path in (ROOT / relative).glob("*/SKILL.md")
                 if not path.parent.name.startswith("_")
             }
-            self.assertEqual(27, len(expected_names))
+            self.assertEqual(28, len(expected_names))
             self.assertEqual(len(expected_names), PACKAGE.package_profile())
             self.assertEqual(
                 expected_names,

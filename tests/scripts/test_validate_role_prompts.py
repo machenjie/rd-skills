@@ -91,7 +91,7 @@ class RolePromptTests(unittest.TestCase):
         delivery = role_prompt_delivery()
         self.assertEqual(distribution.NAMES, set(delivery))
         self.assertEqual(("main-control-agent",), delivery[validator.CONTROL])
-        self.assertEqual(41, sum(map(len, delivery.values())))
+        self.assertEqual(43, sum(map(len, delivery.values())))
         for name, roles in delivery.items():
             root = ROOT / "skills" / name
             files = {p.relative_to(root).as_posix(): p.read_bytes()
@@ -167,7 +167,7 @@ class RolePromptTests(unittest.TestCase):
 class DistributionTests(unittest.TestCase):
     def test_exact_public_names_and_no_nested_entrypoints(self):
         root = ROOT / "skills"
-        self.assertEqual(27, len(distribution.NAMES))
+        self.assertEqual(28, len(distribution.NAMES))
         self.assertEqual(
             {root / name / "SKILL.md" for name in distribution.NAMES},
             set(root.rglob("SKILL.md")),

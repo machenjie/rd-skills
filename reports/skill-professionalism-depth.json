@@ -124,6 +124,7 @@
       "logging-error-handling",
       "low-level-systems-extension",
       "macos-platform-extension",
+      "maintain-project-guidance",
       "message-queue-design",
       "microservice-splitting",
       "minimal-correct-implementation",
@@ -567,6 +568,9 @@
         "full-evaluation"
       ],
       "macos-platform-extension": [
+        "full-evaluation"
+      ],
+      "maintain-project-guidance": [
         "full-evaluation"
       ],
       "message-queue-design": [
@@ -1097,6 +1101,16 @@
       "decision_rule_count": 5,
       "gotcha_count": 3,
       "line_count": 66
+    },
+    {
+      "name": "maintain-project-guidance",
+      "kind": "professional",
+      "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 10,
+      "gotcha_count": 1,
+      "line_count": 76
     },
     {
       "name": "requirement-clarification",

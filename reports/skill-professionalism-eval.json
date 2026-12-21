@@ -125,6 +125,7 @@
       "logging-error-handling",
       "low-level-systems-extension",
       "macos-platform-extension",
+      "maintain-project-guidance",
       "message-queue-design",
       "microservice-splitting",
       "minimal-correct-implementation",
@@ -570,6 +571,9 @@
       "macos-platform-extension": [
         "full-evaluation"
       ],
+      "maintain-project-guidance": [
+        "full-evaluation"
+      ],
       "message-queue-design": [
         "full-evaluation"
       ],
@@ -831,10 +835,10 @@
     "Scores measure source and registry completeness, not engineering accuracy.",
     "Efficiency and adoption thresholds are not evaluated by this command."
   ],
-  "skills_checked": 204,
+  "skills_checked": 205,
   "counts_by_kind": {
     "control": 1,
-    "professional": 26,
+    "professional": 27,
     "foundation": 157,
     "domain": 20
   },
@@ -842,7 +846,7 @@
   "warning_count": 0,
   "professional_review_expertise": {
     "selector": "professional-skills.yaml role_support contains review-agent",
-    "covered_skill_count": 10,
+    "covered_skill_count": 11,
     "covered_skill_ids": [
       "high-risk-design-review",
       "engineering-artifact-review",
@@ -853,7 +857,8 @@
       "logging-design-gate",
       "delivery-release-gate",
       "ai-code-review-refactor",
-      "change-documentation-gate"
+      "change-documentation-gate",
+      "maintain-project-guidance"
     ]
   },
   "errors": [],
@@ -2658,6 +2663,53 @@
       "gotcha_count": 3,
       "reference_count": 1,
       "routing_coverage_count": 9,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "maintain-project-guidance",
+      "kind": "professional",
+      "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "create, migrate or maintain project agent instructions or local Skills",
+        "audit effective guidance for future project executors"
+      ],
+      "anti_trigger_signals": [
+        "following guidance during implementation",
+        "ordinary documentation or CI changes",
+        "development of the maintenance package itself"
+      ],
+      "layer3_candidates": [
+        "repository-impact-inspection"
+      ],
+      "line_count": 76,
+      "decision_rule_count": 10,
+      "gotcha_count": 1,
+      "reference_count": 4,
+      "routing_coverage_count": 2,
       "benchmark_coverage_count": 0
     },
     {

@@ -253,7 +253,7 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                 )
                 self.assertNotIn(source_path, checked_paths)
                 checked_paths.add(source_path)
-        self.assertEqual(204, len(checked_paths))
+        self.assertEqual(205, len(checked_paths))
         self.assertEqual(
             {
                 path
@@ -2074,7 +2074,7 @@ class ReferenceRegistryJitTest(unittest.TestCase):
         self,
     ) -> None:
         registry = load_yaml_file(ROOT / "src/registry/professional-skills.yaml")
-        self.assertEqual(26, len(registry["professional_skills"]))
+        self.assertEqual(27, len(registry["professional_skills"]))
         checked: list[str] = []
         violations: list[tuple[str, str, int]] = []
         for entry in registry["professional_skills"]:

@@ -4329,7 +4329,7 @@ foundation_skills:
         do_not_load_when: "the local owner and adjacent tests fully bound the impact"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
-    used_by: ["engineering-change-analysis", "data-api-contract-changer", "frontend-change-builder", "backend-change-builder", "data-middleware-change-builder", "integration-change-builder", "quality-test-gate", "security-privacy-gate", "reliability-observability-gate", "logging-design-gate", "installed-client-change-builder", "platform-infrastructure-change-builder", "repository-tooling-change-builder", "library-tool-product-builder", "ai-code-review-refactor"]
+    used_by: ["engineering-change-analysis", "data-api-contract-changer", "frontend-change-builder", "backend-change-builder", "data-middleware-change-builder", "integration-change-builder", "quality-test-gate", "security-privacy-gate", "reliability-observability-gate", "logging-design-gate", "installed-client-change-builder", "platform-infrastructure-change-builder", "repository-tooling-change-builder", "library-tool-product-builder", "ai-code-review-refactor", "maintain-project-guidance"]
     group: "repository-intelligence"
     delivery_scope: product
   - name: repeat-failure-analysis

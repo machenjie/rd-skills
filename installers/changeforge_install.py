@@ -37,6 +37,7 @@ RUNTIME_SKILL_COUNT = len(SOURCE_SKILL_INVENTORY["control"]) + len(SOURCE_SKILL_
 CURRENT_RUNTIME_PROFILE_COUNTS = {"recommended": RUNTIME_SKILL_COUNT}
 HISTORICAL_PROFILE_COUNTS = {"recommended": 27, "full": 40, "dev": 190}
 CURRENT_INVENTORY_GENERATION = "runtime-coverage-v1"
+PRE_GUIDANCE_INVENTORY_GENERATION = "runtime-coverage-27"
 PHASE2_INVENTORY_GENERATION = "runtime-26"
 HISTORICAL_INVENTORY_GENERATION = "runtime-27"
 HISTORICAL_RUNTIME_23_PROFILE_COUNTS = {"recommended": 23, "full": 30, "dev": 163}
@@ -1371,6 +1372,15 @@ def _phase2_runtime_26_skill_inventories() -> dict[str, Any]:
     }
 
 
+def _pre_guidance_runtime_fields() -> dict[str, set[str]]:
+    """Exact recommended ownership at fdfcc488, distinct from runtime-27."""
+
+    layers = _phase2_runtime_26_skill_inventories()["layers"]
+    layers["professional"].add("library-tool-product-builder")
+    profiles = {RUNTIME_PROFILE: layers["control"] | layers["professional"]}
+    return _expected_manifest_inventory_fields(layers, profiles, RUNTIME_PROFILE)
+
+
 def _matches_historical_runtime_23_inventory(
     observed_fields: dict[str, set[str]], profile: str,
 ) -> bool:
@@ -1512,8 +1522,15 @@ def classify_installed_manifest(
     if current_fields is not None and observed_fields == current_fields:
         generation = CURRENT_INVENTORY_GENERATION
         expected_skills = current_profiles[profile]
+    elif (
+        profile == RUNTIME_PROFILE
+        and all(isinstance(manifest.get(field), list) for field in inventory_fields)
+        and observed_fields == _pre_guidance_runtime_fields()
+    ):
+        generation = PRE_GUIDANCE_INVENTORY_GENERATION
+        expected_skills = observed_fields["installed_skills"]
     elif agent == "antigravity":
-        raise InstallError("Antigravity requires the current Runtime inventory")
+        raise InstallError("Antigravity requires the current Runtime inventory or its exact predecessor")
     elif _matches_historical_runtime_23_inventory(observed_fields, profile):
         generation = HISTORICAL_RUNTIME_23_INVENTORY_GENERATION
         expected_skills = observed_fields["installed_skills"]

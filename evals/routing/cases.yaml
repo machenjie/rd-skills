@@ -1539,3 +1539,13 @@ cases:
     prompt: "Implement an accepted standalone Python library change to migrate an empirical approximation to a scientific model with units, conservation and an independent error oracle, preserving the public API."
     domain_transition: {domain: scientific-computing-extension, family: scientific-model-evidence}
     expected: {"path": "direct", "profile": "task-agent", "primary_skill": "library-tool-product-builder", "layer3_skills": ["scientific-computing-extension"], "review_skill": null}
+  - id: maintain-project-guidance-create
+    main_execution: {producer: main-control-agent, task_id: maintain-project-guidance-create}
+    prompt: Create project agent instructions and local Skills for future contributors.
+    excluded_skills: [change-documentation-gate]
+    expected: {path: direct, profile: task-agent, primary_skill: maintain-project-guidance, layer3_skills: [], review_skill: null}
+  - id: maintain-project-guidance-review
+    main_execution: {producer: main-control-agent, task_id: maintain-project-guidance-review}
+    prompt: Audit our project Skills for expired exceptions and unintended activation.
+    excluded_skills: [ai-code-review-refactor]
+    expected: {path: direct, profile: review-agent, primary_skill: maintain-project-guidance, layer3_skills: [], review_skill: maintain-project-guidance}

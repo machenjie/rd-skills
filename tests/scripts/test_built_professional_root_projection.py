@@ -979,7 +979,7 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
             layer: BUILD._load_items(layer, rows)
             for layer, rows in registries.items()
         }
-        self.assertEqual(27, len(BUILD._top_level_items(items)))
+        self.assertEqual(28, len(BUILD._top_level_items(items)))
         for layer, relative in (
             ("control", "src/control-skills"),
             ("professional", "src/professional-skills"),
@@ -1058,7 +1058,7 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
                 any(row["type"] == "index" for row in partition["reference_records"])
             )
         self.assertEqual(
-            203,
+            204,
             sum(len(rows) for layer, rows in items.items() if layer != "control"),
         )
 

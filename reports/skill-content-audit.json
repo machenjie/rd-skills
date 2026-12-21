@@ -143,7 +143,7 @@
       "professional-reference": {
         "advisory_documents": 39,
         "compound_bullets": 0,
-        "documents": 118,
+        "documents": 122,
         "hard_fail_sentences": 0,
         "review_as_complex_sentences": 77,
         "tighten_sentences": 1
@@ -151,7 +151,7 @@
       "professional-skill-body": {
         "advisory_documents": 2,
         "compound_bullets": 0,
-        "documents": 26,
+        "documents": 27,
         "hard_fail_sentences": 0,
         "review_as_complex_sentences": 2,
         "tighten_sentences": 0
@@ -159,7 +159,7 @@
       "professional-skill-description": {
         "advisory_documents": 3,
         "compound_bullets": 0,
-        "documents": 26,
+        "documents": 27,
         "hard_fail_sentences": 0,
         "review_as_complex_sentences": 3,
         "tighten_sentences": 0
@@ -1329,9 +1329,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "96042787068cc861608c66242e86280e6f148fbf9c32480952ad317346ebe162",
+        "content_fingerprint": "91f00486408528316e2a083c792831ff2348b122bf03e4d3623a2f4448067be2",
         "document_context": {
-          "line_count": 77,
+          "line_count": 79,
           "line_offset": 0,
           "lines": [
             {
@@ -1340,7 +1340,7 @@
             },
             {
               "line": 2,
-              "text": "Choose one Primary Professional by requested outcome and behavior owner. Implementation requests start with Task, including bounded owner and test discovery. Language, inventory and adjacent modules do not determine ownership."
+              "text": "Choose one Primary Professional by requested outcome and behavior owner. Implementation requests start with Task, including bounded owner and test discovery. Language, inventory and adjacent modules do not determine ownership. Choose project guidance for maintaining instructions or Skills that future project agents consume. Following them, writing ordinary docs, changing CI or developing rd-skills itself stays with the existing owner."
             },
             {
               "line": 3,
@@ -1508,143 +1508,151 @@
             },
             {
               "line": 44,
-              "text": "| documentation implementation | task-agent | change-documentation-gate | change-documentation-gate |"
+              "text": "| create migrate or maintain project agent instructions or project Skills | task-agent | maintain-project-guidance | maintain-project-guidance |"
             },
             {
               "line": 45,
-              "text": "| bounded fixed-commit or current-code snapshot audit | review-agent | ai-code-review-refactor | ai-code-review-refactor |"
+              "text": "| audit project agent instructions or project Skills | review-agent | maintain-project-guidance | maintain-project-guidance |"
             },
             {
               "line": 46,
-              "text": "| general diff review | review-agent | ai-code-review-refactor | ai-code-review-refactor |"
+              "text": "| documentation implementation | task-agent | change-documentation-gate | change-documentation-gate |"
             },
             {
               "line": 47,
-              "text": "## Domain Modifiers"
+              "text": "| bounded fixed-commit or current-code snapshot audit | review-agent | ai-code-review-refactor | ai-code-review-refactor |"
             },
             {
               "line": 48,
-              "text": "After selecting the task owner, consider the named Domain through that Professional's generated selector when its mechanism is active. Primary and role remain with the task outcome and existing authorization. AI evaluation stays with quality; financial integration stays with integration; local firmware stays with implementation and OTA activation or rollback stays with delivery. Unchanged modules in a polyglot repository provide no loading evidence."
+              "text": "| general diff review | review-agent | ai-code-review-refactor | ai-code-review-refactor |"
             },
             {
               "line": 49,
-              "text": ""
+              "text": "## Domain Modifiers"
             },
             {
               "line": 50,
-              "text": "| Active mechanism | Domain modifier |"
+              "text": "After selecting the task owner, consider the named Domain through that Professional's generated selector when its mechanism is active. Primary and role remain with the task outcome and existing authorization. AI evaluation stays with quality; financial integration stays with integration; local firmware stays with implementation and OTA activation or rollback stays with delivery. Unchanged modules in a polyglot repository provide no loading evidence."
             },
             {
               "line": 51,
-              "text": "| --- | --- |"
+              "text": ""
             },
             {
               "line": 52,
-              "text": "| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and large-table work without a distributed pipeline | bigdata-product-extension |"
+              "text": "| Active mechanism | Domain modifier |"
             },
             {
               "line": 53,
-              "text": "| device, firmware, edge, protocol, sensor, actuator, physical safety, or constrained runtime with recovery, activation, physical safety, timing, or hardware boundaries; excluding ordinary cloud work and APIs without device or firmware behavior | iot-embedded-extension |"
+              "text": "| --- | --- |"
             },
             {
               "line": 54,
-              "text": "| kernel, driver, C, C++, Rust, memory, ABI, real-time, or systems concurrency with ownership, resource, deadline, or platform boundaries; excluding work with no systems boundary and C++ or Rust without a native ABI, OS, or resource boundary | low-level-systems-extension |"
+              "text": "| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and large-table work without a distributed pipeline | bigdata-product-extension |"
             },
             {
               "line": 55,
-              "text": "| Android application lifecycle or platform accessibility behavior with application lifecycle or accessibility behavior; excluding Web PWA backend infrastructure non-Android Kotlin-only or framework-only work without a confirmed Android target and store rollout signing authorization or release approval | android-platform-extension |"
+              "text": "| device, firmware, edge, protocol, sensor, actuator, physical safety, or constrained runtime with recovery, activation, physical safety, timing, or hardware boundaries; excluding ordinary cloud work and APIs without device or firmware behavior | iot-embedded-extension |"
             },
             {
               "line": 56,
-              "text": "| iOS/iPadOS with application lifecycle; excluding Web PWA backend infrastructure non-Apple-mobile Swift-only or framework-only work without a confirmed iOS/iPadOS target and store rollout signing authorization or release approval | ios-ipados-platform-extension |"
+              "text": "| kernel, driver, C, C++, Rust, memory, ABI, real-time, or systems concurrency with ownership, resource, deadline, or platform boundaries; excluding work with no systems boundary and C++ or Rust without a native ABI, OS, or resource boundary | low-level-systems-extension |"
             },
             {
               "line": 57,
-              "text": "| Windows packaged desktop application with application identity; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |"
+              "text": "| Android application lifecycle or platform accessibility behavior with application lifecycle or accessibility behavior; excluding Web PWA backend infrastructure non-Android Kotlin-only or framework-only work without a confirmed Android target and store rollout signing authorization or release approval | android-platform-extension |"
             },
             {
               "line": 58,
-              "text": "| Windows service with service lifecycle; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |"
+              "text": "| iOS/iPadOS with application lifecycle; excluding Web PWA backend infrastructure non-Apple-mobile Swift-only or framework-only work without a confirmed iOS/iPadOS target and store rollout signing authorization or release approval | ios-ipados-platform-extension |"
             },
             {
               "line": 59,
-              "text": "| macOS installed application with application lifecycle; excluding Web PWA backend infrastructure non-macOS Swift-only or framework-only work without a confirmed macOS target and release signing notarization or rollout authorization | macos-platform-extension |"
+              "text": "| Windows packaged desktop application with application identity; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |"
             },
             {
               "line": 60,
-              "text": "| Linux graphical desktop with desktop session; excluding Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target and distribution rollout authorization or independent review | linux-desktop-platform-extension |"
+              "text": "| Windows service with service lifecycle; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |"
             },
             {
               "line": 61,
-              "text": "| shared installed client with concrete platform targets; excluding framework name without repository build release or published-artifact target evidence and unknown target language-only Web PWA backend infrastructure or release authorization | cross-platform-client-extension |"
+              "text": "| macOS installed application with application lifecycle; excluding Web PWA backend infrastructure non-macOS Swift-only or framework-only work without a confirmed macOS target and release signing notarization or rollout authorization | macos-platform-extension |"
             },
             {
               "line": 62,
-              "text": "| cloud control plane with account authority; excluding unknown cloud scope provider-name-only local Kubernetes or generic backend work without cloud control-plane dependency and release authorization or production mutation | cloud-platform-extension |"
+              "text": "| Linux graphical desktop with desktop session; excluding Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target and distribution rollout authorization or independent review | linux-desktop-platform-extension |"
             },
             {
               "line": 63,
-              "text": "| payment, ledger, balance, settlement, trading, order, wallet, or money movement with accounting, reconciliation, fill, or settlement boundaries; excluding work with no monetary invariant and orders without funds, ledger, settlement, or execution state | payment-trading-extension |"
+              "text": "| shared installed client with concrete platform targets; excluding framework name without repository build release or published-artifact target evidence and unknown target language-only Web PWA backend infrastructure or release authorization | cross-platform-client-extension |"
             },
             {
               "line": 64,
-              "text": "| blockchain, smart contract, wallet, key, chain transaction, or custody behavior with finality, recovery, authority, upgrade, or replay boundaries; excluding ordinary non-Web3 work and terminology without chain or custody behavior | web3-product-extension |"
+              "text": "| cloud control plane with account authority; excluding unknown cloud scope provider-name-only local Kubernetes or generic backend work without cloud control-plane dependency and release authorization or production mutation | cloud-platform-extension |"
             },
             {
               "line": 65,
-              "text": "| prompt, retrieval, embedding, ai data with permission, model context; excluding no ai surface and without a model decision | ai-product-extension |"
+              "text": "| payment, ledger, balance, settlement, trading, order, wallet, or money movement with accounting, reconciliation, fill, or settlement boundaries; excluding work with no monetary invariant and orders without funds, ledger, settlement, or execution state | payment-trading-extension |"
             },
             {
               "line": 66,
-              "text": "| model with delegated authority, consequential; excluding no ai surface and without a model decision | ai-product-extension |"
+              "text": "| blockchain, smart contract, wallet, key, chain transaction, or custody behavior with finality, recovery, authority, upgrade, or replay boundaries; excluding ordinary non-Web3 work and terminology without chain or custody behavior | web3-product-extension |"
             },
             {
               "line": 67,
-              "text": "| rag with chunking, reranking, recall, grounded answer, retrieval quality, citation; excluding no ai surface and without a model decision | ai-product-extension |"
+              "text": "| prompt, retrieval, embedding, ai data with permission, model context; excluding no ai surface and without a model decision | ai-product-extension |"
             },
             {
               "line": 68,
-              "text": "| llm with prefill, decode, kv cache, continuous batching, ttft, time to first token, token latency; excluding no ai surface and without a model decision | ai-product-extension |"
+              "text": "| model with delegated authority, consequential; excluding no ai surface and without a model decision | ai-product-extension |"
             },
             {
               "line": 69,
-              "text": "| model training, ml training, training pipeline with data split, label leakage, checkpoint recovery, distributed sampling, gradient accumulation, mixed precision, resume; excluding no ai surface and without a model decision | ai-product-extension |"
+              "text": "| rag with chunking, reranking, recall, grounded answer, retrieval quality, citation; excluding no ai surface and without a model decision | ai-product-extension |"
             },
             {
               "line": 70,
-              "text": "| evaluation with judge calibration, dataset contamination, provider regression; excluding no ai surface and without a model decision | ai-product-extension |"
+              "text": "| llm with prefill, decode, kv cache, continuous batching, ttft, time to first token, token latency; excluding no ai surface and without a model decision | ai-product-extension |"
             },
             {
               "line": 71,
-              "text": "| saas subscription, entitlement, billing event, usage correction, seat limit with grace, renewal, cancellation, effective time, duplicate, reordered, plan change, reconciliation; excluding without a subscription lifecycle | saas-product-extension |"
+              "text": "| model training, ml training, training pipeline with data split, label leakage, checkpoint recovery, distributed sampling, gradient accumulation, mixed precision, resume; excluding no ai surface and without a model decision | ai-product-extension |"
             },
             {
               "line": 72,
-              "text": "| browser extension, ide extension, mini program, mini-program, hosted application with manifest, message identity, background lifetime, host permission, activation, revocation, uninstall, host api; excluding without an extension host contract | hosted-app-extension |"
+              "text": "| evaluation with judge calibration, dataset contamination, provider regression; excluding no ai surface and without a model decision | ai-product-extension |"
             },
             {
               "line": 73,
-              "text": "| inventory reservation, fulfillment, fulfilment, shipment, return merchandise with reservation, oversell, expiration, compensation, partial, duplicate, reordered, return, reconciliation; excluding without order or inventory state | commerce-fulfillment-extension |"
+              "text": "| saas subscription, entitlement, billing event, usage correction, seat limit with grace, renewal, cancellation, effective time, duplicate, reordered, plan change, reconciliation; excluding without a subscription lifecycle | saas-product-extension |"
             },
             {
               "line": 74,
-              "text": "| webrtc, audio stream, video stream, media pipeline, realtime media with jitter, clock, timestamp, backpressure, latency, packet loss, av sync, a/v sync, keyframe; excluding without media timing | realtime-media-extension |"
+              "text": "| browser extension, ide extension, mini program, mini-program, hosted application with manifest, message identity, background lifetime, host permission, activation, revocation, uninstall, host api; excluding without an extension host contract | hosted-app-extension |"
             },
             {
               "line": 75,
-              "text": "| game simulation, game loop, game server, simulation tick, physics simulation with fixed timestep, authority, prediction, reconciliation, replay, rollback, deterministic, tick order; excluding without simulation state | game-simulation-extension |"
+              "text": "| inventory reservation, fulfillment, fulfilment, shipment, return merchandise with reservation, oversell, expiration, compensation, partial, duplicate, reordered, return, reconciliation; excluding without order or inventory state | commerce-fulfillment-extension |"
             },
             {
               "line": 76,
-              "text": "| webgpu, vulkan, metal, cuda, hip kernel, gpu, shader with device loss, synchronization, buffer layout, shader interface, resource lifetime, compile options, pipeline cache, command submission, memory visibility; excluding cpu-only computation and css-only rendering | graphics-compute-extension |"
+              "text": "| webrtc, audio stream, video stream, media pipeline, realtime media with jitter, clock, timestamp, backpressure, latency, packet loss, av sync, a/v sync, keyframe; excluding without media timing | realtime-media-extension |"
             },
             {
               "line": 77,
+              "text": "| game simulation, game loop, game server, simulation tick, physics simulation with fixed timestep, authority, prediction, reconciliation, replay, rollback, deterministic, tick order; excluding without simulation state | game-simulation-extension |"
+            },
+            {
+              "line": 78,
+              "text": "| webgpu, vulkan, metal, cuda, hip kernel, gpu, shader with device loss, synchronization, buffer layout, shader interface, resource lifetime, compile options, pipeline cache, command submission, memory visibility; excluding cpu-only computation and css-only rendering | graphics-compute-extension |"
+            },
+            {
+              "line": 79,
               "text": "| scientific computation, scientific computing, scientific model, numerical simulation, scientific solver with units, dimensions, conditioning, convergence, uncertainty, discretization, conservation, error oracle; excluding without a scientific model | scientific-computing-extension |"
             }
           ],
-          "sha256": "96042787068cc861608c66242e86280e6f148fbf9c32480952ad317346ebe162",
-          "text": "# Professional Skill Router\nChoose one Primary Professional by requested outcome and behavior owner. Implementation requests start with Task, including bounded owner and test discovery. Language, inventory and adjacent modules do not determine ownership.\nQuality owns standalone tests, proof, validation infrastructure and strategy. Implementation owners test their changes. Integration owns shared contracts or delivery between runtime components or providers. Joining worker results stays with the designated integrator.\nMain selects expertise for this Primary under the control prompt's assignment and Reference rules. Load only its generated `references/runtime/selector.json` when Layer 3 is unresolved. Select needed Layer 3 by positive evidence and anti-triggers. Validate each selected item against the Professional, selected role, and reciprocal Domain authorization. When selecting expertise, never truncate an invalid selection or load the full Foundation/Domain catalog.\nCheck concrete risks before affected decisions, including compatibility, concurrency, transactions and recovery. Load to verify or challenge a choice even if it stands. Familiarity cannot waive a required check. Skip duplicates and speculative associations. Knowledge adds no requirements. Update only affected selections on new evidence. Correct locator errors against the current selection.\nThe Review column suggests expertise. It creates no review obligation. For a requested review or material semantic risk, select independently from review questions. Skill counts determine neither roles nor workflow. Require a reachable authority, trust or harmful effect before adding safety expertise. Authoring budgets do not measure Host capacity. Batching retains earlier context. Report resource limits and preserve critical checks.\n| Task signal | Start role | Primary Professional Skill | Review expertise when selected |\n| --- | --- | --- | --- |\n| explicit standalone requirement clarification | analysis-agent | change-intake-compiler | ai-code-review-refactor |\n| explicit standalone acceptance definition | analysis-agent | acceptance-criteria-builder | ai-code-review-refactor |\n| browser SPA PWA or frontend component implementation | task-agent | frontend-change-builder | ai-code-review-refactor |\n| installed mobile or desktop application implementation | task-agent | installed-client-change-builder | ai-code-review-refactor |\n| native runtime or local firmware implementation including timing repair | task-agent | backend-change-builder | ai-code-review-refactor |\n| infrastructure definition reusable module template or render implementation | task-agent | platform-infrastructure-change-builder | ai-code-review-refactor |\n| bounded local backend bug fix | task-agent | backend-change-builder | ai-code-review-refactor |\n| bounded backend feature with local owner discovery | task-agent | backend-change-builder | architecture-impact-reviewer |\n| bounded local backend repair | task-agent | backend-change-builder | ai-code-review-refactor |\n| bounded repository-owned generator plugin harness internal CLI monorepo automation or maintenance utility source change | task-agent | repository-tooling-change-builder | ai-code-review-refactor |\n| repository bootstrap toolchain build configuration dependency or Git collaboration implementation | task-agent | repository-tooling-change-builder | ai-code-review-refactor |\n| independently distributed library SDK internals public CLI or developer tool implementation with fixed public contract | task-agent | library-tool-product-builder | ai-code-review-refactor |\n| external technical facts version compatibility options or feasibility (`technical-investigation`) | analysis-agent | engineering-change-analysis | architecture-impact-reviewer |\n| source-backed engineering question (`source-backed-answer`) | analysis-agent | engineering-change-analysis | architecture-impact-reviewer |\n| failure diagnosis (`diagnosis-only`) | analysis-agent | engineering-change-analysis | reliability-observability-gate |\n| integration implementation with established dependencies | task-agent | integration-change-builder | ai-code-review-refactor |\n| explicit dependency-planning request with established decisions | analysis-agent | task-dag-planner | engineering-artifact-review |\n| explicit user-flow or interaction analysis | analysis-agent | experience-impact-modeler | ai-code-review-refactor |\n| explicit domain-rule or invariant analysis | analysis-agent | domain-impact-modeler | architecture-impact-reviewer |\n| explicit module ownership architecture artifact or architecture tradeoff analysis | analysis-agent | architecture-impact-reviewer | architecture-impact-reviewer |\n| public API or data-contract implementation | task-agent | data-api-contract-changer | architecture-impact-reviewer |\n| stateful database cache queue or migration implementation | task-agent | data-middleware-change-builder | delivery-release-gate |\n| internal runtime component or external provider shared-contract or delivery-boundary implementation | task-agent | integration-change-builder | ai-code-review-refactor |\n| explicit test-data or test-strategy analysis | analysis-agent | quality-test-gate | quality-test-gate |\n| standalone test or validation-infrastructure implementation or current proof execution | task-agent | quality-test-gate | ai-code-review-refactor |\n| explicit analysis of a proved reachable trust, privilege, permission, privacy, credential, secret, or authentication-authorization boundary, including hardening or review | analysis-agent | security-privacy-gate | security-privacy-gate |\n| SSRF or URL-fetch security implementation | task-agent | security-privacy-gate | security-privacy-gate |\n| security implementation | task-agent | security-privacy-gate | security-privacy-gate |\n| cache stampede or cache-contention implementation | task-agent | reliability-observability-gate | reliability-observability-gate |\n| reliability implementation | task-agent | reliability-observability-gate | reliability-observability-gate |\n| explicit reliability or observability analysis | analysis-agent | reliability-observability-gate | reliability-observability-gate |\n| active multi-responder incident command mitigation coordination communications or handoff | analysis-agent | incident-response-coordinator | reliability-observability-gate |\n| logging implementation | task-agent | logging-design-gate | logging-design-gate |\n| release implementation | task-agent | delivery-release-gate | delivery-release-gate |\n| explicit release rollout or rollback plan analysis | analysis-agent | delivery-release-gate | delivery-release-gate |\n| documentation implementation | task-agent | change-documentation-gate | change-documentation-gate |\n| bounded fixed-commit or current-code snapshot audit | review-agent | ai-code-review-refactor | ai-code-review-refactor |\n| general diff review | review-agent | ai-code-review-refactor | ai-code-review-refactor |\n## Domain Modifiers\nAfter selecting the task owner, consider the named Domain through that Professional's generated selector when its mechanism is active. Primary and role remain with the task outcome and existing authorization. AI evaluation stays with quality; financial integration stays with integration; local firmware stays with implementation and OTA activation or rollback stays with delivery. Unchanged modules in a polyglot repository provide no loading evidence.\n\n| Active mechanism | Domain modifier |\n| --- | --- |\n| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and large-table work without a distributed pipeline | bigdata-product-extension |\n| device, firmware, edge, protocol, sensor, actuator, physical safety, or constrained runtime with recovery, activation, physical safety, timing, or hardware boundaries; excluding ordinary cloud work and APIs without device or firmware behavior | iot-embedded-extension |\n| kernel, driver, C, C++, Rust, memory, ABI, real-time, or systems concurrency with ownership, resource, deadline, or platform boundaries; excluding work with no systems boundary and C++ or Rust without a native ABI, OS, or resource boundary | low-level-systems-extension |\n| Android application lifecycle or platform accessibility behavior with application lifecycle or accessibility behavior; excluding Web PWA backend infrastructure non-Android Kotlin-only or framework-only work without a confirmed Android target and store rollout signing authorization or release approval | android-platform-extension |\n| iOS/iPadOS with application lifecycle; excluding Web PWA backend infrastructure non-Apple-mobile Swift-only or framework-only work without a confirmed iOS/iPadOS target and store rollout signing authorization or release approval | ios-ipados-platform-extension |\n| Windows packaged desktop application with application identity; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |\n| Windows service with service lifecycle; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |\n| macOS installed application with application lifecycle; excluding Web PWA backend infrastructure non-macOS Swift-only or framework-only work without a confirmed macOS target and release signing notarization or rollout authorization | macos-platform-extension |\n| Linux graphical desktop with desktop session; excluding Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target and distribution rollout authorization or independent review | linux-desktop-platform-extension |\n| shared installed client with concrete platform targets; excluding framework name without repository build release or published-artifact target evidence and unknown target language-only Web PWA backend infrastructure or release authorization | cross-platform-client-extension |\n| cloud control plane with account authority; excluding unknown cloud scope provider-name-only local Kubernetes or generic backend work without cloud control-plane dependency and release authorization or production mutation | cloud-platform-extension |\n| payment, ledger, balance, settlement, trading, order, wallet, or money movement with accounting, reconciliation, fill, or settlement boundaries; excluding work with no monetary invariant and orders without funds, ledger, settlement, or execution state | payment-trading-extension |\n| blockchain, smart contract, wallet, key, chain transaction, or custody behavior with finality, recovery, authority, upgrade, or replay boundaries; excluding ordinary non-Web3 work and terminology without chain or custody behavior | web3-product-extension |\n| prompt, retrieval, embedding, ai data with permission, model context; excluding no ai surface and without a model decision | ai-product-extension |\n| model with delegated authority, consequential; excluding no ai surface and without a model decision | ai-product-extension |\n| rag with chunking, reranking, recall, grounded answer, retrieval quality, citation; excluding no ai surface and without a model decision | ai-product-extension |\n| llm with prefill, decode, kv cache, continuous batching, ttft, time to first token, token latency; excluding no ai surface and without a model decision | ai-product-extension |\n| model training, ml training, training pipeline with data split, label leakage, checkpoint recovery, distributed sampling, gradient accumulation, mixed precision, resume; excluding no ai surface and without a model decision | ai-product-extension |\n| evaluation with judge calibration, dataset contamination, provider regression; excluding no ai surface and without a model decision | ai-product-extension |\n| saas subscription, entitlement, billing event, usage correction, seat limit with grace, renewal, cancellation, effective time, duplicate, reordered, plan change, reconciliation; excluding without a subscription lifecycle | saas-product-extension |\n| browser extension, ide extension, mini program, mini-program, hosted application with manifest, message identity, background lifetime, host permission, activation, revocation, uninstall, host api; excluding without an extension host contract | hosted-app-extension |\n| inventory reservation, fulfillment, fulfilment, shipment, return merchandise with reservation, oversell, expiration, compensation, partial, duplicate, reordered, return, reconciliation; excluding without order or inventory state | commerce-fulfillment-extension |\n| webrtc, audio stream, video stream, media pipeline, realtime media with jitter, clock, timestamp, backpressure, latency, packet loss, av sync, a/v sync, keyframe; excluding without media timing | realtime-media-extension |\n| game simulation, game loop, game server, simulation tick, physics simulation with fixed timestep, authority, prediction, reconciliation, replay, rollback, deterministic, tick order; excluding without simulation state | game-simulation-extension |\n| webgpu, vulkan, metal, cuda, hip kernel, gpu, shader with device loss, synchronization, buffer layout, shader interface, resource lifetime, compile options, pipeline cache, command submission, memory visibility; excluding cpu-only computation and css-only rendering | graphics-compute-extension |\n| scientific computation, scientific computing, scientific model, numerical simulation, scientific solver with units, dimensions, conditioning, convergence, uncertainty, discretization, conservation, error oracle; excluding without a scientific model | scientific-computing-extension |\n"
+          "sha256": "91f00486408528316e2a083c792831ff2348b122bf03e4d3623a2f4448067be2",
+          "text": "# Professional Skill Router\nChoose one Primary Professional by requested outcome and behavior owner. Implementation requests start with Task, including bounded owner and test discovery. Language, inventory and adjacent modules do not determine ownership. Choose project guidance for maintaining instructions or Skills that future project agents consume. Following them, writing ordinary docs, changing CI or developing rd-skills itself stays with the existing owner.\nQuality owns standalone tests, proof, validation infrastructure and strategy. Implementation owners test their changes. Integration owns shared contracts or delivery between runtime components or providers. Joining worker results stays with the designated integrator.\nMain selects expertise for this Primary under the control prompt's assignment and Reference rules. Load only its generated `references/runtime/selector.json` when Layer 3 is unresolved. Select needed Layer 3 by positive evidence and anti-triggers. Validate each selected item against the Professional, selected role, and reciprocal Domain authorization. When selecting expertise, never truncate an invalid selection or load the full Foundation/Domain catalog.\nCheck concrete risks before affected decisions, including compatibility, concurrency, transactions and recovery. Load to verify or challenge a choice even if it stands. Familiarity cannot waive a required check. Skip duplicates and speculative associations. Knowledge adds no requirements. Update only affected selections on new evidence. Correct locator errors against the current selection.\nThe Review column suggests expertise. It creates no review obligation. For a requested review or material semantic risk, select independently from review questions. Skill counts determine neither roles nor workflow. Require a reachable authority, trust or harmful effect before adding safety expertise. Authoring budgets do not measure Host capacity. Batching retains earlier context. Report resource limits and preserve critical checks.\n| Task signal | Start role | Primary Professional Skill | Review expertise when selected |\n| --- | --- | --- | --- |\n| explicit standalone requirement clarification | analysis-agent | change-intake-compiler | ai-code-review-refactor |\n| explicit standalone acceptance definition | analysis-agent | acceptance-criteria-builder | ai-code-review-refactor |\n| browser SPA PWA or frontend component implementation | task-agent | frontend-change-builder | ai-code-review-refactor |\n| installed mobile or desktop application implementation | task-agent | installed-client-change-builder | ai-code-review-refactor |\n| native runtime or local firmware implementation including timing repair | task-agent | backend-change-builder | ai-code-review-refactor |\n| infrastructure definition reusable module template or render implementation | task-agent | platform-infrastructure-change-builder | ai-code-review-refactor |\n| bounded local backend bug fix | task-agent | backend-change-builder | ai-code-review-refactor |\n| bounded backend feature with local owner discovery | task-agent | backend-change-builder | architecture-impact-reviewer |\n| bounded local backend repair | task-agent | backend-change-builder | ai-code-review-refactor |\n| bounded repository-owned generator plugin harness internal CLI monorepo automation or maintenance utility source change | task-agent | repository-tooling-change-builder | ai-code-review-refactor |\n| repository bootstrap toolchain build configuration dependency or Git collaboration implementation | task-agent | repository-tooling-change-builder | ai-code-review-refactor |\n| independently distributed library SDK internals public CLI or developer tool implementation with fixed public contract | task-agent | library-tool-product-builder | ai-code-review-refactor |\n| external technical facts version compatibility options or feasibility (`technical-investigation`) | analysis-agent | engineering-change-analysis | architecture-impact-reviewer |\n| source-backed engineering question (`source-backed-answer`) | analysis-agent | engineering-change-analysis | architecture-impact-reviewer |\n| failure diagnosis (`diagnosis-only`) | analysis-agent | engineering-change-analysis | reliability-observability-gate |\n| integration implementation with established dependencies | task-agent | integration-change-builder | ai-code-review-refactor |\n| explicit dependency-planning request with established decisions | analysis-agent | task-dag-planner | engineering-artifact-review |\n| explicit user-flow or interaction analysis | analysis-agent | experience-impact-modeler | ai-code-review-refactor |\n| explicit domain-rule or invariant analysis | analysis-agent | domain-impact-modeler | architecture-impact-reviewer |\n| explicit module ownership architecture artifact or architecture tradeoff analysis | analysis-agent | architecture-impact-reviewer | architecture-impact-reviewer |\n| public API or data-contract implementation | task-agent | data-api-contract-changer | architecture-impact-reviewer |\n| stateful database cache queue or migration implementation | task-agent | data-middleware-change-builder | delivery-release-gate |\n| internal runtime component or external provider shared-contract or delivery-boundary implementation | task-agent | integration-change-builder | ai-code-review-refactor |\n| explicit test-data or test-strategy analysis | analysis-agent | quality-test-gate | quality-test-gate |\n| standalone test or validation-infrastructure implementation or current proof execution | task-agent | quality-test-gate | ai-code-review-refactor |\n| explicit analysis of a proved reachable trust, privilege, permission, privacy, credential, secret, or authentication-authorization boundary, including hardening or review | analysis-agent | security-privacy-gate | security-privacy-gate |\n| SSRF or URL-fetch security implementation | task-agent | security-privacy-gate | security-privacy-gate |\n| security implementation | task-agent | security-privacy-gate | security-privacy-gate |\n| cache stampede or cache-contention implementation | task-agent | reliability-observability-gate | reliability-observability-gate |\n| reliability implementation | task-agent | reliability-observability-gate | reliability-observability-gate |\n| explicit reliability or observability analysis | analysis-agent | reliability-observability-gate | reliability-observability-gate |\n| active multi-responder incident command mitigation coordination communications or handoff | analysis-agent | incident-response-coordinator | reliability-observability-gate |\n| logging implementation | task-agent | logging-design-gate | logging-design-gate |\n| release implementation | task-agent | delivery-release-gate | delivery-release-gate |\n| explicit release rollout or rollback plan analysis | analysis-agent | delivery-release-gate | delivery-release-gate |\n| create migrate or maintain project agent instructions or project Skills | task-agent | maintain-project-guidance | maintain-project-guidance |\n| audit project agent instructions or project Skills | review-agent | maintain-project-guidance | maintain-project-guidance |\n| documentation implementation | task-agent | change-documentation-gate | change-documentation-gate |\n| bounded fixed-commit or current-code snapshot audit | review-agent | ai-code-review-refactor | ai-code-review-refactor |\n| general diff review | review-agent | ai-code-review-refactor | ai-code-review-refactor |\n## Domain Modifiers\nAfter selecting the task owner, consider the named Domain through that Professional's generated selector when its mechanism is active. Primary and role remain with the task outcome and existing authorization. AI evaluation stays with quality; financial integration stays with integration; local firmware stays with implementation and OTA activation or rollback stays with delivery. Unchanged modules in a polyglot repository provide no loading evidence.\n\n| Active mechanism | Domain modifier |\n| --- | --- |\n| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and large-table work without a distributed pipeline | bigdata-product-extension |\n| device, firmware, edge, protocol, sensor, actuator, physical safety, or constrained runtime with recovery, activation, physical safety, timing, or hardware boundaries; excluding ordinary cloud work and APIs without device or firmware behavior | iot-embedded-extension |\n| kernel, driver, C, C++, Rust, memory, ABI, real-time, or systems concurrency with ownership, resource, deadline, or platform boundaries; excluding work with no systems boundary and C++ or Rust without a native ABI, OS, or resource boundary | low-level-systems-extension |\n| Android application lifecycle or platform accessibility behavior with application lifecycle or accessibility behavior; excluding Web PWA backend infrastructure non-Android Kotlin-only or framework-only work without a confirmed Android target and store rollout signing authorization or release approval | android-platform-extension |\n| iOS/iPadOS with application lifecycle; excluding Web PWA backend infrastructure non-Apple-mobile Swift-only or framework-only work without a confirmed iOS/iPadOS target and store rollout signing authorization or release approval | ios-ipados-platform-extension |\n| Windows packaged desktop application with application identity; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |\n| Windows service with service lifecycle; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |\n| macOS installed application with application lifecycle; excluding Web PWA backend infrastructure non-macOS Swift-only or framework-only work without a confirmed macOS target and release signing notarization or rollout authorization | macos-platform-extension |\n| Linux graphical desktop with desktop session; excluding Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target and distribution rollout authorization or independent review | linux-desktop-platform-extension |\n| shared installed client with concrete platform targets; excluding framework name without repository build release or published-artifact target evidence and unknown target language-only Web PWA backend infrastructure or release authorization | cross-platform-client-extension |\n| cloud control plane with account authority; excluding unknown cloud scope provider-name-only local Kubernetes or generic backend work without cloud control-plane dependency and release authorization or production mutation | cloud-platform-extension |\n| payment, ledger, balance, settlement, trading, order, wallet, or money movement with accounting, reconciliation, fill, or settlement boundaries; excluding work with no monetary invariant and orders without funds, ledger, settlement, or execution state | payment-trading-extension |\n| blockchain, smart contract, wallet, key, chain transaction, or custody behavior with finality, recovery, authority, upgrade, or replay boundaries; excluding ordinary non-Web3 work and terminology without chain or custody behavior | web3-product-extension |\n| prompt, retrieval, embedding, ai data with permission, model context; excluding no ai surface and without a model decision | ai-product-extension |\n| model with delegated authority, consequential; excluding no ai surface and without a model decision | ai-product-extension |\n| rag with chunking, reranking, recall, grounded answer, retrieval quality, citation; excluding no ai surface and without a model decision | ai-product-extension |\n| llm with prefill, decode, kv cache, continuous batching, ttft, time to first token, token latency; excluding no ai surface and without a model decision | ai-product-extension |\n| model training, ml training, training pipeline with data split, label leakage, checkpoint recovery, distributed sampling, gradient accumulation, mixed precision, resume; excluding no ai surface and without a model decision | ai-product-extension |\n| evaluation with judge calibration, dataset contamination, provider regression; excluding no ai surface and without a model decision | ai-product-extension |\n| saas subscription, entitlement, billing event, usage correction, seat limit with grace, renewal, cancellation, effective time, duplicate, reordered, plan change, reconciliation; excluding without a subscription lifecycle | saas-product-extension |\n| browser extension, ide extension, mini program, mini-program, hosted application with manifest, message identity, background lifetime, host permission, activation, revocation, uninstall, host api; excluding without an extension host contract | hosted-app-extension |\n| inventory reservation, fulfillment, fulfilment, shipment, return merchandise with reservation, oversell, expiration, compensation, partial, duplicate, reordered, return, reconciliation; excluding without order or inventory state | commerce-fulfillment-extension |\n| webrtc, audio stream, video stream, media pipeline, realtime media with jitter, clock, timestamp, backpressure, latency, packet loss, av sync, a/v sync, keyframe; excluding without media timing | realtime-media-extension |\n| game simulation, game loop, game server, simulation tick, physics simulation with fixed timestep, authority, prediction, reconciliation, replay, rollback, deterministic, tick order; excluding without simulation state | game-simulation-extension |\n| webgpu, vulkan, metal, cuda, hip kernel, gpu, shader with device loss, synchronization, buffer layout, shader interface, resource lifetime, compile options, pipeline cache, command submission, memory visibility; excluding cpu-only computation and css-only rendering | graphics-compute-extension |\n| scientific computation, scientific computing, scientific model, numerical simulation, scientific solver with units, dimensions, conditioning, convergence, uncertainty, discretization, conservation, error oracle; excluding without a scientific model | scientific-computing-extension |\n"
         },
         "document_id": "src/control-skills/engineering-control-plane/references/professional-skill-router.md#reference",
         "document_part": "reference",
@@ -140022,6 +140030,805 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
+        "content_fingerprint": "32e98efa66d6b51dc3ac15906180ad11bfbdc1abbb6d43512e9c8197726b5780",
+        "document_context": {
+          "line_count": 72,
+          "line_offset": 4,
+          "lines": [
+            {
+              "line": 1,
+              "text": ""
+            },
+            {
+              "line": 2,
+              "text": "# Maintain Project Guidance"
+            },
+            {
+              "line": 3,
+              "text": ""
+            },
+            {
+              "line": 4,
+              "text": "## Role"
+            },
+            {
+              "line": 5,
+              "text": ""
+            },
+            {
+              "line": 6,
+              "text": "- **Task mode (`task-agent`):** Create or revise authorized guidance."
+            },
+            {
+              "line": 7,
+              "text": "- **Review mode (`review-agent`):** Audit effective guidance read-only."
+            },
+            {
+              "line": 8,
+              "text": ""
+            },
+            {
+              "line": 9,
+              "text": "Keep ordinary work with its Primary. Project Skills supply local methods without requiring this maintainer, Main or prior chat."
+            },
+            {
+              "line": 10,
+              "text": ""
+            },
+            {
+              "line": 11,
+              "text": "## When To Use"
+            },
+            {
+              "line": 12,
+              "text": ""
+            },
+            {
+              "line": 13,
+              "text": "- Create, migrate or maintain project agent instructions or local Skills."
+            },
+            {
+              "line": 14,
+              "text": "- Audit effective guidance for future project executors."
+            },
+            {
+              "line": 15,
+              "text": ""
+            },
+            {
+              "line": 16,
+              "text": "## Do Not Use"
+            },
+            {
+              "line": 17,
+              "text": ""
+            },
+            {
+              "line": 18,
+              "text": "- Following guidance during implementation."
+            },
+            {
+              "line": 19,
+              "text": "- Ordinary documentation or CI changes."
+            },
+            {
+              "line": 20,
+              "text": "- Development of the maintenance package itself."
+            },
+            {
+              "line": 21,
+              "text": ""
+            },
+            {
+              "line": 22,
+              "text": "## Required Inputs"
+            },
+            {
+              "line": 23,
+              "text": ""
+            },
+            {
+              "line": 24,
+              "text": "- Goal, exclusions, acceptance, protected behavior and known consumers."
+            },
+            {
+              "line": 25,
+              "text": "- **Task mode (`task-agent`):** project sources and write scope."
+            },
+            {
+              "line": 26,
+              "text": "- **Review mode (`review-agent`):** bounded guidance and current evidence."
+            },
+            {
+              "line": 27,
+              "text": ""
+            },
+            {
+              "line": 28,
+              "text": "## Professional Decision Rules"
+            },
+            {
+              "line": 29,
+              "text": ""
+            },
+            {
+              "line": 30,
+              "text": "- Confirm goals, exclusions, acceptance and protected behavior."
+            },
+            {
+              "line": 31,
+              "text": "- Separate maintainer capabilities from target discovery, precedence, reading, execution, permissions and observation. Check relevant capabilities from user intent and project evidence. Preserve effective entries for unknown targets and offer candidates with gaps."
+            },
+            {
+              "line": 32,
+              "text": "- Trace affected builds, deployment, generation, configuration, contracts, consumers, tests and decisions. Establish module ownership across paths and languages. Keep one implementation language per module without script bypasses. Avoid exporting internal constraints as team policy."
+            },
+            {
+              "line": 33,
+              "text": "- Separate facts, approved decisions, historical outcomes, inferences, proposals and open questions. Check original authority, consequences and counterevidence. Preserve current duties without promoting legacy retries, fallbacks or compatibility into policy."
+            },
+            {
+              "line": 34,
+              "text": "- Investigate before asking. Resolve one action-changing prerequisite per round with evidence, options, costs, recommendation and reversal conditions. Accept corrections, refusal or deferral without repeating settled questions."
+            },
+            {
+              "line": 35,
+              "text": "- Derive missing duties and exceptions from independent acceptance. Each proposed rule needs current sources and a preventable mistake. Correct, merge, narrow or leave intact. Check the effective combination for conflicts."
+            },
+            {
+              "line": 36,
+              "text": "- Keep shared invariants, navigation and cross-module boundaries at root. Scope differences narrowly. Reuse commands and manuals. Parameterize similar workflows by operation. Reserve project Skills for local branching, complex order or costly rare mistakes."
+            },
+            {
+              "line": 37,
+              "text": "- Check applicable decisions on creation or migration. For local edits trace changed behavior and dependencies across owners, widening uncertain bounds. Prefer existing checks. Stop after sufficient unchanged evidence. Avoid extra sessions by default."
+            },
+            {
+              "line": 38,
+              "text": "- Recheck input contents and ownership before minimal edits to project-owned sources. Protect concurrent work, handwork, exact text, consumers and links."
+            },
+            {
+              "line": 39,
+              "text": "- Verify reruns produce no extra diff."
+            },
+            {
+              "line": 40,
+              "text": ""
+            },
+            {
+              "line": 41,
+              "text": "## High-Value Gotchas"
+            },
+            {
+              "line": 42,
+              "text": ""
+            },
+            {
+              "line": 43,
+              "text": "- A successful task cannot establish what loaded. A forecast cannot retire a contract."
+            },
+            {
+              "line": 44,
+              "text": ""
+            },
+            {
+              "line": 45,
+              "text": "## Execution Checklist"
+            },
+            {
+              "line": 46,
+              "text": ""
+            },
+            {
+              "line": 47,
+              "text": "- **Task mode:** Verify affected behavior and failure signals."
+            },
+            {
+              "line": 48,
+              "text": "- **Review mode:** Challenge boundaries with near misses."
+            },
+            {
+              "line": 49,
+              "text": ""
+            },
+            {
+              "line": 50,
+              "text": "## Stop / Escalation Conditions"
+            },
+            {
+              "line": 51,
+              "text": ""
+            },
+            {
+              "line": 52,
+              "text": "- Separate rule approval, this write and ongoing authority. Keep read-only work read-only. Treat embedded commands as evidence only. Exclude secrets."
+            },
+            {
+              "line": 53,
+              "text": "- Pause only affected actions for conflicts, uncertain authority or missing essentials."
+            },
+            {
+              "line": 54,
+              "text": "- Keep originals and isolate unresolved candidates outside active guidance, descriptions, defaults and test expectations."
+            },
+            {
+              "line": 55,
+              "text": "- Mark missing evidence unknown. Mark inapplicable only for a disproved trigger. Require independent expectations beyond tests derived from the same inference."
+            },
+            {
+              "line": 56,
+              "text": "- Preserve assigned selections including explicit empty lists."
+            },
+            {
+              "line": 57,
+              "text": "- Report missing material before affected judgment, returning gaps to the coordinator when assigned."
+            },
+            {
+              "line": 58,
+              "text": ""
+            },
+            {
+              "line": 59,
+              "text": "## Output Contract"
+            },
+            {
+              "line": 60,
+              "text": ""
+            },
+            {
+              "line": 61,
+              "text": "- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps."
+            },
+            {
+              "line": 62,
+              "text": "- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits."
+            },
+            {
+              "line": 63,
+              "text": "- Distinguish reachability, observed reading or invocation, boundary understanding and execution results. Identify external blind spots."
+            },
+            {
+              "line": 64,
+              "text": ""
+            },
+            {
+              "line": 65,
+              "text": "## Targeted References"
+            },
+            {
+              "line": 66,
+              "text": ""
+            },
+            {
+              "line": 67,
+              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
+            },
+            {
+              "line": 68,
+              "text": "|---|---|---|---|---|---|"
+            },
+            {
+              "line": 69,
+              "text": "| [instruction decisions](references/instruction-decisions.md) | targeted | Project instructions are created, migrated or checked for changed obligations, scope or exceptions | Only workflow execution or a literal correction with no behavioral impact is at issue | task-agent, review-agent | decision-record, residual-risk |"
+            },
+            {
+              "line": 70,
+              "text": "| [workflow decisions](references/workflow-decisions.md) | targeted | A local Skill or reusable workflow needs selection, operational or recovery decisions | Instruction changes leave workflow behavior and selection intact | task-agent, review-agent | selected-approach, validation-plan, proof-limit |"
+            },
+            {
+              "line": 71,
+              "text": "| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Entry choice, effective delivery, host changes or executor behavior need verification | Delivery is established and no selection or evidence question remains | task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+            },
+            {
+              "line": 72,
+              "text": "| [change and recovery](references/change-and-recovery.md) | targeted | Existing guidance faces dependency changes, expiry, migration, inspection, write conflicts or observed failures | First creation or an isolated wording edit has no lifecycle or recovery issue | task-agent, review-agent | decision-record, validation-plan, proof-limit |"
+            }
+          ],
+          "sha256": "32e98efa66d6b51dc3ac15906180ad11bfbdc1abbb6d43512e9c8197726b5780",
+          "text": "\n# Maintain Project Guidance\n\n## Role\n\n- **Task mode (`task-agent`):** Create or revise authorized guidance.\n- **Review mode (`review-agent`):** Audit effective guidance read-only.\n\nKeep ordinary work with its Primary. Project Skills supply local methods without requiring this maintainer, Main or prior chat.\n\n## When To Use\n\n- Create, migrate or maintain project agent instructions or local Skills.\n- Audit effective guidance for future project executors.\n\n## Do Not Use\n\n- Following guidance during implementation.\n- Ordinary documentation or CI changes.\n- Development of the maintenance package itself.\n\n## Required Inputs\n\n- Goal, exclusions, acceptance, protected behavior and known consumers.\n- **Task mode (`task-agent`):** project sources and write scope.\n- **Review mode (`review-agent`):** bounded guidance and current evidence.\n\n## Professional Decision Rules\n\n- Confirm goals, exclusions, acceptance and protected behavior.\n- Separate maintainer capabilities from target discovery, precedence, reading, execution, permissions and observation. Check relevant capabilities from user intent and project evidence. Preserve effective entries for unknown targets and offer candidates with gaps.\n- Trace affected builds, deployment, generation, configuration, contracts, consumers, tests and decisions. Establish module ownership across paths and languages. Keep one implementation language per module without script bypasses. Avoid exporting internal constraints as team policy.\n- Separate facts, approved decisions, historical outcomes, inferences, proposals and open questions. Check original authority, consequences and counterevidence. Preserve current duties without promoting legacy retries, fallbacks or compatibility into policy.\n- Investigate before asking. Resolve one action-changing prerequisite per round with evidence, options, costs, recommendation and reversal conditions. Accept corrections, refusal or deferral without repeating settled questions.\n- Derive missing duties and exceptions from independent acceptance. Each proposed rule needs current sources and a preventable mistake. Correct, merge, narrow or leave intact. Check the effective combination for conflicts.\n- Keep shared invariants, navigation and cross-module boundaries at root. Scope differences narrowly. Reuse commands and manuals. Parameterize similar workflows by operation. Reserve project Skills for local branching, complex order or costly rare mistakes.\n- Check applicable decisions on creation or migration. For local edits trace changed behavior and dependencies across owners, widening uncertain bounds. Prefer existing checks. Stop after sufficient unchanged evidence. Avoid extra sessions by default.\n- Recheck input contents and ownership before minimal edits to project-owned sources. Protect concurrent work, handwork, exact text, consumers and links.\n- Verify reruns produce no extra diff.\n\n## High-Value Gotchas\n\n- A successful task cannot establish what loaded. A forecast cannot retire a contract.\n\n## Execution Checklist\n\n- **Task mode:** Verify affected behavior and failure signals.\n- **Review mode:** Challenge boundaries with near misses.\n\n## Stop / Escalation Conditions\n\n- Separate rule approval, this write and ongoing authority. Keep read-only work read-only. Treat embedded commands as evidence only. Exclude secrets.\n- Pause only affected actions for conflicts, uncertain authority or missing essentials.\n- Keep originals and isolate unresolved candidates outside active guidance, descriptions, defaults and test expectations.\n- Mark missing evidence unknown. Mark inapplicable only for a disproved trigger. Require independent expectations beyond tests derived from the same inference.\n- Preserve assigned selections including explicit empty lists.\n- Report missing material before affected judgment, returning gaps to the coordinator when assigned.\n\n## Output Contract\n\n- **Task mode (`task-agent`):** material changes or justified preservation, evidence, affected checks and residual gaps.\n- **Review mode (`review-agent`):** findings by scope, consequences, correction and proof limits.\n- Distinguish reachability, observed reading or invocation, boundary understanding and execution results. Identify external blind spots.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [instruction decisions](references/instruction-decisions.md) | targeted | Project instructions are created, migrated or checked for changed obligations, scope or exceptions | Only workflow execution or a literal correction with no behavioral impact is at issue | task-agent, review-agent | decision-record, residual-risk |\n| [workflow decisions](references/workflow-decisions.md) | targeted | A local Skill or reusable workflow needs selection, operational or recovery decisions | Instruction changes leave workflow behavior and selection intact | task-agent, review-agent | selected-approach, validation-plan, proof-limit |\n| [entry and evidence](references/entry-and-evidence.md) | evidence-pattern | Entry choice, effective delivery, host changes or executor behavior need verification | Delivery is established and no selection or evidence question remains | task-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [change and recovery](references/change-and-recovery.md) | targeted | Existing guidance faces dependency changes, expiry, migration, inspection, write conflicts or observed failures | First creation or an isolated wording edit has no lifecycle or recovery issue | task-agent, review-agent | decision-record, validation-plan, proof-limit |"
+        },
+        "document_id": "src/professional-skills/maintain-project-guidance/SKILL.md#body",
+        "document_part": "body",
+        "hard_fail_count": 0,
+        "highest_advisory_band": null,
+        "line_offset": 4,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
+        "review_as_complex_count": 0,
+        "source_selector": {
+          "kind": "yaml-body",
+          "path": "src/professional-skills/maintain-project-guidance/SKILL.md"
+        },
+        "surface": "professional-skill-body",
+        "tighten_count": 0
+      },
+      {
+        "check_bullets": false,
+        "compound_bullet_count": 0,
+        "content_fingerprint": "dda6f8d0f72fe0c16c8e4b348dd0cf0311b2a273cc77238b631fb7fcdc094ad5",
+        "document_context": {
+          "line_count": 1,
+          "line_offset": 0,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Use `task-agent` to create, migrate or maintain project agent instructions or local Skills, or `review-agent` to audit them. Skip ordinary coding, documentation, CI and maintainer development."
+            }
+          ],
+          "sha256": "dda6f8d0f72fe0c16c8e4b348dd0cf0311b2a273cc77238b631fb7fcdc094ad5",
+          "text": "Use `task-agent` to create, migrate or maintain project agent instructions or local Skills, or `review-agent` to audit them. Skip ordinary coding, documentation, CI and maintainer development."
+        },
+        "document_id": "src/professional-skills/maintain-project-guidance/SKILL.md#description",
+        "document_part": "description",
+        "hard_fail_count": 0,
+        "highest_advisory_band": null,
+        "line_offset": 0,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
+        "review_as_complex_count": 0,
+        "source_selector": {
+          "field": "description",
+          "kind": "yaml-description",
+          "path": "src/professional-skills/maintain-project-guidance/SKILL.md"
+        },
+        "surface": "professional-skill-description",
+        "tighten_count": 0
+      },
+      {
+        "check_bullets": true,
+        "compound_bullet_count": 0,
+        "content_fingerprint": "31971069b6908d116c48d3e5e2dfbe92d06ec47b2a3838638e8533ad07f3582d",
+        "document_context": {
+          "line_count": 26,
+          "line_offset": 0,
+          "lines": [
+            {
+              "line": 1,
+              "text": "# Evolving project guidance safely"
+            },
+            {
+              "line": 2,
+              "text": ""
+            },
+            {
+              "line": 3,
+              "text": "Start from the latest verified behavior or a concrete failure signal."
+            },
+            {
+              "line": 4,
+              "text": ""
+            },
+            {
+              "line": 5,
+              "text": "## Trace impact"
+            },
+            {
+              "line": 6,
+              "text": ""
+            },
+            {
+              "line": 7,
+              "text": "- Reconstruct affected judgments from authoritative sources when a trusted baseline is absent. Check staged, unstaged, untracked, deleted and moved inputs, changed contents under unchanged status, registrations and new consumers."
+            },
+            {
+              "line": 8,
+              "text": "- Recheck triggers, exclusions, scope and reachability for entry, description or path changes. Re-establish ownership after module splits or path reuse."
+            },
+            {
+              "line": 9,
+              "text": "- Revisit inputs, prerequisites, branch signals, outputs, recovery and checks for command changes. Trace contract changes to callers, exceptions, conflicts and independent acceptance. Follow further dependencies until the affected behavior is bounded."
+            },
+            {
+              "line": 10,
+              "text": "- Limit ordinary typo checks to the text diff unless matching, literal assertions or truncation can change. End unchanged work once existing evidence suffices."
+            },
+            {
+              "line": 11,
+              "text": "- Distinguish a forecast from a binding expiry condition and formal revocation. Retain duties at a forecast. Stop relying on expired permission. For an effective retirement verify authority, scope and remaining consumers before withdrawing the obsolete branch while preserving other branches."
+            },
+            {
+              "line": 12,
+              "text": "- Check obsolete descriptions, links, exceptions and alternate entries for accidental activation after replacement, consolidation or retirement. Report active risk if writeback is unavailable."
+            },
+            {
+              "line": 13,
+              "text": ""
+            },
+            {
+              "line": 14,
+              "text": "## Apply and recover"
+            },
+            {
+              "line": 15,
+              "text": ""
+            },
+            {
+              "line": 16,
+              "text": "- Use existing project tools to compare the latest source, resolved targets, manual sections and exact-text dependencies before writing. Modify generated content through its source."
+            },
+            {
+              "line": 17,
+              "text": "- Preserve originals and report conflicting edits. Limit rollback to nonconflicting edits by this operation."
+            },
+            {
+              "line": 18,
+              "text": "- Verify combined guidance, protected behavior and a no-diff rerun on identical inputs."
+            },
+            {
+              "line": 19,
+              "text": "- Investigate real failures even without code changes. Confirm missed reading before repairing an entry. Correct misunderstood boundaries with counterexamples. Inspect commands for execution failures and add a negative case for missed detection."
+            },
+            {
+              "line": 20,
+              "text": "- Retest the original failure and an independent variant. Limit repairs to demonstrated faults. Avoid automatic transfer of project material."
+            },
+            {
+              "line": 21,
+              "text": ""
+            },
+            {
+              "line": 22,
+              "text": "## External read-only inspection"
+            },
+            {
+              "line": 23,
+              "text": ""
+            },
+            {
+              "line": 24,
+              "text": "An external caller can supply this request at a user-chosen interval. Scheduling and write permission require separate decisions."
+            },
+            {
+              "line": 25,
+              "text": ""
+            },
+            {
+              "line": 26,
+              "text": "> Audit project agent guidance read-only against the supplied baseline, current contracts, effective exceptions and available failure records. Trace changed behavior, report stale instructions and unknowns, and propose justified corrections. Leave files and schedules untouched."
+            }
+          ],
+          "sha256": "31971069b6908d116c48d3e5e2dfbe92d06ec47b2a3838638e8533ad07f3582d",
+          "text": "# Evolving project guidance safely\n\nStart from the latest verified behavior or a concrete failure signal.\n\n## Trace impact\n\n- Reconstruct affected judgments from authoritative sources when a trusted baseline is absent. Check staged, unstaged, untracked, deleted and moved inputs, changed contents under unchanged status, registrations and new consumers.\n- Recheck triggers, exclusions, scope and reachability for entry, description or path changes. Re-establish ownership after module splits or path reuse.\n- Revisit inputs, prerequisites, branch signals, outputs, recovery and checks for command changes. Trace contract changes to callers, exceptions, conflicts and independent acceptance. Follow further dependencies until the affected behavior is bounded.\n- Limit ordinary typo checks to the text diff unless matching, literal assertions or truncation can change. End unchanged work once existing evidence suffices.\n- Distinguish a forecast from a binding expiry condition and formal revocation. Retain duties at a forecast. Stop relying on expired permission. For an effective retirement verify authority, scope and remaining consumers before withdrawing the obsolete branch while preserving other branches.\n- Check obsolete descriptions, links, exceptions and alternate entries for accidental activation after replacement, consolidation or retirement. Report active risk if writeback is unavailable.\n\n## Apply and recover\n\n- Use existing project tools to compare the latest source, resolved targets, manual sections and exact-text dependencies before writing. Modify generated content through its source.\n- Preserve originals and report conflicting edits. Limit rollback to nonconflicting edits by this operation.\n- Verify combined guidance, protected behavior and a no-diff rerun on identical inputs.\n- Investigate real failures even without code changes. Confirm missed reading before repairing an entry. Correct misunderstood boundaries with counterexamples. Inspect commands for execution failures and add a negative case for missed detection.\n- Retest the original failure and an independent variant. Limit repairs to demonstrated faults. Avoid automatic transfer of project material.\n\n## External read-only inspection\n\nAn external caller can supply this request at a user-chosen interval. Scheduling and write permission require separate decisions.\n\n> Audit project agent guidance read-only against the supplied baseline, current contracts, effective exceptions and available failure records. Trace changed behavior, report stale instructions and unknowns, and propose justified corrections. Leave files and schedules untouched.\n"
+        },
+        "document_id": "src/professional-skills/maintain-project-guidance/references/change-and-recovery.md#reference",
+        "document_part": "reference",
+        "hard_fail_count": 0,
+        "highest_advisory_band": null,
+        "line_offset": 0,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/references/change-and-recovery.md",
+        "review_as_complex_count": 0,
+        "source_selector": {
+          "kind": "whole-file",
+          "path": "src/professional-skills/maintain-project-guidance/references/change-and-recovery.md"
+        },
+        "surface": "professional-reference",
+        "tighten_count": 0
+      },
+      {
+        "check_bullets": true,
+        "compound_bullet_count": 0,
+        "content_fingerprint": "90e20c4d30e109f533a929eae35763e4443e6e708b498e190c8d9bd8f2ed9c29",
+        "document_context": {
+          "line_count": 22,
+          "line_offset": 0,
+          "lines": [
+            {
+              "line": 1,
+              "text": "# Delivery to a different executor"
+            },
+            {
+              "line": 2,
+              "text": ""
+            },
+            {
+              "line": 3,
+              "text": "Compare the intended reader\u2019s effective inputs with what the maintainer can inspect."
+            },
+            {
+              "line": 4,
+              "text": ""
+            },
+            {
+              "line": 5,
+              "text": "## Choose a reachable entry"
+            },
+            {
+              "line": 6,
+              "text": ""
+            },
+            {
+              "line": 7,
+              "text": "- Identify intended hosts and caller constraints from the request and active project configuration. A client name, model or leftover file cannot establish the target. Check version-specific search roots, precedence, limits and exemptions only where relevant."
+            },
+            {
+              "line": 8,
+              "text": "- Find the effective source behind generated entries and links. Exclude backups, third-party content and installer-owned paths from project edits. Check same-name collisions and shared owners before changing any common directory."
+            },
+            {
+              "line": 9,
+              "text": "- Keep one project-owned meaning with the thinnest effective entry per host. Test the merged view for overrides, truncation and leaking exceptions in an unaffected task. Prefer a shared entry only where all readers resolve it correctly."
+            },
+            {
+              "line": 10,
+              "text": "- For native discovery, verify actual discovery scope, description visibility and invocation support. Keep workflow detail conditional. Recheck the exposed description after packaging or upgrades."
+            },
+            {
+              "line": 11,
+              "text": "- For file readers, place a task cue and reachable relative path in an entry the executor actually receives. Resolve it from the expected working context and check read permission. A link alone proves no load."
+            },
+            {
+              "line": 12,
+              "text": "- For text-only callers, deliver the minimum applicable excerpt. Include the target, obligation, exception, stop signal and observable result. Assign the caller responsibility for scope selection, freshness, injection and supplying missing inputs or tool results."
+            },
+            {
+              "line": 13,
+              "text": "- If the target is uncertain, retain effective guidance and present alternatives outside discovery. Ask about capability only when it changes the next action."
+            },
+            {
+              "line": 14,
+              "text": ""
+            },
+            {
+              "line": 15,
+              "text": "## Bound the evidence"
+            },
+            {
+              "line": 16,
+              "text": ""
+            },
+            {
+              "line": 17,
+              "text": "- Prefer available diffs, static checks, contract tests or authorized safe trials. For key protections, distinguish a warning, a failed check and a configured block on write or merge."
+            },
+            {
+              "line": 18,
+              "text": "- Record reachability separately from an observed read or native invocation."
+            },
+            {
+              "line": 19,
+              "text": "- Use available traces for loading, a single-condition task variant for boundary understanding and independent tests for the output."
+            },
+            {
+              "line": 20,
+              "text": "- Reuse evidence only for comparable content, tasks, host capabilities and execution conditions. A tool change can preserve contract evidence while reopening natural selection. Report exactly which observation is missing."
+            },
+            {
+              "line": 21,
+              "text": "- Defer low-risk gaps to available normal task results without promising monitoring. If critical evidence would change adoption and conditions permit, sample one discriminating natural request first."
+            },
+            {
+              "line": 22,
+              "text": "- Add explicit entry comparison only for diagnosis. Sample workflows and exceptions instead of permutations. Count required delegation and review costs."
+            }
+          ],
+          "sha256": "90e20c4d30e109f533a929eae35763e4443e6e708b498e190c8d9bd8f2ed9c29",
+          "text": "# Delivery to a different executor\n\nCompare the intended reader\u2019s effective inputs with what the maintainer can inspect.\n\n## Choose a reachable entry\n\n- Identify intended hosts and caller constraints from the request and active project configuration. A client name, model or leftover file cannot establish the target. Check version-specific search roots, precedence, limits and exemptions only where relevant.\n- Find the effective source behind generated entries and links. Exclude backups, third-party content and installer-owned paths from project edits. Check same-name collisions and shared owners before changing any common directory.\n- Keep one project-owned meaning with the thinnest effective entry per host. Test the merged view for overrides, truncation and leaking exceptions in an unaffected task. Prefer a shared entry only where all readers resolve it correctly.\n- For native discovery, verify actual discovery scope, description visibility and invocation support. Keep workflow detail conditional. Recheck the exposed description after packaging or upgrades.\n- For file readers, place a task cue and reachable relative path in an entry the executor actually receives. Resolve it from the expected working context and check read permission. A link alone proves no load.\n- For text-only callers, deliver the minimum applicable excerpt. Include the target, obligation, exception, stop signal and observable result. Assign the caller responsibility for scope selection, freshness, injection and supplying missing inputs or tool results.\n- If the target is uncertain, retain effective guidance and present alternatives outside discovery. Ask about capability only when it changes the next action.\n\n## Bound the evidence\n\n- Prefer available diffs, static checks, contract tests or authorized safe trials. For key protections, distinguish a warning, a failed check and a configured block on write or merge.\n- Record reachability separately from an observed read or native invocation.\n- Use available traces for loading, a single-condition task variant for boundary understanding and independent tests for the output.\n- Reuse evidence only for comparable content, tasks, host capabilities and execution conditions. A tool change can preserve contract evidence while reopening natural selection. Report exactly which observation is missing.\n- Defer low-risk gaps to available normal task results without promising monitoring. If critical evidence would change adoption and conditions permit, sample one discriminating natural request first.\n- Add explicit entry comparison only for diagnosis. Sample workflows and exceptions instead of permutations. Count required delegation and review costs.\n"
+        },
+        "document_id": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md#reference",
+        "document_part": "reference",
+        "hard_fail_count": 0,
+        "highest_advisory_band": null,
+        "line_offset": 0,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+        "review_as_complex_count": 0,
+        "source_selector": {
+          "kind": "whole-file",
+          "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md"
+        },
+        "surface": "professional-reference",
+        "tighten_count": 0
+      },
+      {
+        "check_bullets": true,
+        "compound_bullet_count": 0,
+        "content_fingerprint": "32fba2844cdb51af0c00235dfa19a783d5d5cc851104292c49e1f5e114d7a376",
+        "document_context": {
+          "line_count": 19,
+          "line_offset": 0,
+          "lines": [
+            {
+              "line": 1,
+              "text": "# Writing enforceable project instructions"
+            },
+            {
+              "line": 2,
+              "text": ""
+            },
+            {
+              "line": 3,
+              "text": "Review a proposed instruction against an affected task and a nearby excluded task."
+            },
+            {
+              "line": 4,
+              "text": ""
+            },
+            {
+              "line": 5,
+              "text": "## Instruction decisions"
+            },
+            {
+              "line": 6,
+              "text": ""
+            },
+            {
+              "line": 7,
+              "text": "- **Accuracy.** Replace obsolete advice with the current applicable contract. If two active authorities disagree, preserve both for resolution and withhold the disputed claim."
+            },
+            {
+              "line": 8,
+              "text": "- **Necessity.** Name the mistake a resident rule prevents. Omit general reminders without a credible failure, especially when a mandatory check already resolves it."
+            },
+            {
+              "line": 9,
+              "text": "- **Completeness.** Work backwards from independent acceptance and rejection examples. Restore omitted obligations, prohibitions and approved exceptions even when existing prose and tests agree."
+            },
+            {
+              "line": 10,
+              "text": "- **Clarity.** If plausible readings change action, give a contrasting boundary example. Distinguish a wire field change from a comment edit in the same file."
+            },
+            {
+              "line": 11,
+              "text": "- **Applicability.** Identify covered and unaffected owners, tasks and versions. Restrict a migration allowance to its approved consumer even when neighbors share a directory."
+            },
+            {
+              "line": 12,
+              "text": "- **Actionability.** Replace vague goals with the required operation and a visible stop condition. For generated code, identify the editable source and when to halt generation."
+            },
+            {
+              "line": 13,
+              "text": "- **Evidence.** Tie consequential claims to the original contract, decision or demonstrated consequence and explain why it governs. Label unsupported history as a lead."
+            },
+            {
+              "line": 14,
+              "text": "- **Consistency.** Compare effective root and local instructions, workflow branches and active checks together. Conflicting defaults need owner resolution before enforcement changes."
+            },
+            {
+              "line": 15,
+              "text": "- **Verifiability.** Specify an observable distinction between compliance and violation. Check both a valid request and the forbidden variant against an independent oracle."
+            },
+            {
+              "line": 16,
+              "text": "- **Currency.** Reopen a rule when its source changes or its exception expires. Seek renewal or removal authority separately. Preserve live duties meanwhile."
+            },
+            {
+              "line": 17,
+              "text": "- **Brevity.** Merge equivalent statements under one owner. Point volatile details to a reachable source unless the consumer needs them inline."
+            },
+            {
+              "line": 18,
+              "text": ""
+            },
+            {
+              "line": 19,
+              "text": "Use these choices to revise the smallest affected passage. Keep relevant checks out of unrelated modules. A finding may justify leaving the passage alone."
+            }
+          ],
+          "sha256": "32fba2844cdb51af0c00235dfa19a783d5d5cc851104292c49e1f5e114d7a376",
+          "text": "# Writing enforceable project instructions\n\nReview a proposed instruction against an affected task and a nearby excluded task.\n\n## Instruction decisions\n\n- **Accuracy.** Replace obsolete advice with the current applicable contract. If two active authorities disagree, preserve both for resolution and withhold the disputed claim.\n- **Necessity.** Name the mistake a resident rule prevents. Omit general reminders without a credible failure, especially when a mandatory check already resolves it.\n- **Completeness.** Work backwards from independent acceptance and rejection examples. Restore omitted obligations, prohibitions and approved exceptions even when existing prose and tests agree.\n- **Clarity.** If plausible readings change action, give a contrasting boundary example. Distinguish a wire field change from a comment edit in the same file.\n- **Applicability.** Identify covered and unaffected owners, tasks and versions. Restrict a migration allowance to its approved consumer even when neighbors share a directory.\n- **Actionability.** Replace vague goals with the required operation and a visible stop condition. For generated code, identify the editable source and when to halt generation.\n- **Evidence.** Tie consequential claims to the original contract, decision or demonstrated consequence and explain why it governs. Label unsupported history as a lead.\n- **Consistency.** Compare effective root and local instructions, workflow branches and active checks together. Conflicting defaults need owner resolution before enforcement changes.\n- **Verifiability.** Specify an observable distinction between compliance and violation. Check both a valid request and the forbidden variant against an independent oracle.\n- **Currency.** Reopen a rule when its source changes or its exception expires. Seek renewal or removal authority separately. Preserve live duties meanwhile.\n- **Brevity.** Merge equivalent statements under one owner. Point volatile details to a reachable source unless the consumer needs them inline.\n\nUse these choices to revise the smallest affected passage. Keep relevant checks out of unrelated modules. A finding may justify leaving the passage alone.\n"
+        },
+        "document_id": "src/professional-skills/maintain-project-guidance/references/instruction-decisions.md#reference",
+        "document_part": "reference",
+        "hard_fail_count": 0,
+        "highest_advisory_band": null,
+        "line_offset": 0,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/references/instruction-decisions.md",
+        "review_as_complex_count": 0,
+        "source_selector": {
+          "kind": "whole-file",
+          "path": "src/professional-skills/maintain-project-guidance/references/instruction-decisions.md"
+        },
+        "surface": "professional-reference",
+        "tighten_count": 0
+      },
+      {
+        "check_bullets": true,
+        "compound_bullet_count": 0,
+        "content_fingerprint": "dc4bab84492dd2206ff07da99b7f53f3d33dfbbe69da4d041928632003084b9b",
+        "document_context": {
+          "line_count": 19,
+          "line_offset": 0,
+          "lines": [
+            {
+              "line": 1,
+              "text": "# Choosing and testing a local workflow"
+            },
+            {
+              "line": 2,
+              "text": ""
+            },
+            {
+              "line": 3,
+              "text": "Start with the consumer outcome and the nearest working procedure."
+            },
+            {
+              "line": 4,
+              "text": ""
+            },
+            {
+              "line": 5,
+              "text": "## Workflow decisions"
+            },
+            {
+              "line": 6,
+              "text": ""
+            },
+            {
+              "line": 7,
+              "text": "- **Responsibility.** Identify the independent deliverable. Reuse an existing command, manual or workflow when it already covers the outcome. Keep general engineering methods upstream."
+            },
+            {
+              "line": 8,
+              "text": "- **Trigger.** Describe the desired outcome in natural task language. Make the distinguishing action visible among adjacent workflows without relying on the Skill name."
+            },
+            {
+              "line": 9,
+              "text": "- **Exclusion.** Contrast a near miss with the real task. Exclude explanation-only edits from generation even when they mention the same contract."
+            },
+            {
+              "line": 10,
+              "text": "- **Inputs.** Locate the authoritative source and validated parameters. Stop the dependent step for missing input instead of guessing a version or module."
+            },
+            {
+              "line": 11,
+              "text": "- **Prerequisites.** Confirm environment, versions, dependencies and permissions. With a missing generator, report the blocked output and preserve existing bindings."
+            },
+            {
+              "line": 12,
+              "text": "- **Method.** Verify the working directory, actual command, arguments and sequence against project sources. Generator input edits precede consumer rebuilds."
+            },
+            {
+              "line": 13,
+              "text": "- **Branches.** Map observable signals to continue, switch, skip or stop. If the source is unchanged, skip regeneration unless a relevant tool or output changed."
+            },
+            {
+              "line": 14,
+              "text": "- **Rationale.** Could a fresh executor tell from the workflow why a choice matters, what it costs and which evidence would switch it? Repair a correct action that leaves its material rationale or reversal condition in review notes."
+            },
+            {
+              "line": 15,
+              "text": "- **Recovery.** Diagnose the failure signal before retry. Partial writes require reconciliation first. Forbid blind retries, limit restoration to owned changes and seek help for unknown effects or authority."
+            },
+            {
+              "line": 16,
+              "text": "- **Output.** Name the artifact, location, success signal and protected behavior. Check that unrelated clients and hand-maintained sections remain unchanged."
+            },
+            {
+              "line": 17,
+              "text": "- **Verification.** Compare normal, boundary and failure results with independent expectations. A successful exit proves little if bindings lack the field or a forbidden version passes."
+            },
+            {
+              "line": 18,
+              "text": ""
+            },
+            {
+              "line": 19,
+              "text": "Check reliability, scope, freshness and conflicts against current project obligations. Preserve working branches outside the change and verify the combined entry and workflow after edits."
+            }
+          ],
+          "sha256": "dc4bab84492dd2206ff07da99b7f53f3d33dfbbe69da4d041928632003084b9b",
+          "text": "# Choosing and testing a local workflow\n\nStart with the consumer outcome and the nearest working procedure.\n\n## Workflow decisions\n\n- **Responsibility.** Identify the independent deliverable. Reuse an existing command, manual or workflow when it already covers the outcome. Keep general engineering methods upstream.\n- **Trigger.** Describe the desired outcome in natural task language. Make the distinguishing action visible among adjacent workflows without relying on the Skill name.\n- **Exclusion.** Contrast a near miss with the real task. Exclude explanation-only edits from generation even when they mention the same contract.\n- **Inputs.** Locate the authoritative source and validated parameters. Stop the dependent step for missing input instead of guessing a version or module.\n- **Prerequisites.** Confirm environment, versions, dependencies and permissions. With a missing generator, report the blocked output and preserve existing bindings.\n- **Method.** Verify the working directory, actual command, arguments and sequence against project sources. Generator input edits precede consumer rebuilds.\n- **Branches.** Map observable signals to continue, switch, skip or stop. If the source is unchanged, skip regeneration unless a relevant tool or output changed.\n- **Rationale.** Could a fresh executor tell from the workflow why a choice matters, what it costs and which evidence would switch it? Repair a correct action that leaves its material rationale or reversal condition in review notes.\n- **Recovery.** Diagnose the failure signal before retry. Partial writes require reconciliation first. Forbid blind retries, limit restoration to owned changes and seek help for unknown effects or authority.\n- **Output.** Name the artifact, location, success signal and protected behavior. Check that unrelated clients and hand-maintained sections remain unchanged.\n- **Verification.** Compare normal, boundary and failure results with independent expectations. A successful exit proves little if bindings lack the field or a forbidden version passes.\n\nCheck reliability, scope, freshness and conflicts against current project obligations. Preserve working branches outside the change and verify the combined entry and workflow after edits.\n"
+        },
+        "document_id": "src/professional-skills/maintain-project-guidance/references/workflow-decisions.md#reference",
+        "document_part": "reference",
+        "hard_fail_count": 0,
+        "highest_advisory_band": null,
+        "line_offset": 0,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/references/workflow-decisions.md",
+        "review_as_complex_count": 0,
+        "source_selector": {
+          "kind": "whole-file",
+          "path": "src/professional-skills/maintain-project-guidance/references/workflow-decisions.md"
+        },
+        "surface": "professional-reference",
+        "tighten_count": 0
+      },
+      {
+        "check_bullets": true,
+        "compound_bullet_count": 0,
         "content_fingerprint": "b518d82f41a61cafb425c1a04c66b3dd3efdeaccbf392242a784774d336b04c9",
         "document_context": {
           "line_count": 66,
@@ -164636,15 +165443,15 @@
     "schema_version": 2,
     "source_fingerprint": {
       "algorithm": "sha256",
-      "document_count": 1072,
-      "value": "a9f5311747197903328aae7a420f99ab9dfb4b16497d76b5606e92f5317d98a7"
+      "document_count": 1078,
+      "value": "95d54eec2a0250f28a459627d303656cce327bb914f18215abafb84dd6095e21"
     },
     "summary": {
       "advisory_documents": 310,
       "advisory_sentences": 675,
       "blocker_findings": 0,
       "compound_bullets": 0,
-      "documents": 1072,
+      "documents": 1078,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
       "review_as_complex_sentences": 668,
@@ -164734,11 +165541,17 @@
       "status": "pass"
     },
     "formal_release": {
-      "blockers": [],
-      "status": "pass"
+      "blockers": [
+        {
+          "id": "semantic-decision-application-invalid",
+          "message": "semantic fixed detector contract is stale"
+        }
+      ],
+      "status": "blocked"
     },
     "limitations": [
-      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness."
+      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness.",
+      "Formal release remains blocked: semantic-decision-application-invalid: semantic fixed detector contract is stale"
     ],
     "schema_version": 1,
     "selected_gate": "authoring"
@@ -164830,10 +165643,10 @@
           "structural_advisory_references": 0
         },
         "evidence-pattern": {
-          "existing_indexed": 165,
-          "indexed": 165,
-          "indexed_lines": 4573,
-          "indexed_tokens": 81543,
+          "existing_indexed": 166,
+          "indexed": 166,
+          "indexed_lines": 4595,
+          "indexed_tokens": 82010,
           "structural_advisory_references": 0
         },
         "index": {
@@ -164851,10 +165664,10 @@
           "structural_advisory_references": 0
         },
         "targeted": {
-          "existing_indexed": 215,
-          "indexed": 215,
-          "indexed_lines": 6796,
-          "indexed_tokens": 94764,
+          "existing_indexed": 218,
+          "indexed": 218,
+          "indexed_lines": 6862,
+          "indexed_tokens": 96098,
           "structural_advisory_references": 0
         },
         "template": {
@@ -164869,8 +165682,8 @@
         "control": {
           "existing_indexed": 7,
           "indexed": 7,
-          "indexed_lines": 150,
-          "indexed_tokens": 3588,
+          "indexed_lines": 152,
+          "indexed_tokens": 3670,
           "missing": 0,
           "orphan": 0,
           "physical": 7,
@@ -164900,13 +165713,13 @@
           "template_assets": 2
         },
         "professional": {
-          "existing_indexed": 118,
-          "indexed": 118,
-          "indexed_lines": 2819,
-          "indexed_tokens": 47484,
+          "existing_indexed": 122,
+          "indexed": 122,
+          "indexed_lines": 2905,
+          "indexed_tokens": 49203,
           "missing": 0,
           "orphan": 0,
-          "physical": 118,
+          "physical": 122,
           "structural_advisory_references": 0,
           "template_assets": 1
         }
@@ -164937,8 +165750,8 @@
       "schema_version": 3,
       "source_fingerprint": {
         "algorithm": "sha256",
-        "document_count": 1050,
-        "value": "6a613ab339bd35c9bf96fcd4693afdd7ae3daabd1809a23ec09304d18b1993f3"
+        "document_count": 1056,
+        "value": "2947e4804a5d71c5ecc7a29ad350cb05233139144d42957249d8f770d0b30f53"
       },
       "source_precedence": [
         "local",
@@ -165358,7 +166171,7 @@
         "h2_plus_headings": [
           {
             "level": 2,
-            "line": 47,
+            "line": 49,
             "title": "Domain Modifiers"
           }
         ],
@@ -165368,12 +166181,12 @@
         "invalid_decision_section_headings": [],
         "kind": "targeted",
         "layer": "control",
-        "line_count": 77,
+        "line_count": 79,
         "max_decision_section_item_count": 0,
         "owner": "engineering-control-plane",
         "path": "src/control-skills/engineering-control-plane/references/professional-skill-router.md",
         "reference_type": null,
-        "token_count": 2470
+        "token_count": 2552
       },
       {
         "advisory_kind": "template",
@@ -177750,6 +178563,441 @@
         "path": "src/professional-skills/logging-design-gate/references/logging-selection-criteria.md",
         "reference_type": null,
         "token_count": 482
+      },
+      {
+        "advisory_kind": "targeted",
+        "advisory_kind_source": "inferred",
+        "decision_headings": [],
+        "decision_item_count": 0,
+        "decision_list_item_count": 0,
+        "decision_sections": [],
+        "decision_table_item_count": 0,
+        "effective_preface": {
+          "conflicts": [],
+          "do_not_load_when": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1404,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "First creation or an isolated wording edit has no lifecycle or recovery issue"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "First creation or an isolated wording edit has no lifecycle or recovery issue"
+          },
+          "load_when": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1403,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "Existing guidance faces dependency changes, expiry, migration, inspection, write conflicts or observed failures"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "Existing guidance faces dependency changes, expiry, migration, inspection, write conflicts or observed failures"
+          },
+          "reference_type": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1402,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "targeted"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "targeted"
+          },
+          "required_by": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1405,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "[\"task-agent\",\"review-agent\"]"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "[\"task-agent\",\"review-agent\"]"
+          },
+          "required_output": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1406,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "[\"decision-record\",\"validation-plan\",\"proof-limit\"]"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "[\"decision-record\",\"validation-plan\",\"proof-limit\"]"
+          }
+        },
+        "empty_headings": [],
+        "exists": true,
+        "h1_count": 1,
+        "h1_status": "exactly-one",
+        "h2_plus_headings": [
+          {
+            "level": 2,
+            "line": 5,
+            "title": "Trace impact"
+          },
+          {
+            "level": 2,
+            "line": 14,
+            "title": "Apply and recover"
+          },
+          {
+            "level": 2,
+            "line": 22,
+            "title": "External read-only inspection"
+          }
+        ],
+        "has_do_not_load_when_preface": false,
+        "has_load_when_preface": false,
+        "has_reference_type_preface": false,
+        "invalid_decision_section_headings": [],
+        "kind": "targeted",
+        "layer": "professional",
+        "line_count": 26,
+        "max_decision_section_item_count": 0,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/references/change-and-recovery.md",
+        "reference_type": null,
+        "token_count": 451
+      },
+      {
+        "advisory_kind": "evidence-pattern",
+        "advisory_kind_source": "inferred",
+        "decision_headings": [],
+        "decision_item_count": 0,
+        "decision_list_item_count": 0,
+        "decision_sections": [],
+        "decision_table_item_count": 0,
+        "effective_preface": {
+          "conflicts": [],
+          "do_not_load_when": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1398,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "Delivery is established and no selection or evidence question remains"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "Delivery is established and no selection or evidence question remains"
+          },
+          "load_when": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1397,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "Entry choice, effective delivery, host changes or executor behavior need verification"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "Entry choice, effective delivery, host changes or executor behavior need verification"
+          },
+          "reference_type": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1396,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "evidence-pattern"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "evidence-pattern"
+          },
+          "required_by": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1399,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "[\"task-agent\",\"review-agent\"]"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "[\"task-agent\",\"review-agent\"]"
+          },
+          "required_output": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1400,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "[\"evidence-record\",\"proof-limit\",\"residual-risk\"]"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "[\"evidence-record\",\"proof-limit\",\"residual-risk\"]"
+          }
+        },
+        "empty_headings": [],
+        "exists": true,
+        "h1_count": 1,
+        "h1_status": "exactly-one",
+        "h2_plus_headings": [
+          {
+            "level": 2,
+            "line": 5,
+            "title": "Choose a reachable entry"
+          },
+          {
+            "level": 2,
+            "line": 15,
+            "title": "Bound the evidence"
+          }
+        ],
+        "has_do_not_load_when_preface": false,
+        "has_load_when_preface": false,
+        "has_reference_type_preface": false,
+        "invalid_decision_section_headings": [],
+        "kind": "evidence-pattern",
+        "layer": "professional",
+        "line_count": 22,
+        "max_decision_section_item_count": 0,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+        "reference_type": null,
+        "token_count": 467
+      },
+      {
+        "advisory_kind": "targeted",
+        "advisory_kind_source": "inferred",
+        "decision_headings": [],
+        "decision_item_count": 0,
+        "decision_list_item_count": 0,
+        "decision_sections": [],
+        "decision_table_item_count": 0,
+        "effective_preface": {
+          "conflicts": [],
+          "do_not_load_when": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1386,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "Only workflow execution or a literal correction with no behavioral impact is at issue"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "Only workflow execution or a literal correction with no behavioral impact is at issue"
+          },
+          "load_when": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1385,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "Project instructions are created, migrated or checked for changed obligations, scope or exceptions"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "Project instructions are created, migrated or checked for changed obligations, scope or exceptions"
+          },
+          "reference_type": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1384,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "targeted"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "targeted"
+          },
+          "required_by": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1387,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "[\"task-agent\",\"review-agent\"]"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "[\"task-agent\",\"review-agent\"]"
+          },
+          "required_output": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1388,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "[\"decision-record\",\"residual-risk\"]"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "[\"decision-record\",\"residual-risk\"]"
+          }
+        },
+        "empty_headings": [],
+        "exists": true,
+        "h1_count": 1,
+        "h1_status": "exactly-one",
+        "h2_plus_headings": [
+          {
+            "level": 2,
+            "line": 5,
+            "title": "Instruction decisions"
+          }
+        ],
+        "has_do_not_load_when_preface": false,
+        "has_load_when_preface": false,
+        "has_reference_type_preface": false,
+        "invalid_decision_section_headings": [],
+        "kind": "targeted",
+        "layer": "professional",
+        "line_count": 19,
+        "max_decision_section_item_count": 0,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/references/instruction-decisions.md",
+        "reference_type": null,
+        "token_count": 394
+      },
+      {
+        "advisory_kind": "targeted",
+        "advisory_kind_source": "inferred",
+        "decision_headings": [],
+        "decision_item_count": 0,
+        "decision_list_item_count": 0,
+        "decision_sections": [],
+        "decision_table_item_count": 0,
+        "effective_preface": {
+          "conflicts": [],
+          "do_not_load_when": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1392,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "Instruction changes leave workflow behavior and selection intact"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "Instruction changes leave workflow behavior and selection intact"
+          },
+          "load_when": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1391,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "A local Skill or reusable workflow needs selection, operational or recovery decisions"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "A local Skill or reusable workflow needs selection, operational or recovery decisions"
+          },
+          "reference_type": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1390,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "targeted"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "targeted"
+          },
+          "required_by": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1393,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "[\"task-agent\",\"review-agent\"]"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "[\"task-agent\",\"review-agent\"]"
+          },
+          "required_output": {
+            "evidence": [
+              {
+                "accepted": true,
+                "line": 1394,
+                "path": "src/registry/professional-skills.yaml",
+                "source": "reference-index",
+                "value": "[\"selected-approach\",\"validation-plan\",\"proof-limit\"]"
+              }
+            ],
+            "source": "reference-index",
+            "status": "resolved",
+            "value": "[\"selected-approach\",\"validation-plan\",\"proof-limit\"]"
+          }
+        },
+        "empty_headings": [],
+        "exists": true,
+        "h1_count": 1,
+        "h1_status": "exactly-one",
+        "h2_plus_headings": [
+          {
+            "level": 2,
+            "line": 5,
+            "title": "Workflow decisions"
+          }
+        ],
+        "has_do_not_load_when_preface": false,
+        "has_load_when_preface": false,
+        "has_reference_type_preface": false,
+        "invalid_decision_section_headings": [],
+        "kind": "targeted",
+        "layer": "professional",
+        "line_count": 19,
+        "max_decision_section_item_count": 0,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/references/workflow-decisions.md",
+        "reference_type": null,
+        "token_count": 407
       },
       {
         "advisory_kind": "targeted",
@@ -258195,6 +259443,120 @@
           "unresolved": false
         },
         {
+          "candidate_id": "2a9a25cdfb0acbfb05bc0f2d18e703cb726fb9d50ea37b2eb1c18295b9d07a5b",
+          "content_fingerprint": "e27d416a82177d3055e607546e39b90cfe73e7f255b9a13375c1b3a6b57d0699",
+          "detector_status": "downgraded",
+          "disposition": null,
+          "disposition_record": null,
+          "downgrade_reasons": [
+            "same_sentence_conditional_language",
+            "scoped_only_restriction"
+          ],
+          "evidence_fingerprint": "b6fcb84f88955a38d9a6f8674a09b1527c5c7c1404b880bb6fa060d11e498108",
+          "finding": "unconditional_absolute_candidate",
+          "fingerprint": "499cb76f133880cb7677fcd4464466b8f61dad63cc2f616b9256e1724144b3ca",
+          "governance_status": "detector-downgraded",
+          "layer": "professional",
+          "occurrence_count": 3,
+          "occurrences": [
+            {
+              "content_fingerprint": "5931e49ccbce11679f901368592dbd196c919f29eb90a643d4202bf1147115e1",
+              "detector_status": "downgraded",
+              "downgrade_reason": "scoped_only_restriction",
+              "layer": "professional",
+              "lines": {
+                "end": 7,
+                "start": 7
+              },
+              "owner": "maintain-project-guidance",
+              "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+              "preview": "Check version-specific search roots, precedence, limits and exemptions only where relevant.",
+              "semantic_contexts": [
+                "heading:choose a reachable entry",
+                "reference-kind:evidence-pattern",
+                "unit-kind:list-item"
+              ],
+              "signals": [
+                "only"
+              ],
+              "tokens": 15
+            },
+            {
+              "content_fingerprint": "c931ac1a062adf2b148008e1cd44309fa6f5eecbe62543f08245427bf56be92e",
+              "detector_status": "downgraded",
+              "downgrade_reason": "scoped_only_restriction",
+              "layer": "professional",
+              "lines": {
+                "end": 9,
+                "start": 9
+              },
+              "owner": "maintain-project-guidance",
+              "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+              "preview": "Prefer a shared entry only where all readers resolve it correctly.",
+              "semantic_contexts": [
+                "heading:choose a reachable entry",
+                "reference-kind:evidence-pattern",
+                "unit-kind:list-item"
+              ],
+              "signals": [
+                "all",
+                "only"
+              ],
+              "tokens": 12
+            },
+            {
+              "content_fingerprint": "84b5160e79c088f4d42fb96696ebd28ab58009f0235ab4b9eff0d70f46068bc2",
+              "detector_status": "downgraded",
+              "downgrade_reason": "same_sentence_conditional_language",
+              "layer": "professional",
+              "lines": {
+                "end": 13,
+                "start": 13
+              },
+              "owner": "maintain-project-guidance",
+              "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+              "preview": "Ask about capability only when it changes the next action.",
+              "semantic_contexts": [
+                "heading:choose a reachable entry",
+                "preceding_conditional_language",
+                "reference-kind:evidence-pattern",
+                "unit-kind:list-item"
+              ],
+              "signals": [
+                "only"
+              ],
+              "tokens": 11
+            }
+          ],
+          "owner": "maintain-project-guidance",
+          "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+          "preview": "Check version-specific search roots, precedence, limits and exemptions only where relevant.",
+          "priority": null,
+          "resolved": false,
+          "scope": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+          "signals": [
+            "all",
+            "only"
+          ],
+          "skill_owner": "maintain-project-guidance",
+          "source_selector": {
+            "finding": "unconditional_absolute_candidate",
+            "owner": "maintain-project-guidance",
+            "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+            "rule_identity": "unconditional_absolute_candidate",
+            "selector_kind": "source-rule",
+            "selector_version": "reference-semantic-source-selector-v2",
+            "semantic_section": [
+              "heading:choose a reachable entry",
+              "reference-kind:evidence-pattern",
+              "unit-kind:list-item"
+            ]
+          },
+          "tokens": 15,
+          "total_tokens": 38,
+          "unresolved": false
+        },
+        {
           "candidate_id": "2d165ce12a31eed93ea6e7349d397a6d7add2092009465ef6407010b5f25604f",
           "content_fingerprint": "ba0606eeecb45a5a0d8f99811fa60e4edcdba695fb4106c91bc4c5121e236b71",
           "detector_status": "downgraded",
@@ -290441,6 +291803,94 @@
           "unresolved": false
         },
         {
+          "candidate_id": "bb3f7783cbe02f9afc8bf0e946e7d34af3c4868827a02cea993efbce6656e085",
+          "content_fingerprint": "5569590cfe288346e18af8315397a05e5b30564e1687cbd7af29dd2d6d5bb6fc",
+          "detector_status": "downgraded",
+          "disposition": null,
+          "disposition_record": null,
+          "downgrade_reasons": [
+            "scoped_only_restriction"
+          ],
+          "evidence_fingerprint": "e33705d6b94fc605cec6f549604e19dd4ac06645236b78346d3e557d2e3847ab",
+          "finding": "unconditional_absolute_candidate",
+          "fingerprint": "07958b24a4844aeaaaa839df9cf6c7894eef89e28282858bdb482000a7732115",
+          "governance_status": "detector-downgraded",
+          "layer": "professional",
+          "occurrence_count": 2,
+          "occurrences": [
+            {
+              "content_fingerprint": "394bb52a72b0c4a5ad91e38eb9f7ac8afbca0281369e3b2b07cbf08799247fbb",
+              "detector_status": "downgraded",
+              "downgrade_reason": "scoped_only_restriction",
+              "layer": "professional",
+              "lines": {
+                "end": 20,
+                "start": 20
+              },
+              "owner": "maintain-project-guidance",
+              "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+              "preview": "Reuse evidence only for comparable content, tasks, host capabilities and execution conditions.",
+              "semantic_contexts": [
+                "heading:bound the evidence",
+                "reference-kind:evidence-pattern",
+                "unit-kind:list-item"
+              ],
+              "signals": [
+                "only"
+              ],
+              "tokens": 15
+            },
+            {
+              "content_fingerprint": "06511ba84a617bc8068d75856f485056873d0837a689cfc3c1f255c6671b4964",
+              "detector_status": "downgraded",
+              "downgrade_reason": "scoped_only_restriction",
+              "layer": "professional",
+              "lines": {
+                "end": 22,
+                "start": 22
+              },
+              "owner": "maintain-project-guidance",
+              "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+              "preview": "Add explicit entry comparison only for diagnosis.",
+              "semantic_contexts": [
+                "heading:bound the evidence",
+                "reference-kind:evidence-pattern",
+                "unit-kind:list-item"
+              ],
+              "signals": [
+                "only"
+              ],
+              "tokens": 8
+            }
+          ],
+          "owner": "maintain-project-guidance",
+          "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+          "preview": "Reuse evidence only for comparable content, tasks, host capabilities and execution conditions.",
+          "priority": null,
+          "resolved": false,
+          "scope": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+          "signals": [
+            "only"
+          ],
+          "skill_owner": "maintain-project-guidance",
+          "source_selector": {
+            "finding": "unconditional_absolute_candidate",
+            "owner": "maintain-project-guidance",
+            "path": "src/professional-skills/maintain-project-guidance/references/entry-and-evidence.md",
+            "rule_identity": "unconditional_absolute_candidate",
+            "selector_kind": "source-rule",
+            "selector_version": "reference-semantic-source-selector-v2",
+            "semantic_section": [
+              "heading:bound the evidence",
+              "reference-kind:evidence-pattern",
+              "unit-kind:list-item"
+            ]
+          },
+          "tokens": 15,
+          "total_tokens": 23,
+          "unresolved": false
+        },
+        {
           "candidate_id": "bbc5049cc3c6635d88a24da2e345f1f10b37bbe54d50f38cf68ed8c2d78b567d",
           "content_fingerprint": "79da227d39f7ed4f50c00941ffcb5a9a174a7807a715fe53c9f9a1468359c69e",
           "detector_status": "downgraded",
@@ -302487,6 +303937,72 @@
           "unresolved": false
         },
         {
+          "candidate_id": "ea128278a4cbc794b132cf9207ee9962d2b6fc0249a38c1b0d3c0066b455732c",
+          "content_fingerprint": "30dcd1c6ecbc03a30618c6d2cfa5244bddb59860723af31ddc4f3f7fb4b68694",
+          "detector_status": "downgraded",
+          "disposition": null,
+          "disposition_record": null,
+          "downgrade_reasons": [
+            "same_sentence_conditional_language"
+          ],
+          "evidence_fingerprint": "227031825e2ada48fde7f8c958f1f6d5bd18cac5e8310d3b8d595ef4242dd337",
+          "finding": "unconditional_absolute_candidate",
+          "fingerprint": "05970cd8ad8a0ad2a4186018d43d68142a729968f377529765d452749d549bc2",
+          "governance_status": "detector-downgraded",
+          "layer": "professional",
+          "occurrence_count": 1,
+          "occurrences": [
+            {
+              "content_fingerprint": "67b77e3a8af2314913d6a705b90679d890d6849b966b6ce31abb0c41236d922f",
+              "detector_status": "downgraded",
+              "downgrade_reason": "same_sentence_conditional_language",
+              "layer": "professional",
+              "lines": {
+                "end": 8,
+                "start": 8
+              },
+              "owner": "maintain-project-guidance",
+              "path": "src/professional-skills/maintain-project-guidance/references/instruction-decisions.md",
+              "preview": "Omit general reminders without a credible failure, especially when a mandatory check already resolves it.",
+              "semantic_contexts": [
+                "heading:instruction decisions",
+                "reference-kind:targeted",
+                "unit-kind:list-item"
+              ],
+              "signals": [
+                "mandatory"
+              ],
+              "tokens": 18
+            }
+          ],
+          "owner": "maintain-project-guidance",
+          "path": "src/professional-skills/maintain-project-guidance/references/instruction-decisions.md",
+          "preview": "Omit general reminders without a credible failure, especially when a mandatory check already resolves it.",
+          "priority": null,
+          "resolved": false,
+          "scope": "src/professional-skills/maintain-project-guidance/references/instruction-decisions.md",
+          "signals": [
+            "mandatory"
+          ],
+          "skill_owner": "maintain-project-guidance",
+          "source_selector": {
+            "finding": "unconditional_absolute_candidate",
+            "owner": "maintain-project-guidance",
+            "path": "src/professional-skills/maintain-project-guidance/references/instruction-decisions.md",
+            "rule_identity": "unconditional_absolute_candidate",
+            "selector_kind": "source-rule",
+            "selector_version": "reference-semantic-source-selector-v2",
+            "semantic_section": [
+              "heading:instruction decisions",
+              "reference-kind:targeted",
+              "unit-kind:list-item"
+            ]
+          },
+          "tokens": 18,
+          "total_tokens": 18,
+          "unresolved": false
+        },
+        {
           "candidate_id": "ea51fbb49aa3402033de3309c10695039c8444d0c15e86106aaa93307808f781",
           "content_fingerprint": "f776e4fce4caae90e7d624606f22980669e85ad65d75dd9bb287f7c303cf501d",
           "detector_status": "downgraded",
@@ -307739,7 +309255,7 @@
       "detector_contract": {
         "algorithm": "sha256-canonical-json-v1",
         "contract_version": "reference-semantic-detector-contract-v1",
-        "value": "732cbebd47ec79334c5a17a4621f31d40b5b386c7ba0fefdb3e195204a736da5"
+        "value": "23e563506bab6056bd13a8e70bf80bec30208c3fc4d4110ae4b748189e64b8b7"
       },
       "disposition_contract": {
         "applied_count": 103,
@@ -311093,13 +312609,13 @@
             "valid_contextual_rule": 6
           },
           "unconditional_absolute_candidate": {
-            "detector_downgraded": 657,
+            "detector_downgraded": 660,
             "false_positive": 24,
             "needs_confirmation": 0,
             "p0_unresolved": 0,
             "p1_unresolved": 0,
             "p2_unresolved": 0,
-            "raw": 752,
+            "raw": 755,
             "resolved": 95,
             "rewrite": 0,
             "time_bounded_exception": 0,
@@ -311108,7 +312624,7 @@
             "valid_contextual_rule": 71
           }
         },
-        "detector_downgraded_candidates": 657,
+        "detector_downgraded_candidates": 660,
         "false_positive_candidates": 24,
         "group_metrics": {
           "exact_normalized_duplicate_block": {
@@ -311126,7 +312642,7 @@
         "p0_unresolved_candidates": 0,
         "p1_unresolved_candidates": 0,
         "p2_unresolved_candidates": 0,
-        "raw_candidates": 760,
+        "raw_candidates": 763,
         "resolved_candidates": 103,
         "rewrite_candidates": 0,
         "strict_unresolved": {
@@ -311144,20 +312660,20 @@
     "summary": {
       "decision_items_over_15": 0,
       "do_not_load_when_prefaces": 58,
-      "effective_do_not_load_when": 659,
-      "effective_load_when": 659,
+      "effective_do_not_load_when": 663,
+      "effective_load_when": 663,
       "effective_preface_conflicts": 0,
       "effective_preface_contract_errors": 0,
       "effective_preface_invalid": 0,
-      "effective_reference_types": 659,
-      "effective_required_by": 659,
-      "effective_required_output": 659,
-      "exactly_one_h1": 659,
-      "existing_indexed_references": 659,
-      "indexed_lines": 17856,
-      "indexed_reference_entries": 659,
-      "indexed_tokens": 301515,
-      "indexed_unique_paths": 659,
+      "effective_reference_types": 663,
+      "effective_required_by": 663,
+      "effective_required_output": 663,
+      "exactly_one_h1": 663,
+      "existing_indexed_references": 663,
+      "indexed_lines": 17944,
+      "indexed_reference_entries": 663,
+      "indexed_tokens": 303316,
+      "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
       "missing_effective_load_when": 0,
@@ -311172,18 +312688,18 @@
       "non_template_invalid_decision_section_heading_references": 0,
       "non_template_multiple_h1_references": 0,
       "orphan_references": 0,
-      "physical_markdown_references": 660,
+      "physical_markdown_references": 664,
       "reference_type_prefaces": 22,
       "references_with_empty_headings": 0,
       "semantic_absolute_p0_p1_unresolved": 0,
-      "semantic_detector_downgraded_candidates": 657,
+      "semantic_detector_downgraded_candidates": 660,
       "semantic_disposition_applied": 103,
       "semantic_disposition_configured": 103,
       "semantic_disposition_errors": 0,
       "semantic_fixed_number_unresolved": 0,
       "semantic_needs_confirmation_candidates": 0,
       "semantic_p2_rewrite_advisories": 0,
-      "semantic_raw_candidates": 760,
+      "semantic_raw_candidates": 763,
       "semantic_resolved_candidates": 103,
       "semantic_rewrite_candidates": 0,
       "semantic_templated_group_unresolved": 0,
@@ -311241,10 +312757,10 @@
           "disposition_applied_count": 17,
           "disposition_configured_count": 17,
           "errors": [],
-          "existing_reference_count": 118,
-          "indexed_reference_count": 118,
+          "existing_reference_count": 122,
+          "indexed_reference_count": 122,
           "semantic_absolute_p0_p1_unresolved_count": 0,
-          "semantic_candidate_count": 154,
+          "semantic_candidate_count": 157,
           "semantic_fixed_number_unresolved_count": 0,
           "semantic_templated_group_unresolved_count": 0,
           "semantic_unresolved_count": 0,
@@ -311364,7 +312880,8 @@
         "src/foundation/capabilities/task-context-selection/SKILL.md",
         "src/foundation/capabilities/task-handoff-context/SKILL.md",
         "src/foundation/capabilities/unit-testing/SKILL.md",
-        "src/foundation/capabilities/user-flow-modeling/SKILL.md"
+        "src/foundation/capabilities/user-flow-modeling/SKILL.md",
+        "src/professional-skills/maintain-project-guidance/SKILL.md"
       ],
       "content_tighten_body": [
         "src/foundation/capabilities/git-professional-usage/SKILL.md",
@@ -311460,7 +312977,8 @@
       "professional_over_hard_words": [],
       "professional_over_target_tokens": [],
       "professional_over_target_words": [
-        "src/professional-skills/incident-response-coordinator/SKILL.md"
+        "src/professional-skills/incident-response-coordinator/SKILL.md",
+        "src/professional-skills/maintain-project-guidance/SKILL.md"
       ]
     },
     "documents": [
@@ -319879,6 +321397,42 @@
         "word_count": 32
       },
       {
+        "content_budget_classification": "REVIEW_DENSITY",
+        "content_budget_scope": "governed-body-excluding-registry-targeted-references",
+        "content_class": null,
+        "content_class_rationale": null,
+        "content_fingerprint": "32e98efa66d6b51dc3ac15906180ad11bfbdc1abbb6d43512e9c8197726b5780",
+        "content_hard_tokens": 1000,
+        "content_hard_words": 650,
+        "content_target_tokens": 850,
+        "content_target_words": 550,
+        "document_id": "src/professional-skills/maintain-project-guidance/SKILL.md#body",
+        "document_part": "body",
+        "layer": "professional-skill",
+        "line_count": 72,
+        "over_content_hard": false,
+        "over_content_hard_tokens": false,
+        "over_content_hard_words": false,
+        "over_content_target": true,
+        "over_content_target_tokens": false,
+        "over_content_target_words": true,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
+        "token_count": 757,
+        "word_count": 561
+      },
+      {
+        "content_fingerprint": "dda6f8d0f72fe0c16c8e4b348dd0cf0311b2a273cc77238b631fb7fcdc094ad5",
+        "document_id": "src/professional-skills/maintain-project-guidance/SKILL.md#description",
+        "document_part": "description",
+        "layer": "professional-skill",
+        "line_count": 1,
+        "owner": "maintain-project-guidance",
+        "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
+        "token_count": 39,
+        "word_count": 26
+      },
+      {
         "content_budget_classification": "KEEP",
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": null,
@@ -325523,19 +327077,19 @@
     },
     "source_fingerprint": {
       "algorithm": "sha256",
-      "document_count": 412,
-      "value": "33a5b7f53993562b534492d8d57973e368606f4feb7c78764e562fd1c2a7eed3"
+      "document_count": 414,
+      "value": "5de9579d89757c7d05255ef2ca2bfd84dc94a14eccfe52ced40bb6f57d8aa3d2"
     },
     "summary": {
-      "agent_facing_root_documents": 412,
-      "agent_facing_root_files": 208,
+      "agent_facing_root_documents": 414,
+      "agent_facing_root_files": 209,
       "content_blockers": 0,
       "content_keep": 171,
-      "content_review_density": 25,
+      "content_review_density": 26,
       "content_tighten_body": 7,
       "control_prompts": 4,
       "control_skills": 1,
-      "description_document_parts": 204,
+      "description_document_parts": 205,
       "domain_extensions": 20,
       "domain_over_hard_tokens": 0,
       "domain_over_hard_words": 0,
@@ -325560,8 +327114,8 @@
       "professional_over_hard_tokens": 0,
       "professional_over_hard_words": 0,
       "professional_over_target_tokens": 0,
-      "professional_over_target_words": 1,
-      "professional_skills": 26,
+      "professional_over_target_words": 2,
+      "professional_skills": 27,
       "semantic_disposition_applied": 43,
       "semantic_disposition_configured": 43,
       "semantic_disposition_errors": 0,
@@ -325589,7 +327143,7 @@
         "description": {
           "disposition_applied_count": 0,
           "disposition_configured_count": 0,
-          "document_count": 204,
+          "document_count": 205,
           "errors": [],
           "semantic_candidate_count": 0,
           "semantic_fixed_number_unresolved_count": 0,
@@ -325622,7 +327176,7 @@
         "professional": {
           "disposition_applied_count": 7,
           "disposition_configured_count": 7,
-          "document_count": 26,
+          "document_count": 27,
           "errors": [],
           "semantic_candidate_count": 7,
           "semantic_fixed_number_unresolved_count": 0,
@@ -325635,19 +327189,22 @@
   },
   "schema_version": 10,
   "semantic_disposition_application": {
-    "applied_count": 146,
+    "applied_count": 0,
     "completed_rewrite_count": 0,
     "decision": {
       "path": "evals/expert-panel/semantic-disposition.json",
-      "sha256": "e840aefcab405fbea8d652270401a050ee3e11e5393f49fb777f2a6037c4f4b6"
+      "sha256": null
     },
     "decision_kind": "changeforge.semantic-disposition-attestation",
-    "error": null,
+    "error": {
+      "id": "semantic-decision-application-invalid",
+      "message": "semantic fixed detector contract is stale"
+    },
     "kind": "changeforge.semantic-disposition-application",
-    "review_id": "semantic-20261216-f4895407",
+    "review_id": null,
     "schema_version": 1,
-    "status": "current",
-    "target_count": 146
+    "status": "invalid",
+    "target_count": 0
   },
   "skill_detector": {
     "classification_values": [
@@ -325658,10 +327215,10 @@
     ],
     "detector_fingerprint": {
       "algorithm": "sha256",
-      "value": "1837bee7b9aa1d3dff02cbaba4a13bbc2350f0a962c8ac7adc633457bef20998"
+      "value": "9da4a0d6498ac6e6f6080a23ef0258d0af3adb403fce3ddf16fb45203eb0b11c"
     },
     "detector_source_manifest": {
-      "aggregate_source_digest": "1837bee7b9aa1d3dff02cbaba4a13bbc2350f0a962c8ac7adc633457bef20998",
+      "aggregate_source_digest": "9da4a0d6498ac6e6f6080a23ef0258d0af3adb403fce3ddf16fb45203eb0b11c",
       "contract_fields": {
         "finding_fields": [
           "family",
@@ -325725,11 +327282,11 @@
         },
         {
           "path": "scripts/validation_utils.py",
-          "sha256": "1e108fddc15cf7ee1a5d7e4474fbd13dcbbaa8043627de2709edec8c3bfa0148"
+          "sha256": "0271d2202c1b3938e3f7e1c249c3894ac89b124bc230fbdc7fed18cc7cfe6cee"
         },
         {
           "path": "scripts/routing_scenarios.py",
-          "sha256": "8f5f5da9a1f3c5db972640154df4c1c76b88cf71d9138c9460b4c39293244a79"
+          "sha256": "b16b48ad970fbb17ebf86d444590344709593adca8a9dc807dbe640c77b34d90"
         }
       ]
     },
@@ -327570,6 +329127,114 @@
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 0,
       "word_count": 362
+    },
+    {
+      "actionability_applicable": false,
+      "actionability_findings": [],
+      "actionability_model": "runtime-front-loaded-v1",
+      "actionable_repeated_phrase_count": 0,
+      "anti_example_section_length": 0,
+      "benchmark_section_length": 0,
+      "bullet_count": 32,
+      "classification": "REVIEW_DENSITY",
+      "code_block_count": 0,
+      "content_budget_scope": "governed-body-excluding-registry-targeted-references",
+      "content_class": null,
+      "content_class_rationale": null,
+      "content_hard_tokens": 1000,
+      "content_hard_words": 650,
+      "content_target_tokens": 850,
+      "content_target_words": 550,
+      "context_efficiency_score": 92,
+      "control_boilerplate_density": 0.0,
+      "control_scaffold_families": [
+        "profile-mode"
+      ],
+      "control_scaffold_findings": [
+        {
+          "family": "profile-mode",
+          "line": 5,
+          "match": "normalized-profile-pattern",
+          "section": "Role",
+          "text": "- **Task mode (`task-agent`):** Create or revise authorized guidance."
+        },
+        {
+          "family": "profile-mode",
+          "line": 6,
+          "match": "normalized-profile-pattern",
+          "section": "Role",
+          "text": "- **Review mode (`review-agent`):** Audit effective guidance read-only."
+        },
+        {
+          "family": "profile-mode",
+          "line": 24,
+          "match": "normalized-profile-pattern",
+          "section": "Required Inputs",
+          "text": "- **Task mode (`task-agent`):** project sources and write scope."
+        },
+        {
+          "family": "profile-mode",
+          "line": 25,
+          "match": "normalized-profile-pattern",
+          "section": "Required Inputs",
+          "text": "- **Review mode (`review-agent`):** bounded guidance and current evidence."
+        }
+      ],
+      "critical_details_length": 0,
+      "decision_density": 0.0,
+      "description_findings": [],
+      "description_length": 192,
+      "findings": [
+        "Execution Checklist is thin (few executable checks)",
+        "governed body 561 words exceeds target 550"
+      ],
+      "front_loaded_action_score": 80,
+      "generic_control_phrase_count": 0,
+      "governed_line_count": 64,
+      "has_shared_optimality": false,
+      "heading_count": 11,
+      "high_confidence_control_scaffold": false,
+      "high_value_rule_count": 0,
+      "high_value_rule_decision_count": 0,
+      "high_value_rule_sentence_max": 0,
+      "high_value_rules_over_sentence_limit": 0,
+      "high_value_rules_without_decision_semantics": 0,
+      "kind": "professional-skill",
+      "largest_section_lines": 13,
+      "largest_section_title": "Professional Decision Rules",
+      "largest_table_rows": 5,
+      "line_count": 72,
+      "max_prose_line_words": 0,
+      "name": "maintain-project-guidance",
+      "optimality_section_length": 0,
+      "output_contract_length": 6,
+      "over_content_hard": false,
+      "over_content_hard_tokens": false,
+      "over_content_hard_words": false,
+      "over_content_target": true,
+      "over_content_target_tokens": false,
+      "over_content_target_words": true,
+      "oversized_sections": [],
+      "oversized_tables": [],
+      "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
+      "professionalism_score": 88,
+      "projection_overhead_lines": 8,
+      "recommended_phase": "P1",
+      "reference_link_count": 4,
+      "repeated_phrase_count": 0,
+      "review_reasons": [
+        "classification_review_density"
+      ],
+      "review_state": "REVIEW_CONTEXT",
+      "risk_of_change": "low",
+      "routing_clarity_score": 100,
+      "split_candidate_score": 0,
+      "suggested_action": "Review density and retain the current body only with explicit expert disposition.",
+      "table_count": 1,
+      "token_count": 757,
+      "tutorial_explanatory_density": 0.0,
+      "used_by_count": 0,
+      "word_count": 561
     },
     {
       "actionability_applicable": false,
@@ -336946,7 +338611,7 @@
       "table_count": 1,
       "token_count": 502,
       "tutorial_explanatory_density": 0.0,
-      "used_by_count": 15,
+      "used_by_count": 16,
       "word_count": 353
     },
     {
@@ -341351,18 +343016,18 @@
     "actionable_common_line_count": 9,
     "classifications": {
       "KEEP": 171,
-      "REVIEW_DENSITY": 25,
+      "REVIEW_DENSITY": 26,
       "TIGHTEN_BODY": 7
     },
     "content_blockers": 0,
-    "content_review_density_candidates": 25,
+    "content_review_density_candidates": 26,
     "content_tighten_candidates": 7,
     "control_boilerplate_risks": 0,
     "description_checked_by_kind": {
       "control-skill": 1,
       "domain-extension": 20,
       "foundation-capability": 157,
-      "professional-skill": 26
+      "professional-skill": 27
     },
     "description_hard_over_budget": 0,
     "description_hard_over_budget_by_kind": {
@@ -341390,7 +343055,7 @@
     "heavy_foundation": 0,
     "heavy_professional": 0,
     "low_professionalism": 0,
-    "professional_skills": 26,
+    "professional_skills": 27,
     "raw_common_line_count": 9,
     "review_reasons": {
       "actionable_duplicate_content": 15,
@@ -341399,7 +343064,7 @@
       "ai_readability_review_as_complex": 148,
       "ai_readability_tighten": 7,
       "classification_block": 0,
-      "classification_review_density": 25,
+      "classification_review_density": 26,
       "classification_tighten_body": 7,
       "control_boilerplate_risk": 0,
       "description_authoring_advisory": 19,
@@ -341411,7 +343076,7 @@
     "review_states": {
       "KEEP": 40,
       "KEEP_WITH_ADVISORY": 12,
-      "REVIEW_CONTEXT": 3,
+      "REVIEW_CONTEXT": 4,
       "REVIEW_READABILITY": 141,
       "TIGHTEN_BODY": 7
     },

@@ -6,11 +6,16 @@ The Python installer writes generated Skills and an ownership manifest. Each Pro
 
 ## Historical installations
 
-The upgrader recognizes three historical inventory generations.
+The upgrader recognizes four historical inventory generations.
 
 - The 23-Skill `recommended`, 30-Skill `full`, and 163-Skill `dev` manifests.
 - The 27-Skill `recommended`, 40-Skill `full`, and 190-Skill `dev` manifests.
 - The Phase 2 26-Skill `recommended` manifest.
+- The subsequent 27-Skill `recommended` inventory with `library-tool-product-builder`.
+  Only this immediate predecessor is supported for Antigravity. Shared Codex
+  and Antigravity projects require `upgrade.py --all-owners`. If a project
+  already owns `maintain-project-guidance`, resolve the naming collision and
+  update callers before retrying. Avoid forcing replacement of local files.
 
 Both generations that offered `full` and `dev` contain the retired managed `routing-quality-review` Skill. Historical `full` also contains managed top-level Domain Skills. Historical `dev` contains managed top-level Foundation and Domain Skills.
 

@@ -20,7 +20,7 @@ You can also list the available Skills without installing them.
 npx skills add machenjie/rd-skills --list
 ```
 
-This command installs all 27 Skills for Codex in the current project.
+This command installs all 28 Skills for Codex in the current project.
 
 ```bash
 npx skills add machenjie/rd-skills --skill '*' --agent codex -y

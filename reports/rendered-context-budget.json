@@ -52,8 +52,8 @@
       "budget_applied_to_frontier": false,
       "soft_target_applied_to_exit": false,
       "hard_ceiling_applied_to_exit": true,
-      "selection_count": 3195923,
-      "selection_identity_sha256": "ebe60feed40472f8aa5a5bf28aa41c5352757d96b7334bb310795d19baf37b5c",
+      "selection_count": 3195939,
+      "selection_identity_sha256": "ac0c447478ab2c1a9a68ec60beff6179f42e5f8545c7b65d5d9da83741cdc9eb",
       "identity_excludes_budget_fields": [
         "soft_target",
         "hard_ceiling"
@@ -69,7 +69,7 @@
         "max": 1840
       },
       "task": {
-        "count": 580254,
+        "count": 580258,
         "p50": 2596,
         "p90": 3042,
         "p95": 3165,
@@ -77,7 +77,7 @@
         "max": 4231
       },
       "analyzed_task": {
-        "count": 580254,
+        "count": 580258,
         "p50": 2488,
         "p90": 2934,
         "p95": 3057,
@@ -93,7 +93,7 @@
         "max": 4023
       },
       "review": {
-        "count": 735816,
+        "count": 735824,
         "p50": 2316,
         "p90": 2808,
         "p95": 2950,
@@ -287,10 +287,10 @@
   ],
   "discovery_metadata": {
     "runtime": "recommended",
-    "skill_count": 27,
+    "skill_count": 28,
     "canonical_serialization": "name and description from each top-level SKILL.md",
-    "tokens": 1294,
-    "sha256": "3b21751a60411dc9f136e83bc262056ee36f9625f67634efa4a2a7e6c4637860",
+    "tokens": 1342,
+    "sha256": "28f7d03999a02b284b67b19e4aef4552b5f5f9ea64d637dc16dc7685ae2bebfb",
     "entries": [
       {
         "path": "dist/universal/skills/recommended/acceptance-criteria-builder/SKILL.md",
@@ -396,6 +396,11 @@
         "path": "dist/universal/skills/recommended/logging-design-gate/SKILL.md",
         "sha256": "0a3c83cfe190d8a1dc434113407269a5de9b798d32ed3fd78b456707ce241a88",
         "tokens": 57
+      },
+      {
+        "path": "dist/universal/skills/recommended/maintain-project-guidance/SKILL.md",
+        "sha256": "e0451907e93fbbdb205cdc92bcbfca8714646fdb2461908b1ce58ec2b69e7c54",
+        "tokens": 48
       },
       {
         "path": "dist/universal/skills/recommended/platform-infrastructure-change-builder/SKILL.md",
@@ -6627,40 +6632,40 @@
       "owner_binding_count": 465
     },
     "inventory": {
-      "professional_count": 26,
-      "owner_surface_count": 65,
-      "legal_selection_equivalence_class_count": 145863,
+      "professional_count": 27,
+      "owner_surface_count": 69,
+      "legal_selection_equivalence_class_count": 145867,
       "positive_selector_case_count": 847,
       "nearest_negative_case_count": 847,
-      "professional_reference_count": 147,
+      "professional_reference_count": 155,
       "professional_reference_conflict_count": 10,
       "nested_reference_count": 796,
-      "legal_nested_reference_combination_count": 1382155671,
-      "dominated_reference_subset_count": 1382027470,
+      "legal_nested_reference_combination_count": 1382155675,
+      "dominated_reference_subset_count": 1382027530,
       "maximum_loaded_reference_count": 1,
       "maximum_selected_reference_count": 33,
       "four_plus_reference_measurement_count": 0,
-      "stage_measurement_count": 3195919,
+      "stage_measurement_count": 3195935,
       "valid_carried_predecessor_count": 94727,
-      "required_output_receipt_count": 3195919,
+      "required_output_receipt_count": 3195935,
       "required_output_receipt_failure_count": 0,
       "carrier_failure_count": 0,
       "dropped_reference_obligation_count": 0,
       "path_excluded_composition_count": 0,
       "path_exclusions": {},
       "layer3_cardinality_counts": {
-        "0": 65,
+        "0": 69,
         "1": 796,
         "2": 10879,
         "3": 134121,
         "4": 2
       },
-      "candidate_composition_count": 12783676,
-      "canonical_representative_count": 3195919,
-      "coverage_mapping_count": 12783676,
+      "candidate_composition_count": 12783740,
+      "canonical_representative_count": 3195935,
+      "coverage_mapping_count": 12783740,
       "exact_measurement_count": 8,
-      "upper_bound_dominated_count": 3195907,
-      "host_variant_dominated_count": 9587757
+      "upper_bound_dominated_count": 3195923,
+      "host_variant_dominated_count": 9587805
     },
     "required_coverage": {
       "analysis_foundation_domain": true,
@@ -7413,10 +7418,10 @@
         "task": {
           "soft_target": 3000,
           "hard_ceiling": 5000,
-          "candidate_count": 580254,
-          "exact_render_signature_count": 580254,
+          "candidate_count": 580258,
+          "exact_render_signature_count": 580258,
           "token_distribution": {
-            "count": 580254,
+            "count": 580258,
             "p50": 2596,
             "p90": 3042,
             "p95": 3165,
@@ -8884,9 +8889,9 @@
             ]
           },
           "outside_counts": {
-            "professional": 7,
+            "professional": 8,
             "layer3": 15,
-            "active_reference": 234
+            "active_reference": 238
           },
           "outside": {
             "professional": [
@@ -8905,6 +8910,10 @@
               {
                 "member": "logging-design-gate",
                 "maximum_tokens": 2650
+              },
+              {
+                "member": "maintain-project-guidance",
+                "maximum_tokens": 2282
               },
               {
                 "member": "platform-infrastructure-change-builder",
@@ -9563,6 +9572,22 @@
                 "maximum_tokens": 2735
               },
               {
+                "member": "maintain-project-guidance/references/change-and-recovery.md",
+                "maximum_tokens": 2266
+              },
+              {
+                "member": "maintain-project-guidance/references/entry-and-evidence.md",
+                "maximum_tokens": 2282
+              },
+              {
+                "member": "maintain-project-guidance/references/instruction-decisions.md",
+                "maximum_tokens": 2209
+              },
+              {
+                "member": "maintain-project-guidance/references/workflow-decisions.md",
+                "maximum_tokens": 2222
+              },
+              {
                 "member": "model-boundary-mapping/references/benchmarks-and-patterns.md",
                 "maximum_tokens": 2785
               },
@@ -9924,10 +9949,10 @@
         "analyzed_task": {
           "soft_target": 6000,
           "hard_ceiling": 6500,
-          "candidate_count": 580254,
-          "exact_render_signature_count": 580254,
+          "candidate_count": 580258,
+          "exact_render_signature_count": 580258,
           "token_distribution": {
-            "count": 580254,
+            "count": 580258,
             "p50": 2488,
             "p90": 2934,
             "p95": 3057,
@@ -9961,9 +9986,9 @@
             "active_reference": []
           },
           "outside_counts": {
-            "professional": 15,
+            "professional": 16,
             "layer3": 94,
-            "active_reference": 351
+            "active_reference": 355
           },
           "outside": {
             "professional": [
@@ -10006,6 +10031,10 @@
               {
                 "member": "logging-design-gate",
                 "maximum_tokens": 2542
+              },
+              {
+                "member": "maintain-project-guidance",
+                "maximum_tokens": 2174
               },
               {
                 "member": "platform-infrastructure-change-builder",
@@ -11258,6 +11287,22 @@
               {
                 "member": "macos-platform-extension/references/signing-notarization-and-distribution-contracts-implementation-and-review-evidence.md",
                 "maximum_tokens": 2627
+              },
+              {
+                "member": "maintain-project-guidance/references/change-and-recovery.md",
+                "maximum_tokens": 2158
+              },
+              {
+                "member": "maintain-project-guidance/references/entry-and-evidence.md",
+                "maximum_tokens": 2174
+              },
+              {
+                "member": "maintain-project-guidance/references/instruction-decisions.md",
+                "maximum_tokens": 2101
+              },
+              {
+                "member": "maintain-project-guidance/references/workflow-decisions.md",
+                "maximum_tokens": 2114
               },
               {
                 "member": "message-queue-design/references/broker-benchmarks.md",
@@ -13602,10 +13647,10 @@
         "review": {
           "soft_target": 3700,
           "hard_ceiling": 4000,
-          "candidate_count": 735816,
-          "exact_render_signature_count": 211599,
+          "candidate_count": 735824,
+          "exact_render_signature_count": 211603,
           "token_distribution": {
-            "count": 735816,
+            "count": 735824,
             "p50": 2316,
             "p90": 2808,
             "p95": 2950,
@@ -13639,9 +13684,9 @@
             "active_reference": []
           },
           "outside_counts": {
-            "professional": 10,
+            "professional": 11,
             "layer3": 77,
-            "active_reference": 265
+            "active_reference": 269
           },
           "outside": {
             "professional": [
@@ -13672,6 +13717,10 @@
               {
                 "member": "logging-design-gate",
                 "maximum_tokens": 2372
+              },
+              {
+                "member": "maintain-project-guidance",
+                "maximum_tokens": 1958
               },
               {
                 "member": "quality-test-gate",
@@ -14646,6 +14695,22 @@
                 "maximum_tokens": 2513
               },
               {
+                "member": "maintain-project-guidance/references/change-and-recovery.md",
+                "maximum_tokens": 1942
+              },
+              {
+                "member": "maintain-project-guidance/references/entry-and-evidence.md",
+                "maximum_tokens": 1958
+              },
+              {
+                "member": "maintain-project-guidance/references/instruction-decisions.md",
+                "maximum_tokens": 1885
+              },
+              {
+                "member": "maintain-project-guidance/references/workflow-decisions.md",
+                "maximum_tokens": 1898
+              },
+              {
                 "member": "minimal-correct-implementation/references/simplicity-ladder.md",
                 "maximum_tokens": 3354
               },
@@ -15280,9 +15345,9 @@
           ]
         },
         "safe_complement_counts": {
-          "professional": 11,
+          "professional": 12,
           "layer3": 20,
-          "active_reference": 257
+          "active_reference": 261
         },
         "safe_complement": {
           "professional": [
@@ -15294,6 +15359,7 @@
             "engineering-artifact-review",
             "high-risk-design-review",
             "logging-design-gate",
+            "maintain-project-guidance",
             "platform-infrastructure-change-builder",
             "reliability-observability-gate",
             "security-privacy-gate"
@@ -15484,6 +15550,10 @@
             "macos-platform-extension/references/framework-lifecycle-window-and-document-contracts-implementation-and-review-evidence.md",
             "macos-platform-extension/references/keychain-xpc-and-helper-contracts-implementation-and-review-evidence.md",
             "macos-platform-extension/references/signing-notarization-and-distribution-contracts-implementation-and-review-evidence.md",
+            "maintain-project-guidance/references/change-and-recovery.md",
+            "maintain-project-guidance/references/entry-and-evidence.md",
+            "maintain-project-guidance/references/instruction-decisions.md",
+            "maintain-project-guidance/references/workflow-decisions.md",
             "model-boundary-mapping/references/benchmarks-and-patterns.md",
             "model-boundary-mapping/references/checklist.md",
             "model-boundary-mapping/references/evidence-patterns.md",
@@ -15583,8 +15653,8 @@
       },
       "source_fingerprints": {
         "registries": {
-          "src/registry/professional-skills.yaml": "40194a159effd634bac79e2ceaecd87b7de7f4d88a7fd2914b0a3e5500b18a3e",
-          "src/registry/foundation-skills.yaml": "2c64cef5293b82f99df0ec10121e1a17f25b2aae9a803d33e36aa561546e75b8",
+          "src/registry/professional-skills.yaml": "682c7f5b9c7fa229aead843f6e102c9d59f43a145e5ee3ba1883afd95939a539",
+          "src/registry/foundation-skills.yaml": "2630c5e77a3240546a2feec7164d1ea3018de9df74f9a886c170474265542742",
           "src/registry/domain-skills.yaml": "b25126dea985cee2956dc4b35dbeaea401a597c5087590bc4765595618db6cad"
         },
         "capsule_source": {
@@ -15594,26 +15664,26 @@
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "640ba11539259bb39693d77b5b80004ad4e84fc599c35bf32acbb7b4db35111e"
+          "sha256": "7426408c164b317dbd50568dbedbb59c9d4f937f5f263518398af6ce287e2da9"
         },
-        "selector_authority_sha256": "663d17183fa0da5a8e14d837efe66f937a833486a7acf52fffb7f4ac909a0c08",
-        "control_projection_sha256": "0ad0bffc3caf946f68caff4ab41f0c3c63d37b13d1732a8b6b3168b07910eccf",
+        "selector_authority_sha256": "b16f18c712e65bc50c51bea1a500630a82fe1ea8e814e055f6982583d8458982",
+        "control_projection_sha256": "76e938b18453382c4634b123be2ab70a0b47ff480b4410f3143a90296371e377",
         "render_component_inventory": {
-          "count": 1711,
-          "mapping_sha256": "213bda1acbc0b363eeb8b4c0d9d2f2f88ae610cb2d9a07a7cd4306099157f125"
+          "count": 1718,
+          "mapping_sha256": "d1dcad4eb198ae90c630fad19e94092e2c8b21c701259861c5321ec0958294d2"
         }
       },
-      "mapping_row_count": 3195919,
-      "mapping_digest": "3cd4daa50491861f0b5903e980cc2bbddd2fae5e685b5f866ccfb9f1e551260e",
+      "mapping_row_count": 3195935,
+      "mapping_digest": "1a3fc4ea39426b3ce3ceb69d46715d8b63774482652acd6aa053d7b8a4555f87",
       "consumer_boundary": {
         "projection_only": true,
         "runtime_consumers": [],
         "build_consumers": [],
         "checked_path_fingerprints": {
           "scripts/build.py": "821acfaf4c32f9ccf52ed9dfc70f625ecb6a147cdd3292130271df31fa4b222e",
-          "scripts/validation_utils.py": "1e108fddc15cf7ee1a5d7e4474fbd13dcbbaa8043627de2709edec8c3bfa0148",
+          "scripts/validation_utils.py": "0271d2202c1b3938e3f7e1c249c3894ac89b124bc230fbdc7fed18cc7cfe6cee",
           "src/control-prompts/main-control-agent.md": "86105cfd75447db65466e5ba00ad9b7fde0b928ad8f485da8c0e4633d3693cad",
-          "src/control-skills/engineering-control-plane/references/professional-skill-router.md": "96042787068cc861608c66242e86280e6f148fbf9c32480952ad317346ebe162"
+          "src/control-skills/engineering-control-plane/references/professional-skill-router.md": "91f00486408528316e2a083c792831ff2348b122bf03e4d3623a2f4448067be2"
         }
       },
       "completeness": {
@@ -15634,8 +15704,8 @@
       "staged_reference_obligations_preserved": true
     },
     "forbidden_combinations": {
-      "unauthorized_exact_rejection_count": 65,
-      "duplicate_exact_rejection_count": 65,
+      "unauthorized_exact_rejection_count": 69,
+      "duplicate_exact_rejection_count": 69,
       "nearest_negative_leak_count": 0,
       "index_or_catalog_load_count": 0,
       "index_reference_forbidden_count": 52,
@@ -15733,7 +15803,7 @@
     },
     "max_duplicate_rule_token_ratio": 0.0,
     "duplicate_rule_token_ratio_margin": 0.03,
-    "max_discovery_metadata_tokens": 1294,
+    "max_discovery_metadata_tokens": 1342,
     "loaded_layer3_reference_count": 5,
     "measured_layer3_reference_component_count": 20,
     "loaded_layer3_reference_logical_ids": [

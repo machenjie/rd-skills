@@ -879,13 +879,13 @@
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/review_binding_current","operator":"equals","expected":true},
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/provenance_current","operator":"equals","expected":true},
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/round_lifecycle_current","operator":"equals","expected":true},
-          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/qualification_summary/covered_target_count","operator":"equals","expected":203},
+          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/qualification_summary/covered_target_count","operator":"equals","expected":204},
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/qualification_summary/required_domain_experts_per_target","operator":"equals","expected":2},
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/qualification_summary/required_architecture_experts_per_target","operator":"equals","expected":1},
-          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/evidence_summary/criterion_result_count","operator":"equals","expected":6090},
-          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/required_target_count","operator":"equals","expected":203},
-          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/applied_target_count","operator":"equals","expected":203},
-          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/accepted_current_count","operator":"equals","expected":203},
+          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/evidence_summary/criterion_result_count","operator":"equals","expected":6120},
+          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/required_target_count","operator":"equals","expected":204},
+          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/applied_target_count","operator":"equals","expected":204},
+          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/accepted_current_count","operator":"equals","expected":204},
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/correction_count","operator":"equals","expected":0},
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/unresolved_professional_disagreement_count","operator":"equals","expected":0}
         ]
@@ -899,12 +899,12 @@
           {"source":"process","pointer":"/exit_code","operator":"equals","expected":0},
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/panel_artifact_schema_version","operator":"equals","expected":3},
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/panel_size","operator":"equals","expected":3},
-          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/required_target_count","operator":"equals","expected":203},
+          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/required_target_count","operator":"equals","expected":204},
           {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/review_cost_current","operator":"equals","expected":true},
-          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/review_cost/effective_vote_count","operator":"equals","expected":609},
-          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/review_cost/effective_criterion_result_count","operator":"equals","expected":6090},
+          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/review_cost/effective_vote_count","operator":"equals","expected":612},
+          {"source":"reports/professionalism-regression-report.json","pointer":"/content_readiness/expert/professional_completeness/review_cost/effective_criterion_result_count","operator":"equals","expected":6120},
           {"source":"reports/professionalism-regression-report.json","pointer":"/professional_review_cost_fixtures/status","operator":"equals","expected":"pass"},
-          {"source":"reports/professionalism-regression-report.json","pointer":"/professional_review_cost_fixtures/routing_neutral_isolated_material_binding_sensitivity/case_count","operator":"equals","expected":203},
+          {"source":"reports/professionalism-regression-report.json","pointer":"/professional_review_cost_fixtures/routing_neutral_isolated_material_binding_sensitivity/case_count","operator":"equals","expected":204},
           {
             "source": "reports/professionalism-regression-report.json",
             "pointer": "/professional_review_cost_fixtures/routing_neutral_isolated_material_binding_sensitivity/fresh_target_count/max",
@@ -981,6 +981,8 @@
         {"module":"tests/scripts/test_professional_completeness_schema3.py","layer":"governance"},
         {"module":"tests/scripts/test_professional_review_cost_fixture.py","layer":"governance"},
         {"module":"tests/scripts/test_professionalism_expert_panel.py","layer":"release"},
+        {"module":"tests/scripts/test_project_guidance_behavior.py","layer":"contract"},
+        {"module":"tests/scripts/test_project_guidance_contract.py","layer":"contract"},
         {"module":"tests/scripts/test_implementation_first.py","layer":"contract"},
         {"module":"tests/scripts/test_rds_006_agent_execution_discipline.py","layer":"contract"},
         {"module":"tests/scripts/test_rds_006_agent_tool_permission_sandbox.py","layer":"contract"},
@@ -1220,7 +1222,7 @@
         "id": "authoring-router-declarations",
         "path_patterns": ["scripts/deterministic_route_oracle.py", "scripts/routing_scenarios.py", "scripts/codegen_benchmark_manifest.py"],
         "producer_ids": ["eval-routing", "validate-skill-routing", "audit-skill-content", "validate-reference-content"],
-        "test_modules": ["tests/scripts/test_audit_skill_content.py", "tests/scripts/test_skill_routing_roles.py", "tests/scripts/test_validate_reference_content.py", "tests/scripts/test_capability_coverage_red.py", "tests/scripts/test_decision_eval.py", "tests/scripts/test_domain_modifier_routing.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/scripts/test_foundation_selector_authority.py", "tests/scripts/test_release_routing_scenario_authority.py", "tests/scripts/test_route_oracle_instrumentation.py", "tests/scripts/test_run_codegen_benchmarks.py", "tests/scripts/test_selector_jit_domain_parity.py"]
+        "test_modules": ["tests/scripts/test_project_guidance_contract.py", "tests/scripts/test_audit_skill_content.py", "tests/scripts/test_skill_routing_roles.py", "tests/scripts/test_validate_reference_content.py", "tests/scripts/test_capability_coverage_red.py", "tests/scripts/test_decision_eval.py", "tests/scripts/test_domain_modifier_routing.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/scripts/test_foundation_selector_authority.py", "tests/scripts/test_release_routing_scenario_authority.py", "tests/scripts/test_route_oracle_instrumentation.py", "tests/scripts/test_run_codegen_benchmarks.py", "tests/scripts/test_selector_jit_domain_parity.py"]
       },
       {
         "id": "routing-fixtures-and-helpers",
@@ -1274,7 +1276,7 @@
         "id": "role-prompts",
         "path_patterns": ["scripts/validate-role-prompts.py", "scripts/validate-agent-profiles.py", "src/agent-profiles/**", "src/control-prompts/analysis-agent.md", "src/control-prompts/task-agent.md", "src/control-prompts/review-agent.md", "skills/**", "scripts/sync-skills.py", "scripts/skills_distribution.py"],
         "producer_ids": ["validate-role-prompts", "eval-agent-lightweight", "eval-context-control", "eval-rendered-context", "eval-agent-behavior"],
-        "test_modules": ["tests/scripts/test_eval_agent_behavior.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/scripts/test_validate_role_prompts.py"]
+        "test_modules": ["tests/scripts/test_project_guidance_behavior.py", "tests/scripts/test_project_guidance_contract.py", "tests/scripts/test_eval_agent_behavior.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/scripts/test_validate_role_prompts.py"]
       },
       {
         "id": "control-prompt",
@@ -1299,7 +1301,7 @@
         "id": "professional-skills",
         "path_patterns": ["src/professional-skills/**"],
         "producer_ids": ["validate-skills", "validate-registry", "validate-skill-routing", "validate-skill-body-links", "validate-skill-content-size", "audit-skill-content", "validate-reference-content", "validate-root-content", "eval-skill-professionalism", "eval-agent-lightweight", "eval-context-control", "eval-rendered-context", "eval-agent-behavior"],
-        "test_modules": ["tests/scripts/test_audit_skill_content.py", "tests/scripts/test_eval_agent_behavior.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/scripts/test_rds_006_task_dag_decomposition.py", "tests/scripts/test_validate_reference_content.py", "tests/scripts/test_validate_registry.py", "tests/scripts/test_validate_root_content.py", "tests/scripts/test_validate_skills.py", "tests/scripts/test_validate_task_contracts.py"]
+        "test_modules": ["tests/scripts/test_project_guidance_behavior.py", "tests/scripts/test_project_guidance_contract.py", "tests/scripts/test_audit_skill_content.py", "tests/scripts/test_eval_agent_behavior.py", "tests/scripts/test_eval_agent_lightweight.py", "tests/scripts/test_rds_006_task_dag_decomposition.py", "tests/scripts/test_validate_reference_content.py", "tests/scripts/test_validate_registry.py", "tests/scripts/test_validate_root_content.py", "tests/scripts/test_validate_skills.py", "tests/scripts/test_validate_task_contracts.py"]
       },
       {
         "id": "domain-skills",
@@ -1311,7 +1313,7 @@
         "id": "skill-registries",
         "path_patterns": ["src/registry/professional-skills.yaml", "src/registry/foundation-skills.yaml", "src/registry/domain-skills.yaml"],
         "producer_ids": ["validate-skills", "validate-capabilities", "validate-domain-extensions", "validate-registry", "validate-skill-routing", "validate-src-invariants", "audit-skill-content", "validate-reference-content", "validate-root-content", "build-recommended", "eval-routing", "eval-agent-lightweight", "eval-context-control", "eval-rendered-context", "eval-pressure-behavior"],
-        "test_modules": ["tests/scripts/test_audit_skill_content.py", "tests/scripts/test_validate_capabilities.py", "tests/scripts/test_validate_reference_content.py", "tests/scripts/test_validate_registry.py", "tests/scripts/test_validate_root_content.py", "tests/scripts/test_validate_skills.py"]
+        "test_modules": ["tests/scripts/test_project_guidance_contract.py", "tests/scripts/test_audit_skill_content.py", "tests/scripts/test_validate_capabilities.py", "tests/scripts/test_validate_reference_content.py", "tests/scripts/test_validate_registry.py", "tests/scripts/test_validate_root_content.py", "tests/scripts/test_validate_skills.py"]
       },
       {
         "id": "control-and-release-registries",
@@ -1610,7 +1612,7 @@
       {"mutant_id":"token-overflow-drops-layer3","axis":"professional-layer3-decision","invariant_id":"context-pressure-preserves-required-layer3","failure_id":"decision-context-preserve-required-layer3"},
       {"mutant_id":"review-copies-implementation-layer3","axis":"review-decision","invariant_id":"review-layer3-selected-from-review-risk","failure_id":"decision-review-layer3-independent"}
     ],
-    "compatibility_baseline": {"routing_cases":324,"capability_cases":62},
+    "compatibility_baseline": {"routing_cases":326,"capability_cases":62},
     "route_once": "required",
     "layer3_cardinality": {"minimum":0,"duplicates":"fail","selection":"current-engineering-need"},
     "runtime_dependency": false

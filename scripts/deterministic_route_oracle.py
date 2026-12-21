@@ -116,6 +116,7 @@ _EXPECTED_PRIMARY_TASK_SKILLS = (
     "integration-change-builder",
     "library-tool-product-builder",
     "logging-design-gate",
+    "maintain-project-guidance",
     "platform-infrastructure-change-builder",
     "quality-test-gate",
     "reliability-observability-gate",
@@ -131,6 +132,7 @@ _EXPECTED_REVIEW_TASK_SKILLS = (
     "engineering-artifact-review",
     "high-risk-design-review",
     "logging-design-gate",
+    "maintain-project-guidance",
     "quality-test-gate",
     "reliability-observability-gate",
     "security-privacy-gate",
@@ -4512,6 +4514,46 @@ def _explicit_absence_or_unchanged(text: str) -> bool:
         r"state(?:\s+changes?)?|boundar(?:y|ies)|model decision|monetary invariant)\b",
         text,
     ) is not None
+
+
+def _project_guidance_role(text: str) -> str | None:
+    """Recognize guidance as the deliverable in deterministic routing fixtures."""
+    invocation = re.match(
+        r"^(?:please |请)?(?:use |invoke |使用\s*|用\s*)?\$?maintain-project-guidance"
+        r"(?=$|[\s:：,.!])(?: to |[\s:：,.!]*)", text,
+    )
+    if invocation:
+        text = text[invocation.end():]
+        if not text:
+            return "task-agent"
+    request = re.match(
+        r"^(?:please )?(?P<action>create|write|update|maintain|migrate|repair|audit|review|check) "
+        r"(?:(?:the|our|this|existing|current|a|an) )*"
+        r"(?:agents\.md|(?:project|repository|repo)(?:'s)? (?:agent |coding agent )?"
+        r"(?:guidance|instructions|skills?)|(?:project-local|local) skills?)\b",
+        text,
+    )
+    if request:
+        remainder = text[request.end():]
+        if re.match(
+            r" (?:package|installation|installer|generator|documentation|parser|loader|validator|tests?|"
+            r"for (?:end users|customers|operators)|in (?:the )?readme)\b", remainder,
+        ):
+            return None
+        if request["action"] in {"audit", "review", "check"}:
+            if re.match(r"[,; ]+(?:first|before|then|and then)\b", remainder):
+                return None
+            return "review-agent"
+        return "task-agent"
+    chinese = re.match(
+        r"^(?:请)?(?:帮我)?(创建|编写|维护|更新|迁移|修订|审查|检查|审计)\s*"
+        r"(?:本|当前|这个)?(?:项目|仓库)(?:的)?\s*(?:agent|智能体)?\s*"
+        r"(?:指导|指令|本地技能|本地\s*skills?)"
+        r"(?!说明|文档|生成器|安装器|测试|后|[，, ]*(?:再|然后))", text,
+    )
+    if chinese:
+        return "review-agent" if chinese[1] in {"审查", "检查", "审计"} else "task-agent"
+    return None
 
 
 def _documentation_only(text: str) -> bool:
@@ -15951,7 +15993,17 @@ def _route_impl(
             and structure_states["pattern"] != EFFECT_CHANGED
         )
     )
-    if documentation_change:
+    guidance_role = _project_guidance_role(text)
+    if guidance_role:
+        add_candidate(
+            "direct", guidance_role, "maintain-project-guidance", [],
+            "maintain-project-guidance",
+            rule_id="project-guidance-maintenance",
+            stage="documentation",
+            precedence_class="non-runtime-change",
+            match_evidence=["project-guidance-deliverable"],
+        )
+    elif documentation_change:
         add_candidate(
             "direct",
             "task-agent",
