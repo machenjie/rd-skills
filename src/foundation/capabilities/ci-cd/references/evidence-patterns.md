@@ -19,7 +19,7 @@ Use this reference when CI/CD closure depends on changed-pipeline validation, re
 - Treat prior green builds, task evidence, inspection output, generated reports, dist output, and agent summaries as selectors until current workflows, registry entries, validation scripts, and fresh command output confirm them.
 - Accept a prior CI claim only while current workflow, configuration, report paths, and validators still match. Examples include "CI is green", "checks block", "artifact is signed", "rollback hook exists", "affected tests are correct", and "no secrets in pipeline".
 - Reject or downgrade memory that lacks date, owner, changed-path scope, command, exit code/status, artifact/report path, provider boundary, or residual-risk owner.
-- Mark evidence stale after edits to workflow files, lockfiles, test selection, cache keys, generated inputs, artifact rules, permissions, registry paths, reports, dist output, build scripts, or validation commands.
+- Mark evidence stale after edits to workflow files, lockfiles, test selection, cache keys, generated inputs, or artifact rules. Permission, registry, report, dist, build-script, or validator changes also stale it.
 - Map each final CI/CD claim for the changed pipeline or delivery scope to current evidence. Evidence may include a source path, generated report, dist artifact, validator command, exit code or status, owner approval, or explicit unverified residual risk.
 
 - When using a CI dry run, secret scan, or SBOM or provenance generation, record the input scope and redaction rule. Apply the same requirements to a rendered manifest diff or an IaC or Helm plan. Identify the generated artifact's owner, describe the diff review, and record cleanup.

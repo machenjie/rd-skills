@@ -19,7 +19,7 @@ Use this reference when closure depends on repository inspection, prior task evi
 
 - Treat repository inspection, prior task evidence, prior stories, old screenshots, generated components, and observable action sequence as discovery inputs until current source confirms them.
 - Accept prior reuse or ownership claims only while current component source, consumers, stories, tests, and design-system files still match. Examples include "this pattern is reusable", "this story covers it", "this provider is required", and "this component is design-system-owned".
-- Mark evidence stale after edits to component APIs, hooks, routes, providers, state stores, query keys, fixtures, stories, snapshots, accessibility behavior, validation commands, or build outputs.
+- Mark evidence stale after edits to component APIs, hooks, routes, providers, state stores, or query keys. Fixture, story, snapshot, accessibility, validator, or build edits also stale it.
 - Record inspected and skipped surfaces: route/page files, components, hooks, stores, providers, stories, tests, design-system components, API fixtures, generated artifacts, browser screenshots, and accessibility reports.
 - For each handoff claim about pages, components, state owners, side effects, permissions, extractions, or test boundaries, cite proof. Name source, validation, owner review, or residual risk.
 

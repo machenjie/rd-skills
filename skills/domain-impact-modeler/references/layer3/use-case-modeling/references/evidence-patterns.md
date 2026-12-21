@@ -19,8 +19,8 @@ Use this reference when use-case closure depends on current repository inspectio
 
 - Treat repository inspection, prior task evidence, old requirements, generated summaries, prior acceptance traces, and observable action sequence as selectors until current source, tests, docs, registry entries, or stakeholder-owned artifacts confirm them.
 - Accept a prior "use case exists", "precondition already enforced", "alternate path covered", "failure path is handled", or "acceptance trace is complete" claim only when current paths and fresh validation still match.
-- Mark evidence stale after edits to requirements, source, tests, docs, policy files, schemas, generated clients, route/job/webhook entry points, fixtures, reports, validation commands, or acceptance traces.
-- Record inspected or skipped boundaries: primary and secondary actors, UI entry, API route, service method, job, webhook, durable state, emitted event, side effect, rule source, acceptance criteria, tests, docs, and registry.
+- Mark evidence stale after edits to requirements, source, tests, docs, policy files, schemas, or generated clients. Entry-point, fixture, report, validator, or acceptance-trace edits also stale it.
+- Record inspected or skipped boundaries across actors, UI, API routes, services, jobs, and webhooks. Durable state, events, side effects, rule sources, acceptance, tests, docs, and registries also belong.
 - A final confidence claim for an in-scope use case requires a current command, source or test path, document section, rule ID, report, or owner review that traces it. Otherwise the claim remains explicitly unverified residual risk.
 
 - If stakeholder document export, production behavior sample, telemetry query, or connector read, require owner, bounded scope, redaction, timestamp, and evidence-limit disclosure.

@@ -18,7 +18,7 @@ Use this reference when frontend-testing closure depends on repository inspectio
 - Treat repository inspection, prior task evidence, prior stories, old snapshots, coverage notes, generated reports, and observable action sequence as discovery inputs until current source confirms them.
 - Accept a prior coverage claim only while current component source, tests, stories, schemas, fixtures, and validation artifacts still match. Examples include "existing test covers this", "story already has state", "mock matches API", "a11y covered", and "E2E is sufficient".
 - Reject or downgrade memory that lacks date, owner, command, inspected component/route scope, fixture source, accessibility scope, or validation freshness.
-- Mark evidence stale after edits to component source, hooks, routes, state model, API schema, typed fixtures, MSW handlers, stories, snapshots, accessibility behavior, test config, reports, build outputs, or validation mappings.
+- Mark evidence stale after edits to component source, hooks, routes, state, API schemas, or typed fixtures. MSW, story, snapshot, accessibility, test-config, report, build, or validation edits also stale it.
 - Map every final frontend-testing confidence claim to a command, test, story, screenshot, accessibility artifact, schema/fixture source, review artifact, owner approval, or explicit not-run residual risk.
 
 - If snapshot update, fixture regeneration, generated client refresh, or story artifact refresh, record source-of-truth input, generated output owner, diff review, and rollback path.

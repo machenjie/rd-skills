@@ -24,7 +24,7 @@ Define deletion reachability, compatibility and state exit conditions, generated
 ## High-Value Rules
 
 - **Name the deletion unit and exit condition.** Distinguish code, contract, path, flag, fallback, data, config, metric, job, credential, or generated artifact with its removal proof.
-- **Scan producers and consumers across mechanisms.** Inspect static references, dynamic loading, reflection, config, templates, generated code, scripts, plugins, persisted IDs, queues, dashboards, alerts, and external consumers.
+- **Scan producers and consumers across mechanisms.** Inspect static refs, dynamic loading, reflection, config, templates, generated code, scripts, plugins, persisted IDs, queues, dashboards, and external consumers.
 - **Separate unreachable from unused.** Combine repository evidence with runtime, compatibility, ownership, or policy proof for hidden consumers, disclosing where absence remains unproved.
 - **Respect state and mixed-version lifecycles.** Account for old records, queued work, caches, rollback versions, staged rollouts, dormant tenants, and replay before deleting readers, writers, or bridges.
 - **Order cleanup around ownership transfer.** Remove code, tests, telemetry, config, docs, generated files, and operational remnants without leaving unowned state.

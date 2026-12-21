@@ -19,7 +19,7 @@ Use this reference when scenario decomposition closure depends on validation fre
 
 - Treat repository inspection, prior scenario sets, prior task evidence, incident notes, support signals, generated artifacts, and validation output as selectors until current source, tests, docs, registry, and owner evidence confirm them.
 - Accept a prior scenario only when actor, role, tenant boundary, state model, side effect, integration contract, data shape, and validation method still match the active slice.
-- Mark scenario evidence stale after edits to requirements, non-goals, actors, state machines, permissions, API contracts, schemas, integrations, jobs, events, UI flows, tests, runbooks, or generated artifacts.
+- Mark scenario evidence stale after edits to requirements, non-goals, actors, state machines, permissions, contracts, or schemas. Integration, job, event, UI-flow, test, runbook, or generated edits also stale it.
 - Map scenario IDs, release-critical decisions, validation methods, handoff boundaries, reuse claims, tool artifacts, and residual risks to current evidence or explicit not-run disclosure.
 
 - If failure injection, replay harness, integration sandbox, load or abuse simulation, record environment, data class, stop condition, redaction, and cleanup path.

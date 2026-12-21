@@ -20,7 +20,7 @@ Use this reference when query/index closure depends on prior task evidence, repo
 
 - Treat repository inspection, prior task evidence, prior agent runs, issue history, slow-query dashboards, and old validation reports as discovery inputs until current source and plan evidence confirm them.
 - Accept a prior query or index claim only while current SQL or ORM shape, schema or index definitions, table size, statistics, deployment path, and validation command still match. Examples include "index exists", "query is covered", "offset is acceptable", "N+1 was fixed", and "build is online".
-- Mark evidence stale after edits to repository methods, query builders, generated SQL, schema/index files, migrations, seed/fixture volume, validation commands, reports, build outputs, telemetry queries, or pagination contracts.
+- Mark evidence stale after edits to repositories, query builders, generated SQL, schemas, indexes, or migrations. Fixture volume, validators, reports, builds, telemetry queries, or pagination edits also stale it.
 - Record inspected and skipped query surfaces: repository call sites, raw SQL, ORM scopes, reports, background jobs, dashboards, generated clients, external consumers, and manual analytics surfaces.
 - For each final optimization claim, cite a current command, plan, telemetry query, benchmark artifact, source path, or owner approval.
 - Otherwise, mark the claim unverified and name the unexercised data shape, environment, or residual risk.

@@ -18,7 +18,7 @@ Use this reference when closure depends on current repository inspection, prior 
 
 - Treat repository inspection, prior task evidence, old coverage reports, prior CI logs, generated summaries, and agent notes as discovery inputs until current source and fresh validators confirm them.
 - Accept a prior testability claim only while current source, tests, fixtures, doubles, generated inputs, configurations, and command output still match. Examples include "public behavior already covered", "mock is safe", "fixture is owned", "fake matches provider", and "full validation passed".
-- Mark evidence stale after edits to production source, tests, fixtures, factories, mocks, fakes, snapshots, golden files, generated inputs, config, lockfiles, reports, build outputs, or targeted-validation-selection mappings.
+- Mark evidence stale after edits to source, tests, fixtures, factories, doubles, snapshots, or golden files. Generated inputs, config, lockfiles, reports, builds, or validation-selection edits also stale it.
 - Record inspected and skipped boundaries: public entry point, private helper, collaborator, external provider, dependency graph, fixture/golden source, generated input, command selection, and report artifact.
 - For each final confidence claim about a seam changed or inspected by the current task, cite a command, test path, report, fixture source, or owner review. An unsupported claim remains unverified with named residual seam risk.
 

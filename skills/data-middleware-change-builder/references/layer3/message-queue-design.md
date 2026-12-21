@@ -24,5 +24,5 @@ Protect broker delivery, acknowledgement, ordering, retry, terminal disposition,
 
 ## Stop Conditions
 
-- Escalate regulated, financial, security, or non-idempotent events, unclear ordering, unsafe replay, unowned terminal handling, or objective-breaking lag when broker proof or recovery ownership is missing.
+- Escalate regulated, financial, security, or non-idempotent events, unclear ordering, unsafe replay, unowned terminal handling, or objective-breaking lag lacking broker proof or recovery owners.
 
