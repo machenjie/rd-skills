@@ -53,7 +53,7 @@
       "soft_target_applied_to_exit": false,
       "hard_ceiling_applied_to_exit": true,
       "selection_count": 3195939,
-      "selection_identity_sha256": "f88d92cc1fab3d6616e31b9f4b792ed8755cf16d692297704ef5274eee98fbc6",
+      "selection_identity_sha256": "d7303f7757d4c7f993d0d9cf34fc42665edf5159885b9ead5e3cd16412589808",
       "identity_excludes_budget_fields": [
         "soft_target",
         "hard_ceiling"
@@ -8913,7 +8913,7 @@
               },
               {
                 "member": "maintain-project-guidance",
-                "maximum_tokens": 2328
+                "maximum_tokens": 2946
               },
               {
                 "member": "platform-infrastructure-change-builder",
@@ -9573,19 +9573,19 @@
               },
               {
                 "member": "maintain-project-guidance/references/change-and-recovery.md",
-                "maximum_tokens": 2286
+                "maximum_tokens": 2512
               },
               {
                 "member": "maintain-project-guidance/references/entry-and-evidence.md",
-                "maximum_tokens": 2290
+                "maximum_tokens": 2946
               },
               {
                 "member": "maintain-project-guidance/references/instruction-decisions.md",
-                "maximum_tokens": 2328
+                "maximum_tokens": 2491
               },
               {
                 "member": "maintain-project-guidance/references/workflow-decisions.md",
-                "maximum_tokens": 2257
+                "maximum_tokens": 2395
               },
               {
                 "member": "model-boundary-mapping/references/benchmarks-and-patterns.md",
@@ -10034,7 +10034,7 @@
               },
               {
                 "member": "maintain-project-guidance",
-                "maximum_tokens": 2220
+                "maximum_tokens": 2838
               },
               {
                 "member": "platform-infrastructure-change-builder",
@@ -11290,19 +11290,19 @@
               },
               {
                 "member": "maintain-project-guidance/references/change-and-recovery.md",
-                "maximum_tokens": 2178
+                "maximum_tokens": 2404
               },
               {
                 "member": "maintain-project-guidance/references/entry-and-evidence.md",
-                "maximum_tokens": 2182
+                "maximum_tokens": 2838
               },
               {
                 "member": "maintain-project-guidance/references/instruction-decisions.md",
-                "maximum_tokens": 2220
+                "maximum_tokens": 2383
               },
               {
                 "member": "maintain-project-guidance/references/workflow-decisions.md",
-                "maximum_tokens": 2149
+                "maximum_tokens": 2287
               },
               {
                 "member": "message-queue-design/references/broker-benchmarks.md",
@@ -13720,7 +13720,7 @@
               },
               {
                 "member": "maintain-project-guidance",
-                "maximum_tokens": 2004
+                "maximum_tokens": 2622
               },
               {
                 "member": "quality-test-gate",
@@ -14696,19 +14696,19 @@
               },
               {
                 "member": "maintain-project-guidance/references/change-and-recovery.md",
-                "maximum_tokens": 1962
+                "maximum_tokens": 2188
               },
               {
                 "member": "maintain-project-guidance/references/entry-and-evidence.md",
-                "maximum_tokens": 1966
+                "maximum_tokens": 2622
               },
               {
                 "member": "maintain-project-guidance/references/instruction-decisions.md",
-                "maximum_tokens": 2004
+                "maximum_tokens": 2167
               },
               {
                 "member": "maintain-project-guidance/references/workflow-decisions.md",
-                "maximum_tokens": 1933
+                "maximum_tokens": 2071
               },
               {
                 "member": "minimal-correct-implementation/references/simplicity-ladder.md",
@@ -15653,28 +15653,28 @@
       },
       "source_fingerprints": {
         "registries": {
-          "src/registry/professional-skills.yaml": "b944da00ec876d06eaed2cfca1fb95131bf124d52c8eba8845d183af6c1bda49",
+          "src/registry/professional-skills.yaml": "0f0e146eeb251cf6a0c5dbf3cb46c815492a1fba3cde04b671811ccb9442952b",
           "src/registry/foundation-skills.yaml": "2630c5e77a3240546a2feec7164d1ea3018de9df74f9a886c170474265542742",
           "src/registry/domain-skills.yaml": "b25126dea985cee2956dc4b35dbeaea401a597c5087590bc4765595618db6cad"
         },
         "capsule_source": {
           "path": "evals/agent-light-trajectories/cases.yaml",
-          "sha256": "19ca7648ec0d3b472af1011a7408e548d0d685978fc9c410a4aa732f29be80b9"
+          "sha256": "50feb7f4d979f3c1c7700f1a426dc76563a81f4ec9a042839474cd62d778f259"
         },
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "106a602a13164cc57e2758e554822f1155bb44d103f7b506ec15b76991d56ef4"
+          "sha256": "8bb1fe57d88703df384e7664859603e21a2b980f001228d804f0567fda19c0b4"
         },
-        "selector_authority_sha256": "bdb35a00af261392a90a8c67bcb7d41ce7ea29fe9ab0ce62a21cd773eaf57cbf",
-        "control_projection_sha256": "4b29d11d099f5f3e20b08d8e6fad702ebdc19c2d0f21a7771dd24787a966710f",
+        "selector_authority_sha256": "9a5091d907622492794f412c84cf5b4bb4e4b572b6ddd1a8cdf1fa4fbc902d82",
+        "control_projection_sha256": "fbe4f269d1d9005fd3d411094f4debd12a8badc69ebdec7c66dbb4b628376863",
         "render_component_inventory": {
           "count": 1718,
-          "mapping_sha256": "7d5524a87f5789e5c6629178e7be0ea2d6659efb9d07fb48362c28bab49a3d40"
+          "mapping_sha256": "d6552be599a64660119235a48cd2d133ddd9ccadd74179cf8605830182047036"
         }
       },
       "mapping_row_count": 3195935,
-      "mapping_digest": "27116d8e15dbe7c8c915fc7b54cd2348ad8344f45eade702d81c1ee2354b7eb1",
+      "mapping_digest": "ebb1b9e967d561c0f324f43df4900645d26f400224f1f3ed2af06c7448b42e1f",
       "consumer_boundary": {
         "projection_only": true,
         "runtime_consumers": [],

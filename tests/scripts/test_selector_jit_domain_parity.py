@@ -173,6 +173,9 @@ class SelectorJitDomainParityTests(unittest.TestCase):
             ("Fix a backend service crash with an unknown cause in documentation.", [diagnosis]),
             ("Implement an accepted backend service change to the label for an unexplained timeout.", []),
             ("Implement an accepted backend service change to the label text for an unexplained timeout.", []),
+            ("Implement an accepted backend service change to the text of the label for an unexplained timeout.", []),
+            *((f"Implement an accepted backend service change to the {subject} for an unexplained timeout.", [])
+              for subject in ("documentation", "documentation page")),
             ("Implement an accepted backend service fix for a timeout with a verified cause. "
              "No causal question remains.", []),
             ("Implement an accepted backend service error contract change.", [contract]),

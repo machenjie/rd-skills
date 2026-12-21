@@ -1,6 +1,6 @@
 # Evolving project guidance safely
 
-Start from the latest verified behavior or a concrete failure signal.
+Start from the latest verified behavior or a concrete failure signal. Reuse a result only for the decisions it actually proved. Identify its inputs and check why they still apply. Unchanged text leaves consumer, permission and host changes open.
 
 ## Trace impact
 
@@ -15,9 +15,10 @@ Start from the latest verified behavior or a concrete failure signal.
 
 - Use existing project tools to compare the latest source, resolved targets, manual sections and exact-text dependencies before writing. Modify generated content through its source.
 - Preserve originals and report conflicting edits. Limit rollback to nonconflicting edits by this operation.
-- Verify combined guidance, protected behavior and a no-diff rerun on identical inputs.
+- Recheck protected behavior and the effective combination after manual edits. Rerun safe deterministic generation on identical inputs and expect no extra diff. Rechecking links alone cannot establish repeatability.
 - Investigate real failures even without code changes. Confirm missed reading before repairing an entry. Correct misunderstood boundaries with counterexamples. Inspect commands for execution failures and add a negative case for missed detection.
 - Retest the original failure and an independent variant. Limit repairs to demonstrated faults. Avoid automatic transfer of project material.
+- Investigate decisions that change the next action. When evidence runs out, offer alternatives, tradeoffs, a recommendation and conditions for switching. Keep deferred proposals out of active guidance, defaults, descriptions and test expectations. Continue independent work.
 
 ## External read-only inspection
 

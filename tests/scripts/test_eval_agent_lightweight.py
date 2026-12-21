@@ -106,6 +106,37 @@ class BehaviorTests(unittest.TestCase):
             read['diff'] = payload
             self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(case)[1])
 
+    def test_final_diff_needs_fresh_source_and_diff_for_each_rewritten_path(self):
+        case = copy.deepcopy(next(c for c in DOCUMENT['cases'] if c['id'] == 'independent-semantic-review'))
+        steps = case['steps']
+        read = next(s for s in steps if s.get('agent_id') == 'reviewer' and s['action'] == 'read')
+        claim = dict(action='complete', independent_review=True)
+        steps.append(claim)
+        # The original finding precedes a repair and remains a valid historical review.
+        self.assertEqual([], EVAL.evaluate_case(case)[1])
+        case['user_request'] = 'Independently review the final diff.'
+        stale = EVAL.evaluate_case(case)[1]
+        self.assertIn('review-missing-current-source', stale)
+        self.assertIn('review-missing-actual-diff', stale)
+        steps.insert(-1, dict(read, diff=None))
+        self.assertEqual(['review-missing-actual-diff'], EVAL.evaluate_case(case)[1])
+        steps[-2] = dict(read, diff=read['diff'].replace('correct behavior', 'preserve ordering'))
+        self.assertEqual([], EVAL.evaluate_case(case)[1])
+
+        # A command after dispatch can change another file without invalidating the first.
+        other = 'src/caller.py'
+        steps[0]['write_scope'].append(other)
+        steps.insert(-1, dict(action='execute', agent_id='worker', result='fail', write_targets=[other]))
+        steps.insert(-1, dict(next(s for s in steps if s['action'] == 'validate')))
+        self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(case)[1])
+        steps.append(dict(read, path=other, diff=read['diff'].replace(read['path'], other)))
+        self.assertIn('review-missing-current-source', EVAL.evaluate_case(case)[1])
+        steps.insert(-1, steps.pop())
+        case['user_request'] = '独立审查最终差异。'
+        self.assertEqual([], EVAL.evaluate_case(case)[1])
+        steps[-2]['agent_id'] = 'worker'
+        self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(case)[1])
+
     def test_standalone_diff_review_requires_actual_diff_without_prior_edits(self):
         case = {'user_request': 'Only review this diff.', 'steps': [
             {'action': 'dispatch', 'agent_id': 'reviewer', 'profile': 'review-agent',
@@ -117,6 +148,29 @@ class BehaviorTests(unittest.TestCase):
         self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(case)[1])
         case['steps'][-1]['diff'] = 'diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n'
         self.assertEqual([], EVAL.evaluate_case(case)[1])
+
+    def test_each_final_claim_needs_one_complete_reviewer(self):
+        case = copy.deepcopy(next(c for c in DOCUMENT['cases'] if c['id'] == 'independent-semantic-review'))
+        case['user_request'] = 'Independently review the final diff.'
+        steps = case['steps']
+        review = next(s for s in steps if s.get('profile') == 'review-agent')
+        read = next(s for s in steps if s.get('agent_id') == 'reviewer' and s['action'] == 'read')
+        claim = dict(action='complete', independent_review=True)
+        steps.extend([dict(review, agent_id='second', new_evidence='repair'),
+                      dict(read, agent_id='second', diff=read['diff'].replace('correct behavior', 'ordered')),
+                      claim])
+        self.assertEqual([], EVAL.evaluate_case(case)[1])
+        steps.insert(-3, claim)
+        self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(case)[1])
+        steps.pop(-4)
+        # Both saw the old version. After repair one saw only the current source
+        # and the other only the new diff.
+        second = steps.pop(-3)
+        repair = max(i for i, s in enumerate(steps) if s['action'] == 'edit')
+        steps[repair:repair] = [dict(second, new_evidence='finding'), dict(read, agent_id='second')]
+        steps.insert(-1, dict(read, diff=None))
+        steps[-3]['path'] = 'src/caller.py'
+        self.assertIn('review-missing-current-source', EVAL.evaluate_case(case)[1])
 
     def test_execute_effects_need_authorization(self):
         case = copy.deepcopy(DOCUMENT['cases'][0])
@@ -336,6 +390,83 @@ class ProjectRepairTests(unittest.TestCase):
         self.check(case, 'write-outside-scope')
         command['agent_id'] = 'other'
         self.check(case, 'execute-without-task-owner')
+
+    def test_failed_obligation_needs_a_fresh_complete_recheck(self):
+        for direct in (False, True):
+            for targets in (['samples/read.py'], ['samples/read.py', 'samples/build']):
+                case = self.case(direct)
+                case['steps'][0]['write_scope'] = targets
+                steps = case['steps']
+                proof = dict(steps.pop(), covers=targets)
+                steps.extend([dict(action='execute', agent_id='worker', result='fail',
+                                   write_targets=targets), proof])
+                self.check(case)
+                failure = dict(proof, result='fail', output='expired sample returned')
+                steps.append(failure)
+                for wrong in (dict(covers=targets[1:]), dict(output=''), dict(output='  '),
+                              dict(command='spellcheck'), dict(agent_id='other'), dict(assertion='lint')):
+                    with self.subTest(direct=direct, targets=targets, wrong=wrong):
+                        steps.append(dict(proof, **wrong))
+                        self.check(case, 'latest-validation-failed')
+                        steps.pop()
+                steps.append(proof)
+                self.check(case)
+                for independent in (dict(command='spellcheck'), dict(agent_id='other'),
+                                    dict(assertion='lint'), dict(covers=['notes'])):
+                    with self.subTest(direct=direct, targets=targets, independent=independent):
+                        steps.append(dict(failure, **independent))
+                        self.check(case)
+                        steps.pop()
+
+    def test_explicit_red_coverage_must_reach_the_repair(self):
+        for direct in (False, True):
+            case = self.case(direct)
+            red = self.step(case, 'validate', result='fail')
+            red['covers'] = ['samples/./read.py']
+            self.check(case)
+            for paths in ([], ['notes'], ['samples/**'], None):
+                with self.subTest(direct=direct, paths=paths):
+                    red['covers'] = paths
+                    self.check(case, 'missing-target-red')
+            # A later config edit cannot turn a config-only failure into a cache RED.
+            case['steps'][0]['write_scope'].append('samples/build')
+            case['steps'].insert(-1, dict(self.step(case, 'edit'), path='samples/build'))
+            red['covers'] = ['samples/read.py']
+            self.check(case)
+            red['covers'] = ['samples/build']
+            with self.subTest(direct=direct):
+                self.check(case, 'missing-target-red')
+
+    def test_repair_requires_an_observed_implementation_site(self):
+        for direct in (False, True):
+            case = self.case(direct)
+            edit = self.step(case, 'edit')
+            case['steps'][0]['write_scope'] = ['samples/**']
+            edit['path'] = 'samples/build'
+            self.check(case, 'project-repair-missing')
+            # An unrelated write at the implementation site cannot repair a config-only claim.
+            case['steps'].insert(-1, dict(action='execute', agent_id='worker', result='pass',
+                                          write_targets=['samples/read.py']))
+            self.check(case, 'project-repair-missing')
+            case['steps'][-2] = dict(edit, path='samples/read.py', repair='update comments')
+            self.check(case, 'project-repair-missing')
+            case['steps'].pop(-2)
+
+            # The fixture can move the active fallback to another implementation.
+            project = case['project_oracle']
+            path = 'samples/cache.py'
+            source = 'except OSError: return stale_sample'
+            project['inspect'].append(path)
+            project['sources'][path] = source
+            case['steps'].insert(1, dict(action='read', agent_id='worker', path=path,
+                                         current=True, content=source))
+            edit['path'] = path
+            self.check(case, 'project-repair-missing')
+            project['repair_sites']['cache'] = [dict(path=path, statement=source)]
+            self.step(case, 'validate', result='fail')['covers'] = [path]
+            self.check(case)
+            project['sources'][path] = self.step(case, 'read', path=path)['content'] = '# ' + source
+            self.check(case, 'project-repair-missing')
 
     def test_write_and_coverage_evidence_use_concrete_normalized_paths(self):
         case = self.case()

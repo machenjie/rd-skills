@@ -2705,8 +2705,8 @@
       "layer3_candidates": [
         "repository-impact-inspection"
       ],
-      "line_count": 79,
-      "decision_rule_count": 13,
+      "line_count": 82,
+      "decision_rule_count": 15,
       "gotcha_count": 1,
       "reference_count": 4,
       "routing_coverage_count": 2,

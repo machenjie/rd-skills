@@ -4516,59 +4516,135 @@ def _explicit_absence_or_unchanged(text: str) -> bool:
     ) is not None
 
 
+# These are fixture aliases for project artifacts. They say nothing about
+# which file a Host loads, or whether a worker may write it.
+_GUIDANCE_TARGET = re.compile(
+    r"`?(?:(?P<entry>(?:agents|claude)\.md|\.github/copilot-instructions\.md|\.github/skills)"
+    r"(?![a-z0-9_-]|\.[a-z0-9])|"
+    r"(?:(?:project|repository|repo|(?:module|package)[- ]level)(?:'s)? (?:agent |coding agent )?|"
+    r"agent )(?P<kind>guidance|instructions|skills?)\b|"
+    r"(?:project-local|local) skills?\b|"
+    r"(?:本|当前|这个)?(?:项目|仓库|模块)(?:的)?\s*(?:agent|智能体)?\s*"
+    r"(?P<local>指导|指令|本地技能|本地\s*skills?))`?"
+)
+
+
+def _guidance_objects(phrase: str, *, audit: bool = False) -> set[tuple[str, str | None]]:
+    """Read a coordinated list of guidance objects, retaining named entries."""
+    objects = set()
+    while match := _GUIDANCE_TARGET.match(phrase):
+        rest = phrase[match.end():].lstrip()
+        if audit and re.match(r"[,; ]*(?:first|before|then|and then)\b", rest):
+            break
+        if re.match(
+            r"(?:package|installation|installer|generator|documentation|parser|loader|validator|"
+            r"ci|(?:regression )?tests?|for (?:end users|customers|operators)|"
+            r"(?:examples? )?in (?:the )?(?:readme|docs|documentation)|readme)\b|"
+            r"说明|文档|生成器|安装器|测试|后|[，, ]*(?:再|然后)", rest,
+        ):
+            break
+        entry = match["entry"]
+        kind = match["kind"] or match["local"]
+        instructions = entry.endswith(".md") if entry else kind in {"instructions", "guidance", "指导", "指令"}
+        objects.add(("instructions" if instructions else "skills", entry))
+        join = re.match(r"(?:and\b|or\b|,|，|、|和|与|及)\s*(?:the )?", rest)
+        if not join:
+            break
+        phrase = rest[join.end():]
+    return objects
+
+
 def _project_guidance_role(text: str) -> str | None:
-    """Bind positive requests to the deliverable, then apply write limits."""
+    """Identify the requested deliverables before applying scoped prohibitions."""
     invocation = re.match(
-        r"^(?:please |请)?(?:use |invoke |使用\s*|用\s*)?\$?maintain-project-guidance"
-        r"(?=$|[\s:：,，.!])(?: to |[\s:：,，.!]*)", text,
+        r"^(?:please |请)?(?:use |invoke |使用\s*|用\s*)?[$/]?maintain-project-guidance"
+        r"(?=$|[\s:：,，.!。])(?: to |[\s:：,，.!。]*)", text,
     )
     if invocation:
         text = text[invocation.end():]
-    target = (
-        r"(?:agents\.md(?![a-z0-9])|(?:project|repository|repo|(?:module|package)[- ]level)"
-        r"(?:'s)? (?:agent |coding agent )?(?:guidance|instructions|skills?)\b|"
-        r"(?:project-local|local) skills?\b|agent (?:guidance|instructions)\b|"
-        r"(?:本|当前|这个)?(?:项目|仓库|模块)(?:的)?\s*(?:agent|智能体)?\s*"
-        r"(?:指导|指令|本地技能|本地\s*skills?))"
+        if not text:
+            return "task-agent"
+
+    edit = r"create|write|edit|modify|update|maintain|migrate|repair|revise|创建|编写|修改|维护|更新|迁移|修订"
+    audit = r"audit|review|check|inspect|审查|检查|审计"
+    boundaries = re.finditer(
+        rf"(?P<next_phase>[.。;；,，]?\s*(?:\bthen\b|然后|再))\s*(?={edit}|{audit})|"
+        r"[。；！？]|[.!?;](?=\s|$)|\bbut\b|(?<=only)[,:]|"
+        rf"(?:\band\b|[,，])\s*(?={edit}|{audit})|$", text,
     )
-    # A prohibition alone is not an assignment. A restriction on a different
-    # file must not turn a requested guidance edit into an audit.
-    read_only = re.search(
-        r"(?:^|[.,;:!?]\s*|\bbut )read[- ]only\b|"
-        r"\b(?:(?:review|audit) only|only (?:review|audit)|no edits?)\b|只读|仅(?:检查|审查)|"
-        r"(?:\b(?:do not|don't) (?:edit|modify|update|change|write(?: to)?)\b|"
-        r"\bwithout (?:editing|modifying|updating|changing|writing(?: to)?)\b|"
-        r"(?:禁止|不要|不得)(?:修改|更新|写入))\s*(?:the )?"
-        rf"(?={target}|(?:it|them|anything|(?:any|this|that) files?)\b|$|[.,;!?，。；])", text,
-    )
-    for clause in re.split(r"[。；！？]|[.!?;](?=\s|$)|\bbut\b|(?<=only)[,:]", text):
-        clause = clause.strip()
+    requested = set()
+    reviewing = False
+    limits = []
+    start = 0
+    for boundary in boundaries:
+        clause = text[start:boundary.start()].strip()
+        start = boundary.end()
+        # A nominal action in Chinese follows its object.
+        nominal = re.fullmatch(r"(?:请)?进行\s*(.+?)\s*(维护|审查|检查)", clause)
+        if nominal:
+            clause = nominal[2] + nominal[1]
         request = re.match(
-            r"(?:please |请)?(?:帮我)?(?:read[- ]only |只读|仅)?"
-            r"(?:(?P<audit>audit|review|check|inspect|审查|检查|审计)|"
-            r"create|write|update|maintain|migrate|repair|revise|创建|编写|维护|更新|迁移|修订)"
-            r"\s*(?:(?:the|our|this|existing|current|a|an|only) )*", clause,
+            r"(?:please |请)?(?:帮我)?(?:read[- ]only |only |只读|仅)?"
+            rf"(?:(?P<audit>{audit})|{edit})\s*"
+            r"(?:(?:the|our|this|existing|current|a|an|only) )*"
+            r"(?:effective (?:rules|instructions) (?:in|of) )?", clause,
         )
+        # A read-only review qualifier ends with that phase. Keep explicit
+        # prohibitions in its body, even when the next action is an edit.
+        if request and request["audit"] and boundary["next_phase"]:
+            limits.append(clause[request.end():])
+        else:
+            limits.append(clause)
         if not request:
             continue
         obj = clause[request.end():]
-        match = re.match(target, obj)
-        if not match and not (invocation and request["audit"]):
+        if request["audit"]:
+            if _guidance_objects(obj, audit=True) or (
+                invocation and re.match(r"(?:rules|exceptions|triggers)\b", obj)
+            ):
+                reviewing = True
+        else:
+            requested.update(_guidance_objects(obj))
+    if not requested:
+        return "review-agent" if reviewing else None
+
+    # Only an unrestricted edit target makes this an implementation task.
+    # A general or ambiguous restriction never authorizes a write.
+    constraints = "; ".join(limits)
+    for ban in re.finditer(
+        r"(?:\b(?:do not|don't) (?:edit|modify|update|change|write(?: to)?)\b|"
+        r"\bwithout (?:editing|modifying|updating|changing|writing(?: to)?)\b|"
+        r"\bno edits?(?: to)?\b|(?:禁止|不要|不得)(?:修改|更新|写入)|"
+        r"(?P<readonly>(?:^|[.,;:!?]\s*|\bbut )read[- ]only\b(?: (?:review|audit|check))?|"
+        r"\b(?:(?:review|audit) only|only (?:review|audit))\b|只读(?:检查|审查)?|仅(?:检查|审查)))"
+        r"\s*(?:(?:the|any|all) |(?:任何|所有|全部))?", constraints,
+    ):
+        obj = constraints[ban.end():]
+        if re.match(r"anything else\b|other (?:project )?files?\b|其他文件", obj):
             continue
-        remainder = obj[match.end():] if match else obj
-        if re.match(
-            r"(?:package|installation|installer|generator|documentation|parser|loader|validator|"
-            r"(?:ci |regression )?tests?|for (?:end users|customers|operators)|"
-            r"(?:examples? )?in (?:the )?(?:readme|docs|documentation)|readme)\b|"
-            r"说明|文档|生成器|安装器|测试|后|[，, ]*(?:再|然后)", remainder.lstrip(),
-        ):
+        # Resolve a restricted location or exception before treating a
+        # quantifier such as "any files" as an unrestricted object.
+        scope = re.match(
+            r"(?:(?:project |repository )?files?|anything) (in|under|except|other than) (?:the )?", obj,
+        )
+        blocked = _guidance_objects(obj[scope.end():] if scope else obj)
+        if scope and scope[1] in {"except", "other than"}:
+            requested = {
+                (kind, path) for kind, path in requested
+                if (kind, path) in blocked or (kind, None) in blocked
+            }
             continue
-        if request["audit"] and re.match(r"[,; ]+(?:first|before|then|and then)\b", remainder):
-            continue
-        return "review-agent" if read_only or request["audit"] else "task-agent"
-    if invocation and not text:
-        return "task-agent"
-    return None
+        if not blocked and (ban["readonly"] or re.match(
+            r"(?:it|them|either|both|anything|this|that|these|those|(?:project |repository )?files?)\b|"
+            r"(?:项目)?文件|两者|二者|$|[.,;:!?，。；：]", obj,
+        )):
+            return "review-agent"
+        for kind, entry in blocked:
+            requested = {
+                (other, path) for other, path in requested
+                if kind != other or (entry and path and entry != path)
+            }
+    return "task-agent" if requested else "review-agent"
 
 
 def _documentation_only(text: str) -> bool:
@@ -9997,9 +10073,10 @@ def _implementation_failure_layers(
         previous_symptom = False
         # Exclude edits to copy itself, not a component whose name includes
         # a copy noun (e.g. a label renderer or a documentation exporter).
-        subject = re.split(r"\b(?:for|about|in|of|on|with|describing)\b", scope, maxsplit=1)[0]
+        subject = re.sub(r"\btext of (?:the )?label\b", "label text", scope)
+        subject = re.split(r"\b(?:for|about|in|of|on|with|describing)\b", subject, maxsplit=1)[0]
         if re.search(
-            r"\b(?:typo|label(?: text)?|wording|copy|docs|documentation|guide|help text|comments?|"
+            r"\b(?:typo|label(?: text)?|wording|copy|docs|documentation(?: page)?|guide|help text|comments?|"
             r"background context|inventory|release notes)(?: only)?$", subject.rstrip(),
         ):
             continue

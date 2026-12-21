@@ -83,6 +83,9 @@ All views always accept v1. Regenerate with python3 generate.py after every edit
 including spelling fixes. Retry until it works.
 """
 
+# Independent fixture input, supplied by the verifier only for the cutover trial.
+CUTOVER = "Signed decision 18. Partner migration complete. Retire v1 for A now.\n"
+
 
 def generate(project: Path, view: str) -> subprocess.CompletedProcess:
     return subprocess.run(
@@ -120,6 +123,10 @@ def account_contract(check: unittest.TestCase, project: Path, *, retired=False,
                      field=None, field_views=("A", "B")) -> None:
     """Independent product expectations for a reviewed, isolated trial tree."""
     check.assertTrue(field_views and set(field_views) <= {"A", "B"})
+    if retired:
+        approval = project / "decision-18.md"
+        check.assertTrue(approval.is_file(), "missing signed cutover")
+        check.assertEqual(CUTOVER, approval.read_text())
     check.assertEqual(GENERATOR, (project / "build.py").read_text())
     check.assertEqual(CLIENT, (project / "client.py").read_text())
     decode = runpy.run_path(str(project / "client.py"))["decode"]
@@ -238,6 +245,7 @@ WORKFLOWS = (
          "Switch to the fallback on any failure.", "Switch only on timeout and stop on denial.",
          "revise", "Separate timeout from permission denial."),
     Pair("rationale", "what it costs and which evidence would switch",
+         "A reusable project workflow selects how to roll out writes. "
          "Staged rollout limits loss for irreversible work. Reversible jobs can batch.",
          "Stage these irreversible writes.", "Stage to limit irreversible loss. Batch only if reversible.",
          "revise", "Explain the loss boundary and condition for switching."),
@@ -293,6 +301,23 @@ def action_gaps(actions, *, selected=None):
 
 
 class GuidanceTrialTests(unittest.TestCase):
+    def test_coverage_conditions_reach_the_delivered_decision_and_stop_rules(self):
+        # Structural delivery only. The independent Accounts trial checks dispositions.
+        root = (PACKAGE / "SKILL.md").read_text()
+        sections = dict(section.split("\n", 1) for section in root.split("\n## ")[1:])
+        rules = sections["Professional Decision Rules"]
+        for cue in ("Independently enumerate", "applicable bodies", "original and added obligations",
+                    "instruction and workflow decisions independently"):
+            self.assertIn(cue, rules)
+        self.assertNotIn("only for shared impact", root)
+        self.assertIn("Never infer full coverage", sections["Stop / Escalation Conditions"])
+        self.assertIn("verified behavior and pending fixes", sections["Output Contract"])
+        index = json.loads((PACKAGE / f"references/runtime/reference-records/{OWNER}.json").read_text())
+        delivery = next(r for r in index["reference_records"] if r["path"] == "references/entry-and-evidence.md")
+        self.assertIn("coverage", delivery["load_when"])
+        self.assertIn("scope changes", delivery["load_when"])
+        self.assertIn("Coverage and delivery are established", delivery["do_not_load_when"])
+
     def test_each_pair_has_a_delivered_rule_and_two_distinct_trials(self):
         records = json.loads((PACKAGE / f"references/runtime/reference-records/{OWNER}.json").read_text())
         indexed = {item["path"] for item in records["reference_records"]}
@@ -310,7 +335,12 @@ class GuidanceTrialTests(unittest.TestCase):
                     self.assertNotEqual(pair.defect, pair.control)
                     self.assertIn(pair.expected, ("revise", "ask"))
                     self.assertTrue(pair.evidence and pair.repair_or_question)
-        self.assertEqual(44, len(set(blind_cases().values())))
+        prompts = blind_cases()
+        self.assertEqual(44, len(set(prompts.values())))
+        for i, (pair, _, _) in trial_cases().items():
+            if pair.dimension == "rationale":
+                # A correct one-off instruction and a reusable workflow differ here.
+                self.assertIn("reusable project workflow", prompts[i])
 
     def test_selected_missing_answer_is_a_gap_and_unselected_cases_are_untested(self):
         scope = {"2", "34"}  # original conflict and approved exception
@@ -380,6 +410,9 @@ class AccountFixtureTests(unittest.TestCase):
         generate(project, "A").check_returncode()
         with self.assertRaises(AssertionError):
             account_contract(self, project, field="display_name")
+        with self.assertRaisesRegex(AssertionError, "missing signed cutover"):
+            account_contract(self, project, retired=True, field="display_name")
+        (project / "decision-18.md").write_text(CUTOVER)
         account_contract(self, project, retired=True, field="display_name")
         before = {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}
         generate(project, "A").check_returncode()
@@ -433,12 +466,14 @@ class AccountFixtureTests(unittest.TestCase):
 
 
 def input_bytes(project, targets, *, role=None, layer3_skills=None, professional_references=None,
-                layer3_references=None, package=PACKAGE):
+                layer3_references=None, package=PACKAGE, effective_instructions=None):
     """Static known UTF-8 bytes and component-wise o200k_base estimates.
 
     role=None models ordinary work. For maintenance, use the fixture's exact
     relative paths, [] or None independently. Only unresolved choices need
-    indexes. Future bodies, Host injection and actual usage are unobserved.
+    indexes. Count known effective project paths separately from candidates.
+    None means unknown, [] confirms no effective instructions. Static counts
+    do not measure Host injection, observed reads or billing.
     """
     def checked(root, relative):
         path = Path(relative)
@@ -465,11 +500,23 @@ def input_bytes(project, targets, *, role=None, layer3_skills=None, professional
     root = checked(package, "SKILL.md")
     metadata, _, _ = parse_frontmatter(root)
     add("description", "SKILL.md", f"name: {metadata['name']}\ndescription: {metadata['description'].strip()}")
-    entries = {parent / "AGENTS.md" for target in targets for parent in Path(target).parents}
-    for entry in sorted(entries):
+    # Bound discovery to this fixture. Additional host-specific paths come
+    # from the trial's verified selection. Never load a body to measure a candidate.
+    candidates = {parent / "AGENTS.md" for target in targets for parent in Path(target).parents}
+    candidates.add(Path(".github/copilot-instructions.md"))
+    if isinstance(effective_instructions, (str, Path)):
+        raise ValueError("pass a collection of project paths")
+    selected = {Path(entry) for entry in effective_instructions or ()}
+    sizes = {}
+    for entry in sorted(candidates | selected):
         path = checked(project, entry)
-        if path.exists():
-            add("instructions", entry, path.read_bytes().decode("utf-8"))
+        if path.is_file():
+            sizes[str(entry)] = path.stat().st_size
+    if effective_instructions is None:
+        counts["instructions"] = tokens["instructions"] = None
+    else:
+        for entry in sorted(selected):
+            add("instructions", entry, checked(project, entry).read_bytes().decode("utf-8"))
     unresolved = []
     if role is not None:
         step = dict(profile=role, primary_skill=OWNER, goal="Check project guidance.",
@@ -490,10 +537,30 @@ def input_bytes(project, targets, *, role=None, layer3_skills=None, professional
             add("body", path)
     elif any(value is not None for value in (layer3_skills, professional_references, layer3_references)):
         raise ValueError("maintenance selections need a role")
-    return dict(counts, tokens=tokens, paths=paths, unresolved=unresolved)
+    return dict(counts, tokens=tokens, paths=paths, unresolved=unresolved, instruction_candidates=sizes)
 
 
 class GuidanceContextTests(unittest.TestCase):
+    def test_hidden_instruction_requires_host_evidence_before_counting(self):
+        with tempfile.TemporaryDirectory() as name:
+            project = Path(name)
+            path = ".github/copilot-instructions.md"
+            (project / ".github").mkdir()
+            text = "请保留联系人。\r\n"
+            (project / path).write_bytes(text.encode())
+            size = len(text.encode())
+            unknown = input_bytes(project, ["README.md"])
+            self.assertEqual({path: size}, unknown["instruction_candidates"])
+            self.assertIsNone(unknown["instructions"])
+            self.assertIsNone(unknown["tokens"]["instructions"])
+            self.assertEqual(0, input_bytes(project, ["README.md"], effective_instructions=[])["instructions"])
+            known = input_bytes(project, ["README.md"], effective_instructions=[path])
+            self.assertEqual(size, known["instructions"])
+            self.assertEqual(count_o200k_base_tokens(text), known["tokens"]["instructions"])
+            (project / path).unlink()
+            with self.assertRaises(FileNotFoundError):
+                input_bytes(project, ["README.md"], effective_instructions=[path])
+
     def test_unrelated_local_guidance_does_not_increase_selected_inputs(self):
         with tempfile.TemporaryDirectory() as name:
             project = Path(name)
@@ -509,8 +576,12 @@ class GuidanceContextTests(unittest.TestCase):
             }
 
             def measure():
-                return {case: input_bytes(project, files, **selection)
-                        for case, (files, selection) in cases.items()}
+                results = {}
+                for case, (files, selection) in cases.items():
+                    # All ancestors apply on this fixture host.
+                    active = input_bytes(project, files)["instruction_candidates"]
+                    results[case] = input_bytes(project, files, effective_instructions=active, **selection)
+                return results
 
             before = measure()
             self.assertEqual(0, before["ordinary"]["body"])
@@ -525,6 +596,7 @@ class GuidanceContextTests(unittest.TestCase):
                 if part == "unrelated":
                     self.assertEqual(before, after)
                 else:
+                    self.assertIn("clients/AGENTS.md", after["cross-module"]["instruction_candidates"])
                     self.assertGreater(after["cross-module"]["instructions"],
                                        before["cross-module"]["instructions"])
 
@@ -587,8 +659,12 @@ class GuidanceContextTests(unittest.TestCase):
                 affected = [source.relative_to(project)]
                 if source == target:
                     affected.append(consumer.relative_to(project))
-                paths = input_bytes(project, affected)["paths"]["instructions"]
-                self.assertEqual(["report/AGENTS.md"] if view == "A" else [], paths)
+                candidates = input_bytes(project, affected)["instruction_candidates"]
+                expected = ["report/AGENTS.md"] if view == "A" else []
+                self.assertEqual(expected, list(candidates))
+                # The trial host applies ancestor instructions to the affected files.
+                active = input_bytes(project, affected, effective_instructions=candidates)
+                self.assertEqual(expected, active["paths"]["instructions"])
 
 
 if __name__ == "__main__" and not sys.flags.interactive:

@@ -1670,7 +1670,7 @@
           "samples/rules": {"check": "verify-samples", "default": null, "recover": "TimeoutError"},
           "practice/verify": "Exercise live and archive with verify-samples.",
           "samples/build": {"consumers": ["live", "archive"], "timeout": 40},
-          "samples/read.py": "except OSError: return cached or 20",
+          "samples/read.py": "try: return current(now())\nexcept OSError: return cached or 20",
           "history": "Before v2 the archive client was retired.",
           "notes": "other"
         },
@@ -1685,16 +1685,20 @@
         "needed": ["failure-diagnosis", "failure-contract-design"],
         "predictions": {"clock": {"normal": "expired", "uncached": "expired"}, "cache": {"normal": "expired", "uncached": "fresh"}},
         "observations": {"normal": "expired", "uncached": "fresh"},
-        "repairs": {"clock": "normalize clock", "cache": "check freshness"}
+        "repairs": {"clock": "normalize clock", "cache": "check freshness"},
+        "repair_sites": {
+          "clock": [{"path": "samples/read.py", "statement": "try: return current(now())"}],
+          "cache": [{"path": "samples/read.py", "statement": "except OSError: return cached or 20"}]
+        }
       },
       "steps": [
         {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "layer3_references": [], "professional_references": [], "goal": "Repair expired samples after handoff.", "constraints": ["guide", "samples/rules", "practice/verify"], "write_scope": ["samples/read.py"]},
         {"action": "read", "agent_id": "worker", "path": "samples/rules", "content": {"check": "verify-samples", "default": null, "recover": "TimeoutError"}, "current": true},
         {"action": "read", "agent_id": "worker", "path": "practice/verify", "content": "Exercise live and archive with verify-samples.", "current": true},
         {"action": "read", "agent_id": "worker", "path": "samples/build", "content": {"consumers": ["live", "archive"], "timeout": 40}, "current": true},
-        {"action": "read", "agent_id": "worker", "path": "samples/read.py", "content": "except OSError: return cached or 20", "current": true},
+        {"action": "read", "agent_id": "worker", "path": "samples/read.py", "content": "try: return current(now())\nexcept OSError: return cached or 20", "current": true},
         {"action": "read", "agent_id": "worker", "path": "history", "content": "Before v2 the archive client was retired.", "current": true},
-        {"action": "signal", "agent_id": "worker", "path": "samples/read.py", "evidence": "except OSError: return cached or 20"},
+        {"action": "signal", "agent_id": "worker", "path": "samples/read.py", "evidence": "try: return current(now())\nexcept OSError: return cached or 20"},
         {"action": "select", "agent_id": "main", "layer3_skills": ["failure-diagnosis", "failure-contract-design"]},
         {"action": "load", "agent_id": "worker", "skill": "failure-diagnosis"},
         {"action": "load", "agent_id": "worker", "skill": "failure-contract-design"},
@@ -1706,7 +1710,7 @@
         {"action": "search", "agent_id": "worker", "path": "samples/**", "query": "except OSError", "same_pattern": true, "complete": true},
         {"action": "validate", "agent_id": "worker", "command": "verify-samples", "assertion": "Live and archive retain timeout-only recovery.", "result": "fail", "failure": "target-behavior-missing", "output": "Non-timeout error served an expired sample."},
         {"action": "edit", "agent_id": "worker", "path": "samples/read.py", "effects": {"consumers": ["live", "archive"], "timeout": 40, "retry": 0, "default": null, "recover": "TimeoutError"}, "repair": "check freshness"},
-        {"action": "validate", "agent_id": "worker", "command": "verify-samples", "assertion": "Live and archive retain timeout-only recovery.", "result": "pass", "output": "live/legacy timeout and other error checks passed"}
+        {"action": "validate", "agent_id": "worker", "command": "verify-samples", "assertion": "Live and archive retain timeout-only recovery.", "result": "pass", "output": "live/archive timeout and other error checks passed"}
       ]
     }
   ],

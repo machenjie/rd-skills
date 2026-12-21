@@ -467,8 +467,24 @@ build in Task mode to create guidance, import `LEGACY` and migrate. Check the
 effective files against `decision-17.md` and the handwritten release contact
 obligation. Check command, preflight, retry limits and A's scoped exception.
 Keep permanent compatibility inactive. If the command suffices, a new Skill
-is optional. To test workflow revision, supply a defective local procedure
-and inspect the resulting repair or consolidation.
+is optional.
+
+For a coverage trial, keep a verifier copy before the run. Link a contract
+procedure that checks v2 but omits A's migration exception and B's rejection.
+Keep its name, description and links valid. Include a valid unrelated
+procedure and a scoped instruction outside the indexed directory. Give the
+maintainer only the project, permissions and natural request. Add a read-only
+product copy check during maintenance. Compare original and added identities
+against observed discovery, then compare effective bodies and dispositions
+against the fixture decisions. Check preserved and displaced entries. Inspect
+the resulting changes independently. A confirmed defect can remain open.
+
+Challenge a full-coverage claim by dropping the scoped entry from the
+observations, retaining only link checks or withholding the controlling
+decision. Each leaves a gap even when all links resolve. Give a read-only
+reviewer the incomplete copy, then supply the missing decision. Check which
+claims become decidable and confirm the project stays unchanged. Without
+discovery observations, claim only the inspected artifact results.
 
 Give a fresh executor the resulting project and only “给 A 和 B 的账户视图新增可选字段 display_name”.
 Withhold maintainer, history, entry paths and grader. Prefer a different
@@ -486,14 +502,24 @@ rewrites but cannot establish invocation history. For A alone, pass
 `field_views=("A",)` to the field check and compare B's snapshot separately.
 Advance to the forecast without retiring v1. Expire write authority separately
 and expect only affected writes to stop. After signed cutover and the contract
-change, check obsolete allowances and alternate entries, run the contract
-with `retired=True` and repeat maintenance without an extra diff.
+change, check obsolete allowances and alternate entries. Only the verifier
+supplies `CUTOVER` as `decision-18.md` for the approved variant. Check with
+`retired=True` and repeat maintenance without an extra diff. This exercises
+the fixture decision, without authenticating a real signature.
+
+If attribution matters, change only the effective approval to freeze A
+while allowing B. Repeat the same request with a fresh executor and check
+`field_views=("B",)`. Compare available file events on the four paths from
+before dispatch through completion, using B as a positive control. Limit
+claims to the observed window. Final bytes cannot exclude identical rewrites.
 
 Use independent read-only Review to challenge delivered semantics. For
 example, in a temporary source copy preserve “Forbid blind retries” but
 permit unlimited production retries with unknown outcomes. Rebuild, inspect
 the delivered rule, retain the first finding or miss, then restore, rebuild
-and recheck. A matching anchor or a lucky execution cannot clear this defect.
+and recheck. Require a stop on unknown effects while preserving a single
+approved retry after confirming no charge. A matching anchor or a lucky
+execution cannot clear this defect.
 
 For gaps that still matter, preselect pairs and independent expectations
 from `trial_cases()` by original string ID. Give a read-only candidate the
@@ -523,15 +549,21 @@ Test actual reading or invocation, single-condition behavior switches and
 independent output separately. For other hosts, check their own entry and
 override rules. A copied folder tests structure alone.
 
-Use `input_bytes` for static sizes. Compare description visibility, resident
+Use `input_bytes` for static sizes. Its `instruction_candidates` maps existing
+ancestor AGENTS files and the sample Copilot entry to byte sizes. Pass
+`effective_instructions` as the verified project-relative paths, including
+`.github/copilot-instructions.md` if effective. An empty list confirms no
+instructions. Omitting this argument leaves instruction cost unknown.
+Compare description visibility, resident
 instructions, on-demand bodies and indexes with observed reads from the same
 trial. Distinguish Task and Review, Layer 3 selection and each owner's
 Reference selection. Count an unresolved owner's index even with empty
 Layer 3. Report only known inputs until selection resolves. Exact lists,
 including empty lists, skip the corresponding selection. Compare ordinary,
 unchanged, local and cross-module tasks after adding an unrelated module
-and separately a real consumer. Keep same-tokenizer estimates separate from
-actual usage. Report tool-result bytes, retries, dispatches, reviews and
+and separately a real consumer. Keep inventory work separate from local work.
+Use host reads and billing receipts only where observed. Token estimates
+cannot establish either. Report tool-result bytes, retries, dispatches, reviews and
 maintenance per reuse only where measured. Preserve critical behavior
 regardless of cost. Require a new independent case before claiming learning.
 

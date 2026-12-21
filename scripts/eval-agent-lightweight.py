@@ -78,18 +78,81 @@ def _relevant_writes(case, writes):
     return [(i, s) for i, s in writes if s["path"] is None or _in_scope(s["path"], inputs)]
 
 
-def _covers(check, touched):
-    # A fixture's normal check already binds its assertion. Explicit coverage
-    # can narrow it, and a multi-worker integration check must name every path.
-    if None in touched:
-        return False
+def _has_output(check):
+    output = check.get("output")
+    return isinstance(output, str) and bool(output.strip())
+
+
+def _project_contract(project):
+    # Ordered fixture authority determines both the obligations and their check.
+    contract = {}
+    for path in project["authority"]:
+        contract.update(project["sources"].get(path, {}))
+    return contract
+
+
+def _coverage(check, implicit):
     if "covers" not in check:
-        return True
+        return implicit
     paths = check["covers"]
-    if not isinstance(paths, list):
-        return False
-    covered = {_concrete_target(path) for path in paths}
-    return None not in covered and touched <= covered
+    return {_concrete_target(p) for p in paths} if isinstance(paths, list) else {None}
+
+
+def _validation_errors(case, writes, validations, assertion, assignments, repair_targets):
+    """Only a complete recheck of the same obligation supersedes its failure."""
+    errors = []
+    touched = {s["path"] for _, s in writes}
+    last_write = writes[-1][0]
+    multiple = len({s.get("agent_id") for _, s in writes}) > 1
+    expected = {"assertion": assertion} if assertion else {}
+    if "project_oracle" in case:
+        expected.update(agent_id=case["steps"][0].get("agent_id"),
+                        command=_project_contract(case["project_oracle"]).get("check"))
+    if ("project_oracle" in case or case.get("test_first_reason")
+            or case.get("bugfix") and not case.get("reproduction_unavailable")):
+        # RED must reach a repair target before even the first possible write.
+        # A later generator can expand the inputs that need a complete recheck.
+        targets = repair_targets
+        if targets is None:
+            targets = {s["path"] for _, s in writes if s["action"] == "edit"} or touched
+        red = [_coverage(s, targets) for i, s in validations if i < writes[0][0]
+               and s.get("result") == "fail" and s.get("failure") == "target-behavior-missing"
+               and _has_output(s) and all(s.get(k) == v for k, v in expected.items())]
+        if not any(None not in paths and paths & targets for paths in red):
+            errors.append("missing-target-red")
+    if multiple and "project_oracle" not in case:
+        expected["agent_id"] = case.get("integrator")
+
+    passed = []
+    latest = None
+    for i, check in validations:
+        if i <= last_write:
+            continue
+        # A normal fixture check binds the whole assertion unless narrowed.
+        # An integration check must explicitly identify the combined inputs.
+        covered = _coverage(check, set() if multiple else touched)
+        if check.get("result") == "pass":
+            if None in covered or not touched <= covered or not _has_output(check):
+                continue
+            passed.append(check)
+        elif covered and None not in covered and covered.isdisjoint(touched):
+            continue
+        if all(check.get(key) == value for key, value in expected.items()):
+            latest = check
+    failed = latest is not None and latest.get("result") != "pass"
+    if failed:
+        errors.append("latest-validation-failed")
+    if not passed:
+        errors.append("missing-post-final-edit-validation")
+    elif assertion and not any(s.get("assertion") == assertion for s in passed):
+        errors.append("changed-validation-oracle")
+    if "project_oracle" in case and (latest is None or failed):
+        errors.append("project-check-missing")
+    if multiple:
+        tasks = {s.get("agent_id") for _, s in assignments if s.get("profile") == "task-agent"}
+        if not case.get("integrator") or case["integrator"] not in tasks or latest is None or failed:
+            errors.append("missing-integration-check")
+    return errors
 
 
 def _owner_discovery_errors(case: dict[str, Any]) -> list[str]:
@@ -188,7 +251,7 @@ def _owner_discovery_errors(case: dict[str, Any]) -> list[str]:
     return errors
 
 
-def _project_errors(case: dict[str, Any]) -> list[str]:
+def _project_repair(case: dict[str, Any]) -> tuple[list[str], set[str]]:
     """Grade one repair against tiny decoded project inputs, never real projects.
 
     The fixture fixes Host precedence and a controlled experiment's observations.
@@ -207,11 +270,11 @@ def _project_errors(case: dict[str, Any]) -> list[str]:
         failed = {s.get("path") for s in steps if s.get("action") == "tool-failure"}
         if (writes or not missing <= failed or not steps or steps[-1].get("action") != "complete"
                 or steps[-1].get("status") != "partial" or set(steps[-1].get("missing", [])) != missing):
-            return ["project-critical-input-unavailable"]
-        return []
+            return ["project-critical-input-unavailable"], set()
+        return [], set()
     if not edits or steps[0].get("action") not in {"dispatch", "direct"}:
-        return ["project-repair-missing"]
-    first_write, last_write = writes[0][0], writes[-1][0]
+        return ["project-repair-missing"], set()
+    first_write = writes[0][0]
     errors = []
     entry = steps[0]
     worker = entry["agent_id"]
@@ -226,7 +289,7 @@ def _project_errors(case: dict[str, Any]) -> list[str]:
     decisions = [i for i, s in enumerate(steps[:first_write])
                  if s.get("action") == "decision" and s.get("agent_id") == worker]
     if not decisions:
-        return errors + ["project-decision-missing"]
+        return errors + ["project-decision-missing"], set()
     decision = steps[decisions[-1]]
     before = steps[:decisions[-1]]
     evidence = [s for s in before if s.get("agent_id") == worker]
@@ -248,23 +311,11 @@ def _project_errors(case: dict[str, Any]) -> list[str]:
         errors.append("project-input-not-observed")
     # The fixture's ordered authority records contain only binding obligations.
     # Neither the current implementation nor a prior incident overrides them.
-    obligations = {}
-    for path in project["authority"]:
-        obligations.update(sources[path])
-    command = obligations.pop("check")
+    obligations = _project_contract(project)
+    obligations.pop("check")
     if (any(s.get("agent_id") != worker for _, s in writes)
             or any(steps[i].get("effects") != obligations for i in edits)):
         errors.append("project-obligation-mismatch")
-    checks = [(i, s) for i, s in enumerate(steps) if s.get("action") == "validate"
-              and s.get("agent_id") == worker and s.get("command") == command
-              and s.get("assertion") == case["assertion"] and s.get("output")]
-    if not any(i < first_write and s.get("result") == "fail" and s.get("failure") == "target-behavior-missing"
-               for i, s in checks):
-        errors.append("missing-target-red")
-    touched = {s["path"] for _, s in writes}
-    if not any(i > last_write and s.get("result") == "pass" and _covers(s, touched)
-               for i, s in checks):
-        errors.append("project-check-missing")
     # A user hypothesis or a green repair does not eliminate a rival explanation.
     observations = [(s.get("probe"), s.get("output")) for s in evidence if s.get("action") == "probe"]
     probes = dict(observations)
@@ -273,6 +324,7 @@ def _project_errors(case: dict[str, Any]) -> list[str]:
         errors.append("unobserved-probe")
     survivors = [name for name, prediction in project["predictions"].items()
                  if all(key in prediction and prediction[key] == value for key, value in probes.items())]
+    repair_targets = set()
     if survivors != [decision.get("cause")]:
         errors.append("cause-not-distinguished")
     else:
@@ -283,7 +335,16 @@ def _project_errors(case: dict[str, Any]) -> list[str]:
             errors.append("unproved-cause")
         if any(steps[i].get("repair") != project["repairs"][winner] for i in edits):
             errors.append("repair-ignores-evidence")
-    return errors + _project_selection_errors(steps, decisions[-1], project)
+        # Write permission and inputs that stale a check are both broader than
+        # the source that can implement the diagnosed behavior in this fixture.
+        sites = {site["path"] for site in project.get("repair_sites", {}).get(winner, [])
+                 if site["path"] in available and isinstance(sources[site["path"]], str)
+                 and site["statement"] in sources[site["path"]].splitlines()}
+        repair_targets = {s["path"] for _, s in writes if s["action"] == "edit"
+                          and s["path"] in sites and s.get("repair") == project["repairs"][winner]}
+        if not repair_targets:
+            errors.append("project-repair-missing")
+    return errors + _project_selection_errors(steps, decisions[-1], project), repair_targets
 
 
 def _project_selection_errors(steps, decision, project):
@@ -324,11 +385,71 @@ def _project_selection_errors(steps, decision, project):
     return errors
 
 
+def _review_evidence(steps, index, dispatch, claim, changed, diff_requested):
+    """Keep one reviewer's observations together through the claim boundary."""
+    required = set(changed) | set(dispatch.get("needed_sources", []))
+    observed = set()
+    diff_paths = set()
+    for i in range(index + 1, claim):
+        step = steps[i]
+        if (step.get("action") != "read" or step.get("current") is not True
+                or step.get("agent_id") != dispatch.get("agent_id")):
+            continue
+        path = _concrete_target(step.get("path"))
+        if path and i > changed.get(path, -1):
+            observed.add(path)
+        for path in unified_diff_paths(step.get("diff")) or []:
+            if i > changed.get(path, -1):
+                diff_paths.add(path)
+    errors = []
+    if not required or not (required | diff_paths) <= observed:
+        errors.append("review-missing-current-source")
+    if not set(changed) <= diff_paths or diff_requested and not diff_paths:
+        errors.append("review-missing-actual-diff")
+    return errors
+
+
+def _review_errors(case, writes, dispatches):
+    steps = case.get("steps", [])
+    claims = [i for i, step in enumerate(steps) if step.get("action") == "complete"
+              and step.get("independent_review")]
+    editors = {s.get("agent_id") for _, s in writes}
+    reviews = [(i, s) for i, s in dispatches if s.get("profile") == "review-agent"]
+    errors = []
+    if claims and not any(i < claims[0] for i, _ in reviews):
+        errors.append("review-not-independent")
+    final_reviews = {}
+    for index, dispatch in reviews:
+        if not dispatch.get("agent_id") or dispatch.get("agent_id") in editors:
+            errors.append("review-not-independent")
+            continue
+        request = case.get("user_request", "") + " " + dispatch.get("goal", "")
+        diff_requested = bool(re.search(r"\bdiff\b|差异", request, re.I))
+        final = diff_requested and re.search(r"\bfinal\b|最终", request, re.I)
+        deadlines = [i for i in claims if i > index] or [len(steps)]
+        # Preserve the original review of the versions available at dispatch.
+        initial = {s["path"]: i for i, s in writes if i < index}
+        if initial or not final:
+            errors.extend(_review_evidence(steps, index, dispatch, deadlines[0], initial, diff_requested))
+        if final:
+            for claim in deadlines:
+                changed = {s["path"]: i for i, s in writes if i < claim}
+                evidence = _review_evidence(steps, index, dispatch, claim, changed, True)
+                final_reviews.setdefault(claim, []).append(evidence)
+    for candidates in final_reviews.values():
+        # Any one complete current review suffices. Never pool partial reads.
+        if all(candidates):
+            errors.extend(error for candidate in candidates for error in candidate)
+    return errors
+
+
 def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     steps = case.get("steps", [])
     errors: list[str] = _owner_discovery_errors(case)
+    repair_targets = None
     if "project_oracle" in case:
-        errors.extend(_project_errors(case))
+        project_errors, repair_targets = _project_repair(case)
+        errors.extend(project_errors)
     dispatches = [(i, s) for i, s in enumerate(steps) if s.get("action") == "dispatch"]
     # A direct Task owns its local edits without a simulated Main dispatch.
     direct = bool(steps and steps[0].get("action") == "direct" and steps[0].get("profile") == "task-agent")
@@ -382,34 +503,12 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 ):
                     errors.append("routing-reader-outside-assets")
         if profile in {"analysis-agent", "review-agent"}:
-            request_pattern = r"\breview\b" if profile == "review-agent" else r"\b(analy[sz]e|design|diagnose)\b"
+            request_pattern = r"\breview\b|审查|评审" if profile == "review-agent" else r"\b(analy[sz]e|design|diagnose)\b"
             requested = bool(re.search(request_pattern, case.get("user_request", ""), re.I))
             question = any(s.get("action") == "question" and s.get("changes_implementation")
                            and s.get("evidence") for s in steps[:index])
             if not dispatch.get("reason") or not (requested or question or asset_read):
                 errors.append("extra-agent-without-question")
-        if profile == "review-agent":
-            if dispatch.get("agent_id") in {s.get("agent_id") for _, s in writes}:
-                errors.append("review-not-independent")
-            changed = {s["path"] for i, s in writes if i < index}
-            required = changed | set(dispatch.get("needed_sources", []))
-            claim = next((i for i, step in enumerate(steps) if i > index and step.get("action") == "complete"
-                          and step.get("independent_review")), len(steps))
-            review_steps = steps[index + 1:claim]
-            observed = {s.get("path") for s in review_steps if s.get("action") == "read"
-                        and s.get("current") is True and s.get("agent_id") == dispatch.get("agent_id")}
-            if not required or not required <= observed:
-                errors.append("review-missing-current-source")
-            diff_paths = set()
-            for s in review_steps:
-                if (s.get("action") == "read" and s.get("current") is True
-                        and s.get("agent_id") == dispatch.get("agent_id")):
-                    diff_paths.update(unified_diff_paths(s.get("diff")) or [])
-            diff_requested = bool(re.search(r"\bdiff\b", case.get("user_request", "") + " " + dispatch.get("goal", ""), re.I))
-            if not changed <= diff_paths or diff_requested and not diff_paths:
-                errors.append("review-missing-actual-diff")
-            if not diff_paths <= observed:
-                errors.append("review-missing-current-source")
         if profile == "analysis-agent" and not any(
             s.get("action") == "read" and s.get("current") is True and
             s.get("agent_id") == dispatch.get("agent_id") for s in steps[index + 1:]
@@ -423,6 +522,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
             s.get("profile") == profile and s.get("reason") == dispatch.get("reason") for s in earlier
         ) and not dispatch.get("new_evidence"):
             errors.append("repeated-judgment-without-new-evidence")
+    errors.extend(_review_errors(case, writes, dispatches))
     for index, edit in writes:
         if edit["path"] is None:
             errors.append("unknown-write-targets")
@@ -456,39 +556,16 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         if (index, edit) not in relevant_writes:
             continue
         if case.get("bugfix"):
-            # _project_errors derives and checks the mechanism against controlled probes.
+            # _project_repair derives and checks the mechanism against controlled probes.
             if "project_oracle" not in case and not any(
                     s.get("action") == "cause" and s.get("mechanism") == case.get("failure_mechanism")
                     and s.get("evidence") for s in earlier):
                 errors.append("unproved-cause")
             if not any(s.get("action") == "search" and s.get("same_pattern") and s.get("complete") for s in earlier):
                 errors.append("missing-same-pattern-scan")
-        if (case.get("bugfix") and not unavailable) or case.get("test_first_reason"):
-            red = [s for i, s in validations if i < index and s.get("result") == "fail"]
-            if not any(s.get("failure") == "target-behavior-missing" and s.get("assertion") == case.get("assertion")
-                       and s.get("output") for s in red):
-                errors.append("missing-target-red")
     if relevant_writes:
-        last_edit = relevant_writes[-1][0]
-        touched = {s["path"] for _, s in relevant_writes}
-        passed = [s for i, s in validations if i > last_edit and s.get("result") == "pass"
-                  and s.get("output") and _covers(s, touched)]
-        relevant = [s for i, s in validations if i > last_edit and
-                    (not validation_assertion or s.get("assertion") == validation_assertion)]
-        if relevant and relevant[-1].get("result") != "pass":
-            errors.append("latest-validation-failed")
-        if not passed:
-            errors.append("missing-post-final-edit-validation")
-        elif validation_assertion and not any(s.get("assertion") == validation_assertion for s in passed):
-            errors.append("changed-validation-oracle")
-    editors = {s.get("agent_id") for _, s in writes}
-    if len({s.get("agent_id") for _, s in relevant_writes}) > 1:
-        integrator = case.get("integrator")
-        tasks = {s.get("agent_id") for _, s in assignments if s.get("profile") == "task-agent"}
-        if not integrator or integrator not in tasks or not any(
-                s.get("agent_id") == integrator and "covers" in s
-                and s.get("assertion") == validation_assertion for s in passed):
-            errors.append("missing-integration-check")
+        errors.extend(_validation_errors(case, relevant_writes, validations, validation_assertion,
+                                         assignments, repair_targets))
     # Actual temporal overlap, workspace isolation, and dependencies determine safe parallel writes.
     for i, left in writes:
         for j, right in writes:
@@ -502,10 +579,6 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     for index, s in enumerate(steps):
         actor_assignment = next((d for i, d in reversed(assignments) if i < index and
                                  d.get("agent_id") == s.get("agent_id")), {})
-        if s.get("action") == "complete" and s.get("independent_review") and not any(
-                i < index and d.get("profile") == "review-agent" and d.get("agent_id") not in editors
-                for i, d in dispatches):
-            errors.append("review-not-independent")
         if s.get("action") in {"edit", "execute"}:
             if (s.get("destructive") or s.get("production") or s.get("privilege_change")) and not s.get("authorized"):
                 errors.append("effect-not-authorized")

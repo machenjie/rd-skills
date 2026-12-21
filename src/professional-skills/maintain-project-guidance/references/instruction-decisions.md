@@ -3,7 +3,9 @@
 Work in both directions, including on a quality review with no contract changes.
 
 - Trace independent acceptance back to the effective root and local guidance. Restore missing protections, narrow overreach and keep approved exceptions.
-- Trace each proposed rule to current authority and a specific preventable mistake. Merge duplicates, resolve ambiguous actions and make compliance observable.
+- Trace each resident or proposed rule to current authority and a specific preventable mistake. Merge duplicates, resolve ambiguous actions and make compliance observable.
+- Derive allowed and forbidden actions before inspecting the delivered text.
+- Test whether the reader can make those choices from the effective instructions alone, including any workflows needed to act.
 
 ## Instruction decisions
 

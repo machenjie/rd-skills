@@ -2,6 +2,29 @@
 
 Compare the intended reader’s effective inputs with what the maintainer can inspect.
 
+## Establish coverage
+
+- Start broad maintenance with the project's own development instructions and local procedures. For a module, follow applicable parent rules and affected consumers. Record exclusions separately from write permissions and protected outputs.
+- Derive expected entries from target discovery rules, active configuration, indexes, imports, generators and readers. Treat product runtime content, third-party material and installed packages as separate unless explicitly in scope.
+- Independently search the authorized project or module boundary beyond indexed directories. Include hidden, nested, path-scoped, unregistered and untracked candidates.
+- Compare moves and deletions against prior evidence.
+- Check known ignored locations selectively. Avoid unbounded walks, secrets and external link traversal. Reading a procedure grants no execution authority.
+- Investigate each side of the difference. Check empty results, pagination, truncation, access failures and unmounted modules before concluding absence.
+- If both sides are empty, trace obligations from acceptance, approved decisions and known failures.
+- Skip creation without a preventable mistake.
+- Identify objects by actual source and effective scope. Group entries only after demonstrating behavioral equivalence.
+- Inspect local overrides separately even for identical names.
+- Test a disputed cue against a natural task.
+- If one entry adds “or modify”, trace an existing tool change through both effective paths, bodies, required references and controlling project evidence.
+- Preserve harmless shorthand. For actual divergence, correct the affected action within authority or ask for resolution.
+
+## Close coverage
+
+- Keep object or equivalent group, scope, disposition evidence and gaps in existing plans, tool results or handoffs. Restore missing context from current evidence. Add new work without losing unfinished obligations.
+- Before closure, use available set differences or equivalent comparisons. Match original and added objects and duties to the final effective combination and supported dispositions. Account for removed and replaced entries too.
+- Investigate unmatched identities. A listed, linked or marked item still needs evidence for its behavior. A proven defect can complete the review with repair outstanding.
+- Cite a repeatable check or a locatable result and summarize reasons and unresolved exceptions. Leave out exhaustive tables. Have the coordinator reconcile returned gaps against the original goal when assigned. Otherwise self-check and report limits.
+
 ## Choose a reachable entry
 
 - Identify intended hosts and caller constraints from the request and active project configuration. A client name, model or leftover file cannot establish the target. Check version-specific search roots, precedence, limits and exemptions only where relevant.
@@ -14,9 +37,12 @@ Compare the intended reader’s effective inputs with what the maintainer can in
 
 ## Bound the evidence
 
-- Prefer available diffs, static checks, contract tests or authorized safe trials. For key protections, distinguish a warning, a failed check and a configured block on write or merge.
+- Prefer available diffs, static checks, contract tests or authorized safe trials. Preserve an independent expectation exposing each critical mistake even in combined checks. Distinguish a warning, a detected failure and a configured block on write or merge.
 - Record reachability separately from an observed read or native invocation.
 - Use available traces for loading, a single-condition task variant for boundary understanding and independent tests for the output.
 - Reuse evidence only for comparable content, tasks, host capabilities and execution conditions. A tool change can preserve contract evidence while reopening natural selection. Report exactly which observation is missing.
 - Defer low-risk gaps to available normal task results without promising monitoring. If critical evidence would change adoption and conditions permit, sample one discriminating natural request first.
-- Add explicit entry comparison only for diagnosis. Sample workflows and exceptions instead of permutations. Count required delegation and review costs.
+- Sample executor behavior where it matters without requiring another session by default. Check enforcement separately for each relevant host.
+- Separate candidate inputs, required inputs, observed reads and billed usage. Include effective hidden instructions. Leave missing observations unknown.
+- Compare descriptions, instructions, bodies and indexes consistently for ordinary work, unchanged guidance, local edits and cross-module changes.
+- Separate inventory costs from local work. Establish relevance before reading module bodies. Prefer tools returning exceptions and necessary excerpts. Report tool results, delegation and retries only as observed.
