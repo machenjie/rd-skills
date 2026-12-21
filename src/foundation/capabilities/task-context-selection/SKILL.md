@@ -32,33 +32,24 @@ packaging context for another agent.
 
 ## High-Value Rules
 
-- Include only context that can distinguish an alternative, constraint, or failure boundary in the current decision.
-- Record source identity, freshness basis, and decision use for every included fact or artifact.
-- Select Layer 3 Skills and References only when their material supplies a non-redundant fact, method, constraint, or comparison used by the decision.
-- Exclude irrelevant, stale, and redundant context. Record omissions that could change the decision.
-- Refresh an included item when a material state change can invalidate its freshness basis or decision use.
-- Make the context-budget tradeoff explicit: preserve authoritative evidence and compress or drop replaceable narrative.
-- Report uncertainty and residual risk without filling gaps with plausible context.
+- Include only context that distinguishes an alternative, constraint, or failure boundary in the current decision.
+- Record source identity, freshness basis, and decision use for each included fact or artifact.
+- Select Layer 3 Skills and References when their content supplies a non-redundant fact, method, constraint, or comparison needed now.
+- Exclude irrelevant, stale, or redundant context while logging omissions that could change the decision.
+- Refresh an included item when a material state change invalidates its freshness basis or decision use.
+- Preserve authoritative evidence under budget limits by compressing or dropping replaceable narrative first.
+- Report uncertainty and residual risk directly instead of filling gaps with plausible narrative.
 
 ## Anti-Patterns
 
-- More context does not make an unsupported fact reliable.
-- A recent timestamp alone does not establish freshness for the current state.
-- Familiar material without a named decision use consumes budget without reducing uncertainty.
-- Budget pressure does not justify dropping source identity or a material omission.
-
-## Execution Checklist
-
-1. Name the current decision and the distinctions it must resolve.
-2. Compare candidate facts and artifacts by source, freshness, and decision use.
-3. Select the minimum non-redundant facts, artifacts, Layer 3 Skills, and References.
-4. Record excluded context, omissions, refresh triggers, and the context-budget tradeoff.
-5. Return remaining uncertainty and residual risk.
+- Treating volume of context as proof that an unsupported fact is reliable.
+- Treating a recent timestamp alone as proof of freshness for current state.
+- Loading familiar material without a named decision use, or dropping source identity and material omissions under budget pressure.
 
 ## Stop Conditions
 
 - Return `insufficient` when a material fact lacks source identity or a defensible freshness basis.
-- Stop selection when the available budget cannot retain the minimum evidence needed for the decision; name the displaced evidence and tradeoff.
+- Stop selection when available budget cannot hold the minimum decision evidence, naming displaced evidence and tradeoffs.
 
 ## Output Contract
 

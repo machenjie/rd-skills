@@ -31,35 +31,30 @@ Skill does not define field names, format, phases, routing, or closure.
 
 ## High-Value Rules
 
-- Select decision-changing claims only after naming their downstream consumer and purpose.
-- Bind each included claim to exact artifacts, source identity, the latest diff when code changed, and fresh supporting validation with coverage and proof limits.
-- Preserve unresolved decisions, constraints, findings, owner, and next action without resolving them by summary.
-- Select exclusions and omissions explicitly, stating why each is safe or how it may affect the downstream decision.
-- Define staleness and reload triggers from material changes to artifacts, diff, validation, constraints, or findings.
-- Keep contradictory evidence visible and state what fact would reconcile it.
-- Detect lossy transfer when compression drops an artifact identity, qualification, unresolved decision, or proof limit.
-- Report residual uncertainty that the selected transfer cannot close.
+- Select decision-changing claims after naming their downstream consumer and owned next action.
+- Bind included claims to exact artifacts, source identity, latest diff when code changed, and fresh validation with coverage and proof limits.
+- Preserve unresolved decisions, constraints, findings, owners, and next actions rather than summarizing them away.
+- Select exclusions and omissions explicitly with their safety basis or downstream decision impact.
+- Define staleness and reload triggers when material changes affect artifacts, diffs, validation, constraints, or findings.
+- Keep contradictory evidence visible and specify which verification fact reconciles the conflict.
+- Detect lossy transfer if compression drops artifact identity, qualifications, unresolved decisions, or proof limits.
+- Report residual uncertainty and proof limits when the selected transfer cannot close a downstream risk.
 
 ## Anti-Patterns
 
-- A result summary without exact artifacts cannot establish what was inspected or changed.
-- A newer narrative does not replace the latest diff or fresh validation.
-- Passing evidence for one claim does not cover omitted constraints or findings.
-- Silent contradiction removal makes the transfer smaller but less trustworthy.
+- Treating a summary without exact artifacts, latest diff, or fresh validation as proof of inspected changes.
+- Assuming passing evidence for one claim covers omitted constraints or findings.
+- Dropping contradictions silently because shorter handoffs hide reconciliation risks.
 
 ## Execution Checklist
 
-1. Name the downstream consumer, purpose, and owned next decision or action.
-2. Bind included claims to exact artifacts, the latest diff, and fresh validation.
-3. Preserve unresolved decisions, constraints, findings, owners, and proof limits.
-4. Select exclusions and omissions with downstream impact.
-5. Record staleness, reload triggers, contradictions, and lossy-transfer risks.
-6. Return residual uncertainty.
+1. Identify consumer, purpose, exact artifacts, latest diff, and fresh validation before summarizing.
+2. Verify unresolved decisions, omissions, reload triggers, contradictions, and proof limits remain explicit.
 
 ## Stop Conditions
 
 - Return `insufficient` when the downstream consumer or purpose is unknown.
-- Return `contradictory` when supplied evidence conflicts and the transfer cannot preserve both sides with a reconciliation need.
+- Return `contradictory` when supplied evidence conflicts and the transfer cannot preserve both sides with a reconciliation path.
 
 ## Output Contract
 
