@@ -49,7 +49,7 @@ The Review column suggests expertise. It creates no review obligation. For a req
 | ordinary Engineering Brief, Task Plan, acceptance, or contract artifact review | review-agent | engineering-artifact-review | engineering-artifact-review |
 | high-risk Engineering Brief review for critical path, architecture boundary, material risk, or multi-task design | review-agent | high-risk-design-review | high-risk-design-review |
 ## Domain Modifiers
-These rows serve as discovery hints; authorize a Domain through the chosen Primary's selector when its `when` groups match with no `unless` exclusion. Primary and role remain with the task outcome and existing authorization. AI evaluation stays with quality; financial integration stays with integration; local firmware stays with implementation and OTA activation or rollback stays with delivery. Unchanged modules in a polyglot repository provide no loading evidence.
+These rows serve as discovery hints; authorize a Domain through that Professional's generated selector when its `when` groups match with no `unless` exclusion. Primary and role remain with the task outcome and existing authorization. AI evaluation stays with quality; financial integration stays with integration; local firmware stays with implementation and OTA activation or rollback stays with delivery. Unchanged modules in a polyglot repository provide no loading evidence.
 
 | Active mechanism | Domain modifier |
 | --- | --- |
