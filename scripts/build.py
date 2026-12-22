@@ -1711,8 +1711,9 @@ def _compact_jit_reference_delivery_lines(
         "",
         "## JIT Loading",
         "",
-        "Read the matching role prompt first. Assigned workers follow it without redelegating; "
-        "standalone sessions choose roles by goal, combine visible Skills, or delegate if authorized.",
+        "Read the matching role prompt first. Assigned workers follow the linked role prompt without redelegating. "
+        "Without a coordinator, choose and switch roles by goal and combine available Skills as needed. "
+        "Fill the relevant prompt. Work here or delegate if authorized.",
         prompts,
         "Layer 3 selector: `references/runtime/selector.json`.",
         "Layer 3 selection: use the selector only when unresolved (for sharded `decisions`, open the matching shard else `complete.path`; "
@@ -1721,7 +1722,7 @@ def _compact_jit_reference_delivery_lines(
         "`references/runtime/reference-records/<selected-layer3>.json` for each selected Layer 3.",
         "Unresolved References: read these indexes directly per unresolved owner (omitted/null is unresolved; explicit lists including `[]` skip only that owner). "
         "Paths are relative to this Professional root; apply record conditions and read needed record.path here. "
-        "Exact References: reuse visible valid bodies or read assigned Host paths. Never splice installs or treat missing required assets as empty; pause dependent judgment and report.",
+        "Exact References: reuse bodies or read assigned Host paths (visible and valid only). Never splice installs or treat missing required assets as empty; pause dependent judgment and report.",
     ]
 
 
