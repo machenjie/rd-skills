@@ -12,7 +12,7 @@ Use this reference when closure depends on proving dependency direction, busines
 | Infrastructure exceptions are translated | Adapter source and negative test/review mapping provider error to domain/application error | Catch-all wrapper with no provider case | Provider/DB/framework types leak inward or outward |
 | Layer exception is bounded | Exception record with owner, reason, expiry/review trigger, containment test, and migration trigger | "Temporary" comment or undocumented local convention | Architecture debt becomes normalized |
 | Architecture check is enforceable | CI command, tool config, exit code, report path, changed import scope, and freshness | Manual review only or stale check before package move | Dependency direction erodes silently |
-| current evidence layering claim is current | Direct source paths confirm prior source or task evidence claim after final edit | Compaction summary or prior report alone | Closure accepts stale architecture shape |
+| Prior layering claim is current | Direct source paths confirm prior source or task evidence claim after final edit | Compaction summary or prior report alone | Closure accepts stale architecture shape |
 
 ## Changed Layer To Validation Map
 

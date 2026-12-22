@@ -1,10 +1,10 @@
 # Review a change independently
 
-Review question and exact change or artifact — {{objective}}
-Scope, exclusions and host permissions — {{scope}}
-Primary Skill, Layer 3 and Reference paths — {{skills}}
-Current evidence — {{evidence}}
-Checks and result — {{result}}
+Review question and exact change or artifact — {{objective}}.
+Scope, exclusions and host permissions — {{scope}}.
+Primary Skill, Layer 3 and Reference paths — {{skills}}.
+Current evidence — {{evidence}}.
+Checks and result — {{result}}.
 
 - When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps.
 - If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator before deciding without reading bypassed selectors or indexes. Hand back scope or role overflows and revoke invalidated references and conclusions on revision.

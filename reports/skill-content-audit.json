@@ -61,11 +61,11 @@
   "ai_readability": {
     "by_surface": {
       "control-prompt": {
-        "advisory_documents": 3,
+        "advisory_documents": 2,
         "compound_bullets": 0,
         "documents": 4,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 4,
+        "review_as_complex_sentences": 3,
         "tighten_sentences": 0
       },
       "control-reference": {
@@ -635,7 +635,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "e288eb0777e1b3452f36f74ebbbbfc199a4473d9bd35f55c8f36cfa1964c9afa",
+        "content_fingerprint": "3336affa71032609774f97939cbf5a639f7d34eeb722e5ed7d495999ebbe5f31",
         "document_context": {
           "line_count": 24,
           "line_offset": 0,
@@ -650,23 +650,23 @@
             },
             {
               "line": 3,
-              "text": "Review question and exact change or artifact \u2014 {{objective}}"
+              "text": "Review question and exact change or artifact \u2014 {{objective}}."
             },
             {
               "line": 4,
-              "text": "Scope, exclusions and host permissions \u2014 {{scope}}"
+              "text": "Scope, exclusions and host permissions \u2014 {{scope}}."
             },
             {
               "line": 5,
-              "text": "Primary Skill, Layer 3 and Reference paths \u2014 {{skills}}"
+              "text": "Primary Skill, Layer 3 and Reference paths \u2014 {{skills}}."
             },
             {
               "line": 6,
-              "text": "Current evidence \u2014 {{evidence}}"
+              "text": "Current evidence \u2014 {{evidence}}."
             },
             {
               "line": 7,
-              "text": "Checks and result \u2014 {{result}}"
+              "text": "Checks and result \u2014 {{result}}."
             },
             {
               "line": 8,
@@ -737,17 +737,17 @@
               "text": "- Remain read-only: no edit, repair, dispatch, or independent external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and material residual risks."
             }
           ],
-          "sha256": "e288eb0777e1b3452f36f74ebbbbfc199a4473d9bd35f55c8f36cfa1964c9afa",
-          "text": "# Review a change independently\n\nReview question and exact change or artifact \u2014 {{objective}}\nScope, exclusions and host permissions \u2014 {{scope}}\nPrimary Skill, Layer 3 and Reference paths \u2014 {{skills}}\nCurrent evidence \u2014 {{evidence}}\nChecks and result \u2014 {{result}}\n\n- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator before deciding without reading bypassed selectors or indexes. Hand back scope or role overflows and revoke invalidated references and conclusions on revision.\n- Bounded discovery may precede loading. Reuse supplied content. Load missing assets when relevant without catalog preload, `layer3/index.md` or `integrity-manifest.json` (reuse visible, complete, valid content). Exact Layer 3 and References (including []) skip their respective selections per owner. Standalone updates selection locally on new facts.\n- Judge Primary and each selected Layer 3 owner's References separately (omitted/null is unresolved). For unresolved References, read Primary and selected Layer 3 owner indexes. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (exclusions, ordering, co-triggers). Read needed record.path verbatim after validating a safe relative path under its Professional root. Do not splice installs. Pause dependent judgment and report if a needed asset is missing or unreadable.\n- Follow Host precedence. Reuse supplied Instructions, resolving missing rules and authority per task and new module. Reuse applicable project Skills and checks within role, goal and permissions. Otherwise use source and tools, reporting gaps.\n- Use an independent Review assignment or derive review scope from the request. A self-check cannot provide independent review.\n- Never copy/union Task Layer 3.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration.\n- Independently inspect the actual current diff and every changed file in scope. For snapshot or artifact review, inspect the bounded target and supporting source. Summaries, paths, digests, and opaque references do not substitute for content.\n- Read/search current owner, tests, affected consumers, dependencies and reachable failure paths as needed. Check actor, condition, timing, actual outcome, side-effect parameters/downstream/post-failure next operations and behavioral changes under unchanged interfaces. Keep key constraints in view, read relevant spans of long outputs completely and stop once evidence suffices.\n- Challenge inherited claims with current evidence and counterexamples. Recheck changed inputs and new consumers. Counts prove no coverage.\n- Assess acceptance, fresh post-final-edit validation and concrete risks. Require no matrix, fixed metadata or process level.\n- Report functional defects with a reachable failure mechanism. For binding engineering violations cite the applicable rule and offending source, even when tests pass. For proven redundancy show equivalent coverage and preserved obligations. Give evidence, impact and required action. Keep style preferences optional and unknowns explicit.\n- Verify module ownership and build targets. Flag added or modified secondary-language logic within a module, including helpers, tests and generated or embedded scripts. Exclude unchanged legacy code, pure declarations and independent modules. Check compatibility, defaults, fallback, retries, removed protections and modified assertions (original protection goal, change basis and substitute check) against current contracts.\n- Task repairs locally. Reserve redesign for changed decisions and re-review for unresolved judgments or new evidence from repairs.\n- Remain read-only: no edit, repair, dispatch, or independent external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and material residual risks.\n"
+          "sha256": "3336affa71032609774f97939cbf5a639f7d34eeb722e5ed7d495999ebbe5f31",
+          "text": "# Review a change independently\n\nReview question and exact change or artifact \u2014 {{objective}}.\nScope, exclusions and host permissions \u2014 {{scope}}.\nPrimary Skill, Layer 3 and Reference paths \u2014 {{skills}}.\nCurrent evidence \u2014 {{evidence}}.\nChecks and result \u2014 {{result}}.\n\n- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator before deciding without reading bypassed selectors or indexes. Hand back scope or role overflows and revoke invalidated references and conclusions on revision.\n- Bounded discovery may precede loading. Reuse supplied content. Load missing assets when relevant without catalog preload, `layer3/index.md` or `integrity-manifest.json` (reuse visible, complete, valid content). Exact Layer 3 and References (including []) skip their respective selections per owner. Standalone updates selection locally on new facts.\n- Judge Primary and each selected Layer 3 owner's References separately (omitted/null is unresolved). For unresolved References, read Primary and selected Layer 3 owner indexes. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (exclusions, ordering, co-triggers). Read needed record.path verbatim after validating a safe relative path under its Professional root. Do not splice installs. Pause dependent judgment and report if a needed asset is missing or unreadable.\n- Follow Host precedence. Reuse supplied Instructions, resolving missing rules and authority per task and new module. Reuse applicable project Skills and checks within role, goal and permissions. Otherwise use source and tools, reporting gaps.\n- Use an independent Review assignment or derive review scope from the request. A self-check cannot provide independent review.\n- Never copy/union Task Layer 3.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration.\n- Independently inspect the actual current diff and every changed file in scope. For snapshot or artifact review, inspect the bounded target and supporting source. Summaries, paths, digests, and opaque references do not substitute for content.\n- Read/search current owner, tests, affected consumers, dependencies and reachable failure paths as needed. Check actor, condition, timing, actual outcome, side-effect parameters/downstream/post-failure next operations and behavioral changes under unchanged interfaces. Keep key constraints in view, read relevant spans of long outputs completely and stop once evidence suffices.\n- Challenge inherited claims with current evidence and counterexamples. Recheck changed inputs and new consumers. Counts prove no coverage.\n- Assess acceptance, fresh post-final-edit validation and concrete risks. Require no matrix, fixed metadata or process level.\n- Report functional defects with a reachable failure mechanism. For binding engineering violations cite the applicable rule and offending source, even when tests pass. For proven redundancy show equivalent coverage and preserved obligations. Give evidence, impact and required action. Keep style preferences optional and unknowns explicit.\n- Verify module ownership and build targets. Flag added or modified secondary-language logic within a module, including helpers, tests and generated or embedded scripts. Exclude unchanged legacy code, pure declarations and independent modules. Check compatibility, defaults, fallback, retries, removed protections and modified assertions (original protection goal, change basis and substitute check) against current contracts.\n- Task repairs locally. Reserve redesign for changed decisions and re-review for unresolved judgments or new evidence from repairs.\n- Remain read-only: no edit, repair, dispatch, or independent external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and material residual risks.\n"
         },
         "document_id": "src/control-prompts/review-agent.md#control-prompt",
         "document_part": "control-prompt",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "review-agent",
         "path": "src/control-prompts/review-agent.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/control-prompts/review-agent.md"
@@ -76653,7 +76653,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "5c023ffcb8df4fee144c88a12ee86ee24af373338d745c91e6d1ca6c2b78024e",
+        "content_fingerprint": "598a8033262ec8be04ed354e03bd934a21a97eb813a65a74672fceee3ee63984",
         "document_context": {
           "line_count": 47,
           "line_offset": 0,
@@ -76716,7 +76716,7 @@
             },
             {
               "line": 15,
-              "text": "| current evidence layering claim is current | Direct source paths confirm prior source or task evidence claim after final edit | Compaction summary or prior report alone | Closure accepts stale architecture shape |"
+              "text": "| Prior layering claim is current | Direct source paths confirm prior source or task evidence claim after final edit | Compaction summary or prior report alone | Closure accepts stale architecture shape |"
             },
             {
               "line": 16,
@@ -76847,8 +76847,8 @@
               "text": "- Do not treat a layer map as proof of domain invariant correctness, persistence behavior, distributed transaction safety, or release readiness."
             }
           ],
-          "sha256": "5c023ffcb8df4fee144c88a12ee86ee24af373338d745c91e6d1ca6c2b78024e",
-          "text": "# Layered Architecture Evidence Patterns\n\nUse this reference when closure depends on proving dependency direction, business-rule placement, layer exceptions, import-graph freshness, architecture checks, or repository inspection/prior evidence claims. Keep the main capability body for routing and output shape; load this file only for concrete evidence mapping.\n\n## Claim To Evidence Map\n\n| Claim | Strong evidence | Weak or invalid evidence | Residual risk if absent |\n| --- | --- | --- | --- |\n| Controllers contain no business decisions | Current entry-point source plus use-case/domain tests for the moved rule | Folder naming or \"thin controller\" statement | Delivery mechanisms diverge and duplicate policy |\n| Domain has no infrastructure imports | Fresh import graph, architecture rule output, or source scan for domain package | Prior graph, package layout only, or prior claim | Domain becomes untestable without DB/framework/queue |\n| Application owns transaction boundary | Use-case source, unit-of-work owner, rollback rule, repository participant list | Repository method naming only | Partial commits or hidden cross-aggregate transaction drift |\n| Infrastructure exceptions are translated | Adapter source and negative test/review mapping provider error to domain/application error | Catch-all wrapper with no provider case | Provider/DB/framework types leak inward or outward |\n| Layer exception is bounded | Exception record with owner, reason, expiry/review trigger, containment test, and migration trigger | \"Temporary\" comment or undocumented local convention | Architecture debt becomes normalized |\n| Architecture check is enforceable | CI command, tool config, exit code, report path, changed import scope, and freshness | Manual review only or stale check before package move | Dependency direction erodes silently |\n| current evidence layering claim is current | Direct source paths confirm prior source or task evidence claim after final edit | Compaction summary or prior report alone | Closure accepts stale architecture shape |\n\n## Changed Layer To Validation Map\n\nFor each changed entry point, use case, domain rule, repository interface, adapter, transaction boundary, exception mapping, dependency rule, architecture exception, and enforcement check, record:\n\n```yaml\nlayer_validation_map:\n  changed_surface: \"\"\n  layer: presentation | application | domain | infrastructure | cross_layer\n  decision: \"\"\n  source_paths: []\n  validation:\n    command: \"\"\n    exit_code: null\n    artifact_or_log: \"\"\n    proves: \"\"\n    does_not_prove: \"\"\n  exception:\n    owner: \"\"\n    expiry_or_review_trigger: \"\"\n    containment_test: \"\"\n  residual_risk:\n    owner: \"\"\n    reason: \"\"\n```\n\n## Closure Checks\n\n- Reject closure when domain import claims rely on folder names, stale graph, or memory without current source/import evidence.\n- Reject closure when a deliberate layer exception lacks owner, review trigger, containment test, and residual-risk owner.\n- Downgrade architecture check evidence if it ran before the final import/package/source edit.\n- Do not treat a layer map as proof of domain invariant correctness, persistence behavior, distributed transaction safety, or release readiness.\n"
+          "sha256": "598a8033262ec8be04ed354e03bd934a21a97eb813a65a74672fceee3ee63984",
+          "text": "# Layered Architecture Evidence Patterns\n\nUse this reference when closure depends on proving dependency direction, business-rule placement, layer exceptions, import-graph freshness, architecture checks, or repository inspection/prior evidence claims. Keep the main capability body for routing and output shape; load this file only for concrete evidence mapping.\n\n## Claim To Evidence Map\n\n| Claim | Strong evidence | Weak or invalid evidence | Residual risk if absent |\n| --- | --- | --- | --- |\n| Controllers contain no business decisions | Current entry-point source plus use-case/domain tests for the moved rule | Folder naming or \"thin controller\" statement | Delivery mechanisms diverge and duplicate policy |\n| Domain has no infrastructure imports | Fresh import graph, architecture rule output, or source scan for domain package | Prior graph, package layout only, or prior claim | Domain becomes untestable without DB/framework/queue |\n| Application owns transaction boundary | Use-case source, unit-of-work owner, rollback rule, repository participant list | Repository method naming only | Partial commits or hidden cross-aggregate transaction drift |\n| Infrastructure exceptions are translated | Adapter source and negative test/review mapping provider error to domain/application error | Catch-all wrapper with no provider case | Provider/DB/framework types leak inward or outward |\n| Layer exception is bounded | Exception record with owner, reason, expiry/review trigger, containment test, and migration trigger | \"Temporary\" comment or undocumented local convention | Architecture debt becomes normalized |\n| Architecture check is enforceable | CI command, tool config, exit code, report path, changed import scope, and freshness | Manual review only or stale check before package move | Dependency direction erodes silently |\n| Prior layering claim is current | Direct source paths confirm prior source or task evidence claim after final edit | Compaction summary or prior report alone | Closure accepts stale architecture shape |\n\n## Changed Layer To Validation Map\n\nFor each changed entry point, use case, domain rule, repository interface, adapter, transaction boundary, exception mapping, dependency rule, architecture exception, and enforcement check, record:\n\n```yaml\nlayer_validation_map:\n  changed_surface: \"\"\n  layer: presentation | application | domain | infrastructure | cross_layer\n  decision: \"\"\n  source_paths: []\n  validation:\n    command: \"\"\n    exit_code: null\n    artifact_or_log: \"\"\n    proves: \"\"\n    does_not_prove: \"\"\n  exception:\n    owner: \"\"\n    expiry_or_review_trigger: \"\"\n    containment_test: \"\"\n  residual_risk:\n    owner: \"\"\n    reason: \"\"\n```\n\n## Closure Checks\n\n- Reject closure when domain import claims rely on folder names, stale graph, or memory without current source/import evidence.\n- Reject closure when a deliberate layer exception lacks owner, review trigger, containment test, and residual-risk owner.\n- Downgrade architecture check evidence if it ran before the final import/package/source edit.\n- Do not treat a layer map as proof of domain invariant correctness, persistence behavior, distributed transaction safety, or release readiness.\n"
         },
         "document_id": "src/foundation/capabilities/layered-architecture-design/references/evidence-patterns.md#reference",
         "document_part": "reference",
@@ -146398,50 +146398,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/control-prompts/review-agent.md#control-prompt",
-        "finding_id": "e8115a16cf6330433ff98e96451e306223519418a9e7a9c0bdadd9348602a457",
-        "kind": "sentence-length",
-        "line": 3,
-        "preview": "Review question and exact change or artifact \u2014 {{objective}} Scope, exclusions and host permissions \u2014 {{scope}} Primary Skill, Layer 3 and Reference paths \u2014 {{skills}} Current evid",
-        "sentence": "Review question and exact change or artifact \u2014 {{objective}} Scope, exclusions and host permissions \u2014 {{scope}} Primary Skill, Layer 3 and Reference paths \u2014 {{skills}} Current evidence \u2014 {{evidence}} Checks and result \u2014 {{result}}",
-        "sentence_fingerprint": "6522982c574372dd9aa51b054c4a906081450a170dd60828da1cd69a40eebe8c",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 31,
-          "end_line": 7,
-          "end_offset": 263,
-          "lines": [
-            {
-              "line": 3,
-              "text": "Review question and exact change or artifact \u2014 {{objective}}"
-            },
-            {
-              "line": 4,
-              "text": "Scope, exclusions and host permissions \u2014 {{scope}}"
-            },
-            {
-              "line": 5,
-              "text": "Primary Skill, Layer 3 and Reference paths \u2014 {{skills}}"
-            },
-            {
-              "line": 6,
-              "text": "Current evidence \u2014 {{evidence}}"
-            },
-            {
-              "line": 7,
-              "text": "Checks and result \u2014 {{result}}"
-            }
-          ],
-          "sha256": "3227796b4e7b8aef6d5a3f53bb6b6ea39869d17f77da01298999038f62da67fc",
-          "start_column": 1,
-          "start_line": 3,
-          "start_offset": 33
-        },
-        "words": 29
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/control-skills/engineering-control-plane/references/review-handoff-template.md#reference",
         "finding_id": "ec552faa0659a974ca3d5d844036c40380328afbc0a79bc65ee1f6a4e2a5435a",
         "kind": "sentence-length",
@@ -156040,17 +155996,17 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "414549364302612153ea40f10e9e6b6a88970447e8cf1651d5d16a4258530296"
+      "value": "d3beba9e8709604c9c436247558d92fb4d02fbd0856a4ab0ed80143f070f6299"
     },
     "summary": {
-      "advisory_documents": 208,
-      "advisory_sentences": 342,
+      "advisory_documents": 207,
+      "advisory_sentences": 341,
       "blocker_findings": 0,
       "compound_bullets": 0,
       "documents": 1078,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
-      "review_as_complex_sentences": 342,
+      "review_as_complex_sentences": 341,
       "tighten_sentences": 0
     }
   },
@@ -156133,11 +156089,20 @@
   },
   "gate_status": {
     "authoring": {
-      "blockers": [],
-      "status": "pass"
+      "blockers": [
+        {
+          "id": "reference-content-surface-invalid",
+          "message": "reference-content deterministic surface validation failed; common_errors=0; failing_surfaces=foundation"
+        }
+      ],
+      "status": "fail"
     },
     "formal_release": {
       "blockers": [
+        {
+          "id": "authoring-gate-not-pass",
+          "message": "formal release requires the deterministic authoring gate to pass"
+        },
         {
           "id": "semantic-decision-application-invalid",
           "message": "semantic fixed detector contract is stale"
@@ -156242,7 +156207,7 @@
           "existing_indexed": 166,
           "indexed": 166,
           "indexed_lines": 4624,
-          "indexed_tokens": 82743,
+          "indexed_tokens": 82742,
           "structural_advisory_references": 0
         },
         "index": {
@@ -156301,7 +156266,7 @@
           "existing_indexed": 411,
           "indexed": 411,
           "indexed_lines": 11605,
-          "indexed_tokens": 216025,
+          "indexed_tokens": 216024,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -156347,7 +156312,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "7574ba148ccaf45fb5c59e1fd7f5020233f1962b3d6a3d6fc804b2457d6a6c93"
+        "value": "3958ff64186b0a0a15fb2d19011a04bd00b26dbaeac6b5cf491a2d67e2b28db6"
       },
       "source_precedence": [
         "local",
@@ -200758,7 +200723,7 @@
         "owner": "layered-architecture-design",
         "path": "src/foundation/capabilities/layered-architecture-design/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 601
+        "token_count": 600
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -240388,41 +240353,15 @@
         },
         {
           "candidate_id": "316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250",
-          "content_fingerprint": "484b293a371532929e359fe8fcdbe4fd2a85181a9e660640c50af00eb7d85102",
+          "content_fingerprint": "617dc448bdd789a67454ee61f3c61afd993cda2a8b402316f243ee77c2e279bc",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
-          "disposition_record": {
-            "authority_or_condition": "sem-policy-scope-22: Standardized four-column claim-to-evidence table schema shared by independent on-demand capability references (DTO schema, error codes, layered architecture, and project initialization) where each table encodes domain-specific rows. | sem-rule-context-22: Intentional shared four-column Claim-To-Evidence schema across four evidence-patterns.md references, populated with distinct domain-specific claims, evidence, and residual risks per owner.",
-            "candidate_id": "316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250",
-            "decision_owner": "sem-policy-scope-22: Skill architecture owner | sem-rule-context-22: Skill taxonomy maintainer",
-            "disposition": "valid-contextual-rule",
-            "evidence": {
-              "content_fingerprint": "484b293a371532929e359fe8fcdbe4fd2a85181a9e660640c50af00eb7d85102",
-              "fingerprint": "61f4489faa8faf734e45ed11d1a9b55df375166fb28ea6ef1a4094051103389d",
-              "rationale": "panel=semantic-20261222-35042ff6; decision_sha256=b7241ac213621d5a8f09a3165ba66dfcb55779de694ca3a3bc5a771eef19fd44; target_id=reference:316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=sem-policy-scope-22,sem-rule-context-22; dissenting_voters=sem-evidence-proof-22; supporting_rationales=sem-policy-scope-22: Although all four files repeat the header 'Claim | Strong evidence | Weak or invalid evidence | Residual risk if absent,' every row addresses distinct domain controls (unknown-field/four-state DTOs, CWE-209/enumeration errors, import/transaction layering, and bootstrap/dependency handoffs) rather than copy-pasted template filler. | sem-rule-context-22: All four files deliberately share the standardized header 'Claim | Strong evidence | Weak or invalid evidence | Residual risk if absent', while every body row captures owner-specific risks (DTO mapping and null/absent semantics, error codes and CWE-209 suppression, domain import isolation and transactions, bootstrap and lockfile handoff). The schema itself is valid and should not be broken up; only layered-architecture-design line 15 contains a minor duplicated-wording scar worth separate editorial cleanup.; dissenting_rationales=sem-evidence-proof-22: Shared column names across four evidence-patterns.md maps provide consistent comparative structure over 30 distinct domain-tailored rows rather than copy-pasted boilerplate prose; line 15 of layered-architecture-design needs standalone wording cleanup unrelated to the table schema."
-            },
-            "finding": "templated_block_candidate",
-            "mitigation": "sem-policy-scope-22: Retain the uniform four-column schema for consistent triage across separately loaded references; schedule an isolated prose fix for the garbled wording 'current evidence layering claim is current' at layered-architecture-design/references/evidence-patterns.md line 15. | sem-rule-context-22: Verify new rows stay domain-specific within the four-column schema, and schedule a targeted prose cleanup for the awkward wording 'current evidence layering claim is current' on layered-architecture-design line 15 (non-schema editorial artifact).",
-            "path": "group",
-            "priority": "P1",
-            "reason": "sem-policy-scope-22: Although all four files repeat the header 'Claim | Strong evidence | Weak or invalid evidence | Residual risk if absent,' every row addresses distinct domain controls (unknown-field/four-state DTOs, CWE-209/enumeration errors, import/transaction layering, and bootstrap/dependency handoffs) rather than copy-pasted template filler. | sem-rule-context-22: All four files deliberately share the standardized header 'Claim | Strong evidence | Weak or invalid evidence | Residual risk if absent', while every body row captures owner-specific risks (DTO mapping and null/absent semantics, error codes and CWE-209 suppression, domain import isolation and transactions, bootstrap and lockfile handoff). The schema itself is valid and should not be broken up; only layered-architecture-design line 15 contains a minor duplicated-wording scar worth separate editorial cleanup.",
-            "record_fingerprint": "dcf1ffde426541002672a7ca70bdae4d3ce53d76a737e69533131e6e082d93d1",
-            "review_after": null,
-            "skill_owner": "group",
-            "source_selector": {
-              "finding": "templated_block_candidate",
-              "rule_identity": "templated_block_candidate",
-              "scope": "group",
-              "selector_kind": "cross-source-shape",
-              "selector_version": "reference-semantic-source-selector-v2",
-              "shape_identity": "6fed7943e6eef0817d8899fbbd0c9a7e06579efcfda58cd4b3b4323b192f94a8"
-            }
-          },
+          "disposition": null,
+          "disposition_record": null,
           "distinct_path_count": 4,
           "evidence_fingerprint": "61f4489faa8faf734e45ed11d1a9b55df375166fb28ea6ef1a4094051103389d",
           "finding": "templated_block_candidate",
           "fingerprint": "99d51422c5d545bb58d7fc8bf4554f3bcf373466816c13e26cb4031666b3bd4a",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "needs-confirmation",
           "layer": "group",
           "occurrence_count": 4,
           "occurrences": [
@@ -240455,7 +240394,7 @@
               "tokens": 21
             },
             {
-              "content_fingerprint": "2e30827428326c1218e3e789dd3964ce12a4c777cba73c8a90082d3de9213bf3",
+              "content_fingerprint": "9160db56ef1047c81831e13e4a43246d0c1c88a54dcf3d27daf1103dfdfbfb39",
               "fingerprint": "99d51422c5d545bb58d7fc8bf4554f3bcf373466816c13e26cb4031666b3bd4a",
               "layer": "foundation",
               "lines": {
@@ -240488,7 +240427,7 @@
           "path": "group",
           "preview": "| Claim | Strong evidence | Weak or invalid evidence | Residual risk if absent | | --- | --- | --- | --- | | DTO is not an internal model | Source DTO/schema plus mapper/assembler path that allowlists fields | Naming convention only; generated class shape only | Internal model le",
           "priority": "P1",
-          "resolved": true,
+          "resolved": false,
           "scope": "group",
           "signals": [
             "markdown-table-schema"
@@ -240504,7 +240443,7 @@
           },
           "tokens": 21,
           "total_tokens": 84,
-          "unresolved": false
+          "unresolved": true
         },
         {
           "candidate_id": "9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674",
@@ -299264,7 +299203,7 @@
         "value": "967f1eee4cb724e0adf8a27defb97c381d14ae6b718ce41305591da1d65e7730"
       },
       "disposition_contract": {
-        "applied_count": 100,
+        "applied_count": 99,
         "common_errors": [],
         "configured_count": 100,
         "entries": [
@@ -302512,17 +302451,17 @@
           "templated_block_candidate": {
             "detector_downgraded": 0,
             "false_positive": 0,
-            "needs_confirmation": 0,
+            "needs_confirmation": 1,
             "p0_unresolved": 0,
-            "p1_unresolved": 0,
+            "p1_unresolved": 1,
             "p2_unresolved": 0,
             "raw": 6,
-            "resolved": 6,
+            "resolved": 5,
             "rewrite": 0,
             "time_bounded_exception": 0,
-            "unresolved": 0,
+            "unresolved": 1,
             "untriaged": 0,
-            "valid_contextual_rule": 6
+            "valid_contextual_rule": 5
           },
           "unconditional_absolute_candidate": {
             "detector_downgraded": 658,
@@ -302554,23 +302493,23 @@
             "tokens": 477
           }
         },
-        "needs_confirmation_candidates": 0,
+        "needs_confirmation_candidates": 1,
         "p0_unresolved_candidates": 0,
-        "p1_unresolved_candidates": 0,
+        "p1_unresolved_candidates": 1,
         "p2_unresolved_candidates": 0,
         "raw_candidates": 758,
-        "resolved_candidates": 100,
+        "resolved_candidates": 99,
         "rewrite_candidates": 0,
         "strict_unresolved": {
           "fixed_number_candidates": 0,
           "p2_rewrite_advisories": 0,
-          "templated_block_groups": 0,
+          "templated_block_groups": 1,
           "unconditional_absolute_p0_p1_candidates": 0
         },
         "time_bounded_exception_candidates": 0,
-        "unresolved_candidates": 0,
+        "unresolved_candidates": 1,
         "untriaged_candidates": 0,
-        "valid_contextual_rule_candidates": 70
+        "valid_contextual_rule_candidates": 69
       }
     },
     "summary": {
@@ -302588,7 +302527,7 @@
       "existing_indexed_references": 663,
       "indexed_lines": 17979,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 304633,
+      "indexed_tokens": 304632,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -302609,17 +302548,17 @@
       "references_with_empty_headings": 0,
       "semantic_absolute_p0_p1_unresolved": 0,
       "semantic_detector_downgraded_candidates": 658,
-      "semantic_disposition_applied": 100,
+      "semantic_disposition_applied": 99,
       "semantic_disposition_configured": 100,
       "semantic_disposition_errors": 0,
       "semantic_fixed_number_unresolved": 0,
-      "semantic_needs_confirmation_candidates": 0,
+      "semantic_needs_confirmation_candidates": 1,
       "semantic_p2_rewrite_advisories": 0,
       "semantic_raw_candidates": 758,
-      "semantic_resolved_candidates": 100,
+      "semantic_resolved_candidates": 99,
       "semantic_rewrite_candidates": 0,
-      "semantic_templated_group_unresolved": 0,
-      "semantic_unresolved_candidates": 0,
+      "semantic_templated_group_unresolved": 1,
+      "semantic_unresolved_candidates": 1,
       "semantic_untriaged_candidates": 0,
       "structural_advisory_references": 0,
       "targeted_over_60_lines": 0,
@@ -302657,17 +302596,19 @@
           "status": "pass"
         },
         "foundation": {
-          "disposition_applied_count": 56,
+          "disposition_applied_count": 55,
           "disposition_configured_count": 56,
-          "errors": [],
+          "errors": [
+            "unresolved templated-block semantic group(s): 1"
+          ],
           "existing_reference_count": 411,
           "indexed_reference_count": 411,
           "semantic_absolute_p0_p1_unresolved_count": 0,
           "semantic_candidate_count": 438,
           "semantic_fixed_number_unresolved_count": 0,
-          "semantic_templated_group_unresolved_count": 0,
-          "semantic_unresolved_count": 0,
-          "status": "pass"
+          "semantic_templated_group_unresolved_count": 1,
+          "semantic_unresolved_count": 1,
+          "status": "fail"
         },
         "professional": {
           "disposition_applied_count": 17,
@@ -302819,14 +302760,14 @@
         "word_count": 1277
       },
       {
-        "content_fingerprint": "e288eb0777e1b3452f36f74ebbbbfc199a4473d9bd35f55c8f36cfa1964c9afa",
+        "content_fingerprint": "3336affa71032609774f97939cbf5a639f7d34eeb722e5ed7d495999ebbe5f31",
         "document_id": "src/control-prompts/review-agent.md#control-prompt",
         "document_part": "control-prompt",
         "layer": "control-prompt",
         "line_count": 24,
         "owner": "review-agent",
         "path": "src/control-prompts/review-agent.md",
-        "token_count": 740,
+        "token_count": 745,
         "word_count": 549
       },
       {
@@ -316631,7 +316572,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "5466c5aa7e7fc2ee169e87a8c60273f9c5b2ff22572cd11d5239e7ba54648c77"
+      "value": "e9fe744009b8e5cd5c40f5e390676812dfa701b67446badcdb7db6c45bc20a95"
     },
     "summary": {
       "agent_facing_root_documents": 414,
