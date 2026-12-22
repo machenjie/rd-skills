@@ -4,7 +4,7 @@
 
 ## Decision Boundary
 
-After `quality-test-gate` defines strategy/acceptance, select repository commands/coverage; record freshness facts while the execution instructions govern validation timing.
+After `quality-test-gate` or the owning production task defines strategy and acceptance, select repository commands/coverage; record freshness facts while the execution instructions govern validation timing.
 
 ## High-Value Rules
 

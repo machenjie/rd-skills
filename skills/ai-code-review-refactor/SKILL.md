@@ -14,7 +14,7 @@ Support `review-agent` in independently reviewing a current diff or bounded code
 - Inspect the selected diff or snapshot within fixed acceptance and boundary.
 - For functional defects establish a reachable failure path from input through the owner to a violated outcome.
 - For engineering violations cite the binding rule, its scope and the source that breaches it. A forbidden dependency violates its module boundary even when tests pass.
-- Flag added or modified secondary executable logic in the same module, including generated code, scripts, helpers and tests. Exclude unchanged legacy code, pure declarations and independently owned modules.
+- Flag added or modified secondary-language executable logic in the same module, including generated code, scripts, helpers and tests. Exclude unchanged legacy code, pure declarations and independently owned modules.
 - For redundancy prove the same obligation already holds without the addition. Check supported consumers, recovery and effects before recommending removal.
 - Keep style preferences optional. Separate adjacent risks and missing evidence from findings.
 - Record reviewed/unreviewed scope, severity, repair boundary, freshness, proof limits, and residual risk.

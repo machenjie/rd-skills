@@ -11,6 +11,6 @@
 - Track inspected and uninspected scope; sampling cannot support a whole-repository assurance claim.
 - Report a bounded no-finding result when no candidate survives source verification.
 - Keep the audit read-only and return repairs to the implementation owner.
-- Explain a module without audit judgments when explanation is the requested outcome.
+- Exclude module explanation requests that carry no audit question; route those requests to source-backed analysis instead.
 
 A snapshot requires no invented diff. Reproduction or tests may strengthen a finding, but failed setup alone does not establish a product defect.

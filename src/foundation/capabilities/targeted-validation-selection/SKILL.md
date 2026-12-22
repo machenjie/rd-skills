@@ -14,12 +14,12 @@ description: "Select exact repository-defined validation commands and coverage a
 
 **Do not use when**
 
-- `quality-test-gate` has not defined proof strategy and observable acceptance;
+- neither `quality-test-gate` nor the owning production task has defined proof strategy and observable acceptance;
 - exact commands and their acceptance and risk coverage are already established.
 
 ## Skill Role
 
-After `quality-test-gate` defines strategy/acceptance, select repository commands/coverage; record freshness facts while the execution instructions govern validation timing.
+After `quality-test-gate` or the owning production task defines strategy and acceptance, select repository commands/coverage; record freshness facts while the execution instructions govern validation timing.
 
 ## Inputs
 

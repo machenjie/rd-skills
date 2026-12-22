@@ -1685,14 +1685,13 @@ class ValidateReferenceContentTests(unittest.TestCase):
             "Repeat-safety classification, desired-state predicate",
             "Real provider changes require an explicitly authorized, "
             "isolated, recoverable test provider",
-            "execute once from the authorized initial state, capture the "
-            "resulting state, then execute again from that post-first-run "
-            "state",
-            "a valid second-run result makes no unintended mutation and "
-            "retains passing post-state verification",
-            "For an intentionally non-idempotent operation, execute it once, "
-            "verify the exact effect and post-state, and prove rollback, "
-            "compensation, or reconciliation rather than invoking it again",
+            "run once from the authorized initial state and capture the "
+            "resulting state. Run again from that post-first-run state",
+            "a valid second run causes no unintended mutation and retains "
+            "passing post-state checks",
+            "For an intentionally non-idempotent operation, run it once to "
+            "verify its effect and post-state. Rollback, compensation, or "
+            "reconciliation proof replaces a second invocation",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, text)

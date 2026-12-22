@@ -40,7 +40,7 @@ Keep rd-skills source Skills and registries aligned with role prompts, the singl
 ## Anti-Patterns
 
 - Adding headings or keywords instead of decision-changing rules.
-- Rejecting broad Skill descriptions because they cause over-routing, and vague anti-triggers because they cause catalog loading.
+- Using broad Skill descriptions that cause over-routing, or vague anti-triggers that cause catalog loading.
 - Copying rules across layers, creating conflicting owners and context bloat.
 
 ## Execution Checklist

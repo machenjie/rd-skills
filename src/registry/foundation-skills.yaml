@@ -4361,7 +4361,7 @@ foundation_skills:
     content_class: compact
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["an accepted proof strategy needs exact repository-defined commands", "repository entrypoints or existing tests have competing coverage claims"]
-    anti_trigger_signals: ["quality-test-gate has not defined proof strategy and observable acceptance", "exact commands and their acceptance and risk coverage are already established"]
+    anti_trigger_signals: ["neither quality-test-gate nor the owning production task has defined proof strategy and observable acceptance", "exact commands and their acceptance and risk coverage are already established"]
     required_inputs: ["accepted proof strategy and observable acceptance", "changed paths and material risk surfaces", "repository guidance command definitions and existing tests", "command targets mutation surfaces hooks/subprocesses credentials external effects authority recovery cleanup and retained-output constraints", "available command results and freshness input/hash/time facts"]
     output_contract:
       - "Repository-entrypoint inspection evidence covering test/build/schema/lint/static/generator entrypoints and existing tests."
