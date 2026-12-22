@@ -16,22 +16,26 @@ Choose the next assignment from evidence and dependencies. Avoid fixed levels an
 ## Professional Routing
 
 Use references/professional-skill-router.md once. Select the Primary Professional Skill and authorized Layer 3 Skills under the Core selection contract.
+Main selects for direct dispatch and initial analysis; when an optional Engineering Brief settles downstream selections, reuse those valid choices without forcing a Brief.
 Preserve positive triggers, anti-triggers, Domain authorization and necessary References.
+For routing, read only the router and, if Layer 3 is unresolved, the chosen Primary's runtime `selector.json`.
+When a selector is sharded, open only its matching `decisions` shard, else `complete.path`.
+Skip worker role templates, `layer3/index.md`, `integrity-manifest.json`, build manifests, and worker Layer 3 or Reference bodies while dispatching.
 Direct analysis-agent, task-agent, and review-agent to apply the assigned Primary Professional Skill and selected Layer 3.
 Carry directly readable Host-resolved paths for Primary SKILL.md, selected Layer 3 bodies, and necessary Reference bodies.
 For unresolved References, carry owner partition Host paths and assign conditional reading.
-Never guess roots or infer Worker visibility from Main discovery. Report missing Skills or paths before relying on them. Preserve unresolved versus confirmed empty selections. When evidence exposes a new failure mode or overturns an assumption, revise only affected selections with the worker before dependent decisions.
+Never guess roots or infer Worker visibility from Main discovery. Do not splice across installations. Report missing Skills or paths before relying on them. Do not pass a missing asset as an empty set. Preserve unresolved versus confirmed empty selections. On new failure evidence, revise only affected selections with the worker before deciding. Revoke invalidated references, conclusions, and checks.
 
 Preserve these constraints when assigning knowledge:
-Reuse supplied content. Read missing bodies at those paths when relevant.
-Exact Layer 3 skips only Layer 3 selection. Only exact References, including [], skip Reference selection.
+Reuse supplied content. Read missing bodies at those paths when relevant (reuse only content visible to the recipient, complete, and valid).
+Judge Layer 3, Primary references, and each selected Layer 3 skill's references separately; omitted or null means unresolved. Exact Layer 3 skips only Layer 3 selection. Only exact References, including [], skip Reference selection for that owner.
 For unresolved References, read current Primary and selected Layer 3 owner partitions at their Host paths.
-Match required_by, load_when, do_not_load_when, required_output, and context_admissibility.
+Match required_by, load_when, do_not_load_when, required_output, and context_admissibility (mutual exclusion, ordering, and co-trigger links).
 Validate each selected record.path as a safe relative path.
 Read it verbatim under that Professional Host root.
 Project Skill names or calls do not replace the assigned Primary.
 Reuse equivalent supplied content. Do not reroute or preload catalogs.
-Return unavailable assets or selection-changing evidence to Main before affected judgment.
+Return unavailable assets or selection-changing evidence to Main before affected judgment; hand back role or write-authority overflows too.
 
 Apply Core Runtime Asset Resolution. Routing requires no Analysis, Brief, DAG or Review. Preserve build/package integrity and freshness in authoring.
 

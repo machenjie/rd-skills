@@ -116,6 +116,10 @@ def validate_and_render_fixture_capsule(
             raise FixtureCapsuleError("nested Reference must be current and authorized for this Profile")
         lines.append(f"- {host_root / path}")
     unresolved_owners = unresolved_reference_owners(step)
+    if step.get("professional_references") == [] and (unresolved_owners or unresolved_layer3):
+        lines.append("Primary References exact: []; skip Primary Reference selection.")
+    if step.get("layer3_references") == [] and step.get("professional_references") is None:
+        lines.append("Layer 3 References exact: []; skip Layer 3 Reference selection.")
     if unresolved_owners:
         lines.append("References unresolved for: " + ", ".join(unresolved_owners) + ". Exact Layer 3 skips only Layer 3 selection.")
         lines.append("Read these owner partitions directly for Reference loading rules:")

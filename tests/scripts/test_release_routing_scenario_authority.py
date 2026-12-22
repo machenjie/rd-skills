@@ -40,7 +40,7 @@ class ReleaseRoutingScenarioAuthorityTests(unittest.TestCase):
             .replace('## Domain Modifiers', '-->\n## Domain Modifiers', 1)
             .replace('\n\n| Active mechanism', '\n| Active mechanism', 1)
         )
-        self.assertEqual(80, len(hidden.splitlines()))
+        self.assertEqual(len(text.splitlines()) + 1, len(hidden.splitlines()))
         self.assertEqual(len(self.rows), len(ROUTING._release_routing_projection_errors(self.rows, hidden)))
         with tempfile.TemporaryDirectory() as directory:
             router = Path(directory) / 'router.md'
@@ -57,7 +57,7 @@ class ReleaseRoutingScenarioAuthorityTests(unittest.TestCase):
             '| Active mechanism | Domain modifier |\n| --- | --- |', 1,
         )
         self.assertNotEqual(text, changed)
-        self.assertEqual(79, len(changed.splitlines()))
+        self.assertEqual(len(text.splitlines()), len(changed.splitlines()))
         with self.assertRaisesRegex(ROUTING.ValidationProblem, 'rendered columns'):
             ROUTING._release_routing_projection_errors(self.rows, changed)
         with tempfile.TemporaryDirectory() as directory:

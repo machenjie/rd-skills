@@ -101,6 +101,8 @@ AUTHORING_PRIMARY_ROWS = (
     ('audit project agent instructions or project Skills', 'review-agent', 'maintain-project-guidance', 'maintain-project-guidance'),
     ('documentation implementation', 'task-agent', 'change-documentation-gate', 'change-documentation-gate'),
     ('bounded fixed-commit or current-code snapshot audit', 'review-agent', 'ai-code-review-refactor', 'ai-code-review-refactor'),
+    ('ordinary Engineering Brief, Task Plan, acceptance, or contract artifact review', 'review-agent', 'engineering-artifact-review', 'engineering-artifact-review'),
+    ('high-risk Engineering Brief review for critical path, architecture boundary, material risk, or multi-task design', 'review-agent', 'high-risk-design-review', 'high-risk-design-review'),
 )
 
 DOMAIN_ROUTER_ROW_GROUPS = (

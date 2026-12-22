@@ -10702,11 +10702,12 @@ def layer3_selector_runtime_decision_envelope(
 
 
 LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE = (
-    "Apply role Reference rules separately, even with exact Layer 3."
+    "If sharded with decisions, open only the matching role/when shard, else complete.path. "
+    "Judge Primary and each selected Layer 3 owner's Reference rules separately, even with exact Layer 3."
 )
 LAYER3_SELECTOR_AI_GUIDANCE = (
-    "Current role only. Match every when group and no unless condition. "
-    "Use additional_layer3 as needed. "
+    "Current role only. Require positive evidence for every when group and no unless exclusion. "
+    "Check additional_layer3 as needed without defaulting to all or none. "
 ) + LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE
 
 

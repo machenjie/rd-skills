@@ -147,6 +147,117 @@ class Layer3ReferenceTests(unittest.TestCase):
             with self.assertRaises(FixtureCapsuleError):
                 validate_and_render_fixture_capsule(step)
 
+    def test_mixed_empty_and_unresolved_selections_stay_separate(self):
+        # 1. Exact empty Layer 3 + unresolved Primary references -> only Primary partition listed
+        s1 = dict(profile='task-agent', primary_skill='backend-change-builder',
+                  goal='Fix local timeout handling.', layer3_skills=[],
+                  professional_references=None, layer3_references=[])
+        r1 = validate_and_render_fixture_capsule(s1)
+        self.assertIn('Layer 3 exact: []', r1)
+        self.assertIn('Layer 3 References exact: []; skip Layer 3 Reference selection.', r1)
+        self.assertIn('References unresolved for: backend-change-builder.', r1)
+        self.assertIn('references/runtime/reference-records/backend-change-builder.json', r1)
+        self.assertNotIn('references/runtime/selector.json', r1)
+
+        # 2. Exact Layer 3 + exact empty Primary references + unresolved Layer 3 references
+        s2 = dict(profile='task-agent', primary_skill='backend-change-builder',
+                  goal='Preserve partial failure semantics.',
+                  layer3_skills=['failure-contract-design'],
+                  professional_references=[], layer3_references=None)
+        r2 = validate_and_render_fixture_capsule(s2)
+        self.assertIn('Primary References exact: []; skip Primary Reference selection.', r2)
+        self.assertIn('References unresolved for: failure-contract-design.', r2)
+        self.assertIn('references/runtime/reference-records/failure-contract-design.json', r2)
+        self.assertNotIn('references/runtime/reference-records/backend-change-builder.json', r2)
+
+        # 3. Unresolved Layer 3 + exact empty Primary references + unresolved Layer 3 references
+        s3 = dict(profile='task-agent', primary_skill='backend-change-builder',
+                  goal='Check retry behavior.', layer3_skills=None,
+                  professional_references=[], layer3_references=None)
+        r3 = validate_and_render_fixture_capsule(s3)
+        self.assertIn('Layer 3 unresolved: read', r3)
+        self.assertIn('references/runtime/selector.json', r3)
+        self.assertIn('Primary References exact: []; skip Primary Reference selection.', r3)
+        self.assertIn("Read each newly selected owner's Reference partition after selection.", r3)
+        self.assertNotIn('references/runtime/reference-records/backend-change-builder.json', r3)
+
+    def test_sharded_selector_additional_layer3_and_role_differences_in_built_packages(self):
+        import json
+        skills_root = ROOT / 'skills'
+
+        # Sharded selector: engineering-change-analysis exposes matched shard + complete fallback
+        eca_runtime = skills_root / 'engineering-change-analysis' / 'references' / 'runtime'
+        envelope = json.loads((eca_runtime / 'selector.json').read_text(encoding='utf-8'))
+        self.assertIn('decisions', envelope)
+        self.assertEqual({'path': 'selectors/complete.json'}, envelope['complete'])
+        shard = json.loads((eca_runtime / envelope['decisions'][0]['path']).read_text(encoding='utf-8'))
+        self.assertEqual(['failure-diagnosis'], shard['selected_layer3'])
+        complete = json.loads((eca_runtime / envelope['complete']['path']).read_text(encoding='utf-8'))
+        self.assertIn('selection', complete)
+        self.assertTrue(any('go-professional-usage' in r['layer3'] for g in complete['selection'] for r in g['rules']))
+
+        # additional_layer3-only candidates: async-job-design (backend) and repository-impact-inspection (guidance)
+        for primary, role, candidate in (
+            ('backend-change-builder', 'task-agent', 'async-job-design'),
+            ('maintain-project-guidance', 'task-agent', 'repository-impact-inspection'),
+        ):
+            sel = json.loads((skills_root / primary / 'references/runtime/selector.json').read_text(encoding='utf-8'))
+            group = next(g for g in sel['selection'] if role in g['profiles'])
+            ruled = {name for rule in group['rules'] for name in rule['layer3']}
+            self.assertNotIn(candidate, ruled)
+            self.assertIn(candidate, group['additional_layer3'])
+            rendered = validate_and_render_fixture_capsule(dict(
+                profile=role, primary_skill=primary, goal='Use additional_layer3 capability.',
+                layer3_skills=[candidate], professional_references=[], layer3_references=[],
+            ))
+            self.assertIn(f'references/layer3/{candidate}.md', rendered)
+
+        # Role differences: delivery-release-gate exposes data-migration-design as a rule only in review-agent
+        drg = json.loads((skills_root / 'delivery-release-gate/references/runtime/selector.json').read_text(encoding='utf-8'))
+        task_group = next(g for g in drg['selection'] if 'task-agent' in g['profiles'])
+        rev_group = next(g for g in drg['selection'] if 'review-agent' in g['profiles'])
+        self.assertIn('data-migration-design', task_group['additional_layer3'])
+        self.assertTrue(any('data-migration-design' in r['layer3'] for r in rev_group['rules']))
+
+    def test_per_auxiliary_owner_mixed_reference_resolution_limit_and_handoff_sample(self):
+        """Fixture evaluator cannot split layer3_references per Layer 3 owner; verify via handoff sample without adding protocol."""
+        import json
+        from fixture_capsule_contract import unresolved_reference_owners
+
+        # Confirm representation limit: flat layer3_references is all-resolved or all-unresolved across selected Layer 3 skills.
+        multi = dict(
+            profile='task-agent', primary_skill='backend-change-builder',
+            goal='Fix partial failure handling.',
+            layer3_skills=['idempotency-retry-design', 'failure-contract-design'],
+            professional_references=[], layer3_references=None,
+        )
+        self.assertEqual(['idempotency-retry-design', 'failure-contract-design'], unresolved_reference_owners(multi))
+        multi['layer3_references'] = []
+        self.assertEqual([], unresolved_reference_owners(multi))
+
+        # Concrete natural-language handoff sample (no new runtime protocol) where Primary=[],
+        # idempotency-retry-design=[], and ONLY failure-contract-design remains unresolved:
+        pkg = ROOT / 'skills' / 'backend-change-builder'
+        fc_index = pkg / 'references/runtime/reference-records/failure-contract-design.json'
+        self.assertTrue(fc_index.is_file())
+        records = json.loads(fc_index.read_text(encoding='utf-8'))['reference_records']
+        self.assertTrue(records)
+        for rec in records:
+            self.assertIn('task-agent', rec['required_by'])
+            self.assertTrue((pkg / rec['path']).is_file())
+        handoff_sample = '\n'.join([
+            'Role: task-agent',
+            f'Primary Professional Skill: {pkg / "SKILL.md"}',
+            'Layer 3 exact: idempotency-retry-design, failure-contract-design',
+            'Primary references: [] (skip Primary index)',
+            'idempotency-retry-design references: [] (skip idempotency-retry-design index)',
+            f'failure-contract-design references: unresolved -> read {fc_index}',
+        ])
+        self.assertIn('idempotency-retry-design references: []', handoff_sample)
+        self.assertIn(str(fc_index), handoff_sample)
+        self.assertNotIn('reference-records/idempotency-retry-design.json', handoff_sample)
+        self.assertNotIn('reference-records/backend-change-builder.json', handoff_sample)
+
 
 if __name__ == '__main__':
     unittest.main()
