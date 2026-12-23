@@ -1,13 +1,13 @@
 # Lifecycle, Scenes, and Background Implementation and Review Evidence
 
-Load this Reference only after the accepted lifecycle and background
-`decision-record` must be implemented or reviewed.
+Load this Reference only when triggered and a current verifiable prior lifecycle and background
+`decision-record` must be implemented or reviewed. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 
 Use the carried lifecycle matrix, state owner, restoration identity, task class,
 and expiration/cancellation decision. Stop if that decision or its scope is
-missing, stale, or inconsistent with the current Brief.
+missing, stale, or inconsistent with the current prior decision source (accepted Brief, explicit requirement, accepted contract, or settled code and tests excluding the change under review).
 
 ## Implementation and Review Evidence
 

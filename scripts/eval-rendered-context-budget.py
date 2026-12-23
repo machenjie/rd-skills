@@ -198,11 +198,19 @@ MIN_DUPLICATE_BLOCK_CHARS = 50
 MIN_DUPLICATE_BLOCK_TOKENS = 12
 
 
-MODE_REFERENCES = {
-    "implementation-preparation": "references/implementation-preparation.md",
-    "diagnosis-only": "references/diagnosis-only.md",
-    "source-backed-answer": "references/source-backed-answer.md",
-}
+def _registry_mode_references() -> dict[str, str]:
+    registry = load_yaml_file(ROOT / "src" / "registry" / "professional-skills.yaml")
+    modes: dict[str, str] = {}
+    for skill in registry.get("professional_skills", []):
+        if skill.get("name") != "engineering-change-analysis":
+            continue
+        for entry in skill.get("reference_index", []):
+            if entry.get("type") == "mode-contract" and isinstance(entry.get("path"), str):
+                modes[Path(entry["path"]).stem] = entry["path"]
+    return modes
+
+
+MODE_REFERENCES = _registry_mode_references()
 
 
 LIMITATIONS = (
@@ -1094,12 +1102,21 @@ def _admissible_selector_equivalence_classes(
             selection_owner=projection["selection_owner"],
             exact_layer3=replay_class["selected_layer3"],
         )
+        expected_fixed_owners = {
+            projection["professional_skill"],
+            *replay_class["selected_layer3"],
+        }
+        expected_fixed_records = [
+            record
+            for record in projection["reference_records"]
+            if record["owner_skill"] in expected_fixed_owners
+        ]
         if (
             fixed["selector_loaded"]
             or fixed["exact_layer3"] != replay_class["selected_layer3"]
             or not fixed["reference_selector_loaded"]
             or fixed["exact_references"] is not None
-            or fixed["reference_records"] != projection["reference_records"]
+            or fixed["reference_records"] != expected_fixed_records
         ):
             errors.append(
                 f"{projection['professional_skill']}:{projection['profile']} "
@@ -2215,13 +2232,10 @@ def _evaluate_admissible_context_compositions(
                                     for reference_owner, entry in nested_source_envelope
                                 ]
                                 composition_path = (
-                                    "direct"
-                                    if budget_class == "task"
-                                    or (
-                                        budget_class == "review"
-                                        and owner == "main-control-agent"
-                                    )
-                                    else "analyzed"
+                                    "analyzed"
+                                    if owner == "engineering-brief"
+                                    or budget_class == "analysis"
+                                    else "direct"
                                 )
                                 reachability = (
                                     reference_context_admissibility_decisions(
@@ -2258,6 +2272,19 @@ def _evaluate_admissible_context_compositions(
                                     and owner == "engineering-brief"
                                     else []
                                 )
+                                direct_prior_results = (
+                                    [
+                                        {
+                                            "source_kind": "explicit-requirement",
+                                            "is_change_under_review": False,
+                                            "current": True,
+                                            "review_fresh": True,
+                                        }
+                                    ]
+                                    if owner == "main-control-agent"
+                                    and profile in {"task-agent", "review-agent"}
+                                    else None
+                                )
                                 staged_plan = reference_context_staged_plan(
                                     context_authority,
                                     references=selected_references,
@@ -2267,10 +2294,8 @@ def _evaluate_admissible_context_compositions(
                                     available_carrier_fields=carrier_fields,
                                     receipt_replayed=True,
                                     brief_current=owner == "engineering-brief",
-                                    review_fresh=(
-                                        profile != "review-agent"
-                                        or owner == "engineering-brief"
-                                    ),
+                                    review_fresh=True,
+                                    prior_results=direct_prior_results,
                                 )
                                 if not staged_plan["reachable"]:
                                     inventory["carrier_failure_count"] += 1

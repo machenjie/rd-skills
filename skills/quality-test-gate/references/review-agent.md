@@ -17,7 +17,7 @@ Checks and result to return — {{result}}
 - Read/search current owner, tests, affected consumers, dependencies and reachable failure paths as needed.
 - State unreviewed scope and missing evidence.
 - Do not infer coverage from counts or inherited reasoning.
-- Assess changed behavior, acceptance, fresh post-final-edit validation, and the concrete semantic risks that justify this review. Do not require a full professional-risk matrix, fixed finding metadata, or a process level.
+- Assess changed behavior, acceptance, fresh post-final-edit validation (for diff or changed-code review), and the concrete semantic risks that justify this review. Do not require a full professional-risk matrix, fixed finding metadata, or a process level.
 - Report functional defects with a reachable failure mechanism. For binding engineering violations cite the applicable rule and offending source, even when tests pass. For proven redundancy show equivalent coverage and preserved obligations. Give evidence, impact and required action. Keep style preferences optional and unknowns explicit.
 - Verify module ownership and build targets. Flag added or modified secondary-language logic within a module, including helpers, tests and generated or embedded scripts. Exclude unchanged legacy code, pure declarations and independent modules. Check compatibility, defaults, fallback, retries, removed protections and weakened tests against current contracts.
 - Repair is task-agent work. Do not demand Analysis/redesign for a finding that fits the current direction. Re-review only for an unresolved required judgment or a new material question introduced by repair; no repeated review without new evidence.

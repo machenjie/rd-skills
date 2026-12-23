@@ -398,18 +398,22 @@ class ContextAdmissibilityTests(unittest.TestCase):
 
     def test_desktop_companions_carry_only_their_own_active_decision(self) -> None:
         authority = self._authority()
-        for domain, service in (
-            ("linux-desktop-platform-extension", "server-and-system-boundaries"),
-            ("windows-platform-extension", "service-background-and-notification-contracts"),
-        ):
+        platform_specs = (
+            ("android-platform-extension", 7, None),
+            ("ios-ipados-platform-extension", 6, None),
+            ("macos-platform-extension", 6, None),
+            ("linux-desktop-platform-extension", 7, "server-and-system-boundaries"),
+            ("windows-platform-extension", 7, "service-background-and-notification-contracts"),
+        )
+        for domain, expected_count, service in platform_specs:
             declarations = authority["owners"][domain]["declarations"]
             suffix = "-implementation-and-review-evidence.md"
             companions = [path for path in declarations if path.endswith(suffix)]
-            self.assertEqual(7, len(companions))
+            self.assertEqual(expected_count, len(companions))
             for companion in companions:
                 decision = companion.removesuffix(suffix) + ".md"
                 for profile in ("task-agent", "review-agent"):
-                    with self.subTest(domain=domain, companion=companion, profile=profile):
+                    with self.subTest(domain=domain, companion=companion, profile=profile, mode="analyzed"):
                         plan = VALIDATION.reference_context_staged_plan(
                             authority,
                             references=[(domain, companion)],
@@ -420,12 +424,39 @@ class ContextAdmissibilityTests(unittest.TestCase):
                             receipt_replayed=True,
                             brief_current=True,
                             review_fresh=True,
+                            task_id="task-1",
+                            brief_task_id="task-1",
                         )
                         self.assertTrue(plan["reachable"])
                         self.assertEqual([[domain, companion]], plan["loaded_union"])
                         self.assertEqual([[domain, decision]], plan["carried_predecessors"])
-                        if decision != f"references/{service}.md":
+                        if service and decision != f"references/{service}.md":
                             self.assertNotIn([domain, f"references/{service}.md"], plan["carried_predecessors"])
+                    with self.subTest(domain=domain, companion=companion, profile=profile, mode="direct"):
+                        direct_plan = VALIDATION.reference_context_staged_plan(
+                            authority,
+                            references=[(domain, companion)],
+                            path="direct",
+                            profile=profile,
+                            selection_owner="main-control-agent",
+                            available_carrier_fields=[],
+                            receipt_replayed=False,
+                            brief_current=False,
+                            review_fresh=True,
+                            task_id="task-direct-1",
+                            prior_results=[
+                                {
+                                    "source_kind": "explicit-requirement",
+                                    "task_id": "task-direct-1",
+                                    "is_change_under_review": False,
+                                    "current": True,
+                                    "review_fresh": True,
+                                    "reference": (domain, decision),
+                                }
+                            ],
+                        )
+                        self.assertTrue(direct_plan["reachable"])
+                        self.assertEqual([[domain, decision]], direct_plan["carried_predecessors"])
 
     def test_staged_plan_requires_current_carrier_and_preserves_selected_union(self) -> None:
         authority = self._authority()
@@ -553,6 +584,166 @@ class ContextAdmissibilityTests(unittest.TestCase):
             "context-reference-carrier-stale",
             stale_review["failure_id"],
         )
+
+        # Cross-task Brief misuse rejected on analyzed path.
+        cross_task_brief = planner(
+            authority,
+            references=[selected[-1]],
+            path="analyzed",
+            profile="task-agent",
+            selection_owner="engineering-brief",
+            available_carrier_fields=current_fields,
+            receipt_replayed=True,
+            brief_current=True,
+            review_fresh=True,
+            task_id="task-current",
+            brief_task_id="task-other",
+        )
+        self.assertFalse(cross_task_brief["reachable"])
+        self.assertEqual("context-reference-carrier-stale", cross_task_brief["failure_id"])
+
+        # Path/selection_owner consistency (direct + engineering-brief rejected).
+        mismatch = planner(
+            authority,
+            references=[selected[-1]],
+            path="direct",
+            profile="task-agent",
+            selection_owner="engineering-brief",
+            available_carrier_fields=current_fields,
+            receipt_replayed=True,
+            brief_current=True,
+            review_fresh=True,
+        )
+        self.assertFalse(mismatch["reachable"])
+        self.assertEqual("context-selection-owner-path-mismatch", mismatch["failure_id"])
+
+        # Direct path (main-control-agent) requires verifiable prior result (not change under review).
+        android_evidence = (
+            "android-platform-extension",
+            "references/lifecycle-task-and-state-contracts-implementation-and-review-evidence.md",
+        )
+        android_decision = (
+            "android-platform-extension",
+            "references/lifecycle-task-and-state-contracts.md",
+        )
+        for profile in ("task-agent", "review-agent"):
+            missing_prior = planner(
+                authority,
+                references=[android_evidence],
+                path="direct",
+                profile=profile,
+                selection_owner="main-control-agent",
+                available_carrier_fields=[],
+                receipt_replayed=False,
+                brief_current=False,
+                review_fresh=True,
+                task_id="task-a",
+            )
+            self.assertFalse(missing_prior["reachable"])
+            self.assertEqual("context-prior-decision-missing", missing_prior["failure_id"])
+
+            for kind in ("explicit-requirement", "accepted-contract", "code-and-tests"):
+                valid_prior = planner(
+                    authority,
+                    references=[android_evidence],
+                    path="direct",
+                    profile=profile,
+                    selection_owner="main-control-agent",
+                    available_carrier_fields=[],
+                    receipt_replayed=False,
+                    brief_current=False,
+                    review_fresh=True,
+                    task_id="task-a",
+                    prior_results=[
+                        {
+                            "source_kind": kind,
+                            "task_id": "task-a",
+                            "is_change_under_review": False,
+                            "current": True,
+                            "review_fresh": True,
+                            "reference": android_decision,
+                        }
+                    ],
+                )
+                self.assertTrue(valid_prior["reachable"], f"{profile}:{kind}")
+
+            # Change under review cannot self-certify as prior decision.
+            self_review = planner(
+                authority,
+                references=[android_evidence],
+                path="direct",
+                profile=profile,
+                selection_owner="main-control-agent",
+                available_carrier_fields=[],
+                receipt_replayed=False,
+                brief_current=False,
+                review_fresh=True,
+                task_id="task-a",
+                prior_results=[
+                    {
+                        "source_kind": "code-and-tests",
+                        "task_id": "task-a",
+                        "is_change_under_review": True,
+                        "current": True,
+                        "review_fresh": True,
+                        "reference": android_decision,
+                    }
+                ],
+            )
+            self.assertFalse(self_review["reachable"])
+            self.assertEqual("context-prior-decision-missing", self_review["failure_id"])
+
+            # Cross-task prior_result rejected.
+            wrong_task = planner(
+                authority,
+                references=[android_evidence],
+                path="direct",
+                profile=profile,
+                selection_owner="main-control-agent",
+                available_carrier_fields=[],
+                receipt_replayed=False,
+                brief_current=False,
+                review_fresh=True,
+                task_id="task-a",
+                prior_results=[
+                    {
+                        "source_kind": "accepted-contract",
+                        "task_id": "task-other",
+                        "is_change_under_review": False,
+                        "current": True,
+                        "review_fresh": True,
+                        "reference": android_decision,
+                    }
+                ],
+            )
+            self.assertFalse(wrong_task["reachable"])
+            self.assertEqual("context-prior-decision-missing", wrong_task["failure_id"])
+
+        # Direct review requires fresh review evidence.
+        stale_direct_review = planner(
+            authority,
+            references=[android_evidence],
+            path="direct",
+            profile="review-agent",
+            selection_owner="main-control-agent",
+            available_carrier_fields=[],
+            receipt_replayed=False,
+            brief_current=False,
+            review_fresh=False,
+            task_id="task-a",
+            prior_results=[
+                {
+                    "source_kind": "accepted-contract",
+                    "task_id": "task-a",
+                    "is_change_under_review": False,
+                    "current": True,
+                    "review_fresh": False,
+                    "reference": android_decision,
+                }
+            ],
+        )
+        self.assertFalse(stale_direct_review["reachable"])
+        self.assertEqual("context-prior-decision-missing", stale_direct_review["failure_id"])
 
     def test_four_plus_references_stage_without_drop_and_missing_relations_stay_independent(self) -> None:
         authority = self._authority()

@@ -6777,6 +6777,17 @@ class RenderedContextBudgetTests(unittest.TestCase):
         )
         self.assertNotEqual(components, components[:-1])
 
+    def test_mode_references_derive_all_eca_mode_contracts_including_technical_investigation(self) -> None:
+        self.assertEqual(
+            {
+                "diagnosis-only": "references/diagnosis-only.md",
+                "implementation-preparation": "references/implementation-preparation.md",
+                "source-backed-answer": "references/source-backed-answer.md",
+                "technical-investigation": "references/technical-investigation.md",
+            },
+            EVAL.MODE_REFERENCES,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

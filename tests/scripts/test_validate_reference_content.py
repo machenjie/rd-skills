@@ -1771,6 +1771,36 @@ class ValidateReferenceContentTests(unittest.TestCase):
                 without_anchor = row.replace(expected[0], "", 1)
                 self.assertFalse(all(term in without_anchor for term in expected))
 
+    def test_n2_positive_and_negative_reference_conditions_are_complements(self) -> None:
+        from validation_utils import load_yaml_file
+
+        prof = {
+            row["name"]: row
+            for row in load_yaml_file(ROOT / "src/registry/professional-skills.yaml")["professional_skills"]
+        }
+        found = {
+            row["name"]: row
+            for row in load_yaml_file(ROOT / "src/registry/foundation-skills.yaml")["foundation_skills"]
+        }
+        cases = (
+            (prof, "quality-test-gate", "references/test-output-and-gates.md", "artifact-provenance", "artifact-provenance"),
+            (found, "interaction-state-modeling", "references/checklist.md", "partial success", "partial success"),
+            (found, "interaction-state-modeling", "references/checklist.md", "forbidden states", "forbidden-state"),
+            (found, "state-machine-modeling", "references/checklist.md", "forbidden states", "forbidden-state"),
+            (found, "unit-testing", "references/checklist.md", "negative-proof", "forbidden-state"),
+            (prof, "acceptance-criteria-builder", "references/evidence-patterns.md", "criteria-to-validation proof", "body evidence contract"),
+            (prof, "change-documentation-gate", "references/evidence-patterns.md", "rendered/link/spec validation", "rendered/link/spec validation"),
+            (found, "cache-design", "references/benchmarks-and-patterns.md", "invalidation", "invalidation timing"),
+            (found, "tenant-isolation", "references/data-storage-cache-and-search-isolation.md", "isolation", "negative evidence covers affected surfaces"),
+        )
+        for registry, owner, ref_path, load_term, skip_term in cases:
+            with self.subTest(owner=owner, ref_path=ref_path, load_term=load_term):
+                entry = next(
+                    item for item in registry[owner]["reference_index"] if item["path"] == ref_path
+                )
+                self.assertIn(load_term.casefold(), entry["load_when"].casefold())
+                self.assertIn(skip_term.casefold(), entry["do_not_load_when"].casefold())
+
 
 if __name__ == "__main__":
     unittest.main()

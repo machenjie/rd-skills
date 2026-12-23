@@ -11,7 +11,8 @@ Professional remains owner; this root never selects route or review owner.
 ## Professional Decision Rules
 
 - Analysis loads only active decision-family References.
-- Task and Review load paired evidence companions through the accepted carrier.
+- Load paired evidence companions only when triggered with a current verifiable prior decision from Brief, requirement, contract, or settled code/tests outside the reviewed change.
+- Pause dependent checks on missing, stale, or conflicting prior decisions without inventing a Brief.
 - Preserve Professional and Foundation ownership.
 - Preserve all simultaneous families.
 - Never reopen routing or infer updater, architecture, or distribution authority.

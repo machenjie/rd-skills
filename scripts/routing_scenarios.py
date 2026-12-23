@@ -74,8 +74,8 @@ ROUTER_NON_DATA_LINE_BUDGET = 14
 AUTHORING_PRIMARY_ROWS = (
     ('explicit standalone requirement clarification', 'analysis-agent', 'change-intake-compiler', 'ai-code-review-refactor'),
     ('explicit standalone acceptance definition', 'analysis-agent', 'acceptance-criteria-builder', 'ai-code-review-refactor'),
-    ('browser SPA PWA or frontend component implementation', 'task-agent', 'frontend-change-builder', 'ai-code-review-refactor'),
-    ('installed mobile or desktop application implementation', 'task-agent', 'installed-client-change-builder', 'ai-code-review-refactor'),
+    ('browser SPA PWA or frontend component implementation excluding extension or mini-program host contracts', 'task-agent', 'frontend-change-builder', 'ai-code-review-refactor'),
+    ('installed mobile desktop browser/IDE extension or mini-program host-contract implementation', 'task-agent', 'installed-client-change-builder', 'ai-code-review-refactor'),
     ('native runtime or local firmware implementation including timing repair', 'task-agent', 'backend-change-builder', 'ai-code-review-refactor'),
     ('infrastructure definition reusable module template or render implementation', 'task-agent', 'platform-infrastructure-change-builder', 'ai-code-review-refactor'),
     ('bounded repository-owned generator plugin harness internal CLI monorepo automation or maintenance utility source change', 'task-agent', 'repository-tooling-change-builder', 'ai-code-review-refactor'),
@@ -90,7 +90,7 @@ AUTHORING_PRIMARY_ROWS = (
     ('internal runtime component or external provider shared-contract or delivery-boundary implementation', 'task-agent', 'integration-change-builder', 'ai-code-review-refactor'),
     ('explicit test-data or test-strategy analysis', 'analysis-agent', 'quality-test-gate', 'quality-test-gate'),
     ('standalone test or validation-infrastructure implementation or current proof execution', 'task-agent', 'quality-test-gate', 'ai-code-review-refactor'),
-    ('explicit analysis of a proved reachable trust, privilege, permission, privacy, credential, secret, or authentication-authorization boundary, including hardening or review', 'analysis-agent', 'security-privacy-gate', 'security-privacy-gate'),
+    ('explicit analysis of a proved reachable trust, privilege, permission, privacy, credential, secret, or authentication-authorization boundary', 'analysis-agent', 'security-privacy-gate', 'security-privacy-gate'),
     ('security implementation', 'task-agent', 'security-privacy-gate', 'security-privacy-gate'),
     ('reliability implementation', 'task-agent', 'reliability-observability-gate', 'reliability-observability-gate'),
     ('explicit reliability or observability analysis', 'analysis-agent', 'reliability-observability-gate', 'reliability-observability-gate'),
@@ -99,6 +99,18 @@ AUTHORING_PRIMARY_ROWS = (
     ('explicit release rollout or rollback plan analysis', 'analysis-agent', 'delivery-release-gate', 'delivery-release-gate'),
     ('documentation implementation', 'task-agent', 'change-documentation-gate', 'change-documentation-gate'),
     ('bounded fixed-commit or current-code snapshot audit', 'review-agent', 'ai-code-review-refactor', 'ai-code-review-refactor'),
+    ('explicit independent architecture artifact review', 'review-agent', 'architecture-impact-reviewer', 'architecture-impact-reviewer'),
+    ('post-plan API schema or compatibility artifact analysis', 'analysis-agent', 'data-api-contract-changer', 'architecture-impact-reviewer'),
+    ('post-plan data consistency or recovery artifact analysis', 'analysis-agent', 'data-middleware-change-builder', 'quality-test-gate'),
+    ('post-plan integration handoff or contract artifact analysis', 'analysis-agent', 'integration-change-builder', 'ai-code-review-refactor'),
+    ('explicit independent test proof or coverage review', 'review-agent', 'quality-test-gate', 'quality-test-gate'),
+    ('explicit independent security or privacy review', 'review-agent', 'security-privacy-gate', 'security-privacy-gate'),
+    ('explicit independent reliability or observability review', 'review-agent', 'reliability-observability-gate', 'reliability-observability-gate'),
+    ('explicit independent logging design or redaction review', 'review-agent', 'logging-design-gate', 'logging-design-gate'),
+    ('explicit independent release rollout migration or rollback review', 'review-agent', 'delivery-release-gate', 'delivery-release-gate'),
+    ('explicit independent documentation accuracy or coverage review', 'review-agent', 'change-documentation-gate', 'change-documentation-gate'),
+    ('explicit ordinary Engineering Brief Task Plan or acceptance artifact review', 'review-agent', 'engineering-artifact-review', 'engineering-artifact-review'),
+    ('explicit high-risk Engineering Brief review for critical path architecture boundary material risk or multiple downstream tasks', 'review-agent', 'high-risk-design-review', 'high-risk-design-review'),
 )
 
 DOMAIN_ROUTER_ROW_GROUPS = (

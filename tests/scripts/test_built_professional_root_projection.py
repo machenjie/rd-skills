@@ -730,6 +730,33 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
         self.assertEqual([], skipped["exact_references"])
         self.assertEqual([], skipped["reference_records"])
 
+        for bad_ref, bad_binding in (
+            ("references/forged.md", {"owner_skill": base["professional_skill"], "path": "references/forged.md"}),
+            ("../../etc/passwd", {"owner_skill": base["professional_skill"], "path": "../../etc/passwd"}),
+            ("references/index.md", {"owner_skill": base["professional_skill"], "path": "references/index.md"}),
+            (
+                "build-tool-professional-usage:references/checklist.md",
+                {"owner_skill": "build-tool-professional-usage", "path": "references/checklist.md"},
+            ),
+            (
+                "repository-tooling-change-builder:references/finding-taxonomy.md",
+                {"owner_skill": base["professional_skill"], "path": "references/finding-taxonomy.md"},
+            ),
+        ):
+            with self.subTest(bad_binding=bad_ref), self.assertRaises(
+                VALIDATION.ValidationProblem
+            ):
+                expander(
+                    base,
+                    None,
+                    profile="task-agent",
+                    selection_owner="engineering-brief",
+                    exact_layer3=[],
+                    selected_layer3=[],
+                    exact_references=[bad_ref],
+                    exact_reference_bindings=[bad_binding],
+                )
+
         professional = base["professional_skill"]
         selected_partitions = {
             professional: copy.deepcopy(
@@ -825,6 +852,8 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
         for invalid in (
             ["references/invented.md"],
             [exact_path, exact_path],
+            ["build-tool-professional-usage:references/checklist.md"],
+            ["references/index.md"],
         ):
             with self.subTest(invalid=invalid), self.assertRaises(
                 VALIDATION.ValidationProblem
@@ -837,6 +866,19 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
                     exact_layer3=[],
                     exact_references=invalid,
                 )
+        # Unresolved references only expose Primary + selected exact_layer3 owners.
+        selected_proj = VALIDATION.layer3_selector_runtime_projection(
+            self.authority,
+            professional_skill="repository-tooling-change-builder",
+            profile="task-agent",
+            selection_owner="engineering-brief",
+            exact_layer3=["build-tool-professional-usage"],
+            exact_references=None,
+        )
+        self.assertEqual(
+            {"repository-tooling-change-builder", "build-tool-professional-usage"},
+            {row["owner_skill"] for row in selected_proj["reference_records"]},
+        )
 
     def test_built_roots_are_compact_for_runtime_and_source_is_complete(self) -> None:
         items = BUILD._load_items("professional", list(self.rows.values()))

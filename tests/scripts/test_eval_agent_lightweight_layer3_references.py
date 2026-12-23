@@ -99,6 +99,32 @@ class Layer3ReferenceTests(unittest.TestCase):
         self.assertIn('References exact: []', rendered)
         self.assertNotIn('References unresolved', rendered)
 
+        # Absent layer3_skills key must remain unresolved, never default to [].
+        unresolved_l3 = dict(
+            profile='task-agent',
+            primary_skill='backend-change-builder',
+            goal='Fix null handling bug.',
+            professional_references=[],
+        )
+        rendered_unres = validate_and_render_fixture_capsule(unresolved_l3)
+        self.assertIn('Layer 3 unresolved: use selector', rendered_unres)
+        self.assertIn('references/runtime/selector.json', rendered_unres)
+        self.assertNotIn('Layer 3 exact: []', rendered_unres)
+
+        # Partial unresolved layer3_references keeps known items and marks missing owners unresolved.
+        partial = dict(
+            profile='task-agent',
+            primary_skill='data-middleware-change-builder',
+            goal='Migrate schema with rollback safety.',
+            layer3_skills=['transaction-consistency', 'release-rollback'],
+            professional_references=[],
+            layer3_references=['references/layer3/transaction-consistency/references/evidence-patterns.md'],
+        )
+        rendered_partial = validate_and_render_fixture_capsule(partial)
+        self.assertIn('evidence-patterns.md', rendered_partial)
+        self.assertIn('still unresolved: read release-rollback reference index', rendered_partial)
+        self.assertIn('references/runtime/reference-records/release-rollback.json', rendered_partial)
+
     def test_explicit_host_root_remains_verbatim_and_unsafe_roots_fail(self):
         step = self.step()
         actual = Path('/actual-host/installed/ai-code-review-refactor')
@@ -123,11 +149,82 @@ class Layer3ReferenceTests(unittest.TestCase):
     def test_reference_lists_reject_unknown_duplicate_and_malformed_values(self):
         for field in ('professional_references', 'layer3_references'):
             for value in ('references/checklist.md', {}, [None], ['references/missing.md'],
+                          ['references/index.md'],
                           ['references/checklist.md', 'references/checklist.md']):
                 step = self.step()
                 step[field] = value
                 with self.subTest(field=field, value=value), self.assertRaises(FixtureCapsuleError):
                     validate_and_render_fixture_capsule(step)
+
+    def test_mode_contracts_and_read_only_boundaries_fail_closed(self):
+        # Exact empty professional_references missing selected mode body is rejected.
+        with self.assertRaises(FixtureCapsuleError):
+            validate_and_render_fixture_capsule(dict(
+                profile='analysis-agent',
+                primary_skill='engineering-change-analysis',
+                mode='source-backed-answer',
+                goal='Answer owner question.',
+                layer3_skills=[],
+                professional_references=[],
+                layer3_references=[],
+            ))
+        # Combining two mode-contracts is rejected.
+        with self.assertRaises(FixtureCapsuleError):
+            validate_and_render_fixture_capsule(dict(
+                profile='analysis-agent',
+                primary_skill='engineering-change-analysis',
+                mode='source-backed-answer',
+                goal='Answer owner question.',
+                layer3_skills=[],
+                professional_references=['references/source-backed-answer.md', 'references/diagnosis-only.md'],
+                layer3_references=[],
+            ))
+        # snapshot-audit rejects diff-only checklist and requires snapshot-audit body when exact.
+        with self.assertRaises(FixtureCapsuleError):
+            validate_and_render_fixture_capsule(dict(
+                profile='review-agent',
+                primary_skill='ai-code-review-refactor',
+                mode='snapshot-audit',
+                goal='Audit fixed commit snapshot.',
+                layer3_skills=[],
+                professional_references=['references/snapshot-audit.md', 'references/checklist.md'],
+                layer3_references=[],
+            ))
+        ok_snap = validate_and_render_fixture_capsule(dict(
+            profile='review-agent',
+            primary_skill='ai-code-review-refactor',
+            mode='snapshot-audit',
+            goal='Audit fixed commit snapshot.',
+            layer3_skills=[],
+            professional_references=['references/snapshot-audit.md'],
+            layer3_references=[],
+        ))
+        self.assertIn('Mode: snapshot-audit', ok_snap)
+        # analysis-agent and review-agent reject write_scope and post-edit validation.
+        for bad_step in (
+            dict(
+                profile='analysis-agent',
+                primary_skill='engineering-change-analysis',
+                mode='source-backed-answer',
+                goal='Answer owner question.',
+                write_scope=['src/x.py'],
+                layer3_skills=[],
+                professional_references=['references/source-backed-answer.md'],
+                layer3_references=[],
+            ),
+            dict(
+                profile='review-agent',
+                primary_skill='ai-code-review-refactor',
+                mode='diff-review',
+                goal='Review current diff.',
+                validation='Run tests after final edit.',
+                layer3_skills=[],
+                professional_references=[],
+                layer3_references=[],
+            ),
+        ):
+            with self.subTest(role=bad_step['profile']), self.assertRaises(FixtureCapsuleError):
+                validate_and_render_fixture_capsule(bad_step)
 
     def test_role_authorization_is_itemwise(self):
         step = dict(profile='review-agent', primary_skill='architecture-impact-reviewer',

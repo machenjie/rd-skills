@@ -113,8 +113,8 @@ professional_skills:
         required_output: ["mode-result", "proof-limit"]
       - path: "references/technical-investigation.md"
         type: "mode-contract"
-        load_when: "Technical investigation needs external facts version compatibility or option comparison"
-        do_not_load_when: "Implementation is already decided or the question is answered by supplied facts"
+        load_when: "engineering change analysis selects technical-investigation"
+        do_not_load_when: "engineering change analysis is executing another mode"
         required_by: ["analysis-agent"]
         required_output: ["mode-result", "proof-limit"]
       - path: "references/feasibility-experiment-design.md"
@@ -182,12 +182,12 @@ professional_skills:
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "A bounded draft or review needs a compact coverage check for actor, precondition, action, result, normal, invalid, boundary, permission, regression, compatibility, and evidence"
-        do_not_load_when: "The body quality gate is enough or evidence mapping/sign-off freshness is material"
+        do_not_load_when: "The body quality gate is enough or criteria-to-validation proof/sign-off freshness is material"
         required_by: ["analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
-        load_when: "Closure depends on criteria-to-validation mapping, stakeholder sign-off freshness, manual/audit evidence limits, or accepted residual risk"
+        load_when: "Closure depends on criteria-to-validation proof, stakeholder sign-off freshness, manual/audit evidence limits, or accepted residual risk"
         do_not_load_when: "No criterion needs proof beyond the body evidence contract and quality gate"
         required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
@@ -242,7 +242,7 @@ professional_skills:
     path: "src/professional-skills/high-risk-design-review"
     role_support: ["review-agent"]
     trigger_signals: ["critical path requires deeper design evidence", "major architecture boundary"]
-    anti_trigger_signals: ["ordinary fast path", "ordinary standard path"]
+    anti_trigger_signals: ["ordinary single-owner change with no critical-path or boundary risk", "routine edit without multiple downstream tasks or material recovery risk"]
     required_inputs: ["Engineering Brief", "acceptance", "bounded design evidence"]
     output_contract: ["design findings", "reviewed scope", "residual risk"]
     escalation_signals: ["scope, authority, or material risk exceeds the selected task contract"]
@@ -317,7 +317,7 @@ professional_skills:
     path: "src/professional-skills/domain-impact-modeler"
     role_support: ["analysis-agent"]
     trigger_signals: ["business invariant change", "domain ownership unclear"]
-    anti_trigger_signals: ["presentation only with no domain behavior", "question only"]
+    anti_trigger_signals: ["presentation only with no domain behavior", "question only", "ordinary owner locating with no domain rule change"]
     required_inputs: ["intent slice", "domain source evidence", "owning module candidates"]
     output_contract: ["owning module", "domain invariants", "rejected locations"]
     escalation_signals: ["scope, authority, or material risk exceeds the selected task contract"]
@@ -492,7 +492,7 @@ professional_skills:
     path: "src/professional-skills/frontend-change-builder"
     role_support: ["task-agent"]
     trigger_signals: ["frontend component change", "browser behavior change"]
-    anti_trigger_signals: ["backend only", "design exploration without implementation"]
+    anti_trigger_signals: ["backend only", "design exploration without implementation", "extension or mini-program host contract"]
     required_inputs: ["experience evidence", "interaction-state and API failure contracts", "design-system and accessibility constraints"]
     output_contract: ["changed interaction and state boundaries", "accessibility and failure-state evidence", "post-edit validation result", "residual UX risk"]
     escalation_signals: ["scope, authority, or material risk exceeds the selected task contract"]
@@ -826,8 +826,8 @@ professional_skills:
         required_output: ["reference-selection"]
       - path: "references/test-output-and-gates.md"
         type: "targeted"
-        load_when: "Migration, security, release, concurrency, or multi-boundary proof needs deeper calibration"
-        do_not_load_when: "A local targeted test is sufficient"
+        load_when: "Migration, security, release, concurrency, multi-boundary proof, or artifact-provenance-only verification needs deeper calibration"
+        do_not_load_when: "A local targeted test is sufficient and no artifact-provenance check is required"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["gate-decision", "residual-risk"]
       - path: "references/test-structure-boundaries.md"
@@ -1042,8 +1042,8 @@ professional_skills:
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: "decision-checklist"
-        load_when: "A bounded review needs a compact checklist before approval"
-        do_not_load_when: "Pattern examples or exhaustive gates are required"
+        load_when: "A bounded diff-review needs a compact checklist before approval"
+        do_not_load_when: "The review is a snapshot-audit, or pattern examples or exhaustive gates are required"
         required_by: ["review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/index.md"
@@ -1054,8 +1054,8 @@ professional_skills:
         required_output: ["reference-selection"]
       - path: "references/review-output-and-gates.md"
         type: "targeted"
-        load_when: "review needs exhaustive schema, quality gates, handoff routing, or repair/re-review semantics"
-        do_not_load_when: "A compact severity finding list is sufficient"
+        load_when: "diff-review needs exhaustive schema, quality gates, handoff routing, or repair/re-review semantics"
+        do_not_load_when: "The review is a snapshot-audit or a compact severity finding list is sufficient"
         required_by: ["review-agent"]
         required_output: ["gate-decision", "residual-risk"]
       - path: "references/solution-optimality.md"
@@ -1138,7 +1138,7 @@ professional_skills:
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Closure depends on source-to-doc freshness, consumer-impact proof, rendered/link/spec validation, evidence retention, safe disclosure, or tool-output boundaries"
-        do_not_load_when: "No evidence freshness, retention, or safe-disclosure risk is material"
+        do_not_load_when: "No evidence freshness, rendered/link/spec validation, retention, or safe-disclosure risk is material"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/index.md"

@@ -2301,6 +2301,62 @@ class SkillRoutingRoleTests(unittest.TestCase):
                     routed["primary_skill"],
                     {"ai-code-review-refactor", "engineering-artifact-review"},
                 )
+
+        direct_role_starts = (
+            (
+                "arch-review",
+                "Review the architecture impact artifact for module boundary and dependency direction violations.",
+                "review-agent",
+                "architecture-impact-reviewer",
+            ),
+            (
+                "doc-review",
+                "Review the migration guide for accuracy and coverage against the code.",
+                "review-agent",
+                "change-documentation-gate",
+            ),
+            (
+                "quality-review",
+                "Review the test strategy and validation proof coverage for missing regression cases.",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            (
+                "reliability-analysis",
+                "Analyze reliability SLOs, capacity limits, and observability gaps for the checkout service.",
+                "analysis-agent",
+                "reliability-observability-gate",
+            ),
+            (
+                "reliability-task",
+                "Implement circuit breaker resilience and SLO telemetry for the payment worker.",
+                "task-agent",
+                "reliability-observability-gate",
+            ),
+            (
+                "delivery-analysis",
+                "Analyze the production rollout order, compatibility stop signals, and rollback plan before deployment.",
+                "analysis-agent",
+                "delivery-release-gate",
+            ),
+            (
+                "ordinary-artifact-review",
+                "Review the accepted Engineering Brief and Task Plan before implementation begins.",
+                "review-agent",
+                "engineering-artifact-review",
+            ),
+            (
+                "high-risk-brief-review",
+                "Independently review the accepted current source-backed Engineering Brief for a material architecture critical path that commits to a new web framework and managed datastore with migration, operational ownership, rollback, and exit costs.",
+                "review-agent",
+                "high-risk-design-review",
+            ),
+        )
+        for label, prompt, expected_profile, expected_primary in direct_role_starts:
+            with self.subTest(direct_role_start=label):
+                routed = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual(expected_profile, routed["profile"])
+                self.assertEqual(expected_primary, routed["primary_skill"])
             positive_prompt, expected_positive = contrast
             with self.subTest(label=label, contrast="positive"):
                 self.assertEqual(

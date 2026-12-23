@@ -70,7 +70,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
 
         contract = authority.load_authoring_router_contract(ROOT)
         text = (ROOT / authority.ROUTER_PATH).read_text()
-        self.assertEqual((38, 26, 78), (len(contract["primary_rows"]), len(contract["domain_rows"]), contract["line_limit"]))
+        self.assertEqual((50, 26, 90), (len(contract["primary_rows"]), len(contract["domain_rows"]), contract["line_limit"]))
         self.assertEqual([], authority.authoring_router_markdown_errors(text, contract))
         first_row = "| " + " | ".join(contract["primary_rows"][0]) + " |"
         domain_row = "| " + " | ".join(contract["domain_rows"][0]) + " |"
@@ -86,7 +86,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         for name, changed in variants.items():
             with self.subTest(name=name):
                 self.assertTrue(authority.authoring_router_markdown_errors(changed, contract))
-                self.assertEqual(78, authority.load_authoring_router_contract(ROOT)["line_limit"])
+                self.assertEqual(90, authority.load_authoring_router_contract(ROOT)["line_limit"])
         for groups in (
             authority.DOMAIN_ROUTER_ROW_GROUPS[1:],
             authority.DOMAIN_ROUTER_ROW_GROUPS + authority.DOMAIN_ROUTER_ROW_GROUPS[:1],
@@ -116,7 +116,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
             .replace("## Domain Modifiers", "-->\n## Domain Modifiers", 1)
             .replace("\n\n| Active mechanism", "\n| Active mechanism", 1)
         )
-        self.assertEqual(78, len(hidden_primary.splitlines()))
+        self.assertEqual(90, len(hidden_primary.splitlines()))
         hidden_domain = text.replace("| Active mechanism |", "<!--\n| Active mechanism |", 1)
         raw_container = "<div hidden>\n\n" + text.replace("\n\n", "\n", 1)
         variants = {
@@ -723,7 +723,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         # This detector binds the "Start role" header and registry parser.
         baseline = contract["value"]
         self.assertEqual(
-            "732cbebd47ec79334c5a17a4621f31d40b5b386c7ba0fefdb3e195204a736da5",
+            "57ecfc294d2fb3a6642fb82d9d8714203376b80853c9c2178da6f424fc88b796",
             baseline,
         )
         source_reader = self.module._detector_repository_source_text

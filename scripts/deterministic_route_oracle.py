@@ -17256,8 +17256,28 @@ def _route_impl(
             stage="reliability",
             precedence_class="runtime-risk",
         )
-    legacy_reliability_signal_match = any(
-        _contains_signal(text, word) for word in ("outage", "slo", "degradation")
+    legacy_reliability_signal_match = (
+        any(
+            _contains_signal(text, word)
+            for word in ("outage", "slo", "slos", "degradation", "circuit breaker")
+        )
+        or (
+            _contains_signal(text, "observability")
+            and (action_intent["analysis"] or action_intent["implementation"])
+            and not re.search(
+                r"\bobservability\b[^.;!?]{0,60}\b(?:is|are|remain|remains)\s+unchanged\b",
+                text,
+            )
+            and not any(
+                signal in text
+                for signal in (
+                    "no reliability",
+                    "no runtime reliability",
+                    "logging",
+                    "log redaction",
+                )
+            )
+        )
     )
     external_reliability_mechanics = (
         external_reliability_effect == EFFECT_CHANGED
@@ -17267,13 +17287,20 @@ def _route_impl(
         if "external integration" in text
         else legacy_reliability_signal_match
     )
+    reliability_task_impl = (
+        action_intent["implementation"]
+        and not action_intent["analysis"]
+        and not action_intent["preparation"]
+        and not review_intent["requested"]
+        and not classified_families
+    )
     if (
         reliability_signal_match
         and not ("cache stampede" in text and "single-flight" in text)
     ):
         add_candidate(
-            "analyzed",
-            "analysis-agent",
+            "direct" if reliability_task_impl else "analyzed",
+            "task-agent" if reliability_task_impl else "analysis-agent",
             "reliability-observability-gate",
             authority_reliability_foundations,
             "reliability-observability-gate",
@@ -17345,6 +17372,37 @@ def _route_impl(
             stage="documentation",
             precedence_class="non-runtime-change",
             match_evidence=["migration-documentation"],
+        )
+    if (
+        review_intent["requested"]
+        and review_intent["target"] == "architecture"
+    ):
+        add_candidate(
+            "direct",
+            "review-agent",
+            "architecture-impact-reviewer",
+            [],
+            "architecture-impact-reviewer",
+            rule_id="architecture-artifact-review",
+            stage="review",
+            precedence_class="artifact-review",
+            match_evidence=["architecture-artifact-review"],
+        )
+    if (
+        review_intent["requested"]
+        and review_intent["target"] == "quality"
+        and not material_review_risks
+    ):
+        add_candidate(
+            "direct",
+            "review-agent",
+            "quality-test-gate",
+            [],
+            "quality-test-gate",
+            rule_id="quality-proof-coverage-review",
+            stage="review",
+            precedence_class="artifact-review",
+            match_evidence=["quality-proof-coverage-review"],
         )
     if (
         review_intent["requested"]

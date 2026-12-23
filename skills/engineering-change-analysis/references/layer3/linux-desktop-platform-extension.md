@@ -11,7 +11,8 @@ Professional remains owner; server/system routing stays outside this root.
 ## Professional Decision Rules
 
 - Analysis loads only active decision-family References.
-- Task and Review load paired evidence companions through the accepted carrier.
+- Load paired evidence companions only when triggered with a current verifiable prior decision from Brief, requirement, contract, or settled code/tests outside the reviewed change.
+- Pause dependent checks on missing, stale, or conflicting prior decisions without inventing a Brief.
 - `server-and-system-boundaries` may establish the owner boundary.
 - Its evidence companion validates an accepted owner and never reroutes.
 - Preserve simultaneous families.

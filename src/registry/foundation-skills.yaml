@@ -543,8 +543,8 @@ foundation_skills:
         required_output: ["evidence-record", "validation-plan", "proof-limit", "residual-risk"]
       - path: "references/checklist.md"
         type: decision-checklist
-        load_when: "UI states span loading, denial, partial success, rollback, or recovery."
-        do_not_load_when: "No loading, denial, rollback, or recovery state changes."
+        load_when: "UI states span loading, denial, partial success, forbidden states, rollback, or recovery."
+        do_not_load_when: "No loading, denial, partial success, forbidden-state proof, rollback, or recovery state changes."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
     context_admissibility:
@@ -800,8 +800,8 @@ foundation_skills:
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
-        load_when: "change affects states transitions guards actors effects retries or recovery"
-        do_not_load_when: "no lifecycle state or transition behavior changes"
+        load_when: "change affects states, transitions, guards, actors, forbidden states, effects, retries, or recovery"
+        do_not_load_when: "no lifecycle state or transition behavior changes and no forbidden-state proof is required"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
@@ -2003,7 +2003,7 @@ foundation_skills:
       - path: "references/benchmarks-and-patterns.md"
         type: benchmark-pattern
         load_when: "Read/write pattern, invalidation, fallback, or load protection remains open."
-        do_not_load_when: "No cache topology or source-load decision changes."
+        do_not_load_when: "No cache topology, invalidation timing, or source-load decision changes."
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
@@ -2378,7 +2378,7 @@ foundation_skills:
       - path: "references/checklist.md"
         type: "decision-checklist"
         load_when: "Several failure negative-proof nondeterminism cleanup or proof-limit decisions must close together."
-        do_not_load_when: "One changed local rule has a locked mechanism denied outcome cleanup and explicit proof limit."
+        do_not_load_when: "One changed local rule has a locked mechanism, denied or forbidden-state proof, cleanup, and explicit proof limit."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
@@ -5180,7 +5180,7 @@ foundation_skills:
       - path: "references/data-storage-cache-and-search-isolation.md"
         type: targeted
         load_when: "Database key query cache object or search-index isolation remains unresolved"
-        do_not_load_when: "No stored cached object or indexed tenant boundary changes"
+        do_not_load_when: "No stored cached object or indexed tenant boundary changes and current negative evidence covers affected surfaces"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["boundary-decision", "validation-plan", "residual-risk"]
       - path: "references/async-queue-and-execution-context-isolation.md"

@@ -7079,6 +7079,14 @@ class LanguageAuthorizationTests(unittest.TestCase):
                     self.authority, professional_skill=owner, profile=role,
                     selection_owner="main-control-agent", exact_layer3=None,
                 )
+                exact_empty = VALIDATION.layer3_selector_runtime_projection(
+                    self.authority, professional_skill=owner, profile=role,
+                    selection_owner="main-control-agent", exact_layer3=[],
+                )
+                self.assertEqual(
+                    {owner} if exact_empty["reference_records"] else set(),
+                    {row["owner_skill"] for row in exact_empty["reference_records"]},
+                )
                 self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(
                     unresolved, evidence_signals=[], build_identity="AAECAwQFBgcICQoLDA0ODw",
                 ))

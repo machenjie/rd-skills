@@ -1,6 +1,6 @@
 ---
 name: quality-test-gate
-description: "Use the `analysis-agent`, `task-agent`, or `review-agent` role for standalone tests, validation strategy/infrastructure, or current proof/coverage. Supporting tests stay with the production behavior owner."
+description: "Use `analysis-agent` for test strategy, `task-agent` for standalone tests or proof runs, and `review-agent` for coverage/freshness review. Supporting tests stay with the production owner."
 ---
 
 # quality-test-gate

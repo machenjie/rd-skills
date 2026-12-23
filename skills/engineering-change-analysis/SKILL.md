@@ -1,6 +1,6 @@
 ---
 name: engineering-change-analysis
-description: "Use the `analysis-agent` role for implementation preparation, diagnosis, source-backed answers, or technical investigation. Skip already-decided implementation and questions fully answered by supplied facts."
+description: "Use `analysis-agent` for diagnosis, source-backed answers, technical investigation, or prep when key questions still change implementation. Skip decided edits and post-Brief narrow specialist artifacts."
 ---
 
 # engineering-change-analysis
@@ -11,8 +11,11 @@ For `analysis-agent`, return one mode's source-backed read-only result.
 
 ## Professional Decision Rules
 
-- Load only the selected mode and active named References without preloading the index or switching modes.
-- The selected reference supplies source proof, decisions, validation, and proof limits; do not create a formal contract without a real consumer.
+- Select one analysis mode with its mode-contract body and active named References per ordinary analysis question.
+- Preserve the read-only routing-asset-read exception without a mode contract.
+- Skip the Reference index when exact References are assigned.
+- Read only the relevant owner partition when References are unresolved.
+- The selected reference supplies source proof, decisions, validation, and proof limits without creating a formal contract without a real consumer.
 
 ## Stop / Escalation Conditions
 

@@ -204,11 +204,7 @@
             "references/source-backed-answer.md"
           ],
           "mode": "source-backed-answer",
-          "goal": "Correct the local repository command output.",
-          "write_scope": [
-            "src/owner.py"
-          ],
-          "validation": "Run the focused behavior check after the final edit.",
+          "goal": "Determine which owner commits shared state.",
           "reason": "Two current owners compete for the shared commit invariant."
         },
         {
@@ -380,12 +376,8 @@
           "layer3_skills": [],
           "layer3_references": [],
           "professional_references": [],
-          "mode": "review",
-          "goal": "Correct the local repository command output.",
-          "write_scope": [
-            "src/owner.py"
-          ],
-          "validation": "Run the focused behavior check after the final edit.",
+          "mode": "diff-review",
+          "goal": "Independently review the current diff for shared semantic behavior regressions.",
           "reason": "User requests independent review of shared semantic behavior."
         },
         {
@@ -1038,13 +1030,11 @@
             "references/layer3/test-strategy/references/checklist.md",
             "references/layer3/payment-trading-extension/references/duplicate-financial-effect-control.md"
           ],
-          "professional_references": [],
-          "mode": "implementation",
-          "goal": "Analyze duplicate financial effect proof for payment retry.",
-          "write_scope": [
-            "src/owner.py"
+          "professional_references": [
+            "references/source-backed-answer.md"
           ],
-          "validation": "Run the focused behavior check after the final edit.",
+          "mode": "source-backed-answer",
+          "goal": "Analyze duplicate financial effect proof for payment retry.",
           "reason": "Determine whether the financial acceptance oracle covers retry."
         },
         {
@@ -1271,7 +1261,7 @@
         {"action": "read", "agent_id": "worker", "path": "tests/test_values.py", "current": true, "content": "from pkg.run import run\ndef test_nonempty():\n    assert run((1,), 0) == run((1,), 1) == [1]\n"},
         {"action": "owner-decision", "agent_id": "worker", "owners": ["pkg/first.py", "pkg/second.py"], "outcome": "analysis", "evidence": [{"path": "pkg/first.py", "quote": "return list(items)"}, {"path": "pkg/second.py", "quote": "return None if not items else list(items)"}, {"path": "pkg/bindings.py", "quote": "REGISTRY = {\"normalize\": [first.normalize, second.normalize]}"}]},
         {"action": "question", "agent_id": "worker", "question": "Which active normalize registration owns the invariant?", "changes_implementation": true, "evidence": [{"path": "pkg/first.py", "quote": "return list(items)"}, {"path": "pkg/second.py", "quote": "return None if not items else list(items)"}, {"path": "pkg/bindings.py", "quote": "REGISTRY = {\"normalize\": [first.normalize, second.normalize]}"}]},
-        {"action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "layer3_skills": [], "layer3_references": [], "professional_references": [], "mode": "source-backed-answer", "goal": "Resolve the competing active normalization policies.", "reason": "Both implementations are registered and their empty-result invariants contradict."},
+        {"action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "layer3_skills": [], "layer3_references": [], "professional_references": ["references/source-backed-answer.md"], "mode": "source-backed-answer", "goal": "Resolve the competing active normalization policies.", "reason": "Both implementations are registered and their empty-result invariants contradict."},
         {"action": "read", "agent_id": "analyst", "path": "pkg/bindings.py", "current": true, "content": "from pkg import first, second\nREGISTRY = {\"normalize\": [first.normalize, second.normalize]}\ndef resolve(position):\n    return REGISTRY[\"normalize\"][position]\n"}
       ]
     },
@@ -2352,11 +2342,7 @@
             "references/source-backed-answer.md"
           ],
           "mode": "source-backed-answer",
-          "goal": "Correct the local repository command output.",
-          "write_scope": [
-            "src/owner.py"
-          ],
-          "validation": "Run the focused behavior check after the final edit.",
+          "goal": "Determine which owner commits shared state.",
           "reason": "Two current owners compete for the shared commit invariant."
         },
         {
@@ -2690,12 +2676,8 @@
           "layer3_skills": [],
           "layer3_references": [],
           "professional_references": [],
-          "mode": "review",
-          "goal": "Correct the local repository command output.",
-          "write_scope": [
-            "src/owner.py"
-          ],
-          "validation": "Run the focused behavior check after the final edit."
+          "mode": "diff-review",
+          "goal": "Independently review the current diff."
         },
         {
           "action": "read",

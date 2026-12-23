@@ -5838,6 +5838,9 @@ def reference_context_staged_plan(
     brief_current: bool,
     review_fresh: bool,
     requested_same_stage: object | None = None,
+    task_id: str | None = None,
+    brief_task_id: str | None = None,
+    prior_results: object | None = None,
 ) -> dict[str, object]:
     """Project independent Reference stages from canonical v3 authority."""
 
@@ -5869,6 +5872,28 @@ def reference_context_staged_plan(
         raise ValidationProblem(
             f"unknown staged Reference selection owner {selection_owner!r}"
         )
+    expected_owner_by_path_profile = {
+        ("direct", "task-agent"): "main-control-agent",
+        ("direct", "review-agent"): "main-control-agent",
+        ("analyzed", "analysis-agent"): "main-control-agent",
+        ("analyzed", "task-agent"): "engineering-brief",
+        ("analyzed", "review-agent"): "engineering-brief",
+    }
+    expected_owner = expected_owner_by_path_profile.get((path, profile))
+    if expected_owner != selection_owner:
+        return {
+            **decision,
+            "reachable": False,
+            "failure_id": "context-selection-owner-path-mismatch",
+            "profile": profile,
+            "selection_owner": selection_owner,
+            "stages": [],
+            "selected_union": [list(reference) for reference in selected],
+            "loaded_union": [],
+            "carried_predecessors": [],
+            "required_output_receipts": [],
+            "carrier_validated": False,
+        }
 
     def rule_for(reference: tuple[str, str]) -> dict[str, object] | None:
         owner, reference_path = reference
@@ -5986,27 +6011,89 @@ def reference_context_staged_plan(
             predecessor = reference_from_qualified(sequence["reference"])
             if predecessor in selected_set:
                 sequence_edges.append((predecessor, successor))
-            elif (
-                profile in {"task-agent", "review-agent"}
-                and selection_owner == "engineering-brief"
-            ):
+            elif profile in {"task-agent", "review-agent"} and selection_owner in {
+                "engineering-brief",
+                "main-control-agent",
+            }:
                 externally_carried.setdefault(successor, set()).add(predecessor)
 
     sequencing_enabled = bool(sequence_edges or externally_carried)
     carrier_validated = False
     if sequencing_enabled:
-        expected_fields = authority.get("carrier_fields", {}).get(profile, {}).get(
-            selection_owner
-        )
-        carrier_validated = (
-            isinstance(available_carrier_fields, list)
-            and available_carrier_fields == expected_fields
-            and receipt_replayed is True
-            and brief_current is True
-            and (profile != "review-agent" or review_fresh is True)
-        )
-        if not carrier_validated:
-            return failed("context-reference-carrier-stale")
+        if selection_owner == "engineering-brief":
+            expected_fields = authority.get("carrier_fields", {}).get(profile, {}).get(
+                selection_owner
+            )
+            task_binding_valid = (
+                (task_id is None and brief_task_id is None)
+                or (
+                    isinstance(task_id, str)
+                    and bool(task_id.strip())
+                    and brief_task_id == task_id
+                )
+            )
+            carrier_validated = (
+                isinstance(available_carrier_fields, list)
+                and available_carrier_fields == expected_fields
+                and receipt_replayed is True
+                and brief_current is True
+                and task_binding_valid
+                and (profile != "review-agent" or review_fresh is True)
+            )
+            if not carrier_validated:
+                return failed("context-reference-carrier-stale")
+        else:
+            valid_source_kinds = {
+                "accepted-brief",
+                "explicit-requirement",
+                "accepted-contract",
+                "code-and-tests",
+            }
+            needed_predecessors = {
+                predecessor
+                for predecessors in externally_carried.values()
+                for predecessor in predecessors
+            }
+            if not isinstance(prior_results, list) or not prior_results:
+                return failed("context-prior-decision-missing")
+            covered_predecessors: set[tuple[str, str]] = set()
+            for item in prior_results:
+                if not isinstance(item, dict):
+                    return failed("context-prior-decision-missing")
+                if item.get("source_kind") not in valid_source_kinds:
+                    return failed("context-prior-decision-missing")
+                if item.get("is_change_under_review") is not False:
+                    return failed("context-prior-decision-missing")
+                if item.get("current", True) is not True:
+                    return failed("context-prior-decision-missing")
+                item_task_id = item.get("task_id")
+                if task_id is not None or item_task_id is not None:
+                    if (
+                        not isinstance(task_id, str)
+                        or not task_id.strip()
+                        or item_task_id != task_id
+                    ):
+                        return failed("context-prior-decision-missing")
+                if profile == "review-agent" and not (
+                    review_fresh is True or item.get("review_fresh") is True
+                ):
+                    return failed("context-prior-decision-missing")
+                raw_ref = item.get("reference")
+                if raw_ref is None:
+                    covered_predecessors.update(needed_predecessors)
+                elif isinstance(raw_ref, str):
+                    covered_predecessors.add(reference_from_qualified(raw_ref))
+                elif (
+                    isinstance(raw_ref, (list, tuple))
+                    and len(raw_ref) == 2
+                    and all(isinstance(part, str) for part in raw_ref)
+                ):
+                    covered_predecessors.add((raw_ref[0], raw_ref[1]))
+                else:
+                    return failed("context-prior-decision-missing")
+            if not needed_predecessors <= covered_predecessors:
+                return failed("context-prior-decision-missing")
+            carrier_validated = True
 
     component_successors: dict[
         frozenset[tuple[str, str]], set[frozenset[tuple[str, str]]]
@@ -9721,15 +9808,40 @@ def layer3_selector_runtime_projection(
         raise ValidationProblem(
             "runtime selector projection lacks Domain authorization"
         )
+    selected_layer3_validated: list[str] | None = None
+    if exact_layer3 is not None:
+        selected_layer3_validated = layer3_selector_validate_exact_selection(
+            exact_layer3,
+            authorized_layer3=authorized_layer3,
+            domain_authorization=domain_authorization,
+            runtime_domains=runtime_domains,
+        )
+    # When Layer 3 is fixed (exact_layer3 is not None), scope unresolved and
+    # exact Reference visibility strictly to Primary + selected Layer 3.
+    # When Layer 3 is unresolved (exact_layer3 is None), exact_references may
+    # only name Primary, while unresolved reference_records retains the
+    # authorized surface for canonical owner-partition projection.
+    exact_reference_owners = (
+        {professional_skill}
+        if selected_layer3_validated is None
+        else {professional_skill, *selected_layer3_validated}
+    )
+    unresolved_reference_owners = (
+        {professional_skill, *authorized_layer3}
+        if selected_layer3_validated is None
+        else {professional_skill, *selected_layer3_validated}
+    )
     role_reference_records = [
         copy.deepcopy(record)
         for record in reference_records
         if isinstance(record, dict)
         and profile in record.get("required_by", [])
-        and (
-            record.get("owner_skill") == professional_skill
-            or record.get("owner_skill") in authorized_layer3
-        )
+        and record.get("owner_skill") in unresolved_reference_owners
+    ]
+    exact_role_reference_records = [
+        record
+        for record in role_reference_records
+        if record.get("owner_skill") in exact_reference_owners
     ]
     if any(
         record.get("type") == "index"
@@ -9755,14 +9867,14 @@ def layer3_selector_runtime_projection(
             )
         ):
             raise ValidationProblem(
-                "exact References must be an ordered unique non-empty path list"
+                "exact References must be an ordered unique path list"
             )
         unresolved_references: list[str] = []
         ambiguous_references: list[str] = []
         for exact_reference in exact_references:
             matches = [
                 record
-                for record in role_reference_records
+                for record in exact_role_reference_records
                 if exact_reference == record["path"]
                 or exact_reference
                 == f"{record['owner_skill']}:{record['path']}"
@@ -9788,13 +9900,8 @@ def layer3_selector_runtime_projection(
             role_reference_records if exact_references is None else []
         ),
     }
-    if exact_layer3 is not None:
-        selected_layer3 = layer3_selector_validate_exact_selection(
-            exact_layer3,
-            authorized_layer3=authorized_layer3,
-            domain_authorization=domain_authorization,
-            runtime_domains=runtime_domains,
-        )
+    if selected_layer3_validated is not None:
+        selected_layer3 = selected_layer3_validated
         return {
             "contract": LAYER3_SELECTOR_RUNTIME_CONTRACT,
             "authority_contract": authority["contract"],
@@ -10952,7 +11059,14 @@ def layer3_selector_expand_runtime_projection(
             )
 
     if selected_layer3 is None:
-        selected_layer3 = list(exact_layer3) if exact_layer3 is not None else []
+        if exact_layer3 is not None:
+            selected_layer3 = list(exact_layer3)
+        elif exact_references is None and isinstance(partitions, dict) and set(partitions) != {base["professional_skill"]}:
+            raise ValidationProblem(
+                "unresolved Layer 3 without selected_layer3 cannot expand non-Primary partitions"
+            )
+        else:
+            selected_layer3 = []
     if (
         not isinstance(selected_layer3, list)
         or len(selected_layer3) != len(set(selected_layer3))
@@ -11083,6 +11197,16 @@ def layer3_selector_expand_runtime_projection(
         ):
             raise ValidationProblem("exact References require one ordered native binding each")
         allowed_exact_owners = {base["professional_skill"], *selected_layer3}
+        registry_rows: dict[str, dict[str, Any]] = {}
+        for reg_name, reg_key in (
+            ("professional-skills.yaml", "professional_skills"),
+            ("foundation-skills.yaml", "foundation_skills"),
+            ("domain-skills.yaml", "domain_skills"),
+        ):
+            reg_doc = load_yaml_file(ROOT / "src" / "registry" / reg_name)
+            for row in reg_doc.get(reg_key, []):
+                if isinstance(row, dict) and isinstance(row.get("name"), str):
+                    registry_rows[row["name"]] = row
         for exact_reference, binding in zip(
             exact_references, exact_reference_bindings, strict=True
         ):
@@ -11100,6 +11224,39 @@ def layer3_selector_expand_runtime_projection(
             ):
                 raise ValidationProblem(
                     "exact References contain unauthorized or mismatched native bindings"
+                )
+            b_owner = binding["owner_skill"]
+            b_path = binding["path"]
+            posix_path = PurePosixPath(b_path)
+            if (
+                posix_path.is_absolute()
+                or ".." in posix_path.parts
+                or not b_path.startswith("references/")
+                or posix_path.name in {"index.md", "catalog.md"}
+            ):
+                raise ValidationProblem(
+                    f"exact Reference binding path is unsafe or an index: {b_owner}:{b_path}"
+                )
+            owner_row = registry_rows.get(b_owner)
+            owner_entry = (
+                next(
+                    (
+                        item
+                        for item in owner_row.get("reference_index", [])
+                        if isinstance(item, dict) and item.get("path") == b_path
+                    ),
+                    None,
+                )
+                if isinstance(owner_row, dict)
+                else None
+            )
+            if (
+                owner_entry is None
+                or owner_entry.get("type") == "index"
+                or profile not in owner_entry.get("required_by", [])
+            ):
+                raise ValidationProblem(
+                    f"exact Reference binding is missing, index, or unauthorized for {profile}: {b_owner}:{b_path}"
                 )
         if len(
             {(row["owner_skill"], row["path"]) for row in exact_reference_bindings}
@@ -13756,6 +13913,14 @@ _REVIEW_ARTIFACT_RE = re.compile(
     r"\b(?:engineering\s+brief|task\s+plan|acceptance\s+criteria|design\s+doc(?:ument)?|"
     r"migration\s+plan|brief)\b|工程简报|任务计划|验收标准|验收|设计文档|迁移计划"
 )
+_REVIEW_ARCH_RE = re.compile(
+    r"\b(?:architecture\s+(?:artifact|impact|document|doc|decision|boundary|tradeoff)|"
+    r"module\s+boundary\s+and\s+dependency\s+direction)\b|架构(?:制品|影响|文档|边界|决策|评审)"
+)
+_REVIEW_QUALITY_RE = re.compile(
+    r"\b(?:test\s+strategy|proof\s+coverage|validation\s+proof|coverage\s+verdict|"
+    r"test\s+coverage)\b|测试策略|验证覆盖|证明覆盖|测试覆盖"
+)
 _REVIEW_STALE_ARTIFACT_RE = re.compile(
     r"\b(?:stale|superseded|currentness\s+is\s+not\s+verified|outdated\s+brief)\b"
     r"|过期|已取代|未验证新鲜度"
@@ -13780,6 +13945,8 @@ def _classify_review_target(
     has_doc_judgment = bool(_REVIEW_DOC_JUDGMENT_RE.search(text))
     has_migration = bool(_REVIEW_MIGRATION_RE.search(text))
     has_artifact = bool(_REVIEW_ARTIFACT_RE.search(text))
+    has_arch = bool(_REVIEW_ARCH_RE.search(text)) and "material architecture critical path" not in text
+    has_quality = bool(_REVIEW_QUALITY_RE.search(text))
 
     if (positive_diff_clause or positive_inspect_diff) and not (
         has_snapshot and diff_unavailable and not positive_inspect_diff
@@ -13793,6 +13960,10 @@ def _classify_review_target(
         return "migration", False
     if has_artifact:
         return "engineering-artifact", False
+    if has_arch:
+        return "architecture", False
+    if has_quality:
+        return "quality", False
     return "none", False
 
 

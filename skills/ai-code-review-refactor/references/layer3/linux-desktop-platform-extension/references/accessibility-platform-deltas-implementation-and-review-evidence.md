@@ -1,6 +1,6 @@
 # Accessibility Platform Delta Implementation and Review Evidence
 
-Load this Reference only after the accepted Linux accessibility delta requires
+Load this Reference only when triggered and a current verifiable prior Linux accessibility delta requires
 implementation or review evidence.
 
 ## Required Decision Input
