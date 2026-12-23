@@ -244,6 +244,325 @@ class Layer3ReferenceTests(unittest.TestCase):
             with self.assertRaises(FixtureCapsuleError):
                 validate_and_render_fixture_capsule(step)
 
+    def test_two_layer_body_trajectories_and_operational_boundaries(self):
+        """Static delivery + simulated trajectory proof across analysis, task, and independent review.
+
+        Real-host first-read behavior is unverified by this deterministic test
+        and must not be inferred from simulated trajectory or receipt replay.
+        """
+        import validation_utils as vu
+
+        found = vu.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml")
+        prof = vu.load_yaml_file(ROOT / "src/registry/professional-skills.yaml")
+        dom = vu.load_yaml_file(ROOT / "src/registry/domain-skills.yaml")
+        auth = vu.layer3_selector_authority(found, prof, dom)
+        build_id = "AAECAwQFBgcICQoLDA0ODw"
+
+        # 1. Analysis, Task, and Independent Review walking through BOTH
+        # Professional Reference body AND Layer 3 Reference body (single-package
+        # direct use + delegated resolved body separated from unresolved index handoff).
+        two_layer_cases = (
+            (
+                "analysis-two-layer",
+                dict(
+                    profile="analysis-agent",
+                    primary_skill="engineering-change-analysis",
+                    mode="diagnosis-only",
+                    goal="Diagnose repeated duplicate side-effect on retry.",
+                    layer3_skills=["failure-diagnosis"],
+                    professional_references=["references/diagnosis-only.md"],
+                    layer3_references=[
+                        "references/layer3/failure-diagnosis/references/evidence-freshness.md"
+                    ],
+                ),
+                ["diagnosis-only.md", "failure-diagnosis/references/evidence-freshness.md"],
+            ),
+            (
+                "task-two-layer",
+                dict(
+                    profile="task-agent",
+                    primary_skill="reliability-observability-gate",
+                    goal="Update alert rule and prove alert delivery end-to-end.",
+                    layer3_skills=["observability"],
+                    professional_references=["references/checklist.md"],
+                    layer3_references=[
+                        "references/layer3/observability/references/evidence-patterns.md"
+                    ],
+                ),
+                ["checklist.md", "observability/references/evidence-patterns.md"],
+            ),
+            (
+                "review-two-layer",
+                dict(
+                    profile="review-agent",
+                    primary_skill="ai-code-review-refactor",
+                    mode="diff-review",
+                    goal="Independently review changed diff for reachable defects.",
+                    layer3_skills=["code-review"],
+                    professional_references=["references/checklist.md"],
+                    layer3_references=[
+                        "references/layer3/code-review/references/finding-taxonomy.md"
+                    ],
+                ),
+                ["checklist.md", "code-review/references/finding-taxonomy.md"],
+            ),
+        )
+        for label, resolved_step, required_bodies in two_layer_cases:
+            with self.subTest(trajectory=label):
+                # Single-package direct use: self-contained under skills/<primary>/
+                pkg_root = ROOT / "skills" / resolved_step["primary_skill"]
+                self.assertTrue((pkg_root / "SKILL.md").is_file())
+                self.assertTrue(
+                    (pkg_root / "references" / f"{resolved_step['profile']}.md").is_file()
+                )
+                self.assertTrue((pkg_root / "references/runtime/selector.json").is_file())
+                # Unresolved index handoff is explicitly distinct from body-resolved delivery
+                handoff_step = copy.deepcopy(resolved_step)
+                del handoff_step["layer3_references"]
+                handoff_rendered = validate_and_render_fixture_capsule(handoff_step)
+                self.assertIn("References unresolved", handoff_rendered)
+                self.assertNotIn(required_bodies[1], handoff_rendered)
+                # Final resolved capsule delivers both Professional body and Layer 3 body
+                resolved_rendered = validate_and_render_fixture_capsule(resolved_step)
+                self.assertNotIn("References unresolved", resolved_rendered)
+                for body_marker in required_bodies:
+                    self.assertIn(body_marker, resolved_rendered)
+
+        # 2. No-delegation fallback & independent-review boundary in Main prompt
+        main_prompt = (
+            ROOT / "src/control-prompts/main-control-agent.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("report the blocker and leave Main", main_prompt)
+        self.assertIn("Self-checks do not constitute independent review", main_prompt)
+        self.assertIn("Report unavailable independence", main_prompt)
+
+        # 3. Invisible / escaped path rejected fail-closed
+        with self.assertRaises(FixtureCapsuleError):
+            validate_and_render_fixture_capsule(
+                self.step(), professional_root=Path("/invisible/wrong-owner")
+            )
+
+        # 4. Reuse & context-compaction affected-only refresh: exact_references
+        # skips index loading; invalidated input re-checks only affected owner.
+        reused = validate_and_render_fixture_capsule(
+            dict(
+                profile="task-agent",
+                primary_skill="reliability-observability-gate",
+                goal="Reuse already-verified observability evidence after compaction; refresh only alert rule check.",
+                layer3_skills=["observability"],
+                professional_references=[],
+                layer3_references=[
+                    "references/layer3/observability/references/evidence-patterns.md"
+                ],
+            )
+        )
+        self.assertNotIn("References unresolved", reused)
+        self.assertNotIn("references/runtime/selector.json", reused)
+        self.assertIn("observability/references/evidence-patterns.md", reused)
+
+        # 5. Four contrast tasks with structured facts, required/forbidden/optional sets
+        # (a) Small copy edit: excludes unrelated coding/design guidance
+        fe_proj = vu.layer3_selector_runtime_projection(
+            auth,
+            professional_skill="frontend-change-builder",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        copy_selected = vu.layer3_selector_runtime_selection(
+            fe_proj, evidence_signals=[], build_identity=build_id
+        )
+        self.assertEqual([], copy_selected)
+        copy_capsule = validate_and_render_fixture_capsule(
+            dict(
+                profile="task-agent",
+                primary_skill="frontend-change-builder",
+                goal="Update submit button label copy only; behavior and design tokens unchanged.",
+                layer3_skills=[],
+                professional_references=[],
+                layer3_references=[],
+            )
+        )
+        self.assertIn("Layer 3 exact: []", copy_capsule)
+        self.assertIn("References exact: []", copy_capsule)
+        for forbidden in (
+            "web-platform-professional-usage",
+            "typescript-professional-usage",
+            "design-system-rules",
+            "interaction-state-modeling",
+        ):
+            self.assertNotIn(forbidden, copy_capsule)
+
+        # (b) Partial-success & focus analysis only: requires interaction-state-modeling,
+        # forbids design-system-rules.
+        exp_proj = vu.layer3_selector_runtime_projection(
+            auth,
+            professional_skill="experience-impact-modeler",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        ism_trigger = next(
+            row["trigger_signals"][0]
+            for row in found["foundation_skills"]
+            if row["name"] == "interaction-state-modeling"
+        )
+        dsr_anti = next(
+            row["anti_trigger_signals"][0]
+            for row in found["foundation_skills"]
+            if row["name"] == "design-system-rules"
+        )
+        exp_selected = vu.layer3_selector_runtime_selection(
+            exp_proj,
+            evidence_signals=[ism_trigger, dsr_anti],
+            build_identity=build_id,
+        )
+        self.assertEqual(["interaction-state-modeling"], exp_selected)
+        exp_capsule = validate_and_render_fixture_capsule(
+            dict(
+                profile="analysis-agent",
+                primary_skill="experience-impact-modeler",
+                goal="Analyze partial-success and focus restoration states; design tokens are settled.",
+                layer3_skills=exp_selected,
+                professional_references=[],
+                layer3_references=[
+                    "references/layer3/interaction-state-modeling/references/state-distinction-and-outcome-patterns.md",
+                    "references/layer3/interaction-state-modeling/references/state-accessibility-evidence.md",
+                ],
+            )
+        )
+        self.assertIn("state-distinction-and-outcome-patterns.md", exp_capsule)
+        self.assertIn("state-accessibility-evidence.md", exp_capsule)
+        self.assertNotIn("design-system-rules", exp_capsule)
+
+        # (c) Alert-only change + prove alert delivery: requires observability +
+        # evidence-patterns.md, forbids degradation-circuit-breaking.
+        rel_proj = vu.layer3_selector_runtime_projection(
+            auth,
+            professional_skill="reliability-observability-gate",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        obs_trigger = next(
+            row["trigger_signals"][0]
+            for row in found["foundation_skills"]
+            if row["name"] == "observability"
+        )
+        deg_anti = next(
+            row["anti_trigger_signals"][0]
+            for row in found["foundation_skills"]
+            if row["name"] == "degradation-circuit-breaking"
+        )
+        rel_selected = vu.layer3_selector_runtime_selection(
+            rel_proj,
+            evidence_signals=[obs_trigger, deg_anti],
+            build_identity=build_id,
+        )
+        self.assertEqual(["observability"], rel_selected)
+        rel_capsule = validate_and_render_fixture_capsule(
+            dict(
+                profile="task-agent",
+                primary_skill="reliability-observability-gate",
+                goal="Update alert rule and prove alert delivery; circuit breaking unchanged.",
+                layer3_skills=rel_selected,
+                professional_references=[],
+                layer3_references=[
+                    "references/layer3/observability/references/evidence-patterns.md"
+                ],
+            )
+        )
+        self.assertIn("observability/references/evidence-patterns.md", rel_capsule)
+        self.assertNotIn("degradation-circuit-breaking", rel_capsule)
+
+        # (d) Retry failure discovering concurrent writes & transaction boundary
+        # mid-diagnosis: incrementally adds guidance while keeping diagnosis-only mode.
+        eca_proj = vu.layer3_selector_runtime_projection(
+            auth,
+            professional_skill="engineering-change-analysis",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        fd_trigger = next(
+            row["trigger_signals"][0]
+            for row in found["foundation_skills"]
+            if row["name"] == "failure-diagnosis"
+        )
+        initial_receipt = vu.layer3_selector_runtime_selection_receipt(
+            eca_proj, evidence_signals=[fd_trigger], build_identity=build_id
+        )
+        self.assertEqual(["failure-diagnosis"], initial_receipt["selected_layer3"])
+        updated_receipt = vu.layer3_selector_runtime_selection_receipt(
+            eca_proj,
+            evidence_signals=[
+                fd_trigger,
+                "retry-replay-or-duplicate-side-effect",
+                "cache-stampede-or-lease-stale-ownership",
+                "distributed-effect-change",
+            ],
+            build_identity=build_id,
+        )
+        self.assertEqual(
+            {
+                "failure-diagnosis",
+                "idempotency-retry-design",
+                "concurrency-control",
+                "transaction-consistency",
+            },
+            set(updated_receipt["selected_layer3"]),
+        )
+        # Prior receipt cannot validate against revised Layer 3 selection
+        self.assertTrue(
+            vu.layer3_selector_runtime_selection_receipt_errors(
+                initial_receipt,
+                expected_owner="main-control-agent",
+                expected_profile="analysis-agent",
+                expected_professional="engineering-change-analysis",
+                expected_selection_kind="analysis-risk",
+                expected_selected_layer3=updated_receipt["selected_layer3"],
+                expected_build_identity=build_id,
+            )
+        )
+        self.assertEqual(
+            [],
+            vu.layer3_selector_runtime_selection_receipt_errors(
+                updated_receipt,
+                expected_owner="main-control-agent",
+                expected_profile="analysis-agent",
+                expected_professional="engineering-change-analysis",
+                expected_selection_kind="analysis-risk",
+                expected_selected_layer3=updated_receipt["selected_layer3"],
+                expected_build_identity=build_id,
+            ),
+        )
+        diag_capsule = validate_and_render_fixture_capsule(
+            dict(
+                profile="analysis-agent",
+                primary_skill="engineering-change-analysis",
+                mode="diagnosis-only",
+                goal="Continue retry diagnosis after discovering concurrent writes across transaction boundary.",
+                layer3_skills=updated_receipt["selected_layer3"],
+                professional_references=["references/diagnosis-only.md"],
+                layer3_references=[
+                    "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                    "references/layer3/idempotency-retry-design/references/evidence-patterns.md",
+                    "references/layer3/concurrency-control/references/evidence-patterns.md",
+                    "references/layer3/transaction-consistency/references/evidence-patterns.md",
+                ],
+            )
+        )
+        self.assertIn("Mode: diagnosis-only", diag_capsule)
+        self.assertIn("diagnosis-only.md", diag_capsule)
+        self.assertNotIn("implementation-preparation.md", diag_capsule)
+        self.assertNotIn("source-backed-answer.md", diag_capsule)
+        for req in (
+            "idempotency-retry-design/references/evidence-patterns.md",
+            "concurrency-control/references/evidence-patterns.md",
+            "transaction-consistency/references/evidence-patterns.md",
+        ):
+            self.assertIn(req, diag_capsule)
+
 
 if __name__ == '__main__':
     unittest.main()
