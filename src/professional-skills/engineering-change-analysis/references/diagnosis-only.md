@@ -15,6 +15,11 @@ failure or convert the result into implementation preparation.
    hypotheses, and unavailable evidence.
 4. Use the smallest non-mutating validation that can confirm or falsify the
    cause, with freshness and proof limits stated explicitly.
+5. When retry, duplicate side-effect, concurrency, or transaction-boundary risk
+   is already known, apply the applicable local guidance directly alongside the
+   diagnosis.
+6. When such risk emerges during diagnosis, add that applicable local guidance
+   incrementally without switching out of `diagnosis-only`.
 
 ## Output Contract
 

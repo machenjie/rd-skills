@@ -9,3 +9,4 @@ Discovery and build checks only. Open assigned files directly. Do not preload th
 - [design-system-rules](design-system-rules.md)
 - [information-architecture](information-architecture.md)
 - [prototype-description](prototype-description.md)
+- [accessibility-inclusive-design](accessibility-inclusive-design.md)

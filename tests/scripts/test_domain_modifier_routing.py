@@ -745,6 +745,78 @@ class DomainModifierClassifierTests(unittest.TestCase):
         if mismatches:
             self.fail("\n".join(mismatches))
 
+        # L3: iOS Keychain/VoiceOver, Android Keystore/exported component
+        # permissions, Cloud quota/failover with no-real-impact negatives,
+        # and Linux desktop independent review must stay reachable.
+        l3_cases = (
+            (
+                "ios-keychain-pos",
+                "Implement an iOS Keychain credential persistence change for the installed iPhone app.",
+                "ios-ipados-platform-extension",
+                True,
+            ),
+            (
+                "ios-voiceover-pos",
+                "Implement iOS VoiceOver accessibility focus and rotor adjustments for the installed iPad app.",
+                "ios-ipados-platform-extension",
+                True,
+            ),
+            (
+                "ios-keychain-neg",
+                "Update backend README mentioning iOS Keychain naming without a confirmed iOS/iPadOS target.",
+                "ios-ipados-platform-extension",
+                False,
+            ),
+            (
+                "android-keystore-pos",
+                "Implement Android Keystore key attestation storage for the installed Android app.",
+                "android-platform-extension",
+                True,
+            ),
+            (
+                "android-exported-component-pos",
+                "Implement Android exported activity and broadcast receiver component permission guards for the installed Android app.",
+                "android-platform-extension",
+                True,
+            ),
+            (
+                "android-keystore-neg",
+                "Update backend README mentioning Android Keystore terminology without a confirmed Android target.",
+                "android-platform-extension",
+                False,
+            ),
+            (
+                "cloud-quota-failover-pos",
+                "Implement cloud control-plane multi-region failover and service quota limit handling for AWS deployment.",
+                "cloud-platform-extension",
+                True,
+            ),
+            (
+                "cloud-quota-neg",
+                "Update local mock quota constant in unit tests without cloud control-plane dependency.",
+                "cloud-platform-extension",
+                False,
+            ),
+            (
+                "linux-desktop-independent-review",
+                "Review the actual diff for a Linux graphical desktop Wayland session clipboard behavior change.",
+                "linux-desktop-platform-extension",
+                True,
+            ),
+        )
+        for label, prompt, domain, expected_eligible in l3_cases:
+            with self.subTest(l3_case=label):
+                by_skill = {item["skill"]: item for item in classifier(prompt)}
+                self.assertEqual(expected_eligible, by_skill[domain]["eligible"], by_skill[domain])
+        linux_entry = next(
+            row
+            for row in _domain_registry()["domain_skills"]
+            if row["name"] == "linux-desktop-platform-extension"
+        )
+        self.assertFalse(
+            any("independent review" in s.casefold() for s in linux_entry["anti_trigger_signals"])
+        )
+
     def test_neighbor_client_compound_signals_and_negative_controls(
         self,
     ) -> None:

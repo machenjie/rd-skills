@@ -443,7 +443,7 @@ domain_skills:
     path: "src/domain-extensions/android-platform-extension"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["Android", "platform accessibility behavior"]
-    boundary_signals: ["application lifecycle", "accessibility behavior"]
+    boundary_signals: ["application lifecycle", "accessibility behavior", "keystore", "exported component permission"]
     anti_trigger_signals: ["Web PWA backend infrastructure non-Android Kotlin-only or framework-only work without a confirmed Android target", "store rollout signing authorization or release approval"]
     required_inputs: ["confirmed Android target, API/SDK range, variant, lifecycle/component owner, manifest/permission, storage/package/device evidence, and, when accessibility changes, representation/input/scaling delta and required accessibility evidence"]
     output_contract: ["Android decision with platform owner, API/SDK/form-factor scope, normal/failure behavior, accessibility delta when applicable, artifact/device validation, proof limits, and residual risk"]
@@ -662,7 +662,7 @@ domain_skills:
     path: "src/domain-extensions/cloud-platform-extension"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["cloud control plane"]
-    boundary_signals: ["account authority"]
+    boundary_signals: ["account authority", "service quota", "multi-region failover"]
     anti_trigger_signals: ["unknown cloud scope provider-name-only local Kubernetes or generic backend work without cloud control-plane dependency", "release authorization or production mutation"]
     required_inputs: ["confirmed provider account environment region plane resource owner identity network capacity key and source authority"]
     output_contract: ["selected Professional owner cloud boundary authority and resource owners normal and failure behavior live-state evidence validation proof limits and residual risk"]
@@ -742,7 +742,7 @@ domain_skills:
     path: "src/domain-extensions/ios-ipados-platform-extension"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["iOS/iPadOS"]
-    boundary_signals: ["application lifecycle"]
+    boundary_signals: ["application lifecycle", "keychain", "voiceover"]
     anti_trigger_signals: ["Web PWA backend infrastructure non-Apple-mobile Swift-only or framework-only work without a confirmed iOS/iPadOS target", "store rollout signing authorization or release approval"]
     required_inputs: ["confirmed iOS/iPadOS target OS SDK form factor lifecycle entitlement data artifact signing and device evidence"]
     output_contract: ["iOS/iPadOS decision platform owner target scope normal and failure behavior artifact and device validation proof limits and residual risk"]
@@ -933,7 +933,7 @@ domain_skills:
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["Linux graphical desktop"]
     boundary_signals: ["desktop session"]
-    anti_trigger_signals: ["Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target", "distribution rollout authorization or independent review"]
+    anti_trigger_signals: ["Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target", "distribution rollout authorization or release approval"]
     required_inputs: ["confirmed Linux desktop distribution environment display session toolkit identity integration package and accessibility evidence"]
     output_contract: ["Linux desktop decision Professional owner distribution session toolkit package scope normal and failure behavior artifact validation proof limits and residual risk"]
     escalation_signals: ["target distribution session toolkit package identity update source or environment evidence is unknown"]

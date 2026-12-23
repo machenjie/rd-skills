@@ -136,6 +136,29 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         )
         self.assertEqual([], authority.authoring_router_markdown_errors(harmless_comment, contract))
 
+    def test_handwritten_professional_indexes_cover_every_non_index_reference(self) -> None:
+        from validation_utils import load_yaml_file
+
+        registry = load_yaml_file(ROOT / "src/registry/professional-skills.yaml")
+        checked = 0
+        for row in registry["professional_skills"]:
+            idx_path = ROOT / row["path"] / "references/index.md"
+            if not idx_path.is_file():
+                continue
+            checked += 1
+            idx_text = idx_path.read_text(encoding="utf-8")
+            for ref in row.get("reference_index", []):
+                if ref.get("type") == "index":
+                    continue
+                rel = ref["path"]
+                base = Path(rel).name
+                with self.subTest(skill=row["name"], reference=rel):
+                    self.assertTrue(
+                        rel in idx_text or base in idx_text,
+                        f"{row['name']}/references/index.md omits {rel}",
+                    )
+        self.assertEqual(19, checked)
+
     def test_router_markdown_dependencies_are_pinned_and_fail_closed(self) -> None:
         import routing_scenarios as authority
 
@@ -723,7 +746,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         # This detector binds the "Start role" header and registry parser.
         baseline = contract["value"]
         self.assertEqual(
-            "57ecfc294d2fb3a6642fb82d9d8714203376b80853c9c2178da6f424fc88b796",
+            "0dcc0af8c049c0ceac49c4b8a5ee54d6dd6793483b6441247fe67515d8f73910",
             baseline,
         )
         source_reader = self.module._detector_repository_source_text

@@ -760,6 +760,305 @@ class SelectorJitDomainParityTests(unittest.TestCase):
         self.assertNotIn("_write_layer3_selector_authority", source)
         self.assertNotIn("references/layer3/selector-authority.json", source)
 
+    def test_l1_seven_pairs_member_independence_and_15_previously_unexpressible_cases(
+        self,
+    ) -> None:
+        authority = self._authority()
+        build = "AAAAAAAAAAAAAAAAAAAAAA"
+        found_by_name = {
+            row["name"]: row for row in FOUNDATION["foundation_skills"]
+        }
+        # All 7 L1 pairs must support left-only, right-only, both, neither,
+        # and reject illegal unauthorized combinations at Runtime.
+        seven_pairs = (
+            (
+                "experience-impact-modeler",
+                "analysis-agent",
+                "interaction-state-modeling",
+                "design-system-rules",
+                "observability",
+            ),
+            (
+                "engineering-change-analysis",
+                "analysis-agent",
+                "consumer-impact-analysis",
+                "failure-contract-design",
+                "design-system-rules",
+            ),
+            (
+                "delivery-release-gate",
+                "analysis-agent",
+                "release-rollback",
+                "version-compatibility",
+                "threat-modeling",
+            ),
+            (
+                "reliability-observability-gate",
+                "analysis-agent",
+                "degradation-circuit-breaking",
+                "observability",
+                "web-security",
+            ),
+            (
+                "security-privacy-gate",
+                "analysis-agent",
+                "threat-modeling",
+                "web-security",
+                "design-system-rules",
+            ),
+            (
+                "security-privacy-gate",
+                "analysis-agent",
+                "permission-boundary-modeling",
+                "tenant-isolation",
+                "observability",
+            ),
+            (
+                "security-privacy-gate",
+                "analysis-agent",
+                "secret-configuration-security",
+                "cryptography-key-lifecycle",
+                "release-rollback",
+            ),
+        )
+        for prof, role, left, right, illegal in seven_pairs:
+            with self.subTest(pair=(prof, left, right)):
+                proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=prof,
+                    profile=role,
+                    selection_owner="main-control-agent",
+                    exact_layer3=None,
+                )
+                self.assertTrue(
+                    all(
+                        len(rec["selectable_layer3"]) == 1
+                        for rec in proj["selectors"]
+                    ),
+                    f"{prof}:{role} still has a whole-group multi-member rule",
+                )
+                l_pos = found_by_name[left]["trigger_signals"][0]
+                r_pos = found_by_name[right]["trigger_signals"][0]
+                l_neg = found_by_name[left]["anti_trigger_signals"][0]
+                r_neg = found_by_name[right]["anti_trigger_signals"][0]
+                # Left only
+                self.assertEqual(
+                    [left],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj, evidence_signals=[l_pos], build_identity=build
+                    ),
+                )
+                # Right only
+                self.assertEqual(
+                    [right],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj, evidence_signals=[r_pos], build_identity=build
+                    ),
+                )
+                # Both
+                self.assertEqual(
+                    [left, right],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj,
+                        evidence_signals=[l_pos, r_pos],
+                        build_identity=build,
+                    ),
+                )
+                # Neither (empty or both negated)
+                self.assertEqual(
+                    [],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj, evidence_signals=[], build_identity=build
+                    ),
+                )
+                self.assertEqual(
+                    [],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj,
+                        evidence_signals=[l_pos, r_pos, l_neg, r_neg],
+                        build_identity=build,
+                    ),
+                )
+                # Member-scoped negation drops only that member
+                self.assertEqual(
+                    [left],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj,
+                        evidence_signals=[l_pos, r_pos, r_neg],
+                        build_identity=build,
+                    ),
+                )
+                # Illegal unauthorized combination fails closed
+                with self.assertRaises(VALIDATION.ValidationProblem):
+                    VALIDATION.layer3_selector_runtime_projection(
+                        authority,
+                        professional_skill=prof,
+                        profile=role,
+                        selection_owner="main-control-agent",
+                        exact_layer3=[left, illegal],
+                    )
+
+        # Verify all 15 previously whole-group-unexpressible cases in cases.yaml
+        # are expressible (0 forced siblings) and replayable on exact_layer3=None.
+        cases_by_id = {
+            row["id"]: row
+            for row in VALIDATION.load_yaml_file(
+                ROOT / "evals/routing/cases.yaml"
+            )["cases"]
+        }
+        previously_unexpressible = (
+            "high-risk-multi-task",
+            "experience-analysis",
+            "experience-design-analysis",
+            "data-migration",
+            "security",
+            "iot-anti-cloud-only-no-firmware-physical",
+            "t2b-preparation-tenant-authorization",
+            "t2b-dedicated-tenant-authorization-analysis",
+            "t2c-review-security-tenant-auth-diff",
+            "t2c-review-regression-security-risk",
+            "t2c-preparation-security-risk",
+            "t2c-repair-security-material-logging-none",
+            "t2c-repair-security-material-release-out-of-scope",
+            "external-integration-consumer-only",
+            "external-integration-failure-only",
+        )
+        for case_id in previously_unexpressible:
+            with self.subTest(unexpressible_case=case_id):
+                exp = cases_by_id[case_id]["expected"]
+                proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=exp["primary_skill"],
+                    profile=exp["profile"],
+                    selection_owner="main-control-agent",
+                    exact_layer3=None,
+                )
+                expected_set = set(exp["layer3_skills"])
+                self.assertTrue(expected_set <= set(proj["authorized_layer3"]))
+                # Zero selector rule forces an unwanted sibling
+                for rec in proj["selectors"]:
+                    sl = set(rec["selectable_layer3"])
+                    if sl & expected_set:
+                        self.assertTrue(sl <= expected_set)
+                # Replay selector-covered members with independent evidence
+                selector_by_l3 = {
+                    rec["selectable_layer3"][0]: rec
+                    for rec in proj["selectors"]
+                    if len(rec["selectable_layer3"]) == 1
+                }
+                covered = [
+                    item for item in exp["layer3_skills"] if item in selector_by_l3
+                ]
+                self.assertTrue(covered)
+                evidence: list[str] = []
+                for item in covered:
+                    for grp in selector_by_l3[item]["positive_signal_groups"]:
+                        if grp[0] not in evidence:
+                            evidence.append(grp[0])
+                selected = VALIDATION.layer3_selector_runtime_selection(
+                    proj, evidence_signals=evidence, build_identity=build
+                )
+                self.assertEqual(set(covered), set(selected))
+
+    def test_l2_precondition_anti_collapse_and_positive_controls(self) -> None:
+        authority = self._authority()
+        build = "AAAAAAAAAAAAAAAAAAAAAA"
+        # Precondition-only signals must not fire DTO, SDK, API, or reliability rules.
+        misfire_checks = (
+            ("data-api-contract-changer", "analysis-agent", ["accepted-brief"]),
+            ("data-api-contract-changer", "task-agent", ["no-security-sink"]),
+            ("integration-change-builder", "analysis-agent", ["accepted-brief"]),
+            ("security-privacy-gate", "analysis-agent", ["propagated-boundary"]),
+            ("security-privacy-gate", "task-agent", ["url-fetch"]),
+            (
+                "reliability-observability-gate",
+                "analysis-agent",
+                ["no-abuse-or-privacy-risk"],
+            ),
+            ("change-documentation-gate", "task-agent", ["no-security-verdict"]),
+        )
+        for prof, role, signals in misfire_checks:
+            with self.subTest(misfire=(prof, role, signals)):
+                proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=prof,
+                    profile=role,
+                    selection_owner="main-control-agent",
+                    exact_layer3=None,
+                )
+                self.assertEqual(
+                    [],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj, evidence_signals=signals, build_identity=build
+                    ),
+                )
+
+        # Ordinary documentation update reaches documentation-generation at Runtime
+        doc_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="change-documentation-gate",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        doc_trigger = next(
+            row["trigger_signals"][0]
+            for row in FOUNDATION["foundation_skills"]
+            if row["name"] == "documentation-generation"
+        )
+        self.assertEqual(
+            ["documentation-generation"],
+            VALIDATION.layer3_selector_runtime_selection(
+                doc_proj, evidence_signals=[doc_trigger], build_identity=build
+            ),
+        )
+
+        # Oracle positive controls: old-client compatibility, local concurrent
+        # write + transaction rollback, ordinary docs update, alert-only observability.
+        oracle_positives = (
+            (
+                "old-client-compat",
+                "Analyze response payload compatibility for old clients.",
+                "engineering-change-analysis",
+                {"version-compatibility"},
+                {"release-rollback"},
+            ),
+            (
+                "local-concurrent-write-rollback",
+                "Implement a backend service concurrent write fix with transaction rollback safety.",
+                "backend-change-builder",
+                {"concurrency-control", "transaction-consistency"},
+                {"distributed-workflow-consistency"},
+            ),
+            (
+                "ordinary-docs-update",
+                "Update README and API usage guide for the new flag.",
+                "change-documentation-gate",
+                {"documentation-generation"},
+                {"threat-modeling"},
+            ),
+            (
+                "alert-only-observability",
+                "Update the alert rule and prove alert delivery; degradation, fallback, and circuit breaking remain unchanged.",
+                "reliability-observability-gate",
+                {"observability"},
+                {"degradation-circuit-breaking"},
+            ),
+        )
+        for label, prompt, primary, req_l3, forbid_l3 in oracle_positives:
+            with self.subTest(oracle_positive=label):
+                out = ORACLE.route(
+                    prompt,
+                    main_execution={
+                        "producer": "main-control-agent",
+                        "task_id": f"l2-{label}",
+                    },
+                )
+                rr = out["route_result"]
+                self.assertEqual(primary, rr["primary_skill"])
+                self.assertTrue(req_l3 <= set(rr["layer3_skills"]), rr)
+                self.assertTrue(forbid_l3.isdisjoint(rr["layer3_skills"]), rr)
+
 
 if __name__ == "__main__":
     unittest.main()

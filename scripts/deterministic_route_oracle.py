@@ -706,12 +706,16 @@ def _foundation_route_binding_declared(
             candidate.get("review_skill"),
         ) in _FOUNDATION_ALIAS_SOURCE_BINDINGS[candidate_id]
         member_subset = _FOUNDATION_ALIAS_MEMBER_SUBSETS.get(candidate_id)
+        candidate_foundations = tuple(
+            item
+            for item in candidate.get("layer3_skills", ())
+            if item not in DOMAIN_ROUTE_SPECS
+        )
         return (
             binding_declared
             and (
                 member_subset is None
-                or tuple(candidate.get("layer3_skills", ()))
-                == member_subset
+                or candidate_foundations == member_subset
             )
         )
     if rule_id == "implementation-dependency-risk":
@@ -1528,7 +1532,15 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                     "application lifecycle",
                     "activity",
                     "background work",
+                    "component permission",
+                    "exported activity",
+                    "exported broadcast",
+                    "exported component",
+                    "exported component permission",
+                    "exported receiver",
+                    "exported service",
                     "foreground service",
+                    "keystore",
                     "mobile lifecycle",
                     "process recreation",
                     "saved-state",
@@ -1536,7 +1548,11 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                     "screen",
                     "state",
                 ),
-                "boundary_atoms": ("application lifecycle",),
+                "boundary_atoms": (
+                    "application lifecycle",
+                    "keystore",
+                    "exported component permission",
+                ),
             },
             "accessibility-platform-authority": {
                 "trigger_atoms": ("platform accessibility behavior",),
@@ -1572,15 +1588,22 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                 "trigger_atoms": ("cloud control plane",),
                 "domain_signals": (
                     "cloud control plane",
+                    "cloud control-plane",
                     "cloud account",
                     "cloud accounts",
                 ),
                 "boundary_signals": (
                     "account authority",
                     "iam",
+                    "multi-region failover",
+                    "service quota",
                     "source change",
                 ),
-                "boundary_atoms": ("account authority",),
+                "boundary_atoms": (
+                    "account authority",
+                    "service quota",
+                    "multi-region failover",
+                ),
             },
         },
     },
@@ -1609,14 +1632,20 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                 "domain_signals": ("ios/ipados", "ios", "ipados"),
                 "boundary_signals": (
                     "application lifecycle",
+                    "keychain",
                     "mobile lifecycle",
-                    "scene",
                     "restoration",
+                    "scene",
+                    "state",
                     "swiftui",
                     "view",
-                    "state",
+                    "voiceover",
                 ),
-                "boundary_atoms": ("application lifecycle",),
+                "boundary_atoms": (
+                    "application lifecycle",
+                    "keychain",
+                    "voiceover",
+                ),
             },
         },
     },
@@ -1631,10 +1660,13 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                 "domain_signals": ("linux graphical desktop",),
                 "boundary_signals": (
                     "app",
+                    "clipboard",
                     "d-bus",
                     "desktop session",
                     "state",
+                    "wayland",
                     "window",
+                    "x11",
                 ),
                 "boundary_atoms": ("desktop session",),
             },
@@ -4336,11 +4368,19 @@ _CLIENT_PLATFORM_MATERIAL_SIGNALS = {
         "application lifecycle",
         "activity",
         "background work",
+        "component permission",
         "compose semantics",
         "display scaling",
+        "exported activity",
+        "exported broadcast",
+        "exported component",
+        "exported component permission",
+        "exported receiver",
+        "exported service",
         "font scaling",
         "foreground service",
         "keyboard focus",
+        "keystore",
         "process recreation",
         "saved-state",
         "saved state",
@@ -4354,17 +4394,22 @@ _CLIENT_PLATFORM_MATERIAL_SIGNALS = {
     "ios-ipados-platform-extension": (
         "application lifecycle",
         "background task",
+        "keychain",
         "mobile lifecycle",
         "restoration",
         "scene",
         "state payload",
         "view",
+        "voiceover",
     ),
     "linux-desktop-platform-extension": (
+        "clipboard",
         "d-bus",
         "desktop session",
         "graphical desktop",
+        "wayland",
         "window",
+        "x11",
     ),
     "macos-platform-extension": (
         "appkit",
@@ -4441,6 +4486,9 @@ _INSTALLED_CLIENT_SURFACE_SIGNALS = (
     "desktop",
     "device api",
     "entitlement",
+    "exported",
+    "keychain",
+    "keystore",
     "lifecycle",
     "manifest",
     "msix",
@@ -16022,6 +16070,30 @@ def _route_impl(
             and "unchanged" in text
             and structure_states["pattern"] != EFFECT_CHANGED
         )
+        or (
+            action_intent["implementation"]
+            and not classified_families
+            and not review_intent["requested"]
+            and any(
+                _contains_signal(text, signal)
+                for signal in (
+                    "readme",
+                    "api docs",
+                    "api usage guide",
+                    "usage guide",
+                    "runbook",
+                    "changelog",
+                )
+            )
+            and not any(
+                signal in text
+                for signal in (
+                    "scanner report",
+                    "security verdict",
+                    "runtime behavior change",
+                )
+            )
+        )
     )
     documentation_review = (
         review_intent["requested"]
@@ -17011,7 +17083,18 @@ def _route_impl(
             stage="contract", precedence_class="public-contract",
             match_evidence=["public-contract-implementation"],
         )
-    elif "public api" in text or "old consumers" in text:
+    elif (
+        "public api" in text
+        or "old consumers" in text
+        or (
+            "old clients" in text
+            and any(w in text for w in ("compatib", "deprecat", "version"))
+            and not re.search(
+                r"\b(?:compatib\w*|old clients?)\b[^.;!?]{0,60}\b(?:is|are|remain|remains|stay|stays)\s+unchanged\b",
+                text,
+            )
+        )
+    ):
         add_candidate(
             "analyzed",
             "analysis-agent",
@@ -17256,11 +17339,38 @@ def _route_impl(
             stage="reliability",
             precedence_class="runtime-risk",
         )
+    alert_rule_signal = (
+        any(
+            signal in text
+            for signal in (
+                "alert rule",
+                "alerting rule",
+                "alert delivery",
+                "alert routing",
+                "alert threshold",
+            )
+        )
+        and (action_intent["analysis"] or action_intent["implementation"])
+        and not re.search(
+            r"\b(?:alerts?|alerting|alert rules?)\b[^.;!?]{0,60}\b(?:is|are|remain|remains)\s+unchanged\b",
+            text,
+        )
+        and not any(
+            signal in text
+            for signal in (
+                "no reliability",
+                "no runtime reliability",
+                "logging",
+                "log redaction",
+            )
+        )
+    )
     legacy_reliability_signal_match = (
         any(
             _contains_signal(text, word)
             for word in ("outage", "slo", "slos", "degradation", "circuit breaker")
         )
+        or alert_rule_signal
         or (
             _contains_signal(text, "observability")
             and (action_intent["analysis"] or action_intent["implementation"])
@@ -17298,11 +17408,37 @@ def _route_impl(
         reliability_signal_match
         and not ("cache stampede" in text and "single-flight" in text)
     ):
+        degradation_unchanged = bool(
+            re.search(
+                r"\b(?:degradation|fallback|circuit break(?:er|ing))\b[^.;!?]{0,80}"
+                r"\b(?:is|are|remain|remains|stay|stays)\s+unchanged\b",
+                text,
+            )
+        )
+        observability_unchanged = bool(
+            re.search(
+                r"\b(?:logs?|metrics?|traces?|dashboards?|alerts?|observability)\b[^.;!?]{0,80}"
+                r"\b(?:is|are|remain|remains|stay|stays)\s+unchanged\b",
+                text,
+            )
+        )
+        if (alert_rule_signal or degradation_unchanged) and not observability_unchanged and (
+            degradation_unchanged
+            or not any(
+                _contains_signal(text, word)
+                for word in ("degradation", "circuit breaker", "bulkhead", "fallback", "outage")
+            )
+        ):
+            reliability_layers = [selector_security_anti_reliability.foundations[1]]
+        elif observability_unchanged and not degradation_unchanged:
+            reliability_layers = [selector_security_anti_reliability.foundations[0]]
+        else:
+            reliability_layers = authority_reliability_foundations
         add_candidate(
             "direct" if reliability_task_impl else "analyzed",
             "task-agent" if reliability_task_impl else "analysis-agent",
             "reliability-observability-gate",
-            authority_reliability_foundations,
+            reliability_layers,
             "reliability-observability-gate",
             rule_id="reliability-signal-analysis",
             stage="reliability",
@@ -17313,7 +17449,10 @@ def _route_impl(
                 else ["external-integration-reliability-mechanics"]
             ),
         )
-    if "production rollout" in text:
+    if "production rollout" in text and not re.search(
+        r"\bproduction rollout\b[^.;!?]{0,60}\b(?:is|are|remain|remains|stay|stays)\s+unchanged\b",
+        text,
+    ):
         add_candidate(
             "analyzed",
             "analysis-agent",

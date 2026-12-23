@@ -125,15 +125,20 @@ selector_authority:
     - {"candidate_id":"secret-rotation","source_selector_ids":["cryptography-key-lifecycle"],"primary_skill":"security-privacy-gate","review_skill":"security-privacy-gate"}
     - {"candidate_id":"source-backed-repository-question","source_selector_ids":["review-ambiguous-structure-repository-first"],"primary_skill":"engineering-change-analysis","review_skill":"architecture-impact-reviewer"}
   alias_member_subsets:
+    api-compatibility-artifact: ["version-compatibility"]
     cache-stampede-reliability-controls: ["concurrency-control", "degradation-circuit-breaking", "observability"]
     database-migration-coexistence-rollback: ["data-migration-design", "transaction-consistency", "release-rollback"]
     experience-design-system-analysis: ["design-system-rules"]
     experience-interaction-analysis: ["interaction-state-modeling"]
     external-integration-consumer-impact-analysis: ["consumer-impact-analysis"]
     external-integration-failure-contract-analysis: ["failure-contract-design"]
+    generic-security-risk: ["permission-boundary-modeling", "threat-modeling"]
+    high-risk-architecture-plan: ["release-rollback"]
     incident-response-coordination-observability: ["failure-diagnosis", "observability"]
     package-supply-chain-analysis: ["package-dependency-management", "dependency-vulnerability-scanning"]
+    public-api-analysis: ["api-contract-design", "version-compatibility"]
     retry-lease-terminal-resolution-analysis: ["concurrency-control", "idempotency-retry-design"]
+    secret-rotation: ["secret-configuration-security"]
 foundation_skills:
   - name: requirement-clarification
     required_expertise_tags: ["foundation-intake-requirements"]
@@ -214,7 +219,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-domain-modeling", "foundation-intake-requirements", "foundation-security-privacy", "specialty-identity-access-control"]
     path: "src/foundation/capabilities/user-role-identification"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals: ["identify actors personas operators administrators customers and service accounts"]
     anti_trigger_signals: ["no task-local user role identification decision is required"]
     activation:
@@ -236,19 +241,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "human machine support or external actor boundaries remain ambiguous"
         do_not_load_when: "current policy uniquely defines every affected actor class"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "change affects roles authority visibility tenants machines or external actors"
         do_not_load_when: "no actor authority or data-visibility boundary changes"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "role scope trust or tenant claims need fresh proof"
         do_not_load_when: "current policies entry points and tests prove each claim"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["change-intake-compiler"]
     group: "intake-requirements"
@@ -304,7 +309,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-intake-requirements"]
     path: "src/foundation/capabilities/acceptance-standard-definition"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals: ["define measurable acceptance criteria evidence and verification standard"]
     anti_trigger_signals: ["no task-local acceptance standard definition decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -317,19 +322,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Competing criterion shapes change rejection, ownership, or release blocking."
         do_not_load_when: "Actor, behavior, authority, and criterion shape are already settled."
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Criteria span denial, recovery, permissions, or nonfunctional thresholds."
         do_not_load_when: "One bounded observable outcome has complete negative coverage."
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Acceptance depends on fresh validation or accountable stakeholder sign-off."
         do_not_load_when: "Current artifacts directly prove every blocking criterion."
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["acceptance-criteria-builder"]
     group: "intake-requirements"
@@ -381,7 +386,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-experience-design"]
     path: "src/foundation/capabilities/information-architecture"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals:
       - "information architecture task hierarchy taxonomy labels grouping findability search browse operational discovery"
       - "canonical content owner lifecycle archive deletion visibility locked hidden contextual direct entry cross-module handoff"
@@ -411,7 +416,7 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Competing task group label ownership visibility findability lifecycle or handoff choices can change the information structure"
         do_not_load_when: "Current information owners labels visibility rules and discovery paths settle the affected structure"
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
     used_by: ["experience-impact-modeler"]
     group: "experience-design"
@@ -420,7 +425,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-experience-design", "foundation-reliability-operations", "foundation-security-privacy"]
     path: "src/foundation/capabilities/user-flow-modeling"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals:
       - "user flow actor goal starting state precondition entry branch exit interruption recovery re-entry"
       - "user flow authorization disclosure side effect durable commit unknown outcome duplicate result cancellation timeout async completion"
@@ -450,7 +455,7 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Journey entries branches interruptions permission side effects or async recovery have competing outcomes or unclear proof"
         do_not_load_when: "Current flow predicates system outcomes recovery contracts and focused tests settle the changed journey"
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
     used_by: ["experience-impact-modeler"]
     group: "experience-design"
@@ -459,7 +464,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-experience-design"]
     path: "src/foundation/capabilities/prototype-description"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals:
       - "prototype uncertainty decision fidelity surface hierarchy content action interaction validation failure responsive accessibility"
       - "prototype known unknown outcome design-system reuse handoff evidence limit production validation boundary"
@@ -489,7 +494,7 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Prototype uncertainty hierarchy interaction failure responsive accessibility or reuse choices remain decision-relevant"
         do_not_load_when: "Current surface contracts and scoped evidence settle the named prototype question and handoffs"
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
     used_by: ["experience-impact-modeler"]
     group: "experience-design"
@@ -580,7 +585,7 @@ foundation_skills:
           decision_problem: "state-evidence-freshness-and-tool-boundary"
           sequenced_after: []
           must_co_trigger_with: []
-    used_by: ["experience-impact-modeler", "frontend-change-builder"]
+    used_by: ["experience-impact-modeler", "frontend-change-builder", "ai-code-review-refactor"]
     group: "experience-design"
     delivery_scope: product
   - name: design-system-rules
@@ -612,7 +617,7 @@ foundation_skills:
         do_not_load_when: "No reuse, responsive, or accessibility claim awaits proof."
         required_by: ["analysis-agent", "task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
-    used_by: ["experience-impact-modeler"]
+    used_by: ["experience-impact-modeler", "frontend-change-builder"]
     group: "experience-design"
     delivery_scope: product
   - name: domain-object-identification
@@ -659,7 +664,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-domain-modeling"]
     path: "src/foundation/capabilities/business-rule-extraction"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals: ["extract invariants policies calculations constraints and decision authority"]
     anti_trigger_signals: ["no task-local business rule extraction decision is required"]
     activation:
@@ -718,19 +723,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Rule authority, precedence, or decision-table representation remains contested."
         do_not_load_when: "One authoritative rule owner and enforcement layer are established."
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Rules span exceptions, effective dates, precedence, or bypass entry points."
         do_not_load_when: "No business decision or invariant changes."
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Rule completeness depends on fresh entry-point and replay evidence."
         do_not_load_when: "No rule-authority claim is being finalized."
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["domain-impact-modeler"]
     group: "domain-modeling"
@@ -739,7 +744,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-domain-modeling", "foundation-reliability-operations", "specialty-concurrency-coordination"]
     path: "src/foundation/capabilities/state-machine-modeling"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals: ["model lifecycle states transitions guards side effects and terminal states"]
     anti_trigger_signals: ["no task-local state machine modeling decision is required"]
     activation:
@@ -796,19 +801,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "transition authority persistence effects or recovery ordering remains unresolved"
         do_not_load_when: "one established lifecycle authority determines transition behavior"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "change affects states, transitions, guards, actors, forbidden states, effects, retries, or recovery"
         do_not_load_when: "no lifecycle state or transition behavior changes and no forbidden-state proof is required"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "transition denial ordering or stored-state claims need fresh proof"
         do_not_load_when: "current writers events migrations and tests prove each claim"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["domain-impact-modeler"]
     group: "domain-modeling"
@@ -882,7 +887,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-architecture-design", "foundation-data-api-contracts", "foundation-data-middleware", "foundation-domain-modeling", "foundation-reliability-operations", "specialty-messaging-event-delivery"]
     path: "src/foundation/capabilities/domain-event-modeling"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals: ["model domain events producers consumers payloads timing and consistency expectations"]
     anti_trigger_signals: ["no task-local domain event modeling decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -893,19 +898,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Commit, schema, ordering, replay, or payload mechanisms remain open."
         do_not_load_when: "The signal is not a durable domain fact."
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Event changes producer commits, consumers, retries, or sensitive payloads."
         do_not_load_when: "No domain event contract or delivery behavior changes."
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/event-evidence-freshness.md"
         type: evidence-pattern
         load_when: "Event approval depends on fresh topology, contracts, or replay results."
         do_not_load_when: "No event-catalog or consumer claim is being accepted."
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["domain-impact-modeler"]
     group: "domain-modeling"
@@ -1007,7 +1012,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-architecture-design"]
     path: "src/foundation/capabilities/layered-architecture-design"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent"]
+    role_support: ["analysis-agent", "review-agent"]
     trigger_signals: ["design presentation application domain infrastructure and persistence layering"]
     anti_trigger_signals: ["no task-local layered architecture design decision is required"]
     activation:
@@ -1029,19 +1034,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "placement transaction or failure translation has competing layer choices"
         do_not_load_when: "current dependency direction and ownership select one layer placement"
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "change crosses presentation application domain infrastructure or adapter boundaries"
         do_not_load_when: "owner-internal change preserves all established layer contracts"
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "layer dependency transaction or exception claims need current proof"
         do_not_load_when: "post-edit imports tests and architecture checks prove each claim"
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["architecture-impact-reviewer"]
     group: "architecture-design"
@@ -1050,7 +1055,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-architecture-design"]
     path: "src/foundation/capabilities/microservice-splitting"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["analysis-agent", "review-agent"]
     trigger_signals: ["evaluate service split boundaries ownership deployment data and operational cost"]
     anti_trigger_signals: ["no task-local microservice splitting decision is required"]
     activation:
@@ -1072,19 +1077,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "ownership scaling consistency or deployment forces leave extraction options viable"
         do_not_load_when: "modular-monolith repair satisfies every material split force"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "extraction changes data ownership contracts transactions operations or release independence"
         do_not_load_when: "no independently deployed service boundary is proposed"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "split independence compatibility or operability claims need current proof"
         do_not_load_when: "current topology contracts owners and validation prove each claim"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["architecture-impact-reviewer"]
     group: "architecture-design"
@@ -1093,7 +1098,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-architecture-design", "foundation-data-api-contracts", "foundation-data-middleware", "foundation-reliability-operations", "specialty-messaging-event-delivery"]
     path: "src/foundation/capabilities/event-driven-architecture"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent"]
+    role_support: ["analysis-agent", "review-agent"]
     trigger_signals: ["design asynchronous event flow ordering idempotency replay and eventual consistency"]
     anti_trigger_signals: ["no task-local event driven architecture decision is required"]
     activation:
@@ -1115,19 +1120,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Delivery, ordering, workflow, replay, or backpressure mechanisms compete."
         do_not_load_when: "No event topology or consistency decision changes."
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Architecture changes producers, consumers, DLQs, schemas, or irreversible effects."
         do_not_load_when: "No asynchronous event flow is affected."
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/topology-evidence-freshness.md"
         type: evidence-pattern
         load_when: "Topology approval depends on fresh contracts, drills, or lag evidence."
         do_not_load_when: "No producer-consumer completeness claim awaits approval."
-        required_by: ["analysis-agent", "task-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["architecture-impact-reviewer"]
     group: "architecture-design"
@@ -1275,7 +1280,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-data-api-contracts"]
     path: "src/foundation/capabilities/dto-schema-design"
     content_class: compact
-    role_support: ["task-agent"]
+    role_support: ["task-agent", "analysis-agent"]
     trigger_signals: ["design DTO schemas fields validation defaults nullability and serialization"]
     anti_trigger_signals: ["no task-local dto schema design decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -1286,19 +1291,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Field semantics, mapping, trust strictness, or compatibility needs selection."
         do_not_load_when: "No DTO boundary or exposed field behavior changes."
-        required_by: ["task-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "DTO changes nullability, unknown fields, sensitivity, or generated consumers."
         do_not_load_when: "Only internal model names change behind stable mappings."
-        required_by: ["task-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Contract claims require fresh schemas, mappers, clients, or tests."
         do_not_load_when: "No DTO compatibility or privacy claim awaits proof."
-        required_by: ["task-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["data-api-contract-changer"]
     group: "data-api-contracts"
@@ -1307,7 +1312,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-data-api-contracts"]
     path: "src/foundation/capabilities/error-code-design"
     content_class: compact
-    role_support: ["task-agent"]
+    role_support: ["task-agent", "analysis-agent"]
     trigger_signals: ["design error model codes messages remediation and client behavior"]
     anti_trigger_signals: ["no task-local error code design decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -1318,19 +1323,19 @@ foundation_skills:
         type: decision-checklist
         load_when: "Errors change codes, statuses, retry behavior, or diagnostic separation."
         do_not_load_when: "No client-visible failure contract changes."
-        required_by: ["task-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Error claims require fresh negative tests and consumer evidence."
         do_not_load_when: "No compatibility, redaction, or retryability claim needs proof."
-        required_by: ["task-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/industry-benchmarks.md"
         type: benchmark-pattern
         load_when: "Public error semantics, retryability, or disclosure rules need calibration."
         do_not_load_when: "The private error never crosses a client boundary."
-        required_by: ["task-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
     used_by: ["data-api-contract-changer"]
     group: "data-api-contracts"
@@ -1404,7 +1409,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-frontend-engineering"]
     path: "src/foundation/capabilities/page-component-decomposition"
     content_class: compact
-    role_support: ["task-agent", "analysis-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["decompose page into components responsibilities props and reusable boundaries"]
     anti_trigger_signals: ["no task-local page component decomposition decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -1415,19 +1420,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "responsibility state ownership reuse or orchestration admits competing decompositions"
         do_not_load_when: "one existing component boundary fully owns the changed behavior"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "page change mixes workflow state side effects rendering or permissions"
         do_not_load_when: "local component change preserves established responsibilities and state ownership"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "reuse ownership accessibility or decomposition claims need current proof"
         do_not_load_when: "current consumers stories tests and source prove each claim"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["frontend-change-builder"]
     group: "frontend-engineering"
@@ -1436,7 +1441,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-frontend-engineering"]
     path: "src/foundation/capabilities/routing-navigation-design"
     content_class: compact
-    role_support: ["task-agent", "analysis-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["design routes navigation guards deep links breadcrumbs and back behavior"]
     anti_trigger_signals: ["no task-local routing navigation design decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -1447,19 +1452,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "URL redirect history or compatibility behavior has competing choices"
         do_not_load_when: "established route contract determines direct-entry and navigation behavior"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "route changes guards redirects deep links parameters or recovery states"
         do_not_load_when: "no route guard URL or navigation behavior changes"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "guard redirect deep-link or public-link claims need fresh proof"
         do_not_load_when: "current route tests and consumer inventory prove each claim"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["frontend-change-builder"]
     group: "frontend-engineering"
@@ -1501,7 +1506,7 @@ foundation_skills:
     path: "src/foundation/capabilities/form-validation-design"
     content_class: complex
     content_class_rationale: "This card couples field semantics, client and server authority, asynchronous validation ordering, submission identity, error recovery, accessibility, and request-integrity routing because they govern one user-visible state transition."
-    role_support: ["task-agent", "analysis-agent", "review-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["design form fields validation messages submission states and error recovery"]
     anti_trigger_signals: ["no task-local form validation design decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -1512,19 +1517,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Validation authority, async timing, duplicate submission, or recovery remains open."
         do_not_load_when: "A copy-only edit leaves form behavior unchanged."
-        required_by: ["task-agent", "analysis-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Form changes business rules, session protection, errors, or partial failure."
         do_not_load_when: "No field, submit, or recovery behavior changes."
-        required_by: ["task-agent", "analysis-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Form claims need fresh backend, race, and duplicate-submit proof."
         do_not_load_when: "No authority or submission-safety claim awaits validation."
-        required_by: ["task-agent", "analysis-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["frontend-change-builder"]
     group: "frontend-engineering"
@@ -1565,7 +1570,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-frontend-engineering", "foundation-quality-testing"]
     path: "src/foundation/capabilities/frontend-testing"
     content_class: compact
-    role_support: ["task-agent", "analysis-agent", "review-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["test component route browser accessibility interaction and API backed UI state behavior"]
     anti_trigger_signals: ["work is limited to backend enforcement overall proof portfolio integration seams or release readiness"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -1576,19 +1581,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Component route browser visual network-fixture or accessibility evidence competes"
         do_not_load_when: "One frontend boundary clearly carries the risk"
-        required_by: ["task-agent", "analysis-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Roles async states recovery forms accessibility cleanup or flake controls need multi-part closure"
         do_not_load_when: "No user-observable frontend behavior changes"
-        required_by: ["task-agent", "analysis-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Confidence depends on fresh stories schemas fixtures browsers accessibility artifacts commands or reports"
         do_not_load_when: "No frontend-confidence claim awaits proof"
-        required_by: ["task-agent", "analysis-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["frontend-change-builder"]
     group: "frontend-engineering"
@@ -1629,7 +1634,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-backend-engineering", "foundation-data-middleware", "foundation-domain-modeling", "foundation-reliability-operations", "foundation-security-privacy", "specialty-identity-access-control", "specialty-transaction-consistency"]
     path: "src/foundation/capabilities/service-business-logic"
     content_class: compact
-    role_support: ["task-agent", "analysis-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["coordinate application use case authorization transaction domain invocation persistence and external effects"]
     anti_trigger_signals: ["work changes transport persistence or domain rules without changing application orchestration"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -1640,19 +1645,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Use-case ownership authorization order commit and effect sequencing or workflow durability leaves competing placements"
         do_not_load_when: "The current application boundary and specialist owners resolve the sequence"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Orchestration crosses authorization domain transaction persistence external-effect or recovery boundaries"
         do_not_load_when: "Local sequencing preserves the established actor commit effect and failure contract"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Authorization order domain delegation commit handoff failure translation or recovery claims need fresh proof"
         do_not_load_when: "Current callers and scoped sequence and failure evidence close each changed orchestration claim"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["backend-change-builder"]
     group: "backend-engineering"
@@ -1661,7 +1666,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-backend-engineering", "foundation-domain-engineering", "foundation-domain-modeling"]
     path: "src/foundation/capabilities/domain-logic-implementation"
     content_class: compact
-    role_support: ["task-agent", "analysis-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["implement domain rule authority invariants transitions calculations policies typed outcomes and bypass protection"]
     anti_trigger_signals: ["work changes application orchestration storage transport or mapping without changing business rule semantics"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -1672,19 +1677,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Rule authority lifecycle calculation cross-boundary consistency or evolution leaves competing placements"
         do_not_load_when: "Current facts and reachable writers select one bounded authority"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "A rule change crosses writers denials calculations concurrency defenses historical data or consumers"
         do_not_load_when: "No invariant transition calculation policy or existing-state interpretation changes"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Authority bypass denial calculation evolution or race claims need current source and tests"
         do_not_load_when: "Fresh scoped rule and writer evidence closes the accepted claim"
-        required_by: ["task-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["backend-change-builder"]
     group: "backend-engineering"
@@ -1826,7 +1831,7 @@ foundation_skills:
         do_not_load_when: "No durability or replay claim needs closure evidence."
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
-    used_by: ["backend-change-builder"]
+    used_by: ["backend-change-builder", "ai-code-review-refactor"]
     group: "backend-engineering"
     delivery_scope: product
   - name: logging-error-handling
@@ -1897,7 +1902,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-data-api-contracts", "foundation-data-middleware", "foundation-reliability-operations", "specialty-concurrency-coordination"]
     path: "src/foundation/capabilities/nosql-database"
     content_class: compact
-    role_support: ["task-agent"]
+    role_support: ["task-agent", "analysis-agent"]
     trigger_signals: ["design document key value wide column or graph storage access patterns partitioning consistency and stored shape evolution"]
     anti_trigger_signals: ["skip vendor-only mentions and unchanged storage; work is limited to cache search queue or relational behavior"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -1908,19 +1913,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Access consistency partition denormalization or evolution forces leave multiple viable designs"
         do_not_load_when: "Named workload invariants and deployed-store guarantees select one bounded design"
-        required_by: ["task-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Change affects access paths keys partitions consistency copies versions retention quotas or repair"
         do_not_load_when: "No NoSQL access invariant or stored-shape contract changes"
-        required_by: ["task-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Distribution staleness evolution retention or repair claims need current evidence"
         do_not_load_when: "Current workload telemetry schemas configuration and tests prove each bounded claim"
-        required_by: ["task-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["data-middleware-change-builder"]
     group: "data-middleware"
@@ -1954,7 +1959,7 @@ foundation_skills:
         do_not_load_when: "No plan or capacity claim is being approved."
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
-    used_by: ["data-middleware-change-builder"]
+    used_by: ["data-middleware-change-builder", "ai-code-review-refactor"]
     group: "data-middleware"
     delivery_scope: product
   - name: transaction-consistency
@@ -2018,7 +2023,7 @@ foundation_skills:
         do_not_load_when: "No freshness, isolation, or source-load claim needs proof."
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
-    used_by: ["data-middleware-change-builder"]
+    used_by: ["data-middleware-change-builder", "ai-code-review-refactor"]
     group: "data-middleware"
     delivery_scope: product
   - name: message-queue-design
@@ -2605,7 +2610,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-reliability-operations"]
     path: "src/foundation/capabilities/profiling"
     content_class: compact
-    role_support: ["task-agent", "review-agent"]
+    role_support: ["task-agent", "review-agent", "analysis-agent"]
     trigger_signals: ["profile CPU memory IO database network rendering cloud cost unit economics and bottlenecks"]
     anti_trigger_signals: ["no task-local profiling decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -2616,19 +2621,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Competing profiler signal workload or bottleneck patterns remain viable."
         do_not_load_when: "One authorized representative method directly tests the hypothesis and root rules resolve the decision."
-        required_by: ["task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Several comparison overhead transfer correctness or artifact-lifecycle decisions must close together."
         do_not_load_when: "One bounded measurement has comparable evidence an owner a stop path and no unresolved artifact lifecycle."
-        required_by: ["task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Hypothesis representative comparison bottleneck re-profile transfer overhead correctness or sensitive-artifact freshness claims need proof."
         do_not_load_when: "Representative matched final measurements correctness checks and owned artifact cleanup close the claims."
-        required_by: ["task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["reliability-observability-gate"]
     group: "reliability-operations"
@@ -2797,7 +2802,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-delivery-platform"]
     path: "src/foundation/capabilities/containerization"
     content_class: compact
-    role_support: ["task-agent", "review-agent"]
+    role_support: ["task-agent", "review-agent", "analysis-agent"]
     trigger_signals: ["container image change affects build context, layer contents, runtime user and group, filesystem, process or health and shutdown behavior, or artifact provenance"]
     anti_trigger_signals: ["image definition and container runtime contract are unchanged"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -2808,19 +2813,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "base build isolation runtime contents process or provenance choices compete"
         do_not_load_when: "existing image and runtime policy resolve the changed boundary"
-        required_by: ["task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "image change affects context contents identity filesystem probes shutdown or rollback"
         do_not_load_when: "no container build or runtime boundary changes"
-        required_by: ["task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "digest content user secret health shutdown scan or rollback claims need fresh proof"
         do_not_load_when: "no image artifact-to-runtime claim awaits validation"
-        required_by: ["task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["delivery-release-gate"]
     group: "delivery-platform"
@@ -2861,7 +2866,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-delivery-platform"]
     path: "src/foundation/capabilities/kubernetes-gateway"
     content_class: compact
-    role_support: ["task-agent", "review-agent"]
+    role_support: ["task-agent", "review-agent", "analysis-agent"]
     trigger_signals: ["change Kubernetes workload lifecycle routing identity health capacity scheduling exposure or cluster rollout behavior"]
     anti_trigger_signals: ["work is limited to image construction hosted pipeline mechanics data migration or a runtime outside the Kubernetes cluster boundary"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -2872,19 +2877,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Workload lifecycle health capacity identity traffic or rollout mechanisms remain open"
         do_not_load_when: "Current cluster policy controller behavior and workload consequence select one bounded design"
-        required_by: ["task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "A cluster change crosses workload state health capacity identity traffic exposure or recovery boundaries"
         do_not_load_when: "No Kubernetes desired or effective runtime boundary changes"
-        required_by: ["task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Rendered intent workload identity traffic capacity rollout or live-authority claims need fresh proof"
         do_not_load_when: "No cluster-runtime or effective-state claim awaits validation"
-        required_by: ["task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["delivery-release-gate"]
     group: "delivery-platform"
@@ -2966,7 +2971,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-engineering-workflow"]
     path: "src/foundation/capabilities/code-review"
     content_class: compact
-    role_support: ["review-agent", "analysis-agent", "task-agent"]
+    role_support: ["review-agent"]
     trigger_signals: ["review code for defects regressions contracts security performance maintainability readability structure quality side effect pollution weak signatures change locality cleanup debt"]
     anti_trigger_signals: ["no task-local code review decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -2977,19 +2982,19 @@ foundation_skills:
         type: decision-checklist
         load_when: "Review spans contracts, security, resources, tests, or rollback risks."
         do_not_load_when: "The final diff changes no material behavior."
-        required_by: ["review-agent", "analysis-agent", "task-agent"]
+        required_by: ["review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Approval depends on fresh diff, validation, and finding traceability."
         do_not_load_when: "No review verdict or non-finding claim is being issued."
-        required_by: ["review-agent", "analysis-agent", "task-agent"]
+        required_by: ["review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/finding-taxonomy.md"
         type: targeted
         load_when: "Borderline findings require severity calibration or industry taxonomy."
         do_not_load_when: "Ordinary findings already have clear impact and severity."
-        required_by: ["review-agent", "analysis-agent", "task-agent"]
+        required_by: ["review-agent"]
         required_output: ["gate-decision", "residual-risk"]
     used_by: ["engineering-artifact-review", "ai-code-review-refactor"]
     group: "engineering-workflow"
@@ -3100,7 +3105,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-engineering-workflow"]
     path: "src/foundation/capabilities/solution-optimality-evaluation"
     content_class: compact
-    role_support: ["task-agent", "review-agent", "analysis-agent"]
+    role_support: ["review-agent"]
     trigger_signals: ["solution optimality feasible alternatives hard constraints strongest alternative total-change cost reversibility option value", "algorithm complexity CPU memory IO contention throughput tail latency queue growth failure recovery maintainability evidence limits", "simpler faster cheaper safer future-proof weighted score deferred optimization reopening condition"]
     anti_trigger_signals: ["the unresolved question is whether code or structure needs to exist", "architecture-wide placement is open; use architecture-tradeoff-analysis, reserving implementation-structure-design for placement inside an already selected owner", "algorithm or data-structure selection is open; use algorithm-data-structure-selection", "language or runtime selection is open; use language-runtime-selection", "language and runtime are fixed while runtime behavior is open; use language-performance-safety", "package or dependency choice is open; use package-dependency-management", "The open decision is a technology-stack commitment involving a framework, platform, datastore, infrastructure component, or managed service; use technology-stack-selection", "a measured bottleneck is open; use profiling"]
     activation:
@@ -3122,7 +3127,7 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Feasible solution candidates differ in hard constraints total-change cost reversibility resource behavior or evidence limits"
         do_not_load_when: "One solution is fixed by current constraints and no material alternative can change the decision"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["review-agent"]
         required_output: ["option-comparison", "selected-approach"]
     used_by: ["high-risk-design-review"]
     group: "engineering-workflow"
@@ -3131,7 +3136,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-technology-selection"]
     path: "src/foundation/capabilities/technology-stack-selection"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["analysis-agent", "review-agent"]
     trigger_signals: ["technology stack selection framework platform datastore infrastructure component managed service commitment", "existing approved stack novel stack compatibility operational ownership lifecycle supply chain total-change cost", "migration coexistence old new consumers rollback exit reversibility representative workload"]
     anti_trigger_signals: ["the open decision is a programming language runtime individual package build tool or runtime configuration", "architecture or policy fixes the stack and no new technology commitment or migration is proposed"]
     activation:
@@ -3153,7 +3158,7 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Competing technology-stack commitments require compatibility ownership supply-chain migration cost or exit comparison"
         do_not_load_when: "Current architecture and policy fix the technology stack and no new commitment or migration is proposed"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
     context_admissibility:
       contract: "changeforge.reference-context-admissibility/v3"
@@ -3170,7 +3175,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-language-professional-usage", "foundation-technology-selection"]
     path: "src/foundation/capabilities/language-runtime-selection"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["task-agent", "review-agent"]
     trigger_signals: ["programming language runtime selection Go Python Java JVM TypeScript Node Rust C C++ workload semantics", "type nullability error exception concurrency scheduler event loop memory allocation GC startup deployment lifecycle", "ABI FFI cross-language generated contract ecosystem toolchain package manager profiler debugger migration exit"]
     anti_trigger_signals: ["the language runtime is fixed and the open question is idiom performance testing package build or configuration", "a framework or platform changes without changing the programming language or runtime boundary"]
     activation:
@@ -3192,7 +3197,7 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Competing language-runtime candidates differ in semantics concurrency memory deployment ecosystem FFI lifecycle or exit behavior"
         do_not_load_when: "The language runtime is fixed and no runtime boundary or migration decision changes"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
     used_by: ["high-risk-design-review", "frontend-change-builder", "backend-change-builder", "installed-client-change-builder", "platform-infrastructure-change-builder", "repository-tooling-change-builder", "library-tool-product-builder", "ai-code-review-refactor"]
     group: "technology-selection"
@@ -3254,7 +3259,7 @@ foundation_skills:
     path: "src/foundation/capabilities/language-performance-safety"
     content_class: complex
     content_class_rationale: "This card couples allocation, scheduling, bounded resources, cancellation, unsafe or FFI ownership, and runtime measurement because optimizing one dimension can violate another lifecycle or concurrency safety invariant."
-    role_support: ["task-agent", "review-agent", "analysis-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["language performance safety allocation GC async blocking FFI unsafe native hot path memory concurrency event loop runtime constraints", "CPU-bound, storage IO, network IO, file IO, blocking IO, non-blocking IO, coroutine, goroutine, thread pool, worker pool, lock held across IO, event-loop blocking, unbounded fan-out, pool sizing, per-operation client construction, response body leak, object allocation regression, design pattern performance risk"]
     anti_trigger_signals: ["no task-local language performance safety decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -3265,19 +3270,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "profiling exposes competing allocation concurrency pooling or cleanup remedies"
         do_not_load_when: "measurement and runtime constraints select one safe remedy"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "hot paths alter allocation bounds async blocking cleanup or unsafe code"
         do_not_load_when: "change touches no measured performance or runtime-safety boundary"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "performance race cleanup or FFI claims need fresh runtime proof"
         do_not_load_when: "current profiles stress checks and source evidence prove each claim"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["backend-change-builder"]
     group: "technology-selection"
@@ -3525,14 +3530,14 @@ foundation_skills:
         do_not_load_when: "Current SQL row contracts engine behavior and focused fixtures settle the changed boundary"
         required_by: ["task-agent", "analysis-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
-    used_by: ["data-middleware-change-builder"]
+    used_by: ["data-middleware-change-builder", "ai-code-review-refactor"]
     group: "language-professional-usage"
     delivery_scope: product
   - name: sdk-library-contract-design
     required_expertise_tags: ["foundation-interface-contracts"]
     path: "src/foundation/capabilities/sdk-library-contract-design"
     content_class: "compact"
-    role_support: ["task-agent", "review-agent", "analysis-agent"]
+    role_support: ["task-agent", "analysis-agent"]
     trigger_signals: ["SDK library generated client package public API internal library semver deprecation examples migration consumer contract tests publication"]
     anti_trigger_signals: ["no task-local sdk library contract design decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -3543,19 +3548,19 @@ foundation_skills:
         type: "benchmark-pattern"
         load_when: "versioning generation compatibility or release mechanisms remain undecided"
         do_not_load_when: "ecosystem policy and consumer contract select one release path"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: "decision-checklist"
         load_when: "change affects exports types defaults runtimes generation consumers or deprecation"
         do_not_load_when: "public package and generated surfaces remain unchanged"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: "evidence-pattern"
         load_when: "semver generation consumer or provenance claims need fresh artifacts"
         do_not_load_when: "API diffs fixture consumers and packed examples prove each claim"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["data-api-contract-changer", "library-tool-product-builder"]
     group: "interface-contracts"
@@ -3564,7 +3569,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-interface-contracts"]
     path: "src/foundation/capabilities/cli-daemon-interface-design"
     content_class: "compact"
-    role_support: ["task-agent", "review-agent", "analysis-agent"]
+    role_support: ["task-agent", "analysis-agent"]
     trigger_signals: ["CLI TUI daemon command flags config precedence stdout stderr exit codes signals dry run background process scriptability"]
     anti_trigger_signals: ["no task-local cli daemon interface design decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -3575,19 +3580,19 @@ foundation_skills:
         type: "benchmark-pattern"
         load_when: "Output, retry, destructive-action, or daemon lifecycle semantics remain open."
         do_not_load_when: "No command or daemon interface contract changes."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: "decision-checklist"
         load_when: "Interface changes span signals, exit codes, automation, or cleanup."
         do_not_load_when: "Only internal implementation changes behind stable command behavior."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: "evidence-pattern"
         load_when: "Compatibility claims require fresh help, outputs, scripts, or tests."
         do_not_load_when: "No interface-consumer claim awaits validation."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["data-api-contract-changer", "library-tool-product-builder"]
     group: "interface-contracts"
@@ -3621,14 +3626,14 @@ foundation_skills:
         do_not_load_when: "No access, processing, or lifecycle claim awaits proof."
         required_by: ["task-agent", "analysis-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
-    used_by: ["data-middleware-change-builder"]
+    used_by: ["data-middleware-change-builder", "ai-code-review-refactor"]
     group: "data-middleware"
     delivery_scope: product
   - name: i18n-timezone-money-safety
     required_expertise_tags: ["domain-payment-trading-extension", "foundation-cross-cutting-safety", "foundation-data-api-contracts", "foundation-domain-modeling"]
     path: "src/foundation/capabilities/i18n-timezone-money-safety"
     content_class: compact
-    role_support: ["task-agent", "analysis-agent", "review-agent"]
+    role_support: ["task-agent", "analysis-agent"]
     trigger_signals: ["internationalization localization timezone date time currency number formatting collation pluralization locale fallback monetary precision rounding"]
     anti_trigger_signals: ["no task-local i18n timezone money safety decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -3639,19 +3644,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Locale, DST, currency, rounding, or canonicalization choices remain open."
         do_not_load_when: "No locale, time, or monetary semantics change."
-        required_by: ["task-agent", "analysis-agent", "review-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Change spans fallback, ambiguous time, precision, or display boundaries."
         do_not_load_when: "Values have no locale, time, or money meaning."
-        required_by: ["task-agent", "analysis-agent", "review-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Safety claims need current CLDR, tzdata, schema, or migration proof."
         do_not_load_when: "No localization, temporal, or monetary claim needs validation."
-        required_by: ["task-agent", "analysis-agent", "review-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["data-api-contract-changer"]
     group: "cross-cutting-safety"
@@ -3857,7 +3862,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-engineering-workflow"]
     path: "src/foundation/capabilities/dependency-wiring-lifecycle"
     content_class: compact
-    role_support: ["task-agent", "review-agent", "analysis-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["dependency wiring lifecycle", "dependency wiring lifecycle checks", "dependency wiring lifecycle composition root constructor injection factory provider service locator lifecycle scope singleton reusable client pool startup validation shutdown cleanup test override circular dependency configuration driven wiring"]
     anti_trigger_signals: ["no task-local dependency wiring lifecycle decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -3868,19 +3873,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Construction ownership, lifecycle scope, or provider patterns remain open."
         do_not_load_when: "The composition root, lifetime scope and provider choice are all settled."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Wiring changes clients, pools, shutdown, cancellation, or test overrides."
         do_not_load_when: "No dependency edge or resource lifecycle changes."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["checklist-result", "validation-plan"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Lifecycle claims require fresh graph, startup, or cleanup proof."
         do_not_load_when: "No reuse, scope, or shutdown claim needs validation."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["backend-change-builder"]
     group: "engineering-workflow"
@@ -3889,7 +3894,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-technology-selection"]
     path: "src/foundation/capabilities/algorithm-data-structure-selection"
     content_class: compact
-    role_support: ["task-agent", "review-agent", "analysis-agent"]
+    role_support: ["review-agent"]
     trigger_signals: ["algorithm data structure Big O input size worst case memory budget map set list heap queue deque tree trie graph bloom filter LRU LFU interval tree segment tree top K dedupe grouping sorting streaming chunking pagination nested scan load all hot key skew"]
     anti_trigger_signals: ["no task-local algorithm data structure selection decision is required"]
     activation:
@@ -3911,19 +3916,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Scale, skew, ordering, exactness, or memory changes the algorithm."
         do_not_load_when: "The bounded operation has no material complexity tradeoff."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["review-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Selection must cover worst-case growth, ordering, and oversize behavior."
         do_not_load_when: "Input bounds and correctness semantics are already explicit."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Performance claims require representative benchmarks, profiles, or query plans."
         do_not_load_when: "No scale or hot-path claim needs empirical proof."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["high-risk-design-review"]
     group: "technology-selection"
@@ -3998,7 +4003,7 @@ foundation_skills:
     path: "src/foundation/capabilities/model-boundary-mapping"
     content_class: complex
     content_class_rationale: "This card couples representation ownership, mapper authority, validation ownership, null and default semantics, and generated or versioned boundaries because each decision constrains whether mapping preserves meaning without leakage."
-    role_support: ["task-agent", "review-agent", "analysis-agent"]
+    role_support: ["task-agent", "analysis-agent"]
     trigger_signals: ["model boundary mapping API DTO command query domain object value object persistence model ORM event payload view model mapper assembler null default optional schema version serialization validation generated handwritten leakage"]
     anti_trigger_signals: ["no task-local model boundary mapping decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -4009,19 +4014,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "transport domain persistence event or provider models invite competing mappings"
         do_not_load_when: "one owned mapper preserves every semantic and visibility boundary"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "mapping changes fields defaults null semantics ownership or generated boundaries"
         do_not_load_when: "source and target models remain unchanged and isolated"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "no-leak compatibility or semantic-preservation claims need fresh proof"
         do_not_load_when: "current schemas consumers generated outputs and tests prove each claim"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["data-api-contract-changer"]
     group: "data-api-contracts"
@@ -4030,7 +4035,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-engineering-workflow"]
     path: "src/foundation/capabilities/data-side-effect-flow-tracing"
     content_class: compact
-    role_support: ["task-agent", "review-agent", "analysis-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals: ["data side effect flow, input validation, mapping, policy, mutation, transaction, persistence, cache, event, external IO, logging, metrics, file IO, clock, random, env, outbox, publish after commit, idempotency, compensation, hidden side effect, mapper, getter"]
     anti_trigger_signals: ["no task-local data side effect flow tracing decision is required"]
     activation:
@@ -4052,19 +4057,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Ordering, compensation, nondeterminism, or publication mechanisms need selection."
         do_not_load_when: "The affected path is pure and side-effect free."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Flow crosses persistence, cache, events, external IO, or retries."
         do_not_load_when: "No mutation or external interaction is reachable."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Flow safety depends on fresh call-order and failure-path evidence."
         do_not_load_when: "No effect-ordering or purity claim awaits proof."
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["engineering-change-analysis"]
     group: "engineering-workflow"
@@ -4074,7 +4079,7 @@ foundation_skills:
     path: "src/foundation/capabilities/architecture-enforcement-tooling"
     content_class: complex
     content_class_rationale: "This card couples accepted architecture rules, tool expressiveness, enforcement placement, baseline ratcheting, exception ownership, and CI negative proof because they share one executable drift-control contract."
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["analysis-agent", "review-agent"]
     trigger_signals: ["architecture enforcement tooling, import boundary check, cycle detection, public private export, forbidden dependency lint, type strictness, dead code, complexity threshold, generated code exclusion, CI, ArchUnit, Dependency Cruiser, import linter, eslint boundaries, go vet, staticcheck"]
     anti_trigger_signals: ["no task-local architecture enforcement tooling decision is required"]
     activation:
@@ -4096,19 +4101,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Multiple enforcement tools or ratchet strategies fit the rule."
         do_not_load_when: "Existing CI tooling already expresses the accepted rule."
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Enforcement crosses exports, generated code, exceptions, or migration baselines."
         do_not_load_when: "One existing check covers the rule without exemptions."
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Enforcement claims depend on fresh graph, config, or CI results."
         do_not_load_when: "No enforceability or drift claim is being closed."
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["architecture-impact-reviewer"]
     group: "architecture-design"
@@ -4149,7 +4154,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-engineering-workflow"]
     path: "src/foundation/capabilities/cleanup-deletion-governance"
     content_class: compact
-    role_support: ["review-agent", "task-agent", "analysis-agent"]
+    role_support: ["review-agent"]
     trigger_signals: ["cleanup deletion governance deletion path dead code caller search runtime generated reflection references feature flag removal fallback expiry compatibility branch deprecated API expand contract cleanup telemetry unused rollback cleanup issue"]
     anti_trigger_signals: ["no task-local cleanup deletion governance decision is required"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -4160,19 +4165,19 @@ foundation_skills:
         type: benchmark-pattern
         load_when: "Deletion, staging, conversion, or retention strategies remain viable."
         do_not_load_when: "The artifact has an accepted removal lifecycle."
-        required_by: ["review-agent", "task-agent", "analysis-agent"]
+        required_by: ["review-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Removal crosses public contracts, runtime registration, flags, or rollback."
         do_not_load_when: "A private artifact has no reachable or generated consumers."
-        required_by: ["review-agent", "task-agent", "analysis-agent"]
+        required_by: ["review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Deletion safety depends on fresh callers, telemetry, or consumer evidence."
         do_not_load_when: "No unused-or-safe-to-remove claim is being approved."
-        required_by: ["review-agent", "task-agent", "analysis-agent"]
+        required_by: ["review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["ai-code-review-refactor"]
     group: "engineering-workflow"
@@ -4336,7 +4341,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-engineering-workflow"]
     path: "src/foundation/capabilities/repeat-failure-analysis"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["review-agent"]
     trigger_signals: ["same path cause patch shape or validator failed twice", "repair repeats an approach contradicted by current task evidence"]
     anti_trigger_signals: ["first failure has a verified cause and materially different next action"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -4347,7 +4352,7 @@ foundation_skills:
         type: decision-checklist
         load_when: "the same path cause patch or validator has failed twice"
         do_not_load_when: "this is the first verified failure or the next path is materially different"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["review-agent"]
         required_output: ["checklist-result", "residual-risk"]
     used_by: ["ai-code-review-refactor"]
     group: "engineering-workflow"
@@ -4632,7 +4637,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-domain-engineering"]
     path: "src/foundation/capabilities/business-invariant-analysis"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["analysis-agent"]
     trigger_signals: ["business vocabulary object owner rule invariant allowed or forbidden transition is unclear", "technical change may alter money entitlement permission tenant lifecycle audit or business failure behavior"]
     anti_trigger_signals: ["presentation-only change cannot alter business behavior", "invariant owner and enforcement are explicit and unchanged"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -4643,7 +4648,7 @@ foundation_skills:
         type: decision-checklist
         load_when: "domain vocabulary rule owner state transition or forbidden outcome remains unclear"
         do_not_load_when: "the change is presentation-only with no business behavior"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
     used_by: ["domain-impact-modeler"]
     group: "domain-engineering"
@@ -4720,7 +4725,7 @@ foundation_skills:
           decision_problem: "accessibility-verification-evidence"
           sequenced_after: []
           must_co_trigger_with: []
-    used_by: ["ai-code-review-refactor", "frontend-change-builder", "installed-client-change-builder"]
+    used_by: ["ai-code-review-refactor", "frontend-change-builder", "installed-client-change-builder", "experience-impact-modeler"]
     group: "experience-design"
     delivery_scope: product
   - name: client-application-testing
@@ -4747,7 +4752,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-experience-design", "foundation-reliability-operations"]
     path: "src/foundation/capabilities/client-lifecycle-state-restoration"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["client visibility background process termination relaunch crash upgrade logout account-switch restoration"]
     anti_trigger_signals: ["no lifecycle or restoration decision", "only offline-sync policy", "one platform API without a shared state rule"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -4758,7 +4763,7 @@ foundation_skills:
         type: targeted
         load_when: "Termination snapshot eligibility restoration compatibility or duplicate activation remains unresolved"
         do_not_load_when: "Established repository state ownership already determines restoration and reset behavior"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["selected-approach", "proof-limit"]
     used_by: ["installed-client-change-builder"]
     group: "experience-design"
@@ -4826,7 +4831,7 @@ foundation_skills:
         do_not_load_when: "No identity destructive sensitive or recovery outcome can change"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["decision-record", "proof-limit", "residual-risk"]
-    used_by: ["platform-infrastructure-change-builder"]
+    used_by: ["platform-infrastructure-change-builder", "delivery-release-gate", "ai-code-review-refactor"]
     group: "delivery-platform"
     delivery_scope: product
   - name: kotlin-professional-usage
@@ -4885,7 +4890,7 @@ foundation_skills:
         do_not_load_when: "Current client and server contracts already establish one complete reconnect path"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["selected-approach", "proof-limit", "residual-risk"]
-    used_by: ["installed-client-change-builder", "frontend-change-builder"]
+    used_by: ["installed-client-change-builder", "frontend-change-builder", "engineering-change-analysis", "ai-code-review-refactor"]
     group: "data-middleware"
     delivery_scope: product
   - name: powershell-professional-usage
@@ -4893,7 +4898,7 @@ foundation_skills:
     path: "src/foundation/capabilities/powershell-professional-usage"
     content_class: complex
     content_class_rationale: "PowerShell pipeline, error, native process, encoding, remoting, credential, provider, module, and administration decisions are coupled and must be decided together."
-    role_support: ["task-agent", "review-agent", "analysis-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["PowerShell pipeline binding errors native exit arguments encoding remoting credentials providers modules or administrative idempotency", "edition version host OS module provider policy or endpoint changes runtime behavior"]
     anti_trigger_signals: ["PowerShell only in comments examples filenames or unchanged generated output", "POSIX shell or Windows policy without PowerShell semantics"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -4904,13 +4909,13 @@ foundation_skills:
         type: targeted
         load_when: "Pipeline binding errors native arguments/exits streams or encoding changes"
         do_not_load_when: "Object error native-process stream and encoding behavior remain unchanged"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["decision-record", "residual-risk"]
       - path: "references/remoting-provider-and-administration-contracts.md"
         type: targeted
         load_when: "Remoting credentials providers modules policy privilege or idempotent administration changes"
         do_not_load_when: "No remote secret provider module or target-state boundary changes"
-        required_by: ["task-agent", "review-agent", "analysis-agent"]
+        required_by: ["task-agent"]
         required_output: ["selected-approach", "proof-limit", "residual-risk"]
     used_by: ["platform-infrastructure-change-builder"]
     group: "language-professional-usage"
@@ -4985,7 +4990,7 @@ foundation_skills:
     required_expertise_tags: ["foundation-frontend-engineering", "foundation-security-privacy"]
     path: "src/foundation/capabilities/web-platform-professional-usage"
     content_class: compact
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["browser or PWA document rendering navigation storage network background streaming compatibility or accessibility-tree behavior"]
     anti_trigger_signals: ["installed native client non-browser backend general frontend workflow or TypeScript-only decision"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -4996,49 +5001,49 @@ foundation_skills:
         type: targeted
         load_when: "Document semantics or accessibility-tree behavior remains open"
         do_not_load_when: "Native semantics and supported-engine evidence settle the changed document behavior"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["selected-approach", "boundary-decision", "proof-limit"]
       - path: "references/event-dispatch-and-default-action-contracts.md"
         type: targeted
         load_when: "DOM event dispatch, cancellation, or default action remains open"
         do_not_load_when: "Current event path and default behavior are fixed"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["decision-record", "failure-decision", "proof-limit"]
       - path: "references/layout-paint-and-compositing-contracts.md"
         type: targeted
         load_when: "Layout, paint, stacking, or compositing behavior remains open"
         do_not_load_when: "Supported-engine evidence settles the changed rendering behavior"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["selected-approach", "validation-plan", "proof-limit"]
       - path: "references/navigation-and-restoration-contracts.md"
         type: targeted
         load_when: "Navigation, history, visibility, or restoration behavior remains open"
         do_not_load_when: "Current navigation and restoration contract fixes all changed entries"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["decision-record", "failure-decision", "proof-limit"]
       - path: "references/origin-storage-and-fetch-policy-contracts.md"
         type: targeted
         load_when: "Origin, storage, cookie, fetch, CORS, or CSP policy remains open"
         do_not_load_when: "No browser origin, storage, fetch, or policy boundary changes"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["boundary-decision", "failure-decision", "proof-limit", "residual-risk"]
       - path: "references/service-worker-and-cache-contracts.md"
         type: targeted
         load_when: "Service-worker lifecycle or cache authority remains open"
         do_not_load_when: "No service-worker or cache behavior changes"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["decision-record", "failure-decision", "validation-plan", "residual-risk"]
       - path: "references/worker-and-persistent-channel-contracts.md"
         type: targeted
         load_when: "Worker, WebSocket, SSE, or persistent-channel lifecycle remains open"
         do_not_load_when: "No worker or persistent-channel behavior changes"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["decision-record", "failure-decision", "validation-plan", "residual-risk"]
       - path: "references/browser-compatibility-and-verification-evidence.md"
         type: evidence-pattern
         load_when: "Browser compatibility or verification claim needs current evidence"
         do_not_load_when: "No changed browser compatibility claim awaits verification"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["evidence-record", "validation-plan", "proof-limit", "residual-risk"]
     context_admissibility:
       contract: "changeforge.reference-context-admissibility/v3"
@@ -5091,7 +5096,7 @@ foundation_skills:
     path: "src/foundation/capabilities/filesystem-process-safety"
     content_class: "complex"
     content_class_rationale: "Filesystem containment, atomic replacement, durability, protection, subprocess authority, completion, cancellation, descendants, and cleanup decisions are coupled and must be decided together."
-    role_support: ["analysis-agent", "task-agent", "review-agent"]
+    role_support: ["task-agent"]
     trigger_signals: ["local file mutation path resolution file protection writer trust classification or direct child-process control changes application behavior"]
     anti_trigger_signals: ["uploads shell-language semantics build graphs service rules or host administration", "no local filesystem mutation path-authority writer-trust or child-process contract changes", "a path or mutability is mentioned but no filesystem behavior or direct child-process behavior changes"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
@@ -5102,19 +5107,19 @@ foundation_skills:
         type: "targeted"
         load_when: "Local creation, replacement, durability, containment, link, permission, ownership, or cleanup semantics remain open"
         do_not_load_when: "No local filesystem mutation or path-authority decision changes"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["boundary-decision", "proof-limit", "residual-risk"]
       - path: "references/child-process-invocation-and-completion.md"
         type: "targeted"
         load_when: "Executable selection, argv, environment, stdio, exit, timeout, cancellation, descendants, or result certainty remains open"
         do_not_load_when: "No direct child-process execution contract changes"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["boundary-decision", "proof-limit", "residual-risk"]
       - path: "references/trust-sensitive-filesystem-process-protection.md"
         type: "targeted"
         load_when: "A current filesystem or direct child-process effect has concrete reachable trust evidence, or a complete related Core critical unknown remains"
         do_not_load_when: "Only normal filesystem or process correctness applies, or trust evidence is generic, disconnected from the current effect, or unreachable"
-        required_by: ["analysis-agent", "task-agent", "review-agent"]
+        required_by: ["task-agent"]
         required_output: ["boundary-decision", "proof-limit", "residual-risk"]
     context_admissibility:
       contract: "changeforge.reference-context-admissibility/v3"
@@ -5228,7 +5233,7 @@ foundation_skills:
         do_not_load_when: "No operational recovery or version-skew boundary changes"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["failure-decision", "validation-plan", "proof-limit"]
-    used_by: ["data-middleware-change-builder"]
+    used_by: ["data-middleware-change-builder", "ai-code-review-refactor"]
     group: "data-middleware"
     delivery_scope: product
   - name: cryptography-key-lifecycle

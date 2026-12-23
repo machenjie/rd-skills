@@ -356,6 +356,28 @@ class FoundationOwnershipRegistryTests(unittest.TestCase):
         errors = foundation_ownership_errors(foundation, professional)
         self.assertTrue(any("has no role_support intersection" in error for error in errors))
 
+    def test_product_foundation_roles_and_reference_roles_must_be_owner_reachable(self) -> None:
+        foundation, professional = self._copies()
+        self.assertEqual([], foundation_ownership_errors(foundation, professional))
+
+        bad_role_found, bad_role_prof = self._copies()
+        _entry(bad_role_found, "user-role-identification")["role_support"].append("task-agent")
+        role_errors = foundation_ownership_errors(bad_role_found, bad_role_prof)
+        self.assertTrue(
+            any("role_support declares unreachable role(s)" in err for err in role_errors),
+            role_errors,
+        )
+
+        bad_ref_found, bad_ref_prof = self._copies()
+        _entry(bad_ref_found, "user-role-identification")["reference_index"][0]["required_by"].append(
+            "review-agent"
+        )
+        ref_errors = foundation_ownership_errors(bad_ref_found, bad_ref_prof)
+        self.assertTrue(
+            any("required_by declares unreachable role(s)" in err for err in ref_errors),
+            ref_errors,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

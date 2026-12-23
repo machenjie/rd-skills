@@ -7149,6 +7149,35 @@ def domain_modifier_routing_authority(
                     f"{domain_context}:{domain} does not support every role "
                     f"declared by {owner}"
                 )
+        owner_role_union = {
+            role
+            for owner in owners
+            if isinstance(owner, str)
+            and isinstance(professionals_by_name.get(owner), dict)
+            for role in professionals_by_name[owner].get("role_support", [])
+            if isinstance(role, str)
+        }
+        if isinstance(domain_roles, list) and owner_role_union:
+            unreachable_domain_roles = sorted(set(domain_roles) - owner_role_union)
+            if unreachable_domain_roles:
+                errors.append(
+                    f"{domain_context}:{domain}: role_support declares "
+                    f"unreachable role(s) {unreachable_domain_roles} not "
+                    "supported by any used_by owner"
+                )
+            for ref in entry.get("reference_index", []) or []:
+                if not isinstance(ref, dict) or ref.get("type") == "index":
+                    continue
+                ref_roles = {
+                    r for r in (ref.get("required_by") or []) if isinstance(r, str)
+                }
+                unreachable_ref = sorted(ref_roles - owner_role_union)
+                if unreachable_ref:
+                    errors.append(
+                        f"{domain_context}:{domain}:{ref.get('path')}: "
+                        f"required_by declares unreachable role(s) "
+                        f"{unreachable_ref}"
+                    )
 
     reciprocal_edges: set[tuple[str, str]] = set()
     domain_names = set(domains_by_name)
@@ -9652,7 +9681,24 @@ def layer3_selector_authority(
             ):
                 if contract["type"] == "index":
                     continue
-                declaration = declarations.get(contract["path"])
+                role_set = set(roles)
+                if not (set(contract["required_by"]) & role_set):
+                    continue
+                declaration = copy.deepcopy(declarations.get(contract["path"]))
+                if isinstance(declaration, dict) and isinstance(
+                    declaration.get("sequenced_after"), list
+                ):
+                    for seq in declaration["sequenced_after"]:
+                        if isinstance(seq, dict) and isinstance(
+                            seq.get("carried_by"), dict
+                        ):
+                            filtered_carriers = {
+                                role: carriers
+                                for role, carriers in seq["carried_by"].items()
+                                if role in role_set
+                            }
+                            if filtered_carriers:
+                                seq["carried_by"] = filtered_carriers
                 reference_rows.append(
                     {
                         "owner_skill": reference_owner,
@@ -9663,7 +9709,7 @@ def layer3_selector_authority(
                         "do_not_load_when": contract["do_not_load_when"],
                         "required_by": list(contract["required_by"]),
                         "required_output": list(contract["required_output"]),
-                        "context_admissibility": copy.deepcopy(declaration),
+                        "context_admissibility": declaration,
                         "residency": (
                             "must-co-trigger-component"
                             if isinstance(declaration, dict)
@@ -9952,6 +9998,37 @@ def layer3_selector_runtime_projection(
             raise ValidationProblem(
                 "runtime selector lacks declarative selector signals"
             )
+        record_selectable = record.get("selectable_layer3", [])
+        if len(record_selectable) > 1:
+            # Multi-member selectors only propose candidates; evaluate each
+            # authorized member independently with its own positive and
+            # nearest-negative evidence so left-only, right-only, both, and
+            # neither are all expressible at Runtime.
+            for item in selectable:
+                item_signals = signal_authority.get(item, {})
+                item_positive = list(item_signals.get("positive_signals", []))
+                item_negative = list(
+                    item_signals.get("nearest_negative_signals", [])
+                )
+                if not item_positive or not item_negative:
+                    raise ValidationProblem(
+                        "runtime selector signals must contain concrete "
+                        "positive and nearest-negative evidence"
+                    )
+                selectors.append(
+                    {
+                        "selector_id": (
+                            f"{record['selector_id']}:{item}"
+                            if len(selectable) > 1
+                            else record["selector_id"]
+                        ),
+                        "selector_kind": "foundation",
+                        "selectable_layer3": [item],
+                        "positive_signal_groups": [item_positive],
+                        "nearest_negative_signals": item_negative,
+                    }
+                )
+            continue
         positive = list(selector_signals)
         if not positive:
             positive = list(
@@ -9977,14 +10054,46 @@ def layer3_selector_runtime_projection(
                 "runtime selector signals must contain concrete positive and "
                 "nearest-negative evidence"
             )
-        # In _route_impl the diff identifies the review surface. Only the
-        # accompanying question selects expertise. Task and Analysis aliases
-        # can resolve that question before a diff exists.
-        groups = [positive]
-        if "actual-diff" in selector_signals and len(selector_signals) > 1:
-            groups = [[signal for signal in positive if signal != "actual-diff"]]
-            if profile == "review-agent":
-                groups.insert(0, ["actual-diff"])
+        # Concrete single-member selector signals are conjunctive (AND) by
+        # default so partial preconditions (e.g. accepted-brief or
+        # no-security-sink alone) cannot fire. Only explicitly disjunctive
+        # selectors remain OR-grouped; anti-trigger guards that also admit
+        # ordinary direct tasks use CNF (guard_i OR member_trigger).
+        if not selector_signals or record["selector_id"] == "backend-idempotency-analysis":
+            groups = [positive]
+        elif record["selector_id"] in {
+            "security-anti-input-shape",
+            "security-anti-scanner-report",
+            "incident-response-coordination",
+        }:
+            member_positive = list(
+                dict.fromkeys(
+                    signal
+                    for item in selectable
+                    for signal in signal_authority.get(item, {}).get(
+                        "positive_signals", []
+                    )
+                )
+            )
+            groups = [
+                list(dict.fromkeys([signal, *member_positive]))
+                for signal in positive
+            ]
+        else:
+            filtered = [
+                signal
+                for signal in positive
+                if not (
+                    (signal == "actual-diff" and profile != "review-agent")
+                    or (
+                        signal in {"analysis-only", "analysis-only-action"}
+                        and profile != "analysis-agent"
+                    )
+                )
+            ]
+            if not filtered:
+                filtered = list(positive)
+            groups = [[signal] for signal in filtered]
         selectors.append(
             {
                 "selector_id": record["selector_id"],
@@ -11759,6 +11868,7 @@ def foundation_ownership_errors(
                 for role in foundation.get("role_support", [])
                 if isinstance(role, str)
             }
+            owner_role_union: set[str] = set()
             for owner in sorted(actual_set):
                 professional = professional_by_name[owner]
                 if professional.get("task_routable") is not True:
@@ -11770,11 +11880,33 @@ def foundation_ownership_errors(
                     for role in professional.get("role_support", [])
                     if isinstance(role, str)
                 }
+                owner_role_union.update(professional_roles)
                 if not foundation_roles & professional_roles:
                     errors.append(
                         f"{context}: product owner {owner!r} has no role_support "
                         "intersection"
                     )
+            if actual_set and owner_role_union:
+                unreachable_roles = sorted(foundation_roles - owner_role_union)
+                if unreachable_roles:
+                    errors.append(
+                        f"{context}: role_support declares unreachable role(s) "
+                        f"{unreachable_roles} not supported by any used_by owner"
+                    )
+                for ref in foundation.get("reference_index", []) or []:
+                    if not isinstance(ref, dict) or ref.get("type") == "index":
+                        continue
+                    ref_roles = {
+                        r
+                        for r in (ref.get("required_by") or [])
+                        if isinstance(r, str)
+                    }
+                    unreachable_ref = sorted(ref_roles - owner_role_union)
+                    if unreachable_ref:
+                        errors.append(
+                            f"{context}:{ref.get('path')}: required_by declares "
+                            f"unreachable role(s) {unreachable_ref}"
+                        )
         elif scope in {"authoring-only", "dev-only"} and (
             declared_set or actual_set
         ):

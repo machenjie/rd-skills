@@ -1,6 +1,6 @@
 ---
 name: user-flow-modeling
-description: "`analysis-agent`/`task-agent`: use when actor journeys change entries, branches, interruption, recovery, authority, or side effects; skip route/state-only work."
+description: "`analysis-agent`: use when actor journeys change entries, branches, interruption, recovery, authority, or side effects; skip route/state-only work."
 ---
 
 # user-flow-modeling
@@ -55,4 +55,4 @@ Model ordered journeys through actor goal, preconditions, reachable entries, bra
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Journey entries branches interruptions permission side effects or async recovery have competing outcomes or unclear proof | Current flow predicates system outcomes recovery contracts and focused tests settle the changed journey | analysis-agent, task-agent | option-comparison, selected-approach |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Journey entries branches interruptions permission side effects or async recovery have competing outcomes or unclear proof | Current flow predicates system outcomes recovery contracts and focused tests settle the changed journey | analysis-agent | option-comparison, selected-approach |

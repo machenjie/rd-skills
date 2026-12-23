@@ -1,6 +1,6 @@
 ---
 name: business-rule-extraction
-description: "`analysis-agent`/`task-agent`: use when extracting policies, calculations, constraints, or invariants from scattered layers; skip when no business-rule decision is needed."
+description: "`analysis-agent`: use when extracting policies, calculations, constraints, or invariants from scattered layers; skip when no business-rule decision is needed."
 ---
 
 # business-rule-extraction
@@ -48,6 +48,6 @@ Escalate when authoritative sources conflict, ownership is absent, a material ex
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Rule authority, precedence, or decision-table representation remains contested | One authoritative rule owner and enforcement layer are established | analysis-agent, task-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | Rules span exceptions, effective dates, precedence, or bypass entry points | No business decision or invariant changes | analysis-agent, task-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Rule completeness depends on fresh entry-point and replay evidence | No rule-authority claim is being finalized | analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Rule authority, precedence, or decision-table representation remains contested | One authoritative rule owner and enforcement layer are established | analysis-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | Rules span exceptions, effective dates, precedence, or bypass entry points | No business decision or invariant changes | analysis-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Rule completeness depends on fresh entry-point and replay evidence | No rule-authority claim is being finalized | analysis-agent | evidence-record, proof-limit, residual-risk |
