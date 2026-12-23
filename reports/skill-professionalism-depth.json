@@ -854,9 +854,9 @@
       "path": "src/professional-skills/engineering-change-analysis/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 2,
+      "decision_rule_count": 5,
       "gotcha_count": 1,
-      "line_count": 72
+      "line_count": 75
     },
     {
       "name": "acceptance-criteria-builder",
@@ -916,7 +916,7 @@
       "status": "pass",
       "decision_rule_count": 4,
       "gotcha_count": 3,
-      "line_count": 70
+      "line_count": 71
     },
     {
       "name": "architecture-impact-reviewer",
@@ -946,7 +946,7 @@
       "status": "pass",
       "decision_rule_count": 2,
       "gotcha_count": 4,
-      "line_count": 74
+      "line_count": 75
     },
     {
       "name": "backend-change-builder",
@@ -2734,9 +2734,9 @@
       "path": "src/domain-extensions/android-platform-extension/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 76
+      "line_count": 77
     },
     {
       "name": "cloud-platform-extension",
@@ -2764,9 +2764,9 @@
       "path": "src/domain-extensions/ios-ipados-platform-extension/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 74
+      "line_count": 75
     },
     {
       "name": "linux-desktop-platform-extension",
@@ -2774,9 +2774,9 @@
       "path": "src/domain-extensions/linux-desktop-platform-extension/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 75
+      "line_count": 76
     },
     {
       "name": "macos-platform-extension",
@@ -2784,9 +2784,9 @@
       "path": "src/domain-extensions/macos-platform-extension/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 74
+      "line_count": 75
     },
     {
       "name": "windows-platform-extension",
@@ -2794,9 +2794,9 @@
       "path": "src/domain-extensions/windows-platform-extension/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 75
+      "line_count": 76
     },
     {
       "name": "saas-product-extension",

@@ -4685,7 +4685,17 @@ class RenderedContextBudgetTests(unittest.TestCase):
         )
         self._assert_canonical_runtime_receipt(selected["receipt"])
         self.assertEqual(
-            (["accepted-brief", "input-shape-change"], "implementation-risk", "professional-risk"),
+            (
+                [
+                    "accepted-brief",
+                    "dto-mapping",
+                    "sdk-contract",
+                    "input-shape-change",
+                    "no-security-sink",
+                ],
+                "implementation-risk",
+                "professional-risk",
+            ),
             (
                 selected["receipt"]["evidence_signals"],
                 selected["receipt"]["selection_kind"],
@@ -4891,7 +4901,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     "cloud control plane",
                     "account authority",
                     "changed-surface",
-                    "tenant-isolation",
+                    "model subject resource action conditions object tenant scope privilege transitions and enforcement",
+                    "tenant isolation across storage caches queues execution context search telemetry operations migrations deletion export backup or restore changes",
                 ],
                 "implementation-risk",
                 "professional-risk",
@@ -5168,6 +5179,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     "explicit-test-data-decision",
                     "changed installed-client behavior needs lifecycle os integration installation device configuration or accessibility proof",
                     "analysis-action",
+                    "proof-portfolio-open",
+                    "failure-oracle-mapping",
                 ],
                 "implementation-risk",
                 "professional-risk",
@@ -6197,7 +6210,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             "device",
             "recovery",
             "changed-surface",
-            "production-apply-or-rollout",
+            "design release identity ordering compatibility exposure observation stop rollback and forward recovery across changed surfaces",
+            "assess backward compatibility deprecation version negotiation and client migration",
         ]
         self._assert_canonical_runtime_receipt(selected["receipt"])
         self.assertEqual(
@@ -6501,7 +6515,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             "cloud control plane",
             "account authority",
             "changed-surface",
-            "ssrf",
+            "model changed protected assets trust boundaries reachable abuse paths impacts controls and residual risk",
+            "review changed web routes from browser or server trust boundary to rendering state-changing fetch upload redirect cross-origin embedding or protected-action sinks",
         ]
         self._assert_canonical_runtime_receipt(selected["receipt"])
         self.assertEqual(
@@ -6526,11 +6541,20 @@ class RenderedContextBudgetTests(unittest.TestCase):
         )
         negative_receipt = EVAL.layer3_selector_runtime_selection_receipt(
             projection,
-            evidence_signals=expected_signals[:-1],
+            evidence_signals=expected_signals[:-2],
             build_identity=selected["receipt"]["build"],
         )
         self.assertEqual(
             ["cloud-platform-extension"], negative_receipt["selected_layer3"]
+        )
+        partial_receipt = EVAL.layer3_selector_runtime_selection_receipt(
+            projection,
+            evidence_signals=expected_signals[:-1],
+            build_identity=selected["receipt"]["build"],
+        )
+        self.assertEqual(
+            ["cloud-platform-extension", "threat-modeling"],
+            partial_receipt["selected_layer3"],
         )
         self.assertNotEqual(
             selected["receipt"]["selected_layer3"],

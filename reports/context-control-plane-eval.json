@@ -19,11 +19,11 @@
     },
     "max_by_budget_class": {
       "analysis": {
-        "tokens": 2144,
+        "tokens": 2377,
         "soft_target": 4500,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": 2356,
-        "hard_margin_tokens": 2856,
+        "soft_margin_tokens": 2123,
+        "hard_margin_tokens": 2623,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -34,11 +34,11 @@
         "primary_skill": "engineering-change-analysis"
       },
       "task": {
-        "tokens": 3203,
+        "tokens": 3352,
         "soft_target": 3000,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": -203,
-        "hard_margin_tokens": 1797,
+        "soft_margin_tokens": -352,
+        "hard_margin_tokens": 1648,
         "within_soft_target": false,
         "within_hard_ceiling": true,
         "budget_signal": "growth-advisory",
@@ -49,11 +49,11 @@
         "primary_skill": "delivery-release-gate"
       },
       "analyzed_task": {
-        "tokens": 1214,
+        "tokens": 1218,
         "soft_target": 6000,
         "hard_ceiling": 6500,
-        "soft_margin_tokens": 4786,
-        "hard_margin_tokens": 5286,
+        "soft_margin_tokens": 4782,
+        "hard_margin_tokens": 5282,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -64,11 +64,11 @@
         "primary_skill": "repository-tooling-change-builder"
       },
       "review": {
-        "tokens": 1198,
+        "tokens": 1196,
         "soft_target": 3700,
         "hard_ceiling": 4000,
-        "soft_margin_tokens": 2502,
-        "hard_margin_tokens": 2802,
+        "soft_margin_tokens": 2504,
+        "hard_margin_tokens": 2804,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -82,7 +82,7 @@
     },
     "max_duplicate_rule_token_ratio": 0.0,
     "duplicate_rule_token_ratio_margin": 0.03,
-    "max_discovery_metadata_tokens": 1294,
+    "max_discovery_metadata_tokens": 1282,
     "loaded_layer3_reference_count": 5,
     "measured_layer3_reference_component_count": 20,
     "loaded_layer3_reference_logical_ids": [

@@ -415,6 +415,7 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                 "anti_trigger_signals": [
                     "backend only",
                     "design exploration without implementation",
+                    "extension or mini-program host contract",
                 ],
                 "required_inputs": [
                     "experience evidence",
@@ -436,6 +437,7 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                     "frontend-testing",
                     "form-validation-design",
                     "interaction-state-modeling",
+                    "design-system-rules",
                     "typescript-professional-usage",
                     "frontend-api-integration",
                     "routing-navigation-design",

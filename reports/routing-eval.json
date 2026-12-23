@@ -3565,6 +3565,17 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -4863,6 +4874,19 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -6032,6 +6056,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -7865,6 +7899,19 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -10657,6 +10704,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -15534,6 +15591,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -16589,6 +16656,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -17644,6 +17721,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -27260,6 +27347,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -28419,6 +28516,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -29921,6 +30028,177 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8",
+                "route-evidence-9",
+                "route-evidence-10"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8",
+                "route-evidence-9",
+                "route-evidence-10"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8",
+                "route-evidence-9",
+                "route-evidence-10"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8",
+                "route-evidence-9",
+                "route-evidence-10"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8",
+                "route-evidence-9",
+                "route-evidence-10"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8",
+                "route-evidence-9",
+                "route-evidence-10"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8",
+                "route-evidence-9",
+                "route-evidence-10"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8",
+                "route-evidence-9",
+                "route-evidence-10"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8",
+                "route-evidence-9",
+                "route-evidence-10"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -35984,6 +36262,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -37333,6 +37728,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -38575,6 +39087,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -40075,6 +40704,19 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -41429,6 +42071,19 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -47882,6 +48537,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -49814,6 +50479,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -51261,6 +52043,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -52409,6 +53203,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -53516,6 +54320,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -57259,6 +58180,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -60807,6 +61738,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -64508,6 +65451,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -65080,6 +66035,20 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -66078,6 +67047,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "prototype-description"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "accessibility-inclusive-design"
             }
           ],
           "primary_candidates": [
@@ -66631,6 +67612,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "prototype-description"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "accessibility-inclusive-design"
             }
           ],
           "primary_candidates": [
@@ -67180,6 +68173,17 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "prototype-description"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "accessibility-inclusive-design"
             }
           ],
           "primary_candidates": [
@@ -68283,6 +69287,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -70993,6 +72007,21 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -77164,6 +78193,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -79799,6 +80840,20 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -81288,6 +82343,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "project-initialization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
             }
           ],
           "primary_candidates": [
@@ -83264,6 +84331,114 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -84695,6 +85870,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -85770,6 +86955,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -86845,6 +88040,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -87920,6 +89125,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -88994,6 +90209,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -90069,6 +91294,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -91138,6 +92373,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -92195,6 +93440,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -93252,6 +94507,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -94315,6 +95580,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -95390,6 +96665,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -96465,6 +97750,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -97540,6 +98835,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -101310,6 +102615,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -102373,6 +103688,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -103448,6 +104773,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -104523,6 +105858,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -105598,6 +106943,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -106672,6 +108027,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -108623,6 +109988,21 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -109888,6 +111268,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -110945,6 +112335,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -112008,6 +113408,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -113083,6 +114493,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -114158,6 +115578,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -115233,6 +116663,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -127042,6 +128482,20 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -128028,6 +129482,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -129434,6 +130900,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -131027,6 +132503,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -132102,6 +133588,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -133176,6 +134672,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -134251,6 +135757,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -134750,6 +136266,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -135591,6 +137119,18 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -136421,6 +137961,18 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -137240,6 +138792,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -138646,6 +140210,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -139721,6 +141295,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -140796,6 +142380,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -141871,6 +143465,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -142945,6 +144549,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -145917,6 +147531,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -153061,6 +154687,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "project-initialization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
             }
           ],
           "primary_candidates": [
@@ -156645,6 +158283,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -157804,6 +159452,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -160154,6 +161812,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -161269,6 +162937,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -169794,6 +171472,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -171330,6 +173018,22 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -174060,6 +175764,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -175148,6 +176862,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -176223,6 +177947,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -177315,6 +179049,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -178378,6 +180122,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -179549,6 +181303,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -180604,6 +182368,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -181848,6 +183622,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -185729,6 +187513,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -186857,6 +188758,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -187505,6 +189523,20 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "project-initialization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
             }
           ],
           "primary_candidates": [
@@ -189022,6 +191054,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -191268,6 +193417,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -193591,6 +195857,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -194843,6 +197226,123 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -197484,6 +199984,114 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -198924,6 +201532,22 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -200745,6 +203369,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -202278,6 +204914,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -203685,6 +206331,19 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -208481,6 +211140,19 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "project-initialization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
             }
           ],
           "primary_candidates": [
@@ -209474,6 +212146,19 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "project-initialization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
             }
           ],
           "primary_candidates": [
@@ -209883,63 +212568,6 @@
             "stage": "release"
           },
           {
-            "candidate_id": "production-rollout-fallback",
-            "candidate_layer3_context": {
-              "domain_requests": [],
-              "foundation_requests": [
-                "release-rollback",
-                "version-compatibility"
-              ],
-              "kind": "fixed"
-            },
-            "candidate_type": "explicit-route",
-            "eligible_domain_layer3_skills": [],
-            "eligible_foundation_layer3_skills": [
-              "release-rollback",
-              "version-compatibility"
-            ],
-            "eligible_layer3_skills": [
-              "release-rollback",
-              "version-compatibility"
-            ],
-            "evidence": [
-              "production-rollout",
-              "production-apply-or-rollout",
-              "foundation-selector:production-release-decision"
-            ],
-            "layer3_skills": [
-              "release-rollback",
-              "version-compatibility"
-            ],
-            "path": "analyzed",
-            "precedence": 5,
-            "precedence_class": "production-boundary",
-            "primary_skill": "delivery-release-gate",
-            "profile": "analysis-agent",
-            "reason": "lower-precedence-than-review-release-risk",
-            "reserved_domain_capacity": 0,
-            "review_skill": "delivery-release-gate",
-            "rule_id": "production-rollout-fallback",
-            "source_foundation_candidates": [
-              {
-                "candidate_id": "production-release-decision",
-                "evidence": [
-                  "production-apply-or-rollout",
-                  "foundation-selector:production-release-decision"
-                ],
-                "foundations": [
-                  "release-rollback",
-                  "version-compatibility"
-                ],
-                "owner_binding": {
-                  "primary_skill": "delivery-release-gate",
-                  "review_skill": "delivery-release-gate"
-                }
-              }
-            ],
-            "stage": "release"
-          },
-          {
             "candidate_id": "reliability-signal-analysis",
             "candidate_layer3_context": {
               "domain_requests": [],
@@ -210168,62 +212796,6 @@
             "review_skill": "delivery-release-gate",
             "rule_id": "production-release-decision",
             "semantic_atoms": [],
-            "source_foundation_candidates": [
-              {
-                "candidate_id": "production-release-decision",
-                "evidence": [
-                  "production-apply-or-rollout",
-                  "foundation-selector:production-release-decision"
-                ],
-                "foundations": [
-                  "release-rollback",
-                  "version-compatibility"
-                ],
-                "owner_binding": {
-                  "primary_skill": "delivery-release-gate",
-                  "review_skill": "delivery-release-gate"
-                }
-              }
-            ],
-            "stage": "release"
-          },
-          {
-            "candidate_id": "production-rollout-fallback",
-            "candidate_layer3_context": {
-              "domain_requests": [],
-              "foundation_requests": [
-                "release-rollback",
-                "version-compatibility"
-              ],
-              "kind": "fixed"
-            },
-            "candidate_type": "explicit-route",
-            "eligible_domain_layer3_skills": [],
-            "eligible_foundation_layer3_skills": [
-              "release-rollback",
-              "version-compatibility"
-            ],
-            "eligible_layer3_skills": [
-              "release-rollback",
-              "version-compatibility"
-            ],
-            "evidence": [
-              "production-rollout",
-              "production-apply-or-rollout",
-              "foundation-selector:production-release-decision"
-            ],
-            "layer3_skills": [
-              "release-rollback",
-              "version-compatibility"
-            ],
-            "path": "analyzed",
-            "precedence": 5,
-            "precedence_class": "production-boundary",
-            "primary_skill": "delivery-release-gate",
-            "profile": "analysis-agent",
-            "reserved_domain_capacity": 0,
-            "review_skill": "delivery-release-gate",
-            "rule_id": "production-rollout-fallback",
             "source_foundation_candidates": [
               {
                 "candidate_id": "production-release-decision",
@@ -214913,6 +217485,17 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -216785,6 +219368,17 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -218657,6 +221251,17 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -220337,6 +222942,17 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -222080,6 +224696,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -223329,6 +225957,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -224830,6 +227470,22 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -226600,6 +229256,22 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -228307,6 +230979,21 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -230683,6 +233370,20 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -238910,6 +241611,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -239562,6 +242275,23 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6",
+                "route-evidence-7",
+                "route-evidence-8"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -248723,6 +251453,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -249780,6 +252520,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -251797,6 +254547,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -252854,6 +255614,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -256344,6 +259114,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -258349,6 +261131,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -259406,6 +262198,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -265054,6 +267856,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -285896,6 +288710,21 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4",
+                "route-evidence-5",
+                "route-evidence-6"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -291461,6 +294290,16 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -292451,6 +295290,114 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -293577,6 +296524,17 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -310012,6 +312970,18 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -310866,6 +313836,18 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -311709,6 +314691,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -317598,6 +320592,19 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "data-format-contract-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3",
+                "route-evidence-4"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
             }
           ],
           "primary_candidates": [
@@ -343478,6 +346485,114 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -344528,6 +347643,114 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -345578,6 +348801,114 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "language-runtime-selection"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "infrastructure-as-code-safety"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "offline-sync-conflict-resolution"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "async-job-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "cache-design"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "sql-professional-usage"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "indexing-query-optimization"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "file-storage-processing"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "distributed-workflow-consistency"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "interaction-state-modeling"
             }
           ],
           "primary_candidates": [
@@ -349616,6 +352947,18 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -350470,6 +353813,18 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -351313,6 +354668,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
@@ -359982,6 +363349,18 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -360835,6 +364214,18 @@
               "rejection_reasons": [
                 "not-selected-by-layer3-route-evidence"
               ],
+              "skill": "design-system-rules"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
               "skill": "typescript-professional-usage"
             },
             {
@@ -361677,6 +365068,18 @@
                 "not-selected-by-layer3-route-evidence"
               ],
               "skill": "interaction-state-modeling"
+            },
+            {
+              "eligible": false,
+              "evidence_ids": [
+                "route-evidence-1",
+                "route-evidence-2",
+                "route-evidence-3"
+              ],
+              "rejection_reasons": [
+                "not-selected-by-layer3-route-evidence"
+              ],
+              "skill": "design-system-rules"
             },
             {
               "eligible": false,
