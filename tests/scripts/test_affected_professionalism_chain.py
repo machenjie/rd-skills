@@ -68,16 +68,41 @@ class AffectedProfessionalismChainTests(unittest.TestCase):
             # Authoring evaluates the full affected closure. The separate
             # Formal review-cost ceiling must not truncate that closure or
             # turn stale evidence into carry authorization.
-            baseline = json.loads(
-                (repository / "evals/expert-panel/professional-completeness.json")
-                .read_text(encoding="utf-8")
+            baseline_path = (
+                repository / "evals/expert-panel/professional-completeness.json"
             )
+            baseline_raw = baseline_path.read_bytes()
+            baseline = json.loads(baseline_raw.decode("utf-8"))
             expected_stale = (
                 baseline["schema_version"]
                 != panel.panel_attestation.ATTESTATION_SCHEMA_VERSION
                 or baseline["review_contract_fingerprint"]
                 != panel._professional_evidence_review_contract_fingerprint()
             )
+            if not expected_stale:
+                import hashlib
+
+                try:
+                    panel.prepare_professional_completeness_packet_v3(
+                        review_id="affected-professionalism-expected-stale",
+                        created_on=str(
+                            context.get("reviewed_at") or "2026-08-10"
+                        ),
+                        baseline_attestation_path=(
+                            ROOT
+                            / "evals/expert-panel/professional-completeness.json"
+                        ),
+                        baseline_attestation_sha256=hashlib.sha256(
+                            baseline_raw
+                        ).hexdigest(),
+                        root=ROOT,
+                        validation_root=ROOT,
+                    )
+                except (OSError, ValueError) as exc:
+                    if panel.attestation_currentness_drift(exc):
+                        expected_stale = True
+                    else:
+                        raise
             if expected_stale:
                 expected_fresh = expected_direct_fresh
                 expected_carried = []
