@@ -319,7 +319,15 @@ class SelectorJitDomainParityTests(unittest.TestCase):
                 self.assertEqual([], fixed["selectors"])
                 self.assertTrue(fixed["reference_selector_loaded"])
                 self.assertIsNone(fixed["exact_references"])
-                self.assertEqual(ordinary["reference_records"], fixed["reference_records"])
+                expected_owners = {kwargs["professional_skill"], *selected}
+                self.assertEqual(
+                    [
+                        record
+                        for record in ordinary["reference_records"]
+                        if record["owner_skill"] in expected_owners
+                    ],
+                    fixed["reference_records"],
+                )
                 checked.append("local-result-mutation")
                 fixed["reference_records"][0]["required_output"].append("local-output")
                 self.assertNotIn("local-result-mutation", selected)
