@@ -2283,6 +2283,24 @@ class SkillRoutingRoleTests(unittest.TestCase):
                         expected_analysis,
                         _route(prompt, task_id=f"{self._testMethodName}:{label}"),
                     )
+
+        negated_review_prompts = (
+            ("brief-plan-do-not-review", "Explain the engineering brief and task plan; do not review them."),
+            ("brief-plan-without-reviewing", "Explain the engineering brief and task plan without reviewing them."),
+            ("zh-plan-do-not-review", "解释这个任务计划，不要评审。"),
+            ("diff-do-not-review", "Do not review the actual diff; explain why the retry handler duplicates orders."),
+            ("snapshot-explain-do-not-review", "Explain the parser module at a fixed commit snapshot. Do not review it."),
+            ("snapshot-audit-do-not-review", "Audit a fixed commit of the parser module snapshot. Do not review it."),
+        )
+        for label, prompt in negated_review_prompts:
+            with self.subTest(negated_review=label):
+                routed = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("analysis-agent", routed["profile"])
+                self.assertIsNone(routed["review_skill"])
+                self.assertNotIn(
+                    routed["primary_skill"],
+                    {"ai-code-review-refactor", "engineering-artifact-review"},
+                )
             positive_prompt, expected_positive = contrast
             with self.subTest(label=label, contrast="positive"):
                 self.assertEqual(

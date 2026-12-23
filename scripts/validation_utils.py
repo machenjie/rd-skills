@@ -13691,3 +13691,275 @@ def path_is_within(root: Path, candidate: Path) -> bool:
 
 def first_path_part(path_value: str) -> str:
     return path_value.strip("/").split("/", 1)[0]
+
+
+_REVIEW_CLAUSE_SPLIT_RE = re.compile(
+    r"[.;!?。；！？\n]+|\b(?:but|however|whereas|although|yet)\b|但是|不过|而是|而非|但"
+)
+_REVIEW_NEGATOR_EN_RE = re.compile(
+    r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|will\s+not|"
+    r"cannot|can't|without|never|no|not\s+to|skip|avoid)\b"
+)
+_REVIEW_NEGATOR_ZH_RE = re.compile(
+    r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
+)
+_REVIEW_VERB_EN_RE = re.compile(
+    r"(?:^|\b(?:please|kindly|only|solely|just|independently|separately)\s+)"
+    r"(?:review(?:ing)?|audit(?:ing)?)\b"
+    r"|\breview\s+only\b"
+    r"|\b(?:review|audit)\s+(?:the|this|that|a|an|our|my|current|supplied|actual|fixed|only)\b"
+    r"|\b(?:could\s+you|can\s+you|would\s+you|we\s+need\s+to|we\s+should|need\s+to|request(?:ed)?(?:\s+an?)?)\s+"
+    r"(?:(?:please|independently|only)\s+)?(?:review|audit)\b"
+    r"|\b(?:independent|standalone)\s+review\b"
+)
+_REVIEW_NOUN_FRAME_EN_RE = re.compile(
+    r"\b(?:requiring|require|requires|produce|produces|plan|planning|create|creates|"
+    r"update|updates|implement|implements|fix|fixes|for|of)\b[^,.;!?]*$"
+)
+_REVIEW_NOUN_AFTER_EN_RE = re.compile(
+    r"^\s*(?:boundaries|boundary|evidence|documentation|docs|handbook|guide|"
+    r"checklist|criteria|process|workflow|notes|policy|verdict|findings|record|gates?)\b"
+)
+_REVIEW_VERB_ZH_RE = re.compile(r"(?:代码审查|评审|审查|审核|复审|审阅)")
+_REVIEW_NOUN_AFTER_ZH_RE = re.compile(r"^(?:边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告)")
+_REVIEW_DIFF_UNAVAILABLE_RE = re.compile(
+    r"\b(?:no\s+(?:actual\s+)?diff(?:\s+exists)?|"
+    r"(?:the\s+)?(?:actual\s+|current\s+)?diff\s+(?:is\s+)?(?:inaccessible|unavailable|missing|absent)|"
+    r"(?:the\s+)?(?:actual\s+|current\s+)?diff\s+has\s+not\s+been\s+provided|"
+    r"missing\s+(?:actual\s+|current\s+)?diff|"
+    r"without\s+(?:an?\s+)?(?:actual\s+|current\s+)?diff)\b"
+    r"|(?:无|没有|缺少|未提供|无法访问|不可用)\s*(?:实际\s*)?(?:diff|差异)"
+)
+_REVIEW_DIFF_POSITIVE_RE = re.compile(
+    r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|git\s+diff|code\s+diff|"
+    r"changed\s+files?)\b"
+    r"|(?:当前|这个|该|实际)?\s*diff|(?:代码)?(?:差异|改动|变更)"
+)
+_REVIEW_SNAPSHOT_RE = re.compile(
+    r"\b(?:snapshot|fixed[- ]commit|current\s+code)\b|固定快照|固定提交|当前代码快照"
+)
+_REVIEW_DOC_TARGET_RE = re.compile(
+    r"\b(?:documentation|docs|guide|readme|handbook|runbook|release\s+notes?|"
+    r"migration\s+guide|migration\s+docs?)\b|文档|指南|手册"
+)
+_REVIEW_DOC_JUDGMENT_RE = re.compile(
+    r"\b(?:accura(?:cy|te)|correctness|coverage|consisten(?:cy|t)|freshness|stale|drift|"
+    r"against\s+(?:the\s+)?(?:code|implementation|behavior)|claims?)\b"
+    r"|准确性|正确性|一致性|覆盖率|覆盖范围|过期|与代码一致"
+)
+_REVIEW_MIGRATION_RE = re.compile(
+    r"\b(?:supplied\s+migration|migration\s+document(?:ation)?|migration\s+script|"
+    r"database\s+migration|schema\s+migration|column\s+migration|"
+    r"migration\s+that\s+(?:removes?|drops?|alters?))\b|迁移文档|迁移脚本|数据库迁移"
+)
+_REVIEW_ARTIFACT_RE = re.compile(
+    r"\b(?:engineering\s+brief|task\s+plan|acceptance\s+criteria|design\s+doc(?:ument)?|"
+    r"migration\s+plan|brief)\b|工程简报|任务计划|验收标准|验收|设计文档|迁移计划"
+)
+_REVIEW_STALE_ARTIFACT_RE = re.compile(
+    r"\b(?:stale|superseded|currentness\s+is\s+not\s+verified|outdated\s+brief)\b"
+    r"|过期|已取代|未验证新鲜度"
+)
+
+
+_REVIEW_BACKREF_OBJECT_RE = re.compile(
+    r"^(?:(?:the\s+)?(?:it|them|this|that|these|those|anything|above|same)|"
+    r"它|它们|这个|这些|该|此|上述|其|该项|这份|这篇)?$"
+)
+
+
+def _classify_review_target(
+    text: str,
+    *,
+    positive_diff_clause: bool,
+    positive_inspect_diff: bool,
+    diff_unavailable: bool,
+) -> tuple[str, bool]:
+    has_snapshot = bool(_REVIEW_SNAPSHOT_RE.search(text))
+    has_doc_target = bool(_REVIEW_DOC_TARGET_RE.search(text))
+    has_doc_judgment = bool(_REVIEW_DOC_JUDGMENT_RE.search(text))
+    has_migration = bool(_REVIEW_MIGRATION_RE.search(text))
+    has_artifact = bool(_REVIEW_ARTIFACT_RE.search(text))
+
+    if (positive_diff_clause or positive_inspect_diff) and not (
+        has_snapshot and diff_unavailable and not positive_inspect_diff
+    ):
+        return "diff", True
+    if has_snapshot:
+        return "snapshot", False
+    if has_doc_target and has_doc_judgment:
+        return "documentation", False
+    if has_migration:
+        return "migration", False
+    if has_artifact:
+        return "engineering-artifact", False
+    return "none", False
+
+
+def _classify_negated_review_object(obj_text: str) -> str:
+    cleaned = re.sub(
+        r"^(?:the|a|an|any|my|our|their|these|those|this|that)\s+",
+        "",
+        obj_text.strip(" \t\r\n.,;:!?()[]\"'"),
+    ).strip()
+    if not cleaned or _REVIEW_BACKREF_OBJECT_RE.fullmatch(obj_text.strip(" \t\r\n.,;:!?()[]\"'")):
+        return "backref"
+    if _REVIEW_DIFF_POSITIVE_RE.search(_REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", cleaned)):
+        return "diff"
+    if _REVIEW_SNAPSHOT_RE.search(cleaned):
+        return "snapshot"
+    if _REVIEW_DOC_TARGET_RE.search(cleaned):
+        return "documentation"
+    if _REVIEW_MIGRATION_RE.search(cleaned):
+        return "migration"
+    if _REVIEW_ARTIFACT_RE.search(cleaned):
+        return "engineering-artifact"
+    return "other-explicit"
+
+
+def review_request_intent(prompt: str) -> dict[str, Any]:
+    """Classify explicit review intent, clause-local negation, and review target."""
+
+    text = " ".join(prompt.casefold().split())
+    if not text:
+        return {
+            "requested": False,
+            "negated": False,
+            "target": "none",
+            "diff_requested": False,
+            "diff_unavailable": False,
+            "stale_or_unverified_artifact": False,
+        }
+
+    clauses = [
+        clause.strip()
+        for clause in _REVIEW_CLAUSE_SPLIT_RE.split(text)
+        if clause.strip()
+    ]
+    positive_review = False
+    negated_object_kinds: list[str] = []
+    positive_subclauses: list[str] = []
+    positive_diff_clause = False
+    positive_inspect_diff = False
+
+    for clause in clauses:
+        # Check sub-clauses split by commas when evaluating local negation.
+        subclauses = [
+            part.strip()
+            for part in re.split(r"[,，]+", clause)
+            if part.strip()
+        ]
+        for sub in subclauses:
+            # Explicit suffix negation ("review is not requested / forbidden / out of scope")
+            suffix_neg = re.search(
+                r"\b(?:review|audit)\s+is\s+(?:not\s+requested|forbidden|out\s+of\s+scope)\b",
+                sub,
+            )
+            if suffix_neg:
+                negated_object_kinds.append(
+                    _classify_negated_review_object(sub[: suffix_neg.start()])
+                )
+                continue
+            # English negator + review/audit anywhere in the sub-clause
+            neg_en = re.search(
+                r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|will\s+not|"
+                r"cannot|can't|without|never|no|not\s+to|skip|avoid)\b"
+                r"([^,.;!?]{0,60})\b(?:review(?:ing)?|audit(?:ing)?)\b(.*)",
+                sub,
+            )
+            neg_zh = re.search(
+                r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
+                r"([^,，.;!?。；！？]{0,16})(?:独立|代码)?(?:评审|审查|审核|复审|审阅)(.*)",
+                sub,
+            )
+            if neg_en or neg_zh:
+                match = neg_en or neg_zh
+                assert match is not None
+                obj_tail = match.group(2).strip()
+                obj_mid = match.group(1).strip()
+                neg_obj = obj_tail if obj_tail else obj_mid
+                negated_object_kinds.append(_classify_negated_review_object(neg_obj))
+                continue
+
+            sub_is_positive_review = False
+            # Positive English review verb
+            for match in _REVIEW_VERB_EN_RE.finditer(sub):
+                prefix = sub[: match.start()].strip()
+                suffix = sub[match.end() :]
+                if _REVIEW_NOUN_AFTER_EN_RE.search(suffix):
+                    continue
+                if prefix and _REVIEW_NOUN_FRAME_EN_RE.search(prefix):
+                    continue
+                if prefix and _REVIEW_NEGATOR_EN_RE.search(prefix):
+                    negated_object_kinds.append(_classify_negated_review_object(suffix))
+                    continue
+                positive_review = True
+                sub_is_positive_review = True
+                break
+
+            # Positive Chinese review verb
+            for match in _REVIEW_VERB_ZH_RE.finditer(sub):
+                prefix = sub[: match.start()].strip()
+                suffix = sub[match.end() :]
+                if _REVIEW_NOUN_AFTER_ZH_RE.search(suffix):
+                    continue
+                if prefix and _REVIEW_NEGATOR_ZH_RE.search(prefix):
+                    negated_object_kinds.append(_classify_negated_review_object(suffix))
+                    continue
+                positive_review = True
+                sub_is_positive_review = True
+                break
+
+            # "Inspect the current diff" (e.g. USAGE Review only)
+            if re.search(
+                r"\binspect\s+(?:the|this)\s+(?:current|actual)\s+diff\b",
+                sub,
+            ) and not _REVIEW_NEGATOR_EN_RE.search(sub):
+                positive_inspect_diff = True
+                positive_subclauses.append(sub)
+            else:
+                positive_subclauses.append(sub)
+
+            # Track positive diff target mention (excluding diff-unavailable disclaimers)
+            cleaned_sub = _REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", sub)
+            if _REVIEW_DIFF_POSITIVE_RE.search(cleaned_sub) and (
+                sub_is_positive_review or positive_inspect_diff or not _REVIEW_NEGATOR_EN_RE.search(sub)
+            ):
+                positive_diff_clause = True
+
+    diff_unavailable = bool(_REVIEW_DIFF_UNAVAILABLE_RE.search(text))
+    positive_scope = " ; ".join(positive_subclauses)
+    stale_artifact = bool(_REVIEW_STALE_ARTIFACT_RE.search(positive_scope or text))
+
+    target = "none"
+    diff_requested = False
+    requested = False
+
+    if positive_review:
+        provisional_target, provisional_diff = _classify_review_target(
+            positive_scope,
+            positive_diff_clause=positive_diff_clause,
+            positive_inspect_diff=positive_inspect_diff,
+            diff_unavailable=diff_unavailable,
+        )
+        # A negated clause cancels positive review only when it has no object /
+        # back-reference, or targets the same class as the positive clause.
+        cancelled = any(
+            kind == "backref" or kind == provisional_target
+            for kind in negated_object_kinds
+        )
+        if not cancelled:
+            requested = True
+            target = provisional_target
+            diff_requested = provisional_diff
+
+    negated = bool(negated_object_kinds) and not requested
+
+    return {
+        "requested": requested,
+        "negated": negated,
+        "target": target,
+        "diff_requested": diff_requested,
+        "diff_unavailable": diff_unavailable,
+        "stale_or_unverified_artifact": stale_artifact,
+    }

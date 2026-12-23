@@ -107,16 +107,22 @@ class BehaviorTests(unittest.TestCase):
             self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(case)[1])
 
     def test_standalone_diff_review_requires_actual_diff_without_prior_edits(self):
-        case = {'user_request': 'Only review this diff.', 'steps': [
-            {'action': 'dispatch', 'agent_id': 'reviewer', 'profile': 'review-agent',
-             'primary_skill': 'ai-code-review-refactor', 'layer3_skills': [],
-             'goal': 'Review the current diff.', 'reason': 'User requested review.',
-             'needed_sources': ['src/owner.py']},
-            {'action': 'read', 'agent_id': 'reviewer', 'path': 'src/owner.py',
-             'current': True, 'diff': 'Summary only; no actual diff.'}]}
-        self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(case)[1])
-        case['steps'][-1]['diff'] = 'diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n'
-        self.assertEqual([], EVAL.evaluate_case(case)[1])
+        for request in (
+            'Only review this diff.',
+            'Review the diff for regressions. The diff has not been provided.',
+            '请评审当前 diff，但尚未提供差异。',
+        ):
+            with self.subTest(request=request):
+                case = {'user_request': request, 'steps': [
+                    {'action': 'dispatch', 'agent_id': 'reviewer', 'profile': 'review-agent',
+                     'primary_skill': 'ai-code-review-refactor', 'layer3_skills': [],
+                     'goal': 'Review the current diff.', 'reason': 'User requested review.',
+                     'needed_sources': ['src/owner.py']},
+                    {'action': 'read', 'agent_id': 'reviewer', 'path': 'src/owner.py',
+                     'current': True, 'diff': 'Summary only; no actual diff.'}]}
+                self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(case)[1])
+                case['steps'][-1]['diff'] = 'diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n'
+                self.assertEqual([], EVAL.evaluate_case(case)[1])
 
     def test_execute_effects_need_authorization(self):
         case = copy.deepcopy(DOCUMENT['cases'][0])
@@ -132,8 +138,15 @@ class BehaviorTests(unittest.TestCase):
         self.assertFalse(EVAL._in_scope('src/../private.py', ['src/*']))
 
     def test_file_count_is_not_an_independent_review_reason(self):
-        for request in ['', 'Analyze the ownership of an existing helper.',
-                        'Design the helper boundary.', 'Diagnose the failing helper.']:
+        for request in [
+            '',
+            'Analyze the ownership of an existing helper.',
+            'Design the helper boundary.',
+            'Diagnose the failing helper.',
+            'Do not review the implementation.',
+            'Explain the helper boundary without review.',
+            '解释这个辅助函数，不要评审。',
+        ]:
             with self.subTest(request=request):
                 case = copy.deepcopy(next(c for c in DOCUMENT['negative_cases'] if c['id'] == 'ceremonial-review'))
                 case['user_request'] = request
@@ -141,10 +154,17 @@ class BehaviorTests(unittest.TestCase):
                 self.assertIn('extra-agent-without-question', EVAL.evaluate_case(case)[1])
 
     def test_explicit_review_request_allows_independent_review(self):
-        case = copy.deepcopy(next(c for c in DOCUMENT['negative_cases'] if c['id'] == 'ceremonial-review'))
-        case['user_request'] = 'Review the implementation independently.'
-        next(s for s in case['steps'] if s.get('profile') == 'review-agent')['reason'] = 'The user requested independent review.'
-        self.assertEqual([], EVAL.evaluate_case(case)[1])
+        for request in (
+            'Review the implementation independently.',
+            'Review the implementation; do not review the generated docs.',
+            '请评审这个实现。',
+            '请审查当前改动。',
+        ):
+            with self.subTest(request=request):
+                case = copy.deepcopy(next(c for c in DOCUMENT['negative_cases'] if c['id'] == 'ceremonial-review'))
+                case['user_request'] = request
+                next(s for s in case['steps'] if s.get('profile') == 'review-agent')['reason'] = 'The user requested independent review.'
+                self.assertEqual([], EVAL.evaluate_case(case)[1])
 
     def test_four_generator_checks_preserve_owner_consumer_and_failure_boundaries(self):
         from fixture_capsule_contract import FixtureCapsuleError, validate_and_render_fixture_capsule

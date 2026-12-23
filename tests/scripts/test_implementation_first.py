@@ -23,6 +23,47 @@ class ImplementationFirstTests(unittest.TestCase):
         self.assertEqual('task-agent', result['start_profile'])
         self.assertEqual('backend-change-builder', result['primary_skill'])
         self.assertIsNone(result['review_skill'])
+        for label, prompt, allowed_primary, forbidden_primary in (
+            (
+                'readme-duplicate-order-without-skill-name',
+                'Fix the duplicate order creation on payment retries. Preserve the callback response and add a regression test.',
+                {'backend-change-builder'},
+                {'quality-test-gate'},
+            ),
+            (
+                'impl-with-accompanying-unit-tests-en',
+                'Implement the accepted backend service business-rule change and add accompanying unit tests.',
+                {'backend-change-builder'},
+                {'quality-test-gate'},
+            ),
+            (
+                'impl-with-accompanying-tests-zh',
+                '修复支付重试导致的重复下单并补充回归测试。',
+                {'backend-change-builder'},
+                {'quality-test-gate'},
+            ),
+            (
+                'standalone-tests-en',
+                'Add standalone regression tests and validation fixtures for the payment retry flow.',
+                {'quality-test-gate'},
+                {'backend-change-builder'},
+            ),
+            (
+                'standalone-tests-zh',
+                '为支付重试流程补充独立的回归测试。',
+                {'quality-test-gate'},
+                {'backend-change-builder'},
+            ),
+        ):
+            with self.subTest(case=label):
+                routed = selected(prompt)
+                self.assertEqual('task-agent', routed['start_profile'])
+                self.assertIn(routed['primary_skill'], allowed_primary)
+                self.assertNotIn(routed['primary_skill'], forbidden_primary)
+                self.assertIsNone(routed['review_skill'])
+        with self.subTest(case='zh-domain-noun-negative-control'):
+            routed = selected('修复支付页面文案并补充回归测试。')
+            self.assertNotIn(routed['primary_skill'], {'backend-change-builder', 'quality-test-gate'})
 
     def test_local_change_does_not_acquire_concurrency_protocol(self):
         result = selected('Fix the backend service method handling invalid input. Its single owner is serialized; concurrency and transaction behavior remain unchanged.')

@@ -547,6 +547,30 @@ class ValidationUtilsDependencyBoundaryTests(unittest.TestCase):
                 with self.assertRaises(FileNotFoundError):
                     module.load_yaml_file(path)
 
+    def test_pyyaml_and_fallback_parser_agree_on_routing_and_registry_yaml(self) -> None:
+        try:
+            import yaml
+        except Exception:
+            self.skipTest("PyYAML is not installed")
+        import validation_utils as vu
+
+        repo_root = Path(__file__).resolve().parents[2]
+        yaml_paths = sorted(
+            [
+                *(repo_root / "evals" / "capability-coverage").glob("*.yaml"),
+                *(repo_root / "evals" / "routing").glob("*.yaml"),
+                *(repo_root / "src" / "registry").glob("*.yaml"),
+            ]
+        )
+        self.assertTrue(yaml_paths)
+        for path in yaml_paths:
+            rel = path.relative_to(repo_root).as_posix()
+            with self.subTest(path=rel):
+                text = path.read_text(encoding="utf-8")
+                pyyaml_data = yaml.safe_load(text)
+                fallback_data = vu._simple_yaml_load(text)
+                self.assertEqual(pyyaml_data, fallback_data)
+
     def test_reference_conditions_preserve_owner_specific_errors_after_reuse(self) -> None:
         with _module_without_tiktoken() as (module, _):
             entries = [{

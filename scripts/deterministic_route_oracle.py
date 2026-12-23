@@ -26,10 +26,13 @@ from validation_utils import (
     load_yaml_file,
     professional_automatic_routing_authority,
     professional_routing_authority,
+    review_request_intent,
     validate_main_assignment,
     validate_main_execution,
     validate_route_decision,
 )
+
+_review_request_intent = review_request_intent
 
 _canonical_foundation_runtime_matcher_authority = (
     foundation_runtime_matcher_authority
@@ -8701,7 +8704,8 @@ def _test_actions_support_production_change(task: _TaskActionParse) -> bool:
     for action in test_actions:
         text = task.normalized_text[slice(*objects[action.action_id].span.normalized)]
         proof = re.fullmatch(
-            r"(?:(?:a|the|required|necessary)\s+)*(?:regression tests?|test proof)"
+            r"(?:(?:a|the|required|necessary|accompanying)\s+)*"
+            r"(?:(?:regression|unit)\s+tests?|test proof)"
             r"(?P<referent>\s+for (?:this|the) (?:fix|change|repair))?",
             text,
         )
@@ -8711,11 +8715,76 @@ def _test_actions_support_production_change(task: _TaskActionParse) -> bool:
         # sentence boundary; standalone or differently targeted tests do not.
         if proof.group("referent") is not None:
             continue
-        if (action.statement_id != changed[0].statement_id
-                or action.coordinator_span is None
-                or task.normalized_text[slice(*action.coordinator_span.normalized)] != "and"):
+        coord = (
+            task.normalized_text[slice(*action.coordinator_span.normalized)].strip()
+            if action.coordinator_span is not None
+            else None
+        )
+        if coord in {"then", "to"}:
+            return False
+        if action.statement_id == changed[0].statement_id:
+            if coord != "and":
+                return False
+        elif coord not in {None, "and"}:
             return False
     return True
+
+
+def _semantic_duplicate_retry_side_effect(text: str) -> bool:
+    """Recognize non-unchanged duplicate side-effect/retry behavior without literal pinning."""
+
+    if re.search(
+        r"\b(?:duplicate|retry|retries|replay|idempotenc\w*)\b[^.;!?]{0,80}"
+        r"\b(?:is|are|remain|remains)\s+unchanged\b",
+        text,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\bduplicate\b[^.;!?]{0,60}\b(?:retr(?:y|ies)|replay|callback|delivery)\b"
+            r"|\b(?:retr(?:y|ies)|replay|duplicate\s+delivery)\b[^.;!?]{0,60}"
+            r"\b(?:duplicate|same\s+\w+\s+twice|occur\s+twice)\b",
+            text,
+        )
+    )
+
+
+def _semantic_duplicate_retry_side_effect_zh(text: str) -> bool:
+    """Chinese mirror of _semantic_duplicate_retry_side_effect without domain nouns."""
+
+    if re.search(r"(?:重复|重试|重放|投递|幂等)[^，。；！？.;!?]{0,16}(?:保持)?不变", text):
+        return False
+    return bool(
+        re.search(
+            r"重复[^，。；！？.;!?]{0,12}(?:重试|重放|回调|投递)|"
+            r"(?:重试|重放|回调|投递)[^，。；！？.;!?]{0,12}重复",
+            text,
+        )
+    )
+
+
+def _backend_family_anti(value: str, effect_value: str) -> bool:
+    """Shared anti-trigger predicate for automatic backend implementation ownership."""
+
+    return (
+        bool(re.search(r"\bfrontend\s+only\b", value))
+        or "source only" in value
+        or "source inspection" in value
+        or bool(
+            re.search(
+                r"\b(?:backend|service|worker)\b[^.;!?]{0,100}"
+                r"\bbehavior\b[^.;!?]{0,40}\bunchanged\b",
+                effect_value,
+            )
+        )
+        or "retry idempotency" in value
+        or bool(
+            re.search(
+                r"\bpure\s+backend\b[^.;!?]{0,80}\bregression\s+test\b",
+                value,
+            )
+        )
+    )
 
 
 def _task_action_matches(scope: str) -> tuple[re.Match[str], ...]:
@@ -9101,9 +9170,7 @@ def _classify_professional_families(
             "without editing anything",
         )
     )
-    review_only = value.startswith("review ") or bool(
-        re.search(r"\bindependent\s+review\b", value)
-    )
+    review_only = _review_request_intent(value)["requested"]
     results: list[dict[str, Any]] = []
 
     def add(
@@ -9158,25 +9225,7 @@ def _classify_professional_families(
     add(
         "backend",
         backend_subject,
-        anti=(
-            bool(re.search(r"\bfrontend\s+only\b", value))
-            or "source only" in value
-            or "source inspection" in value
-            or bool(
-                re.search(
-                    r"\b(?:backend|service|worker)\b[^.;!?]{0,100}"
-                    r"\bbehavior\b[^.;!?]{0,40}\bunchanged\b",
-                    effect_value,
-                )
-            )
-            or "retry idempotency" in value
-            or bool(
-                re.search(
-                    r"\bpure\s+backend\b[^.;!?]{0,80}\bregression\s+test\b",
-                    value,
-                )
-            )
-        ),
+        anti=_backend_family_anti(value, effect_value),
         evidence=("backend-surface",),
     )
     frontend_subject = any(
@@ -9432,10 +9481,7 @@ def _classify_professional_families(
         ),
         anti=(
             "already fresh and complete" in value
-            or (
-                bool(results)
-                and _test_actions_support_production_change(parsed.task_actions)
-            )
+            or _test_actions_support_production_change(parsed.task_actions)
         ),
         evidence=("behavior-proof-surface",),
     )
@@ -10694,13 +10740,14 @@ def _review_stage_evidence(
 ) -> list[str]:
     """Return explicit review-stage evidence for the T2C closed surfaces."""
 
-    if "review the actual diff" in value:
+    intent = _review_request_intent(value)
+    if not intent["requested"]:
+        return []
+    if intent["target"] == "diff":
         return ["actual-diff-review"]
-    if value.startswith(("audit ", "review ")) and any(
-        signal in value for signal in ("snapshot", "fixed commit", "current code")
-    ):
+    if intent["target"] == "snapshot":
         return ["bounded-snapshot-audit"]
-    if value.startswith("review ") and (
+    if intent["target"] == "none" and (
         "regression test" in value or has_material_risk
     ):
         return [
@@ -14251,12 +14298,21 @@ def _route_impl(
     """Run one complete deterministic route and validate its Core projection."""
 
     validated_main = _validated_main_execution_copy(main_execution)
+    review_intent = _review_request_intent(prompt)
     # User-requested artifact review selects expertise without a digest protocol.
     artifact_review_request = (
         "explicit-artifact-review"
-        if re.search(r"\breview\b", prompt, re.I)
-        and re.search(r"\b(?:engineering brief|architecture|design|plan)\b", prompt, re.I)
-        and not re.search(r"\b(?:do not|without|no)\s+(?:independent\s+)?review\b", prompt, re.I)
+        if review_intent["requested"]
+        and (
+            review_intent["target"] == "engineering-artifact"
+            or bool(
+                re.search(
+                    r"\b(?:engineering brief|architecture|design|plan)\b",
+                    prompt,
+                    re.I,
+                )
+            )
+        )
         else None
     )
     winner_trace: list[dict[str, Any]] = []
@@ -14402,10 +14458,7 @@ def _route_impl(
     )
     audit_review_task = (
         audit_integrity_subject
-        and (
-            text.startswith("review ")
-            or "review the actual diff" in text
-        )
+        and review_intent["requested"]
     )
     audit_analysis_conflict = (
         action_intent["implementation"]
@@ -14683,6 +14736,81 @@ def _route_impl(
                 ],
             }
         )
+    if (
+        not classified_families
+        and action_intent["implementation"]
+        and not action_intent["implementation_ambiguous"]
+        and not action_intent["preparation"]
+        and not review_intent["requested"]
+        and not _backend_family_anti(text, text)
+        and _semantic_duplicate_retry_side_effect(text)
+        and not any(
+            signal in text
+            for signal in (
+                "browser frontend",
+                "frontend component",
+                "installed app",
+                "installed client",
+                "external integration",
+                "payment provider callback",
+            )
+        )
+    ):
+        classified_families.append(
+            {
+                "routing_family": "backend",
+                "match_evidence": [
+                    "backend-surface",
+                    "explicit-implementation-action",
+                    "repeated-side-effect-retry-fix",
+                ],
+            }
+        )
+    if (
+        not classified_families
+        and not review_intent["requested"]
+        and not action_intent["analysis"]
+        and not action_intent["preparation"]
+    ):
+        zh_impl_verb = bool(re.search(r"(?:修复|实现|修改|改造)", text))
+        zh_backend_surface = bool(
+            re.search(r"(?:后端|服务端|服务器|服务实现|\bworker\b|\bdaemon\b)", text)
+        ) or _semantic_duplicate_retry_side_effect_zh(text)
+        zh_standalone_test = bool(
+            re.search(
+                r"(?:独立|单独|仅|只)[^，。；！？.;!?]{0,12}(?:回归测试|单元测试|测试|验证)",
+                text,
+            )
+        )
+        zh_subordinate_proof = bool(
+            re.search(r"(?:补充|添加|增加)[^，。；！？.;!?]{0,8}(?:回归测试|单元测试|测试)", text)
+        ) and not zh_standalone_test
+        if zh_standalone_test and not (zh_impl_verb and zh_backend_surface):
+            classified_families.append(
+                {
+                    "routing_family": "test-validation",
+                    "match_evidence": [
+                        "behavior-proof-surface",
+                        "effect-changed",
+                        "explicit-implementation-action",
+                    ],
+                }
+            )
+        elif (
+            zh_impl_verb
+            and zh_backend_surface
+            and not _backend_family_anti(text, text)
+            and (zh_subordinate_proof or not zh_standalone_test)
+        ):
+            classified_families.append(
+                {
+                    "routing_family": "backend",
+                    "match_evidence": [
+                        "backend-surface",
+                        "explicit-implementation-action",
+                    ],
+                }
+            )
     if (
         "multiple dependent tasks" in text
         and len(classified_families) < 2
@@ -15734,7 +15862,11 @@ def _route_impl(
     contradicted_repair = all(
         signal in text for signal in ("repair repeats", "contradicted", "evidence")
     )
-    if "review the actual diff" in text and (failed_twice or contradicted_repair):
+    if (
+        review_intent["requested"]
+        and review_intent["target"] == "diff"
+        and (failed_twice or contradicted_repair)
+    ):
         add_foundation_selector(
             selector_review_repeat_failure,
             "direct",
@@ -15742,7 +15874,7 @@ def _route_impl(
             stage="review",
             precedence_class="review-risk",
         )
-    if "review the actual diff" in text:
+    if review_intent["requested"] and review_intent["target"] == "diff":
         refactoring_state = structure_states["refactoring"]
         placement_state = structure_states["owner-placement"]
         minimality_state = structure_states["minimality"]
@@ -15891,17 +16023,29 @@ def _route_impl(
             and structure_states["pattern"] != EFFECT_CHANGED
         )
     )
-    if documentation_change:
+    documentation_review = (
+        review_intent["requested"]
+        and review_intent["target"] == "documentation"
+    )
+    if documentation_review or (
+        documentation_change and not review_intent["requested"]
+    ):
         add_candidate(
             "direct",
-            "task-agent",
+            "review-agent" if documentation_review else "task-agent",
             "change-documentation-gate",
             authority_documentation_foundations,
             "change-documentation-gate",
             rule_id="documentation-only-change",
-            stage="documentation",
-            precedence_class="non-runtime-change",
-            match_evidence=["documentation-change", "runtime-behavior-unchanged"],
+            stage="review" if documentation_review else "documentation",
+            precedence_class=(
+                "review-risk" if documentation_review else "non-runtime-change"
+            ),
+            match_evidence=(
+                ["documentation-accuracy-review"]
+                if documentation_review
+                else ["documentation-change", "runtime-behavior-unchanged"]
+            ),
         )
     if structure_states["refactoring"] == EFFECT_CHANGED:
         if _fixed_refactoring_destination(text):
@@ -16089,7 +16233,11 @@ def _route_impl(
             precedence_class="task-decomposition",
             match_evidence=["multiple-dependent-tasks"],
         )
-    if any(
+    migration_review = (
+        review_intent["requested"]
+        and review_intent["target"] == "migration"
+    )
+    if migration_review or any(
         signal in text
         for signal in (
             "production apply",
@@ -16099,10 +16247,12 @@ def _route_impl(
     ):
         add_foundation_selector(
             selector_production_release,
-            "analyzed",
-            "analysis-agent",
-            stage="release",
-            precedence_class="production-boundary",
+            "direct" if migration_review else "analyzed",
+            "review-agent" if migration_review else "analysis-agent",
+            stage="review" if migration_review else "release",
+            precedence_class=(
+                "review-risk" if migration_review else "production-boundary"
+            ),
         )
     repository_tooling_change = any(
         signal in text
@@ -17184,7 +17334,7 @@ def _route_impl(
             stage="domain", precedence_class="domain-model",
             match_evidence=["monetary-invariant-analysis"],
         )
-    if "migration documentation" in text:
+    if "migration documentation" in text and not review_intent["requested"]:
         add_candidate(
             "direct",
             "task-agent",
@@ -17196,7 +17346,14 @@ def _route_impl(
             precedence_class="non-runtime-change",
             match_evidence=["migration-documentation"],
         )
-    if "engineering brief and task plan" in text:
+    if (
+        review_intent["requested"]
+        and review_intent["target"] == "engineering-artifact"
+        and not review_intent["stale_or_unverified_artifact"]
+        and "material architecture critical path" not in text
+        and not technology_stack_risk
+        and not major_module_review
+    ):
         add_candidate(
             "direct",
             "review-agent",
@@ -17206,7 +17363,11 @@ def _route_impl(
             rule_id="engineering-artifact-review",
             stage="review",
             precedence_class="artifact-review",
-            match_evidence=["engineering-brief", "task-plan"],
+            match_evidence=(
+                ["engineering-brief", "task-plan"]
+                if ("engineering brief" in text and "task plan" in text)
+                else ["engineering-artifact-review"]
+            ),
         )
     if (
         (

@@ -62,11 +62,50 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual('fail', EVAL.evaluate_decision_document({'cases': [case]})['status'])
         case['required_skills'] = ['code-review']
         self.assertEqual('pass', EVAL.evaluate_decision_document({'cases': [case]})['status'])
+        for label, prompt, expected, required, excluded in (
+            (
+                'usage-review-only-diff',
+                'Review only. Do not edit files. Inspect the current diff and every changed file for correctness.',
+                {'start_profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor'},
+                ['code-review'],
+                ['engineering-change-analysis'],
+            ),
+            (
+                'zh-diff-review',
+                '请评审当前 diff 的正确性与兼容性。',
+                {'start_profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor'},
+                ['code-review'],
+                ['engineering-change-analysis'],
+            ),
+            (
+                'readme-dup-order-fix',
+                'Fix the duplicate order creation on payment retries. Preserve the callback response and add a regression test.',
+                {'start_profile': 'task-agent', 'primary_skill': 'backend-change-builder'},
+                [],
+                ['quality-test-gate'],
+            ),
+        ):
+            with self.subTest(case=label):
+                payload = {
+                    'id': label,
+                    'prompt': prompt,
+                    'expected': expected,
+                    'required_skills': required,
+                    'excluded_skills': excluded,
+                }
+                self.assertEqual('pass', EVAL.evaluate_decision_document({'cases': [payload]})['status'])
 
     def test_excluded_expertise_is_checked(self):
         case = {'id': 'excluded', 'prompt': 'Review the actual diff.',
                 'expected': {'start_profile': 'review-agent'}, 'excluded_skills': ['code-review']}
         self.assertEqual('fail', EVAL.evaluate_decision_document({'cases': [case]})['status'])
+        negated = {
+            'id': 'negated-review',
+            'prompt': 'Explain the engineering brief and task plan; do not review them.',
+            'expected': {'start_profile': 'analysis-agent'},
+            'excluded_skills': ['engineering-artifact-review', 'ai-code-review-refactor'],
+        }
+        self.assertEqual('pass', EVAL.evaluate_decision_document({'cases': [negated]})['status'])
 
 
 if __name__ == '__main__':

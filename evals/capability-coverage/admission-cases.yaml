@@ -1026,7 +1026,7 @@ cases:
     layer: professional
     skill: acceptance-criteria-builder
     case_kind: multitask
-    prompt: Plan multiple dependent tasks: resolve vague acceptance and unspecified failure behavior for the backend API change, then implement the resulting accepted backend API change in a separately owned task.
+    prompt: "Plan multiple dependent tasks: resolve vague acceptance and unspecified failure behavior for the backend API change, then implement the resulting accepted backend API change in a separately owned task."
     expected: {selected: false, primary_skill: engineering-change-analysis}
 
   - id: capcov-admission-prof-ai-code-review-refactor-selected
@@ -1055,7 +1055,7 @@ cases:
     layer: professional
     skill: ai-code-review-refactor
     case_kind: multitask
-    prompt: Create an explicit task DAG from the accepted engineering brief for two separate independently owned tasks: documentation delivery and actual-diff review.
+    prompt: "Create an explicit task DAG from the accepted engineering brief for two separate independently owned tasks: documentation delivery and actual-diff review."
     expected: {selected: false, primary_skill: task-dag-planner}
 
   - id: capcov-admission-prof-backend-change-builder-selected

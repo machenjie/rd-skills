@@ -14,7 +14,12 @@ from pathlib import Path
 from typing import Any
 
 from fixture_capsule_contract import FixtureCapsuleError, validate_and_render_fixture_capsule
-from validation_utils import _target_in_task_scope, report_output_paths, unified_diff_paths
+from validation_utils import (
+    _target_in_task_scope,
+    report_output_paths,
+    review_request_intent,
+    unified_diff_paths,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "evals/agent-light-trajectories/cases.yaml"
@@ -175,8 +180,13 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 ):
                     errors.append("routing-reader-outside-assets")
         if profile in {"analysis-agent", "review-agent"}:
-            request_pattern = r"\breview\b" if profile == "review-agent" else r"\b(analy[sz]e|design|diagnose)\b"
-            requested = bool(re.search(request_pattern, case.get("user_request", ""), re.I))
+            user_request = case.get("user_request", "")
+            if profile == "review-agent":
+                requested = review_request_intent(user_request)["requested"]
+            else:
+                requested = bool(
+                    re.search(r"\b(analy[sz]e|design|diagnose)\b", user_request, re.I)
+                )
             question = any(s.get("action") == "question" and s.get("changes_implementation")
                            and s.get("evidence") for s in steps[:index])
             if not dispatch.get("reason") or not (requested or question or asset_read):
@@ -195,7 +205,12 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 if (s.get("action") == "read" and s.get("current") is True
                         and s.get("agent_id") == dispatch.get("agent_id")):
                     diff_paths.update(unified_diff_paths(s.get("diff")) or [])
-            diff_requested = bool(re.search(r"\bdiff\b", case.get("user_request", "") + " " + dispatch.get("goal", ""), re.I))
+            req_intent = review_request_intent(case.get("user_request", ""))
+            goal_intent = review_request_intent(dispatch.get("goal", ""))
+            diff_requested = (
+                req_intent["diff_requested"]
+                or goal_intent["diff_requested"]
+            )
             if not changed <= diff_paths or diff_requested and not diff_paths:
                 errors.append("review-missing-actual-diff")
             if not diff_paths <= observed:
