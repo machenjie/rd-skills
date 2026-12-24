@@ -45,7 +45,15 @@ _ORACLE_REVIEW_VERB_EXTRA_RE = re.compile(
 )
 _ORACLE_REVIEW_NEG_ZH_MIXED_RE = re.compile(
     r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
-    r"[^,，.;!?。；！？]{0,16}(?:做\s*)?(?:review(?:ing)?|audit(?:ing)?|审计)"
+    r"([^,，.;!?。；！？]{0,16})(?:review(?:ing)?|audit(?:ing)?|审计)(.*)"
+)
+_ORACLE_REVIEW_NEG_EN_MIXED_RE = re.compile(
+    r"\b(?:do\s+not|don't|dont|must\s+not|without|never|no|skip|avoid)\b"
+    r"([^,.;!?]{0,40})\b(?:review(?:ing)?|audit(?:ing)?)\b(.*)"
+)
+_ORACLE_REVIEW_BACKREF_RE = re.compile(
+    r"^(?:(?:the\s+)?(?:it|them|this|that|these|those|anything|above|same)|"
+    r"它|它们|这个|这些|该|此|上述|其|该项|这份|这篇)?$"
 )
 _ORACLE_REVIEW_PR_TARGET_RE = re.compile(
     r"(?:\b(?:this|the|that|current)?\s*(?:pr|pull\s+request|mr|merge\s+request)\b"
@@ -77,6 +85,36 @@ _ORACLE_REVIEW_DOC_JUDGMENT_EXTRA_RE = re.compile(
 )
 
 
+def _oracle_classify_negated_review_object(obj_text: str) -> str:
+    """Classify the target object of a negated review sub-clause."""
+
+    stripped = obj_text.strip(" \t\r\n.,;:!?()[]\"'，。；！？")
+    cleaned = re.sub(
+        r"^(?:(?:the|a|an|any|my|our|their|these|those|this|that)\s+|"
+        r"(?:做|进行|开展|执行|独立|单独)\s*)+",
+        "",
+        stripped,
+    ).strip()
+    if not cleaned or _ORACLE_REVIEW_BACKREF_RE.fullmatch(cleaned):
+        return "backref"
+    if _ORACLE_REVIEW_MIGRATION_RISK_RE.search(cleaned):
+        return "migration"
+    if _ORACLE_REVIEW_PR_TARGET_RE.search(cleaned) or re.search(
+        r"\b(?:diff|code|patch|changes?)\b|代码|改动|变更|差异", cleaned
+    ):
+        return "diff"
+    if _ORACLE_REVIEW_SNAPSHOT_EXTRA_RE.search(cleaned):
+        return "snapshot"
+    if _ORACLE_REVIEW_MIGRATION_DOC_RE.search(cleaned) or re.search(
+        r"\b(?:documentation|docs|guide|readme|handbook|runbook)\b|文档|指南|手册",
+        cleaned,
+    ):
+        return "documentation"
+    if _ORACLE_REVIEW_ARTIFACT_EXTRA_RE.search(cleaned):
+        return "engineering-artifact"
+    return "other-explicit"
+
+
 def _review_request_intent(prompt: str) -> dict[str, Any]:
     """Delegate to validation_utils.review_request_intent with bilingual/PR/snapshot/doc-only alignment."""
 
@@ -88,15 +126,20 @@ def _review_request_intent(prompt: str) -> dict[str, Any]:
     clauses = [c.strip() for c in _ORACLE_REVIEW_CLAUSE_SPLIT_RE.split(text) if c.strip()]
     pos_subs: list[str] = []
     extra_positive = False
-    extra_negated = False
+    extra_negated_kinds: list[str] = []
     for clause in clauses:
         for sub in (p.strip() for p in re.split(r"[,，]+", clause) if p.strip()):
-            if _ORACLE_REVIEW_NEG_ZH_MIXED_RE.search(sub) or re.search(
-                r"\b(?:do\s+not|don't|dont|must\s+not|without|never|no|skip|avoid)\b"
-                r"[^,.;!?]{0,40}\b(?:review(?:ing)?|audit(?:ing)?)\b",
-                sub,
-            ):
-                extra_negated = True
+            neg_match = _ORACLE_REVIEW_NEG_ZH_MIXED_RE.search(
+                sub
+            ) or _ORACLE_REVIEW_NEG_EN_MIXED_RE.search(sub)
+            if neg_match is not None:
+                obj_tail = neg_match.group(2).strip()
+                obj_mid = neg_match.group(1).strip()
+                extra_negated_kinds.append(
+                    _oracle_classify_negated_review_object(
+                        obj_tail if obj_tail else obj_mid
+                    )
+                )
                 continue
             if _ORACLE_REVIEW_VERB_EXTRA_RE.search(sub) and not re.search(
                 r"\b(?:review|audit)\s+(?:feedback|comments?)\b", sub
@@ -105,13 +148,10 @@ def _review_request_intent(prompt: str) -> dict[str, Any]:
             pos_subs.append(sub)
 
     pos_scope = " ; ".join(pos_subs)
-    if extra_negated and not base["requested"] and not extra_positive:
+    if extra_negated_kinds and not base["requested"] and not extra_positive:
         base["negated"] = True
         return base
-    if extra_negated and extra_positive and not base["requested"]:
-        # Mixed clause where review itself was explicitly forbidden
-        return {**base, "requested": False, "negated": True, "target": "none", "diff_requested": False}
-    if base["negated"] and not base["requested"]:
+    if base["negated"] and not base["requested"] and not extra_positive:
         return base
 
     requested = bool(base["requested"] or extra_positive)
@@ -152,9 +192,22 @@ def _review_request_intent(prompt: str) -> dict[str, Any]:
         target = "documentation"
         diff_requested = False
 
+    if extra_negated_kinds and any(
+        kind == "backref" or kind == target for kind in extra_negated_kinds
+    ):
+        return {
+            **base,
+            "requested": False,
+            "negated": True,
+            "target": "none",
+            "diff_requested": False,
+            "diff_unavailable": diff_unavailable,
+        }
+
     return {
         **base,
         "requested": requested,
+        "negated": False,
         "target": target,
         "diff_requested": diff_requested,
         "diff_unavailable": diff_unavailable,

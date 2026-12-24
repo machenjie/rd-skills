@@ -3561,6 +3561,14 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 "mig-docs-mix",
                 "请 review migration docs only，确认说明准确即可。",
             ),
+            (
+                "mig-docs-mix-exclude-rollback",
+                "只 review 这份迁移说明文档，不要 review 回滚方案。",
+            ),
+            (
+                "mig-docs-mix-exclude-compat-rollback",
+                "请 review 这份迁移文档的准确性，不要 review 兼容性或回滚代码。",
+            ),
         )
         for label, prompt in migration_docs_only:
             with self.subTest(case=label):
@@ -3640,6 +3648,7 @@ class SkillRoutingRoleTests(unittest.TestCase):
             ("pr-zh-readonly", "帮我评审这个 PR 的改动，只读不要改文件。"),
             ("pr-en", "Please review this PR without editing any files."),
             ("pr-mix", "Review this PR 改动，不要修改文件。"),
+            ("pr-mix-exclude-docs", "请 review 这个 PR，不要 review 文档。"),
         )
         for label, prompt in pr_reviews:
             with self.subTest(case=label):
@@ -3666,6 +3675,8 @@ class SkillRoutingRoleTests(unittest.TestCase):
             ("explain-forbid-zh", "只解释一下这个 PR 的逻辑，不要做 review。", None),
             ("explain-forbid-brief-zh", "解释这份 Engineering Brief 和 Task Plan，不要评审。", None),
             ("explain-forbid-mix", "Explain this PR only, 禁止 review。", None),
+            ("pr-same-object-cancel-mix", "请 review 这个 PR，但是不要做代码 review。", None),
+            ("mig-doc-backref-cancel-mix", "请 review 这份迁移文档，不要 review 它。", None),
             (
                 "zh-diagnosis",
                 "请分析一下为什么支付回调会重复创建订单，只做原因诊断不要改代码。",
