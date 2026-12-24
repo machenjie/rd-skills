@@ -1523,17 +1523,41 @@ class SelectorJitDomainParityTests(unittest.TestCase):
                         ["accepted-brief", "integration-handoff", compat_fact],
                     ),
                 )
+        # Review owners in integration-handoff-artifact do not authorize contract-testing;
+        # handoff labels never leak it, while quality-test-gate:review-agent authorizes it
+        # as an open candidate.
+        for review_owner in ("ai-code-review-refactor", "security-privacy-gate"):
+            with self.subTest(contract_testing_review_owner=review_owner):
+                self.assertNotIn(
+                    "contract-testing",
+                    select(review_owner, "review-agent", ["accepted-brief", "integration-handoff"]),
+                )
+                self.assertNotIn(
+                    "contract-testing",
+                    select(review_owner, "review-agent", [compat_fact]),
+                )
+        qtg_review = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="quality-test-gate",
+            profile="review-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=["contract-testing"],
+        )
+        self.assertEqual(["contract-testing"], qtg_review["exact_layer3"])
 
         # 4) Local concurrent write failure requiring transaction rollback ->
         # simultaneously selects concurrency-control AND transaction-consistency
         # WITHOUT cache, lease, or distributed signals, and WITHOUT pulling
         # distributed-workflow-consistency. Plus single-sided, retry-only, serial.
         local_conc = (
-            "control concurrent writes races locks leases optimistic conflicts and queues"
+            "local concurrent write failure race lock or optimistic conflict"
         )
         local_tx = (
             "local transaction rollback or atomic multi-step write failure boundary"
         )
+        for forbidden_term in ("cache", "lease", "distributed"):
+            self.assertNotIn(forbidden_term, local_conc.casefold())
+            self.assertNotIn(forbidden_term, local_tx.casefold())
         retry_only = "retry-replay-or-duplicate-side-effect"
         serial_conc_neg = (
             "serialized single-writer execution with no concurrent overlap or retry race"

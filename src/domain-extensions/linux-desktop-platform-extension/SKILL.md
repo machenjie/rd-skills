@@ -14,8 +14,8 @@ Professional remains owner; server/system routing stays outside this root.
 ## When To Use
 
 - Confirmed display/session, D-Bus/portal, desktop identity/keyring, package,
-  environment/input/localization, or accessibility behavior changes or requires
-  explicit read-only assessment of existing Linux desktop mechanisms.
+  environment/input/localization, or accessibility behavior changes, or explicit
+  read-only assessment of existing Linux desktop mechanisms is requested.
 
 ## Do Not Use
 

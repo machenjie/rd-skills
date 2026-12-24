@@ -1849,6 +1849,17 @@ class ValidateReferenceContentTests(unittest.TestCase):
             ).read_text(encoding="utf-8").casefold()
             self.assertIn("cross-tenant negative evidence", tenant_md)
 
+        # Android/iOS inline reference prefaces must permit explicit read-only assessment.
+        for rel_path in (
+            "src/domain-extensions/android-platform-extension/references/components-permissions-and-background-contracts.md",
+            "src/domain-extensions/android-platform-extension/references/storage-and-keystore-contracts.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/lifecycle-scenes-and-background-contracts.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/entry-capabilities-and-entitlements-contracts.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/data-keychain-and-extension-contracts.md",
+        ):
+            ref_md = " ".join((ROOT / rel_path).read_text(encoding="utf-8").split()).casefold()
+            self.assertIn("explicit read-only assessment", ref_md)
+
         # Professional references/index.md files must close P2-3 overlaps cleanly.
         index_checks = (
             ("delivery-release-gate", "references/release-evidence-patterns.md", "artifact proof"),

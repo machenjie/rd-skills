@@ -15,8 +15,8 @@ remains owner; this root never selects a new route or review owner.
 
 - Confirmed Apple mobile lifecycle/background, entry/entitlement, data/keychain,
   UI/accessibility, compatibility/distribution, or special-platform behavior
-  changes or requires explicit read-only assessment of existing iOS/iPadOS
-  mechanisms.
+  changes, or explicit read-only assessment of existing iOS/iPadOS mechanisms is
+  requested.
 
 ## Do Not Use
 

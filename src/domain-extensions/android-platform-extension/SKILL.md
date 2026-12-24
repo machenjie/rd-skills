@@ -14,8 +14,8 @@ owner; this root never selects a new route or review owner.
 ## When To Use
 
 - Confirmed Android lifecycle, component/permission/background, storage/key,
-  Compose, accessibility, compatibility/package, or form-factor behavior changes
-  or requires explicit read-only assessment of existing Android mechanisms.
+  Compose, accessibility, compatibility/package, or form-factor behavior changes,
+  or explicit read-only assessment of existing Android mechanisms is requested.
 
 ## Do Not Use
 

@@ -2643,7 +2643,7 @@ foundation_skills:
     path: "src/foundation/capabilities/concurrency-control"
     content_class: compact
     role_support: ["analysis-agent", "task-agent", "review-agent"]
-    trigger_signals: ["control concurrent writes races locks leases optimistic conflicts and queues"]
+    trigger_signals: ["control concurrent writes races locks leases optimistic conflicts and queues", "local concurrent write failure race lock or optimistic conflict"]
     anti_trigger_signals: ["no task-local concurrency control decision is required", "serialized single-writer execution with no concurrent overlap or retry race"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
     output_contract: ["concurrency plan with protected operations, the selected mechanism, conflict and progress tests, evidence, and proof limits"]

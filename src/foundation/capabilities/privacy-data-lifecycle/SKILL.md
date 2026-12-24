@@ -13,7 +13,8 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when personal-da
 
 **Do not use when**
 
-- No personal or sensitive data handling changes, or the task is limited to authentication, secret storage, cryptographic mechanism, legal interpretation, ordinary application or operational logs without personal or sensitive data, or one client platform's local-data API.
+- No personal or sensitive data handling changes, or work is limited to authentication, secret storage, cryptographic mechanisms, legal interpretation, or one client platform's local-data API.
+- Work changes only ordinary application or operational logs without personal or sensitive data.
 
 ## Skill Role
 

@@ -10,10 +10,12 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: primary-Skill-select
 **Use when**
 
 - control concurrent writes races locks leases optimistic conflicts and queues
+- local concurrent write failure, race, lock, or optimistic conflict
 
 **Do not use when**
 
 - no task-local concurrency control decision is required
+- serialized single-writer execution with no concurrent overlap or retry race
 
 ## Skill Role
 

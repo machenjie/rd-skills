@@ -10,10 +10,12 @@ description: "Use with analysis-agent or task-agent for task-local transaction, 
 **Use when**
 
 - design transaction boundaries isolation consistency locking and conflict handling
+- local transaction rollback or atomic multi-step write failure boundary
 
 **Do not use when**
 
 - no task-local transaction consistency decision is required
+- serial read or write path with unchanged transaction boundaries and isolation
 
 ## Skill Role
 
