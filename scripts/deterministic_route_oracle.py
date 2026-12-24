@@ -7614,29 +7614,41 @@ _TEST_STRATEGY_OBJECT_RE = re.compile(
 )
 _TEST_STRATEGY_PLAN_VERB_EN_RE = re.compile(
     r"\b(?:plan|design|define|draft|formulate|outline|propose|specify|select|choose)\b"
+    r"|\b(?:write|add|create)(?=\s+(?:a|an|the|one)?\s*(?:test(?:ing)?|validation)\s+strateg)"
 )
 _TEST_STRATEGY_PLAN_VERB_ZH_RE = re.compile(
     r"(?:制定|设计|规划|梳理|确定|拟定|给出|定一下)"
 )
 _TEST_STRATEGY_IMPL_OR_RUN_EN_RE = re.compile(
-    r"\b(?:fix|repair|implement|modify|edit|refactor|run|execute|re-?run|rerun)\b"
+    r"\b(?:fix|repair|implement|modify|edit|update|change|patch|refactor|run|execute|re-?run|rerun)\b"
     r"|\b(?:write|add|create)\b(?!\s+(?:a|an|the|one)?\s*(?:test(?:ing)?|validation)\s+strateg)"
 )
 _TEST_STRATEGY_IMPL_OR_RUN_ZH_RE = re.compile(
-    r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下|补写|运行|执行|重跑|跑(?:一下)?)"
-    r"|(?:编写|新增|添加|补充|写)(?=[^，。；！？.;!?]{0,12}(?:测试(?!策略)|单测|回归|用例|代码))"
+    r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下|更新|调整|优化|重构|补写|运行|执行|重跑|跑(?:一下)?)"
+    r"|(?:编写|新增|添加|补充|写)(?=[^，。；！？.;!?]{0,12}(?:测试(?!策略)|单测|回归|测试用例|代码))"
+)
+_TEST_STRATEGY_NOMINAL_EN_RE = re.compile(
+    r"\b(?:the|this|that|a|an|our|my|current|existing|recent|latest|previous|new)\s+"
+    r"(?:[a-z0-9_-]+\s+){0,3}(?:fix|patch|change|update|edit|run|refactor)\b"
+)
+_TEST_STRATEGY_NOMINAL_ZH_RE = re.compile(
+    r"(?:本次|此次|这次|当前|现有|已有|上述|这个|该|此|旧|原|新)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
+    r"|(?:修复|实现|修改|改动|更新|调整|优化|重构)的"
 )
 
 
 def _strip_negated_test_clauses(text: str) -> str:
     """Strip clause-local negated action fragments before positive test-intent checks."""
     cleaned = re.sub(
-        r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b[^.;!?，。；！？]*",
+        r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b"
+        r"(?:(?![,.;!?，。；！？]|\b(?:and\s+then|then|but|however)\b|\band\s+(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun)\b).)*",
         " ",
         text,
     )
     cleaned = re.sub(
-        r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|不(?:写|编写|新增|添加|运行|执行|跑|重跑|改|修改|修复|实现))[^，。；！？.;!?]*",
+        r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|"
+        r"不(?:写|编写|新增|添加|补充|运行|执行|跑|重跑|改|修改|修复|实现|更新|调整|优化|重构))"
+        r"(?:(?![,，.;!?。；！？]|然后|接着|随后|再|并且|并(?:修复|修|实现|修改|改造|改|更新|调整|优化|重构|补写|编写|新增|添加|补充|写|运行|执行|重跑|跑)).)*",
         " ",
         cleaned,
     )
@@ -7662,9 +7674,11 @@ def _explicit_test_strategy_analysis_intent(
     )
     if not has_plan_verb:
         return False
-    if _TEST_STRATEGY_IMPL_OR_RUN_EN_RE.search(positive):
+    positive_actions = _TEST_STRATEGY_NOMINAL_EN_RE.sub(" ", positive)
+    positive_actions = _TEST_STRATEGY_NOMINAL_ZH_RE.sub(" ", positive_actions)
+    if _TEST_STRATEGY_IMPL_OR_RUN_EN_RE.search(positive_actions):
         return False
-    if _TEST_STRATEGY_IMPL_OR_RUN_ZH_RE.search(positive):
+    if _TEST_STRATEGY_IMPL_OR_RUN_ZH_RE.search(positive_actions):
         return False
     return True
 
@@ -15395,10 +15409,12 @@ def _route_impl(
         and not action_intent["analysis"]
         and not action_intent["preparation"]
     ):
+        zh_pos = _strip_negated_test_clauses(text)
+        zh_pos_actions = _TEST_STRATEGY_NOMINAL_ZH_RE.sub(" ", zh_pos)
         zh_impl_verb = bool(
-            re.search(r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下)", text)
+            re.search(r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下|更新|调整|优化|重构)", zh_pos_actions)
         ) and not re.search(
-            r"(?:不要|先不要|暂不|无需|别|禁止|只做|只给)[^，。；！？.;!?]{0,12}(?:修复|修一下|修掉|实现|修改|改代码|改造)",
+            r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|只做|只给)[^，。；！？.;!?]{0,12}(?:修复|修一下|修掉|实现|修改|改代码|改造|更新|调整|优化|重构)",
             text,
         )
         zh_hosted_extension = bool(
@@ -15425,14 +15441,13 @@ def _route_impl(
         zh_backend_surface = bool(
             re.search(r"(?:后端|服务端|服务器|服务实现|\bworker\b|\bdaemon\b)", text)
         ) or _semantic_duplicate_retry_side_effect_zh(text)
-        zh_pos = _strip_negated_test_clauses(text)
         zh_test_strategy_only = _explicit_test_strategy_analysis_intent(
             text, review_requested=review_intent["requested"]
         )
         zh_run_only_existing_tests = bool(
             re.search(
                 r"(?:(?:只|仅)\s*(?:运行|执行|跑|重跑)|(?:重跑|跑|重新运行|重新执行|运行|执行)(?:一下)?)"
-                r"\s*(?:已有|现有|当前)(?:的)?[^，。；！？.;!?]{0,18}(?:测试|单测|回归|用例|套件)",
+                r"\s*(?:已有|现有|当前)(?:的)?[^，。；！？.;!?]{0,18}(?:测试|单测|回归|测试用例|套件)",
                 zh_pos,
             )
         ) and not zh_impl_verb and not zh_test_strategy_only
@@ -15440,7 +15455,7 @@ def _route_impl(
             re.search(
                 r"(?:补写|编写|新增|添加|补充|写(?:一下|上|一些)?)"
                 r"\s*(?:新的?|独立(?:的)?|单独(?:的)?)?[^，。；！？.;!?]{0,14}"
-                r"(?:测试(?!策略)|单测|回归测试|单元测试|集成测试|契约测试|端到端测试|测试用例|用例|测试套件)",
+                r"(?:测试(?!策略)|单测|回归测试|单元测试|集成测试|契约测试|端到端测试|测试用例|测试套件)",
                 zh_pos,
             )
         ) and not zh_impl_verb and not zh_test_strategy_only

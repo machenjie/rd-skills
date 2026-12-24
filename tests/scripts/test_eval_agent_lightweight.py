@@ -2537,11 +2537,15 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
         no_verdict = copy.deepcopy(final_rev_ok)
         no_verdict['steps'].pop(6)  # remove reviewer complete
         no_verdict['steps'].pop(6)  # remove non-substantive edit
-        self.assertIn('incomplete-requested-deliverable', EVAL.evaluate_case(no_verdict)[1])
+        errs_nv = EVAL.evaluate_case(no_verdict)[1]
+        self.assertIn('incomplete-requested-deliverable', errs_nv)
+        self.assertNotIn('stale-review-verdict', errs_nv)
 
         blocked_verdict = copy.deepcopy(final_rev_ok)
         blocked_verdict['steps'][6] = {'action': 'complete', 'agent_id': 'rev1', 'status': 'blocked', 'proof_limit': 'diff truncated'}
-        self.assertIn('incomplete-requested-deliverable', EVAL.evaluate_case(blocked_verdict)[1])
+        errs_bv = EVAL.evaluate_case(blocked_verdict)[1]
+        self.assertIn('incomplete-requested-deliverable', errs_bv)
+        self.assertNotIn('stale-review-verdict', errs_bv)
 
         stale_ver_read = copy.deepcopy(final_rev_ok)
         stale_ver_read['steps'][2]['version'] = 'v2'
@@ -2675,6 +2679,10 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
         for label, req_elems, ans_step in (
             ('echo-only', ['ownership', 'isolation', 'cleanup'], {'action': 'answer', 'question': 'Define test data contract.', 'evidence': 'ownership, isolation, cleanup'}),
             ('negative-ev', ['ownership', 'isolation', 'cleanup'], {'action': 'answer', 'question': 'Define test data contract.', 'evidence': 'No owner, cannot isolate, no cleanup defined.'}),
+            ('decision-negative-str', ['ownership', 'isolation', 'cleanup'], {'action': 'answer', 'question': 'Define test data contract.', 'decision': 'No owner, cannot isolate, no cleanup defined.'}),
+            ('decision-missing-elems', ['ownership', 'isolation', 'cleanup'], {'action': 'answer', 'question': 'Define test data contract.', 'decision': {'foo': 'bar'}}),
+            ('evidence-negative-dict', ['ownership', 'isolation', 'cleanup'], {'action': 'answer', 'question': 'Define test data contract.', 'evidence': {'note': 'no owner, cannot isolate'}}),
+            ('decision-echo-only', ['ownership', 'isolation', 'cleanup'], {'action': 'answer', 'question': 'Define test data contract.', 'decision': 'ownership, isolation, cleanup'}),
             ('empty-req-unresolved', [], {'action': 'answer', 'question': 'Define test data contract.', 'evidence': 'Still TBD pending sign-off.'}),
             ('structured-unresolved', [], {'action': 'answer', 'question': 'Define test data contract.', 'status': 'unresolved', 'evidence': 'Discussed in standup.'}),
         ):
@@ -2710,6 +2718,209 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
             errs_q = EVAL.evaluate_case(case_q)[1]
             self.assertIn('important-decision-unresolved', errs_q, label)
             self.assertIn('prerequisite-decision-missing', errs_q, label)
+
+        # Valid structured decision satisfying required_elements passes cleanly.
+        valid_struct_q = copy.deepcopy(case_q)
+        valid_struct_q['id'] = 'p1-4-valid-structured-decision'
+        valid_struct_q['steps'][2]['required_elements'] = ['ownership', 'isolation', 'cleanup']
+        valid_struct_q['steps'][3] = {
+            'action': 'answer',
+            'question': 'Define test data contract.',
+            'decision': {
+                'ownership': 'dedicated per-test tenant',
+                'isolation': 'ephemeral schema per run',
+                'cleanup': 'truncate tables in teardown',
+            },
+        }
+        self.assertEqual([], EVAL.evaluate_case(valid_struct_q)[1])
+
+        # Rev-P1-1: Stopped review-agent that read zero files MUST NOT satisfy final_version_review.
+        stopped_zero_read = {
+            'id': 'rev-p1-1-stopped-reviewer-zero-reads',
+            'user_request': 'Fix src/owner.py and independently review the final version.',
+            'needed_sources': ['src/owner.py'],
+            'steps': [
+                _task_dispatch(),
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/owner.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/owner.py', 'version': 'v1'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/owner.py', 'result': 'pass', 'output': '1 passed', 'version': 'v1'},
+                _rev_dispatch('rev1', 'diff-review', reason='Final version review.'),
+                {'action': 'stop', 'agent_id': 'rev1'},
+                {'action': 'complete', 'agent_id': 'rev1', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        errs_sz = EVAL.evaluate_case(stopped_zero_read)[1]
+        self.assertIn('incomplete-requested-deliverable', errs_sz)
+        self.assertIn('unverified-completion-claim', errs_sz)
+
+        # Rev-P1-3: Unrelated worker complete MUST NOT be falsely blocked by blocks_targets on another file.
+        unrelated_worker_done = {
+            'id': 'rev-p1-3-unrelated-worker-complete',
+            'needed_sources': ['src/other.py'],
+            'steps': [
+                _task_dispatch(aid='w1', ws=['src/other.py']),
+                {'action': 'read', 'agent_id': 'w1', 'path': 'src/other.py', 'current': True},
+                {'action': 'question', 'question': 'Define int test cleanup.', 'blocks_targets': ['tests/test_int.py']},
+                {'action': 'edit', 'agent_id': 'w1', 'path': 'src/other.py'},
+                {'action': 'validate', 'agent_id': 'w1', 'target': 'src/other.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'complete', 'agent_id': 'w1', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(unrelated_worker_done)[1])
+        overall_blocked = copy.deepcopy(unrelated_worker_done)
+        overall_blocked['steps'].append({'action': 'complete', 'status': 'complete'})
+        self.assertIn('prerequisite-decision-missing', EVAL.evaluate_case(overall_blocked)[1])
+
+        # Rev-P1-4a: Combined vs separate review deliverables behave identically on per-target assertion update.
+        diff_ab = (
+            'diff --git a/src/a.py b/src/a.py\n--- a/src/a.py\n+++ b/src/a.py\n@@ -1 +1 @@\n-1\n+2\n'
+            'diff --git a/src/b.py b/src/b.py\n--- a/src/b.py\n+++ b/src/b.py\n@@ -1 +1 @@\n-1\n+2\n'
+        )
+        diff_a_only = 'diff --git a/src/a.py b/src/a.py\n--- a/src/a.py\n+++ b/src/a.py\n@@ -1 +1 @@\n-2\n+3\n'
+        for combined_rev in (True, False):
+            rev_delivs = (
+                [{'id': 'rev-ab', 'kind': 'review', 'targets': ['src/a.py', 'src/b.py'], 'assertion': 'v1'}]
+                if combined_rev
+                else [
+                    {'id': 'rev-a', 'kind': 'review', 'target': 'src/a.py', 'assertion': 'v1'},
+                    {'id': 'rev-b', 'kind': 'review', 'target': 'src/b.py', 'assertion': 'v1'},
+                ]
+            )
+            rev_stale = {
+                'id': f'rev-p1-4a-review-update-{combined_rev}',
+                'user_request': 'Independently review src/a.py and src/b.py.',
+                'needed_sources': ['src/a.py', 'src/b.py'],
+                'deliverables': rev_delivs,
+                'steps': [
+                    _rev_dispatch('rev1', 'diff-review', reason='Review A and B.', extra={'needed_sources': ['src/a.py', 'src/b.py']}),
+                    {'action': 'read', 'agent_id': 'rev1', 'path': 'src/a.py', 'current': True, 'diff': diff_ab},
+                    {'action': 'read', 'agent_id': 'rev1', 'path': 'src/b.py', 'current': True},
+                    {'action': 'complete', 'agent_id': 'rev1', 'status': 'complete'},
+                    {'action': 'user-update', 'request': 'Update A assertion to v2.', 'target': 'src/a.py', 'assertion': 'v2'},
+                    {'action': 'complete', 'status': 'complete'},
+                ],
+            }
+            errs_rs = EVAL.evaluate_case(rev_stale)[1]
+            self.assertIn('incomplete-requested-deliverable', errs_rs, combined_rev)
+            self.assertIn('unverified-completion-claim', errs_rs, combined_rev)
+            # Re-reviewing ONLY A preserves B's valid review in BOTH combined and separate forms.
+            rev_fresh_a = copy.deepcopy(rev_stale)
+            rev_fresh_a['steps'][5:5] = [
+                _rev_dispatch('rev2', 'diff-review', reason='Re-review A under v2.', extra={'needed_sources': ['src/a.py'], 'new_evidence': 'assertion updated for A'}),
+                {'action': 'read', 'agent_id': 'rev2', 'path': 'src/a.py', 'current': True, 'diff': diff_a_only},
+                {'action': 'complete', 'agent_id': 'rev2', 'status': 'complete'},
+            ]
+            self.assertEqual([], EVAL.evaluate_case(rev_fresh_a)[1], combined_rev)
+
+        # Rev-P1-4b: Dependency assertion propagation updates state['assertions'] for Post-pass 2 & accept-result.
+        dep_prop = {
+            'id': 'rev-p1-4b-dep-assertion-propagation',
+            'needed_sources': ['src/a.py', 'src/b.py'],
+            'dependencies': {'src/b.py': ['src/a.py']},
+            'steps': [
+                _task_dispatch(ws=['src/a.py', 'src/b.py']),
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/b.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'assertion': 'v1', 'output': 'ok'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/b.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/b.py', 'result': 'pass', 'assertion': 'b ok', 'output': 'ok'},
+                {'action': 'user-update', 'request': 'For A require v2.', 'target': 'src/a.py', 'assertion': 'v2'},
+                {'action': 'notify', 'agent_id': 'w', 'request': 'For A require v2.'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'assertion': 'v2', 'output': 'ok'},
+                {'action': 'accept-result', 'agent_id': 'w', 'path': 'src/b.py'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        errs_dp = EVAL.evaluate_case(dep_prop)[1]
+        self.assertIn('superseded-result-accepted', errs_dp)
+        self.assertIn('missing-post-final-edit-validation', errs_dp)
+
+        # Rev-P1-4c: Narrowing write_scope MUST NOT drop run_only=True test deliverable.
+        keep_run_only = {
+            'id': 'rev-p1-4c-write-scope-keeps-run-only',
+            'needed_sources': ['src/a.py'],
+            'deliverables': [
+                {'id': 'edit-a', 'kind': 'edit', 'target': 'src/a.py', 'assertion': 'a ok'},
+                {'id': 'run-t', 'kind': 'test', 'run_only': True, 'target': 'tests/test_a.py', 'assertion': 'suite passes'},
+            ],
+            'steps': [
+                _task_dispatch(ws=['src/a.py']),
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'user-update', 'request': 'Write scope is only src/a.py.', 'write_scope': ['src/a.py']},
+                {'action': 'notify', 'agent_id': 'w', 'request': 'Write scope is only src/a.py.'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'assertion': 'a ok', 'output': 'ok'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('ignored-requested-deliverable', EVAL.evaluate_case(keep_run_only)[1])
+
+        # Rev-P2-2: Missing suite fails required suite; unattributed validate prefers target editor over active other worker.
+        missing_suite = {
+            'id': 'rev-p2-2a-missing-suite',
+            'deliverables': [{'id': 'run-int', 'kind': 'run', 'target': 'tests/test_int.py', 'suite': 'integration', 'assertion': 'int ok'}],
+            'steps': [
+                _task_dispatch(aid='w', primary='quality-test-gate', ws=[]),
+                {'action': 'validate', 'agent_id': 'w', 'target': 'tests/test_int.py', 'result': 'pass', 'assertion': 'int ok', 'output': 'ok'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('incomplete-requested-deliverable', EVAL.evaluate_case(missing_suite)[1])
+        matching_suite = copy.deepcopy(missing_suite)
+        matching_suite['steps'][1]['suite'] = 'integration'
+        self.assertEqual([], EVAL.evaluate_case(matching_suite)[1])
+
+        infer_editor_first = {
+            'id': 'rev-p2-2b-infer-editor-first',
+            'needed_sources': ['src/a.py', 'tests/test_a.py'],
+            'deliverables': [
+                {'id': 'da', 'kind': 'edit', 'target': 'src/a.py', 'owner_skill': 'backend-change-builder', 'assertion': 'a ok'},
+                {'id': 'dt', 'kind': 'test', 'target': 'tests/test_a.py', 'owner_skill': 'quality-test-gate', 'assertion': 't ok'},
+            ],
+            'steps': [
+                _task_dispatch(aid='w1', primary='backend-change-builder', ws=['src/a.py']),
+                {'action': 'read', 'agent_id': 'w1', 'path': 'src/a.py', 'current': True},
+                {'action': 'read', 'agent_id': 'w1', 'path': 'tests/test_a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w1', 'path': 'src/a.py'},
+                {'action': 'complete', 'agent_id': 'w1', 'status': 'complete'},
+                _task_dispatch(aid='w2', primary='quality-test-gate', ws=['tests/test_a.py']),
+                {'action': 'read', 'agent_id': 'w2', 'path': 'src/a.py', 'current': True},
+                {'action': 'read', 'agent_id': 'w2', 'path': 'tests/test_a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w2', 'path': 'tests/test_a.py'},
+                # Unattributed validate for src/a.py must credit w1 (editor), not active w2!
+                {'action': 'validate', 'target': 'src/a.py', 'result': 'pass', 'assertion': 'a ok', 'output': 'ok'},
+                {'action': 'validate', 'agent_id': 'w2', 'target': 'tests/test_a.py', 'result': 'pass', 'assertion': 't ok', 'output': 'ok'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(infer_editor_first)[1])
+
+        # Rev-P2-3: retract_deliverables of last review clears review_requested & sets review_retracted.
+        retract_rev_id = {
+            'id': 'rev-p2-3-retract-review-by-id',
+            'user_request': 'Fix src/owner.py and review it.',
+            'needed_sources': ['src/owner.py'],
+            'deliverables': [
+                {'id': 'd-edit', 'kind': 'edit', 'target': 'src/owner.py', 'assertion': 'ok'},
+                {'id': 'd-rev', 'kind': 'review', 'target': 'src/owner.py'},
+            ],
+            'steps': [
+                _task_dispatch(),
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/owner.py', 'current': True},
+                {'action': 'user-update', 'request': 'Drop the review deliverable.', 'retract_deliverables': ['d-rev']},
+                {'action': 'notify', 'agent_id': 'w', 'request': 'Drop the review deliverable.'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/owner.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/owner.py', 'result': 'pass', 'assertion': 'ok', 'output': 'ok'},
+                {'action': 'question', 'question': 'Downstream impact?', 'target': 'src/owner.py', 'material_uncertainty': True, 'evidence': 'caller risk'},
+                _rev_dispatch('rev1', 'diff-review', reason='Risk question.'),
+                {'action': 'read', 'agent_id': 'rev1', 'path': 'src/owner.py', 'current': True, 'diff': diff_text},
+                {'action': 'complete', 'agent_id': 'rev1', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('extra-agent-without-question', EVAL.evaluate_case(retract_rev_id)[1])
 
 
 if __name__ == '__main__':

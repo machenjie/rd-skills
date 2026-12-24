@@ -2146,7 +2146,8 @@ class ContextAdmissibilityTests(unittest.TestCase):
 
                     for num_label, left_out, right_out in (
                         ("signed-minus2-vs-2", "offset -2", "offset 2"),
-                        ("decimal-1.5-vs-15", "timeout 1.5s", "timeout 15s"),
+                        ("decimal-1.5s-vs-1-5s", "timeout 1.5s", "timeout 1 5s"),
+                        ("percent-50pct-vs-50", "ratio 50%", "ratio 50"),
                     ):
                         num_conflict = run_direct(
                             [
@@ -2171,30 +2172,36 @@ class ContextAdmissibilityTests(unittest.TestCase):
                         self.assertFalse(num_conflict["reachable"], num_label)
                         self.assertEqual("context-prior-decision-conflict", num_conflict["failure_id"])
 
-                    same_id_opposite_bool = run_direct(
-                        [
-                            self._valid_prior(
-                                decision_ref,
-                                required_output,
-                                source="docs/bool-a.md",
-                                output={"allow_background": True},
-                                coverage_scope=scope,
-                                task_id="task-s3-1",
-                                extra={"decision_id": f"{owner}:bg-policy"},
-                            ),
-                            self._valid_prior(
-                                decision_ref,
-                                required_output,
-                                source="docs/bool-b.md",
-                                output={"allow_background": False},
-                                coverage_scope=scope,
-                                task_id="task-s3-1",
-                                extra={"decision_id": f"{owner}:bg-policy"},
-                            ),
-                        ]
-                    )
-                    self.assertFalse(same_id_opposite_bool["reachable"])
-                    self.assertEqual("context-prior-decision-conflict", same_id_opposite_bool["failure_id"])
+                    for same_id_label, left_dict, right_dict in (
+                        ("opposite-bool", {"allow_background": True}, {"allow_background": False}),
+                        ("comma-decimal-1,5-vs-15", {"ratio": "1,5"}, {"ratio": "15"}),
+                        ("unit-num-1.5s-vs-15s", {"timeout": "1.5s"}, {"timeout": "15s"}),
+                        ("pct-50pct-vs-50", {"ratio": "50%"}, {"ratio": "50"}),
+                    ):
+                        same_id_conflict = run_direct(
+                            [
+                                self._valid_prior(
+                                    decision_ref,
+                                    required_output,
+                                    source="docs/scalar-a.md",
+                                    output=left_dict,
+                                    coverage_scope=scope,
+                                    task_id="task-s3-1",
+                                    extra={"decision_id": f"{owner}:bg-policy"},
+                                ),
+                                self._valid_prior(
+                                    decision_ref,
+                                    required_output,
+                                    source="docs/scalar-b.md",
+                                    output=right_dict,
+                                    coverage_scope=scope,
+                                    task_id="task-s3-1",
+                                    extra={"decision_id": f"{owner}:bg-policy"},
+                                ),
+                            ]
+                        )
+                        self.assertFalse(same_id_conflict["reachable"], same_id_label)
+                        self.assertEqual("context-prior-decision-conflict", same_id_conflict["failure_id"])
 
                     # Direct read of decision page remains strictly forbidden for Task & Review.
                     denied_decision = VALIDATION.reference_context_staged_plan(

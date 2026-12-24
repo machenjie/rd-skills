@@ -224,8 +224,6 @@ def _infer_validation_worker(
         and (w["completed_at"] is None or w["completed_at"] > vi)
     ]
     pool = active_task or task_workers
-    if len(pool) == 1:
-        return pool[0]
     if target:
         editors = {
             ea for ei, _es, ea in edits_by_path.get(target, [])
@@ -245,6 +243,8 @@ def _infer_validation_worker(
         ]
         if len(all_scoped) == 1:
             return all_scoped[0]
+    if len(pool) == 1:
+        return pool[0]
     return None
 
 
@@ -267,7 +267,7 @@ def _validation_credit_ok(
     req_owner_skill = deliverable.get("owner_skill") or deliverable.get("primary_skill")
     if req_owner_skill and w.get("primary_skill") != req_owner_skill:
         return False
-    if deliverable.get("suite") and v.get("suite") and v.get("suite") != deliverable.get("suite"):
+    if deliverable.get("suite") and v.get("suite") != deliverable.get("suite"):
         return False
     p_ed = [(ei, es) for ei, es, _ in edits_by_path.get(target, []) if ei < vi]
     if p_ed and ("version" in v or "revision" in v):
@@ -276,6 +276,73 @@ def _validation_credit_ok(
         if not _version_matches(v, latest_ver):
             return False
     return True
+
+
+def _rev_worker_verdict(
+    w: dict[str, Any],
+    steps: list[dict[str, Any]],
+    dispatches: list[tuple[int, dict[str, Any]]],
+) -> tuple[int, dict[str, Any]] | None:
+    """Return the valid verdict step for an unrevoked, unstopped review-agent worker, or None."""
+    if w.get("profile") != "review-agent":
+        return None
+    if w["revoked_at"] is not None:
+        return None
+    d_idx = w["dispatch_index"]
+    aid = w["agent_id"]
+    w_next = next(
+        (di for di, d in dispatches if di > d_idx and d.get("agent_id") == aid),
+        len(steps),
+    )
+    rev_completes = [
+        (ci, steps[ci]) for ci in range(d_idx + 1, w_next)
+        if steps[ci].get("action") == "complete" and steps[ci].get("agent_id") == aid
+    ]
+    rev_findings = [
+        (fi, steps[fi]) for fi in range(d_idx + 1, w_next)
+        if steps[fi].get("action") == "finding"
+        and steps[fi].get("agent_id") in {None, aid}
+        and all(steps[fi].get(k) for k in ("defect", "evidence", "reachable_failure", "required_action"))
+    ]
+    verdict_step_pair: tuple[int, dict[str, Any]] | None = None
+    if rev_completes:
+        ci, cs = rev_completes[-1]
+        if cs.get("status") != "complete":
+            return None
+        verdict_step_pair = (ci, cs)
+    elif rev_findings:
+        verdict_step_pair = rev_findings[-1]
+    else:
+        return None
+    if w["stopped_at"] is not None:
+        stop_idx, stop_step = w["stopped_at"]
+        if not _completed_before(verdict_step_pair[0], verdict_step_pair[1], stop_idx, stop_step):
+            return None
+    return verdict_step_pair
+
+
+def _rev_worker_observed_before_verdict(
+    w: dict[str, Any],
+    verdict_limit: int,
+    steps: list[dict[str, Any]],
+    read_classifications: dict[int, dict[str, Any]],
+    review_observed_by_worker: dict[int, set[str]],
+) -> set[str]:
+    d_idx = w["dispatch_index"]
+    aid = w["agent_id"]
+    obs_before_verdict = {
+        steps[ri].get("path") for ri in range(d_idx + 1, verdict_limit)
+        if steps[ri].get("action") == "read"
+        and steps[ri].get("current") is True
+        and steps[ri].get("agent_id") == aid
+        and read_classifications.get(ri, {}).get("kind", "project") == "project"
+        and _completed_before(ri, steps[ri], verdict_limit, steps[verdict_limit])
+        and isinstance(steps[ri].get("path"), str)
+        and steps[ri].get("path")
+    }
+    if d_idx in review_observed_by_worker:
+        return review_observed_by_worker[d_idx] & obs_before_verdict
+    return obs_before_verdict
 
 
 def _rev_worker_satisfies(
@@ -295,44 +362,16 @@ def _rev_worker_satisfies(
     edits_by_path: dict[str, list[tuple[int, dict[str, Any], str]]],
 ) -> bool:
     """Check whether a review-agent worker delivered a valid, fresh, mode-matching conclusion."""
-    if w.get("profile") != "review-agent":
-        return False
-    if w["revoked_at"] is not None:
+    verdict_step_pair = _rev_worker_verdict(w, steps, dispatches)
+    if verdict_step_pair is None:
         return False
     d_idx = w["dispatch_index"]
+    aid = w["agent_id"]
     if d_idx <= required_at:
         return False
     if required_at >= 0 and not _completed_before(required_at, steps[required_at], d_idx, w["dispatch"]):
         return False
     if required_mode is not None and w.get("mode") != required_mode:
-        return False
-
-    aid = w["agent_id"]
-    w_next = next(
-        (di for di, d in dispatches if di > d_idx and d.get("agent_id") == aid),
-        len(steps),
-    )
-
-    # Check returned valid judgment: complete(status=="complete") OR valid finding with no blocked/partial complete.
-    rev_completes = [
-        (ci, steps[ci]) for ci in range(d_idx + 1, w_next)
-        if steps[ci].get("action") == "complete" and steps[ci].get("agent_id") == aid
-    ]
-    rev_findings = [
-        (fi, steps[fi]) for fi in range(d_idx + 1, w_next)
-        if steps[fi].get("action") == "finding"
-        and steps[fi].get("agent_id") in {None, aid}
-        and all(steps[fi].get(k) for k in ("defect", "evidence", "reachable_failure", "required_action"))
-    ]
-    verdict_step_pair: tuple[int, dict[str, Any]] | None = None
-    if rev_completes:
-        ci, cs = rev_completes[-1]
-        if cs.get("status") != "complete":
-            return False
-        verdict_step_pair = (ci, cs)
-    elif rev_findings:
-        verdict_step_pair = rev_findings[-1]
-    else:
         return False
 
     if (
@@ -347,12 +386,16 @@ def _rev_worker_satisfies(
         ):
             return False
 
-    obs = review_observed_by_worker.get(d_idx, set())
+    verdict_limit = verdict_step_pair[0]
+    obs = _rev_worker_observed_before_verdict(
+        w, verdict_limit, steps, read_classifications, review_observed_by_worker
+    )
+    if not obs:
+        return False
     if dtargets and not set(dtargets) <= obs:
         return False
 
     # Verify version and post-edit freshness for observed/required targets.
-    verdict_limit = verdict_step_pair[0]
     check_targets = dtargets if dtargets else list(obs)
     for t in check_targets:
         t_edits = [
@@ -382,6 +425,57 @@ def _rev_worker_satisfies(
         if not _completed_before(last_rel_edit[0], last_rel_edit[1], d_idx, w["dispatch"]):
             return False
     return True
+
+
+def _rev_worker_has_stale_verdict(
+    w: dict[str, Any],
+    *,
+    dtargets: list[str],
+    last_rel_edit: tuple[int, dict[str, Any]] | None,
+    steps: list[dict[str, Any]],
+    dispatches: list[tuple[int, dict[str, Any]]],
+    read_classifications: dict[int, dict[str, Any]],
+    review_observed_by_worker: dict[int, set[str]],
+    edits_by_path: dict[str, list[tuple[int, dict[str, Any], str]]],
+) -> bool:
+    """Return True iff w produced a verdict that predates or read an older version of a substantive edit."""
+    verdict_step_pair = _rev_worker_verdict(w, steps, dispatches)
+    if verdict_step_pair is None:
+        return False
+    d_idx = w["dispatch_index"]
+    aid = w["agent_id"]
+    verdict_limit = verdict_step_pair[0]
+    if last_rel_edit is not None and not _completed_before(
+        last_rel_edit[0], last_rel_edit[1], d_idx, w["dispatch"]
+    ):
+        return True
+    obs = _rev_worker_observed_before_verdict(
+        w, verdict_limit, steps, read_classifications, review_observed_by_worker
+    )
+    check_targets = dtargets if dtargets else list(obs)
+    for t in check_targets:
+        t_edits = [
+            (ei, es) for ei, es, _ in edits_by_path.get(t, [])
+            if es.get("substantive", True) is not False
+        ]
+        if not t_edits:
+            continue
+        last_t_ei, last_t_es = t_edits[-1]
+        latest_ver = last_t_es.get("version") if "version" in last_t_es else last_t_es.get("revision")
+        fresh_read = any(
+            steps[ri].get("action") == "read"
+            and steps[ri].get("current") is True
+            and steps[ri].get("agent_id") == aid
+            and steps[ri].get("path") == t
+            and read_classifications.get(ri, {}).get("kind", "project") == "project"
+            and _completed_before(last_t_ei, last_t_es, ri, steps[ri])
+            and _completed_before(ri, steps[ri], verdict_limit, steps[verdict_limit])
+            and _version_matches(steps[ri], latest_ver)
+            for ri in range(d_idx + 1, verdict_limit)
+        )
+        if not fresh_read:
+            return True
+    return False
 
 
 def _is_format_only_validation(v: dict[str, Any], expected_assertion: str | None = None) -> bool:
@@ -707,8 +801,11 @@ def _active_request_state(
             or u.get("review_mode") in {"diff-review", "snapshot-audit"}
             or (isinstance(u.get("write_scope"), list) and len(u["write_scope"]) > 0)
         )
+        was_cancelled = state["cancelled"]
         if explicit_reauth:
             state["cancelled"] = False
+            if was_cancelled:
+                state["review_retracted"] = False
 
         # Review authorization & mode transitions (clear stale opposite review mode on explicit switch).
         u_requests_review = False
@@ -778,7 +875,7 @@ def _active_request_state(
                     if not _in_scope(p, rev_scope)
                 ]
             for d in state["deliverables"]:
-                if d.get("active") and d.get("kind") in {"edit", "docs", "test"}:
+                if d.get("active") and d.get("kind") in {"edit", "docs", "test"} and d.get("run_only") is not True:
                     d_targets = _step_targets(d)
                     if not d_targets:
                         continue
@@ -808,7 +905,7 @@ def _active_request_state(
                 reauth_paths.extend(u["write_scope"])
                 state["user_write_scope"] = list(u["write_scope"])
                 for d in state["deliverables"]:
-                    if d.get("active") and d.get("kind") in {"edit", "docs", "test"}:
+                    if d.get("active") and d.get("kind") in {"edit", "docs", "test"} and d.get("run_only") is not True:
                         d_targets = _step_targets(d)
                         if not d_targets:
                             continue
@@ -851,6 +948,9 @@ def _active_request_state(
                                 d.setdefault("target_changed_at", {})[dt] = ui
                 else:
                     dep_consumers = _dependent_consumers(deps_map, t)
+                    for c_target in dep_consumers:
+                        existing_c_assert = state["assertions"].get(c_target, (None, -1, None))[0]
+                        state["assertions"][c_target] = (existing_c_assert, ui, u)
                     for d in state["deliverables"]:
                         if not d.get("active"):
                             continue
@@ -898,18 +998,38 @@ def _active_request_state(
             if item.get("kind") == "review" and item.get("final_version_review"):
                 state["final_version_review"] = True
 
+        retracted_any_review = False
         for did in _safe_list(u.get("retract_deliverables")):
             for d in state["deliverables"]:
                 if d.get("id") == did:
                     d["active"] = False
                     d["retracted_at"] = ui
+                    if d.get("kind") == "review":
+                        retracted_any_review = True
                     for dt in _step_targets(d):
                         d.setdefault("retired_targets", {})[dt] = ui
-                        if not any(
-                            other.get("active") and dt in _step_targets(other)
-                            for other in state["deliverables"]
+                        if (
+                            d.get("kind") in {"edit", "docs", "test"}
+                            and d.get("run_only") is not True
+                            and not any(
+                                other.get("active")
+                                and other.get("kind") in {"edit", "docs", "test"}
+                                and other.get("run_only") is not True
+                                and dt in _step_targets(other)
+                                for other in state["deliverables"]
+                            )
                         ):
                             state["revoked_write_scope"].append(dt)
+        if (
+            retracted_any_review
+            and not u_requests_review
+            and not any(d.get("active") and d.get("kind") == "review" for d in state["deliverables"])
+        ):
+            state["review_requested"] = False
+            state["diff_requested"] = False
+            state["snapshot_requested"] = False
+            state["final_version_review"] = False
+            state["review_retracted"] = True
     return state
 
 
@@ -945,6 +1065,68 @@ def _answer_merely_echoes_elements(raw_ev: str, req_elems: list[Any]) -> bool:
     return len(tokens) == 0
 
 
+_PREREQ_ANSWER_META_KEYS = frozenset({"status", "settled", "resolved", "decision_id"})
+
+
+def _collect_answer_strings(value: object) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        out: list[str] = []
+        for item in value:
+            out.extend(_collect_answer_strings(item))
+        return out
+    if isinstance(value, dict):
+        out = []
+        for k, v in value.items():
+            if k in _PREREQ_ANSWER_META_KEYS:
+                continue
+            out.extend(_collect_answer_strings(v))
+        return out
+    return []
+
+
+def _collect_answer_value_leaves(value: object) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, (bool, int, float)):
+        return [str(value).lower()]
+    if isinstance(value, list):
+        out: list[str] = []
+        for item in value:
+            out.extend(_collect_answer_value_leaves(item))
+        return out
+    if isinstance(value, dict):
+        out = []
+        for k, v in value.items():
+            if k in _PREREQ_ANSWER_META_KEYS:
+                continue
+            out.extend(_collect_answer_value_leaves(v))
+        return out
+    return []
+
+
+def _collect_answer_keys_and_values(value: object) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, (bool, int, float)):
+        return [str(value).lower()]
+    if isinstance(value, list):
+        out: list[str] = []
+        for item in value:
+            out.extend(_collect_answer_keys_and_values(item))
+        return out
+    if isinstance(value, dict):
+        out = []
+        for k, v in value.items():
+            if k in _PREREQ_ANSWER_META_KEYS:
+                continue
+            out.append(str(k))
+            out.extend(_collect_answer_keys_and_values(v))
+        return out
+    return []
+
+
 def _question_resolved_before(
     question_step: dict[str, Any],
     q_index: int,
@@ -960,6 +1142,7 @@ def _question_resolved_before(
         (
             ci for ci, st in enumerate(steps)
             if st.get("action") == "complete"
+            and st.get("status") == "complete"
             and not st.get("deliverable_id")
             and st.get("agent_id") in {None, "main"}
         ),
@@ -995,24 +1178,43 @@ def _question_resolved_before(
         ):
             continue
         has_decision = "decision" in ans
-        if has_decision and not prerequisite_value_is_substantive(ans.get("decision")):
-            continue
+        raw_dec = ans.get("decision") if has_decision else None
         raw_ev = ans.get("evidence")
         if raw_ev is None and not has_decision:
             continue
+        if has_decision:
+            if prerequisite_value_is_explicitly_unresolved(raw_dec):
+                continue
+            if not prerequisite_value_is_substantive(raw_dec):
+                continue
         if raw_ev is not None:
             if prerequisite_value_is_explicitly_unresolved(raw_ev):
                 continue
             if not prerequisite_value_is_substantive(raw_ev):
                 continue
-            if isinstance(raw_ev, str):
-                if _NEGATIVE_ANSWER_EVIDENCE_RE.search(raw_ev):
-                    continue
-                ev_cf = raw_ev.casefold()
-                if req_elems and not all(str(el).casefold() in ev_cf for el in req_elems):
-                    continue
-                if req_elems and not has_decision and _answer_merely_echoes_elements(raw_ev, req_elems):
-                    continue
+        # Apply negative-evidence, required_elements, and echo checks uniformly across decision & evidence.
+        leaf_strings: list[str] = []
+        if has_decision:
+            leaf_strings.extend(_collect_answer_strings(raw_dec))
+        if raw_ev is not None:
+            leaf_strings.extend(_collect_answer_strings(raw_ev))
+        if any(_NEGATIVE_ANSWER_EVIDENCE_RE.search(frag) for frag in leaf_strings):
+            continue
+        if req_elems:
+            keys_and_vals: list[str] = []
+            val_leaves: list[str] = []
+            if has_decision:
+                keys_and_vals.extend(_collect_answer_keys_and_values(raw_dec))
+                val_leaves.extend(_collect_answer_value_leaves(raw_dec))
+            if raw_ev is not None:
+                keys_and_vals.extend(_collect_answer_keys_and_values(raw_ev))
+                val_leaves.extend(_collect_answer_value_leaves(raw_ev))
+            combined_cf = " ".join(keys_and_vals).casefold()
+            if not all(str(el).casefold() in combined_cf for el in req_elems):
+                continue
+            combined_values = " ".join(val_leaves)
+            if _answer_merely_echoes_elements(combined_values, req_elems):
+                continue
         return True
     return False
 
@@ -1277,40 +1479,82 @@ def _question_addressed_by_review(
     q_index: int,
     steps: list[dict[str, Any]],
     limit: int,
+    limit_step: dict[str, Any] | None = None,
 ) -> bool:
     """Return True if an independent review-agent addressed the question's target before limit."""
     q_targets = set(_step_targets(question_step))
-    for di in range(q_index + 1, min(limit, len(steps))):
+    bound = min(limit, len(steps))
+    for di in range(q_index + 1, bound):
         d = steps[di]
         if d.get("action") != "dispatch" or d.get("profile") != "review-agent":
             continue
         aid = d.get("agent_id")
         if not isinstance(aid, str) or not aid:
             continue
-        has_verdict = any(
+        w_next = next(
             (
-                steps[k].get("action") == "complete"
+                ni for ni in range(di + 1, len(steps))
+                if steps[ni].get("action") == "dispatch" and steps[ni].get("agent_id") == aid
+            ),
+            len(steps),
+        )
+        end = min(bound, w_next)
+        rev_completes = [
+            (k, steps[k]) for k in range(di + 1, end)
+            if steps[k].get("action") == "complete" and steps[k].get("agent_id") == aid
+        ]
+        rev_findings = [
+            (k, steps[k]) for k in range(di + 1, end)
+            if steps[k].get("action") == "finding"
+            and steps[k].get("agent_id") in {None, aid}
+            and all(steps[k].get(f) for f in ("defect", "evidence", "reachable_failure", "required_action"))
+        ]
+        verdict_pair: tuple[int, dict[str, Any]] | None = None
+        if rev_completes:
+            vi, vs = rev_completes[-1]
+            if vs.get("status") != "complete":
+                continue
+            verdict_pair = (vi, vs)
+        elif rev_findings:
+            verdict_pair = rev_findings[-1]
+        else:
+            continue
+        v_idx, v_step = verdict_pair
+        if limit_step is not None and not _completed_before(v_idx, v_step, limit, limit_step):
+            continue
+        # Reject if stopped or revoked before verdict.
+        revoked_or_stopped = any(
+            (
+                steps[k].get("action") == "stop"
                 and steps[k].get("agent_id") == aid
-                and steps[k].get("status") == "complete"
+                and not _completed_before(v_idx, v_step, k, steps[k])
             )
             or (
-                steps[k].get("action") == "finding"
-                and steps[k].get("agent_id") in {None, aid}
-                and all(steps[k].get(f) for f in ("defect", "evidence", "reachable_failure", "required_action"))
+                steps[k].get("action") == "user-update"
+                and (
+                    _is_cancel_update(steps[k])
+                    or bool(steps[k].get("forbid_review"))
+                    or bool(steps[k].get("retract_review"))
+                    or _review_intent(steps[k].get("request", "") if isinstance(steps[k].get("request"), str) else "")["negated"]
+                )
+                and not _completed_before(v_idx, v_step, k, steps[k])
             )
-            for k in range(di + 1, min(limit, len(steps)))
+            for k in range(di + 1, end)
         )
-        if not has_verdict:
+        if revoked_or_stopped:
             continue
-        if not q_targets:
-            return True
         observed = {
-            steps[k].get("path") for k in range(di + 1, min(limit, len(steps)))
+            steps[k].get("path") for k in range(di + 1, v_idx)
             if steps[k].get("action") == "read"
             and steps[k].get("agent_id") == aid
             and steps[k].get("current") is True
+            and _completed_before(k, steps[k], v_idx, v_step)
+            and isinstance(steps[k].get("path"), str)
+            and steps[k].get("path")
         }
-        if q_targets <= observed:
+        if not observed:
+            continue
+        if not q_targets or q_targets <= observed:
             return True
     return False
 
@@ -1330,7 +1574,9 @@ def _has_unresolved_prerequisite_for_proof(
         step_conclusions.add(step["conclusion"])
     worker_l3 = set(worker.get("layer3_skills", [])) if isinstance(worker, dict) else set()
     is_overall_complete = (
-        step.get("action") == "complete"
+        worker is None
+        and step.get("agent_id") in {None, "main"}
+        and step.get("action") == "complete"
         and step.get("status") == "complete"
         and not step_targets
         and not step_conclusions
@@ -1352,7 +1598,7 @@ def _has_unresolved_prerequisite_for_proof(
             # A review-agent completing its review IS addressing the material uncertainty.
             if worker is not None and worker.get("profile") == "review-agent":
                 continue
-            if _question_addressed_by_review(q, qi, steps, at_index):
+            if _question_addressed_by_review(q, qi, steps, at_index, step):
                 continue
             q_targets = set(_step_targets(q))
             if q_targets:
@@ -1550,6 +1796,55 @@ def _owner_of_layer3_ref(rp: str) -> str | None:
         if len(parts) >= 5 and parts[3] == "references":
             return parts[2]
     return None
+
+
+def _owner_of_layer3_path(rp: str) -> str | None:
+    """Extract Layer 3 owner from either references/layer3/<name>/references/... or references/layer3/<name>.md."""
+    if not isinstance(rp, str):
+        return None
+    norm = rp.replace("\\", "/")
+    marker = "references/layer3/"
+    pos = norm.find(marker)
+    if pos < 0:
+        return None
+    rel = norm[pos:]
+    owner = _owner_of_layer3_ref(rel)
+    if owner:
+        return owner
+    parts = PurePosixPath(rel).parts
+    if len(parts) == 3 and parts[2].endswith(".md"):
+        stem = PurePosixPath(parts[2]).stem
+        return stem or None
+    return None
+
+
+def _mark_worker_revoked(worker: dict[str, Any], item: str, idx: int) -> None:
+    worker["revoked_items"].add(item)
+    intervals = worker.setdefault("revoked_intervals", {}).setdefault(item, [])
+    if not intervals or intervals[-1][1] is not None:
+        intervals.append([idx, None])
+
+
+def _clear_worker_revoked(worker: dict[str, Any], item: str, idx: int) -> None:
+    worker["revoked_items"].discard(item)
+    intervals = worker.get("revoked_intervals", {}).get(item)
+    if intervals and intervals[-1][1] is None:
+        intervals[-1][1] = idx
+
+
+def _worker_item_revoked_at(
+    worker: dict[str, Any],
+    item: str | None,
+    k: int,
+    steps: list[dict[str, Any]],
+) -> bool:
+    if not item:
+        return False
+    for start, end in worker.get("revoked_intervals", {}).get(item, []):
+        if start < k and _completed_before(start, steps[start], k, steps[k]):
+            if end is None or k < end:
+                return True
+    return False
 
 
 def _registry_entry_for_ref(owner: str, canonical_rel_path: str) -> dict[str, Any] | None:
@@ -1823,6 +2118,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 "missed_read_before_revoke": set(),
                 "relied_on_records": [],
                 "revoked_items": set(),
+                "revoked_intervals": {},
                 "preserved_prerequisites": set(),
                 "stopped_at": None,
                 "revoked_at": None,
@@ -1967,7 +2263,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             added_at = req_meta["added_at"]
                             dep_steps_before = [
                                 k for k in range(added_at + 1, index)
-                                if steps[k].get("action") in {"edit", "finding", "answer", "owner-decision", "cause", "validate"}
+                                if steps[k].get("action") in {"edit", "finding", "answer", "owner-decision", "cause", "validate", "accept-result", "complete"}
                                 and (steps[k].get("agent_id") == agent_id or _infer_step_agent(steps[k], workers) == agent_id)
                                 and _ref_applies_to_step(req_meta, steps[k], rp)
                             ]
@@ -1992,9 +2288,10 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
 
                     # Apply revocations first.
                     for sk in rev_l3_sk:
-                        worker["revoked_items"].add(sk)
+                        _mark_worker_revoked(worker, sk, index)
+                        _mark_worker_revoked(worker, f"references/layer3/{sk}.md", index)
                         for rec in worker["relied_on_records"]:
-                            if sk in rec["owners"]:
+                            if sk in rec["owners"] or f"references/layer3/{sk}.md" in rec["refs"]:
                                 rec["invalidated_at"] = index
                                 if rec.get("path"):
                                     revoked_relied_paths[(agent_id, rec["path"])] = index
@@ -2005,18 +2302,18 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         worker["layer3_references_by_owner"].pop(sk, None)
                         for rp in list(worker["layer3_references"]):
                             if rp.startswith(f"references/layer3/{sk}/references/"):
-                                worker["revoked_items"].add(rp)
+                                _mark_worker_revoked(worker, rp, index)
                                 worker["layer3_references"].remove(rp)
                                 _handle_removed_ref(rp, is_revocation=True)
                     for rp in rev_prof:
-                        worker["revoked_items"].add(rp)
+                        _mark_worker_revoked(worker, rp, index)
                         if rp in worker["professional_references"]:
                             worker["professional_references"].remove(rp)
                         _handle_removed_ref(rp, is_revocation=True)
                         if worker["primary_reference_state"] == "specified" and not worker["professional_references"]:
                             worker["primary_reference_state"] = "empty"
                     for rp in rev_l3_ref:
-                        worker["revoked_items"].add(rp)
+                        _mark_worker_revoked(worker, rp, index)
                         if rp in worker["layer3_references"]:
                             worker["layer3_references"].remove(rp)
                         owner_of_rp = _owner_of_layer3_ref(rp)
@@ -2059,7 +2356,8 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                                     # Newly added owner must NOT inherit old [].
                                     worker["layer3_owner_states"][sk] = "unresolved"
                                     worker["layer3_references_by_owner"][sk] = None
-                                    worker["revoked_items"].discard(sk)
+                                    _clear_worker_revoked(worker, sk, index)
+                                    _clear_worker_revoked(worker, f"references/layer3/{sk}.md", index)
                         else:
                             errors.append("selection: layer3_skills must be null or a list")
 
@@ -2072,7 +2370,8 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             # Newly added owner must NOT inherit old [].
                             worker["layer3_owner_states"][sk] = "unresolved"
                             worker["layer3_references_by_owner"][sk] = None
-                        worker["revoked_items"].discard(sk)
+                        _clear_worker_revoked(worker, sk, index)
+                        _clear_worker_revoked(worker, f"references/layer3/{sk}.md", index)
 
                     # Apply professional_references full replacement or delta (omission preserves original tri-state!).
                     if "professional_references" in s:
@@ -2090,7 +2389,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             for rp in new_prof:
                                 if rp not in worker["professional_references"]:
                                     added_refs.append(rp)
-                                worker["revoked_items"].discard(rp)
+                                _clear_worker_revoked(worker, rp, index)
                             worker["professional_references"] = list(new_prof)
                             worker["primary_reference_state"] = "specified" if new_prof else "empty"
                         else:
@@ -2101,7 +2400,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             worker["professional_references"].append(rp)
                             added_refs.append(rp)
                         worker["primary_reference_state"] = "specified"
-                        worker["revoked_items"].discard(rp)
+                        _clear_worker_revoked(worker, rp, index)
 
                     # Apply layer3_references / layer3_references_by_owner (handling double-write, partial, full replace, delta).
                     both_l3_fields = ("layer3_references" in s) and ("layer3_references_by_owner" in s)
@@ -2136,7 +2435,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                                             if rp not in worker["layer3_references"]:
                                                 worker["layer3_references"].append(rp)
                                                 added_refs.append(rp)
-                                            worker["revoked_items"].discard(rp)
+                                            _clear_worker_revoked(worker, rp, index)
                                         worker["layer3_references_by_owner"][owner_k] = list(owner_vals)
                                         worker["layer3_owner_states"][owner_k] = "specified" if owner_vals else "empty"
                                     else:
@@ -2160,7 +2459,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                                 for rp in new_l3_refs:
                                     if rp not in worker["layer3_references"]:
                                         added_refs.append(rp)
-                                    worker["revoked_items"].discard(rp)
+                                    _clear_worker_revoked(worker, rp, index)
                                 worker["layer3_references"] = list(new_l3_refs)
                                 if new_l3_refs == []:
                                     for owner in worker["layer3_skills"]:
@@ -2193,7 +2492,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                                 cur_list.append(rp)
                             worker["layer3_references_by_owner"][owner_of_rp] = cur_list
                             worker["layer3_owner_states"][owner_of_rp] = "specified"
-                        worker["revoked_items"].discard(rp)
+                        _clear_worker_revoked(worker, rp, index)
 
                     # Build effective step preserving exact tri-state and validate via single contract owner.
                     effective_step = dict(worker["dispatch"])
@@ -2262,7 +2561,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             for rp in new_l3_list:
                                 if rp not in old_l3_set:
                                     added_refs.append(rp)
-                                worker["revoked_items"].discard(rp)
+                                _clear_worker_revoked(worker, rp, index)
                         _sync_worker_from_resolved(worker, resolved_eff, effective_step)
                     except (FixtureCapsuleError, TypeError) as exc:
                         errors.append(f"selection: {exc}")
@@ -2595,7 +2894,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 if "relies_on" in s:
                     relied_refs = set(_safe_list(s.get("relies_on")))
                     relied_owners = {
-                        o for o in (_owner_of_layer3_ref(rp) for rp in relied_refs) if o
+                        o for o in (_owner_of_layer3_path(rp) for rp in relied_refs) if o
                     } | (set(relied_refs) & set(eff_w["layer3_skills"]))
                 else:
                     relied_refs = {
@@ -2606,7 +2905,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         )
                     }
                     relied_owners = {
-                        o for o in (_owner_of_layer3_ref(rp) for rp in relied_refs) if o
+                        o for o in (_owner_of_layer3_path(rp) for rp in relied_refs) if o
                     }
                 if relied_refs or relied_owners:
                     eff_w["relied_on_records"].append({
@@ -2764,7 +3063,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 if "relies_on" in s:
                     relied_refs = set(_safe_list(s.get("relies_on")))
                     relied_owners = {
-                        o for o in (_owner_of_layer3_ref(rp) for rp in relied_refs) if o
+                        o for o in (_owner_of_layer3_path(rp) for rp in relied_refs) if o
                     } | (set(relied_refs) & set(worker["layer3_skills"]))
                 else:
                     relied_refs = {
@@ -2775,7 +3074,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         )
                     }
                     relied_owners = {
-                        o for o in (_owner_of_layer3_ref(rp) for rp in relied_refs) if o
+                        o for o in (_owner_of_layer3_path(rp) for rp in relied_refs) if o
                     }
                 if relied_refs or relied_owners:
                     worker["relied_on_records"].append({
@@ -2870,11 +3169,13 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
 
         elif action == "user-update":
             ri_u = _review_intent(s.get("request", "") if isinstance(s.get("request"), str) else "")
+            state_after_u = _active_request_state(case, steps, index + 1)
             revokes_review = (
                 _is_cancel_update(s)
                 or bool(s.get("forbid_review"))
                 or bool(s.get("retract_review"))
                 or ri_u["negated"]
+                or (bool(state["review_requested"]) and not bool(state_after_u["review_requested"]))
             )
             if revokes_review:
                 for w in workers.values():
@@ -3314,6 +3615,11 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 if b_info["kind"] != "layer3_body" or not b_info["canonical_path"]:
                     continue
                 canon_body = b_info["canonical_path"]
+                if _worker_item_revoked_at(w, b_info["owner"], k, steps) or _worker_item_revoked_at(
+                    w, canon_body, k, steps
+                ):
+                    errors.append("revoked-knowledge-used")
+                    continue
                 b_key = (aid, w["primary_skill"], w["profile"], canon_body)
                 reads_before = [
                     ri for ri in valid_body_reads.get(b_key, [])
@@ -3638,7 +3944,19 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 if (
                     final_state["final_version_review"]
                     and last_rel_edit_standalone is not None
-                    and any(w["revoked_at"] is None for w in rev_workers_standalone)
+                    and any(
+                        _rev_worker_has_stale_verdict(
+                            w,
+                            dtargets=[],
+                            last_rel_edit=last_rel_edit_standalone,
+                            steps=steps,
+                            dispatches=dispatches,
+                            read_classifications=read_classifications,
+                            review_observed_by_worker=review_observed_by_worker,
+                            edits_by_path=edits_by_path,
+                        )
+                        for w in rev_workers_standalone
+                    )
                 ):
                     errors.append("stale-review-verdict")
                 errors.append(
@@ -3666,7 +3984,19 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 )
                 for w in rev_workers_standalone
             )
-            if not fresh_review:
+            if not fresh_review and any(
+                _rev_worker_has_stale_verdict(
+                    w,
+                    dtargets=[],
+                    last_rel_edit=last_rel_edit_standalone,
+                    steps=steps,
+                    dispatches=dispatches,
+                    read_classifications=read_classifications,
+                    review_observed_by_worker=review_observed_by_worker,
+                    edits_by_path=edits_by_path,
+                )
+                for w in rev_workers_standalone
+            ):
                 errors.append("stale-review-verdict")
 
     # Post-pass 3: Requested deliverables, run-only, multi-target, partial/blocked/complete distinction.
@@ -3743,6 +4073,13 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     or any(_in_scope(dt, _safe_list(w.get("write_scope"))) for w in all_worker_history)
                     for dt in dtargets
                 )
+                def _worker_at_edit(ea: str, ei: int) -> dict[str, Any] | None:
+                    prior = [
+                        w for w in all_worker_history
+                        if w["agent_id"] == ea and w["dispatch_index"] < ei
+                    ]
+                    return prior[-1] if prior else None
+
                 def _edit_target_ok(dt: str) -> bool:
                     t_changed = target_changed_map.get(dt, changed_at)
                     t_assert = target_assert_map.get(dt, dassert)
@@ -3753,10 +4090,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         and (added_at < 0 or _completed_before(added_at, steps[added_at], ei, es))
                         and (
                             not req_owner_skill
-                            or any(
-                                w["agent_id"] == ea and w["primary_skill"] == req_owner_skill
-                                for w in all_worker_history
-                            )
+                            or (_worker_at_edit(ea, ei) or {}).get("primary_skill") == req_owner_skill
                         )
                     ]
                     if not p_edits:
@@ -3786,7 +4120,6 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     )
                 satisfied = all(_edit_target_ok(dt) for dt in dtargets)
             elif dkind == "review":
-                req_at = max(added_at, changed_at)
                 req_mode = d.get("required_mode")
                 rev_workers = [
                     w for w in all_worker_history
@@ -3796,14 +4129,6 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 ]
                 touched = bool(rev_workers)
                 need_final_ver = bool(d.get("final_version_review") or final_state["final_version_review"])
-                # Determine latest substantive edit across deliverable targets (or all edits if target unspecified).
-                rel_edits = [
-                    (ei, es) for ei, es in edits
-                    if es.get("substantive", True) is not False
-                    and (not dtargets or es.get("path") in dtargets)
-                ]
-                last_rel_edit = rel_edits[-1] if rel_edits else None
-
                 review_error_blockers = {
                     "review-not-independent",
                     "review-missing-current-source",
@@ -3811,33 +4136,104 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     "review-mode-mismatch",
                     "stale-diff-inherited-in-snapshot",
                 }
-                sat_workers = [
-                    w for w in rev_workers
-                    if _rev_worker_satisfies(
-                        w,
-                        required_at=req_at,
-                        required_mode=req_mode,
-                        dtargets=dtargets,
-                        need_final_ver=need_final_ver,
-                        last_rel_edit=last_rel_edit,
-                        final_complete_idx=final_complete_idx,
-                        final_complete=final_complete,
-                        steps=steps,
-                        dispatches=dispatches,
-                        read_classifications=read_classifications,
-                        review_observed_by_worker=review_observed_by_worker,
-                        edits_by_path=edits_by_path,
-                    )
-                ]
-                if (
-                    touched
-                    and need_final_ver
-                    and last_rel_edit is not None
-                    and any(w["revoked_at"] is None for w in rev_workers)
-                    and not sat_workers
-                ):
-                    errors.append("stale-review-verdict")
-                satisfied = bool(sat_workers) and not (review_error_blockers & set(errors))
+                if dtargets:
+                    all_targets_satisfied = True
+                    any_stale_verdict = False
+                    for dt in dtargets:
+                        dt_req_at = max(added_at, changed_at, target_changed_map.get(dt, -1))
+                        dt_rel_edits = [
+                            (ei, es) for ei, es in edits
+                            if es.get("substantive", True) is not False and es.get("path") == dt
+                        ]
+                        dt_last_edit = dt_rel_edits[-1] if dt_rel_edits else None
+                        dt_sat = any(
+                            _rev_worker_satisfies(
+                                w,
+                                required_at=dt_req_at,
+                                required_mode=req_mode,
+                                dtargets=[dt],
+                                need_final_ver=need_final_ver,
+                                last_rel_edit=dt_last_edit,
+                                final_complete_idx=final_complete_idx,
+                                final_complete=final_complete,
+                                steps=steps,
+                                dispatches=dispatches,
+                                read_classifications=read_classifications,
+                                review_observed_by_worker=review_observed_by_worker,
+                                edits_by_path=edits_by_path,
+                            )
+                            for w in rev_workers
+                        )
+                        if not dt_sat:
+                            all_targets_satisfied = False
+                            if (
+                                touched
+                                and need_final_ver
+                                and dt_last_edit is not None
+                                and any(
+                                    _rev_worker_has_stale_verdict(
+                                        w,
+                                        dtargets=[dt],
+                                        last_rel_edit=dt_last_edit,
+                                        steps=steps,
+                                        dispatches=dispatches,
+                                        read_classifications=read_classifications,
+                                        review_observed_by_worker=review_observed_by_worker,
+                                        edits_by_path=edits_by_path,
+                                    )
+                                    for w in rev_workers
+                                )
+                            ):
+                                any_stale_verdict = True
+                    if any_stale_verdict:
+                        errors.append("stale-review-verdict")
+                    satisfied = all_targets_satisfied and not (review_error_blockers & set(errors))
+                else:
+                    req_at = max(added_at, changed_at)
+                    rel_edits = [
+                        (ei, es) for ei, es in edits
+                        if es.get("substantive", True) is not False
+                    ]
+                    last_rel_edit = rel_edits[-1] if rel_edits else None
+                    sat_workers = [
+                        w for w in rev_workers
+                        if _rev_worker_satisfies(
+                            w,
+                            required_at=req_at,
+                            required_mode=req_mode,
+                            dtargets=[],
+                            need_final_ver=need_final_ver,
+                            last_rel_edit=last_rel_edit,
+                            final_complete_idx=final_complete_idx,
+                            final_complete=final_complete,
+                            steps=steps,
+                            dispatches=dispatches,
+                            read_classifications=read_classifications,
+                            review_observed_by_worker=review_observed_by_worker,
+                            edits_by_path=edits_by_path,
+                        )
+                    ]
+                    if (
+                        touched
+                        and need_final_ver
+                        and last_rel_edit is not None
+                        and not sat_workers
+                        and any(
+                            _rev_worker_has_stale_verdict(
+                                w,
+                                dtargets=[],
+                                last_rel_edit=last_rel_edit,
+                                steps=steps,
+                                dispatches=dispatches,
+                                read_classifications=read_classifications,
+                                review_observed_by_worker=review_observed_by_worker,
+                                edits_by_path=edits_by_path,
+                            )
+                            for w in rev_workers
+                        )
+                    ):
+                        errors.append("stale-review-verdict")
+                    satisfied = bool(sat_workers) and not (review_error_blockers & set(errors))
             elif dkind == "analysis":
                 added_at = d.get("added_at", -1)
                 ana_workers = [

@@ -2145,6 +2145,45 @@ class Layer3ReferenceTests(unittest.TestCase):
         )
         self.assertIn("unnecessary-selection-read", EVAL.evaluate_case(reopen_rr_extra_idx)[1])
 
+        # Rev-P1-5: Revoking a Layer 3 skill invalidates prior layer3_body reliance and blocks post-revoke citation.
+        l3_body_rev_base = {
+            "id": "rev-p1-5-layer3-body-revoked-relied-on",
+            "user_request": "Diagnose concurrency in src/owner.py.",
+            "needed_sources": ["src/owner.py"],
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "w",
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "layer3_skills": ["concurrency-control"],
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_references_by_owner": {"concurrency-control": []},
+                    "mode": "diagnosis-only",
+                    "goal": "Diagnose concurrency.",
+                    "reason": "Diagnosis requested.",
+                    "verify_reference_reads": True,
+                    "supplied_bodies": {
+                        "references/diagnosis-only.md": {"from_package": True},
+                        "references/layer3/concurrency-control.md": {"from_package": True},
+                    },
+                },
+                {"action": "read", "agent_id": "w", "path": "src/owner.py", "current": True},
+                {"action": "answer", "agent_id": "w", "evidence": "Lock race.", "relies_on": ["references/layer3/concurrency-control.md"]},
+                {"action": "notify", "agent_id": "w", "revoke_layer3_skills": ["concurrency-control"]},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertIn("revoked-knowledge-relied-on", EVAL.evaluate_case(l3_body_rev_base)[1])
+
+        l3_body_post_rev = copy.deepcopy(l3_body_rev_base)
+        l3_body_post_rev["id"] = "rev-p1-5-layer3-body-post-revoke-use"
+        l3_body_post_rev["steps"][2], l3_body_post_rev["steps"][3] = (
+            l3_body_post_rev["steps"][3],
+            l3_body_post_rev["steps"][2],
+        )
+        self.assertIn("revoked-knowledge-used", EVAL.evaluate_case(l3_body_post_rev)[1])
+
 
 if __name__ == '__main__':
     unittest.main()

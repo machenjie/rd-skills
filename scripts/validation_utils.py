@@ -5887,7 +5887,12 @@ PREREQUISITE_UNRESOLVED_TEXT_RE = re.compile(
     r"待(?:确定|决定|确认|讨论|敲定)|未(?:决|敲定)(?:问题|事项|方案)?)"
 )
 _PREREQUISITE_META_KEYS = frozenset({"status", "settled", "resolved", "decision_id"})
-_PREREQUISITE_NUMERIC_LITERAL_RE = re.compile(r"^[+-]?\d+(?:[.,]\d+)?%?$")
+_PREREQUISITE_SIMPLE_NUM_RE = re.compile(r"^[+-]?\d+(?:\.\d+)?%?$")
+_PREREQUISITE_THOUSANDS_NUM_RE = re.compile(r"^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?$")
+_PREREQUISITE_COMMA_DEC_RE = re.compile(r"^[+-]?\d+,\d+%?$")
+_PREREQUISITE_UNIT_NUM_RE = re.compile(
+    r"^([+-]?\d+(?:\.\d+)?)\s*(ms|s|sec|secs|seconds?|m|min|mins|minutes?|h|hr|hrs|hours?|d|days?|b|kb|mb|gb|tb|px|dp|sp|pt|hz|khz|mhz|rps|qps)$"
+)
 _CANONICAL_PREREQ_TEXT_CACHE: dict[str, str] = {}
 _UNRESOLVED_PREREQ_TEXT_CACHE: dict[str, bool] = {}
 
@@ -6017,14 +6022,29 @@ def _extract_prerequisite_typed_scalars(
         stripped = unicodedata.normalize("NFKC", value).strip().casefold().replace("\u2212", "-")
         if stripped in {"true", "false"}:
             out[path] = ("bool", stripped == "true")
-        elif _PREREQUISITE_NUMERIC_LITERAL_RE.fullmatch(stripped):
+        elif _PREREQUISITE_SIMPLE_NUM_RE.fullmatch(stripped):
             is_pct = stripped.endswith("%")
             num_text = stripped[:-1] if is_pct else stripped
             try:
-                num_val = float(num_text.replace(",", ""))
-                out[path] = ("pct" if is_pct else "num", num_val)
+                out[path] = ("pct" if is_pct else "num", float(num_text))
             except ValueError:
                 pass
+        elif _PREREQUISITE_THOUSANDS_NUM_RE.fullmatch(stripped):
+            is_pct = stripped.endswith("%")
+            num_text = stripped[:-1] if is_pct else stripped
+            try:
+                out[path] = ("pct" if is_pct else "num", float(num_text.replace(",", "")))
+            except ValueError:
+                pass
+        elif _PREREQUISITE_COMMA_DEC_RE.fullmatch(stripped):
+            out[path] = ("comma-num", stripped)
+        else:
+            unit_match = _PREREQUISITE_UNIT_NUM_RE.fullmatch(stripped)
+            if unit_match:
+                try:
+                    out[path] = ("unit-num", (float(unit_match.group(1)), unit_match.group(2)))
+                except ValueError:
+                    pass
     elif isinstance(value, dict):
         for k, v in value.items():
             if k in _PREREQUISITE_META_KEYS:
@@ -15839,6 +15859,7 @@ _REVIEW_EXPLICIT_DIFF_RE = re.compile(
     r"|(?:当前|这个|该|实际|此)\s*(?:diff|pr|mr|pull\s*request|merge\s*request|补丁)"
     r"|(?:代码|补丁)\s*diff\b"
     r"|(?:代码)?差异"
+    r"|(?:代码(?:改动|变更)|(?:本次|这次|此次|当前|这个|该|此)\s*(?:代码)?(?:改动|变更))(?!的\s*(?:测试|单测|回归|验证|覆盖|证明))"
 )
 _REVIEW_DIFF_POSITIVE_RE = re.compile(
     r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|git\s+diff|code\s+diff|diff\s+review|"
@@ -15934,7 +15955,13 @@ def _classify_review_target(
         _REVIEW_EXPLICIT_DIFF_RE.search(_REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", text))
     )
 
-    if has_quality and not has_explicit_diff and not positive_inspect_diff and not has_doc_target:
+    if (
+        has_quality
+        and not has_explicit_diff
+        and not positive_inspect_diff
+        and not has_snapshot
+        and not has_doc_target
+    ):
         return "quality", False
     if (positive_diff_clause or positive_inspect_diff) and not (
         has_snapshot and diff_unavailable and not positive_inspect_diff
@@ -16014,6 +16041,36 @@ _REVIEW_INSPECT_DIFF_RE = re.compile(
     r"\binspect\s+(?:the|this)\s+(?:current|actual)\s+diff\b"
 )
 _REVIEW_SUBCLAUSE_SPLIT_RE = re.compile(r"[,，()（）]+")
+_REVIEW_CHECK_COVERAGE_EN_RE = re.compile(
+    r"\bcheck\s+(?:if|whether)\s+[^,.;!?]{0,56}\b"
+    r"(?:test\s+coverage|test\s+evidence|tests?\s+cover(?:s|ing)?)\b"
+)
+_REVIEW_CLAUSE_READONLY_EN_RE = re.compile(
+    r"\b(?:only|without\s+(?:writing|editing|modifying|changing|running)|"
+    r"(?:do\s+not|don't|dont)\s+(?:write|edit|modify|change|run)|"
+    r"no\s+(?:edits?|changes?|code\s+changes?|writes?))\b"
+)
+_REVIEW_MIXED_NEG_EN_RE = re.compile(
+    r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b"
+    r"(?:(?![,.;!?，。；！？]|\b(?:and\s+then|then|but|however)\b|\band\s+(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun)\b).)*"
+)
+_REVIEW_MIXED_NEG_ZH_RE = re.compile(
+    r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|"
+    r"不(?:写|编写|新增|添加|补充|运行|执行|跑|重跑|改|修改|修复|实现|更新|调整|优化|重构))"
+    r"(?:(?![,，.;!?。；！？]|然后|接着|随后|再|并且|并(?:修复|修|实现|修改|改造|改|更新|调整|优化|重构|补写|编写|新增|添加|补充|写|运行|执行|重跑|跑)).)*"
+)
+_REVIEW_NOMINAL_ACTION_EN_RE = re.compile(
+    r"\b(?:the|this|that|a|an|our|my|current|existing|recent|latest|previous|new)\s+"
+    r"(?:[a-z0-9_-]+\s+){0,3}(?:fix|patch|change|update|edit|run|refactor)\b"
+)
+_REVIEW_NOMINAL_ACTION_ZH_RE = re.compile(
+    r"(?:本次|此次|这次|当前|现有|已有|上述|这个|该|此|旧|原|新)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
+    r"|(?:修复|实现|修改|改动|更新|调整|优化|重构)的"
+)
+_REVIEW_MIXED_ACTION_RE = re.compile(
+    r"\b(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun)\b"
+    r"|修复|修一下|修掉|修好|实现|修改|改造|改一下|更新|调整|优化|重构|补写|编写|新增|添加|补充|写|运行|执行|重跑|跑(?:一下)?"
+)
 
 
 def review_request_intent(prompt: str) -> dict[str, Any]:
@@ -16042,6 +16099,7 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
     positive_inspect_diff = False
 
     for clause in clauses:
+        clause_has_readonly_en = bool(_REVIEW_CLAUSE_READONLY_EN_RE.search(clause))
         # Check sub-clauses split by commas when evaluating local negation.
         subclauses = [
             part.strip()
@@ -16108,6 +16166,24 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                 sub_is_positive_review = True
                 break
 
+            if (
+                not sub_is_positive_review
+                and clause_has_readonly_en
+                and _REVIEW_CHECK_COVERAGE_EN_RE.search(sub_without_pr_feedback)
+            ):
+                chk_m = _REVIEW_CHECK_COVERAGE_EN_RE.search(sub_without_pr_feedback)
+                assert chk_m is not None
+                chk_prefix = sub_without_pr_feedback[: chk_m.start()].strip()
+                if not (
+                    chk_prefix
+                    and (
+                        _REVIEW_NEGATOR_EN_RE.search(chk_prefix)
+                        or _REVIEW_NEGATOR_ZH_RE.search(chk_prefix)
+                    )
+                ):
+                    positive_review = True
+                    sub_is_positive_review = True
+
             # Positive Chinese review verb
             for match in _REVIEW_VERB_ZH_RE.finditer(sub_without_pr_feedback):
                 prefix = sub_without_pr_feedback[: match.start()].strip()
@@ -16167,21 +16243,11 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                 re.search(r"\b(?:review(?:ing)?|audit(?:ing)?)\b|评审|审查|审核|审阅|审计|(?:请|只|仅|单独|独立|帮我|帮忙)\s*审", positive_scope)
             )
             if not has_explicit_review_word:
-                pos_no_neg = re.sub(
-                    r"\b(?:do\s+not|don't|dont|without|never|no|not\s+to|skip|avoid)\b[^.;!?，。；！？]*",
-                    " ",
-                    positive_scope,
-                )
-                pos_no_neg = re.sub(
-                    r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|不(?:写|编写|新增|添加|改|修改|修复|实现))[^，。；！？.;!?]*",
-                    " ",
-                    pos_no_neg,
-                )
-                if re.search(
-                    r"\b(?:fix|repair|implement|modify|edit|refactor|write|add|create)\b"
-                    r"|修复|修一下|修掉|修好|实现|修改|改造|改一下|补写|编写|新增(?:测试|代码)",
-                    pos_no_neg,
-                ):
+                pos_no_neg = _REVIEW_MIXED_NEG_EN_RE.sub(" ", positive_scope)
+                pos_no_neg = _REVIEW_MIXED_NEG_ZH_RE.sub(" ", pos_no_neg)
+                pos_no_neg = _REVIEW_NOMINAL_ACTION_EN_RE.sub(" ", pos_no_neg)
+                pos_no_neg = _REVIEW_NOMINAL_ACTION_ZH_RE.sub(" ", pos_no_neg)
+                if _REVIEW_MIXED_ACTION_RE.search(pos_no_neg):
                     cancelled = True
         if not cancelled:
             requested = True
