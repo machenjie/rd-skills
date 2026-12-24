@@ -240,9 +240,9 @@
     "routing_cases": 324
   },
   "decision_eval": {
-    "case_count": 46,
+    "case_count": 58,
     "errors": [],
-    "passed_count": 46,
+    "passed_count": 58,
     "results": [
       {
         "actual": {
@@ -801,6 +801,157 @@
         },
         "errors": [],
         "id": "sql-query-analysis",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "documentation-generation"
+          ],
+          "primary_skill": "change-documentation-gate",
+          "review_skill": "change-documentation-gate",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "migration-docs-only-review-en",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "documentation-generation"
+          ],
+          "primary_skill": "change-documentation-gate",
+          "review_skill": "change-documentation-gate",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "migration-docs-only-review-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "release-rollback",
+            "version-compatibility"
+          ],
+          "primary_skill": "delivery-release-gate",
+          "review_skill": "delivery-release-gate",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "real-migration-review-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [],
+          "primary_skill": "high-risk-design-review",
+          "review_skill": "high-risk-design-review",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "high-risk-brief-review-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [],
+          "primary_skill": "engineering-artifact-review",
+          "review_skill": "engineering-artifact-review",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "ordinary-brief-review-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "code-review"
+          ],
+          "primary_skill": "ai-code-review-refactor",
+          "review_skill": "ai-code-review-refactor",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "pr-review-zh-no-edit",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "repository-context-map"
+          ],
+          "primary_skill": "engineering-change-analysis",
+          "review_skill": null,
+          "start_profile": "analysis-agent"
+        },
+        "errors": [],
+        "id": "unclear-review-target-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "repository-context-map"
+          ],
+          "primary_skill": "engineering-change-analysis",
+          "review_skill": null,
+          "start_profile": "analysis-agent"
+        },
+        "errors": [],
+        "id": "explain-forbid-review-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "code-review"
+          ],
+          "primary_skill": "ai-code-review-refactor",
+          "review_skill": "ai-code-review-refactor",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "snapshot-audit-exempt-diff-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "hosted-app-extension"
+          ],
+          "primary_skill": "installed-client-change-builder",
+          "review_skill": null,
+          "start_profile": "task-agent"
+        },
+        "errors": [],
+        "id": "extension-background-lifecycle-en",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "hosted-app-extension"
+          ],
+          "primary_skill": "installed-client-change-builder",
+          "review_skill": null,
+          "start_profile": "task-agent"
+        },
+        "errors": [],
+        "id": "extension-background-lifecycle-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [],
+          "primary_skill": "frontend-change-builder",
+          "review_skill": null,
+          "start_profile": "task-agent"
+        },
+        "errors": [],
+        "id": "web-pwa-contrast-zh",
         "passed": true
       }
     ],

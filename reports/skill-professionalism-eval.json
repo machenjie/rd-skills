@@ -1051,8 +1051,8 @@
         "data-format-contract-usage",
         "offline-sync-conflict-resolution"
       ],
-      "line_count": 75,
-      "decision_rule_count": 5,
+      "line_count": 76,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 9,
       "routing_coverage_count": 96,
@@ -4398,10 +4398,11 @@
         "optimize indexes query plans pagination filters sorting and read paths"
       ],
       "anti_trigger_signals": [
-        "no task-local indexing query optimization decision is required"
+        "no task-local indexing query optimization decision is required",
+        "SQL predicate NULL precision constraint or dialect semantics without a query-plan index or write-cost decision"
       ],
       "layer3_candidates": [],
-      "line_count": 53,
+      "line_count": 54,
       "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
@@ -4432,13 +4433,15 @@
         "task-agent"
       ],
       "trigger_signals": [
-        "design transaction boundaries isolation consistency locking and conflict handling"
+        "design transaction boundaries isolation consistency locking and conflict handling",
+        "local transaction rollback or atomic multi-step write failure boundary"
       ],
       "anti_trigger_signals": [
-        "no task-local transaction consistency decision is required"
+        "no task-local transaction consistency decision is required",
+        "serial read or write path with unchanged transaction boundaries and isolation"
       ],
       "layer3_candidates": [],
-      "line_count": 47,
+      "line_count": 49,
       "decision_rule_count": 4,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -4933,10 +4936,11 @@
         "prove provider consumer compatibility for an API event schema generated client or captured external behavior"
       ],
       "anti_trigger_signals": [
-        "the change has no independent consumer expectation compatibility transition or retained message replay risk"
+        "the change has no independent consumer expectation compatibility transition or retained message replay risk",
+        "handoff label or brief metadata alone without an independent consumer compatibility proof need"
       ],
       "layer3_candidates": [],
-      "line_count": 46,
+      "line_count": 47,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -5158,13 +5162,15 @@
         "review-agent"
       ],
       "trigger_signals": [
-        "control concurrent writes races locks leases optimistic conflicts and queues"
+        "control concurrent writes races locks leases optimistic conflicts and queues",
+        "local concurrent write failure race lock or optimistic conflict"
       ],
       "anti_trigger_signals": [
-        "no task-local concurrency control decision is required"
+        "no task-local concurrency control decision is required",
+        "serialized single-writer execution with no concurrent overlap or retry race"
       ],
       "layer3_candidates": [],
-      "line_count": 46,
+      "line_count": 48,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -8101,10 +8107,11 @@
         "personal or sensitive data collection derivation storage observation retention deletion export correction sharing de-identification provider or region change"
       ],
       "anti_trigger_signals": [
-        "no personal or sensitive data change or only authentication secret cryptographic legal or one client local-data API"
+        "no personal or sensitive data change or only authentication secret cryptographic legal or one client local-data API",
+        "ordinary application or operational logs without personal or sensitive data"
       ],
       "layer3_candidates": [],
-      "line_count": 46,
+      "line_count": 47,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 2,
@@ -8289,14 +8296,15 @@
         "review-agent"
       ],
       "trigger_signals": [
-        "tenant isolation across storage caches queues execution context search telemetry operations migrations deletion export backup or restore changes"
+        "tenant isolation across storage caches queues execution context search telemetry operations migrations deletion export backup or restore changes",
+        "missing cross-tenant negative evidence across storage caches queues execution context search telemetry operations or lifecycle surfaces"
       ],
       "anti_trigger_signals": [
         "authorization-policy-only work or SaaS lifecycle billing entitlement and customization work without an isolation mechanism change",
-        "no tenant identity propagation isolation or privileged lifecycle boundary changes"
+        "no tenant identity propagation isolation or privileged lifecycle boundary changes and current cross-tenant negative evidence already covers affected surfaces"
       ],
       "layer3_candidates": [],
-      "line_count": 56,
+      "line_count": 57,
       "decision_rule_count": 4,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -9044,7 +9052,7 @@
         "store rollout signing authorization or release approval"
       ],
       "layer3_candidates": [],
-      "line_count": 77,
+      "line_count": 78,
       "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 14,
@@ -9176,7 +9184,7 @@
         "store rollout signing authorization or release approval"
       ],
       "layer3_candidates": [],
-      "line_count": 75,
+      "line_count": 77,
       "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 12,
@@ -9220,7 +9228,7 @@
         "distribution rollout authorization or release approval"
       ],
       "layer3_candidates": [],
-      "line_count": 76,
+      "line_count": 77,
       "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 14,

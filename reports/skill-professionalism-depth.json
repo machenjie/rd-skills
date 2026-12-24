@@ -854,9 +854,9 @@
       "path": "src/professional-skills/engineering-change-analysis/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 5,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 75
+      "line_count": 76
     },
     {
       "name": "acceptance-criteria-builder",
@@ -1566,7 +1566,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 53
+      "line_count": 54
     },
     {
       "name": "transaction-consistency",
@@ -1576,7 +1576,7 @@
       "status": "pass",
       "decision_rule_count": 4,
       "gotcha_count": 1,
-      "line_count": 47
+      "line_count": 49
     },
     {
       "name": "cache-design",
@@ -1706,7 +1706,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 46
+      "line_count": 47
     },
     {
       "name": "e2e-testing",
@@ -1766,7 +1766,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 46
+      "line_count": 48
     },
     {
       "name": "degradation-circuit-breaking",
@@ -2516,7 +2516,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 46
+      "line_count": 47
     },
     {
       "name": "swift-professional-usage",
@@ -2566,7 +2566,7 @@
       "status": "pass",
       "decision_rule_count": 4,
       "gotcha_count": 1,
-      "line_count": 56
+      "line_count": 57
     },
     {
       "name": "distributed-workflow-consistency",
@@ -2736,7 +2736,7 @@
       "status": "pass",
       "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 77
+      "line_count": 78
     },
     {
       "name": "cloud-platform-extension",
@@ -2766,7 +2766,7 @@
       "status": "pass",
       "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 75
+      "line_count": 77
     },
     {
       "name": "linux-desktop-platform-extension",
@@ -2776,7 +2776,7 @@
       "status": "pass",
       "decision_rule_count": 6,
       "gotcha_count": 1,
-      "line_count": 76
+      "line_count": 77
     },
     {
       "name": "macos-platform-extension",

@@ -2,14 +2,14 @@
   "schema_version": 2,
   "status": "pass",
   "evidence_scope": "deterministic-fixtures",
-  "fixture_count": 30,
+  "fixture_count": 38,
   "rendered_context_summary": {
     "max_main": {
-      "tokens": 1902,
+      "tokens": 2100,
       "soft_target": 2305,
       "hard_ceiling": 2650,
-      "soft_margin_tokens": 403,
-      "hard_margin_tokens": 748,
+      "soft_margin_tokens": 205,
+      "hard_margin_tokens": 550,
       "within_soft_target": true,
       "within_hard_ceiling": true,
       "budget_signal": null,
@@ -19,11 +19,11 @@
     },
     "max_by_budget_class": {
       "analysis": {
-        "tokens": 2377,
+        "tokens": 2547,
         "soft_target": 4500,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": 2123,
-        "hard_margin_tokens": 2623,
+        "soft_margin_tokens": 1953,
+        "hard_margin_tokens": 2453,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -34,11 +34,11 @@
         "primary_skill": "engineering-change-analysis"
       },
       "task": {
-        "tokens": 3352,
+        "tokens": 3342,
         "soft_target": 3000,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": -352,
-        "hard_margin_tokens": 1648,
+        "soft_margin_tokens": -342,
+        "hard_margin_tokens": 1658,
         "within_soft_target": false,
         "within_hard_ceiling": true,
         "budget_signal": "growth-advisory",
@@ -49,11 +49,11 @@
         "primary_skill": "delivery-release-gate"
       },
       "analyzed_task": {
-        "tokens": 1218,
+        "tokens": 1361,
         "soft_target": 6000,
         "hard_ceiling": 6500,
-        "soft_margin_tokens": 4782,
-        "hard_margin_tokens": 5282,
+        "soft_margin_tokens": 4639,
+        "hard_margin_tokens": 5139,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -64,25 +64,25 @@
         "primary_skill": "repository-tooling-change-builder"
       },
       "review": {
-        "tokens": 1196,
+        "tokens": 1917,
         "soft_target": 3700,
         "hard_ceiling": 4000,
-        "soft_margin_tokens": 2504,
-        "hard_margin_tokens": 2804,
+        "soft_margin_tokens": 1783,
+        "hard_margin_tokens": 2083,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
         "calibration_status": "provisional-migration-value",
         "host": "codex",
         "runtime": "recommended",
-        "step": 7,
+        "step": 12,
         "primary_skill": "ai-code-review-refactor"
       },
       "utility": null
     },
     "max_duplicate_rule_token_ratio": 0.0,
     "duplicate_rule_token_ratio_margin": 0.03,
-    "max_discovery_metadata_tokens": 1282,
+    "max_discovery_metadata_tokens": 1274,
     "loaded_layer3_reference_count": 5,
     "measured_layer3_reference_component_count": 20,
     "loaded_layer3_reference_logical_ids": [
@@ -105,7 +105,7 @@
       "max": 0
     },
     "verification_action_count": {
-      "max": 2
+      "max": 4
     }
   },
   "limitations": [
