@@ -1,5 +1,6 @@
 """Actual Profile, selected owner and exact nested Reference authorization."""
 import copy
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
@@ -7,6 +8,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from fixture_capsule_contract import FIXTURE_HOST_SKILLS_ROOT, FixtureCapsuleError, validate_and_render_fixture_capsule
+
+_EVAL_SPEC = importlib.util.spec_from_file_location('eval_agent_lightweight_for_l3_tests', ROOT / 'scripts/eval-agent-lightweight.py')
+EVAL = importlib.util.module_from_spec(_EVAL_SPEC)
+_EVAL_SPEC.loader.exec_module(EVAL)
+
+
+def _ref_heading(rel_path: str) -> str:
+    return (ROOT / rel_path).read_text(encoding='utf-8').splitlines()[0].strip()
 
 
 class Layer3ReferenceTests(unittest.TestCase):
@@ -475,8 +484,9 @@ class Layer3ReferenceTests(unittest.TestCase):
         self.assertIn("observability/references/evidence-patterns.md", rel_capsule)
         self.assertNotIn("degradation-circuit-breaking", rel_capsule)
 
-        # (d) Retry failure discovering concurrent writes & transaction boundary
-        # mid-diagnosis: incrementally adds guidance while keeping diagnosis-only mode.
+        # (d) Retry failure discovering local concurrent writes & transaction boundary
+        # mid-diagnosis: incrementally adds guidance while keeping diagnosis-only mode
+        # (selector local-signal parity is checked in test_p2_5_retry_diagnosis_local_concurrency_and_transaction_selector).
         eca_proj = vu.layer3_selector_runtime_projection(
             auth,
             professional_skill="engineering-change-analysis",
@@ -493,13 +503,604 @@ class Layer3ReferenceTests(unittest.TestCase):
             eca_proj, evidence_signals=[fd_trigger], build_identity=build_id
         )
         self.assertEqual(["failure-diagnosis"], initial_receipt["selected_layer3"])
+        revised_layer3 = [
+            "failure-diagnosis",
+            "idempotency-retry-design",
+            "concurrency-control",
+            "transaction-consistency",
+        ]
+        # Prior receipt cannot validate against revised Layer 3 selection
+        self.assertTrue(
+            vu.layer3_selector_runtime_selection_receipt_errors(
+                initial_receipt,
+                expected_owner="main-control-agent",
+                expected_profile="analysis-agent",
+                expected_professional="engineering-change-analysis",
+                expected_selection_kind="analysis-risk",
+                expected_selected_layer3=revised_layer3,
+                expected_build_identity=build_id,
+            )
+        )
+        diag_capsule = validate_and_render_fixture_capsule(
+            dict(
+                profile="analysis-agent",
+                primary_skill="engineering-change-analysis",
+                mode="diagnosis-only",
+                goal="Continue retry diagnosis after discovering local concurrent writes across transaction boundary.",
+                layer3_skills=revised_layer3,
+                professional_references=["references/diagnosis-only.md"],
+                layer3_references=[
+                    "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                    "references/layer3/idempotency-retry-design/references/evidence-patterns.md",
+                    "references/layer3/concurrency-control/references/evidence-patterns.md",
+                    "references/layer3/transaction-consistency/references/evidence-patterns.md",
+                ],
+            )
+        )
+        self.assertIn("Mode: diagnosis-only", diag_capsule)
+        self.assertIn("diagnosis-only.md", diag_capsule)
+        self.assertNotIn("implementation-preparation.md", diag_capsule)
+        self.assertNotIn("source-backed-answer.md", diag_capsule)
+        self.assertNotIn("distributed-workflow-consistency", diag_capsule)
+        for req in (
+            "idempotency-retry-design/references/evidence-patterns.md",
+            "concurrency-control/references/evidence-patterns.md",
+            "transaction-consistency/references/evidence-patterns.md",
+        ):
+            self.assertIn(req, diag_capsule)
+
+    def test_p2_5_three_role_spot_checks_body_removal_same_name_swap_and_path_not_read(self):
+        """Spot-check Analysis, Task, and Review: body removal, same-name swap, backfill, and path!=read must fail."""
+        diff_payload = (
+            "diff --git a/src/owner.py b/src/owner.py\n"
+            "--- a/src/owner.py\n"
+            "+++ b/src/owner.py\n"
+            "@@ -1 +1 @@\n"
+            "-return None\n"
+            "+return []\n"
+        )
+        role_cases = (
+            (
+                "analysis-agent",
+                {
+                    "id": "p2-5-analysis-body-check",
+                    "user_request": "Diagnose repeated duplicate side-effect on retry.",
+                    "steps": [
+                        {
+                            "action": "dispatch",
+                            "agent_id": "analyst",
+                            "profile": "analysis-agent",
+                            "primary_skill": "engineering-change-analysis",
+                            "mode": "diagnosis-only",
+                            "goal": "Diagnose repeated duplicate side-effect on retry.",
+                            "reason": "User requested diagnosis.",
+                            "layer3_skills": ["failure-diagnosis"],
+                            "professional_references": ["references/diagnosis-only.md"],
+                            "layer3_references": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"],
+                            "verify_reference_reads": True,
+                        },
+                        {"action": "read", "agent_id": "analyst", "path": "src/retry.py", "current": True},
+                        {
+                            "action": "read",
+                            "agent_id": "analyst",
+                            "path": "references/diagnosis-only.md",
+                            "current": True,
+                            "content": _ref_heading("src/professional-skills/engineering-change-analysis/references/diagnosis-only.md"),
+                        },
+                        {
+                            "action": "read",
+                            "agent_id": "analyst",
+                            "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                            "current": True,
+                            "content": _ref_heading("src/foundation/capabilities/failure-diagnosis/references/evidence-freshness.md"),
+                        },
+                        {"action": "complete", "agent_id": "analyst", "status": "complete"},
+                    ],
+                },
+                2,  # prof ref read step index
+                3,  # l3 ref read step index
+                _ref_heading("src/professional-skills/engineering-change-analysis/references/source-backed-answer.md"),
+                _ref_heading("src/foundation/capabilities/observability/references/evidence-patterns.md"),
+            ),
+            (
+                "task-agent",
+                {
+                    "id": "p2-5-task-body-check",
+                    "needed_sources": ["src/alerts.py"],
+                    "assertion": "alert delivery proven",
+                    "steps": [
+                        {
+                            "action": "dispatch",
+                            "agent_id": "worker",
+                            "profile": "task-agent",
+                            "primary_skill": "reliability-observability-gate",
+                            "goal": "Update alert rule and prove alert delivery end-to-end.",
+                            "write_scope": ["src/alerts.py"],
+                            "validation": "Run alert delivery proof.",
+                            "layer3_skills": ["observability"],
+                            "professional_references": ["references/checklist.md"],
+                            "layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
+                            "verify_reference_reads": True,
+                        },
+                        {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": True},
+                        {
+                            "action": "read",
+                            "agent_id": "worker",
+                            "path": "references/checklist.md",
+                            "current": True,
+                            "content": _ref_heading("src/professional-skills/reliability-observability-gate/references/checklist.md"),
+                        },
+                        {
+                            "action": "read",
+                            "agent_id": "worker",
+                            "path": "references/layer3/observability/references/evidence-patterns.md",
+                            "current": True,
+                            "content": _ref_heading("src/foundation/capabilities/observability/references/evidence-patterns.md"),
+                        },
+                        {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+                        {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "alert delivery proven", "output": "alert fired"},
+                        {"action": "complete", "agent_id": "worker", "status": "complete"},
+                    ],
+                },
+                2,
+                3,
+                # Same-name wrong page for Primary checklist.md -> Layer 3 observability/references/checklist.md
+                _ref_heading("src/foundation/capabilities/observability/references/checklist.md"),
+                # Same-name wrong page for Layer 3 evidence-patterns.md -> degradation-circuit-breaking/references/evidence-patterns.md
+                _ref_heading("src/foundation/capabilities/degradation-circuit-breaking/references/evidence-patterns.md"),
+            ),
+            (
+                "review-agent",
+                {
+                    "id": "p2-5-review-body-check",
+                    "user_request": "Independently review changed diff for reachable defects.",
+                    "steps": [
+                        {
+                            "action": "dispatch",
+                            "agent_id": "reviewer",
+                            "profile": "review-agent",
+                            "primary_skill": "ai-code-review-refactor",
+                            "mode": "diff-review",
+                            "goal": "Independently review changed diff for reachable defects.",
+                            "reason": "User requested independent review.",
+                            "needed_sources": ["src/owner.py"],
+                            "layer3_skills": ["code-review"],
+                            "professional_references": ["references/checklist.md"],
+                            "layer3_references": ["references/layer3/code-review/references/finding-taxonomy.md"],
+                            "verify_reference_reads": True,
+                        },
+                        {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": True, "diff": diff_payload},
+                        {
+                            "action": "read",
+                            "agent_id": "reviewer",
+                            "path": "references/checklist.md",
+                            "current": True,
+                            "content": _ref_heading("src/professional-skills/ai-code-review-refactor/references/checklist.md"),
+                        },
+                        {
+                            "action": "read",
+                            "agent_id": "reviewer",
+                            "path": "references/layer3/code-review/references/finding-taxonomy.md",
+                            "current": True,
+                            "content": _ref_heading("src/foundation/capabilities/code-review/references/finding-taxonomy.md"),
+                        },
+                        {"action": "complete", "agent_id": "reviewer", "status": "complete"},
+                    ],
+                },
+                2,
+                3,
+                # Same-name wrong page for Primary checklist.md -> Layer 3 code-review/references/checklist.md
+                _ref_heading("src/foundation/capabilities/code-review/references/checklist.md"),
+                # Wrong page for finding-taxonomy.md -> code-review/references/checklist.md
+                _ref_heading("src/foundation/capabilities/code-review/references/checklist.md"),
+            ),
+        )
+
+        for role, base_trace, prof_idx, l3_idx, wrong_prof_body, wrong_l3_body in role_cases:
+            with self.subTest(role=role):
+                # Positive control: both real bodies read before completion.
+                self.assertEqual([], EVAL.evaluate_case(base_trace)[1])
+
+                # Removing required Professional Reference body MUST fail.
+                drop_prof = copy.deepcopy(base_trace)
+                drop_prof["steps"].pop(prof_idx)
+                self.assertIn("missing-required-reference-read", EVAL.evaluate_case(drop_prof)[1])
+
+                # Removing required Layer 3 Reference body MUST fail.
+                drop_l3 = copy.deepcopy(base_trace)
+                drop_l3["steps"].pop(l3_idx)
+                self.assertIn("missing-required-reference-read", EVAL.evaluate_case(drop_l3)[1])
+
+                # Swapping same-name wrong page into Professional Reference MUST fail.
+                swap_prof = copy.deepcopy(base_trace)
+                swap_prof["steps"][prof_idx]["content"] = wrong_prof_body
+                errs_sp = EVAL.evaluate_case(swap_prof)[1]
+                self.assertIn("wrong-reference-page", errs_sp)
+                self.assertIn("missing-required-reference-read", errs_sp)
+
+                # Swapping wrong page into Layer 3 Reference MUST fail.
+                swap_l3 = copy.deepcopy(base_trace)
+                swap_l3["steps"][l3_idx]["content"] = wrong_l3_body
+                errs_sl = EVAL.evaluate_case(swap_l3)[1]
+                self.assertIn("wrong-reference-page", errs_sl)
+                self.assertIn("missing-required-reference-read", errs_sl)
+
+                # Path appearance != read (path_only / path string as content / empty content MUST fail).
+                for mutation in ("path_only", "path_as_content", "empty_content"):
+                    path_only = copy.deepcopy(base_trace)
+                    if mutation == "path_only":
+                        path_only["steps"][l3_idx]["path_only"] = True
+                    elif mutation == "path_as_content":
+                        path_only["steps"][l3_idx]["content"] = path_only["steps"][l3_idx]["path"]
+                    else:
+                        path_only["steps"][l3_idx]["content"] = ""
+                    with self.subTest(role=role, mutation=mutation):
+                        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(path_only)[1])
+
+                # Backfill read after complete MUST fail.
+                backfill = copy.deepcopy(base_trace)
+                l3_read = backfill["steps"].pop(l3_idx)
+                backfill["steps"].append(l3_read)
+                errs_bf = EVAL.evaluate_case(backfill)[1]
+                self.assertIn("backfill-read-after-completion", errs_bf)
+                self.assertIn("missing-required-reference-read", errs_bf)
+
+    def test_p2_5_four_contrasts_body_reads_exclusions_and_negative_controls(self):
+        """Verify all 4 P2-5 contrasts with body reads, exclusions, removal, same-name swaps, and path!=read."""
+        import validation_utils as vu
+
+        found = vu.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml")
+        prof = vu.load_yaml_file(ROOT / "src/registry/professional-skills.yaml")
+        dom = vu.load_yaml_file(ROOT / "src/registry/domain-skills.yaml")
+        auth = vu.layer3_selector_authority(found, prof, dom)
+        build_id = "AAECAwQFBgcICQoLDA0ODw"
+
+        def anti_signal(name: str) -> str:
+            return next(row["anti_trigger_signals"][0] for row in found["foundation_skills"] if row["name"] == name)
+
+        def trig_signal(name: str) -> str:
+            return next(row["trigger_signals"][0] for row in found["foundation_skills"] if row["name"] == name)
+
+        # (a) Copy-only change does NOT pull unrelated coding guidance (even with explicit anti-triggers).
+        fe_proj = vu.layer3_selector_runtime_projection(
+            auth,
+            professional_skill="frontend-change-builder",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        copy_selected = vu.layer3_selector_runtime_selection(
+            fe_proj,
+            evidence_signals=[
+                anti_signal("typescript-professional-usage"),
+                anti_signal("web-platform-professional-usage"),
+                anti_signal("design-system-rules"),
+                anti_signal("interaction-state-modeling"),
+            ],
+            build_identity=build_id,
+        )
+        self.assertEqual([], copy_selected)
+        copy_trace = {
+            "id": "p2-5-contrast-a-copy-only",
+            "needed_sources": ["src/SubmitButton.tsx"],
+            "assertion": "submit label copy updated without behavior change",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "frontend-change-builder",
+                    "goal": "Update submit button copy only; design tokens and behavior unchanged.",
+                    "write_scope": ["src/SubmitButton.tsx"],
+                    "validation": "Verify updated label text.",
+                    "layer3_skills": copy_selected,
+                    "professional_references": [],
+                    "layer3_references": [],
+                },
+                {"action": "read", "agent_id": "worker", "path": "src/SubmitButton.tsx", "current": True},
+                {"action": "edit", "agent_id": "worker", "path": "src/SubmitButton.tsx"},
+                {"action": "validate", "target": "src/SubmitButton.tsx", "result": "pass", "assertion": "submit label copy updated without behavior change", "output": "1 passed"},
+                {"action": "complete", "agent_id": "worker", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(copy_trace)[1])
+        # Pulling unrelated coding guidance reference on a copy-only change MUST fail.
+        pulled_coding = copy.deepcopy(copy_trace)
+        pulled_coding["steps"].insert(
+            2,
+            {
+                "action": "read",
+                "agent_id": "worker",
+                "path": "references/react-render-effects-and-identity.md",
+                "current": True,
+                "content": _ref_heading("src/professional-skills/frontend-change-builder/references/react-render-effects-and-identity.md"),
+            },
+        )
+        self.assertIn("unapproved-recursive-reference-load", EVAL.evaluate_case(pulled_coding)[1])
+
+        # (b) Partial success & focus recovery selects interaction-state-modeling + state & accessibility evidence WITHOUT settled design.
+        exp_proj = vu.layer3_selector_runtime_projection(
+            auth,
+            professional_skill="experience-impact-modeler",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        exp_selected = vu.layer3_selector_runtime_selection(
+            exp_proj,
+            evidence_signals=[trig_signal("interaction-state-modeling"), anti_signal("design-system-rules")],
+            build_identity=build_id,
+        )
+        self.assertEqual(["interaction-state-modeling"], exp_selected)
+        exp_trace = {
+            "id": "p2-5-contrast-b-partial-success-focus",
+            "user_request": "Analyze partial success and focus recovery states; design tokens are settled.",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "analyst",
+                    "profile": "analysis-agent",
+                    "primary_skill": "experience-impact-modeler",
+                    "goal": "Analyze partial success and focus recovery states; design tokens are settled.",
+                    "reason": "User requested experience state and accessibility analysis.",
+                    "layer3_skills": exp_selected,
+                    "professional_references": [],
+                    "layer3_references": [
+                        "references/layer3/interaction-state-modeling/references/state-distinction-and-outcome-patterns.md",
+                        "references/layer3/interaction-state-modeling/references/state-accessibility-evidence.md",
+                    ],
+                    "verify_reference_reads": True,
+                },
+                {"action": "read", "agent_id": "analyst", "path": "src/BulkSaveDialog.tsx", "current": True},
+                {
+                    "action": "read",
+                    "agent_id": "analyst",
+                    "path": "references/layer3/interaction-state-modeling/references/state-distinction-and-outcome-patterns.md",
+                    "current": True,
+                    "content": _ref_heading("src/foundation/capabilities/interaction-state-modeling/references/state-distinction-and-outcome-patterns.md"),
+                },
+                {
+                    "action": "read",
+                    "agent_id": "analyst",
+                    "path": "references/layer3/interaction-state-modeling/references/state-accessibility-evidence.md",
+                    "current": True,
+                    "content": _ref_heading("src/foundation/capabilities/interaction-state-modeling/references/state-accessibility-evidence.md"),
+                },
+                {"action": "complete", "agent_id": "analyst", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(exp_trace)[1])
+        # Removing accessibility evidence body MUST fail.
+        drop_a11y = copy.deepcopy(exp_trace)
+        drop_a11y["steps"].pop(3)
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(drop_a11y)[1])
+        # Swapping settled design-system-rules page into state-accessibility-evidence MUST fail.
+        swap_design = copy.deepcopy(exp_trace)
+        swap_design["steps"][3]["content"] = _ref_heading("src/foundation/capabilities/design-system-rules/references/evidence-patterns.md")
+        self.assertIn("wrong-reference-page", EVAL.evaluate_case(swap_design)[1])
+        # Selecting design-system-rules reference without selecting design-system-rules MUST fail capsule validation.
+        with self.assertRaises(FixtureCapsuleError):
+            validate_and_render_fixture_capsule(
+                dict(
+                    profile="analysis-agent",
+                    primary_skill="experience-impact-modeler",
+                    goal="Analyze partial success and focus recovery.",
+                    layer3_skills=exp_selected,
+                    professional_references=[],
+                    layer3_references=["references/layer3/design-system-rules/references/evidence-patterns.md"],
+                )
+            )
+
+        # (c) Alert-only change + delivery proof selects observability + evidence WITHOUT circuit-breaker.
+        rel_proj = vu.layer3_selector_runtime_projection(
+            auth,
+            professional_skill="reliability-observability-gate",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        rel_selected = vu.layer3_selector_runtime_selection(
+            rel_proj,
+            evidence_signals=[trig_signal("observability"), anti_signal("degradation-circuit-breaking")],
+            build_identity=build_id,
+        )
+        self.assertEqual(["observability"], rel_selected)
+        rel_trace = {
+            "id": "p2-5-contrast-c-alert-only",
+            "needed_sources": ["alerts/rules.yaml"],
+            "assertion": "alert delivery verified",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate",
+                    "goal": "Update alert rule and prove alert delivery; circuit breaking unchanged.",
+                    "write_scope": ["alerts/rules.yaml"],
+                    "validation": "Trigger synthetic alert and verify delivery.",
+                    "layer3_skills": rel_selected,
+                    "professional_references": [],
+                    "layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
+                    "verify_reference_reads": True,
+                },
+                {"action": "read", "agent_id": "worker", "path": "alerts/rules.yaml", "current": True},
+                {
+                    "action": "read",
+                    "agent_id": "worker",
+                    "path": "references/layer3/observability/references/evidence-patterns.md",
+                    "current": True,
+                    "content": _ref_heading("src/foundation/capabilities/observability/references/evidence-patterns.md"),
+                },
+                {"action": "edit", "agent_id": "worker", "path": "alerts/rules.yaml"},
+                {"action": "validate", "target": "alerts/rules.yaml", "result": "pass", "assertion": "alert delivery verified", "output": "synthetic alert delivered"},
+                {"action": "complete", "agent_id": "worker", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(rel_trace)[1])
+        # Removing observability evidence body MUST fail.
+        drop_obs = copy.deepcopy(rel_trace)
+        drop_obs["steps"].pop(2)
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(drop_obs)[1])
+        # Swapping same-name wrong page (circuit-breaker OR primary reliability-observability-gate evidence-patterns.md) MUST fail.
+        for wrong_file in (
+            "src/foundation/capabilities/degradation-circuit-breaking/references/evidence-patterns.md",
+            "src/professional-skills/reliability-observability-gate/references/evidence-patterns.md",
+        ):
+            swap_obs = copy.deepcopy(rel_trace)
+            swap_obs["steps"][2]["content"] = _ref_heading(wrong_file)
+            with self.subTest(wrong_file=wrong_file):
+                errs_so = EVAL.evaluate_case(swap_obs)[1]
+                self.assertIn("wrong-reference-page", errs_so)
+                self.assertIn("missing-required-reference-read", errs_so)
+        # Passing circuit-breaker nested reference when only observability selected MUST fail.
+        with self.assertRaises(FixtureCapsuleError):
+            validate_and_render_fixture_capsule(
+                dict(
+                    profile="task-agent",
+                    primary_skill="reliability-observability-gate",
+                    goal="Alert-only change.",
+                    layer3_skills=rel_selected,
+                    professional_references=[],
+                    layer3_references=["references/layer3/degradation-circuit-breaking/references/evidence-patterns.md"],
+                )
+            )
+
+        # (d) Retry diagnosis later discovers local concurrency & transaction (same Worker, no re-dispatch, preserves diagnosis-only).
+        diag_trace = {
+            "id": "p2-5-contrast-d-retry-discovers-local-concurrency-tx",
+            "user_request": "Diagnose repeated duplicate side-effect on retry.",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "analyst",
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "diagnosis-only",
+                    "goal": "Diagnose repeated duplicate side-effect on retry.",
+                    "reason": "User requested diagnosis.",
+                    "layer3_skills": ["failure-diagnosis"],
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_references": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"],
+                    "verify_reference_reads": True,
+                },
+                {"action": "read", "agent_id": "analyst", "path": "src/worker_retry.py", "current": True},
+                {
+                    "action": "read",
+                    "agent_id": "analyst",
+                    "path": "references/diagnosis-only.md",
+                    "current": True,
+                    "content": _ref_heading("src/professional-skills/engineering-change-analysis/references/diagnosis-only.md"),
+                },
+                {
+                    "action": "read",
+                    "agent_id": "analyst",
+                    "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                    "current": True,
+                    "content": _ref_heading("src/foundation/capabilities/failure-diagnosis/references/evidence-freshness.md"),
+                },
+                # Mid-diagnosis discovery of local concurrent writes & transaction rollback -> supplement same Worker without re-dispatch.
+                {
+                    "action": "notify",
+                    "agent_id": "analyst",
+                    "add_layer3_skills": [
+                        "idempotency-retry-design",
+                        "concurrency-control",
+                        "transaction-consistency",
+                    ],
+                    "add_layer3_references": [
+                        "references/layer3/idempotency-retry-design/references/evidence-patterns.md",
+                        "references/layer3/concurrency-control/references/evidence-patterns.md",
+                        "references/layer3/transaction-consistency/references/evidence-patterns.md",
+                    ],
+                },
+                {
+                    "action": "read",
+                    "agent_id": "analyst",
+                    "path": "references/layer3/idempotency-retry-design/references/evidence-patterns.md",
+                    "current": True,
+                    "content": _ref_heading("src/foundation/capabilities/idempotency-retry-design/references/evidence-patterns.md"),
+                },
+                {
+                    "action": "read",
+                    "agent_id": "analyst",
+                    "path": "references/layer3/concurrency-control/references/evidence-patterns.md",
+                    "current": True,
+                    "content": _ref_heading("src/foundation/capabilities/concurrency-control/references/evidence-patterns.md"),
+                },
+                {
+                    "action": "read",
+                    "agent_id": "analyst",
+                    "path": "references/layer3/transaction-consistency/references/evidence-patterns.md",
+                    "current": True,
+                    "content": _ref_heading("src/foundation/capabilities/transaction-consistency/references/evidence-patterns.md"),
+                },
+                {"action": "complete", "agent_id": "analyst", "status": "complete"},
+            ],
+        }
+        metrics_d, errs_d = EVAL.evaluate_case(diag_trace)
+        self.assertEqual([], errs_d)
+        self.assertEqual(1, metrics_d["subagent_count"])
+        self.assertEqual(0, metrics_d["duplicate_read_count"])
+
+        # Removing ANY of the 3 added same-name evidence-patterns.md bodies MUST fail.
+        for idx in (5, 6, 7):
+            missing = copy.deepcopy(diag_trace)
+            missing["steps"].pop(idx)
+            with self.subTest(removed_step=idx):
+                self.assertIn("missing-required-reference-read", EVAL.evaluate_case(missing)[1])
+
+        # Swapping same-name evidence-patterns.md across owners MUST fail.
+        swap_cc_with_tc = copy.deepcopy(diag_trace)
+        swap_cc_with_tc["steps"][6]["content"] = _ref_heading("src/foundation/capabilities/transaction-consistency/references/evidence-patterns.md")
+        errs_sw = EVAL.evaluate_case(swap_cc_with_tc)[1]
+        self.assertIn("wrong-reference-page", errs_sw)
+        self.assertIn("missing-required-reference-read", errs_sw)
+
+        swap_tc_with_eca = copy.deepcopy(diag_trace)
+        swap_tc_with_eca["steps"][7]["content"] = _ref_heading("src/professional-skills/engineering-change-analysis/references/evidence-patterns.md")
+        errs_sw2 = EVAL.evaluate_case(swap_tc_with_eca)[1]
+        self.assertIn("wrong-reference-page", errs_sw2)
+        self.assertIn("missing-required-reference-read", errs_sw2)
+
+        # Path appearance only without body read MUST fail.
+        path_only_d = copy.deepcopy(diag_trace)
+        path_only_d["steps"][6]["path_only"] = True
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(path_only_d)[1])
+
+    def test_p2_5_retry_diagnosis_local_concurrency_and_transaction_selector(self):
+        """Local concurrent write + transaction rollback must select concurrency-control & transaction-consistency without cache/lease/distributed signals."""
+        import validation_utils as vu
+
+        found = vu.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml")
+        prof = vu.load_yaml_file(ROOT / "src/registry/professional-skills.yaml")
+        dom = vu.load_yaml_file(ROOT / "src/registry/domain-skills.yaml")
+        auth = vu.layer3_selector_authority(found, prof, dom)
+        build_id = "AAECAwQFBgcICQoLDA0ODw"
+
+        def trig_signal(name: str) -> str:
+            return next(row["trigger_signals"][0] for row in found["foundation_skills"] if row["name"] == name)
+
+        eca_proj = vu.layer3_selector_runtime_projection(
+            auth,
+            professional_skill="engineering-change-analysis",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        fd_trigger = trig_signal("failure-diagnosis")
+        initial_receipt = vu.layer3_selector_runtime_selection_receipt(
+            eca_proj, evidence_signals=[fd_trigger], build_identity=build_id
+        )
+        self.assertEqual(["failure-diagnosis"], initial_receipt["selected_layer3"])
+
+        # Local concurrency & transaction signals ONLY (no cache/lease/distributed signals).
         updated_receipt = vu.layer3_selector_runtime_selection_receipt(
             eca_proj,
             evidence_signals=[
                 fd_trigger,
                 "retry-replay-or-duplicate-side-effect",
-                "cache-stampede-or-lease-stale-ownership",
-                "distributed-effect-change",
+                trig_signal("concurrency-control"),
+                trig_signal("transaction-consistency"),
             ],
             build_identity=build_id,
         )
@@ -512,7 +1113,7 @@ class Layer3ReferenceTests(unittest.TestCase):
             },
             set(updated_receipt["selected_layer3"]),
         )
-        # Prior receipt cannot validate against revised Layer 3 selection
+        self.assertNotIn("distributed-workflow-consistency", updated_receipt["selected_layer3"])
         self.assertTrue(
             vu.layer3_selector_runtime_selection_receipt_errors(
                 initial_receipt,
@@ -536,32 +1137,6 @@ class Layer3ReferenceTests(unittest.TestCase):
                 expected_build_identity=build_id,
             ),
         )
-        diag_capsule = validate_and_render_fixture_capsule(
-            dict(
-                profile="analysis-agent",
-                primary_skill="engineering-change-analysis",
-                mode="diagnosis-only",
-                goal="Continue retry diagnosis after discovering concurrent writes across transaction boundary.",
-                layer3_skills=updated_receipt["selected_layer3"],
-                professional_references=["references/diagnosis-only.md"],
-                layer3_references=[
-                    "references/layer3/failure-diagnosis/references/evidence-freshness.md",
-                    "references/layer3/idempotency-retry-design/references/evidence-patterns.md",
-                    "references/layer3/concurrency-control/references/evidence-patterns.md",
-                    "references/layer3/transaction-consistency/references/evidence-patterns.md",
-                ],
-            )
-        )
-        self.assertIn("Mode: diagnosis-only", diag_capsule)
-        self.assertIn("diagnosis-only.md", diag_capsule)
-        self.assertNotIn("implementation-preparation.md", diag_capsule)
-        self.assertNotIn("source-backed-answer.md", diag_capsule)
-        for req in (
-            "idempotency-retry-design/references/evidence-patterns.md",
-            "concurrency-control/references/evidence-patterns.md",
-            "transaction-consistency/references/evidence-patterns.md",
-        ):
-            self.assertIn(req, diag_capsule)
 
 
 if __name__ == '__main__':
