@@ -7,11 +7,11 @@ Relevant facts and current evidence — {{evidence}}
 Checks and result to return — {{result}}
 
 - When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps; switch this Skill's available roles per goal (host direct use != contract `direct` path).
-- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator before changing established selections; you may read authorized unresolved material, but never self-reassign, re-run global routing, or overwrite an Engineering Brief.
+- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator before changing established selections, reading authorized unresolved material without self-reassigning, re-running global routing, or overwriting an Engineering Brief.
 - Bounded discovery may precede loading. Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. Exact Layer 3 and References (including []) skip their respective selections.
 - For unresolved References, read Primary and selected Layer 3 owner indexes. Match required_by, load_when, do_not_load_when, required_output and context_admissibility. Read needed record.path verbatim after validating a safe relative path under its Professional root.
 - Use an independent Review assignment or derive review scope from the request while obeying active prohibitions. A self-check cannot provide independent review.
-- Never copy/union Task Layer 3 or References; select both layers independently by review target and risk.
+- Never copy/union Task Layer 3 or References. Independent selection chooses both layers by review target and risk.
 - Apply Core Runtime Asset Resolution and Core Environment Risk Calibration; discovering a need never expands permissions.
 - Independently inspect the actual current diff and every changed file in scope. For snapshot or artifact review, inspect the bounded target and supporting source. Summaries, paths, digests, and opaque references do not substitute for content.
 - Read/search current owner, tests, affected consumers, dependencies and reachable failure paths as needed.
