@@ -411,16 +411,8 @@ class Layer3ReferenceTests(unittest.TestCase):
             selection_owner="main-control-agent",
             exact_layer3=None,
         )
-        ism_trigger = next(
-            row["trigger_signals"][0]
-            for row in found["foundation_skills"]
-            if row["name"] == "interaction-state-modeling"
-        )
-        dsr_anti = next(
-            row["anti_trigger_signals"][0]
-            for row in found["foundation_skills"]
-            if row["name"] == "design-system-rules"
-        )
+        ism_trigger = "model empty loading error success disabled focused and permission states"
+        dsr_anti = "no task-local design system rules decision is required"
         exp_selected = vu.layer3_selector_runtime_selection(
             exp_proj,
             evidence_signals=[ism_trigger, dsr_anti],
@@ -453,16 +445,8 @@ class Layer3ReferenceTests(unittest.TestCase):
             selection_owner="main-control-agent",
             exact_layer3=None,
         )
-        obs_trigger = next(
-            row["trigger_signals"][0]
-            for row in found["foundation_skills"]
-            if row["name"] == "observability"
-        )
-        deg_anti = next(
-            row["anti_trigger_signals"][0]
-            for row in found["foundation_skills"]
-            if row["name"] == "degradation-circuit-breaking"
-        )
+        obs_trigger = "design logs metrics traces dashboards alerts SLI and diagnostic context"
+        deg_anti = "no task-local degradation circuit breaking decision is required"
         rel_selected = vu.layer3_selector_runtime_selection(
             rel_proj,
             evidence_signals=[obs_trigger, deg_anti],
@@ -494,10 +478,9 @@ class Layer3ReferenceTests(unittest.TestCase):
             selection_owner="main-control-agent",
             exact_layer3=None,
         )
-        fd_trigger = next(
-            row["trigger_signals"][0]
-            for row in found["foundation_skills"]
-            if row["name"] == "failure-diagnosis"
+        fd_trigger = (
+            "diagnose failures SEV incident response symptoms logs metrics "
+            "regressions hypotheses root cause and postmortem actions"
         )
         initial_receipt = vu.layer3_selector_runtime_selection_receipt(
             eca_proj, evidence_signals=[fd_trigger], build_identity=build_id
@@ -755,12 +738,6 @@ class Layer3ReferenceTests(unittest.TestCase):
         auth = vu.layer3_selector_authority(found, prof, dom)
         build_id = "AAECAwQFBgcICQoLDA0ODw"
 
-        def anti_signal(name: str) -> str:
-            return next(row["anti_trigger_signals"][0] for row in found["foundation_skills"] if row["name"] == name)
-
-        def trig_signal(name: str) -> str:
-            return next(row["trigger_signals"][0] for row in found["foundation_skills"] if row["name"] == name)
-
         # (a) Copy-only change does NOT pull unrelated coding guidance (even with explicit anti-triggers).
         fe_proj = vu.layer3_selector_runtime_projection(
             auth,
@@ -772,10 +749,10 @@ class Layer3ReferenceTests(unittest.TestCase):
         copy_selected = vu.layer3_selector_runtime_selection(
             fe_proj,
             evidence_signals=[
-                anti_signal("typescript-professional-usage"),
-                anti_signal("web-platform-professional-usage"),
-                anti_signal("design-system-rules"),
-                anti_signal("interaction-state-modeling"),
+                "the open decision is generic frontend state API policy package build performance testing or style without TypeScript-specific semantics",
+                "installed native client non-browser backend general frontend workflow or TypeScript-only decision",
+                "no task-local design system rules decision is required",
+                "no task-local interaction state modeling decision is required",
             ],
             build_identity=build_id,
         )
@@ -828,7 +805,10 @@ class Layer3ReferenceTests(unittest.TestCase):
         )
         exp_selected = vu.layer3_selector_runtime_selection(
             exp_proj,
-            evidence_signals=[trig_signal("interaction-state-modeling"), anti_signal("design-system-rules")],
+            evidence_signals=[
+                "model empty loading error success disabled focused and permission states",
+                "no task-local design system rules decision is required",
+            ],
             build_identity=build_id,
         )
         self.assertEqual(["interaction-state-modeling"], exp_selected)
@@ -901,7 +881,10 @@ class Layer3ReferenceTests(unittest.TestCase):
         )
         rel_selected = vu.layer3_selector_runtime_selection(
             rel_proj,
-            evidence_signals=[trig_signal("observability"), anti_signal("degradation-circuit-breaking")],
+            evidence_signals=[
+                "design logs metrics traces dashboards alerts SLI and diagnostic context",
+                "no task-local degradation circuit breaking decision is required",
+            ],
             build_identity=build_id,
         )
         self.assertEqual(["observability"], rel_selected)
@@ -1077,9 +1060,6 @@ class Layer3ReferenceTests(unittest.TestCase):
         auth = vu.layer3_selector_authority(found, prof, dom)
         build_id = "AAECAwQFBgcICQoLDA0ODw"
 
-        def trig_signal(name: str) -> str:
-            return next(row["trigger_signals"][0] for row in found["foundation_skills"] if row["name"] == name)
-
         eca_proj = vu.layer3_selector_runtime_projection(
             auth,
             professional_skill="engineering-change-analysis",
@@ -1087,9 +1067,18 @@ class Layer3ReferenceTests(unittest.TestCase):
             selection_owner="main-control-agent",
             exact_layer3=None,
         )
-        fd_trigger = trig_signal("failure-diagnosis")
+        fd_signal = (
+            "diagnose failures SEV incident response symptoms logs metrics "
+            "regressions hypotheses root cause and postmortem actions"
+        )
+        local_concurrency_signal = "local concurrent write failure race lock or optimistic conflict"
+        local_transaction_signal = "local transaction rollback or atomic multi-step write failure boundary"
+        for sig in (local_concurrency_signal, local_transaction_signal):
+            for forbidden in ("cache", "lease", "distributed"):
+                self.assertNotIn(forbidden, sig.casefold())
+
         initial_receipt = vu.layer3_selector_runtime_selection_receipt(
-            eca_proj, evidence_signals=[fd_trigger], build_identity=build_id
+            eca_proj, evidence_signals=[fd_signal], build_identity=build_id
         )
         self.assertEqual(["failure-diagnosis"], initial_receipt["selected_layer3"])
 
@@ -1097,10 +1086,10 @@ class Layer3ReferenceTests(unittest.TestCase):
         updated_receipt = vu.layer3_selector_runtime_selection_receipt(
             eca_proj,
             evidence_signals=[
-                fd_trigger,
+                fd_signal,
                 "retry-replay-or-duplicate-side-effect",
-                trig_signal("concurrency-control"),
-                trig_signal("transaction-consistency"),
+                local_concurrency_signal,
+                local_transaction_signal,
             ],
             build_identity=build_id,
         )

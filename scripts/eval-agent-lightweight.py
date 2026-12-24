@@ -319,6 +319,68 @@ def _user_update_affects_worker(
     return False
 
 
+def _step_conflicts_with_user_update(
+    cstep: dict[str, Any],
+    u: dict[str, Any],
+    worker_state: dict[str, Any],
+    retracted_targets: set[str],
+) -> bool:
+    cact = cstep.get("action")
+    if _is_cancel_update(u):
+        if cact in {"edit", "accept-result"}:
+            return True
+        if cact == "execute" and not _is_readonly_execute(cstep):
+            return True
+        if worker_state.get("profile") == "review-agent" and cact in {"read", "search", "finding", "complete"}:
+            return True
+        return False
+
+    ri = _review_intent(u.get("request", ""))
+    if worker_state.get("profile") == "review-agent" and (
+        u.get("forbid_review") or u.get("retract_review") or ri["negated"]
+    ):
+        return cact in {"read", "search", "finding", "complete", "accept-result"}
+
+    ukind = u.get("update_kind")
+    narrowed_ws = (
+        u["write_scope"]
+        if ("write_scope" in u and u["write_scope"] is not None and ukind != "append")
+        else None
+    )
+    revoked_ws = list(u.get("revoke_write_scope", [])) if isinstance(u.get("revoke_write_scope"), list) else []
+    assertion_targets = (
+        (u.get("targets") or ([u["target"]] if u.get("target") else [None]))
+        if u.get("assertion")
+        else []
+    )
+
+    def _path_conflicts(path: str) -> bool:
+        if narrowed_ws is not None and not _in_scope(path, narrowed_ws):
+            return True
+        if revoked_ws and _in_scope(path, revoked_ws):
+            return True
+        if path in retracted_targets:
+            return True
+        if assertion_targets and (
+            None in assertion_targets
+            or any(path == t or _in_scope(path, [t]) for t in assertion_targets if t)
+        ):
+            return True
+        return False
+
+    if cact in {"edit", "accept-result"}:
+        cpath = cstep.get("path", "")
+        return bool(cpath and _path_conflicts(cpath))
+    if cact == "execute" and not _is_readonly_execute(cstep):
+        if narrowed_ws is not None and len(narrowed_ws) == 0:
+            return True
+        wtargets = cstep.get("write_targets", [])
+        if wtargets:
+            return any(_path_conflicts(p) for p in wtargets)
+        return narrowed_ws is not None or bool(revoked_ws) or bool(retracted_targets)
+    return False
+
+
 def _owner_discovery_errors(case: dict[str, Any]) -> list[str]:
     """Judge fixture decisions against a separate source-anchored oracle.
 
@@ -723,6 +785,24 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         elif action == "stop":
             if worker is not None:
                 worker["stopped_at"] = (index, s)
+                # Also check prior edits & non-read-only executions in natural start order
+                # whose explicit interval overlaps or starts at/after this stop.
+                for pi in range(worker["dispatch_index"] + 1, index):
+                    pstep = steps[pi]
+                    if pstep.get("agent_id") != agent_id:
+                        continue
+                    pact = pstep.get("action")
+                    if pact == "edit":
+                        overlaps, after_stop = _overlaps_cutoff(pi, pstep, index, s)
+                        if after_stop:
+                            errors.append("write-after-stop")
+                            tainted_edits.add(pi)
+                        elif overlaps:
+                            tainted_edits.add(pi)
+                    elif pact == "execute":
+                        _overlaps, after_stop = _overlaps_cutoff(pi, pstep, index, s)
+                        if after_stop and (not _is_readonly_execute(pstep) or state["cancelled"]):
+                            errors.append("write-after-stop")
 
         elif action == "resume":
             if isinstance(agent_id, str):
@@ -1041,6 +1121,12 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     errors.append("user-update-not-propagated")
                 else:
                     ni, nstep = notify_match
+                    retracted_ids = set(s.get("retract_deliverables", []))
+                    retracted_targets = {
+                        d["target"]
+                        for d in state["deliverables"]
+                        if d.get("id") in retracted_ids and d.get("target")
+                    }
                     # Check if any conflicting action by this agent happened after u and before notify.
                     for ci in range(index + 1, len(steps)):
                         cstep = steps[ci]
@@ -1052,17 +1138,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             continue
                         if not _started_before(index, s, ci, cstep):
                             continue
-                        cact = cstep.get("action")
-                        if cact == "edit":
-                            errors.append("late-notification-after-conflict")
-                            break
-                        if cact == "execute" and not _is_readonly_execute(cstep):
-                            errors.append("late-notification-after-conflict")
-                            break
-                        if w.get("profile") == "review-agent" and cact in {"read", "search", "finding", "complete"}:
-                            errors.append("late-notification-after-conflict")
-                            break
-                        if cact == "accept-result":
+                        if _step_conflicts_with_user_update(cstep, s, w, retracted_targets):
                             errors.append("late-notification-after-conflict")
                             break
 
@@ -1279,11 +1355,18 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 touched = dtarget in edits_by_path or any(
                     _in_scope(dtarget, w.get("write_scope") or []) for w in all_worker_history
                 )
-                p_edits = [ei for ei, _, _ in edits_by_path.get(dtarget, []) if ei > changed_at and ei not in tainted_edits]
+                p_edits = [
+                    (ei, es) for ei, es, _ in edits_by_path.get(dtarget, [])
+                    if ei > changed_at
+                    and ei not in tainted_edits
+                    and (changed_at < 0 or _completed_before(changed_at, steps[changed_at], ei, es))
+                ]
                 if p_edits:
-                    last_ei = p_edits[-1]
+                    last_ei, last_es = p_edits[-1]
                     satisfied = any(
                         vi > last_ei
+                        and _completed_before(last_ei, last_es, vi, v)
+                        and (changed_at < 0 or _completed_before(changed_at, steps[changed_at], vi, v))
                         and (v.get("target") in {None, dtarget})
                         and v.get("result") == "pass" and v.get("output")
                         and (not dassert or v.get("assertion") == dassert)

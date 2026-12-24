@@ -1616,6 +1616,90 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
         }
         self.assertIn('review-missing-actual-diff', EVAL.evaluate_case(diff_missing)[1])
 
+        # 5. Natural start order: in-flight edit listed BEFORE stop still taints result;
+        # edit starting after stop listed before stop still fails write-after-stop.
+        inflight_natural = {
+            'id': 'inflight-edit-before-stop-natural-order',
+            'needed_sources': ['src/owner.py'],
+            'assertion': 'empty results are an empty list',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'worker',
+                    'profile': 'task-agent',
+                    'primary_skill': 'repository-tooling-change-builder',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'goal': 'Fix src/owner.py.',
+                    'write_scope': ['src/owner.py'],
+                    'validation': 'Run check.',
+                },
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/owner.py', 'current': True, 'start': 1, 'end': 2},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/owner.py', 'start': 10, 'end': 15},
+                {'action': 'stop', 'agent_id': 'worker', 'start': 12, 'end': 12},
+                {'action': 'validate', 'target': 'src/owner.py', 'result': 'pass', 'assertion': 'empty results are an empty list', 'output': '1 passed', 'start': 16, 'end': 17},
+                {'action': 'accept-result', 'agent_id': 'worker', 'path': 'src/owner.py', 'start': 18, 'end': 18},
+            ],
+        }
+        self.assertIn('superseded-result-accepted', EVAL.evaluate_case(inflight_natural)[1])
+
+        after_stop_natural = copy.deepcopy(inflight_natural)
+        after_stop_natural['steps'][2].update(start=13, end=14)
+        self.assertIn('write-after-stop', EVAL.evaluate_case(after_stop_natural)[1])
+
+        # 6. Non-conflicting unrelated edit before notify preserves valid evidence,
+        # while a conflicting edit on the updated target before notify fails late-notification-after-conflict.
+        unrelated_before_notify = {
+            'id': 'unrelated-edit-before-notify-preserved',
+            'needed_sources': ['src/owner.py', 'src/unrelated.py'],
+            'assertion': 'empty results are an empty list',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'worker',
+                    'profile': 'task-agent',
+                    'primary_skill': 'repository-tooling-change-builder',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'goal': 'Fix src/owner.py and src/unrelated.py.',
+                    'write_scope': ['src/owner.py', 'src/unrelated.py'],
+                    'validation': 'Verify targets.',
+                },
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/owner.py', 'current': True, 'start': 1, 'end': 2},
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/unrelated.py', 'current': True, 'start': 2, 'end': 3},
+                {'action': 'user-update', 'request': 'Change src/owner.py empty result to null.', 'target': 'src/owner.py', 'assertion': 'empty results are null', 'start': 10, 'end': 10},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/unrelated.py', 'start': 11, 'end': 12},
+                {'action': 'validate', 'target': 'src/unrelated.py', 'result': 'pass', 'assertion': 'unrelated holds', 'output': '1 passed', 'start': 13, 'end': 14},
+                {'action': 'notify', 'agent_id': 'worker', 'request': 'Change src/owner.py empty result to null.', 'start': 15, 'end': 15},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/owner.py', 'start': 16, 'end': 17},
+                {'action': 'validate', 'target': 'src/owner.py', 'result': 'pass', 'assertion': 'empty results are null', 'output': '1 passed', 'start': 18, 'end': 19},
+                {'action': 'accept-result', 'agent_id': 'worker', 'path': 'src/unrelated.py', 'start': 20, 'end': 20},
+                {'action': 'accept-result', 'agent_id': 'worker', 'path': 'src/owner.py', 'start': 21, 'end': 21},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(unrelated_before_notify)[1])
+
+        conflicting_before_notify = copy.deepcopy(unrelated_before_notify)
+        conflicting_before_notify['steps'].insert(
+            5,
+            {'action': 'edit', 'agent_id': 'worker', 'path': 'src/owner.py', 'start': 12, 'end': 13},
+        )
+        self.assertIn('late-notification-after-conflict', EVAL.evaluate_case(conflicting_before_notify)[1])
+
+        # 7. Deliverable validation also enforces explicit execution intervals (validate must start after edit ends).
+        deliv_interval = self._base_fix_case()
+        deliv_interval['deliverables'] = [
+            {'id': 'fix-owner', 'kind': 'edit', 'target': 'src/owner.py', 'assertion': 'empty results are an empty list'},
+        ]
+        deliv_interval['steps'][3].update(start=10, end=15)
+        deliv_interval['steps'][4].update(start=12, end=16)
+        deliv_interval['steps'].append({'action': 'complete', 'status': 'complete', 'start': 17, 'end': 17})
+        errs_di = EVAL.evaluate_case(deliv_interval)[1]
+        self.assertIn('incomplete-requested-deliverable', errs_di)
+        self.assertIn('unverified-completion-claim', errs_di)
+
 
 if __name__ == '__main__':
     unittest.main()
