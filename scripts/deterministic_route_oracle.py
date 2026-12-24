@@ -61,7 +61,7 @@ _ORACLE_REVIEW_PR_TARGET_RE = re.compile(
 )
 _ORACLE_REVIEW_SNAPSHOT_EXTRA_RE = re.compile(
     r"(?:\b(?:snapshot|snapshot[- ]audit|fixed[- ]commit|current\s+code)\b"
-    r"|固定快照|固定提交|当前代码快照|快照审计|代码快照|当前版本|当前提交)"
+    r"|固定快照|固定提交|当前代码快照|快照审计|代码快照|(?:当前版本|当前提交)(?!的\s*(?:测试|单测|回归|验证|覆盖|证明)))"
 )
 _ORACLE_REVIEW_DIFF_EXEMPT_RE = re.compile(
     r"(?:\b(?:without\s+requiring|not\s+requiring)\s+(?:an?\s+)?(?:actual\s+|current\s+)?diff\b"
@@ -7629,11 +7629,13 @@ _TEST_STRATEGY_IMPL_OR_RUN_ZH_RE = re.compile(
 )
 _TEST_STRATEGY_NOMINAL_EN_RE = re.compile(
     r"\b(?:the|this|that|a|an|our|my|current|existing|recent|latest|previous|new)\s+"
-    r"(?:[a-z0-9_-]+\s+){0,3}(?:fix|patch|change|update|edit|run|refactor)\b"
+    r"(?:(?!(?:should|must|will|shall|can|could|would|may|might|to|need|needs|also|then|and|or|do|does|did|cannot|can't|won't|don't|doesn't)\b)[a-z0-9_-]+\s+){0,3}"
+    r"(?:fix|patch|change|update|edit|run|refactor)\b"
+    r"(?!\s+(?:the|a|an|this|that|these|those|our|my|existing|current)\b)"
 )
 _TEST_STRATEGY_NOMINAL_ZH_RE = re.compile(
-    r"(?:本次|此次|这次|当前|现有|已有|上述|这个|该|此|旧|原|新)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
-    r"|(?:修复|实现|修改|改动|更新|调整|优化|重构)的"
+    r"(?:(?:本次|此次|这次|当前|现有|已有|上述|这个|新的|旧的|原有的|原来的|(?<!应)该|(?<![因为就由对于以如])此)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
+    r"|(?<!重新)(?<!应该)(?<!必须)(?<!需要)(?<!然后)(?<!再)(?<!并)(?:修复|实现|修改|改动|更新|调整|优化|重构)的)"
 )
 
 

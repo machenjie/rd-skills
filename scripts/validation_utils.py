@@ -15871,7 +15871,7 @@ _REVIEW_DIFF_POSITIVE_RE = re.compile(
 )
 _REVIEW_SNAPSHOT_RE = re.compile(
     r"\b(?:snapshot(?:[- ]audit)?|fixed[- ]commit|current\s+code)\b"
-    r"|快照审计|固定快照|固定提交|当前代码快照|当前版本|当前提交"
+    r"|快照审计|固定快照|固定提交|当前代码快照|(?:当前版本|当前提交)(?!的\s*(?:测试|单测|回归|验证|覆盖|证明))"
 )
 _REVIEW_DOC_TARGET_RE = re.compile(
     r"\b(?:documentation|docs|guide|readme|handbook|runbook|release\s+notes?|"
@@ -16061,11 +16061,13 @@ _REVIEW_MIXED_NEG_ZH_RE = re.compile(
 )
 _REVIEW_NOMINAL_ACTION_EN_RE = re.compile(
     r"\b(?:the|this|that|a|an|our|my|current|existing|recent|latest|previous|new)\s+"
-    r"(?:[a-z0-9_-]+\s+){0,3}(?:fix|patch|change|update|edit|run|refactor)\b"
+    r"(?:(?!(?:should|must|will|shall|can|could|would|may|might|to|need|needs|also|then|and|or|do|does|did|cannot|can't|won't|don't|doesn't)\b)[a-z0-9_-]+\s+){0,3}"
+    r"(?:fix|patch|change|update|edit|run|refactor)\b"
+    r"(?!\s+(?:the|a|an|this|that|these|those|our|my|existing|current)\b)"
 )
 _REVIEW_NOMINAL_ACTION_ZH_RE = re.compile(
-    r"(?:本次|此次|这次|当前|现有|已有|上述|这个|该|此|旧|原|新)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
-    r"|(?:修复|实现|修改|改动|更新|调整|优化|重构)的"
+    r"(?:(?:本次|此次|这次|当前|现有|已有|上述|这个|新的|旧的|原有的|原来的|(?<!应)该|(?<![因为就由对于以如])此)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
+    r"|(?<!重新)(?<!应该)(?<!必须)(?<!需要)(?<!然后)(?<!再)(?<!并)(?:修复|实现|修改|改动|更新|调整|优化|重构)的)"
 )
 _REVIEW_MIXED_ACTION_RE = re.compile(
     r"\b(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun)\b"
@@ -16098,8 +16100,8 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
     positive_diff_clause = False
     positive_inspect_diff = False
 
+    prompt_has_readonly_en = bool(_REVIEW_CLAUSE_READONLY_EN_RE.search(text))
     for clause in clauses:
-        clause_has_readonly_en = bool(_REVIEW_CLAUSE_READONLY_EN_RE.search(clause))
         # Check sub-clauses split by commas when evaluating local negation.
         subclauses = [
             part.strip()
@@ -16168,7 +16170,7 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
 
             if (
                 not sub_is_positive_review
-                and clause_has_readonly_en
+                and prompt_has_readonly_en
                 and _REVIEW_CHECK_COVERAGE_EN_RE.search(sub_without_pr_feedback)
             ):
                 chk_m = _REVIEW_CHECK_COVERAGE_EN_RE.search(sub_without_pr_feedback)

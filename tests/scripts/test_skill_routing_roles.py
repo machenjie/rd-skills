@@ -4223,6 +4223,8 @@ class SkillRoutingRoleTests(unittest.TestCase):
             ("assess-zh-noun-fix", "评估现有测试是否覆盖本次修复的超时重试风险", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
             ("assess-zh-noun-impl", "评估现有测试是否覆盖这个实现的边界", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
             ("assess-en-check-comma", "Check if current tests cover timeout retries, without writing tests.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-check-semi", "Check if current tests cover timeout retries; do not edit files.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-zh-current-commit", "只评估当前提交的测试覆盖是否充分", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
             ("assess-en-check-excl", "Check if current tests cover timeout retries only, without writing tests and excluding docs.", "review-agent", "quality-test-gate", (), {"change-documentation-gate", "engineering-change-analysis"}),
             ("assess-zh-fresh", "评估当前测试证据的新鲜度和覆盖情况，只做评审，排除文档。", "review-agent", "quality-test-gate", (), {"change-documentation-gate", "engineering-change-analysis"}),
             ("assess-zh-look", "只看现有测试证据是否新鲜、覆盖是否足够。", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
@@ -4233,6 +4235,14 @@ class SkillRoutingRoleTests(unittest.TestCase):
             ("prod-en-fix-reg", "Fix the server-side timeout retry bug and add a regression test for this fix.", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
             ("prod-zh-fix-reg", "修复服务端超时重试缺陷并补回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
             ("prod-zh-update-reg", "更新后端重试逻辑并补充回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            # Compound Chinese prefixes (重新/应该/为此/因此) must NOT be stripped as nominal mentions
+            ("prod-zh-reimpl-be", "重新实现后端超时重试逻辑。", "task-agent", "backend-change-builder", (), {"quality-test-gate", "engineering-change-analysis"}),
+            ("prod-zh-remod-fe", "重新修改前端页面组件的错误提示。", "task-agent", "frontend-change-builder", (), {"quality-test-gate", "engineering-change-analysis"}),
+            ("prod-zh-reimpl-ext", "重新实现浏览器扩展的后台生命周期和状态恢复逻辑。", "task-agent", "installed-client-change-builder", ("hosted-app-extension",), {"quality-test-gate", "engineering-change-analysis"}),
+            ("prod-zh-reimpl-be-reg", "重新实现后端超时重试逻辑并补充回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("prod-zh-should-fix-reg", "后端重试逻辑应该修复并补充回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("prod-zh-weici-impl-reg", "为此实现服务端重试逻辑并补写单元测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("prod-zh-strategy-and-reimpl", "制定超时重试测试策略并重新实现后端重试逻辑。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
         )
         for label, prompt, exp_prof, exp_prim, req_l3, forb in matrix:
             with self.subTest(case=label):
@@ -4260,14 +4270,21 @@ class SkillRoutingRoleTests(unittest.TestCase):
         diff_ri = VALIDATION.review_request_intent("请独立审查本次代码改动并确认单测是否覆盖超时分支")
         self.assertEqual("diff", diff_ri["target"])
         self.assertTrue(diff_ri["diff_requested"])
+        commit_qual_ri = VALIDATION.review_request_intent("只评估当前提交的测试覆盖是否充分")
+        self.assertEqual("quality", commit_qual_ri["target"])
+        self.assertTrue(commit_qual_ri["requested"])
 
         # Mixed-intent counterexamples that DO trigger soft assessment verbs MUST be cancelled by mixed-intent guard.
         for label, prompt, lang in (
             ("mixed-en-assess-without-then-fix", "Assess whether current tests cover timeout retries without changing mocks and then fix the server-side retry bug.", "en"),
             ("mixed-en-assess-and-update", "Assess whether current tests cover timeout retries and update the retry handler.", "en"),
             ("mixed-en-assess-and-run", "Assess whether existing tests cover timeout retries and run the test suite.", "en"),
+            ("mixed-en-assess-modal-update", "Assess whether existing tests cover timeout retries, then our service must update the timeout logic.", "en"),
             ("mixed-zh-assess-then-add-test", "评估现有测试是否覆盖超时重试风险，然后添加缺失的测试用例。", "zh"),
             ("mixed-zh-assess-then-fix", "先评估现有测试是否覆盖超时重试风险，再修复服务端重试缺陷。", "zh"),
+            ("mixed-zh-assess-then-reimpl", "评估现有测试是否覆盖超时重试风险，然后重新实现服务端重试逻辑。", "zh"),
+            ("mixed-zh-assess-should-fix", "评估现有测试是否覆盖超时重试风险，如果不够就应该修复服务端重试逻辑。", "zh"),
+            ("mixed-zh-assess-yinci-mod", "评估现有测试是否覆盖超时重试风险，因此修改服务端重试逻辑。", "zh"),
         ):
             with self.subTest(mixed=label):
                 norm_p = " ".join(prompt.casefold().split())
@@ -4278,9 +4295,10 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 actual = _route(prompt, task_id=f"p2-5-{label}")
                 self.assertNotEqual("review-agent", actual["profile"], prompt)
 
-        # Comma-delimited negation & bare 用例 non-regression controls.
+        # Comma-delimited negation, modal predicate, & bare 用例 non-regression controls.
         for label, prompt in (
             ("no-mocks-comma-then-fix", "Design a test strategy with no mocks, and then fix the server-side timeout retry bug."),
+            ("en-strategy-modal-should-fix", "Plan the test strategy for retries and this worker should fix the timeout bug."),
             ("zh-readme-usage-example", "给README添加使用用例。"),
             ("zh-doc-usage-example", "为文档补充使用用例。"),
         ):
