@@ -3778,6 +3778,368 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 for marker in markers:
                     self.assertIn(marker.casefold(), desc.casefold())
 
+    def test_section3_bilingual_7_scenarios_five_layer_open_selection_contrast_matrix(
+        self,
+    ) -> None:
+        """Verify all 7 bilingual (ZH/EN) scenarios across 5 distinct layers:
+        (1) text oracle, (2) unselected local rules (selector.json & reference-records),
+        (3) open candidates (optional/not forced to hit), (4) real built entries,
+        and (5) actual consumption (required not missed, forbidden not loaded, optional justified).
+        """
+        import json
+        import validation_utils as vu
+        from fixture_capsule_contract import resolve_fixture_capsule_contract
+
+        found = vu.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml")
+        prof = vu.load_yaml_file(ROOT / "src/registry/professional-skills.yaml")
+        dom = vu.load_yaml_file(ROOT / "src/registry/domain-skills.yaml")
+        auth = vu.layer3_selector_authority(found, prof, dom)
+        build_id = "AAECAwQFBgcICQoLDA0ODw"
+
+        scenarios = (
+            {
+                "id": "1-existing-tests-run-only",
+                "prompts": {
+                    "en": (
+                        "Run the existing unit tests for the payment service and report the results without editing code or adding new tests.",
+                        "Execute the existing regression test suite only; do not write new tests or modify source files.",
+                    ),
+                    "zh": (
+                        "只运行已有的支付服务单元测试并汇报结果，不要修改代码也不要新增测试。",
+                        "仅执行现有测试套件验证当前状态，不改代码、不补写测试。",
+                    ),
+                },
+                "role": "task-agent",
+                "primary": "quality-test-gate",
+                "review_skill": None,
+                "oracle_required_l3": [],
+                "oracle_forbidden": {"backend-change-builder", "engineering-change-analysis", "regression-testing"},
+                "local_signals": [
+                    "no accepted defect incident review finding or equivalent recurrence mechanism exists",
+                    "exact commands and their acceptance and risk coverage are already established",
+                ],
+                "local_required_l3": [],
+                "local_forbidden_l3": {"regression-testing", "targeted-validation-selection", "test-strategy"},
+                "open_optional_l3": {"unit-testing", "targeted-validation-selection"},
+                "consumption_step": {
+                    "profile": "task-agent",
+                    "primary_skill": "quality-test-gate",
+                    "goal": "Run existing unit tests and report current results without edits.",
+                    "layer3_skills": [],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "write_scope": [],
+                },
+                "required_bodies": [],
+                "forbidden_bodies": ["regression-testing", "test-strategy"],
+            },
+            {
+                "id": "2-coverage-eval-only",
+                "prompts": {
+                    "en": (
+                        "Evaluate the current test coverage and proof quality of the checkout module independently; do not edit code or add tests.",
+                        "Review only the test proof and coverage gaps for the latest auth changes without writing new tests.",
+                    ),
+                    "zh": (
+                        "只评估当前结账模块的测试覆盖率和验证证据是否充分，不修改代码也不新增测试。",
+                        "仅评审这次认证改动的测试覆盖和验证充分性，不要改文件。",
+                    ),
+                },
+                "role": "review-agent",
+                "primary": "quality-test-gate",
+                "review_skill": "quality-test-gate",
+                "oracle_required_l3": [],
+                "oracle_forbidden": {"ai-code-review-refactor", "engineering-change-analysis", "code-review"},
+                "local_signals": [
+                    "one test level and command are already fixed or the task only implements tests or decides release readiness",
+                ],
+                "local_required_l3": [],
+                "local_forbidden_l3": {"test-strategy"},
+                "open_optional_l3": {"unit-testing", "regression-testing", "targeted-validation-selection"},
+                "consumption_step": {
+                    "profile": "review-agent",
+                    "primary_skill": "quality-test-gate",
+                    "goal": "Independently evaluate test coverage and freshness of current proof.",
+                    "layer3_skills": [],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": [],
+                },
+                "required_bodies": ["references/checklist.md"],
+                "forbidden_bodies": ["code-review", "snapshot-audit.md"],
+            },
+            {
+                "id": "3-diff-review-exclude-migration-guide",
+                "prompts": {
+                    "en": (
+                        "Review the code diff in this PR for correctness; do not review the migration guide.",
+                        "Review this PR diff only, excluding the migration guide and documentation changes.",
+                    ),
+                    "zh": (
+                        "请 review 这个 PR 的代码 diff，不要 review 迁移指南。",
+                        "只评审这次改动的代码 diff，排除迁移指南文档。",
+                    ),
+                },
+                "role": "review-agent",
+                "primary": "ai-code-review-refactor",
+                "review_skill": "ai-code-review-refactor",
+                "oracle_required_l3": ["code-review"],
+                "oracle_forbidden": {"change-documentation-gate", "documentation-generation", "delivery-release-gate"},
+                "local_signals": [
+                    "review code for defects regressions contracts security performance maintainability readability structure quality side effect pollution weak signatures change locality cleanup debt",
+                ],
+                "local_required_l3": ["code-review"],
+                "local_forbidden_l3": {"documentation-generation", "release-rollback"},
+                "open_optional_l3": {"regression-testing", "code-clarity-maintainability"},
+                "consumption_step": {
+                    "profile": "review-agent",
+                    "primary_skill": "ai-code-review-refactor",
+                    "mode": "diff-review",
+                    "goal": "Review PR code diff only, excluding migration guide.",
+                    "layer3_skills": ["code-review"],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": ["references/layer3/code-review/references/finding-taxonomy.md"],
+                },
+                "required_bodies": ["references/checklist.md", "references/layer3/code-review/references/finding-taxonomy.md"],
+                "forbidden_bodies": ["snapshot-audit.md", "documentation-generation"],
+            },
+            {
+                "id": "4-docs-only-review",
+                "prompts": {
+                    "en": (
+                        "Review the migration guide documentation only for accuracy and completeness; do not review rollback or code.",
+                        "Review the API reference documentation only for clarity and missing steps without reviewing implementation code.",
+                    ),
+                    "zh": (
+                        "只审这份迁移指南文档的准确性和完整性，不审代码和回滚方案。",
+                        "仅评审 API 使用文档是否准确清晰，不评审实现代码。",
+                    ),
+                },
+                "role": "review-agent",
+                "primary": "change-documentation-gate",
+                "review_skill": "change-documentation-gate",
+                "oracle_required_l3": [],
+                "oracle_forbidden": {"ai-code-review-refactor", "code-review", "delivery-release-gate", "release-rollback"},
+                "local_signals": [
+                    "review mode assesses documentation accuracy freshness or audience impact",
+                ],
+                "local_required_l3": ["documentation-generation"],
+                "local_forbidden_l3": {"code-review", "release-rollback"},
+                "open_optional_l3": {"consumer-impact-analysis", "api-contract-design"},
+                "consumption_step": {
+                    "profile": "review-agent",
+                    "primary_skill": "change-documentation-gate",
+                    "goal": "Review documentation accuracy and coverage only; exclude code and rollback.",
+                    "layer3_skills": ["documentation-generation"],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": [],
+                    "layer3_references_by_owner": {"documentation-generation": []},
+                },
+                "required_bodies": ["references/checklist.md"],
+                "forbidden_bodies": ["release-rollback", "code-review"],
+            },
+            {
+                "id": "5-backend-with-accompanying-tests",
+                "prompts": {
+                    "en": (
+                        "Fix the backend service handler bug and add accompanying unit tests.",
+                        "Fix the backend service invalid input bug and add accompanying regression tests for this fix.",
+                    ),
+                    "zh": (
+                        "修复后端服务非法输入处理 bug，并附带补充对应的回归测试。",
+                        "修复后端订单状态更新缺陷，同时给这次修复加上单元测试。",
+                    ),
+                },
+                "role": "task-agent",
+                "primary": "backend-change-builder",
+                "review_skill": None,
+                "oracle_required_l3": [],
+                "oracle_forbidden": {"quality-test-gate", "engineering-change-analysis"},
+                "local_signals": [
+                    "no accepted defect incident review finding or equivalent recurrence mechanism exists",
+                ],
+                "local_required_l3": [],
+                "local_forbidden_l3": {"quality-test-gate", "hosted-app-extension"},
+                "open_optional_l3": {"regression-testing", "python-professional-usage", "service-business-logic"},
+                "consumption_step": {
+                    "profile": "task-agent",
+                    "primary_skill": "backend-change-builder",
+                    "goal": "Fix backend handler bug and add accompanying unit tests in the same Task.",
+                    "layer3_skills": [],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": [],
+                    "write_scope": ["src/service.py", "tests/test_service.py"],
+                    "validation": "Run focused unit tests after final edit.",
+                },
+                "required_bodies": ["references/checklist.md"],
+                "forbidden_bodies": ["quality-test-gate", "hosted-app-extension"],
+            },
+            {
+                "id": "6-extension-background-recovery",
+                "prompts": {
+                    "en": (
+                        "Fix browser extension background recovery after service worker suspension.",
+                        "Fix the browser extension background service worker lifecycle bug when waking from idle.",
+                    ),
+                    "zh": (
+                        "修复浏览器扩展后台休眠唤醒后的状态恢复与消息重连问题。",
+                        "修复 Chrome 扩展后台进程被回收后无法恢复任务状态和监听的 bug。",
+                    ),
+                },
+                "role": "task-agent",
+                "primary": "installed-client-change-builder",
+                "review_skill": None,
+                "oracle_required_l3": ["hosted-app-extension"],
+                "oracle_forbidden": {"frontend-change-builder", "engineering-change-analysis"},
+                "local_signals": [
+                    "browser extension",
+                    "background lifetime",
+                    "changed-surface",
+                ],
+                "local_required_l3": ["hosted-app-extension"],
+                "local_forbidden_l3": {"android-platform-extension", "ios-ipados-platform-extension"},
+                "open_optional_l3": {"client-lifecycle-state-restoration", "offline-sync-conflict-resolution"},
+                "consumption_step": {
+                    "profile": "task-agent",
+                    "primary_skill": "installed-client-change-builder",
+                    "goal": "Repair browser extension background recovery after idle termination.",
+                    "layer3_skills": ["hosted-app-extension"],
+                    "professional_references": [],
+                    "layer3_references": [
+                        "references/layer3/hosted-app-extension/references/browser-extension-lifecycle-and-messaging.md"
+                    ],
+                    "write_scope": ["src/background.ts"],
+                    "validation": "Verify alarm and message recovery after worker wake.",
+                },
+                "required_bodies": [
+                    "references/layer3/hosted-app-extension/references/browser-extension-lifecycle-and-messaging.md"
+                ],
+                "forbidden_bodies": ["ide-extension-host-and-workspace.md", "mini-program-lifecycle-and-bridge.md"],
+            },
+            {
+                "id": "7-local-concurrency-tx-diagnosis",
+                "prompts": {
+                    "en": (
+                        "Diagnose the root cause of local concurrent write race and transaction rollback failure from logs, tests, and source code without editing files.",
+                        "Analyze why concurrent local database transactions deadlock and roll back unexpectedly; diagnosis only, no code edits.",
+                    ),
+                    "zh": (
+                        "诊断本地并发写入竞态和数据库事务回滚失败的根因，只做原因分析不要改代码。",
+                        "结合源码和日志排查本地并发请求下事务隔离异常的原因，暂不修改实现。",
+                    ),
+                },
+                "role": "analysis-agent",
+                "primary": "engineering-change-analysis",
+                "review_skill": None,
+                "oracle_required_l3": ["failure-diagnosis"],
+                "oracle_forbidden": {"backend-change-builder", "distributed-workflow-consistency", "repository-context-map"},
+                "local_signals": [
+                    "diagnose failures SEV incident response symptoms logs metrics regressions hypotheses root cause and postmortem actions",
+                    "local concurrent write failure race lock or optimistic conflict",
+                    "local transaction rollback or atomic multi-step write failure boundary",
+                ],
+                "local_required_l3": ["failure-diagnosis", "concurrency-control", "transaction-consistency"],
+                "local_forbidden_l3": {"distributed-workflow-consistency"},
+                "open_optional_l3": {"idempotency-retry-design", "observability"},
+                "consumption_step": {
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "diagnosis-only",
+                    "goal": "Diagnose local concurrent write race and transaction rollback failure read-only.",
+                    "layer3_skills": ["failure-diagnosis", "concurrency-control", "transaction-consistency"],
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_references": [
+                        "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                        "references/layer3/concurrency-control/references/evidence-patterns.md",
+                        "references/layer3/transaction-consistency/references/evidence-patterns.md",
+                    ],
+                },
+                "required_bodies": [
+                    "references/diagnosis-only.md",
+                    "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                    "references/layer3/concurrency-control/references/evidence-patterns.md",
+                    "references/layer3/transaction-consistency/references/evidence-patterns.md",
+                ],
+                "forbidden_bodies": ["implementation-preparation.md", "distributed-workflow-consistency"],
+            },
+        )
+
+        for spec in scenarios:
+            with self.subTest(scenario=spec["id"]):
+                # Layer 1: Text oracle (bilingual ZH + EN)
+                for lang, prompts in spec["prompts"].items():
+                    for idx, prompt in enumerate(prompts):
+                        with self.subTest(layer="text-oracle", lang=lang, idx=idx):
+                            actual = _route(prompt, task_id=f"{spec['id']}:{lang}:{idx}")
+                            self.assertEqual(spec["role"], actual["profile"], prompt)
+                            self.assertEqual(spec["primary"], actual["primary_skill"], prompt)
+                            self.assertEqual(spec["review_skill"], actual["review_skill"], prompt)
+                            for req in spec["oracle_required_l3"]:
+                                self.assertIn(req, actual["layer3_skills"], prompt)
+                            selected_all = {
+                                actual["primary_skill"],
+                                actual["review_skill"],
+                                *actual["layer3_skills"],
+                            }
+                            self.assertTrue(
+                                spec["oracle_forbidden"].isdisjoint(selected_all),
+                                f"{prompt} selected forbidden {spec['oracle_forbidden'] & selected_all}",
+                            )
+
+                # Layer 2: Unselected local rules (selector authority & owner reference-records)
+                proj = vu.layer3_selector_runtime_projection(
+                    auth,
+                    professional_skill=spec["primary"],
+                    profile=spec["role"],
+                    selection_owner="main-control-agent",
+                    exact_layer3=None,
+                )
+                local_selected = vu.layer3_selector_runtime_selection(
+                    proj,
+                    evidence_signals=spec["local_signals"],
+                    build_identity=build_id,
+                )
+                for req in spec["local_required_l3"]:
+                    self.assertIn(req, local_selected)
+                self.assertTrue(spec["local_forbidden_l3"].isdisjoint(local_selected))
+
+                # Layer 3: Open candidates (authorized optional items exist without forcing all to hit)
+                authorized_l3 = set(proj["authorized_layer3"])
+                self.assertTrue(spec["open_optional_l3"] <= authorized_l3)
+                self.assertFalse(
+                    spec["open_optional_l3"] <= set(local_selected),
+                    f"{spec['id']}: open optional candidates should not all be forced to hit",
+                )
+
+                # Layer 4: Real built entries under skills/<primary>/ (role prompt, SKILL.md, selector, owner index)
+                pkg_root = ROOT / "skills" / spec["primary"]
+                self.assertTrue((pkg_root / "SKILL.md").is_file())
+                self.assertTrue((pkg_root / "references" / f"{spec['role']}.md").is_file())
+                self.assertTrue((pkg_root / "references/runtime/selector.json").is_file())
+                own_records_path = (
+                    pkg_root / "references/runtime/reference-records" / f"{spec['primary']}.json"
+                )
+                self.assertTrue(own_records_path.is_file())
+                own_records = json.loads(own_records_path.read_text(encoding="utf-8"))["reference_records"]
+                for record in own_records:
+                    self.assertIn("required_by", record)
+                    self.assertIn("required_output", record)
+                    self.assertIn("load_when", record)
+                    self.assertIn("do_not_load_when", record)
+
+                # Layer 5: Actual consumption (resolved handoff delivers required bodies, forbids excluded)
+                resolved, rendered = resolve_fixture_capsule_contract(spec["consumption_step"])
+                self.assertTrue(resolved["reference_selection_complete"])
+                all_delivered = [
+                    *(resolved["professional_references"] or []),
+                    *(resolved["layer3_references"] or []),
+                ]
+                for req_body in spec["required_bodies"]:
+                    self.assertIn(req_body, all_delivered)
+                    self.assertIn(req_body, rendered)
+                    self.assertTrue((pkg_root / req_body).is_file())
+                for forb_body in spec["forbidden_bodies"]:
+                    self.assertNotIn(forb_body, rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

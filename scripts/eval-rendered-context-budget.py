@@ -725,20 +725,39 @@ def _layer3_reference_registry_errors(
     if "utility_capsule" in step:
         return []
     raw = step.get("layer3_references")
-    if raw is None:
+    by_owner = step.get("layer3_references_by_owner")
+    if raw is None and by_owner is None:
         return []
-    if not isinstance(raw, list):
-        return [f"{case_id}: dispatch step {index} layer3_references must be a list"]
     errors: list[str] = []
+    if raw is not None and not isinstance(raw, list):
+        return [f"{case_id}: dispatch step {index} layer3_references must be a list"]
+    if by_owner is not None and not isinstance(by_owner, dict):
+        return [
+            f"{case_id}: dispatch step {index} layer3_references_by_owner must be a mapping"
+        ]
     selected = step.get("layer3_skills")
     if not isinstance(selected, list):
         return [f"{case_id}: dispatch step {index} layer3_skills must be a list"]
-    for raw_path in raw:
+    all_raw_paths: list[object] = list(raw or [])
+    if isinstance(by_owner, dict):
+        for owner_key, owner_paths in by_owner.items():
+            if owner_key not in selected:
+                errors.append(
+                    f"{case_id}: dispatch step {index} Layer 3 Reference owner "
+                    f"{owner_key!r} is not selected"
+                )
+            if isinstance(owner_paths, list):
+                all_raw_paths.extend(owner_paths)
+    seen_paths: set[str] = set()
+    for raw_path in all_raw_paths:
         try:
             record_path = runtime_layer3_reference_path(raw_path)
         except FixtureCapsuleError as exc:
             errors.append(f"{case_id}: dispatch step {index}: {exc}")
             continue
+        if record_path in seen_paths:
+            continue
+        seen_paths.add(record_path)
         owner = PurePosixPath(record_path).parts[2]
         if owner not in selected:
             errors.append(
@@ -746,6 +765,380 @@ def _layer3_reference_registry_errors(
                 f"{record_path!r} owner is not selected"
             )
     return errors
+
+
+TRAJECTORY_RECEIVED_CONTEXT_CONTRACT = (
+    "changeforge.trajectory-received-context-o200k-estimate/v1"
+)
+TRAJECTORY_COST_LIMITATIONS = (
+    "Trajectory received-context counts are deterministic o200k_base estimates over built Skill artifacts and canonical handoff text, not live Host billed usage.",
+    "Revocation stops future use without refunding historical tokens already received by a worker.",
+    "Same-worker supplemental reads are counted incrementally on the existing worker without re-dispatching just for counting and without truncating required materials.",
+)
+
+
+def _received_context_bucket(kind: str) -> str:
+    if kind in {"worker_prompt", "primary_skill", "control_prompt", "control_skill"}:
+        return "entry"
+    if kind == "layer3_selector":
+        return "selector"
+    if kind == "reference_index":
+        return "index"
+    if kind in {"layer3", "targeted_reference", "mode_reference", "layer3_reference"}:
+        return "body"
+    if kind in {"dispatch_capsule", "dispatch_assignment", "notify_handoff"}:
+        return "handoff"
+    raise ValueError(f"unsupported received-context component kind {kind!r}")
+
+
+def _render_notify_handoff_text(step: dict[str, Any]) -> str:
+    """Render deterministic canonical text for a same-worker notify update."""
+
+    parts: list[str] = []
+    if step.get("request"):
+        parts.append(f"Update: {step['request']}")
+    for field, label in (
+        ("add_layer3_skills", "Add Layer 3"),
+        ("add_professional_references", "Add Professional References"),
+        ("add_layer3_references", "Add Layer 3 References"),
+        ("revoke_layer3_skills", "Revoke Layer 3"),
+        ("revoke_professional_references", "Revoke Professional References"),
+        ("revoke_layer3_references", "Revoke Layer 3 References"),
+        ("preserve_prerequisites", "Preserve Prerequisites"),
+    ):
+        values = step.get(field)
+        if isinstance(values, list) and values:
+            parts.append(f"{label}: " + ", ".join(str(item) for item in values))
+    return "\n".join(parts)
+
+
+def measure_trajectory_received_context(
+    case: dict[str, Any],
+    *,
+    host: str = "codex",
+    runtime_name: str = RUNTIME_NAME,
+    runtime_manifest: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Estimate cumulative o200k_base received context across dispatch, notify, read, and revoke.
+
+    Does not re-dispatch for counting, never truncates required materials, and
+    never refunds historical received tokens upon revocation.
+    """
+
+    if host not in HOST_PROMPT_ROOTS:
+        raise ValueError(f"unsupported host {host!r}")
+    errors: list[str] = []
+    manifest = (
+        _load_runtime_manifest(errors)
+        if runtime_manifest is None
+        else runtime_manifest
+    )
+    if manifest is None or errors:
+        raise ValueError("; ".join(errors) or "Runtime manifest unavailable")
+    case_id = str(case.get("id") or "anonymous")
+    steps = case.get("steps")
+    if not isinstance(steps, list):
+        raise ValueError(f"{case_id}: steps must be a list")
+
+    workers: dict[str, dict[str, Any]] = {}
+    worker_order: list[str] = []
+    dispatch_count = 0
+    same_worker_notify_count = 0
+    supplemental_body_read_count = 0
+    dispatch_only_tokens = 0
+
+    for index, step in enumerate(steps):
+        if not isinstance(step, dict):
+            continue
+        action = step.get("action")
+        agent_id = str(step.get("agent_id") or f"worker-{index}")
+        if action == "dispatch":
+            dispatch_count += 1
+            role = str(step.get("profile"))
+            primary = str(step.get("primary_skill") or "")
+            resolved, capsule = resolve_fixture_capsule_contract(
+                step, professional_root=FIXTURE_HOST_SKILLS_ROOT / primary
+            )
+            prof_root = DIST_SKILLS / runtime_name / primary
+            profile_path = _profile_path(host, primary, role)
+            components: list[dict[str, Any]] = [
+                _file_component("worker_prompt", profile_path),
+                _file_component("primary_skill", prof_root / "SKILL.md"),
+            ]
+            if resolved["layer3_unresolved"]:
+                components.append(
+                    _file_component(
+                        "layer3_selector",
+                        prof_root / "references/runtime/selector.json",
+                    )
+                )
+            for owner in resolved["unresolved_reference_owners"]:
+                components.append(
+                    _file_component(
+                        "reference_index",
+                        prof_root
+                        / "references/runtime/reference-records"
+                        / f"{owner}.json",
+                    )
+                )
+            for ref in resolved["professional_references"] or []:
+                ref_kind = (
+                    "mode_reference"
+                    if primary == "engineering-change-analysis"
+                    and ref == MODE_REFERENCES.get(resolved["mode"])
+                    else "targeted_reference"
+                )
+                _, ref_target = _runtime_reference_record_and_target(
+                    prof_root, primary, ref
+                )
+                components.append(_file_component(ref_kind, ref_target))
+            for layer3_name in resolved["selected_layer3"]:
+                l3_path = _layer3_path(runtime_name, primary, layer3_name, manifest)
+                components.append(_file_component("layer3", l3_path))
+            for l3_ref in resolved["layer3_references"] or []:
+                _, l3_target = _runtime_reference_record_and_target(
+                    prof_root, primary, l3_ref
+                )
+                components.append(_file_component("layer3_reference", l3_target))
+            components.append(
+                _component(
+                    "dispatch_capsule",
+                    f"fixture:{case_id}:step:{index}:canonical-capsule",
+                    capsule,
+                )
+            )
+            dispatch_measurement = _measure_context(
+                components,
+                budget_class=_budget_class(step, str(case.get("kind") or ""), steps),
+            )
+            dispatch_only_tokens += dispatch_measurement["total_tokens"]
+            buckets = {
+                "entry": 0,
+                "selector": 0,
+                "index": 0,
+                "body": 0,
+                "handoff": 0,
+            }
+            for comp in components:
+                buckets[_received_context_bucket(comp["kind"])] += comp["tokens"]
+            initial_refs = set(resolved["professional_references"] or []) | set(
+                resolved["layer3_references"] or []
+            )
+            received_paths = {
+                comp["path"]
+                for comp in components
+                if comp["kind"] != "dispatch_capsule"
+            }
+            worker_key = (
+                agent_id
+                if agent_id not in workers
+                else f"{agent_id}@step-{index}"
+            )
+            worker_order.append(worker_key)
+            workers[agent_id] = {
+                "worker_key": worker_key,
+                "agent_id": agent_id,
+                "dispatch_step": index,
+                "profile": role,
+                "primary_skill": primary,
+                "prof_root": prof_root,
+                "components": components,
+                "received_paths": received_paths,
+                "unfulfilled_initial_refs": set(initial_refs),
+                "revoked_historical_unrefunded": [],
+                "revoked_unread_paths": [],
+                "buckets": buckets,
+                "duplicate_asset_tokens": 0,
+                "dispatch_tokens": dispatch_measurement["total_tokens"],
+                "supplemental_body_tokens": 0,
+                "supplemental_handoff_tokens": 0,
+                "notify_count": 0,
+            }
+            workers[worker_key] = workers[agent_id]
+        elif action == "notify" and agent_id in workers:
+            worker = workers[agent_id]
+            same_worker_notify_count += 1
+            worker["notify_count"] += 1
+            notify_text = _render_notify_handoff_text(step)
+            if notify_text:
+                notify_comp = _component(
+                    "notify_handoff",
+                    f"fixture:{case_id}:step:{index}:notify",
+                    notify_text,
+                )
+                worker["components"].append(notify_comp)
+                worker["buckets"]["handoff"] += notify_comp["tokens"]
+                worker["supplemental_handoff_tokens"] += notify_comp["tokens"]
+            for layer3_name in step.get("add_layer3_skills", []) or []:
+                l3_path = _layer3_path(
+                    runtime_name, worker["primary_skill"], str(layer3_name), manifest
+                )
+                comp = _file_component("layer3", l3_path)
+                if comp["path"] in worker["received_paths"]:
+                    worker["duplicate_asset_tokens"] += comp["tokens"]
+                worker["components"].append(comp)
+                worker["received_paths"].add(comp["path"])
+                worker["buckets"]["body"] += comp["tokens"]
+                worker["supplemental_body_tokens"] += comp["tokens"]
+                supplemental_body_read_count += 1
+            for layer3_name in step.get("revoke_layer3_skills", []) or []:
+                l3_path = _layer3_path(
+                    runtime_name, worker["primary_skill"], str(layer3_name), manifest
+                )
+                rel = _relative(l3_path)
+                if rel in worker["received_paths"]:
+                    worker["revoked_historical_unrefunded"].append(
+                        {
+                            "path": rel,
+                            "tokens": count_o200k_base_tokens(
+                                l3_path.read_text(encoding="utf-8")
+                            ),
+                        }
+                    )
+                else:
+                    worker["revoked_unread_paths"].append(rel)
+            for ref_field in (
+                "revoke_professional_references",
+                "revoke_layer3_references",
+            ):
+                for ref_path in step.get(ref_field, []) or []:
+                    _, target = _runtime_reference_record_and_target(
+                        worker["prof_root"], worker["primary_skill"], str(ref_path)
+                    )
+                    rel = _relative(target)
+                    if rel in worker["received_paths"]:
+                        worker["revoked_historical_unrefunded"].append(
+                            {
+                                "path": rel,
+                                "tokens": count_o200k_base_tokens(
+                                    target.read_text(encoding="utf-8")
+                                ),
+                            }
+                        )
+                    else:
+                        worker["revoked_unread_paths"].append(rel)
+        elif action == "read" and agent_id in workers:
+            rpath = step.get("path", "")
+            if isinstance(rpath, str) and rpath.startswith("references/"):
+                worker = workers[agent_id]
+                if rpath in worker["unfulfilled_initial_refs"]:
+                    worker["unfulfilled_initial_refs"].discard(rpath)
+                    continue
+                if rpath == "references/runtime/selector.json":
+                    target = worker["prof_root"] / rpath
+                    kind = "layer3_selector"
+                elif rpath.startswith("references/runtime/reference-records/"):
+                    target = worker["prof_root"] / rpath
+                    kind = "reference_index"
+                else:
+                    try:
+                        _, target = _runtime_reference_record_and_target(
+                            worker["prof_root"], worker["primary_skill"], rpath
+                        )
+                    except ValueError:
+                        continue
+                    kind = (
+                        "layer3_reference"
+                        if rpath.startswith("references/layer3/")
+                        else "targeted_reference"
+                    )
+                if not target.is_file():
+                    continue
+                comp = _file_component(kind, target)
+                if comp["path"] in worker["received_paths"]:
+                    worker["duplicate_asset_tokens"] += comp["tokens"]
+                worker["components"].append(comp)
+                worker["received_paths"].add(comp["path"])
+                bucket = _received_context_bucket(kind)
+                worker["buckets"][bucket] += comp["tokens"]
+                if bucket == "body":
+                    worker["supplemental_body_tokens"] += comp["tokens"]
+                    supplemental_body_read_count += 1
+
+    worker_summaries: list[dict[str, Any]] = []
+    total_buckets = {
+        "entry": 0,
+        "selector": 0,
+        "index": 0,
+        "body": 0,
+        "handoff": 0,
+        "duplicates": 0,
+    }
+    total_duplicate_rule_tokens = 0
+    total_duplicate_asset_tokens = 0
+    grand_total_tokens = 0
+    grand_sum_component_tokens = 0
+    all_revoked_unrefunded: list[dict[str, Any]] = []
+
+    for wkey in worker_order:
+        w = workers[wkey]
+        combined = "\n\n".join(c["_text"].rstrip() for c in w["components"])
+        total_tok = count_o200k_base_tokens(combined)
+        sum_comp_tok = sum(c["tokens"] for c in w["components"])
+        dup_metrics = _duplicate_block_metrics(w["components"])
+        dup_rule = dup_metrics["duplicate_rule_tokens"]
+        dup_asset = w["duplicate_asset_tokens"]
+        dup_total = dup_rule + dup_asset
+        worker_buckets = {
+            **w["buckets"],
+            "duplicates": dup_total,
+        }
+        worker_summaries.append(
+            {
+                "worker_key": wkey,
+                "agent_id": w["agent_id"],
+                "dispatch_step": w["dispatch_step"],
+                "profile": w["profile"],
+                "primary_skill": w["primary_skill"],
+                "total_tokens": total_tok,
+                "sum_component_tokens": sum_comp_tok,
+                "dispatch_tokens": w["dispatch_tokens"],
+                "supplemental_body_tokens": w["supplemental_body_tokens"],
+                "supplemental_handoff_tokens": w["supplemental_handoff_tokens"],
+                "notify_count": w["notify_count"],
+                "buckets": worker_buckets,
+                "duplicate_rule_tokens": dup_rule,
+                "duplicate_asset_tokens": dup_asset,
+                "revoked_historical_unrefunded": list(
+                    w["revoked_historical_unrefunded"]
+                ),
+                "revoked_unread_paths": list(w["revoked_unread_paths"]),
+            }
+        )
+        for key in ("entry", "selector", "index", "body", "handoff"):
+            total_buckets[key] += w["buckets"][key]
+        total_buckets["duplicates"] += dup_total
+        total_duplicate_rule_tokens += dup_rule
+        total_duplicate_asset_tokens += dup_asset
+        grand_total_tokens += total_tok
+        grand_sum_component_tokens += sum_comp_tok
+        all_revoked_unrefunded.extend(w["revoked_historical_unrefunded"])
+
+    return {
+        "contract": TRAJECTORY_RECEIVED_CONTEXT_CONTRACT,
+        "case_id": case_id,
+        "host": host,
+        "runtime": runtime_name,
+        "tokenizer": "o200k_base",
+        "measurement_kind": "deterministic-rendered-estimate",
+        "is_live_host_usage": False,
+        "re_dispatched_for_counting": False,
+        "required_materials_truncated": False,
+        "revocation_refunds_historical_cost": False,
+        "dispatch_count": dispatch_count,
+        "same_worker_notify_count": same_worker_notify_count,
+        "supplemental_body_read_count": supplemental_body_read_count,
+        "total_tokens": grand_total_tokens,
+        "sum_component_tokens": grand_sum_component_tokens,
+        "dispatch_only_tokens": dispatch_only_tokens,
+        "supplemental_delta_tokens": grand_total_tokens - dispatch_only_tokens,
+        "buckets": total_buckets,
+        "duplicate_rule_tokens": total_duplicate_rule_tokens,
+        "duplicate_asset_tokens": total_duplicate_asset_tokens,
+        "revoked_historical_unrefunded": all_revoked_unrefunded,
+        "workers": worker_summaries,
+        "limitations": list(TRAJECTORY_COST_LIMITATIONS),
+    }
 
 
 def _budget_class(step, case_kind, case_steps):
@@ -2364,6 +2757,12 @@ def _evaluate_admissible_context_compositions(
                                         if owner == "engineering-brief"
                                         else None
                                     ),
+                                    target_scope=(
+                                        f"budget-envelope:{professional}:{profile}"
+                                        if owner == "main-control-agent"
+                                        and profile in {"task-agent", "review-agent"}
+                                        else None
+                                    ),
                                     prior_results=direct_prior_results,
                                 )
                                 if not staged_plan["reachable"]:
@@ -3006,6 +3405,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
             main_contexts.append(measurement)
 
     case_results: list[dict[str, Any]] = []
+    fixture_layer3_reference_ids: list[str] = []
     dispatch_count = 0
     measurement_count = 0
     for fixture_group, case in cases:
@@ -3043,6 +3443,9 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
             layer3_references = resolved_handoff["layer3_references"]
             if "utility_capsule" in raw_step:
                 layer3_references = []
+            fixture_layer3_reference_ids.extend(
+                str(logical_id) for logical_id in (layer3_references or [])
+            )
             references = resolved_handoff["professional_references"]
             unresolved_owners = list(resolved_handoff["unresolved_reference_owners"])
             resolved_mode = resolved_handoff["mode"]
@@ -3271,13 +3674,6 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
         for case in case_results
         for item in case["measurements"]
     ]
-    fixture_layer3_reference_ids = [
-        str(logical_id)
-        for _fixture_group, case in cases
-        for step in case.get("steps", [])
-        if isinstance(step, dict) and step.get("action") == "dispatch"
-        for logical_id in step.get("layer3_references") or []
-    ]
     max_by_class: dict[str, dict[str, Any] | None] = {}
     for budget_class in ("analysis", "task", "analyzed_task", "review", "utility"):
         candidates = [
@@ -3305,6 +3701,46 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
         runtime_manifests={RUNTIME_NAME: runtime_manifest},
     )
     errors.extend(admissible_context_compositions["errors"])
+    trajectory_focus_cases = (
+        ("same_worker_supplemental_revoke", "same-worker-midtask-references-and-revoke-preserve"),
+        ("same_worker_supplemental_prereq_review", "same-worker-integration-prereq-and-reapprove-same-name"),
+        ("unchanged_reuse_resume", "branch-fix-post-resume-evidence-change"),
+        ("unchanged_reuse_and_new_independent_task", "branch-fix-companion-append-and-same-path-contract-change"),
+        ("narrowed_replacement_independent_task", "branch-fix-docs-only-remaining-after-narrowing"),
+    )
+    cases_by_id = {
+        str(case.get("id") or ""): case
+        for _group, case in cases
+        if isinstance(case, dict) and case.get("id")
+    }
+    trajectory_received_context: dict[str, Any] = {
+        "contract": TRAJECTORY_RECEIVED_CONTEXT_CONTRACT,
+        "tokenizer": "o200k_base",
+        "measurement_kind": "deterministic-rendered-estimate",
+        "is_live_host_usage": False,
+        "re_dispatched_for_counting": False,
+        "required_materials_truncated": False,
+        "revocation_refunds_historical_cost": False,
+        "limitations": list(TRAJECTORY_COST_LIMITATIONS),
+        "scenarios": {},
+    }
+    for scenario_key, target_case_id in trajectory_focus_cases:
+        target_case = cases_by_id.get(target_case_id)
+        if target_case is None:
+            continue
+        try:
+            trajectory_received_context["scenarios"][scenario_key] = (
+                measure_trajectory_received_context(
+                    target_case,
+                    host="codex",
+                    runtime_name=RUNTIME_NAME,
+                    runtime_manifest=runtime_manifest,
+                )
+            )
+        except ValueError as exc:
+            errors.append(
+                f"trajectory received context {target_case_id}: {exc}"
+            )
     budget_governance = _budget_governance_report(
         mode=mode,
         main_contexts=main_contexts,
@@ -3340,6 +3776,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
         "discovery_metadata": discovery,
         "component_catalog": component_catalog,
         "cases": case_results,
+        "trajectory_received_context": trajectory_received_context,
         "admissible_context_compositions": admissible_context_compositions,
         "aggregate": {
             "max_main": (

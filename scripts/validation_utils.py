@@ -5868,6 +5868,24 @@ def reference_context_staged_plan(
             "blocked_details": [],
             "unblocked_references": [],
             "unblocked_stages": [],
+            "authority_boundaries": {
+                "selection": {
+                    "owner": selection_owner,
+                    "selected_references": [list(reference) for reference in selected],
+                },
+                "read_permission": {
+                    "profile": profile,
+                    "allowed_references": [],
+                    "denied_references": [],
+                    "decision_page_read_allowed": profile == "analysis-agent",
+                },
+                "conclusion_authority": {
+                    "settled_references": [],
+                    "blocked_references": [list(reference) for reference in selected],
+                    "requires_new_brief": False,
+                    "decision_page_escalation_forbidden": profile != "analysis-agent",
+                },
+            },
         }
     assert isinstance(authority, dict)
     owners = authority["owners"]
@@ -5879,6 +5897,85 @@ def reference_context_staged_plan(
         raise ValidationProblem(
             f"unknown staged Reference selection owner {selection_owner!r}"
         )
+
+    static_cache = getattr(reference_context_staged_plan, "_static_cache", None)
+    if static_cache is None:
+        unresolved_statuses = frozenset(
+            {
+                "unresolved",
+                "open",
+                "pending",
+                "tbd",
+                "unsettled",
+                "todo",
+                "unknown",
+                "deferred",
+                "blocked",
+                "incomplete",
+            }
+        )
+        unresolved_text_exact = frozenset(
+            {
+                "tbd",
+                "todo",
+                "n a",
+                "na",
+                "none",
+                "null",
+                "pending",
+                "open",
+                "unresolved",
+                "unsettled",
+                "unknown",
+                "to be decided",
+                "to be determined",
+                "待定",
+                "未定",
+                "未决",
+                "明确未决",
+                "暂未决定",
+                "待确认",
+                "待讨论",
+                "暂无结论",
+                "尚未确定",
+                "尚未决定",
+            }
+        )
+        unresolved_text_re = re.compile(
+            r"(?:\b(?:still\s+unresolved|remains?\s+(?:unresolved|open|unsettled|pending)|"
+            r"not\s+yet\s+(?:decided|settled|resolved|confirmed)|"
+            r"pending\s+(?:decision|approval|product|architecture|owner|resolution)|"
+            r"open\s+question|to\s+be\s+(?:decided|determined)|"
+            r"unresolved\s+(?:decision|question|issue))\b"
+            r"|明确未决|尚未(?:确定|决定|解决)|仍未(?:确定|决定|解决)|暂未(?:确定|决定)|"
+            r"待(?:确定|决定|确认|讨论)|未决(?:问题|事项)?)"
+        )
+        colon_path_re = re.compile(r"\s*:\s*")
+        canon_text_cache: dict[str, str] = {}
+        unresolved_str_cache: dict[str, bool] = {}
+        norm_source_cache: dict[str, str] = {}
+        owners_blocklist_cache: list[tuple[dict[str, object], frozenset[tuple[str, str]], frozenset[str]]] = []
+        static_cache = (
+            unresolved_statuses,
+            unresolved_text_exact,
+            unresolved_text_re,
+            colon_path_re,
+            canon_text_cache,
+            unresolved_str_cache,
+            norm_source_cache,
+            owners_blocklist_cache,
+        )
+        setattr(reference_context_staged_plan, "_static_cache", static_cache)
+    (
+        _unresolved_statuses,
+        _unresolved_text_exact,
+        _unresolved_text_re,
+        _colon_path_re,
+        _canon_text_cache,
+        _unresolved_str_cache,
+        _norm_source_cache,
+        _owners_blocklist_cache,
+    ) = static_cache
 
     def _scope_values(raw_scope: object) -> set[str] | None:
         if isinstance(raw_scope, str):
@@ -5892,6 +5989,79 @@ def reference_context_staged_plan(
             return {item.strip() for item in raw_scope}
         return None
 
+    def _canonical_text_for_equivalence(raw_text: str) -> str:
+        cached = _canon_text_cache.get(raw_text)
+        if cached is not None:
+            return cached
+        normalized = unicodedata.normalize("NFKC", raw_text).casefold()
+        cleaned_chars = [
+            " " if unicodedata.category(ch).startswith("P") else ch
+            for ch in normalized
+        ]
+        result = " ".join("".join(cleaned_chars).split())
+        if len(_canon_text_cache) > 8192:
+            _canon_text_cache.clear()
+        _canon_text_cache[raw_text] = result
+        return result
+
+    def _canonical_value_for_equivalence(value: object) -> object:
+        if isinstance(value, str):
+            return _canonical_text_for_equivalence(value)
+        if isinstance(value, dict):
+            return {
+                str(k): _canonical_value_for_equivalence(v)
+                for k, v in sorted(value.items(), key=lambda kv: str(kv[0]))
+            }
+        if isinstance(value, list):
+            return [_canonical_value_for_equivalence(v) for v in value]
+        return value
+
+    def _is_unresolved_string(raw_text: str) -> bool:
+        cached = _unresolved_str_cache.get(raw_text)
+        if cached is not None:
+            return cached
+        canonical = _canonical_text_for_equivalence(raw_text)
+        result = (
+            not canonical
+            or canonical in _unresolved_text_exact
+            or bool(
+                _unresolved_text_re.search(
+                    unicodedata.normalize("NFKC", raw_text).casefold()
+                )
+            )
+        )
+        if len(_unresolved_str_cache) > 8192:
+            _unresolved_str_cache.clear()
+        _unresolved_str_cache[raw_text] = result
+        return result
+
+    def _is_explicitly_unresolved(item: dict[str, object], raw_output: object) -> bool:
+        if item.get("settled") is False:
+            return True
+        status = item.get("status")
+        if isinstance(status, str) and status.strip().casefold() in _unresolved_statuses:
+            return True
+        if isinstance(raw_output, str):
+            return _is_unresolved_string(raw_output)
+        if isinstance(raw_output, dict):
+            if raw_output.get("settled") is False:
+                return True
+            out_status = raw_output.get("status")
+            if isinstance(out_status, str) and out_status.strip().casefold() in _unresolved_statuses:
+                return True
+            substantive_values = [
+                v for k, v in raw_output.items() if k not in {"status", "settled"}
+            ]
+            if not substantive_values:
+                return True
+            if all(
+                v is None
+                or (isinstance(v, str) and _is_unresolved_string(v))
+                for v in substantive_values
+            ):
+                return True
+        return False
+
     def _nonempty_output(raw_output: object) -> str | None:
         if isinstance(raw_output, str):
             cleaned = " ".join(raw_output.split())
@@ -5899,6 +6069,30 @@ def reference_context_staged_plan(
         if isinstance(raw_output, (dict, list)) and raw_output:
             return json.dumps(raw_output, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         return None
+
+    def _canonical_decision_identity(
+        item: dict[str, object], raw_output: object
+    ) -> tuple[str | None, str]:
+        raw_decision_id = item.get("decision_id")
+        if raw_decision_id is None and isinstance(raw_output, dict):
+            raw_decision_id = raw_output.get("decision_id")
+        decision_id = (
+            _canonical_text_for_equivalence(raw_decision_id)
+            if isinstance(raw_decision_id, str) and raw_decision_id.strip()
+            else None
+        )
+        if decision_id == "":
+            decision_id = None
+        if isinstance(raw_output, str):
+            canonical_out = _canonical_text_for_equivalence(raw_output)
+        else:
+            canonical_out = json.dumps(
+                _canonical_value_for_equivalence(raw_output),
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+        return decision_id, canonical_out
 
     def rule_for(reference: tuple[str, str]) -> dict[str, object] | None:
         owner, reference_path = reference
@@ -5975,6 +6169,41 @@ def reference_context_staged_plan(
             )
         return receipts, built_stages, loaded_all, carried_all
 
+    unauthorized_role_refs: list[tuple[str, str]] = []
+    authorized_role_refs: list[tuple[str, str]] = []
+
+    def _authority_boundaries(
+        *,
+        blocked_refs: list[tuple[str, str]],
+        settled_refs: list[tuple[str, str]],
+    ) -> dict[str, object]:
+        return {
+            "selection": {
+                "owner": selection_owner,
+                "selected_references": [list(reference) for reference in selected],
+            },
+            "read_permission": {
+                "profile": profile,
+                "allowed_references": [
+                    list(reference) for reference in authorized_role_refs
+                ],
+                "denied_references": [
+                    list(reference) for reference in unauthorized_role_refs
+                ],
+                "decision_page_read_allowed": profile == "analysis-agent",
+            },
+            "conclusion_authority": {
+                "settled_references": [
+                    list(reference) for reference in settled_refs
+                ],
+                "blocked_references": [
+                    list(reference) for reference in blocked_refs
+                ],
+                "requires_new_brief": False,
+                "decision_page_escalation_forbidden": profile != "analysis-agent",
+            },
+        }
+
     def failed(
         failure_id: str,
         *,
@@ -6003,6 +6232,10 @@ def reference_context_staged_plan(
             "blocked_details": list(blocked_details or []),
             "unblocked_references": [list(reference) for reference in actual_unblocked],
             "unblocked_stages": list(unblocked_stages or []),
+            "authority_boundaries": _authority_boundaries(
+                blocked_refs=actual_blocked,
+                settled_refs=actual_unblocked,
+            ),
         }
 
     expected_owner_by_path_profile = {
@@ -6018,44 +6251,6 @@ def reference_context_staged_plan(
 
     # Enforce role authorization (`required_by`): forbid Task/Review from
     # directly reading analysis-agent-only decision pages.
-    unauthorized_role_refs: list[tuple[str, str]] = []
-    authorized_role_refs: list[tuple[str, str]] = []
-    analysis_only_pairs: set[tuple[str, str]] = set()
-    analysis_only_decision_paths: set[str] = set()
-    non_analysis_only_bare_paths: set[str] = set()
-    for owner_name, owner_proj in owners.items():
-        if not isinstance(owner_proj, dict):
-            continue
-        owner_roles = owner_proj.get("reference_roles", {})
-        if isinstance(owner_roles, dict):
-            for ref_p, ref_roles in owner_roles.items():
-                if isinstance(ref_roles, list) and ref_roles == ["analysis-agent"]:
-                    analysis_only_pairs.add((owner_name, ref_p))
-                    analysis_only_decision_paths.add(f"{owner_name}/{ref_p}")
-                    analysis_only_decision_paths.add(
-                        f"references/layer3/{owner_name}/{ref_p}"
-                    )
-                else:
-                    non_analysis_only_bare_paths.add(ref_p)
-    unique_analysis_only_bare_paths: set[str] = {
-        ref_p
-        for _owner_name, ref_p in analysis_only_pairs
-        if ref_p not in non_analysis_only_bare_paths
-    }
-    always_blocked_decision_sources = (
-        analysis_only_decision_paths | unique_analysis_only_bare_paths
-    )
-
-    def _normalize_prior_source_path(raw_source: str) -> str:
-        cleaned = raw_source.strip().replace("\\", "/")
-        cleaned = cleaned.split("#", 1)[0].split("?", 1)[0].strip()
-        if cleaned.startswith("file://"):
-            cleaned = cleaned[len("file://") :]
-        cleaned = re.sub(r"\s*:\s*", "/", cleaned)
-        cleaned = posixpath.normpath(cleaned)
-        while cleaned.startswith("./"):
-            cleaned = cleaned[2:]
-        return cleaned.lstrip("/")
     for reference in selected:
         owner, reference_path = reference
         owner_projection = owners.get(owner, {})
@@ -6178,22 +6373,96 @@ def reference_context_staged_plan(
         *,
         allowed_source_kinds: set[str],
         require_task_id: bool,
+        require_target_scope: bool,
     ) -> tuple[
         dict[tuple[tuple[str, str], str], list[dict[str, object]]],
         set[tuple[tuple[str, str], str]],
         set[str],
+        dict[tuple[tuple[str, str], str], set[str]],
     ]:
         satisfied: dict[tuple[tuple[str, str], str], list[dict[str, object]]] = {}
         conflicted: set[tuple[tuple[str, str], str]] = set()
         used_modes: set[str] = set()
+        edge_reject_details: dict[tuple[tuple[str, str], str], set[str]] = {}
         if not isinstance(items, list) or not items:
-            return satisfied, conflicted, used_modes
+            return satisfied, conflicted, used_modes, edge_reject_details
+        analysis_only_pairs: frozenset[tuple[str, str]] | None = None
+        always_blocked_decision_sources: frozenset[str] | None = None
+        for cached_owners, cached_pairs, cached_blocked in _owners_blocklist_cache:
+            if cached_owners is owners:
+                analysis_only_pairs = cached_pairs
+                always_blocked_decision_sources = cached_blocked
+                break
+        if analysis_only_pairs is None or always_blocked_decision_sources is None:
+            pairs_set: set[tuple[str, str]] = set()
+            decision_paths: set[str] = set()
+            non_analysis_bare: set[str] = set()
+            for owner_name, owner_proj in owners.items():
+                if not isinstance(owner_proj, dict):
+                    continue
+                owner_roles = owner_proj.get("reference_roles", {})
+                if isinstance(owner_roles, dict):
+                    for ref_p, ref_roles in owner_roles.items():
+                        if isinstance(ref_roles, list) and ref_roles == ["analysis-agent"]:
+                            pairs_set.add((owner_name, ref_p))
+                            decision_paths.add(f"{owner_name}/{ref_p}")
+                            decision_paths.add(
+                                f"references/layer3/{owner_name}/{ref_p}"
+                            )
+                        else:
+                            non_analysis_bare.add(ref_p)
+            unique_bare = {
+                ref_p
+                for _owner_name, ref_p in pairs_set
+                if ref_p not in non_analysis_bare
+            }
+            analysis_only_pairs = frozenset(pairs_set)
+            always_blocked_decision_sources = frozenset(decision_paths | unique_bare)
+            if len(_owners_blocklist_cache) >= 4:
+                _owners_blocklist_cache.pop(0)
+            _owners_blocklist_cache.append(
+                (owners, analysis_only_pairs, always_blocked_decision_sources)
+            )
+
+        def _normalize_prior_source_path(raw_source: str) -> str:
+            cached = _norm_source_cache.get(raw_source)
+            if cached is not None:
+                return cached
+            cleaned = raw_source.strip().replace("\\", "/")
+            cleaned = cleaned.split("#", 1)[0].split("?", 1)[0].strip()
+            if cleaned.startswith("file://"):
+                cleaned = cleaned[len("file://") :]
+            cleaned = _colon_path_re.sub("/", cleaned)
+            cleaned = posixpath.normpath(cleaned)
+            while cleaned.startswith("./"):
+                cleaned = cleaned[2:]
+            result = cleaned.lstrip("/")
+            if len(_norm_source_cache) > 8192:
+                _norm_source_cache.clear()
+            _norm_source_cache[raw_source] = result
+            return result
+
+        def _is_blocked_decision_source(normalized_source: str) -> bool:
+            if not normalized_source:
+                return True
+            if normalized_source in always_blocked_decision_sources:
+                return True
+            idx = normalized_source.find("/")
+            while idx != -1:
+                if normalized_source[idx + 1 :] in always_blocked_decision_sources:
+                    return True
+                idx = normalized_source.find("/", idx + 1)
+            return False
         required_target_scope = (
             _scope_values(target_scope) if target_scope is not None else None
         )
+        if require_target_scope and required_target_scope is None:
+            return satisfied, conflicted, used_modes, edge_reject_details
         if target_scope is not None and required_target_scope is None:
-            return satisfied, conflicted, used_modes
-        outputs_by_edge: dict[tuple[tuple[str, str], str], set[str]] = {}
+            return satisfied, conflicted, used_modes, edge_reject_details
+        identities_by_edge: dict[
+            tuple[tuple[str, str], str], list[tuple[str | None, str]]
+        ] = {}
         for item in items:
             if not isinstance(item, dict):
                 continue
@@ -6210,11 +6479,7 @@ def reference_context_staged_plan(
             if not isinstance(source_value, str) or not source_value.strip():
                 continue
             normalized_source = _normalize_prior_source_path(source_value)
-            if not normalized_source or any(
-                normalized_source == blocked_path
-                or normalized_source.endswith("/" + blocked_path)
-                for blocked_path in always_blocked_decision_sources
-            ):
+            if _is_blocked_decision_source(normalized_source):
                 continue
             item_task_id = item.get("task_id")
             if require_task_id or task_id is not None or item_task_id is not None:
@@ -6254,30 +6519,63 @@ def reference_context_staged_plan(
             req_output = item.get("required_output")
             if not isinstance(req_output, str) or not req_output.strip():
                 continue
-            normalized_output = _nonempty_output(item.get("output"))
-            if normalized_output is None:
-                continue
+            edge_key = (parsed_ref, req_output.strip())
+            if "target" in item:
+                raw_target = item.get("target")
+                if not isinstance(raw_target, str) or not raw_target.strip():
+                    edge_reject_details.setdefault(edge_key, set()).add(
+                        "missing-target-scope"
+                    )
+                    continue
             item_scope = _scope_values(item.get("coverage_scope"))
             if item_scope is None:
+                edge_reject_details.setdefault(edge_key, set()).add(
+                    "missing-target-scope"
+                )
                 continue
             if required_target_scope is not None and not (required_target_scope <= item_scope):
+                edge_reject_details.setdefault(edge_key, set()).add(
+                    "wrong-scope"
+                )
                 continue
-            edge_key = (parsed_ref, req_output.strip())
             if item.get("status") == "conflicting" or item.get("conflicts") is True:
                 conflicted.add(edge_key)
                 continue
-            seen_outputs = outputs_by_edge.setdefault(edge_key, set())
-            seen_outputs.add(normalized_output)
-            if len(seen_outputs) > 1:
+            raw_output = item.get("output")
+            normalized_output = _nonempty_output(raw_output)
+            if normalized_output is None:
+                edge_reject_details.setdefault(edge_key, set()).add("empty-output")
+                continue
+            if _is_explicitly_unresolved(item, raw_output):
+                edge_reject_details.setdefault(edge_key, set()).add(
+                    "explicit-unresolved"
+                )
+                continue
+            cand_id, cand_out = _canonical_decision_identity(item, raw_output)
+            if not cand_out and cand_id is None:
+                edge_reject_details.setdefault(edge_key, set()).add("empty-output")
+                continue
+            prior_identities = identities_by_edge.setdefault(edge_key, [])
+            is_conflict = False
+            for existing_id, existing_out in prior_identities:
+                if cand_id is not None and existing_id is not None:
+                    if cand_id != existing_id:
+                        is_conflict = True
+                        break
+                elif cand_out != existing_out:
+                    is_conflict = True
+                    break
+            if is_conflict:
                 conflicted.add(edge_key)
                 continue
+            prior_identities.append((cand_id, cand_out))
             satisfied.setdefault(edge_key, []).append(item)
             used_modes.add(
                 "delegated-analysis" if source_kind == "delegated-analysis" else "direct"
             )
         for edge_key in conflicted:
             satisfied.pop(edge_key, None)
-        return satisfied, conflicted, used_modes
+        return satisfied, conflicted, used_modes, edge_reject_details
 
     def _compute_ordered_components(
         subset_refs: list[tuple[str, str]],
@@ -6372,7 +6670,7 @@ def reference_context_staged_plan(
                             }
                         )
             elif prior_results is not None:
-                satisfied, conflicted, _used = _validate_prior_items(
+                satisfied, conflicted, _used, reject_details = _validate_prior_items(
                     prior_results,
                     allowed_source_kinds={
                         "accepted-brief",
@@ -6382,6 +6680,7 @@ def reference_context_staged_plan(
                         "delegated-analysis",
                     },
                     require_task_id=task_id is not None,
+                    require_target_scope=False,
                 )
                 for ref in selected:
                     edges = required_external_edges.get(ref, [])
@@ -6398,10 +6697,19 @@ def reference_context_staged_plan(
                         failure_reason = "context-prior-decision-conflict"
                     elif not all(edge in satisfied for edge in edges):
                         blocked_refs.append(ref)
+                        details = sorted(
+                            {
+                                detail
+                                for edge in edges
+                                if edge not in satisfied
+                                for detail in reject_details.get(edge, set())
+                            }
+                        )
                         blocked_details.append(
                             {
                                 "reference": list(ref),
                                 "reason": "context-reference-carrier-stale",
+                                "details": details,
                                 "missing_prerequisites": [
                                     {"reference": list(pred), "required_output": req_out}
                                     for pred, req_out in edges
@@ -6430,7 +6738,8 @@ def reference_context_staged_plan(
                     unblocked_stages=unblocked_stages,
                 )
         else:
-            satisfied, conflicted, used_modes = _validate_prior_items(
+            missing_caller_scope = _scope_values(target_scope) is None
+            satisfied, conflicted, used_modes, reject_details = _validate_prior_items(
                 prior_results,
                 allowed_source_kinds={
                     "explicit-requirement",
@@ -6439,6 +6748,7 @@ def reference_context_staged_plan(
                     "delegated-analysis",
                 },
                 require_task_id=True,
+                require_target_scope=True,
             )
             blocked_refs = []
             blocked_details = []
@@ -6458,10 +6768,22 @@ def reference_context_staged_plan(
                     )
                 elif not all(edge in satisfied for edge in edges):
                     blocked_refs.append(ref)
+                    details = sorted(
+                        {
+                            *(["missing-target-scope"] if missing_caller_scope else []),
+                            *(
+                                detail
+                                for edge in edges
+                                if edge not in satisfied
+                                for detail in reject_details.get(edge, set())
+                            ),
+                        }
+                    )
                     blocked_details.append(
                         {
                             "reference": list(ref),
                             "reason": "context-prior-decision-missing",
+                            "details": details,
                             "missing_prerequisites": [
                                 {"reference": list(pred), "required_output": req_out}
                                 for pred, req_out in edges
@@ -6526,6 +6848,10 @@ def reference_context_staged_plan(
         "blocked_details": [],
         "unblocked_references": [list(reference) for reference in selected],
         "unblocked_stages": stages,
+        "authority_boundaries": _authority_boundaries(
+            blocked_refs=[],
+            settled_refs=selected,
+        ),
     }
 
 
@@ -15335,7 +15661,8 @@ _REVIEW_VERB_EN_RE = re.compile(
     r"|\b(?:review|audit)\s+(?:the|this|that|a|an|our|my|current|supplied|actual|fixed|only)\b"
     r"|\b(?:could\s+you|can\s+you|would\s+you|we\s+need\s+to|we\s+should|need\s+to|request(?:ed)?(?:\s+an?)?)\s+"
     r"(?:(?:please|independently|only)\s+)?(?:review|audit|snapshot-audit)\b"
-    r"|\b(?:independent|standalone)\s+review\b"
+    r"|\b(?:independent|standalone)\s+(?:[^,.;!?]{0,40}\s+)?review\b"
+    r"|\b(?:evaluate|assess)\s+(?:only\s+)?(?:the\s+)?(?:current\s+)?(?:test\s+coverage|proof\s+coverage|test\s+proof|coverage\s+(?:gaps?|quality|sufficiency|adequacy)|validation\s+(?:proof|coverage|freshness))\b"
     r"|\bsnapshot-audit\b"
     r"|(?:请|只|仅|帮我|帮忙)\s*(?:独立\s*)?(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b"
 )
@@ -15348,7 +15675,11 @@ _REVIEW_NOUN_AFTER_EN_RE = re.compile(
     r"checklist|criteria|process|workflow|notes|policy|verdict|findings|record|gates?|"
     r"feedback|comments?)\b"
 )
-_REVIEW_VERB_ZH_RE = re.compile(r"(?:代码审查|快照审计|评审|审查|审核|(?<!修)复审|审阅|审计)")
+_REVIEW_VERB_ZH_RE = re.compile(
+    r"(?:代码审查|快照审计|评审|审查|审核|(?<!修)复审|审阅|审计"
+    r"|(?:请|只|仅|单独|独立)\s*审(?!批|计(?:日志|证据|记录|完整性|追踪))"
+    r"|(?:只|仅|独立|请)\s*评(?:估|价)?(?=[^,，.;!?。；！？]{0,24}(?:测试覆盖|验证覆盖|证明覆盖|覆盖率|验证证据|验证充分)))"
+)
 _REVIEW_NOUN_AFTER_ZH_RE = re.compile(
     r"^(?:边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告|日志|完整性|追踪)"
 )
@@ -15362,6 +15693,13 @@ _REVIEW_DIFF_UNAVAILABLE_RE = re.compile(
 )
 _REVIEW_PR_FEEDBACK_RE = re.compile(
     r"\b(?:pr|mr|pull\s+request|merge\s+request)\s+review\s+(?:feedback|comments?)\b"
+)
+_REVIEW_EXPLICIT_DIFF_RE = re.compile(
+    r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|git\s+diff|code\s+diff|"
+    r"changed\s+files?|(?:this|the|current|actual)\s+(?:pr|mr|pull\s+request|merge\s+request)|"
+    r"(?:pr|mr)\s*#?\d+)\b"
+    r"|(?:当前|这个|该|实际|此)\s*(?:diff|pr|mr|pull\s*request|merge\s*request)"
+    r"|(?:代码)?差异"
 )
 _REVIEW_DIFF_POSITIVE_RE = re.compile(
     r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|git\s+diff|code\s+diff|"
@@ -15389,8 +15727,9 @@ _REVIEW_MIGRATION_RISK_RE = re.compile(
 )
 _REVIEW_DOC_JUDGMENT_RE = re.compile(
     r"\b(?:accura(?:cy|te)|correctness|coverage|consisten(?:cy|t)|freshness|stale|drift|"
+    r"clarity|clear|completeness|missing\s+steps?|"
     r"against\s+(?:the\s+)?(?:code|implementation|behavior)|claims?)\b"
-    r"|准确性|正确性|一致性|覆盖率|覆盖范围|过期|与代码一致"
+    r"|准确(?:性)?|正确(?:性)?|一致(?:性)?|覆盖率|覆盖范围|过期|与代码一致|完整(?:性)?|清晰|遗漏步骤"
 )
 _REVIEW_MIGRATION_RE = re.compile(
     r"\b(?:supplied\s+migration|migration\s+document(?:ation)?|migration\s+script|"
@@ -15407,7 +15746,15 @@ _REVIEW_ARCH_RE = re.compile(
 )
 _REVIEW_QUALITY_RE = re.compile(
     r"\b(?:test\s+strategy|proof\s+coverage|validation\s+proof|coverage\s+verdict|"
-    r"test\s+coverage)\b|测试策略|验证覆盖|证明覆盖|测试覆盖"
+    r"test\s+coverage|test\s+proof(?:\s+and\s+(?:test\s+)?coverage)?|"
+    r"coverage\s+(?:gaps?|quality|adequacy|sufficiency)|"
+    r"proof\s+(?:quality|freshness|adequacy|sufficiency)|"
+    r"validation\s+(?:coverage|sufficiency|adequacy|freshness))\b"
+    r"|测试策略|验证覆盖|证明覆盖|测试覆盖率?|验证充分性|验证证据|验证证明"
+)
+_REVIEW_EXCLUSION_PHRASE_RE = re.compile(
+    r"(?:\b(?:excluding|except\s+for|skip(?:ping)?|omitting|not\s+including)\s+([^,.;!?]+)"
+    r"|(?:排除|不包含|不含|跳过|忽略|不包括)\s*([^,，.;!?。；！？]+))"
 )
 _REVIEW_STALE_ARTIFACT_RE = re.compile(
     r"\b(?:stale|superseded|currentness\s+is\s+not\s+verified|outdated\s+brief)\b"
@@ -15438,7 +15785,12 @@ def _classify_review_target(
     has_artifact = bool(_REVIEW_ARTIFACT_RE.search(text))
     has_arch = bool(_REVIEW_ARCH_RE.search(text)) and "material architecture critical path" not in text
     has_quality = bool(_REVIEW_QUALITY_RE.search(text))
+    has_explicit_diff = bool(
+        _REVIEW_EXPLICIT_DIFF_RE.search(_REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", text))
+    )
 
+    if has_quality and not has_explicit_diff and not positive_inspect_diff and not has_doc_target:
+        return "quality", False
     if (positive_diff_clause or positive_inspect_diff) and not (
         has_snapshot and diff_unavailable and not positive_inspect_diff
     ):
@@ -15475,7 +15827,10 @@ def _classify_negated_review_object(obj_text: str) -> str:
     ).strip(_REVIEW_OBJ_PUNCT)
     if not cleaned or _REVIEW_BACKREF_OBJECT_RE.fullmatch(cleaned):
         return "backref"
-    if cleaned in {"code", "代码"}:
+    if cleaned in {"code", "代码"} or re.search(
+        r"\b(?:implementation\s+code|source\s+code|code|patch)\b|实现代码|源代码|代码",
+        cleaned,
+    ):
         return "diff"
     if _REVIEW_DIFF_POSITIVE_RE.search(_REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", cleaned)):
         return "diff"
@@ -15505,9 +15860,10 @@ _REVIEW_CLAUSE_NEG_EN_RE = re.compile(
     r"([^,.;!?]{0,60})\b(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b(.*)"
 )
 _REVIEW_CLAUSE_NEG_ZH_RE = re.compile(
-    r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
+    r"(?:(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
     r"(?:做|进行)?([^,，.;!?。；！？]{0,16}?)\s*"
-    r"(?:评审|审查|审核|复审|审阅|审计|\b(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b)(.*)"
+    r"(?:评审|审查|审核|复审|审阅|审计|审(?!批)|\b(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b)(.*)"
+    r"|不(?:做|进行)?()(?:\s*)(?:评审|审查|审核|复审|审阅|审计|审(?!批)|\b(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b)(.*))"
 )
 _REVIEW_INSPECT_DIFF_RE = re.compile(
     r"\binspect\s+(?:the|this)\s+(?:current|actual)\s+diff\b"
@@ -15555,17 +15911,37 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                     _classify_negated_review_object(sub[: suffix_neg.start()])
                 )
                 continue
-            # English negator + review/audit anywhere in the sub-clause
+            # English/Chinese negator + review/audit; preserve any positive prefix before it
             neg_en = _REVIEW_CLAUSE_NEG_EN_RE.search(sub)
             neg_zh = _REVIEW_CLAUSE_NEG_ZH_RE.search(sub)
             if neg_en or neg_zh:
-                match = neg_en or neg_zh
-                assert match is not None
-                obj_tail = match.group(2).strip(_REVIEW_OBJ_PUNCT)
-                obj_mid = match.group(1).strip(_REVIEW_OBJ_PUNCT)
+                if neg_en and (not neg_zh or neg_en.start() <= neg_zh.start()):
+                    match = neg_en
+                    obj_mid = match.group(1).strip(_REVIEW_OBJ_PUNCT)
+                    obj_tail = match.group(2).strip(_REVIEW_OBJ_PUNCT)
+                else:
+                    assert neg_zh is not None
+                    match = neg_zh
+                    obj_mid = (match.group(1) or match.group(3) or "").strip(_REVIEW_OBJ_PUNCT)
+                    obj_tail = (match.group(2) or match.group(4) or "").strip(_REVIEW_OBJ_PUNCT)
                 neg_obj = obj_tail if obj_tail else obj_mid
                 negated_object_kinds.append(_classify_negated_review_object(neg_obj))
-                continue
+                prefix_before_neg = sub[: match.start()].strip(_REVIEW_OBJ_PUNCT)
+                if not prefix_before_neg:
+                    continue
+                sub = prefix_before_neg
+
+            # Strip explicit target exclusions ("excluding X", "skip X", "排除 X", "不包含 X")
+            # so excluded targets do not pollute positive target classification.
+            excl_match = _REVIEW_EXCLUSION_PHRASE_RE.search(sub)
+            if excl_match:
+                excl_obj = (excl_match.group(1) or excl_match.group(2) or "").strip(_REVIEW_OBJ_PUNCT)
+                excl_kind = _classify_negated_review_object(excl_obj)
+                if excl_kind != "backref":
+                    sub_before_excl = sub[: excl_match.start()].strip(_REVIEW_OBJ_PUNCT)
+                    if not sub_before_excl:
+                        continue
+                    sub = sub_before_excl
 
             sub_is_positive_review = False
             sub_without_pr_feedback = _REVIEW_PR_FEEDBACK_RE.sub(" ", sub)

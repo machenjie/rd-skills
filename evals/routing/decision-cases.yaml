@@ -235,3 +235,65 @@ cases:
     prompt: 修复普通 Web 前端页面和 PWA 的加载状态显示 bug。
     expected: {start_profile: "task-agent", primary_skill: "frontend-change-builder", review_skill: null}
     excluded_skills: ["installed-client-change-builder", "hosted-app-extension"]
+  - id: existing-tests-run-only-en
+    prompt: Run the existing unit tests for the payment service and report the results without editing code or adding new tests.
+    expected: {start_profile: "task-agent", primary_skill: "quality-test-gate", review_skill: null}
+    excluded_skills: ["backend-change-builder", "engineering-change-analysis", "regression-testing"]
+  - id: existing-tests-run-only-zh
+    prompt: 只运行已有的支付服务单元测试并汇报结果，不要修改代码也不要新增测试。
+    expected: {start_profile: "task-agent", primary_skill: "quality-test-gate", review_skill: null}
+    excluded_skills: ["backend-change-builder", "engineering-change-analysis", "regression-testing"]
+  - id: coverage-eval-only-en
+    prompt: Evaluate the current test coverage and proof quality of the checkout module independently; do not edit code or add tests.
+    expected: {start_profile: "review-agent", primary_skill: "quality-test-gate", review_skill: "quality-test-gate"}
+    excluded_skills: ["ai-code-review-refactor", "engineering-change-analysis"]
+  - id: coverage-eval-only-zh
+    prompt: 只评估当前结账模块的测试覆盖率和验证证据是否充分，不修改代码也不新增测试。
+    expected: {start_profile: "review-agent", primary_skill: "quality-test-gate", review_skill: "quality-test-gate"}
+    excluded_skills: ["ai-code-review-refactor", "engineering-change-analysis"]
+  - id: diff-review-exclude-migration-guide-en
+    prompt: Review this PR diff only, excluding the migration guide and documentation changes.
+    expected: {start_profile: "review-agent", primary_skill: "ai-code-review-refactor", review_skill: "ai-code-review-refactor"}
+    required_skills: ["code-review"]
+    excluded_skills: ["change-documentation-gate", "documentation-generation", "delivery-release-gate"]
+  - id: diff-review-exclude-migration-guide-zh
+    prompt: 只评审这次改动的代码 diff，排除迁移指南文档。
+    expected: {start_profile: "review-agent", primary_skill: "ai-code-review-refactor", review_skill: "ai-code-review-refactor"}
+    required_skills: ["code-review"]
+    excluded_skills: ["change-documentation-gate", "documentation-generation", "delivery-release-gate"]
+  - id: docs-only-review-en
+    prompt: Review the API reference documentation only for clarity and missing steps without reviewing implementation code.
+    expected: {start_profile: "review-agent", primary_skill: "change-documentation-gate", review_skill: "change-documentation-gate"}
+    excluded_skills: ["ai-code-review-refactor", "code-review", "delivery-release-gate"]
+  - id: docs-only-review-zh
+    prompt: 只审这份迁移指南文档的准确性和完整性，不审代码和回滚方案。
+    expected: {start_profile: "review-agent", primary_skill: "change-documentation-gate", review_skill: "change-documentation-gate"}
+    excluded_skills: ["ai-code-review-refactor", "code-review", "delivery-release-gate", "release-rollback"]
+  - id: backend-with-accompanying-tests-en
+    prompt: Fix the backend service handler bug and add accompanying unit tests.
+    expected: {start_profile: "task-agent", primary_skill: "backend-change-builder", review_skill: null}
+    excluded_skills: ["quality-test-gate", "engineering-change-analysis"]
+  - id: backend-with-accompanying-tests-zh
+    prompt: 修复后端服务非法输入处理 bug，并附带补充对应的回归测试。
+    expected: {start_profile: "task-agent", primary_skill: "backend-change-builder", review_skill: null}
+    excluded_skills: ["quality-test-gate", "engineering-change-analysis"]
+  - id: extension-background-recovery-en
+    prompt: Fix browser extension background recovery after service worker suspension.
+    expected: {start_profile: "task-agent", primary_skill: "installed-client-change-builder", review_skill: null}
+    required_skills: ["hosted-app-extension"]
+    excluded_skills: ["frontend-change-builder"]
+  - id: extension-background-recovery-zh
+    prompt: 修复浏览器扩展后台休眠唤醒后的状态恢复与消息重连问题。
+    expected: {start_profile: "task-agent", primary_skill: "installed-client-change-builder", review_skill: null}
+    required_skills: ["hosted-app-extension"]
+    excluded_skills: ["frontend-change-builder"]
+  - id: local-concurrency-tx-diagnosis-en
+    prompt: Diagnose the root cause of local concurrent write race and transaction rollback failure from logs, tests, and source code without editing files.
+    expected: {start_profile: "analysis-agent", primary_skill: "engineering-change-analysis", review_skill: null}
+    required_skills: ["failure-diagnosis"]
+    excluded_skills: ["distributed-workflow-consistency", "backend-change-builder", "repository-context-map"]
+  - id: local-concurrency-tx-diagnosis-zh
+    prompt: 诊断本地并发写入竞态和数据库事务回滚失败的根因，只做原因分析不要改代码。
+    expected: {start_profile: "analysis-agent", primary_skill: "engineering-change-analysis", review_skill: null}
+    required_skills: ["failure-diagnosis"]
+    excluded_skills: ["distributed-workflow-consistency", "backend-change-builder", "repository-context-map"]

@@ -445,6 +445,7 @@ class ContextAdmissibilityTests(unittest.TestCase):
                             brief_current=False,
                             review_fresh=True,
                             task_id="task-direct-1",
+                            target_scope=f"{domain}:target",
                             prior_results=[
                                 {
                                     "source_kind": "explicit-requirement",
@@ -690,6 +691,7 @@ class ContextAdmissibilityTests(unittest.TestCase):
                     brief_current=False,
                     review_fresh=True,
                     task_id="task-a",
+                    target_scope="android:MainActivity",
                     prior_results=[
                         {
                             "source_kind": kind,
@@ -1579,6 +1581,7 @@ class ContextAdmissibilityTests(unittest.TestCase):
                         brief_current=False,
                         review_fresh=True,
                         task_id="task-p14-1",
+                        target_scope="client-surface:target-module",
                         prior_results=[
                             self._valid_prior(
                                 decision_ref,
@@ -1602,6 +1605,7 @@ class ContextAdmissibilityTests(unittest.TestCase):
             brief_current=False,
             review_fresh=True,
             task_id="task-p14-1",
+            target_scope="client-surface:target-module",
             prior_results=[
                 self._valid_prior(
                     decision_ref,
@@ -1671,6 +1675,7 @@ class ContextAdmissibilityTests(unittest.TestCase):
                 brief_current=False,
                 review_fresh=True,
                 task_id="task-p14-1",
+                target_scope="client-surface:target-module",
                 prior_results=shared_priors,
             )
             self.assertTrue(shared_plan["reachable"], shared_plan.get("failure_id"))
@@ -1688,6 +1693,7 @@ class ContextAdmissibilityTests(unittest.TestCase):
             brief_current=False,
             review_fresh=True,
             task_id="task-p14-1",
+            target_scope="client-surface:target-module",
             prior_results=[self._valid_prior(android_pairs[0][0], android_pairs[0][2])],
         )
         self.assertFalse(only_one["reachable"])
@@ -1718,7 +1724,7 @@ class ContextAdmissibilityTests(unittest.TestCase):
                     self._valid_prior(target_dec, target_out, source="docs/contracts/other.md", output="Use standard launchMode."),
                 ],
                 "task-p14-1",
-                None,
+                "client-surface:target-module",
                 True,
                 "context-prior-decision-conflict",
             ),
@@ -1788,6 +1794,384 @@ class ContextAdmissibilityTests(unittest.TestCase):
         )
         self.assertIn("budget assumptions", source.casefold())
         self.assertIn("empirical proof", source.casefold())
+
+    def test_section3_all_5_platforms_33_pairs_10_categories_task_and_review_separately(
+        self,
+    ) -> None:
+        """Verify all 5 platforms x 33 pairs x Task & Review across all 10 categories.
+
+        Retained 7: valid, empty shell, stale/expired, wrong task, wrong scope,
+        conflicting, forbidden self-proof.
+        Added 3: explicit unresolved, missing target/scope, same decision
+        differing only in punctuation (and shared decision_id).
+        Also verifies selection vs read permission vs conclusion authority and
+        that missing evidence neither grants decision-page read permission nor
+        forces creating a new Brief.
+        """
+        authority = self._authority()
+        pairs = self._platform_trigger_pairs(authority)
+        self.assertEqual(33, len(pairs))
+        self.assertEqual(
+            {
+                "android-platform-extension",
+                "ios-ipados-platform-extension",
+                "linux-desktop-platform-extension",
+                "macos-platform-extension",
+                "windows-platform-extension",
+            },
+            {owner for owner, *_ in pairs},
+        )
+
+        for owner, decision_ref, evidence_ref, required_output in pairs:
+            scope = f"{owner}:target-module"
+            for profile in ("task-agent", "review-agent"):
+                def run_direct(
+                    priors,
+                    *,
+                    task_id="task-s3-1",
+                    target_scope=scope,
+                    review_fresh=True,
+                ):
+                    return VALIDATION.reference_context_staged_plan(
+                        authority,
+                        references=[evidence_ref],
+                        path="direct",
+                        profile=profile,
+                        selection_owner="main-control-agent",
+                        available_carrier_fields=[],
+                        receipt_replayed=False,
+                        brief_current=False,
+                        review_fresh=review_fresh,
+                        task_id=task_id,
+                        target_scope=target_scope,
+                        prior_results=priors,
+                    )
+
+                with self.subTest(owner=owner, pair=evidence_ref[1], profile=profile):
+                    # 1. Valid
+                    valid = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            )
+                        ]
+                    )
+                    self.assertTrue(valid["reachable"], valid.get("failure_id"))
+                    self.assertEqual([list(decision_ref)], valid["carried_predecessors"])
+                    bounds = valid["authority_boundaries"]
+                    self.assertEqual("main-control-agent", bounds["selection"]["owner"])
+                    self.assertFalse(bounds["read_permission"]["decision_page_read_allowed"])
+                    self.assertEqual([list(evidence_ref)], bounds["conclusion_authority"]["settled_references"])
+                    self.assertFalse(bounds["conclusion_authority"]["requires_new_brief"])
+
+                    # 2. Empty shell (empty output / empty source)
+                    empty_shell = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                output="   ",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            )
+                        ]
+                    )
+                    self.assertFalse(empty_shell["reachable"])
+                    self.assertEqual("context-prior-decision-missing", empty_shell["failure_id"])
+
+                    # 3. Stale / expired (current=False, plus review_fresh=False on review-agent)
+                    stale = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                current=False,
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            )
+                        ]
+                    )
+                    self.assertFalse(stale["reachable"])
+                    self.assertEqual("context-prior-decision-missing", stale["failure_id"])
+                    if profile == "review-agent":
+                        stale_rev = run_direct(
+                            [
+                                self._valid_prior(
+                                    decision_ref,
+                                    required_output,
+                                    review_fresh=False,
+                                    coverage_scope=scope,
+                                    task_id="task-s3-1",
+                                )
+                            ],
+                            review_fresh=False,
+                        )
+                        self.assertFalse(stale_rev["reachable"])
+                        self.assertEqual("context-prior-decision-missing", stale_rev["failure_id"])
+
+                    # 4. Wrong task
+                    wrong_task = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                coverage_scope=scope,
+                                task_id="task-other",
+                            )
+                        ]
+                    )
+                    self.assertFalse(wrong_task["reachable"])
+                    self.assertEqual("context-prior-decision-missing", wrong_task["failure_id"])
+
+                    # 5. Wrong scope
+                    wrong_scope = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                coverage_scope=f"{owner}:unrelated-module",
+                                task_id="task-s3-1",
+                            )
+                        ]
+                    )
+                    self.assertFalse(wrong_scope["reachable"])
+                    self.assertEqual("context-prior-decision-missing", wrong_scope["failure_id"])
+
+                    # 6. Conflicting (substantive disagreement + explicit conflicting status)
+                    conflicting = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/req-a.md",
+                                output="Use isolated mode A for platform boundary.",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            ),
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/req-b.md",
+                                output="Use shared mode B for platform boundary.",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            ),
+                        ]
+                    )
+                    self.assertFalse(conflicting["reachable"])
+                    self.assertEqual("context-prior-decision-conflict", conflicting["failure_id"])
+
+                    # 7. Forbidden self-proof (change under review cannot self-certify)
+                    self_proof = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source_kind="code-and-tests",
+                                is_change_under_review=True,
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            )
+                        ]
+                    )
+                    self.assertFalse(self_proof["reachable"])
+                    self.assertEqual("context-prior-decision-missing", self_proof["failure_id"])
+
+                    # 8. Explicit unresolved (non-empty text does NOT prove settled)
+                    for unresolved_prior in (
+                        self._valid_prior(
+                            decision_ref,
+                            required_output,
+                            output="Platform boundary is still unresolved pending architecture sign-off.",
+                            coverage_scope=scope,
+                            task_id="task-s3-1",
+                            extra={"status": "unresolved"},
+                        ),
+                        self._valid_prior(
+                            decision_ref,
+                            required_output,
+                            output="待定",
+                            coverage_scope=scope,
+                            task_id="task-s3-1",
+                        ),
+                        self._valid_prior(
+                            decision_ref,
+                            required_output,
+                            output={"status": "unresolved", "decision": None},
+                            coverage_scope=scope,
+                            task_id="task-s3-1",
+                            extra={"settled": False},
+                        ),
+                    ):
+                        unres = run_direct([unresolved_prior])
+                        self.assertFalse(unres["reachable"])
+                        self.assertEqual("context-prior-decision-missing", unres["failure_id"])
+                        self.assertIn(
+                            "explicit-unresolved",
+                            unres["blocked_details"][0].get("details", []),
+                        )
+                        # Missing/unresolved evidence must NOT grant decision-page read permission
+                        # or force creating a new Brief.
+                        ubounds = unres["authority_boundaries"]
+                        self.assertFalse(ubounds["read_permission"]["decision_page_read_allowed"])
+                        self.assertTrue(ubounds["conclusion_authority"]["decision_page_escalation_forbidden"])
+                        self.assertFalse(ubounds["conclusion_authority"]["requires_new_brief"])
+
+                    # 9. Missing target/scope (omitted caller target_scope OR missing item scope/target)
+                    missing_caller_scope = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            )
+                        ],
+                        target_scope=None,
+                    )
+                    self.assertFalse(missing_caller_scope["reachable"])
+                    self.assertEqual("context-prior-decision-missing", missing_caller_scope["failure_id"])
+                    self.assertIn(
+                        "missing-target-scope",
+                        missing_caller_scope["blocked_details"][0].get("details", []),
+                    )
+                    missing_item_scope = run_direct(
+                        [
+                            {
+                                k: v
+                                for k, v in self._valid_prior(
+                                    decision_ref,
+                                    required_output,
+                                    coverage_scope=scope,
+                                    task_id="task-s3-1",
+                                ).items()
+                                if k != "coverage_scope"
+                            }
+                        ]
+                    )
+                    self.assertFalse(missing_item_scope["reachable"])
+                    self.assertEqual("context-prior-decision-missing", missing_item_scope["failure_id"])
+
+                    # 10. Same decision differing only in punctuation (EN & ZH) and shared decision_id
+                    punct_en = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/req-a.md",
+                                output="Enforce platform boundary contract; keep existing lifecycle.",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            ),
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/req-b.md",
+                                output="Enforce platform boundary contract, keep existing lifecycle!",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            ),
+                        ]
+                    )
+                    self.assertTrue(punct_en["reachable"], punct_en.get("failure_id"))
+
+                    punct_zh = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/req-zh-a.md",
+                                output="保持既有平台生命周期边界。",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            ),
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/req-zh-b.md",
+                                output="保持既有平台生命周期边界",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                            ),
+                        ]
+                    )
+                    self.assertTrue(punct_zh["reachable"], punct_zh.get("failure_id"))
+
+                    same_id_diff_text = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/prd.md",
+                                output="Selected contract mode alpha.",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                                extra={"decision_id": f"{owner}:mode-alpha"},
+                            ),
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/adr.md",
+                                output="ADR confirms platform uses alpha contract mode",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                                extra={"decision_id": f"{owner}:mode-alpha"},
+                            ),
+                        ]
+                    )
+                    self.assertTrue(same_id_diff_text["reachable"], same_id_diff_text.get("failure_id"))
+
+                    # Direct read of decision page remains strictly forbidden for Task & Review.
+                    denied_decision = VALIDATION.reference_context_staged_plan(
+                        authority,
+                        references=[decision_ref],
+                        path="direct",
+                        profile=profile,
+                        selection_owner="main-control-agent",
+                        available_carrier_fields=[],
+                        receipt_replayed=False,
+                        brief_current=False,
+                        review_fresh=True,
+                        task_id="task-s3-1",
+                        target_scope=scope,
+                    )
+                    self.assertFalse(denied_decision["reachable"])
+                    self.assertEqual("context-reference-role-unauthorized", denied_decision["failure_id"])
+                    self.assertEqual(
+                        [list(decision_ref)],
+                        denied_decision["authority_boundaries"]["read_permission"]["denied_references"],
+                    )
+
+                    # Analyzed existing-brief path also rejects explicit unresolved prior_results.
+                    analyzed_unres = VALIDATION.reference_context_staged_plan(
+                        authority,
+                        references=[evidence_ref],
+                        path="analyzed",
+                        profile=profile,
+                        selection_owner="engineering-brief",
+                        available_carrier_fields=authority["carrier_fields"][profile]["engineering-brief"],
+                        receipt_replayed=True,
+                        brief_current=True,
+                        review_fresh=True,
+                        task_id="task-s3-1",
+                        brief_task_id="task-s3-1",
+                        prior_results=[
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source_kind="accepted-brief",
+                                output="Open question pending sign-off",
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                                extra={"status": "unresolved"},
+                            )
+                        ],
+                    )
+                    self.assertFalse(analyzed_unres["reachable"])
+                    self.assertEqual("context-reference-carrier-stale", analyzed_unres["failure_id"])
 
 
 if __name__ == "__main__":

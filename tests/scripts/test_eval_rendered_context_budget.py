@@ -7279,6 +7279,148 @@ class RenderedContextBudgetTests(unittest.TestCase):
             with self.subTest(bad_step=bad_step.get("layer3_references_by_owner") or bad_step.get("professional_references")), self.assertRaises(EVAL.FixtureCapsuleError):
                 EVAL.validate_and_render_fixture_capsule(bad_step)
 
+    def test_section3_by_owner_aggregate_parity_and_trajectory_o200k_accounting(
+        self,
+    ) -> None:
+        # 1. By-owner-only dispatch (#7 L720/L3260) keeps aggregate loaded count and IDs in exact parity
+        #    with measured Layer 3 reference components across all hosts.
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        dm_case = next(row for row in document["cases"] if row["id"] == "data-migration")
+        by_owner_step = copy.deepcopy(dm_case["steps"][0])
+        expected_ref = "references/layer3/transaction-consistency/references/evidence-patterns.md"
+        by_owner_step.pop("layer3_references", None)
+        by_owner_step["layer3_references_by_owner"] = {
+            "data-migration-design": [],
+            "transaction-consistency": [expected_ref],
+            "release-rollback": [],
+        }
+        self.assertEqual([], EVAL._layer3_reference_registry_errors("data-migration", 0, by_owner_step))
+        bad_by_owner = copy.deepcopy(by_owner_step)
+        bad_by_owner["layer3_references_by_owner"]["unselected-owner"] = []
+        self.assertTrue(
+            EVAL._layer3_reference_registry_errors("data-migration", 0, bad_by_owner)
+        )
+
+        report_bo, measured_bo, _catalog_bo = self._run_budget_on_single_case(
+            "data-migration", [by_owner_step]
+        )
+        self.assertEqual("pass", report_bo["status"], report_bo["errors"])
+        self.assertEqual([1] * len(EVAL.HOST_PROMPT_ROOTS), [m["loaded_layer3_reference_count"] for m in measured_bo])
+        self.assertEqual(
+            len(EVAL.HOST_PROMPT_ROOTS) * report_bo["aggregate"]["loaded_layer3_reference_count"],
+            report_bo["aggregate"]["measured_layer3_reference_component_count"],
+        )
+        self.assertIn(expected_ref, report_bo["aggregate"]["loaded_layer3_reference_logical_ids"])
+
+        # 2. Trajectory-level o200k_base received-context accounting:
+        #    (a) Two same-worker supplemental-read trajectories (with non-refund revocation),
+        #    (b) Unchanged reuse (+0 body, no re-dispatch),
+        #    (c) Newly added independent task (isolated full entry+body+handoff).
+        traj_section = report_bo["trajectory_received_context"]
+        self.assertEqual(EVAL.TRAJECTORY_RECEIVED_CONTEXT_CONTRACT, traj_section["contract"])
+        self.assertEqual("o200k_base", traj_section["tokenizer"])
+        self.assertEqual("deterministic-rendered-estimate", traj_section["measurement_kind"])
+        self.assertFalse(traj_section["is_live_host_usage"])
+        self.assertFalse(traj_section["re_dispatched_for_counting"])
+        self.assertFalse(traj_section["required_materials_truncated"])
+        self.assertFalse(traj_section["revocation_refunds_historical_cost"])
+        self.assertTrue(
+            any("not live host" in lim.casefold() for lim in traj_section["limitations"])
+        )
+
+        # (a1) Same-worker supplemental reads + revocation does NOT refund historical cost.
+        t1 = traj_section["scenarios"]["same_worker_supplemental_revoke"]
+        self.assertEqual(1, t1["dispatch_count"])
+        self.assertEqual(3, t1["same_worker_notify_count"])
+        self.assertEqual(2, t1["supplemental_body_read_count"])
+        self.assertGreater(t1["total_tokens"], t1["dispatch_only_tokens"])
+        self.assertEqual(
+            t1["sum_component_tokens"],
+            sum(t1["buckets"][k] for k in ("entry", "selector", "index", "body", "handoff")),
+        )
+        self.assertEqual(0, t1["buckets"]["selector"])
+        self.assertEqual(0, t1["buckets"]["index"])
+        self.assertEqual(0, t1["buckets"]["duplicates"])
+        # Revoked degradation-circuit-breaking.md (loaded at dispatch) MUST remain unrefunded!
+        self.assertEqual(1, len(t1["revoked_historical_unrefunded"]))
+        self.assertTrue(
+            t1["revoked_historical_unrefunded"][0]["path"].endswith(
+                "references/layer3/degradation-circuit-breaking.md"
+            )
+        )
+        self.assertGreater(t1["revoked_historical_unrefunded"][0]["tokens"], 0)
+        # Unread revoked reference adds 0 body tokens and is recorded as unread.
+        self.assertTrue(
+            any(
+                p.endswith("degradation-circuit-breaking/references/evidence-patterns.md")
+                for p in t1["workers"][0]["revoked_unread_paths"]
+            )
+        )
+        # Verify removing revocation step does NOT lower historical body tokens (no refund).
+        raw_t1 = copy.deepcopy(
+            next(
+                row
+                for row in document["cases"]
+                if row["id"] == "same-worker-midtask-references-and-revoke-preserve"
+            )
+        )
+        raw_t1_no_revoke = copy.deepcopy(raw_t1)
+        raw_t1_no_revoke["steps"] = [
+            s for s in raw_t1_no_revoke["steps"] if not s.get("revoke_layer3_skills")
+        ]
+        m_with_rev = EVAL.measure_trajectory_received_context(raw_t1)
+        m_no_rev = EVAL.measure_trajectory_received_context(raw_t1_no_revoke)
+        self.assertEqual(m_no_rev["buckets"]["body"], m_with_rev["buckets"]["body"])
+        self.assertGreater(m_with_rev["buckets"]["handoff"], m_no_rev["buckets"]["handoff"])
+
+        # (a2) Second same-worker supplemental-read trajectory (prerequisite + fresh independent reviewer).
+        t2 = traj_section["scenarios"]["same_worker_supplemental_prereq_review"]
+        self.assertEqual(2, t2["dispatch_count"])
+        self.assertEqual(2, t2["same_worker_notify_count"])
+        self.assertEqual(3, t2["supplemental_body_read_count"])
+        self.assertGreater(t2["total_tokens"], t2["dispatch_only_tokens"])
+        self.assertEqual(
+            t2["sum_component_tokens"],
+            sum(t2["buckets"][k] for k in ("entry", "selector", "index", "body", "handoff")),
+        )
+        tw = next(w for w in t2["workers"] if w["agent_id"] == "test-worker")
+        rv = next(w for w in t2["workers"] if w["agent_id"] == "reviewer")
+        self.assertGreater(tw["supplemental_body_tokens"], 0)
+        self.assertEqual(0, rv["supplemental_body_tokens"])
+
+        # (b) Unchanged reuse: resume / notify without skill or ref changes incurs +0 body and no re-dispatch.
+        reuse = traj_section["scenarios"]["unchanged_reuse_resume"]
+        self.assertEqual(1, reuse["dispatch_count"])
+        self.assertEqual(0, reuse["supplemental_body_read_count"])
+        self.assertEqual(reuse["dispatch_only_tokens"], reuse["total_tokens"])
+        self.assertEqual(0, reuse["buckets"]["body"])
+
+        # (b2) + (c) Unchanged reuse on original worker + newly added independent task on test-worker.
+        append_new = traj_section["scenarios"]["unchanged_reuse_and_new_independent_task"]
+        self.assertEqual(2, append_new["dispatch_count"])
+        orig_w = next(w for w in append_new["workers"] if w["agent_id"] == "worker")
+        new_w = next(w for w in append_new["workers"] if w["agent_id"] == "test-worker")
+        self.assertEqual(0, orig_w["supplemental_body_tokens"])
+        self.assertGreater(orig_w["supplemental_handoff_tokens"], 0)
+        self.assertGreater(new_w["buckets"]["entry"], 0)
+        self.assertGreater(new_w["buckets"]["body"], 0)
+
+        # Duplicate asset read is explicitly tracked in buckets["duplicates"].
+        dup_case = copy.deepcopy(raw_t1)
+        dup_case["steps"].insert(
+            4,
+            {
+                "action": "read",
+                "agent_id": "worker",
+                "path": "references/reliability-output-and-gates.md",
+                "current": True,
+                "content": "# Reliability Output And Gates",
+            },
+        )
+        m_dup = EVAL.measure_trajectory_received_context(dup_case)
+        self.assertGreater(m_dup["duplicate_asset_tokens"], 0)
+        self.assertGreaterEqual(m_dup["buckets"]["duplicates"], m_dup["duplicate_asset_tokens"])
+
 
 if __name__ == "__main__":
     unittest.main()

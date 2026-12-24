@@ -115,6 +115,12 @@ def _oracle_classify_negated_review_object(obj_text: str) -> str:
     return "other-explicit"
 
 
+_ORACLE_REVIEW_EXCLUSION_PHRASE_RE = re.compile(
+    r"(?:\b(?:excluding|except\s+for|skip(?:ping)?|omitting|not\s+including)\s+([^,.;!?]+)"
+    r"|(?:排除|不包含|不含|跳过|忽略|不包括)\s*([^,，.;!?。；！？]+))"
+)
+
+
 def _review_request_intent(prompt: str) -> dict[str, Any]:
     """Delegate to validation_utils.review_request_intent with bilingual/PR/snapshot/doc-only alignment."""
 
@@ -140,7 +146,18 @@ def _review_request_intent(prompt: str) -> dict[str, Any]:
                         obj_tail if obj_tail else obj_mid
                     )
                 )
-                continue
+                prefix_before_neg = sub[: neg_match.start()].strip(" \t\r\n.,;:!?，。；！？")
+                if not prefix_before_neg:
+                    continue
+                sub = prefix_before_neg
+            excl_match = _ORACLE_REVIEW_EXCLUSION_PHRASE_RE.search(sub)
+            if excl_match is not None:
+                excl_obj = (excl_match.group(1) or excl_match.group(2) or "").strip(" \t\r\n.,;:!?，。；！？")
+                if _oracle_classify_negated_review_object(excl_obj) != "backref":
+                    prefix_before_excl = sub[: excl_match.start()].strip(" \t\r\n.,;:!?，。；！？")
+                    if not prefix_before_excl:
+                        continue
+                    sub = prefix_before_excl
             if _ORACLE_REVIEW_VERB_EXTRA_RE.search(sub) and not re.search(
                 r"\b(?:review|audit)\s+(?:feedback|comments?)\b", sub
             ):
@@ -179,7 +196,7 @@ def _review_request_intent(prompt: str) -> dict[str, Any]:
     elif target == "none" and has_pr:
         target = "diff"
         diff_requested = True
-    elif has_mig_doc and not has_mig_risk:
+    elif target == "none" and has_mig_doc and not has_mig_risk:
         target = "documentation"
         diff_requested = False
     elif target == "none" and has_artifact:
@@ -2108,6 +2125,8 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                                                                    'hosted application',
                                                                    '浏览器扩展',
                                                                    '浏览器插件',
+                                                                   'chrome 扩展',
+                                                                   'firefox 扩展',
                                                                    'ide 扩展',
                                                                    'ide 插件',
                                                                    '小程序'),
@@ -2115,8 +2134,11 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                                                                      'message identity',
                                                                      'background lifetime',
                                                                      'background lifecycle',
+                                                                     'background recovery',
                                                                      'background service worker',
                                                                      'background worker',
+                                                                     'service worker suspension',
+                                                                     'idle termination',
                                                                      'host permission',
                                                                      'activation',
                                                                      'revocation',
@@ -2124,6 +2146,12 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                                                                      'host api',
                                                                      '后台生命周期',
                                                                      '后台存活',
+                                                                     '后台恢复',
+                                                                     '后台休眠',
+                                                                     '后台唤醒',
+                                                                     '后台进程',
+                                                                     '休眠唤醒',
+                                                                     '状态恢复',
                                                                      '宿主权限',
                                                                      '宿主 api',
                                                                      '权限回收',
@@ -5000,11 +5028,12 @@ def _installed_client_scope_subject(scope: str) -> bool:
     hosted = any(_contains_signal(normalized_scope, target) for target in (
         "browser extension", "chrome extension", "firefox extension", "ide extension",
         "vscode extension", "mini program", "hosted application",
-        "浏览器扩展", "浏览器插件", "ide 扩展", "ide 插件", "小程序",
+        "浏览器扩展", "浏览器插件", "chrome 扩展", "firefox 扩展", "ide 扩展", "ide 插件", "小程序",
     )) and any(_contains_signal(normalized_scope, mechanism) for mechanism in (
         "manifest", "message", "background", "host permission", "activation",
         "revocation", "uninstall", "host api",
-        "后台生命周期", "后台存活", "宿主权限", "宿主 api", "权限回收", "激活", "卸载",
+        "后台生命周期", "后台存活", "后台恢复", "后台休眠", "后台唤醒", "后台进程",
+        "休眠唤醒", "状态恢复", "宿主权限", "宿主 api", "权限回收", "激活", "卸载",
     ))
     return hosted or (
         any(
@@ -9763,6 +9792,42 @@ def _classify_professional_families(
     testing_subject = any(item.role == "test-object"
                           and item.parent_action_id in changed_action_ids
                           for item in parsed.task_actions.objects)
+    existing_tests_run_only = (
+        not action
+        and not action_intent["analysis"]
+        and not action_intent["preparation"]
+        and not review_only
+        and not documentation_only
+        and bool(
+            re.search(
+                r"\b(?:run|execute|re-?run)\s+(?:only\s+)?(?:the\s+)?(?:existing|current)\s+"
+                r"(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suite|checks?)\b",
+                value,
+            )
+        )
+        and not bool(
+            re.search(
+                r"\b(?:fix|implement|refactor|modify|edit|add|write|create)\b"
+                r"(?![^.;!?]{0,40}\b(?:not|no|without)\b)",
+                re.sub(
+                    r"\b(?:without|do\s+not|don't|never|no)\b[^.;!?]*",
+                    " ",
+                    value,
+                ),
+            )
+        )
+    )
+    if existing_tests_run_only and "already fresh and complete" not in value:
+        results.append(
+            {
+                "routing_family": "test-validation",
+                "match_evidence": [
+                    "behavior-proof-surface",
+                    "effect-changed",
+                    "explicit-implementation-action",
+                ],
+            }
+        )
     add(
         "test-validation",
         testing_subject
@@ -10525,7 +10590,15 @@ def _implementation_owner_layer3(
         if "powershell" in text:
             selected.append("powershell-professional-usage")
     elif family == "test-validation":
-        if "regression" in text:
+        run_only_existing_tests = bool(
+            re.search(
+                r"(?:\b(?:run|execute|re-?run)\s+(?:only\s+)?(?:the\s+)?(?:existing|current)\s+"
+                r"(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suite|checks?)\b"
+                r"|(?:只|仅)\s*(?:运行|执行)\s*(?:已有|现有))",
+                text,
+            )
+        )
+        if "regression" in text and not run_only_existing_tests:
             selected.append("regression-testing")
         if any(
             signal in text
@@ -15230,12 +15303,13 @@ def _route_impl(
         )
         zh_hosted_extension = bool(
             re.search(
-                r"(?:浏览器扩展|浏览器插件|ide\s*(?:扩展|插件)|小程序|"
+                r"(?:浏览器扩展|浏览器插件|(?:chrome|firefox|ide)\s*(?:扩展|插件)|小程序|"
                 r"\b(?:browser|chrome|firefox|ide|vscode)\s+extension\b|\bmini[- ]program\b)",
                 text,
             )
             and re.search(
-                r"(?:后台生命周期|后台存活|宿主权限|宿主\s*api|权限回收|激活|卸载|"
+                r"(?:后台生命周期|后台存活|后台恢复|后台休眠|后台唤醒|后台进程|休眠唤醒|状态恢复|"
+                r"宿主权限|宿主\s*api|权限回收|激活|卸载|"
                 r"\b(?:background|manifest|host\s+permission|host\s+api|activation|revocation|uninstall)\b)",
                 text,
             )
@@ -15257,7 +15331,10 @@ def _route_impl(
             )
         )
         zh_subordinate_proof = bool(
-            re.search(r"(?:补充|添加|增加)[^，。；！？.;!?]{0,8}(?:回归测试|单元测试|测试)", text)
+            re.search(
+                r"(?:补充|添加|增加|加上|附带|顺便补)[^，。；！？.;!?]{0,10}(?:回归测试|单元测试|测试)",
+                text,
+            )
         ) and not zh_standalone_test
         if zh_standalone_test and not (
             zh_impl_verb and (zh_backend_surface or zh_hosted_extension or zh_frontend_surface)
@@ -17352,10 +17429,41 @@ def _route_impl(
             stage="source-analysis", precedence_class="analysis-mode",
             match_evidence=["external-technical-question"],
         )
-    if any(signal in text for signal in (
-        "diagnose the root cause", "failure diagnosis",
-        "原因诊断", "根因诊断", "排查根因", "故障诊断", "诊断根因", "诊断原因", "diagnosis-only",
-    )):
+    diagnosis_signal = any(
+        signal in text
+        for signal in (
+            "diagnose the root cause",
+            "failure diagnosis",
+            "diagnosis-only",
+            "diagnosis only",
+            "原因诊断",
+            "根因诊断",
+            "排查根因",
+            "故障诊断",
+            "诊断根因",
+            "诊断原因",
+            "只做诊断",
+            "仅诊断",
+        )
+    ) or (
+        not action_intent["implementation"]
+        and not review_intent["requested"]
+        and (
+            bool(
+                re.search(
+                    r"(?:\bdiagnos(?:e|ing)\b|\banaly[sz]e\s+why\b[^.;!?]{0,80}\b(?:fail\w*|deadlock\w*|race\w*|rollback\w*|crash\w*|error\w*|bug\w*|duplicate\w*)\b)",
+                    text,
+                )
+            )
+            or bool(
+                re.search(
+                    r"(?:诊断|排查)[^，。；！？.;!?]{0,28}(?:根因|原因|异常|失败|竞态|死锁|冲突|故障|bug)",
+                    text,
+                )
+            )
+        )
+    )
+    if diagnosis_signal:
         add_candidate(
             "analyzed",
             "analysis-agent",
