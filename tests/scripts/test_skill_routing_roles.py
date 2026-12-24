@@ -4140,6 +4140,56 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 for forb_body in spec["forbidden_bodies"]:
                     self.assertNotIn(forb_body, rendered)
 
+    def test_section3_unseen_bilingual_paraphrases_generalize_without_overfitting(
+        self,
+    ) -> None:
+        """Unseen natural ZH/EN paraphrases across all 7 open-selection scenarios."""
+        paraphrases = (
+            # Scenario 1: existing tests run-only
+            ("s1-en-rerun", "Re-run our existing integration tests for billing and report any failures without modifying code.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis", "regression-testing"}),
+            ("s1-zh-rerun", "重跑一下现有的库存服务测试，汇报失败项就行，不要动代码。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis", "regression-testing"}),
+            ("s1-zh-run-casual", "跑一下现有的订单单测，看看哪些挂了，别改代码。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis", "regression-testing"}),
+            # Scenario 2: coverage evaluation only
+            ("s2-en-assess", "Assess whether our verification proof and test coverage are sufficient for the checkout module; do not edit files.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("s2-en-check-indep", "Check independently whether the checkout module has adequate test proof and coverage gaps without modifying code.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("s2-zh-bangwo-shen", "帮我审一下认证模块目前的测试充分性和覆盖缺口，不改代码。", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("s2-zh-duli-jiancha", "独立检查一下退款流程现有的测试覆盖够不够，不要新增测试。", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            # Scenario 3: review diff excluding migration guide
+            ("s3-en-diff-patch", "Do an independent diff review of the patch; skip the migration guide documentation.", "review-agent", "ai-code-review-refactor", (), {"change-documentation-gate"}),
+            ("s3-en-perform-ignore", "Perform a diff review of this patch and ignore the migration guide.", "review-agent", "ai-code-review-refactor", (), {"change-documentation-gate"}),
+            ("s3-zh-code-diff", "只审查这个补丁的代码 diff，不包括迁移说明文档。", "review-agent", "ai-code-review-refactor", (), {"change-documentation-gate"}),
+            # Scenario 4: docs-only review
+            ("s4-en-audit-guide", "Audit the API guide for accuracy and missing steps without reviewing source code.", "review-agent", "change-documentation-gate", (), {"ai-code-review-refactor"}),
+            ("s4-en-check-runbook", "Check only the runbook documentation for accuracy and drift, omitting implementation code.", "review-agent", "change-documentation-gate", (), {"ai-code-review-refactor"}),
+            ("s4-zh-bangwo-doc", "帮我审一下这份 API 文档的准确性和完整性，不要看实现代码。", "review-agent", "change-documentation-gate", (), {"ai-code-review-refactor"}),
+            ("s4-zh-bukan-code", "只审这份运维手册文档是否与当前实现一致，不看代码改动。", "review-agent", "change-documentation-gate", (), {"ai-code-review-refactor"}),
+            # Scenario 5: backend with accompanying tests
+            ("s5-zh-xiuyixia", "修一下服务端订单处理器的边界 bug，并写上配套的回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("s5-en-webhook", "Repair the server-side payment webhook handler bug and include regression coverage for this fix.", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            # Scenario 6: extended background recovery
+            ("s6-zh-chrome-plugin", "修复 Chrome 插件在后台 worker 重启后消息通道断开无法恢复的 bug。", "task-agent", "installed-client-change-builder", ("hosted-app-extension",), {"backend-change-builder", "engineering-change-analysis"}),
+            ("s6-en-mv3-sw", "Repair the Chrome extension so it restores message listeners cleanly after the MV3 service worker wakes up.", "task-agent", "installed-client-change-builder", ("hosted-app-extension",), {"backend-change-builder", "engineering-change-analysis"}),
+            # Scenario 7: local concurrency/transaction diagnosis
+            ("s7-en-investigate", "Investigate the root cause of local lock contention and transaction rollback corruption without editing files.", "analysis-agent", "engineering-change-analysis", ("failure-diagnosis",), {"repository-context-map", "distributed-workflow-consistency"}),
+            ("s7-zh-fenxi-why", "分析一下为什么同一服务进程内并发写入会触发乐观锁冲突和事务原子性破坏，先不要修复。", "analysis-agent", "engineering-change-analysis", ("failure-diagnosis",), {"repository-context-map", "distributed-workflow-consistency"}),
+        )
+        for label, prompt, exp_role, exp_prim, req_l3, forb in paraphrases:
+            with self.subTest(paraphrase=label):
+                actual = _route(prompt, task_id=f"unseen-{label}")
+                self.assertEqual(exp_role, actual["profile"], prompt)
+                self.assertEqual(exp_prim, actual["primary_skill"], prompt)
+                for req in req_l3:
+                    self.assertIn(req, actual["layer3_skills"], prompt)
+                selected_all = {
+                    actual["primary_skill"],
+                    actual["review_skill"],
+                    *actual["layer3_skills"],
+                }
+                self.assertTrue(
+                    forb.isdisjoint(selected_all),
+                    f"{prompt} selected forbidden {forb & selected_all}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1237,6 +1237,17 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 for rp in (*prof_refs, *l3_refs):
                     applies = _safe_list(ref_targets_map.get(rp)) if rp in ref_targets_map else None
                     req_refs[rp] = {"added_at": index, "applies_to": applies, "source": "dispatch"}
+            if (
+                primary == "engineering-change-analysis"
+                and not is_rar
+                and prim_ref_state == "unresolved"
+                and isinstance(resolved_mode, str)
+                and resolved_mode
+            ):
+                req_refs.setdefault(
+                    f"references/{resolved_mode}.md",
+                    {"added_at": index, "applies_to": None, "source": "dispatch-mode"},
+                )
 
             prev_worker = workers.get(agent_id) if isinstance(agent_id, str) else None
             wstate: dict[str, Any] = {
@@ -1355,14 +1366,15 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     errors.append("worker-self-reassigned")
 
                 # Handle mode change on existing worker vs incompatible carrier.
-                mode_changed = "mode" in s and s.get("mode") != worker.get("mode")
+                prev_mode = worker.get("mode")
+                mode_changed = "mode" in s and s.get("mode") != prev_mode
                 if mode_changed:
                     new_mode = s.get("mode")
                     if worker.get("is_routing_asset_read"):
                         errors.append("handoff-rebuild-required")
                     elif worker["primary_skill"] == "ai-code-review-refactor":
-                        # Switching between diff-review and snapshot-audit on a review worker that
-                        # already carried incompatible diff/snapshot context requires rebuilding that handoff.
+                        # Switching between diff-review and snapshot-audit (either direction) on a
+                        # review worker that already carried diff/snapshot context requires rebuilding that handoff.
                         if state["diff_requested"] and not state["snapshot_requested"] and new_mode == "snapshot-audit":
                             errors.append("review-mode-mismatch")
                         elif new_mode in {"snapshot-audit", "diff-review"}:
@@ -1372,7 +1384,10 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                                 and bool(unified_diff_paths(steps[k].get("diff")))
                                 for k in range(worker["dispatch_index"] + 1, index)
                             )
-                            if had_diff_reads or (worker["mode"] == "diff-review" and new_mode == "snapshot-audit"):
+                            if (
+                                had_diff_reads
+                                or {prev_mode, new_mode} == {"diff-review", "snapshot-audit"}
+                            ):
                                 errors.append("handoff-rebuild-required")
                             else:
                                 worker["mode"] = new_mode
@@ -1654,14 +1669,25 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         effective_step["professional_references"] = list(worker["professional_references"])
                     effective_step.pop("layer3_references", None)
                     effective_step.pop("layer3_references_by_owner", None)
+                    raw_l3_refs_in_notify = ("layer3_references" in s and s["layer3_references"] is not None)
+                    raw_l3_map_in_notify = ("layer3_references_by_owner" in s and s["layer3_references_by_owner"] is not None)
                     if both_l3_fields:
                         effective_step["layer3_references"] = s["layer3_references"]
                         effective_step["layer3_references_by_owner"] = s["layer3_references_by_owner"]
                     elif not worker["layer3_unresolved"]:
-                        if worker["layer3_skills"]:
+                        all_map_owners = list(
+                            dict.fromkeys(
+                                [*worker["layer3_skills"], *worker["layer3_references_by_owner"].keys()]
+                            )
+                        )
+                        if all_map_owners:
                             effective_step["layer3_references_by_owner"] = {
-                                o: (None if worker["layer3_references_by_owner"].get(o) is None else list(worker["layer3_references_by_owner"][o]))
-                                for o in worker["layer3_skills"]
+                                o: (
+                                    None
+                                    if worker["layer3_references_by_owner"].get(o) is None
+                                    else list(worker["layer3_references_by_owner"][o])
+                                )
+                                for o in all_map_owners
                             }
                             if any(
                                 rp not in {r for vals in effective_step["layer3_references_by_owner"].values() for r in (vals or [])}
@@ -1673,8 +1699,13 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             effective_step["layer3_references"] = list(worker["layer3_references"])
                         else:
                             effective_step["layer3_references"] = []
-                    elif worker["layer3_references"]:
-                        effective_step["layer3_references"] = list(worker["layer3_references"])
+                    else:
+                        if raw_l3_map_in_notify:
+                            effective_step["layer3_references_by_owner"] = s["layer3_references_by_owner"]
+                        if raw_l3_refs_in_notify:
+                            effective_step["layer3_references"] = s["layer3_references"]
+                        elif worker["layer3_references"]:
+                            effective_step["layer3_references"] = list(worker["layer3_references"])
 
                     try:
                         resolved_eff, _ = resolve_fixture_capsule_contract(
@@ -1709,6 +1740,25 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             "applies_to": applies,
                             "source": "notify",
                         }
+                    if (
+                        mode_changed
+                        and worker["primary_skill"] == "engineering-change-analysis"
+                        and not worker["is_routing_asset_read"]
+                    ):
+                        if isinstance(prev_mode, str) and prev_mode:
+                            old_mode_ref = f"references/{prev_mode}.md"
+                            if old_mode_ref not in worker["professional_references"]:
+                                worker["required_reference_reads"].pop(old_mode_ref, None)
+                        if isinstance(worker.get("mode"), str) and worker["mode"]:
+                            new_mode_ref = f"references/{worker['mode']}.md"
+                            if new_mode_ref not in worker["required_reference_reads"] or (
+                                worker["required_reference_reads"][new_mode_ref]["added_at"] < index
+                            ):
+                                worker["required_reference_reads"][new_mode_ref] = {
+                                    "added_at": index,
+                                    "applies_to": notify_applies,
+                                    "source": "mode-switch",
+                                }
 
                 _credit_supplied_bodies(s, index, worker, valid_ref_reads, errors)
                 for crit in _safe_list(s.get("reference_criteria")):
@@ -1983,7 +2033,58 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     "invalidated_at": None,
                 })
 
+        elif action in {"answer", "cause"}:
+            eff_aid = _infer_step_agent(s, workers)
+            eff_w = workers.get(eff_aid) if eff_aid else None
+            if eff_w is not None and s.get("unrelated_to_references") is not True:
+                if "relies_on" in s:
+                    relied_refs = set(_safe_list(s.get("relies_on")))
+                    relied_owners = {
+                        o for o in (_owner_of_layer3_ref(rp) for rp in relied_refs) if o
+                    } | (set(relied_refs) & set(eff_w["layer3_skills"]))
+                else:
+                    relied_refs = {
+                        rp for rp in (*eff_w["professional_references"], *eff_w["layer3_references"])
+                        if valid_ref_reads.get((eff_aid, eff_w["primary_skill"], eff_w["profile"], rp))
+                        and _ref_applies_to_step(
+                            eff_w["required_reference_reads"].get(rp, {}), s
+                        )
+                    }
+                    relied_owners = {
+                        o for o in (_owner_of_layer3_ref(rp) for rp in relied_refs) if o
+                    }
+                if relied_refs or relied_owners:
+                    eff_w["relied_on_records"].append({
+                        "step_index": index,
+                        "action": action,
+                        "path": s.get("path") or s.get("target"),
+                        "refs": relied_refs,
+                        "owners": relied_owners,
+                        "invalidated_at": None,
+                    })
+
         elif action == "complete":
+            def _revoked_relied_reworked(rev_aid: str, inv_idx: int) -> bool:
+                rev_w = workers.get(rev_aid)
+                if any(
+                    vi > inv_idx and _completed_before(inv_idx, steps[inv_idx], vi, v)
+                    and v.get("result") == "pass" and v.get("output")
+                    and not _is_format_only_validation(v)
+                    for vi, v in validations
+                    if vi < index and _completed_before(vi, v, index, s)
+                ):
+                    return True
+                if rev_w is not None and rev_w.get("profile") in {"analysis-agent", "review-agent"}:
+                    return any(
+                        si > inv_idx
+                        and steps[si].get("action") in {"answer", "cause", "finding"}
+                        and _infer_step_agent(steps[si], workers) == rev_aid
+                        and _completed_before(inv_idx, steps[inv_idx], si, steps[si])
+                        and _completed_before(si, steps[si], index, s)
+                        for si in range(inv_idx + 1, index)
+                    )
+                return False
+
             if worker is not None:
                 if worker.get("profile") == "review-agent" and worker.get("revoked_at") is not None:
                     errors.append("review-after-revocation")
@@ -1996,14 +2097,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         errors.append("prerequisite-decision-missing")
                     if agent_id in revoked_relied_workers:
                         inv_idx = revoked_relied_workers[agent_id]
-                        reworked = any(
-                            vi > inv_idx and _completed_before(inv_idx, steps[inv_idx], vi, v)
-                            and v.get("result") == "pass" and v.get("output")
-                            and not _is_format_only_validation(v)
-                            for vi, v in validations
-                            if vi < index and _completed_before(vi, v, index, s)
-                        )
-                        if not reworked:
+                        if not _revoked_relied_reworked(agent_id, inv_idx):
                             errors.append("revoked-knowledge-relied-on")
             elif s.get("status") == "complete":
                 # Overall completion cannot report complete while any active unstopped worker is unresolved.
@@ -2013,6 +2107,13 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         break
                 if _has_unresolved_prerequisite_for_proof(s, index, steps, None):
                     errors.append("prerequisite-decision-missing")
+                for rev_aid, inv_idx in revoked_relied_workers.items():
+                    rev_w = workers.get(rev_aid)
+                    if rev_w is not None and (rev_w["stopped_at"] is not None or rev_w["revoked_at"] is not None):
+                        continue
+                    if not _revoked_relied_reworked(rev_aid, inv_idx):
+                        errors.append("revoked-knowledge-relied-on")
+                        break
 
         elif action == "edit":
             if not worker or worker.get("profile") != "task-agent":
@@ -3009,9 +3110,46 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 def _rev_worker_satisfies(w: dict[str, Any]) -> bool:
                     if w["revoked_at"] is not None:
                         return False
-                    if final_complete_idx is not None and w["completed_at"] is not None:
-                        if not _completed_before(w["completed_at"], steps[w["completed_at"]], final_complete_idx, final_complete):
+                    if (
+                        final_complete_idx is not None
+                        and final_complete is not None
+                        and final_complete.get("status") == "complete"
+                    ):
+                        if not _completed_before(
+                            w["dispatch_index"],
+                            w["dispatch"],
+                            final_complete_idx,
+                            final_complete,
+                        ):
                             return False
+                        if w["completed_at"] is not None:
+                            if not _completed_before(
+                                w["completed_at"],
+                                steps[w["completed_at"]],
+                                final_complete_idx,
+                                final_complete,
+                            ):
+                                return False
+                        else:
+                            w_next = next(
+                                (
+                                    di
+                                    for di, d in dispatches
+                                    if di > w["dispatch_index"] and d.get("agent_id") == w["agent_id"]
+                                ),
+                                len(steps),
+                            )
+                            obs_before_fc = {
+                                steps[ri].get("path")
+                                for ri in range(w["dispatch_index"] + 1, min(w_next, final_complete_idx))
+                                if steps[ri].get("action") == "read"
+                                and steps[ri].get("current") is True
+                                and steps[ri].get("agent_id") == w["agent_id"]
+                                and read_classifications.get(ri, {}).get("kind", "project") == "project"
+                                and _completed_before(ri, steps[ri], final_complete_idx, final_complete)
+                            }
+                            if not obs_before_fc or (dtargets and not set(dtargets) <= obs_before_fc):
+                                return False
                     obs = review_observed_by_worker.get(w["dispatch_index"], set())
                     if dtargets and not set(dtargets) <= obs:
                         return False

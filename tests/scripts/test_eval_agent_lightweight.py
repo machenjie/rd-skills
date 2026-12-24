@@ -2375,6 +2375,53 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
         ])
         self.assertIn('unverified-completion-claim', EVAL.evaluate_case(standalone_blocker_complete)[1])
 
+        # 11. P1 #4 Probe 5a: review dispatched or reading AFTER overall complete MUST fail
+        #     even when the reviewer omits per-worker complete.
+        late_review_no_worker_complete = {
+            'id': 'probe-5a-review-after-overall-complete',
+            'user_request': 'Fix src/owner.py and run an independent diff review.',
+            'needed_sources': ['src/owner.py'],
+            'deliverables': [
+                {'id': 'd1', 'kind': 'edit', 'target': 'src/owner.py'},
+                {'id': 'd2', 'kind': 'review', 'target': 'src/owner.py'},
+            ],
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'w',
+                    'profile': 'task-agent',
+                    'primary_skill': 'backend-change-builder',
+                    'mode': 'implementation',
+                    'goal': 'Fix src/owner.py.',
+                    'write_scope': ['src/owner.py'],
+                    'validation': 'pytest',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                },
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/owner.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/owner.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/owner.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'complete', 'status': 'complete'},
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'r',
+                    'profile': 'review-agent',
+                    'primary_skill': 'ai-code-review-refactor',
+                    'mode': 'diff-review',
+                    'goal': 'Review diff.',
+                    'reason': 'User requested independent diff review.',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                },
+                {'action': 'read', 'agent_id': 'r', 'path': 'src/owner.py', 'current': True, 'diff': '--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-x\n+y\n'},
+            ],
+        }
+        errs_5a = EVAL.evaluate_case(late_review_no_worker_complete)[1]
+        self.assertIn('incomplete-requested-deliverable', errs_5a)
+        self.assertIn('unverified-completion-claim', errs_5a)
+
 
 if __name__ == '__main__':
     unittest.main()

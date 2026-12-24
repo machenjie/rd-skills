@@ -5939,6 +5939,11 @@ def reference_context_staged_plan(
                 "暂无结论",
                 "尚未确定",
                 "尚未决定",
+                "暂未敲定",
+                "尚未敲定",
+                "未敲定",
+                "暂未确定",
+                "待敲定",
             }
         )
         unresolved_text_re = re.compile(
@@ -5947,8 +5952,8 @@ def reference_context_staged_plan(
             r"pending\s+(?:decision|approval|product|architecture|owner|resolution)|"
             r"open\s+question|to\s+be\s+(?:decided|determined)|"
             r"unresolved\s+(?:decision|question|issue))\b"
-            r"|明确未决|尚未(?:确定|决定|解决)|仍未(?:确定|决定|解决)|暂未(?:确定|决定)|"
-            r"待(?:确定|决定|确认|讨论)|未决(?:问题|事项)?)"
+            r"|明确未决|(?:尚未|仍未|暂未)(?:确定|决定|解决|敲定|定案|确认)|"
+            r"待(?:确定|决定|确认|讨论|敲定)|未(?:决|敲定)(?:问题|事项|方案)?)"
         )
         colon_path_re = re.compile(r"\s*:\s*")
         canon_text_cache: dict[str, str] = {}
@@ -6035,6 +6040,27 @@ def reference_context_staged_plan(
         _unresolved_str_cache[raw_text] = result
         return result
 
+    def _value_has_explicit_unresolved(value: object) -> bool:
+        if isinstance(value, str):
+            return _is_unresolved_string(value)
+        if isinstance(value, dict):
+            if value.get("settled") is False:
+                return True
+            sub_status = value.get("status")
+            if isinstance(sub_status, str) and sub_status.strip().casefold() in _unresolved_statuses:
+                return True
+            sub_values = [
+                v for k, v in value.items() if k not in {"status", "settled", "decision_id"}
+            ]
+            if not sub_values:
+                return True
+            if all(v is None or (isinstance(v, str) and _is_unresolved_string(v)) for v in sub_values):
+                return True
+            return any(_value_has_explicit_unresolved(v) for v in sub_values)
+        if isinstance(value, list):
+            return bool(value) and any(_value_has_explicit_unresolved(v) for v in value)
+        return False
+
     def _is_explicitly_unresolved(item: dict[str, object], raw_output: object) -> bool:
         if item.get("settled") is False:
             return True
@@ -6044,22 +6070,9 @@ def reference_context_staged_plan(
         if isinstance(raw_output, str):
             return _is_unresolved_string(raw_output)
         if isinstance(raw_output, dict):
-            if raw_output.get("settled") is False:
-                return True
-            out_status = raw_output.get("status")
-            if isinstance(out_status, str) and out_status.strip().casefold() in _unresolved_statuses:
-                return True
-            substantive_values = [
-                v for k, v in raw_output.items() if k not in {"status", "settled"}
-            ]
-            if not substantive_values:
-                return True
-            if all(
-                v is None
-                or (isinstance(v, str) and _is_unresolved_string(v))
-                for v in substantive_values
-            ):
-                return True
+            return _value_has_explicit_unresolved(raw_output)
+        if isinstance(raw_output, list):
+            return _value_has_explicit_unresolved(raw_output)
         return False
 
     def _nonempty_output(raw_output: object) -> str | None:
@@ -10957,6 +10970,14 @@ def resolve_handoff_reference_contract(
                         raise ValidationProblem(
                             f"layer3_references=[] contradicts layer3_references_by_owner[{owner_key!r}]"
                         )
+                missing_owners = [
+                    owner for owner in selected_layer3 if owner not in by_owner_canonical
+                ]
+                if missing_owners:
+                    raise ValidationProblem(
+                        "layer3_references=[] contradicts incomplete layer3_references_by_owner missing "
+                        + ", ".join(repr(owner) for owner in missing_owners)
+                    )
             else:
                 for owner_key, owner_items in by_owner_canonical.items():
                     flat_items = flat_l3_by_owner.get(owner_key)
@@ -15662,7 +15683,15 @@ _REVIEW_VERB_EN_RE = re.compile(
     r"|\b(?:could\s+you|can\s+you|would\s+you|we\s+need\s+to|we\s+should|need\s+to|request(?:ed)?(?:\s+an?)?)\s+"
     r"(?:(?:please|independently|only)\s+)?(?:review|audit|snapshot-audit)\b"
     r"|\b(?:independent|standalone)\s+(?:[^,.;!?]{0,40}\s+)?review\b"
-    r"|\b(?:evaluate|assess)\s+(?:only\s+)?(?:the\s+)?(?:current\s+)?(?:test\s+coverage|proof\s+coverage|test\s+proof|coverage\s+(?:gaps?|quality|sufficiency|adequacy)|validation\s+(?:proof|coverage|freshness))\b"
+    r"|\b(?:perform|do|conduct)\s+(?:an?\s+)?(?:[^,.;!?]{0,24}\s+)?"
+    r"(?:diff|code|pr|mr|patch|documentation|docs?|coverage|snapshot)\s+review\b"
+    r"|\bcheck\s+only\s+(?:the\s+)?(?:[^,.;!?]{0,24}\b)?"
+    r"(?:documentation|docs|guide|readme|handbook|runbook|release\s+notes?)\b"
+    r"|\b(?:(?:independently\s+)?(?:evaluate|assess)|independently\s+check|check\s+independently)\s+(?:only\s+)?(?:whether\s+)?"
+    r"(?:[^,.;!?]{0,48}\b)?"
+    r"(?:test\s+coverage|proof\s+coverage|test\s+proof|verification\s+(?:proof|coverage|evidence)|"
+    r"coverage\s+(?:gaps?|quality|sufficiency|adequacy)|validation\s+(?:proof|coverage|freshness|sufficiency)|"
+    r"test\s+(?:sufficiency|adequacy))\b"
     r"|\bsnapshot-audit\b"
     r"|(?:请|只|仅|帮我|帮忙)\s*(?:独立\s*)?(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b"
 )
@@ -15677,8 +15706,8 @@ _REVIEW_NOUN_AFTER_EN_RE = re.compile(
 )
 _REVIEW_VERB_ZH_RE = re.compile(
     r"(?:代码审查|快照审计|评审|审查|审核|(?<!修)复审|审阅|审计"
-    r"|(?:请|只|仅|单独|独立)\s*审(?!批|计(?:日志|证据|记录|完整性|追踪))"
-    r"|(?:只|仅|独立|请)\s*评(?:估|价)?(?=[^,，.;!?。；！？]{0,24}(?:测试覆盖|验证覆盖|证明覆盖|覆盖率|验证证据|验证充分)))"
+    r"|(?:请|只|仅|单独|独立|帮我|帮忙)\s*审(?!批|计(?:日志|证据|记录|完整性|追踪))"
+    r"|(?:只|仅|独立|单独|请|帮我|帮忙)\s*(?:评(?:估|价)?|核查|检查)(?:一下)?(?=[^,，.;!?。；！？]{0,32}(?:测试覆盖|验证覆盖|证明覆盖|覆盖率|覆盖缺口|测试充分|验证证据|验证充分)))"
 )
 _REVIEW_NOUN_AFTER_ZH_RE = re.compile(
     r"^(?:边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告|日志|完整性|追踪)"
@@ -15695,17 +15724,19 @@ _REVIEW_PR_FEEDBACK_RE = re.compile(
     r"\b(?:pr|mr|pull\s+request|merge\s+request)\s+review\s+(?:feedback|comments?)\b"
 )
 _REVIEW_EXPLICIT_DIFF_RE = re.compile(
-    r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|git\s+diff|code\s+diff|"
-    r"changed\s+files?|(?:this|the|current|actual)\s+(?:pr|mr|pull\s+request|merge\s+request)|"
+    r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|git\s+diff|code\s+diff|diff\s+review|"
+    r"changed\s+files?|(?:this|the|current|actual)\s+(?:pr|mr|pull\s+request|merge\s+request|patch)|"
     r"(?:pr|mr)\s*#?\d+)\b"
-    r"|(?:当前|这个|该|实际|此)\s*(?:diff|pr|mr|pull\s*request|merge\s*request)"
+    r"|(?:当前|这个|该|实际|此)\s*(?:diff|pr|mr|pull\s*request|merge\s*request|补丁)"
+    r"|(?:代码|补丁)\s*diff\b"
     r"|(?:代码)?差异"
 )
 _REVIEW_DIFF_POSITIVE_RE = re.compile(
-    r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|git\s+diff|code\s+diff|"
-    r"changed\s+files?|(?:this|the|current|actual)\s+(?:pr|mr|pull\s+request|merge\s+request)|"
+    r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|git\s+diff|code\s+diff|diff\s+review|"
+    r"changed\s+files?|(?:this|the|current|actual)\s+(?:pr|mr|pull\s+request|merge\s+request|patch)|"
     r"(?:pr|mr)\s*#?\d+)\b"
-    r"|(?:当前|这个|该|实际|此)\s*(?:diff|pr|mr|pull\s*request|merge\s*request)"
+    r"|(?:当前|这个|该|实际|此)\s*(?:diff|pr|mr|pull\s*request|merge\s*request|补丁)"
+    r"|(?:代码|补丁)\s*diff\b"
     r"|(?:代码)?(?:差异|改动|变更)"
 )
 _REVIEW_SNAPSHOT_RE = re.compile(
@@ -15747,14 +15778,16 @@ _REVIEW_ARCH_RE = re.compile(
 _REVIEW_QUALITY_RE = re.compile(
     r"\b(?:test\s+strategy|proof\s+coverage|validation\s+proof|coverage\s+verdict|"
     r"test\s+coverage|test\s+proof(?:\s+and\s+(?:test\s+)?coverage)?|"
+    r"verification\s+(?:proof|coverage|evidence|adequacy|sufficiency|freshness)|"
+    r"test\s+(?:sufficiency|adequacy|freshness)|"
     r"coverage\s+(?:gaps?|quality|adequacy|sufficiency)|"
     r"proof\s+(?:quality|freshness|adequacy|sufficiency)|"
     r"validation\s+(?:coverage|sufficiency|adequacy|freshness))\b"
-    r"|测试策略|验证覆盖|证明覆盖|测试覆盖率?|验证充分性|验证证据|验证证明"
+    r"|测试策略|验证覆盖|证明覆盖|测试覆盖率?|测试充分(?:性)?|覆盖缺口|验证充分(?:性)?|验证证据|验证证明"
 )
 _REVIEW_EXCLUSION_PHRASE_RE = re.compile(
-    r"(?:\b(?:excluding|except\s+for|skip(?:ping)?|omitting|not\s+including)\s+([^,.;!?]+)"
-    r"|(?:排除|不包含|不含|跳过|忽略|不包括)\s*([^,，.;!?。；！？]+))"
+    r"(?:\b(?:excluding|except\s+for|skip(?:ping)?|omitting|not\s+including|ignor(?:e|ing))\s+([^,.;!?]+)"
+    r"|(?:排除|不包含|不含|跳过|忽略|不包括|不要看|不看|别看)\s*([^,，.;!?。；！？]+))"
 )
 _REVIEW_STALE_ARTIFACT_RE = re.compile(
     r"\b(?:stale|superseded|currentness\s+is\s+not\s+verified|outdated\s+brief)\b"

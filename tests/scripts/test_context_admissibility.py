@@ -2173,6 +2173,66 @@ class ContextAdmissibilityTests(unittest.TestCase):
                     self.assertFalse(analyzed_unres["reachable"])
                     self.assertEqual("context-reference-carrier-stale", analyzed_unres["failure_id"])
 
+        # P2 #9: partial-TBD dicts and ZH unresolved phrasings (暂未敲定/尚未确定/待确认)
+        # MUST be rejected on direct and analyzed paths, while fully settled dicts pass.
+        owner0, dec0, ev0, req0 = pairs[0]
+        scope0 = f"{owner0}:target-module"
+        for label, bad_out in (
+            ("partial-tbd-dict", {"decision": "singleTop", "notes": "TBD"}),
+            ("nested-pending-dict", {"decision": "singleTop", "meta": {"open": "pending approval"}}),
+            ("zh-zanwei-qiaoding", "暂未敲定方案"),
+            ("zh-shangwei-queding", "尚未确定"),
+            ("zh-dai-queren", "待确认"),
+        ):
+            with self.subTest(p2_9_unresolved=label):
+                blocked = VALIDATION.reference_context_staged_plan(
+                    authority,
+                    references=[ev0],
+                    path="direct",
+                    profile="task-agent",
+                    selection_owner="main-control-agent",
+                    available_carrier_fields=[],
+                    receipt_replayed=False,
+                    brief_current=False,
+                    review_fresh=True,
+                    task_id="task-p2-9",
+                    target_scope=scope0,
+                    prior_results=[
+                        self._valid_prior(
+                            dec0,
+                            req0,
+                            output=bad_out,
+                            coverage_scope=scope0,
+                            task_id="task-p2-9",
+                        )
+                    ],
+                )
+                self.assertFalse(blocked["reachable"], label)
+                self.assertEqual("context-prior-decision-missing", blocked["failure_id"])
+        settled_dict = VALIDATION.reference_context_staged_plan(
+            authority,
+            references=[ev0],
+            path="direct",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            available_carrier_fields=[],
+            receipt_replayed=False,
+            brief_current=False,
+            review_fresh=True,
+            task_id="task-p2-9",
+            target_scope=scope0,
+            prior_results=[
+                self._valid_prior(
+                    dec0,
+                    req0,
+                    output={"decision": "singleTop", "notes": "Verified against activity manifest."},
+                    coverage_scope=scope0,
+                    task_id="task-p2-9",
+                )
+            ],
+        )
+        self.assertTrue(settled_dict["reachable"], settled_dict.get("failure_id"))
+
 
 if __name__ == "__main__":
     unittest.main()

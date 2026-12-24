@@ -116,8 +116,8 @@ def _oracle_classify_negated_review_object(obj_text: str) -> str:
 
 
 _ORACLE_REVIEW_EXCLUSION_PHRASE_RE = re.compile(
-    r"(?:\b(?:excluding|except\s+for|skip(?:ping)?|omitting|not\s+including)\s+([^,.;!?]+)"
-    r"|(?:排除|不包含|不含|跳过|忽略|不包括)\s*([^,，.;!?。；！？]+))"
+    r"(?:\b(?:excluding|except\s+for|skip(?:ping)?|omitting|not\s+including|ignor(?:e|ing))\s+([^,.;!?]+)"
+    r"|(?:排除|不包含|不含|跳过|忽略|不包括|不要看|不看|别看)\s*([^,，.;!?。；！？]+))"
 )
 
 
@@ -2126,18 +2126,29 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                                                                    '浏览器扩展',
                                                                    '浏览器插件',
                                                                    'chrome 扩展',
+                                                                   'chrome 插件',
                                                                    'firefox 扩展',
+                                                                   'firefox 插件',
                                                                    'ide 扩展',
                                                                    'ide 插件',
+                                                                   'vscode 插件',
                                                                    '小程序'),
                                                 'boundary_signals': ('manifest',
                                                                      'message identity',
+                                                                     'message listener',
+                                                                     'message listeners',
+                                                                     'message channel',
+                                                                     'restores message',
                                                                      'background lifetime',
                                                                      'background lifecycle',
                                                                      'background recovery',
                                                                      'background service worker',
                                                                      'background worker',
+                                                                     'service worker',
+                                                                     'mv3',
                                                                      'service worker suspension',
+                                                                     'wakes up',
+                                                                     'wake up',
                                                                      'idle termination',
                                                                      'host permission',
                                                                      'activation',
@@ -2150,6 +2161,10 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                                                                      '后台休眠',
                                                                      '后台唤醒',
                                                                      '后台进程',
+                                                                     '后台 worker',
+                                                                     'worker 重启',
+                                                                     '消息通道',
+                                                                     '消息重连',
                                                                      '休眠唤醒',
                                                                      '状态恢复',
                                                                      '宿主权限',
@@ -5028,11 +5043,14 @@ def _installed_client_scope_subject(scope: str) -> bool:
     hosted = any(_contains_signal(normalized_scope, target) for target in (
         "browser extension", "chrome extension", "firefox extension", "ide extension",
         "vscode extension", "mini program", "hosted application",
-        "浏览器扩展", "浏览器插件", "chrome 扩展", "firefox 扩展", "ide 扩展", "ide 插件", "小程序",
+        "浏览器扩展", "浏览器插件", "chrome 扩展", "chrome 插件",
+        "firefox 扩展", "firefox 插件", "ide 扩展", "ide 插件", "vscode 插件", "小程序",
     )) and any(_contains_signal(normalized_scope, mechanism) for mechanism in (
-        "manifest", "message", "background", "host permission", "activation",
+        "manifest", "message", "background", "service worker", "mv3",
+        "host permission", "activation",
         "revocation", "uninstall", "host api",
         "后台生命周期", "后台存活", "后台恢复", "后台休眠", "后台唤醒", "后台进程",
+        "后台 worker", "worker 重启", "消息通道", "消息重连",
         "休眠唤醒", "状态恢复", "宿主权限", "宿主 api", "权限回收", "激活", "卸载",
     ))
     return hosted or (
@@ -9800,8 +9818,8 @@ def _classify_professional_families(
         and not documentation_only
         and bool(
             re.search(
-                r"\b(?:run|execute|re-?run)\s+(?:only\s+)?(?:the\s+)?(?:existing|current)\s+"
-                r"(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suite|checks?)\b",
+                r"\b(?:run|execute|re-?run|rerun)\s+(?:only\s+)?(?:(?:the|our|my|this|these|all)\s+)?"
+                r"(?:existing|current)\s+(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suites?|checks?)\b",
                 value,
             )
         )
@@ -10592,9 +10610,9 @@ def _implementation_owner_layer3(
     elif family == "test-validation":
         run_only_existing_tests = bool(
             re.search(
-                r"(?:\b(?:run|execute|re-?run)\s+(?:only\s+)?(?:the\s+)?(?:existing|current)\s+"
-                r"(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suite|checks?)\b"
-                r"|(?:只|仅)\s*(?:运行|执行)\s*(?:已有|现有))",
+                r"(?:\b(?:run|execute|re-?run|rerun)\s+(?:only\s+)?(?:(?:the|our|my|this|these|all)\s+)?"
+                r"(?:existing|current)\s+(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suites?|checks?)\b"
+                r"|(?:(?:只|仅)\s*(?:运行|执行|跑|重跑)|(?:重跑|跑|重新运行|重新执行|运行|执行)(?:一下)?)\s*(?:已有|现有|当前))",
                 text,
             )
         )
@@ -15296,21 +15314,22 @@ def _route_impl(
         and not action_intent["preparation"]
     ):
         zh_impl_verb = bool(
-            re.search(r"(?:修复|实现|修改|改造)", text)
+            re.search(r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下)", text)
         ) and not re.search(
-            r"(?:不要|无需|别|禁止|只做|只给)[^，。；！？.;!?]{0,12}(?:修复|实现|修改|改代码|改造)",
+            r"(?:不要|先不要|暂不|无需|别|禁止|只做|只给)[^，。；！？.;!?]{0,12}(?:修复|修一下|修掉|实现|修改|改代码|改造)",
             text,
         )
         zh_hosted_extension = bool(
             re.search(
-                r"(?:浏览器扩展|浏览器插件|(?:chrome|firefox|ide)\s*(?:扩展|插件)|小程序|"
+                r"(?:浏览器扩展|浏览器插件|(?:chrome|firefox|ide|vscode)\s*(?:扩展|插件)|小程序|"
                 r"\b(?:browser|chrome|firefox|ide|vscode)\s+extension\b|\bmini[- ]program\b)",
                 text,
             )
             and re.search(
-                r"(?:后台生命周期|后台存活|后台恢复|后台休眠|后台唤醒|后台进程|休眠唤醒|状态恢复|"
+                r"(?:后台生命周期|后台存活|后台恢复|后台休眠|后台唤醒|后台进程|后台\s*worker|worker\s*重启|"
+                r"消息通道|消息重连|休眠唤醒|状态恢复|"
                 r"宿主权限|宿主\s*api|权限回收|激活|卸载|"
-                r"\b(?:background|manifest|host\s+permission|host\s+api|activation|revocation|uninstall)\b)",
+                r"\b(?:background|service\s+worker|mv3|manifest|host\s+permission|host\s+api|activation|revocation|uninstall)\b)",
                 text,
             )
             and not re.search(r"(?:不涉及|不包含|无关)(?:浏览器)?扩展", text)
@@ -15324,7 +15343,14 @@ def _route_impl(
         zh_backend_surface = bool(
             re.search(r"(?:后端|服务端|服务器|服务实现|\bworker\b|\bdaemon\b)", text)
         ) or _semantic_duplicate_retry_side_effect_zh(text)
-        zh_standalone_test = bool(
+        zh_run_only_existing_tests = bool(
+            re.search(
+                r"(?:(?:只|仅)\s*(?:运行|执行|跑|重跑)|(?:重跑|跑|重新运行|重新执行|运行|执行)(?:一下)?)"
+                r"\s*(?:已有|现有|当前)(?:的)?[^，。；！？.;!?]{0,18}(?:测试|单测|回归|用例|套件)",
+                text,
+            )
+        ) and not zh_impl_verb
+        zh_standalone_test = zh_run_only_existing_tests or bool(
             re.search(
                 r"(?:独立|单独|仅|只)[^，。；！？.;!?]{0,12}(?:回归测试|单元测试|测试|验证)",
                 text,
@@ -15332,7 +15358,7 @@ def _route_impl(
         )
         zh_subordinate_proof = bool(
             re.search(
-                r"(?:补充|添加|增加|加上|附带|顺便补)[^，。；！？.;!?]{0,10}(?:回归测试|单元测试|测试)",
+                r"(?:补充|添加|增加|加上|附带|顺便补|写上|补写|附上|配套(?:的)?)[^，。；！？.;!?]{0,10}(?:回归测试|单元测试|测试)",
                 text,
             )
         ) and not zh_standalone_test
@@ -17451,13 +17477,15 @@ def _route_impl(
         and (
             bool(
                 re.search(
-                    r"(?:\bdiagnos(?:e|ing)\b|\banaly[sz]e\s+why\b[^.;!?]{0,80}\b(?:fail\w*|deadlock\w*|race\w*|rollback\w*|crash\w*|error\w*|bug\w*|duplicate\w*)\b)",
+                    r"(?:\bdiagnos(?:e|ing)\b"
+                    r"|\b(?:investigat(?:e|ing)|trace|tracing|pinpoint(?:ing)?)\s+(?:the\s+)?(?:root\s+cause|why)\b"
+                    r"|\banaly[sz]e\s+why\b[^.;!?]{0,80}\b(?:fail\w*|deadlock\w*|race\w*|rollback\w*|crash\w*|error\w*|bug\w*|duplicate\w*|contention|corruption|conflict\w*|atomicity|isolation)\b)",
                     text,
                 )
             )
             or bool(
                 re.search(
-                    r"(?:诊断|排查)[^，。；！？.;!?]{0,28}(?:根因|原因|异常|失败|竞态|死锁|冲突|故障|bug)",
+                    r"(?:诊断|排查|分析(?:一下)?(?:为什么|为何))[^，。；！？.;!?]{0,36}(?:根因|原因|异常|失败|竞态|死锁|冲突|破坏|故障|bug|锁|事务)",
                     text,
                 )
             )

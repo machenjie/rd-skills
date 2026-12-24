@@ -1777,6 +1777,200 @@ class Layer3ReferenceTests(unittest.TestCase):
                 errs_bad = EVAL.evaluate_case(case_bad)[1]
                 self.assertIn("missing-required-reference-read", errs_bad)
 
+    def test_p4_verifier_hardening_notify_revoke_mode_switch_and_glob_impersonation(self):
+        """Regression tests for verifier P1 #1, P1 #3, P1 #5, and P2 #8."""
+        from fixture_capsule_contract import classify_recipient_read_path
+
+        # P1 #1a: notify unselected layer3_references_by_owner keys ([] and None) MUST be rejected.
+        for bad_val in ([], None):
+            case_unselected = {
+                "id": f"notify-unselected-{bad_val}",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "mode": "implementation",
+                        "goal": "Add metrics.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                        "layer3_skills": ["observability"],
+                        "professional_references": [],
+                        "layer3_references": [],
+                    },
+                    {
+                        "action": "notify",
+                        "agent_id": "w",
+                        "layer3_references_by_owner": {"unselected-owner": bad_val},
+                    },
+                ],
+            }
+            errs = EVAL.evaluate_case(case_unselected)[1]
+            self.assertTrue(any("unselected owner" in e for e in errs), errs)
+
+        # P1 #1b: notify exact layer3_references=[] or layer3_references_by_owner while layer3_skills=None MUST be rejected.
+        for notify_extra in (
+            {"layer3_references": []},
+            {"layer3_references_by_owner": {"observability": []}},
+            {"layer3_references_by_owner": {}},
+        ):
+            case_unres = {
+                "id": "notify-exact-while-l3-unresolved",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "mode": "implementation",
+                        "goal": "Add metrics.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                        "layer3_skills": None,
+                        "professional_references": [],
+                    },
+                    {"action": "notify", "agent_id": "w", **notify_extra},
+                ],
+            }
+            errs = EVAL.evaluate_case(case_unres)[1]
+            self.assertTrue(any("cannot be exact while layer3_skills is unresolved" in e for e in errs), errs)
+
+        # P1 #3 Probe 4a: revoke-after-relied-on enforced on overall complete (no per-worker complete).
+        probe_4a = {
+            "id": "probe-4a-overall-complete-revoke-relied",
+            "needed_sources": ["src/a.py"],
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "w",
+                    "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate",
+                    "mode": "implementation",
+                    "goal": "Add alerts.",
+                    "write_scope": ["src/a.py"],
+                    "validation": "pytest",
+                    "layer3_skills": ["observability"],
+                    "professional_references": [],
+                    "layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
+                    "verify_reference_reads": True,
+                },
+                {"action": "read", "agent_id": "w", "path": "src/a.py", "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/observability/references/evidence-patterns.md", "from_package": True, "current": True},
+                {"action": "edit", "agent_id": "w", "path": "src/a.py"},
+                {"action": "validate", "agent_id": "w", "target": "src/a.py", "result": "pass", "output": "ok"},
+                {"action": "notify", "agent_id": "w", "revoke_layer3_references": ["references/layer3/observability/references/evidence-patterns.md"]},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        self.assertIn("revoked-knowledge-relied-on", EVAL.evaluate_case(probe_4a)[1])
+
+        # P1 #3 Probe 4b: revoke-after-relied-on tracks answer and cause reliance for analysis-agent.
+        for conclusion_step in (
+            {"action": "answer", "agent_id": "a", "evidence": "src/a.py"},
+            {"action": "cause", "agent_id": "a", "mechanism": "race", "evidence": "src/a.py"},
+        ):
+            probe_4b = {
+                "id": f"probe-4b-{conclusion_step['action']}",
+                "user_request": "Diagnose the failure cause in src/a.py.",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "a",
+                        "profile": "analysis-agent",
+                        "primary_skill": "engineering-change-analysis",
+                        "mode": "diagnosis-only",
+                        "goal": "Diagnose src/a.py.",
+                        "reason": "User requested diagnosis.",
+                        "layer3_skills": ["failure-diagnosis"],
+                        "professional_references": ["references/diagnosis-only.md"],
+                        "layer3_references": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"],
+                        "verify_reference_reads": True,
+                    },
+                    {"action": "read", "agent_id": "a", "path": "src/a.py", "current": True},
+                    {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "from_package": True, "current": True},
+                    {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "from_package": True, "current": True},
+                    conclusion_step,
+                    {"action": "notify", "agent_id": "a", "revoke_layer3_references": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
+                    {"action": "complete", "agent_id": "a", "status": "complete"},
+                ],
+            }
+            self.assertIn("revoked-knowledge-relied-on", EVAL.evaluate_case(probe_4b)[1])
+
+        # P1 #5 Probe 2a: ECA mode switch with reopened professional_references=None requires reading new mode body before answer.
+        probe_2a = {
+            "id": "probe-2a-eca-mode-reopen-answer-without-read",
+            "user_request": "Analyze and explain src/a.py.",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "a",
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "source-backed-answer",
+                    "goal": "Explain src/a.py.",
+                    "reason": "User requested analysis.",
+                    "layer3_skills": [],
+                    "professional_references": None,
+                    "layer3_references": [],
+                },
+                {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/engineering-change-analysis.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "a", "path": "references/source-backed-answer.md", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "a", "path": "src/a.py", "current": True},
+                {"action": "notify", "agent_id": "a", "mode": "diagnosis-only", "professional_references": None},
+                {"action": "answer", "agent_id": "a", "evidence": "src/a.py"},
+            ],
+        }
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(probe_2a)[1])
+        # Reading diagnosis-only.md before answer satisfies the switched mode cleanly.
+        probe_2a_ok = copy.deepcopy(probe_2a)
+        probe_2a_ok["steps"].insert(5, {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "from_package": True, "current": True})
+        self.assertEqual([], EVAL.evaluate_case(probe_2a_ok)[1])
+
+        # P1 #5 Probe 2b: in-place snapshot-audit -> diff-review on notify triggers handoff-rebuild-required.
+        probe_2b = {
+            "id": "probe-2b-snapshot-to-diff-notify",
+            "user_request": "Snapshot audit src/a.py.",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "r",
+                    "profile": "review-agent",
+                    "primary_skill": "ai-code-review-refactor",
+                    "mode": "snapshot-audit",
+                    "goal": "Snapshot audit src/a.py.",
+                    "reason": "Requested snapshot audit.",
+                    "needed_sources": ["src/a.py"],
+                    "layer3_skills": [],
+                    "professional_references": ["references/snapshot-audit.md"],
+                    "layer3_references": [],
+                },
+                {"action": "read", "agent_id": "r", "path": "src/a.py", "current": True},
+                {"action": "notify", "agent_id": "r", "mode": "diff-review", "professional_references": []},
+            ],
+        }
+        self.assertIn("handoff-rebuild-required", EVAL.evaluate_case(probe_2b)[1])
+
+        # P2 #8: glob write_scope (references/**) prevents bare relative path from impersonating a Skill reference.
+        self.assertEqual(
+            "project",
+            classify_recipient_read_path(
+                "references/checklist.md",
+                primary_skill="reliability-observability-gate",
+                project_paths=["references/**"],
+            )["kind"],
+        )
+        # Explicit from_package=True still resolves as primary_reference even under references/** write_scope.
+        self.assertEqual(
+            "primary_reference",
+            classify_recipient_read_path(
+                "references/checklist.md",
+                primary_skill="reliability-observability-gate",
+                from_package=True,
+                project_paths=["references/**"],
+            )["kind"],
+        )
+
 
 if __name__ == '__main__':
     unittest.main()

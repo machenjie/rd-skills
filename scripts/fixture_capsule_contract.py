@@ -5,6 +5,7 @@ readiness record, or mandatory Brief/Review is needed to render an assignment.
 """
 from __future__ import annotations
 
+import fnmatch
 import re
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
@@ -316,6 +317,35 @@ def _classify_canonical_skill_relpath(
     }
 
 
+def _matches_project_path(raw_path: str, project_paths: Iterable[str]) -> bool:
+    """Return True if raw_path matches an explicit project path or specific scope glob."""
+    norm = raw_path.lstrip("./")
+    for pattern in project_paths:
+        if not isinstance(pattern, str) or not pattern.strip():
+            continue
+        pat = pattern.strip().lstrip("./")
+        if not pat or pat in {"*", "**", "./*", "./**"}:
+            continue
+        if norm == pat or raw_path == pattern:
+            return True
+        if any(ch in pat for ch in "*?["):
+            if pat.endswith("/**"):
+                prefix = pat[:-3].rstrip("/")
+                if prefix and (norm == prefix or norm.startswith(prefix + "/")):
+                    return True
+            elif pat.endswith("/*"):
+                prefix = pat[:-2].rstrip("/")
+                if (
+                    prefix
+                    and norm.startswith(prefix + "/")
+                    and "/" not in norm[len(prefix) + 1 :]
+                ):
+                    return True
+            if fnmatch.fnmatchcase(norm, pat):
+                return True
+    return False
+
+
 def classify_recipient_read_path(
     raw_path: object,
     *,
@@ -411,8 +441,7 @@ def classify_recipient_read_path(
         }
 
     # Relative path: project files with identical dir/filename must NOT impersonate Skill materials.
-    known_project = set(project_paths)
-    if not explicit_skill and raw_path in known_project:
+    if not explicit_skill and _matches_project_path(raw_path, project_paths):
         return {
             "kind": "project",
             "canonical_path": raw_path,

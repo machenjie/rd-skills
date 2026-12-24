@@ -56,7 +56,9 @@ from validation_utils import (
 from fixture_capsule_contract import (
     FIXTURE_HOST_SKILLS_ROOT,
     FixtureCapsuleError,
+    classify_recipient_read_path,
     resolve_fixture_capsule_contract,
+    resolve_step_professional_root,
     runtime_layer3_reference_path,
     validate_and_render_fixture_capsule,
 )
@@ -797,6 +799,41 @@ def _render_notify_handoff_text(step: dict[str, Any]) -> str:
     parts: list[str] = []
     if step.get("request"):
         parts.append(f"Update: {step['request']}")
+    if "mode" in step:
+        mode_val = step["mode"]
+        parts.append(f"Mode: {mode_val if mode_val is not None else 'unresolved'}")
+    for field, label in (
+        ("layer3_skills", "Layer 3"),
+        ("professional_references", "Professional References"),
+        ("layer3_references", "Layer 3 References"),
+    ):
+        if field in step:
+            raw_val = step[field]
+            if raw_val is None:
+                parts.append(f"{label}: unresolved")
+            elif isinstance(raw_val, list):
+                parts.append(
+                    f"{label}: []"
+                    if not raw_val
+                    else f"{label}: " + ", ".join(str(item) for item in raw_val)
+                )
+    if "layer3_references_by_owner" in step:
+        raw_map = step["layer3_references_by_owner"]
+        if raw_map is None:
+            parts.append("Layer 3 References By Owner: unresolved")
+        elif isinstance(raw_map, dict):
+            rendered_entries = []
+            for owner_key in sorted(raw_map):
+                owner_vals = raw_map[owner_key]
+                if owner_vals is None:
+                    rendered_entries.append(f"{owner_key}=unresolved")
+                elif isinstance(owner_vals, list):
+                    rendered_entries.append(
+                        f"{owner_key}=[]"
+                        if not owner_vals
+                        else f"{owner_key}=" + ",".join(str(v) for v in owner_vals)
+                    )
+            parts.append("Layer 3 References By Owner: " + "; ".join(rendered_entries))
     for field, label in (
         ("add_layer3_skills", "Add Layer 3"),
         ("add_professional_references", "Add Professional References"),
@@ -810,6 +847,37 @@ def _render_notify_handoff_text(step: dict[str, Any]) -> str:
         if isinstance(values, list) and values:
             parts.append(f"{label}: " + ", ".join(str(item) for item in values))
     return "\n".join(parts)
+
+
+def _trajectory_project_paths(case: dict[str, Any], dispatch_step: dict[str, Any]) -> set[str]:
+    paths: set[str] = set()
+    repo = case.get("repository")
+    if isinstance(repo, dict):
+        paths.update(k for k in repo if isinstance(k, str))
+    for field in ("needed_sources", "project_files", "write_scope"):
+        raw = case.get(field)
+        if isinstance(raw, list):
+            paths.update(p for p in raw if isinstance(p, str))
+    for item in case.get("deliverables") or []:
+        if isinstance(item, dict):
+            t = item.get("target")
+            if isinstance(t, str):
+                paths.add(t)
+            for p in item.get("targets") or []:
+                if isinstance(p, str):
+                    paths.add(p)
+    deps = case.get("dependencies")
+    if isinstance(deps, dict):
+        for consumer, dep_list in deps.items():
+            if isinstance(consumer, str):
+                paths.add(consumer)
+            if isinstance(dep_list, list):
+                paths.update(p for p in dep_list if isinstance(p, str))
+    for field in ("write_scope", "needed_sources"):
+        raw = dispatch_step.get(field)
+        if isinstance(raw, list):
+            paths.update(p for p in raw if isinstance(p, str))
+    return paths
 
 
 def measure_trajectory_received_context(
@@ -856,8 +924,11 @@ def measure_trajectory_received_context(
             dispatch_count += 1
             role = str(step.get("profile"))
             primary = str(step.get("primary_skill") or "")
+            host_prof_root = resolve_step_professional_root(
+                primary, professional_root=step.get("professional_root")
+            )
             resolved, capsule = resolve_fixture_capsule_contract(
-                step, professional_root=FIXTURE_HOST_SKILLS_ROOT / primary
+                step, professional_root=host_prof_root
             )
             prof_root = DIST_SKILLS / runtime_name / primary
             profile_path = _profile_path(host, primary, role)
@@ -865,6 +936,10 @@ def measure_trajectory_received_context(
                 _file_component("worker_prompt", profile_path),
                 _file_component("primary_skill", prof_root / "SKILL.md"),
             ]
+            preloaded_canonical_paths: set[str] = {
+                "SKILL.md",
+                f"references/{role}.md",
+            }
             if resolved["layer3_unresolved"]:
                 components.append(
                     _file_component(
@@ -872,6 +947,7 @@ def measure_trajectory_received_context(
                         prof_root / "references/runtime/selector.json",
                     )
                 )
+                preloaded_canonical_paths.add("references/runtime/selector.json")
             for owner in resolved["unresolved_reference_owners"]:
                 components.append(
                     _file_component(
@@ -880,6 +956,9 @@ def measure_trajectory_received_context(
                         / "references/runtime/reference-records"
                         / f"{owner}.json",
                     )
+                )
+                preloaded_canonical_paths.add(
+                    f"references/runtime/reference-records/{owner}.json"
                 )
             for ref in resolved["professional_references"] or []:
                 ref_kind = (
@@ -892,14 +971,17 @@ def measure_trajectory_received_context(
                     prof_root, primary, ref
                 )
                 components.append(_file_component(ref_kind, ref_target))
+                preloaded_canonical_paths.add(ref)
             for layer3_name in resolved["selected_layer3"]:
                 l3_path = _layer3_path(runtime_name, primary, layer3_name, manifest)
                 components.append(_file_component("layer3", l3_path))
+                preloaded_canonical_paths.add(f"references/layer3/{layer3_name}.md")
             for l3_ref in resolved["layer3_references"] or []:
                 _, l3_target = _runtime_reference_record_and_target(
                     prof_root, primary, l3_ref
                 )
                 components.append(_file_component("layer3_reference", l3_target))
+                preloaded_canonical_paths.add(l3_ref)
             components.append(
                 _component(
                     "dispatch_capsule",
@@ -921,9 +1003,6 @@ def measure_trajectory_received_context(
             }
             for comp in components:
                 buckets[_received_context_bucket(comp["kind"])] += comp["tokens"]
-            initial_refs = set(resolved["professional_references"] or []) | set(
-                resolved["layer3_references"] or []
-            )
             received_paths = {
                 comp["path"]
                 for comp in components
@@ -941,10 +1020,14 @@ def measure_trajectory_received_context(
                 "dispatch_step": index,
                 "profile": role,
                 "primary_skill": primary,
+                "mode": resolved["mode"],
                 "prof_root": prof_root,
+                "host_prof_root": host_prof_root,
+                "project_paths": _trajectory_project_paths(case, step),
+                "active_layer3_skills": set(resolved["selected_layer3"]),
                 "components": components,
                 "received_paths": received_paths,
-                "unfulfilled_initial_refs": set(initial_refs),
+                "unfulfilled_initial_refs": preloaded_canonical_paths,
                 "revoked_historical_unrefunded": [],
                 "revoked_unread_paths": [],
                 "buckets": buckets,
@@ -959,6 +1042,8 @@ def measure_trajectory_received_context(
             worker = workers[agent_id]
             same_worker_notify_count += 1
             worker["notify_count"] += 1
+            if "mode" in step:
+                worker["mode"] = step["mode"]
             notify_text = _render_notify_handoff_text(step)
             if notify_text:
                 notify_comp = _component(
@@ -969,21 +1054,99 @@ def measure_trajectory_received_context(
                 worker["components"].append(notify_comp)
                 worker["buckets"]["handoff"] += notify_comp["tokens"]
                 worker["supplemental_handoff_tokens"] += notify_comp["tokens"]
-            for layer3_name in step.get("add_layer3_skills", []) or []:
-                l3_path = _layer3_path(
-                    runtime_name, worker["primary_skill"], str(layer3_name), manifest
-                )
-                comp = _file_component("layer3", l3_path)
+
+            def _deliver_notify_component(kind: str, target_path: Path, canonical_path: str) -> None:
+                nonlocal supplemental_body_read_count
+                comp = _file_component(kind, target_path)
                 if comp["path"] in worker["received_paths"]:
                     worker["duplicate_asset_tokens"] += comp["tokens"]
                 worker["components"].append(comp)
                 worker["received_paths"].add(comp["path"])
-                worker["buckets"]["body"] += comp["tokens"]
-                worker["supplemental_body_tokens"] += comp["tokens"]
-                supplemental_body_read_count += 1
-            for layer3_name in step.get("revoke_layer3_skills", []) or []:
+                worker["unfulfilled_initial_refs"].add(canonical_path)
+                bucket = _received_context_bucket(kind)
+                worker["buckets"][bucket] += comp["tokens"]
+                if bucket == "body":
+                    worker["supplemental_body_tokens"] += comp["tokens"]
+                    supplemental_body_read_count += 1
+
+            # Full-replace layer3_skills loads newly added Layer 3 bodies without duplicating retained ones.
+            if "layer3_skills" in step:
+                raw_l3 = step["layer3_skills"]
+                if raw_l3 is None:
+                    worker["active_layer3_skills"].clear()
+                    sel_path = worker["prof_root"] / "references/runtime/selector.json"
+                    if sel_path.is_file() and _relative(sel_path) not in worker["received_paths"]:
+                        _deliver_notify_component(
+                            "layer3_selector", sel_path, "references/runtime/selector.json"
+                        )
+                elif isinstance(raw_l3, list):
+                    prev_active = set(worker["active_layer3_skills"])
+                    worker["active_layer3_skills"] = {str(item) for item in raw_l3}
+                    for layer3_name in raw_l3:
+                        l3_str = str(layer3_name)
+                        if l3_str in prev_active:
+                            continue
+                        l3_path = _layer3_path(
+                            runtime_name, worker["primary_skill"], l3_str, manifest
+                        )
+                        _deliver_notify_component(
+                            "layer3", l3_path, f"references/layer3/{l3_str}.md"
+                        )
+            for layer3_name in step.get("add_layer3_skills", []) or []:
+                l3_str = str(layer3_name)
+                worker["active_layer3_skills"].add(l3_str)
                 l3_path = _layer3_path(
-                    runtime_name, worker["primary_skill"], str(layer3_name), manifest
+                    runtime_name, worker["primary_skill"], l3_str, manifest
+                )
+                _deliver_notify_component(
+                    "layer3", l3_path, f"references/layer3/{l3_str}.md"
+                )
+            # Full-replace professional_references / layer3_references / layer3_references_by_owner:
+            # load newly delivered bodies not already received and mark them preloaded so a subsequent
+            # read consumes them once without double-counting.
+            if "professional_references" in step and isinstance(step["professional_references"], list):
+                for ref in step["professional_references"]:
+                    ref_str = str(ref)
+                    try:
+                        _, target = _runtime_reference_record_and_target(
+                            worker["prof_root"], worker["primary_skill"], ref_str
+                        )
+                    except ValueError:
+                        continue
+                    if _relative(target) in worker["received_paths"]:
+                        continue
+                    ref_kind = (
+                        "mode_reference"
+                        if worker["primary_skill"] == "engineering-change-analysis"
+                        and ref_str == MODE_REFERENCES.get(worker["mode"])
+                        else "targeted_reference"
+                    )
+                    _deliver_notify_component(ref_kind, target, ref_str)
+            full_replace_l3_refs: list[str] = []
+            if "layer3_references" in step and isinstance(step["layer3_references"], list):
+                full_replace_l3_refs.extend(str(r) for r in step["layer3_references"])
+            if "layer3_references_by_owner" in step and isinstance(step["layer3_references_by_owner"], dict):
+                for owner_vals in step["layer3_references_by_owner"].values():
+                    if isinstance(owner_vals, list):
+                        for r in owner_vals:
+                            if str(r) not in full_replace_l3_refs:
+                                full_replace_l3_refs.append(str(r))
+            for ref_str in full_replace_l3_refs:
+                try:
+                    _, target = _runtime_reference_record_and_target(
+                        worker["prof_root"], worker["primary_skill"], ref_str
+                    )
+                except ValueError:
+                    continue
+                if _relative(target) in worker["received_paths"]:
+                    continue
+                _deliver_notify_component("layer3_reference", target, ref_str)
+
+            for layer3_name in step.get("revoke_layer3_skills", []) or []:
+                l3_str = str(layer3_name)
+                worker["active_layer3_skills"].discard(l3_str)
+                l3_path = _layer3_path(
+                    runtime_name, worker["primary_skill"], l3_str, manifest
                 )
                 rel = _relative(l3_path)
                 if rel in worker["received_paths"]:
@@ -1019,41 +1182,66 @@ def measure_trajectory_received_context(
                         worker["revoked_unread_paths"].append(rel)
         elif action == "read" and agent_id in workers:
             rpath = step.get("path", "")
-            if isinstance(rpath, str) and rpath.startswith("references/"):
-                worker = workers[agent_id]
-                if rpath in worker["unfulfilled_initial_refs"]:
-                    worker["unfulfilled_initial_refs"].discard(rpath)
+            worker = workers[agent_id]
+            info = classify_recipient_read_path(
+                rpath,
+                primary_skill=worker["primary_skill"],
+                profile=worker["profile"],
+                professional_root=worker["host_prof_root"],
+                source_kind=step.get("source_kind") or step.get("root") or step.get("scope"),
+                from_package=bool(step.get("from_package") or step.get("from_package_path")),
+                project_paths=worker["project_paths"],
+            )
+            rkind = info["kind"]
+            canon_path = info.get("canonical_path")
+            if rkind in {"project", "invalid_skill_path"} or not isinstance(canon_path, str):
+                continue
+            if canon_path in worker["unfulfilled_initial_refs"]:
+                worker["unfulfilled_initial_refs"].discard(canon_path)
+                continue
+            if rkind == "entry_or_role":
+                target = worker["prof_root"] / canon_path
+                kind = "primary_skill" if canon_path == "SKILL.md" else "worker_prompt"
+            elif rkind == "selector_or_index":
+                target = worker["prof_root"] / canon_path
+                kind = "layer3_selector" if info["subtype"] == "selector" else "reference_index"
+            elif rkind == "layer3_body":
+                l3_owner = str(info["owner"] or "")
+                try:
+                    target = _layer3_path(runtime_name, worker["primary_skill"], l3_owner, manifest)
+                except ValueError:
                     continue
-                if rpath == "references/runtime/selector.json":
-                    target = worker["prof_root"] / rpath
-                    kind = "layer3_selector"
-                elif rpath.startswith("references/runtime/reference-records/"):
-                    target = worker["prof_root"] / rpath
-                    kind = "reference_index"
-                else:
-                    try:
-                        _, target = _runtime_reference_record_and_target(
-                            worker["prof_root"], worker["primary_skill"], rpath
-                        )
-                    except ValueError:
-                        continue
-                    kind = (
-                        "layer3_reference"
-                        if rpath.startswith("references/layer3/")
-                        else "targeted_reference"
+                kind = "layer3"
+            elif rkind in {"primary_reference", "layer3_reference"}:
+                try:
+                    _, target = _runtime_reference_record_and_target(
+                        worker["prof_root"], worker["primary_skill"], canon_path
                     )
-                if not target.is_file():
+                except ValueError:
                     continue
-                comp = _file_component(kind, target)
-                if comp["path"] in worker["received_paths"]:
-                    worker["duplicate_asset_tokens"] += comp["tokens"]
-                worker["components"].append(comp)
-                worker["received_paths"].add(comp["path"])
-                bucket = _received_context_bucket(kind)
-                worker["buckets"][bucket] += comp["tokens"]
-                if bucket == "body":
-                    worker["supplemental_body_tokens"] += comp["tokens"]
-                    supplemental_body_read_count += 1
+                if rkind == "layer3_reference":
+                    kind = "layer3_reference"
+                elif (
+                    worker["primary_skill"] == "engineering-change-analysis"
+                    and canon_path == MODE_REFERENCES.get(worker["mode"])
+                ):
+                    kind = "mode_reference"
+                else:
+                    kind = "targeted_reference"
+            else:
+                continue
+            if not target.is_file():
+                continue
+            comp = _file_component(kind, target)
+            if comp["path"] in worker["received_paths"]:
+                worker["duplicate_asset_tokens"] += comp["tokens"]
+            worker["components"].append(comp)
+            worker["received_paths"].add(comp["path"])
+            bucket = _received_context_bucket(kind)
+            worker["buckets"][bucket] += comp["tokens"]
+            if bucket == "body":
+                worker["supplemental_body_tokens"] += comp["tokens"]
+                supplemental_body_read_count += 1
 
     worker_summaries: list[dict[str, Any]] = []
     total_buckets = {
@@ -1075,7 +1263,14 @@ def measure_trajectory_received_context(
         combined = "\n\n".join(c["_text"].rstrip() for c in w["components"])
         total_tok = count_o200k_base_tokens(combined)
         sum_comp_tok = sum(c["tokens"] for c in w["components"])
-        dup_metrics = _duplicate_block_metrics(w["components"])
+        seen_unique_paths: set[str] = set()
+        unique_components: list[dict[str, Any]] = []
+        for comp in w["components"]:
+            if comp["path"] in seen_unique_paths:
+                continue
+            seen_unique_paths.add(comp["path"])
+            unique_components.append(comp)
+        dup_metrics = _duplicate_block_metrics(unique_components)
         dup_rule = dup_metrics["duplicate_rule_tokens"]
         dup_asset = w["duplicate_asset_tokens"]
         dup_total = dup_rule + dup_asset

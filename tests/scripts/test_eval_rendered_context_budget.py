@@ -7419,7 +7419,242 @@ class RenderedContextBudgetTests(unittest.TestCase):
         )
         m_dup = EVAL.measure_trajectory_received_context(dup_case)
         self.assertGreater(m_dup["duplicate_asset_tokens"], 0)
-        self.assertGreaterEqual(m_dup["buckets"]["duplicates"], m_dup["duplicate_asset_tokens"])
+        self.assertEqual(m_dup["duplicate_asset_tokens"], m_dup["buckets"]["duplicates"])
+        self.assertEqual(0, m_dup["duplicate_rule_tokens"])
+
+    def test_p4_verifier_trajectory_accounting_single_count_classification_and_full_replace(
+        self,
+    ) -> None:
+        """Regression tests for verifier P1 #6 (Repros 3-2a, 3-2b, 3-2c, 3-2d, full-replace notify)."""
+        # Repro 3-2a: ECA unresolved primary -> reading owner index once must NOT double-count index or bill duplicate.
+        m_32a = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-3-2a",
+                "kind": "analysis",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "a",
+                        "profile": "analysis-agent",
+                        "primary_skill": "engineering-change-analysis",
+                        "mode": "source-backed-answer",
+                        "goal": "Explain retry owner.",
+                        "layer3_skills": [],
+                        "professional_references": None,
+                        "layer3_references": [],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "a",
+                        "path": "references/runtime/reference-records/engineering-change-analysis.json",
+                        "from_package": True,
+                        "current": True,
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "a",
+                        "path": "references/source-backed-answer.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertEqual(0, m_32a["duplicate_asset_tokens"])
+        self.assertEqual(0, m_32a["duplicate_rule_tokens"])
+        self.assertEqual(0, m_32a["buckets"]["duplicates"])
+        self.assertGreater(m_32a["buckets"]["index"], 0)
+        self.assertGreater(m_32a["buckets"]["body"], 0)
+        # Index read once equals the single physical owner index token count.
+        idx_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/engineering-change-analysis"
+                / "references/runtime/reference-records/engineering-change-analysis.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(idx_tok, m_32a["buckets"]["index"])
+
+        # Repro 3-2b: L3 unresolved -> reading selector.json once must NOT double-count, and reading
+        # references/layer3/observability.md MUST count in buckets["body"].
+        m_32b = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-3-2b",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "mode": "implementation",
+                        "goal": "Add alerts.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                        "layer3_skills": None,
+                        "professional_references": [],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/runtime/selector.json",
+                        "from_package": True,
+                        "current": True,
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/observability.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        sel_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/runtime/selector.json"
+            ).read_text(encoding="utf-8")
+        )
+        obs_body_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/layer3/observability.md"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(sel_tok, m_32b["buckets"]["selector"])
+        self.assertEqual(obs_body_tok, m_32b["buckets"]["body"])
+        self.assertEqual(0, m_32b["buckets"]["duplicates"])
+
+        # Repro 3-2c: genuine second read of evidence-patterns.md counts exact 1x asset tokens in
+        # duplicate_asset_tokens and MUST NOT double-count its blocks in duplicate_rule_tokens.
+        ev_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/layer3/observability/references/evidence-patterns.md"
+            ).read_text(encoding="utf-8")
+        )
+        m_32c = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-3-2c",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "mode": "implementation",
+                        "goal": "Add alerts.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                        "layer3_skills": ["observability"],
+                        "professional_references": [],
+                        "layer3_references": [],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/observability/references/evidence-patterns.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/observability/references/evidence-patterns.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertEqual(ev_tok, m_32c["duplicate_asset_tokens"])
+        self.assertEqual(0, m_32c["duplicate_rule_tokens"])
+        self.assertEqual(ev_tok, m_32c["buckets"]["duplicates"])
+
+        # Repro 3-2d: project reads (source_kind="project" or matching write_scope glob) excluded (0 Skill tok),
+        # while absolute Host path reads under recipient root are counted cleanly.
+        m_32d = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-3-2d",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "mode": "implementation",
+                        "goal": "Add alerts.",
+                        "write_scope": ["references/**"],
+                        "validation": "pytest",
+                        "layer3_skills": ["observability"],
+                        "professional_references": [],
+                        "layer3_references": [],
+                    },
+                    {"action": "read", "agent_id": "w", "path": "references/checklist.md", "source_kind": "project", "current": True},
+                    {"action": "read", "agent_id": "w", "path": "references/checklist.md", "current": True},
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "/rd-skills-fixture/skills/reliability-observability-gate/references/layer3/observability/references/evidence-patterns.md",
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertEqual(1, m_32d["supplemental_body_read_count"])
+        self.assertEqual(ev_tok, m_32d["workers"][0]["supplemental_body_tokens"])
+        self.assertEqual(0, m_32d["buckets"]["duplicates"])
+
+        # Full-replace notify keys (mode, layer3_skills, professional_references, layer3_references_by_owner)
+        # render in notify handoff, load newly added bodies, and do not double-count subsequent single read.
+        m_full = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-full-replace-notify",
+                "kind": "analysis",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "a",
+                        "profile": "analysis-agent",
+                        "primary_skill": "engineering-change-analysis",
+                        "mode": "source-backed-answer",
+                        "goal": "Explain.",
+                        "layer3_skills": [],
+                        "professional_references": ["references/source-backed-answer.md"],
+                        "layer3_references": [],
+                    },
+                    {
+                        "action": "notify",
+                        "agent_id": "a",
+                        "mode": "diagnosis-only",
+                        "layer3_skills": ["failure-diagnosis"],
+                        "professional_references": ["references/diagnosis-only.md"],
+                        "layer3_references_by_owner": {
+                            "failure-diagnosis": [
+                                "references/layer3/failure-diagnosis/references/evidence-freshness.md"
+                            ]
+                        },
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "a",
+                        "path": "references/diagnosis-only.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertGreater(m_full["workers"][0]["supplemental_handoff_tokens"], 0)
+        self.assertGreater(m_full["workers"][0]["supplemental_body_tokens"], 0)
+        self.assertEqual(0, m_full["buckets"]["duplicates"])
 
 
 if __name__ == "__main__":

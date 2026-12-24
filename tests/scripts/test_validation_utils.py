@@ -2841,6 +2841,37 @@ class HandoffProjectionAndIntentTests(unittest.TestCase):
         self.assertEqual(["release-rollback"], cap_mixed["unresolved_reference_owners"])
         self.assertEqual([tc_ref], cap_mixed["layer3_references"])
 
+        # 5. P1 #2: layer3_references=[] with partial or empty layer3_references_by_owner
+        #    MUST be rejected as contradictory double-write (never promote omitted owners to "empty").
+        for bad_by_owner in ({"data-migration-design": []}, {}):
+            with self.subTest(bad_by_owner=bad_by_owner), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "task-agent",
+                    "primary_skill": owner,
+                    "layer3_skills": ["data-migration-design", "transaction-consistency"],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "layer3_references_by_owner": bad_by_owner,
+                    "goal": "Preserve migration compatibility.",
+                    "write_scope": ["src/owner.py"],
+                })
+        # Complete explicit [] map agreeing with layer3_references=[] remains valid.
+        ok_empty_pair, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": owner,
+            "layer3_skills": ["data-migration-design", "transaction-consistency"],
+            "professional_references": [],
+            "layer3_references": [],
+            "layer3_references_by_owner": {
+                "data-migration-design": [],
+                "transaction-consistency": [],
+            },
+            "goal": "Preserve migration compatibility.",
+            "write_scope": ["src/owner.py"],
+        })
+        self.assertTrue(ok_empty_pair["reference_selection_complete"])
+        self.assertEqual([], ok_empty_pair["layer3_references"])
+
 
 if __name__ == "__main__":
     unittest.main()
