@@ -497,6 +497,18 @@ class RenderedContextBudgetTests(unittest.TestCase):
             step = copy.deepcopy(original)
             step.update(professional_references=professional, layer3_references=layer3)
             steps.append(step)
+        # Per-owner settled empty [] settles the remaining owners cleanly.
+        per_owner_settled = copy.deepcopy(original)
+        per_owner_settled.update(
+            professional_references=named[0],
+            layer3_references=named[1],
+            layer3_references_by_owner={
+                "data-migration-design": [],
+                "transaction-consistency": list(named[1]),
+                "release-rollback": [],
+            },
+        )
+        steps.append(per_owner_settled)
         missing = copy.deepcopy(original)
         missing.pop('professional_references'); missing.pop('layer3_references')
         steps.append(missing)
@@ -516,8 +528,17 @@ class RenderedContextBudgetTests(unittest.TestCase):
         for measurement in measured:
             step = steps[measurement['step']]
             expected_owners = ([step['primary_skill']] if step.get('professional_references') is None else [])
-            if step.get('layer3_references') is None:
+            l3_refs = step.get('layer3_references')
+            by_owner = step.get('layer3_references_by_owner')
+            if by_owner is not None:
+                for owner in step['layer3_skills']:
+                    if owner not in by_owner or by_owner[owner] is None:
+                        expected_owners.append(owner)
+            elif l3_refs is None:
                 expected_owners.extend(step['layer3_skills'])
+            elif l3_refs:
+                covered = {Path(p).parts[2] for p in l3_refs}
+                expected_owners.extend(owner for owner in step['layer3_skills'] if owner not in covered)
             components = [catalog[component_id] for component_id in measurement['component_ids']]
             indexes = [item for item in components if item['kind'] == 'reference_index']
             self.assertEqual(expected_owners, measurement['unresolved_reference_owners'])
@@ -4687,11 +4708,9 @@ class RenderedContextBudgetTests(unittest.TestCase):
         self.assertEqual(
             (
                 [
-                    "accepted-brief",
                     "dto-mapping",
                     "sdk-contract",
                     "input-shape-change",
-                    "no-security-sink",
                 ],
                 "implementation-risk",
                 "professional-risk",
@@ -6811,6 +6830,452 @@ class RenderedContextBudgetTests(unittest.TestCase):
             },
             EVAL.MODE_REFERENCES,
         )
+
+    def _run_budget_on_single_case(self, case_id: str, steps: list[dict[str, object]]) -> tuple[dict[str, object], list[dict[str, object]], dict[str, dict[str, object]]]:
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        case = next(row for row in document["cases"] if row["id"] == case_id)
+        case["steps"] = steps
+        with tempfile.TemporaryDirectory() as temporary:
+            fixture = Path(temporary) / "replay.json"
+            fixture.write_text(json.dumps(document), encoding="utf-8")
+            with mock.patch.object(EVAL, "FIXTURES", fixture), mock.patch.object(
+                EVAL, "_evaluate_admissible_context_compositions", return_value={"errors": []}
+            ), mock.patch.object(
+                EVAL, "_budget_governance_report", return_value={"conformance_failures": []}
+            ):
+                report = EVAL.evaluate()
+        measured = next(row for row in report["cases"] if row["id"] == case_id)["measurements"]
+        catalog = {item["id"]: item for item in report["component_catalog"]}
+        return report, measured, catalog
+
+    def test_p2_3_four_config_replay_data_migration_and_release_rollback(self) -> None:
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        configs = (
+            (
+                "data-migration",
+                ["data-migration-design", "release-rollback"],
+                ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+                {
+                    "data-migration-design": [],
+                    "transaction-consistency": [
+                        "references/layer3/transaction-consistency/references/evidence-patterns.md"
+                    ],
+                    "release-rollback": [],
+                },
+                {
+                    "data-migration-design": [
+                        "references/layer3/data-migration-design/references/benchmarks-and-patterns.md"
+                    ],
+                    "transaction-consistency": [
+                        "references/layer3/transaction-consistency/references/evidence-patterns.md"
+                    ],
+                    "release-rollback": [
+                        "references/layer3/release-rollback/references/evidence-patterns.md"
+                    ],
+                },
+            ),
+            (
+                "release-rollback",
+                ["ci-cd", "version-compatibility"],
+                [
+                    "references/layer3/release-rollback/references/benchmarks-and-patterns.md",
+                    "references/layer3/release-rollback/references/evidence-patterns.md",
+                ],
+                {
+                    "release-rollback": [
+                        "references/layer3/release-rollback/references/benchmarks-and-patterns.md",
+                        "references/layer3/release-rollback/references/evidence-patterns.md",
+                    ],
+                    "ci-cd": [],
+                    "version-compatibility": [],
+                },
+                {
+                    "release-rollback": [
+                        "references/layer3/release-rollback/references/benchmarks-and-patterns.md",
+                        "references/layer3/release-rollback/references/evidence-patterns.md",
+                    ],
+                    "ci-cd": [
+                        "references/layer3/ci-cd/references/evidence-patterns.md"
+                    ],
+                    "version-compatibility": [
+                        "references/layer3/version-compatibility/references/evidence-patterns.md"
+                    ],
+                },
+            ),
+        )
+        for case_id, uncovered_pair, partial_refs, legal_empty_map, all_settled_map in configs:
+            base_case = next(row for row in document["cases"] if row["id"] == case_id)
+            original = copy.deepcopy(base_case["steps"][0])
+
+            # 1. Missing layer (layer3_skills unresolved) -> estimated with selector.json, NEVER complete.
+            missing_layer = copy.deepcopy(original)
+            missing_layer.pop("layer3_skills")
+            missing_layer.pop("layer3_references")
+            report_ml, measured_ml, catalog_ml = self._run_budget_on_single_case(case_id, [missing_layer])
+            self.assertEqual("fail", report_ml["status"])
+            self.assertEqual(len(EVAL.HOST_PROMPT_ROOTS), len(measured_ml))
+            for m in measured_ml:
+                comps = [catalog_ml[cid] for cid in m["component_ids"]]
+                self.assertTrue(m["layer3_unresolved"])
+                self.assertFalse(m["reference_selection_complete"])
+                self.assertTrue(any(c["kind"] == "layer3_selector" for c in comps))
+                self.assertEqual(sum(c["tokens"] for c in comps), m["sum_component_tokens"])
+                self.assertGreater(m["total_tokens"], 0)
+            handoff_ml = EVAL.validate_and_render_fixture_capsule(missing_layer)
+            self.assertIn("Layer 3 unresolved: use selector", handoff_ml)
+
+            # 2. Partial settled (baseline shape leaving uncovered_pair unresolved) ->
+            #    uncovered owners MUST appear in unresolved_reference_owners, load owner indexes,
+            #    preserve known bodies, NEVER sign as complete.
+            partial = copy.deepcopy(original)
+            partial["layer3_references"] = list(partial_refs)
+            report_p, measured_p, catalog_p = self._run_budget_on_single_case(case_id, [partial])
+            self.assertEqual("fail", report_p["status"])
+            self.assertTrue(
+                any(
+                    case_id in err and all(owner in err for owner in uncovered_pair)
+                    for err in report_p["errors"]
+                ),
+                report_p["errors"],
+            )
+            for m in measured_p:
+                comps = [catalog_p[cid] for cid in m["component_ids"]]
+                indexes = [Path(c["path"]).stem for c in comps if c["kind"] == "reference_index"]
+                bodies = [c for c in comps if c["kind"] == "layer3_reference"]
+                self.assertEqual(uncovered_pair, m["unresolved_reference_owners"])
+                self.assertEqual(uncovered_pair, indexes)
+                self.assertEqual(len(partial_refs), len(bodies))
+                self.assertFalse(m["reference_selection_complete"])
+                self.assertEqual(sum(c["tokens"] for c in comps), m["sum_component_tokens"])
+                self.assertGreater(m["total_tokens"], 0)
+            handoff_p = EVAL.validate_and_render_fixture_capsule(partial)
+            for owner in uncovered_pair:
+                self.assertIn(f"still unresolved: read {owner} reference index", handoff_p)
+                self.assertIn(f"reference-records/{owner}.json", handoff_p)
+
+            # 3. Legal empty (explicit [] for uncovered_pair via layer3_references_by_owner, plus all-empty []) ->
+            #    0 unresolved owners, 0 index components, known bodies preserved, complete.
+            legal_empty = copy.deepcopy(original)
+            legal_empty["layer3_references"] = list(partial_refs)
+            legal_empty["layer3_references_by_owner"] = copy.deepcopy(legal_empty_map)
+            all_empty = copy.deepcopy(original)
+            all_empty["layer3_references"] = []
+            report_le, measured_le, catalog_le = self._run_budget_on_single_case(case_id, [legal_empty, all_empty])
+            self.assertFalse(
+                any(err.startswith(f"{case_id}:") for err in report_le["errors"]),
+                report_le["errors"],
+            )
+            for m in measured_le:
+                comps = [catalog_le[cid] for cid in m["component_ids"]]
+                self.assertEqual([], m["unresolved_reference_owners"])
+                self.assertEqual([], [c for c in comps if c["kind"] == "reference_index"])
+                expected_body_count = len(partial_refs) if m["step"] == 0 else 0
+                self.assertEqual(expected_body_count, len([c for c in comps if c["kind"] == "layer3_reference"]))
+                self.assertTrue(m["reference_selection_complete"])
+                self.assertEqual(sum(c["tokens"] for c in comps), m["sum_component_tokens"])
+            handoff_le = EVAL.validate_and_render_fixture_capsule(legal_empty)
+            self.assertNotIn("References unresolved", handoff_le)
+            self.assertNotIn("still unresolved:", handoff_le)
+            handoff_ae = EVAL.validate_and_render_fixture_capsule(all_empty)
+            self.assertIn("References exact: []", handoff_ae)
+
+            # 4. All settled (all 3 owners have required bodies) ->
+            #    0 unresolved owners, 0 indexes, all 3 owners' bodies loaded, complete.
+            all_settled = copy.deepcopy(original)
+            all_paths = [p for paths in all_settled_map.values() for p in paths]
+            all_settled["layer3_references"] = list(all_paths)
+            all_settled["layer3_references_by_owner"] = copy.deepcopy(all_settled_map)
+            report_as, measured_as, catalog_as = self._run_budget_on_single_case(case_id, [all_settled])
+            self.assertFalse(
+                any(err.startswith(f"{case_id}:") for err in report_as["errors"]),
+                report_as["errors"],
+            )
+            for m in measured_as:
+                comps = [catalog_as[cid] for cid in m["component_ids"]]
+                self.assertEqual([], m["unresolved_reference_owners"])
+                self.assertEqual([], [c for c in comps if c["kind"] == "reference_index"])
+                self.assertEqual(len(all_paths), len([c for c in comps if c["kind"] == "layer3_reference"]))
+                self.assertTrue(m["reference_selection_complete"])
+                self.assertEqual(sum(c["tokens"] for c in comps), m["sum_component_tokens"])
+                # Partial settled + index tokens vs legal empty (no index) total sanity check.
+                le_match = next(row for row in measured_le if row["step"] == 0 and row["host"] == m["host"])
+                p_match = next(row for row in measured_p if row["host"] == m["host"])
+                self.assertGreater(p_match["total_tokens"], le_match["total_tokens"])
+                self.assertGreater(m["total_tokens"], le_match["total_tokens"])
+            handoff_as = EVAL.validate_and_render_fixture_capsule(all_settled)
+            self.assertNotIn("References unresolved", handoff_as)
+            for path in all_paths:
+                self.assertIn(path, handoff_as)
+
+    def test_p2_1_eca_modes_autofill_unresolved_routing_asset_read_snapshot_and_readonly(self) -> None:
+        # 1. All 4 ECA modes: omitted mode with unique mode-contract auto-fills in capsule & evaluator.
+        for mode_name in (
+            "source-backed-answer",
+            "diagnosis-only",
+            "implementation-preparation",
+            "technical-investigation",
+        ):
+            step = {
+                "action": "dispatch",
+                "agent_id": "analyst",
+                "profile": "analysis-agent",
+                "primary_skill": "engineering-change-analysis",
+                "goal": f"Perform {mode_name} analysis.",
+                "layer3_skills": [],
+                "professional_references": [f"references/{mode_name}.md"],
+                "layer3_references": [],
+            }
+            rendered = EVAL.validate_and_render_fixture_capsule(step)
+            self.assertIn(f"Mode: {mode_name}", rendered)
+            self.assertNotIn("References unresolved", rendered)
+            report, measured, catalog = self._run_budget_on_single_case(
+                "source-backed-payment-retry-proof", [step]
+            )
+            self.assertFalse(
+                any(err.startswith("source-backed-payment-retry-proof:") for err in report["errors"]),
+                report["errors"],
+            )
+            for m in measured:
+                self.assertEqual(mode_name, m["mode"])
+                self.assertFalse(m["mode_unresolved"])
+                self.assertTrue(m["reference_selection_complete"])
+                comps = [catalog[cid] for cid in m["component_ids"]]
+                self.assertTrue(any(c["kind"] == "mode_reference" for c in comps))
+
+        # 2. Omitted mode without mode-contract (None, [], or non-mode ref) -> treated as unresolved, NEVER complete.
+        for prof_refs in (None, [], ["references/checklist.md"]):
+            step = {
+                "action": "dispatch",
+                "agent_id": "analyst",
+                "profile": "analysis-agent",
+                "primary_skill": "engineering-change-analysis",
+                "goal": "Analyze ownership question.",
+                "layer3_skills": [],
+                "professional_references": prof_refs,
+                "layer3_references": [],
+            }
+            rendered = EVAL.validate_and_render_fixture_capsule(step)
+            self.assertIn("Mode: unresolved", rendered)
+            self.assertIn("References unresolved for: engineering-change-analysis", rendered)
+            report, measured, _catalog = self._run_budget_on_single_case(
+                "source-backed-payment-retry-proof", [step]
+            )
+            self.assertTrue(
+                any(err.startswith("source-backed-payment-retry-proof:") for err in report["errors"]),
+                report["errors"],
+            )
+            for m in measured:
+                self.assertIsNone(m["mode"])
+                self.assertTrue(m["mode_unresolved"])
+                self.assertIn("engineering-change-analysis", m["unresolved_reference_owners"])
+                self.assertFalse(m["reference_selection_complete"])
+
+        # 3. Genuine routing-asset-read preserved; forged routing-asset-read rejected.
+        genuine_rar = {
+            "action": "dispatch",
+            "agent_id": "asset-reader",
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "purpose": "routing-asset-read",
+            "asset_paths": ["references/professional-skill-router.md"],
+            "goal": "Return routing asset.",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+        }
+        rendered_rar = EVAL.validate_and_render_fixture_capsule(genuine_rar)
+        self.assertNotIn("Mode: unresolved", rendered_rar)
+        self.assertIn("References exact: []", rendered_rar)
+        for forged in (
+            {**genuine_rar, "layer3_skills": ["failure-diagnosis"]},
+            {**genuine_rar, "asset_paths": []},
+            {**genuine_rar, "mode": "source-backed-answer"},
+            {**genuine_rar, "professional_references": ["references/source-backed-answer.md"]},
+            {**genuine_rar, "primary_skill": "domain-impact-modeler"},
+        ):
+            with self.subTest(forged=forged), self.assertRaises(EVAL.FixtureCapsuleError):
+                EVAL.validate_and_render_fixture_capsule(forged)
+
+        # 4. Snapshot MUST NEVER pull diff-only pages, INCLUDING when mode is omitted!
+        for bad_snap in (
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "goal": "Audit current module.",
+                "layer3_skills": [],
+                "professional_references": ["references/snapshot-audit.md", "references/checklist.md"],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "goal": "Audit current module.",
+                "layer3_skills": [],
+                "professional_references": ["references/snapshot-audit.md", "references/review-output-and-gates.md"],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "goal": "Snapshot audit of fixed commit src/parser.py without requiring a diff.",
+                "layer3_skills": [],
+                "professional_references": ["references/checklist.md"],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "goal": "Snapshot audit of fixed commit src/parser.py without requiring a diff.",
+                "layer3_skills": [],
+                "professional_references": ["references/review-output-and-gates.md"],
+                "layer3_references": [],
+            },
+        ):
+            with self.subTest(bad_snap=bad_snap["professional_references"]), self.assertRaises(EVAL.FixtureCapsuleError):
+                EVAL.validate_and_render_fixture_capsule(bad_snap)
+
+        # 5. Analysis and Review strictly read-only (reject write_scope even [], write_targets, validation, implementation mode).
+        for bad_ro in (
+            {
+                "profile": "analysis-agent",
+                "primary_skill": "engineering-change-analysis",
+                "mode": "source-backed-answer",
+                "goal": "Answer question.",
+                "write_scope": [],
+                "layer3_skills": [],
+                "professional_references": ["references/source-backed-answer.md"],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "mode": "diff-review",
+                "goal": "Review diff.",
+                "write_targets": ["src/a.py"],
+                "layer3_skills": [],
+                "professional_references": [],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "delivery-release-gate",
+                "mode": "implementation",
+                "goal": "Review release readiness.",
+                "layer3_skills": [],
+                "professional_references": [],
+                "layer3_references": [],
+            },
+            {
+                "profile": "analysis-agent",
+                "primary_skill": "domain-impact-modeler",
+                "goal": "Model domain invariants.",
+                "validation": "",
+                "layer3_skills": [],
+                "professional_references": [],
+                "layer3_references": [],
+            },
+        ):
+            with self.subTest(bad_ro=bad_ro["profile"]), self.assertRaises(EVAL.FixtureCapsuleError):
+                EVAL.validate_and_render_fixture_capsule(bad_ro)
+
+    def test_p1_3_unified_handoff_capsule_and_evaluator_contract(self) -> None:
+        # 1. Exact parity across validation_utils projection, fixture_capsule_contract, and eval-rendered-context-budget.
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="p1-3 3-engine parity",
+        )
+        base_step = {
+            "action": "dispatch",
+            "agent_id": "worker",
+            "profile": "task-agent",
+            "primary_skill": "data-middleware-change-builder",
+            "layer3_skills": ["data-migration-design", "transaction-consistency", "release-rollback"],
+            "mode": "implementation",
+            "goal": "Preserve migration coexistence and rollback compatibility.",
+            "write_scope": ["src/owner.py"],
+            "validation": "Run focused test.",
+        }
+        parity_cases = (
+            ("all-unresolved", None, None, None, ["data-middleware-change-builder", "data-migration-design", "transaction-consistency", "release-rollback"], False),
+            ("primary-empty-l3-partial", [], ["references/layer3/transaction-consistency/references/evidence-patterns.md"], None, ["data-migration-design", "release-rollback"], False),
+            ("primary-specified-l3-mixed-by-owner", ["references/checklist.md"], ["references/layer3/transaction-consistency/references/evidence-patterns.md"], {"data-migration-design": [], "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"], "release-rollback": None}, ["release-rollback"], False),
+            ("all-empty", [], [], None, [], True),
+            ("per-owner-settled-empty", [], ["references/layer3/transaction-consistency/references/evidence-patterns.md"], {"data-migration-design": [], "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"], "release-rollback": []}, [], True),
+        )
+        for label, prof_refs, l3_refs, l3_map, expected_unresolved, expected_complete in parity_cases:
+            with self.subTest(parity=label):
+                step = copy.deepcopy(base_step)
+                if prof_refs is not None:
+                    step["professional_references"] = prof_refs
+                if l3_refs is not None:
+                    step["layer3_references"] = l3_refs
+                if l3_map is not None:
+                    step["layer3_references_by_owner"] = l3_map
+                resolved, rendered = EVAL.resolve_fixture_capsule_contract(step)
+                proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=step["primary_skill"],
+                    profile=step["profile"],
+                    selection_owner="main-control-agent",
+                    exact_layer3=step["layer3_skills"],
+                    exact_professional_references=prof_refs,
+                    exact_layer3_references=l3_map if l3_map is not None else l3_refs,
+                )
+                self.assertEqual(expected_unresolved, resolved["unresolved_reference_owners"])
+                self.assertEqual(expected_unresolved, proj["unresolved_reference_owners"])
+                self.assertEqual(expected_complete, resolved["reference_selection_complete"])
+                self.assertEqual(bool(expected_unresolved), proj["reference_selector_loaded"])
+                if expected_unresolved:
+                    self.assertIn("References unresolved for: " + ", ".join(expected_unresolved), rendered)
+                else:
+                    self.assertNotIn("References unresolved", rendered)
+
+        # 2. Reject invalid layer3_references_by_owner contradictions, wrong-owner paths, alias/non-canonical paths, and unselected owners.
+        for bad_step in (
+            {
+                **base_step,
+                "professional_references": [],
+                "layer3_references": [],
+                "layer3_references_by_owner": {"data-migration-design": None},
+            },
+            {
+                **base_step,
+                "professional_references": [],
+                "layer3_references": ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+                "layer3_references_by_owner": {"transaction-consistency": []},
+            },
+            {
+                **base_step,
+                "professional_references": [],
+                "layer3_references_by_owner": {
+                    "data-migration-design": ["references/layer3/release-rollback/references/checklist.md"],
+                },
+            },
+            {
+                **base_step,
+                "professional_references": [],
+                "layer3_references_by_owner": {"ci-cd": []},
+            },
+            {
+                **{k: v for k, v in base_step.items() if k != "layer3_skills"},
+                "professional_references": [],
+                "layer3_references_by_owner": {"data-migration-design": []},
+            },
+            {
+                **base_step,
+                "professional_references": ["references/./checklist.md"],
+                "layer3_references": [],
+            },
+            {
+                **base_step,
+                "professional_references": ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+                "layer3_references": [],
+            },
+        ):
+            with self.subTest(bad_step=bad_step.get("layer3_references_by_owner") or bad_step.get("professional_references")), self.assertRaises(EVAL.FixtureCapsuleError):
+                EVAL.validate_and_render_fixture_capsule(bad_step)
 
 
 if __name__ == "__main__":

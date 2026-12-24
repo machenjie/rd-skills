@@ -11,33 +11,19 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from validation_utils import (
+    ALLOWED_MODES_BY_PRIMARY,
+    DIFF_ONLY_REVIEW_REFERENCES,
+    ValidationProblem,
+    canonicalize_handoff_reference_path,
     load_yaml_file,
     professional_routing_authority,
     reference_context_admissibility_authority,
-    reference_context_admissibility_decisions,
+    resolve_handoff_reference_contract,
 )
 
 # A versioned simulated installation input, not a discovered real Host path.
 # Evaluators map this root to their actual built Professional root when reading.
 FIXTURE_HOST_SKILLS_ROOT = Path("/rd-skills-fixture/skills")
-
-ALLOWED_MODES_BY_PRIMARY: dict[str, frozenset[str]] = {
-    "engineering-change-analysis": frozenset(
-        {
-            "source-backed-answer",
-            "diagnosis-only",
-            "implementation-preparation",
-            "technical-investigation",
-        }
-    ),
-    "ai-code-review-refactor": frozenset({"diff-review", "snapshot-audit"}),
-}
-DIFF_ONLY_REVIEW_REFERENCES = frozenset(
-    {
-        "references/checklist.md",
-        "references/review-output-and-gates.md",
-    }
-)
 
 
 class FixtureCapsuleError(ValueError):
@@ -66,103 +52,54 @@ def _context_admissibility_authority():
 
 def runtime_layer3_reference_path(value: object, label: str = "layer3_reference") -> str:
     if not isinstance(value, str) or not re.fullmatch(
-        r"references/layer3/[a-z0-9-]+/references/[a-z0-9-]+\.md", value
+        r"references/layer3/[a-z0-9-]+/references/[a-z0-9][a-z0-9.-]*\.md", value
     ) or PurePosixPath(value).name in {"index.md", "catalog.md"}:
         raise FixtureCapsuleError(f"{label} must name one exact nested Layer 3 Reference")
     return value
 
 
-def validate_and_render_fixture_capsule(
+def resolve_fixture_capsule_contract(
     step: dict[str, Any], *, professional_root: Path | None = None,
-) -> str:
-    """Check the real role/expertise boundary and render only needed instructions."""
+) -> tuple[dict[str, Any], str]:
+    """Validate and resolve the unified handoff contract, then render capsule text."""
     role = step.get("profile")
     primary = step.get("primary_skill")
     authority = professional_routing_authority()
     if primary not in authority["primary_skills_by_profile"].get(role, []):
         raise FixtureCapsuleError("Primary Professional is not authorized for this Profile")
-    if role in {"analysis-agent", "review-agent"}:
-        if step.get("write_scope"):
-            raise FixtureCapsuleError(
-                f"{role} assignment must not carry write_scope"
-            )
-        if step.get("validation"):
-            raise FixtureCapsuleError(
-                f"{role} assignment must not carry post-edit validation instructions"
-            )
-    layer3_unresolved = "layer3_skills" not in step or step.get("layer3_skills") is None
-    layer3 = [] if layer3_unresolved else step.get("layer3_skills")
-    if not layer3_unresolved:
-        if not isinstance(layer3, list) or len(set(layer3)) != len(layer3):
-            raise FixtureCapsuleError("Layer 3 selection must contain an ordered list of unique Skills")
-        if any(name not in authority["layer3_candidates_by_primary"][primary] for name in layer3):
-            raise FixtureCapsuleError("Layer 3 selection is not authorized for the Primary Professional")
     rows = _source_rows()
-    if not layer3_unresolved and any(role not in rows[name]["role_support"] for name in layer3):
-        raise FixtureCapsuleError("Layer 3 selection is not authorized for this Profile")
     root = Path(__file__).resolve().parents[1]
-    for field in ("professional_references", "layer3_references"):
-        values = step.get(field)
-        if values is not None and (not isinstance(values, list)
-                or not all(isinstance(value, str) for value in values)
-                or len(values) != len(set(values))):
-            raise FixtureCapsuleError(f"{field} must be unresolved or an ordered unique list")
-    if layer3_unresolved and step.get("layer3_references") is not None:
-        raise FixtureCapsuleError(
-            "layer3_references cannot be exact while layer3_skills is unresolved"
+    layer3_input = step.get("layer3_skills") if "layer3_skills" in step else None
+    try:
+        resolved = resolve_handoff_reference_contract(
+            primary_skill=primary,
+            profile=role,
+            layer3_skills=layer3_input,
+            professional_references=step.get("professional_references"),
+            layer3_references=step.get("layer3_references"),
+            layer3_references_by_owner=step.get("layer3_references_by_owner"),
+            mode=step.get("mode"),
+            purpose=step.get("purpose"),
+            goal=step.get("goal"),
+            asset_paths=step.get("asset_paths"),
+            require_asset_paths_for_routing_read=True,
+            has_write_scope="write_scope" in step,
+            write_scope=step.get("write_scope"),
+            has_write_targets="write_targets" in step,
+            write_targets=step.get("write_targets"),
+            has_validation="validation" in step,
+            validation=step.get("validation"),
+            brief=step.get("brief"),
+            authorized_layer3=authority["layer3_candidates_by_primary"][primary],
+            rows_by_name=rows,
+            context_authority=_context_admissibility_authority(),
+            root=root,
+            check_files_exist=True,
+            allow_qualified_paths=False,
         )
-    mode = step.get("mode")
-    if mode is not None:
-        if not isinstance(mode, str) or not mode.strip():
-            raise FixtureCapsuleError("mode must be non-empty text when provided")
-        allowed_modes = ALLOWED_MODES_BY_PRIMARY.get(primary)
-        if allowed_modes is not None and mode not in allowed_modes:
-            raise FixtureCapsuleError(
-                f"mode {mode!r} is not valid for {primary}; allowed={sorted(allowed_modes)}"
-            )
-    prof_refs = step.get("professional_references")
-    mode_contract_paths: list[str] = []
-    for path in prof_refs or []:
-        if PurePosixPath(path).name in {"index.md", "catalog.md"}:
-            raise FixtureCapsuleError(
-                "Professional Reference cannot name an index or catalog file"
-            )
-        entry = next((item for item in rows[primary].get("reference_index", []) if item["path"] == path), None)
-        if (
-            not entry
-            or entry.get("type") == "index"
-            or role not in entry["required_by"]
-            or not (root / rows[primary]["path"] / path).is_file()
-        ):
-            raise FixtureCapsuleError("Professional Reference must be current and authorized for this Profile")
-        if entry.get("type") == "mode-contract":
-            mode_contract_paths.append(path)
-    if len(mode_contract_paths) > 1:
-        raise FixtureCapsuleError(
-            "Professional Reference list must not combine multiple mode-contract bodies"
-        )
-    if mode is not None and prof_refs is not None:
-        if primary == "engineering-change-analysis" and step.get("purpose") != "routing-asset-read":
-            required_mode_path = f"references/{mode}.md"
-            if required_mode_path not in prof_refs:
-                raise FixtureCapsuleError(
-                    f"exact professional_references for {primary} mode {mode!r} "
-                    f"must include {required_mode_path}"
-                )
-        elif primary == "ai-code-review-refactor":
-            if mode == "snapshot-audit":
-                if "references/snapshot-audit.md" not in prof_refs:
-                    raise FixtureCapsuleError(
-                        "exact professional_references for snapshot-audit must include references/snapshot-audit.md"
-                    )
-                if any(path in DIFF_ONLY_REVIEW_REFERENCES for path in prof_refs):
-                    raise FixtureCapsuleError(
-                        "snapshot-audit must not load diff-only review references"
-                    )
-            elif mode == "diff-review" and "references/snapshot-audit.md" in prof_refs:
-                raise FixtureCapsuleError(
-                    "diff-review must not load references/snapshot-audit.md"
-                )
+    except ValidationProblem as exc:
+        raise FixtureCapsuleError(str(exc)) from exc
+
     goal = step.get("goal")
     if not isinstance(goal, str) or not goal.strip():
         raise FixtureCapsuleError("assignment needs a concrete goal")
@@ -172,9 +109,20 @@ def validate_and_render_fixture_capsule(
     if (not isinstance(host_root, Path) or not host_root.is_absolute()
             or ".." in host_root.parts or host_root.name != primary):
         raise FixtureCapsuleError("Host Professional root must be an absolute path for the assigned Primary")
+
+    layer3_unresolved = resolved["layer3_unresolved"]
+    layer3 = resolved["selected_layer3"]
+    prof_refs = resolved["professional_references"]
+    l3_refs = resolved["layer3_references"]
+    resolved_mode = resolved["mode"]
+    unresolved_owners = resolved["unresolved_reference_owners"]
+    partially_unresolved_l3 = resolved["partially_unresolved_l3"]
+
     lines = [goal, "", f"Role: {role}", f"Primary Professional Skill: {host_root / 'SKILL.md'}"]
-    if mode is not None:
-        lines.append(f"Mode: {mode}")
+    if resolved_mode is not None:
+        lines.append(f"Mode: {resolved_mode}")
+    elif primary == "engineering-change-analysis" and not resolved["is_routing_asset_read"] and resolved["mode_unresolved"]:
+        lines.append("Mode: unresolved")
     if step.get("constraints"):
         lines.extend(["", "Constraints:", *[f"- {item}" for item in step["constraints"]]])
     if step.get("write_scope"):
@@ -195,50 +143,10 @@ def validate_and_render_fixture_capsule(
         lines.extend(["", "Layer 3 exact:" + ("" if layer3 else " []")])
         lines.extend(f"- {host_root / 'references/layer3' / (name + '.md')}" for name in layer3)
     lines.extend(["", "## Reference Delivery"])
-    selected_context_refs: list[tuple[str, str]] = []
     for path in prof_refs or []:
         lines.append(f"- {host_root / path}")
-        selected_context_refs.append((primary, path))
-    l3_refs = step.get("layer3_references")
-    covered_l3_owners: set[str] = set()
     for path in l3_refs or []:
-        runtime_layer3_reference_path(path)
-        owner = PurePosixPath(path).parts[2]
-        if owner not in layer3:
-            raise FixtureCapsuleError("nested Reference owner was not selected")
-        local = "references/" + PurePosixPath(path).name
-        entry = next((item for item in rows[owner].get("reference_index", []) if item["path"] == local), None)
-        if (
-            not entry
-            or entry.get("type") == "index"
-            or role not in entry["required_by"]
-            or not (root / rows[owner]["path"] / local).is_file()
-        ):
-            raise FixtureCapsuleError("nested Reference must be current and authorized for this Profile")
-        covered_l3_owners.add(owner)
         lines.append(f"- {host_root / path}")
-        selected_context_refs.append((owner, local))
-    if len(selected_context_refs) > 1:
-        admissibility_path = "analyzed" if (role == "analysis-agent" or step.get("brief")) else "direct"
-        decision = reference_context_admissibility_decisions(
-            _context_admissibility_authority(),
-            references=selected_context_refs,
-            path=admissibility_path,
-        )
-        if not decision["reachable"] and decision.get("failure_id") == "context-reference-conflict":
-            raise FixtureCapsuleError(
-                "Reference selection contains declared conflicting References"
-            )
-    unresolved_owners = ([primary] if prof_refs is None else [])
-    partially_unresolved_l3: list[str] = []
-    if not layer3_unresolved:
-        if l3_refs is None:
-            unresolved_owners.extend(layer3)
-        elif l3_refs:
-            partially_unresolved_l3 = [
-                owner for owner in layer3 if owner not in covered_l3_owners
-            ]
-            unresolved_owners.extend(partially_unresolved_l3)
     if partially_unresolved_l3:
         for owner in partially_unresolved_l3:
             lines.append(f"still unresolved: read {owner} reference index")
@@ -256,4 +164,14 @@ def validate_and_render_fixture_capsule(
         lines.append("References unresolved: resolve Layer 3 first, then read selected owner partitions.")
     else:
         lines.append("References exact: " + ("as listed above" if prof_refs or l3_refs else "[]") + "; skip Reference selection.")
-    return "\n".join(lines).rstrip() + "\n"
+    return resolved, "\n".join(lines).rstrip() + "\n"
+
+
+def validate_and_render_fixture_capsule(
+    step: dict[str, Any], *, professional_root: Path | None = None,
+) -> str:
+    """Check the real role/expertise boundary and render only needed instructions."""
+    _resolved, rendered = resolve_fixture_capsule_contract(
+        step, professional_root=professional_root
+    )
+    return rendered

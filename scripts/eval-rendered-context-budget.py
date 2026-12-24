@@ -53,7 +53,13 @@ from validation_utils import (
     runtime_reference_record_target,
     runtime_reference_partition_errors,
 )
-from fixture_capsule_contract import FIXTURE_HOST_SKILLS_ROOT, FixtureCapsuleError, runtime_layer3_reference_path, validate_and_render_fixture_capsule
+from fixture_capsule_contract import (
+    FIXTURE_HOST_SKILLS_ROOT,
+    FixtureCapsuleError,
+    resolve_fixture_capsule_contract,
+    runtime_layer3_reference_path,
+    validate_and_render_fixture_capsule,
+)
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -1865,6 +1871,61 @@ def _maximum_candidates(candidates, maxima, budget_class):
             yield key, candidates[key]
 
 
+def _direct_budget_assumption_prior_results(
+    context_authority: dict[str, Any],
+    selected_references: list[tuple[str, str]],
+    *,
+    professional: str,
+    profile: str,
+    task_id: str,
+) -> list[dict[str, Any]] | None:
+    """Build explicit per-predecessor budget assumptions for conservative direct envelopes.
+
+    These synthetic entries are budget-envelope assumptions ONLY — never empirical
+    proof that a live direct Task or Review satisfied its prerequisite decisions.
+    """
+
+    owners = context_authority.get("owners", {})
+    selected_set = set(selected_references)
+    seen: set[tuple[tuple[str, str], str]] = set()
+    assumptions: list[dict[str, Any]] = []
+    for owner, ref_path in selected_references:
+        owner_proj = owners.get(owner)
+        if not isinstance(owner_proj, dict):
+            continue
+        rule = owner_proj.get("declarations", {}).get(ref_path)
+        if not isinstance(rule, dict):
+            continue
+        for sequence in rule.get("sequenced_after", []):
+            pred_raw = sequence.get("reference", "")
+            pred_owner, marker, pred_suffix = pred_raw.partition("/references/")
+            if not marker or not pred_owner or not pred_suffix:
+                continue
+            pred_ref = (pred_owner, f"references/{pred_suffix}")
+            if pred_ref in selected_set:
+                continue
+            req_output = str(sequence["required_output"])
+            key = (pred_ref, req_output)
+            if key in seen:
+                continue
+            seen.add(key)
+            assumptions.append(
+                {
+                    "source_kind": "explicit-requirement",
+                    "source": f"budget-assumption:{professional}:{profile}:{pred_owner}/{pred_suffix}",
+                    "reference": pred_ref,
+                    "required_output": req_output,
+                    "output": f"budget-envelope-assumption:{req_output}",
+                    "coverage_scope": f"budget-envelope:{professional}:{profile}",
+                    "task_id": task_id,
+                    "is_change_under_review": False,
+                    "current": True,
+                    "review_fresh": True,
+                }
+            )
+    return assumptions or None
+
+
 def _evaluate_admissible_context_compositions(
     *,
     cases: list[tuple[str, dict[str, Any]]],
@@ -2272,15 +2333,17 @@ def _evaluate_admissible_context_compositions(
                                     and owner == "engineering-brief"
                                     else []
                                 )
+                                budget_task_id = (
+                                    f"budget-envelope:{professional}:{profile}:{owner}"
+                                )
                                 direct_prior_results = (
-                                    [
-                                        {
-                                            "source_kind": "explicit-requirement",
-                                            "is_change_under_review": False,
-                                            "current": True,
-                                            "review_fresh": True,
-                                        }
-                                    ]
+                                    _direct_budget_assumption_prior_results(
+                                        context_authority,
+                                        selected_references,
+                                        professional=professional,
+                                        profile=profile,
+                                        task_id=budget_task_id,
+                                    )
                                     if owner == "main-control-agent"
                                     and profile in {"task-agent", "review-agent"}
                                     else None
@@ -2295,6 +2358,12 @@ def _evaluate_admissible_context_compositions(
                                     receipt_replayed=True,
                                     brief_current=owner == "engineering-brief",
                                     review_fresh=True,
+                                    task_id=budget_task_id,
+                                    brief_task_id=(
+                                        budget_task_id
+                                        if owner == "engineering-brief"
+                                        else None
+                                    ),
                                     prior_results=direct_prior_results,
                                 )
                                 if not staged_plan["reachable"]:
@@ -2722,6 +2791,7 @@ def _evaluate_admissible_context_compositions(
             "Capsule contribution uses the largest validated checked-in fixture Capsule per budget class, not arbitrary future user prose.",
             "Every sampled legal render candidate maps to one source-derived reduction stratum; exact tokenization is memoized by ordered component fingerprint and applied to the highest component-token representative of every stratum.",
             "Sequenced Reference stages are source-owned; only canonically replayed engineering-brief Task/Review carriers may replace a predecessor body, while other owner surfaces conservatively co-load.",
+            "Direct Task/Review prerequisite entries in budget envelopes are conservative budget assumptions, not empirical proof that a live task satisfied its prerequisite decisions.",
             "Reported maxima are exact for the deterministic canonical representatives; the full inventory count and dominance mapping remain available separately.",
         ],
         "errors": errors,
@@ -2965,24 +3035,26 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                 continue
             role = str(raw_step.get("profile"))
             primary = str(raw_step.get("primary_skill") or "")
-            canonical_capsule = validate_and_render_fixture_capsule(
-                raw_step, professional_root=FIXTURE_HOST_SKILLS_ROOT / primary)
-            layer3 = raw_step.get("layer3_skills", [])
-            if not isinstance(layer3, list):
-                errors.append(f"{case_id}: dispatch step {index} layer3_skills must be a list")
-                continue
-            layer3_references = raw_step.get("layer3_references")
+            resolved_handoff, canonical_capsule = resolve_fixture_capsule_contract(
+                raw_step, professional_root=FIXTURE_HOST_SKILLS_ROOT / primary
+            )
+            layer3_unresolved = bool(resolved_handoff["layer3_unresolved"])
+            layer3 = list(resolved_handoff["selected_layer3"])
+            layer3_references = resolved_handoff["layer3_references"]
             if "utility_capsule" in raw_step:
                 layer3_references = []
-            elif layer3_references is not None and not isinstance(layer3_references, list):
+            references = resolved_handoff["professional_references"]
+            unresolved_owners = list(resolved_handoff["unresolved_reference_owners"])
+            resolved_mode = resolved_handoff["mode"]
+            mode_unresolved = bool(resolved_handoff["mode_unresolved"])
+            reference_selection_complete = bool(
+                resolved_handoff["reference_selection_complete"]
+            )
+            if layer3_unresolved:
                 errors.append(
-                    f"{case_id}: dispatch step {index} layer3_references must be a list"
+                    f"{case_id}: dispatch step {index}: Layer 3 selection remains unresolved; "
+                    "selector-index context is incomplete"
                 )
-                continue
-            references = raw_step.get("professional_references")
-            unresolved_owners = [primary] if references is None else []
-            if layer3_references is None:
-                unresolved_owners.extend(layer3)
             if unresolved_owners:
                 errors.append(
                     f"{case_id}: dispatch step {index}: Reference body selection remains unresolved "
@@ -3012,6 +3084,23 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                             errors.append(f"missing primary Skill {_relative(primary_path)}")
                             continue
                         components.append(_file_component("primary_skill", primary_path))
+                        if layer3_unresolved:
+                            selector_path = (
+                                primary_path.parent
+                                / "references/runtime/selector.json"
+                            )
+                            if (
+                                selector_path.is_symlink()
+                                or not selector_path.is_file()
+                            ):
+                                errors.append(
+                                    f"{case_id}: dispatch step {index}: missing or symlinked "
+                                    f"Layer 3 selector {_relative(selector_path)}"
+                                )
+                                continue
+                            components.append(
+                                _file_component("layer3_selector", selector_path)
+                            )
                         reference_failed = False
                         for owner in unresolved_owners:
                             try:
@@ -3026,7 +3115,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                             continue
                         for reference in references or []:
                             try:
-                                _record, reference_path = (
+                                record, reference_path = (
                                     _runtime_reference_record_and_target(
                                         DIST_SKILLS / runtime_name / primary,
                                         primary,
@@ -3035,6 +3124,16 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                                 )
                             except ValueError as exc:
                                 errors.append(f"{case_id}: dispatch step {index}: {exc}")
+                                reference_failed = True
+                                break
+                            if (
+                                record.get("type") == "index"
+                                or role not in record.get("required_by", [])
+                            ):
+                                errors.append(
+                                    f"{case_id}: dispatch step {index}: Reference {reference!r} "
+                                    f"is index or unauthorized for {role}"
+                                )
                                 reference_failed = True
                                 break
                             if not reference_path.is_file():
@@ -3047,7 +3146,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                             reference_kind = (
                                 "mode_reference"
                                 if primary == "engineering-change-analysis"
-                                and reference == MODE_REFERENCES.get(raw_step.get("mode"))
+                                and reference == MODE_REFERENCES.get(resolved_mode)
                                 else "targeted_reference"
                             )
                             components.append(_file_component(reference_kind, reference_path))
@@ -3076,7 +3175,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                         layer3_reference_failed = False
                         for record_path in layer3_references or []:
                             try:
-                                _record, nested_path = (
+                                record, nested_path = (
                                     _runtime_reference_record_and_target(
                                     DIST_SKILLS / runtime_name / primary,
                                     primary,
@@ -3085,6 +3184,16 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                                 )
                             except ValueError as exc:
                                 errors.append(f"{case_id}: dispatch step {index}: {exc}")
+                                layer3_reference_failed = True
+                                break
+                            if (
+                                record.get("type") == "index"
+                                or role not in record.get("required_by", [])
+                            ):
+                                errors.append(
+                                    f"{case_id}: dispatch step {index}: Layer 3 Reference "
+                                    f"{record_path!r} is index or unauthorized for {role}"
+                                )
                                 layer3_reference_failed = True
                                 break
                             if not nested_path.is_file() or _uses_symlink(
@@ -3118,9 +3227,11 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                             "runtime": runtime_name,
                             "step": index,
                             "role": role,
-                            "mode": raw_step.get("mode"),
+                            "mode": resolved_mode,
+                            "mode_unresolved": mode_unresolved,
                             "primary_skill": primary or None,
-                            "layer3_skills": [str(item) for item in layer3],
+                            "layer3_unresolved": layer3_unresolved,
+                            "layer3_skills": None if layer3_unresolved else [str(item) for item in layer3],
                             "layer3_references": layer3_references,
                             "loaded_layer3_reference_count": len(layer3_references or []),
                             "loaded_layer3_reference_logical_ids": [
@@ -3128,7 +3239,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                             ],
                             "professional_references": references,
                             "unresolved_reference_owners": unresolved_owners,
-                            "reference_selection_complete": not unresolved_owners,
+                            "reference_selection_complete": reference_selection_complete,
                             "canonical_capsule_tokens": count_o200k_base_tokens(
                                 canonical_capsule
                             ),

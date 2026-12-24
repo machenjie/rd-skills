@@ -2239,5 +2239,442 @@ class Repair177OccurrenceMatcherValidationRedTests(unittest.TestCase):
             self.assertEqual([], violations)
 
 
+class HandoffProjectionAndIntentTests(unittest.TestCase):
+    @staticmethod
+    def _load_validation() -> ModuleType:
+        import sys
+        scripts_dir = str(ROOT / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import validation_utils as mod
+        return mod
+
+    def test_p1_3_projection_tristate_partial_later_layer3_and_rejections(self) -> None:
+        VALIDATION = self._load_validation()
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="p1-3 projection contract",
+        )
+        selectors, partitions = VALIDATION.layer3_selector_normalized_control_projections(authority)
+        owner = "data-middleware-change-builder"
+        selected_l3 = ["data-migration-design", "transaction-consistency", "release-rollback"]
+        base = selectors[f"{owner}.json"]
+
+        # 1. Partial exact references preserve known item while keeping uncovered owners unresolved.
+        partial_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references=[
+                "references/layer3/transaction-consistency/references/evidence-patterns.md"
+            ],
+        )
+        self.assertTrue(partial_proj["reference_selector_loaded"])
+        self.assertEqual(
+            ["data-migration-design", "release-rollback"],
+            partial_proj["unresolved_reference_owners"],
+        )
+        self.assertEqual(
+            {"data-migration-design", "release-rollback"},
+            {r["owner_skill"] for r in partial_proj["reference_records"]},
+        )
+
+        # Expander agrees identically and loads ONLY uncovered owner partitions.
+        uncovered_partitions = {
+            name: partitions[f"{owner}/{name}.json"]
+            for name in ("data-migration-design", "release-rollback")
+        }
+        partial_exp = VALIDATION.layer3_selector_expand_runtime_projection(
+            base,
+            uncovered_partitions,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            selected_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references=[
+                "references/layer3/transaction-consistency/references/evidence-patterns.md"
+            ],
+        )
+        self.assertEqual(partial_proj, partial_exp)
+
+        # 2. Per-owner explicit empty [] distinguishes settled empty from unresolved.
+        settled_empty = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references={
+                "data-migration-design": [],
+                "transaction-consistency": [
+                    "references/layer3/transaction-consistency/references/evidence-patterns.md"
+                ],
+                "release-rollback": [],
+            },
+        )
+        self.assertFalse(settled_empty["reference_selector_loaded"])
+        self.assertEqual([], settled_empty["unresolved_reference_owners"])
+        self.assertEqual([], settled_empty["reference_records"])
+
+        # 3. Unresolved Layer 3 with exact Primary still keeps reference selection open for later Layer 3.
+        later_l3 = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+            exact_professional_references=["references/checklist.md"],
+        )
+        self.assertTrue(later_l3["selector_loaded"])
+        self.assertTrue(later_l3["reference_selector_loaded"])
+        self.assertTrue(later_l3["later_layer3_references_unresolved"])
+        self.assertNotIn(owner, {r["owner_skill"] for r in later_l3["reference_records"]})
+
+        # Expander with unresolved Layer 3 + later-selected Layer 3 requires ONLY the later-selected partition.
+        later_exp = VALIDATION.layer3_selector_expand_runtime_projection(
+            base,
+            {"data-migration-design": partitions[f"{owner}/data-migration-design.json"]},
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+            selected_layer3=["data-migration-design"],
+            exact_professional_references=["references/checklist.md"],
+        )
+        self.assertTrue(later_exp["selector_loaded"])
+        self.assertTrue(later_exp["reference_selector_loaded"])
+        self.assertTrue(later_exp["later_layer3_references_unresolved"])
+        self.assertEqual(["data-migration-design"], later_exp["unresolved_reference_owners"])
+        self.assertEqual(
+            {"data-migration-design"},
+            {r["owner_skill"] for r in later_exp["reference_records"]},
+        )
+
+        # 4. Reject alias duplicates, same-name wrong pages, index-as-body, mutex conflicts, missing mode.
+        # Alias duplicates: bare Primary path + qualified Primary path
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill=owner,
+                profile="task-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=[],
+                exact_references=[
+                    "references/checklist.md",
+                    f"{owner}:references/checklist.md",
+                ],
+            )
+        # Alias duplicates: Layer 3 qualified + runtime nested path
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill=owner,
+                profile="task-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=["data-migration-design"],
+                exact_references=[
+                    "data-migration-design:references/checklist.md",
+                    "references/layer3/data-migration-design/references/checklist.md",
+                ],
+            )
+        # Same-name wrong page: bare Layer 3 path in expander binding or wrong owner dict entry
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_expand_runtime_projection(
+                base,
+                None,
+                profile="task-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=["data-migration-design"],
+                selected_layer3=["data-migration-design"],
+                exact_references=["references/checklist.md"],
+                exact_reference_bindings=[
+                    {"owner_skill": "data-migration-design", "path": "references/checklist.md"}
+                ],
+            )
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill=owner,
+                profile="task-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=["data-migration-design", "release-rollback"],
+                exact_professional_references=[],
+                exact_layer3_references={
+                    "data-migration-design": [
+                        "references/layer3/release-rollback/references/checklist.md"
+                    ],
+                    "release-rollback": [],
+                },
+            )
+        # Mutex conflict: declared conflicts_with AND snapshot + diff-only even when mode is omitted
+        for bad_review_refs in (
+            ["references/ai-review-pattern-catalog.md", "references/checklist.md"],
+            ["references/snapshot-audit.md", "references/checklist.md"],
+            ["references/snapshot-audit.md", "references/review-output-and-gates.md"],
+        ):
+            with self.subTest(bad_review_refs=bad_review_refs), self.assertRaises(
+                VALIDATION.ValidationProblem
+            ):
+                VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill="ai-code-review-refactor",
+                    profile="review-agent",
+                    selection_owner="main-control-agent",
+                    exact_layer3=[],
+                    exact_references=bad_review_refs,
+                )
+        # Multiple mode-contracts rejected; missing required mode body rejected when mode explicit
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill="engineering-change-analysis",
+                profile="analysis-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=[],
+                exact_references=[
+                    "references/source-backed-answer.md",
+                    "references/diagnosis-only.md",
+                ],
+            )
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill="engineering-change-analysis",
+                profile="analysis-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=[],
+                exact_professional_references=[],
+                mode="technical-investigation",
+            )
+
+    def test_review_request_intent_bilingual_pr_snapshot_and_migration_docs(self) -> None:
+        VALIDATION = self._load_validation()
+        pr = VALIDATION.review_request_intent("请 review 这个 PR，不要修改")
+        self.assertTrue(pr["requested"])
+        self.assertEqual("diff", pr["target"])
+        self.assertTrue(pr["diff_requested"])
+
+        for vague in ("请 review 一下", "Please review this."):
+            with self.subTest(vague=vague):
+                res = VALIDATION.review_request_intent(vague)
+                self.assertTrue(res["requested"])
+                self.assertEqual("none", res["target"])
+                self.assertFalse(res["diff_requested"])
+
+        for negated in ("不要 review", "不要做 review", "禁止 review", "请解释代码，不要 audit"):
+            with self.subTest(negated=negated):
+                res = VALIDATION.review_request_intent(negated)
+                self.assertFalse(res["requested"])
+                self.assertTrue(res["negated"])
+
+        feedback = VALIDATION.review_request_intent("Address the PR review feedback on the parser.")
+        self.assertFalse(feedback["requested"])
+
+        for audit_noun in ("修复审计日志记录", "检查审计证据完整性"):
+            with self.subTest(audit_noun=audit_noun):
+                res = VALIDATION.review_request_intent(audit_noun)
+                self.assertFalse(res["requested"])
+
+        for snap in (
+            "快照审计当前版本，不要求 diff",
+            "请对当前提交做快照审计，无需 diff",
+            "Please snapshot-audit current code without requiring a diff.",
+        ):
+            with self.subTest(snap=snap):
+                res = VALIDATION.review_request_intent(snap)
+                self.assertTrue(res["requested"])
+                self.assertEqual("snapshot", res["target"])
+                self.assertFalse(res["diff_requested"])
+
+        for mig_doc in (
+            "Review the migration docs for accuracy.",
+            "请评审迁移文档与代码一致性",
+            "Review the migration guide only.",
+        ):
+            with self.subTest(mig_doc=mig_doc):
+                res = VALIDATION.review_request_intent(mig_doc)
+                self.assertTrue(res["requested"])
+                self.assertEqual("documentation", res["target"])
+                self.assertFalse(res["diff_requested"])
+
+        mig_risk = VALIDATION.review_request_intent(
+            "Review the migration document for compatibility and rollback risks."
+        )
+        self.assertTrue(mig_risk["requested"])
+        self.assertEqual("migration", mig_risk["target"])
+
+        android_doc = VALIDATION.review_request_intent(
+            "Only review Android Jetpack Compose screen documentation."
+        )
+        self.assertTrue(android_doc["requested"])
+        self.assertEqual("none", android_doc["target"])
+
+        rollout = VALIDATION.review_request_intent(
+            "Review the production rollout decision for a material production apply and release rollback risk."
+        )
+        self.assertTrue(rollout["requested"])
+        self.assertEqual("none", rollout["target"])
+        self.assertFalse(rollout["diff_requested"])
+
+        # Mixed-language object-scoped negation preserves different-object review
+        # while cancelling same-object / backref review.
+        for preserved_doc in (
+            "只 review 这份迁移说明文档，不要 review 回滚方案。",
+            "请 review 这份迁移文档的准确性，不要 review 兼容性或回滚代码。",
+        ):
+            with self.subTest(preserved_doc=preserved_doc):
+                res = VALIDATION.review_request_intent(preserved_doc)
+                self.assertTrue(res["requested"])
+                self.assertFalse(res["negated"])
+                self.assertEqual("documentation", res["target"])
+
+        for cancelled_pr in (
+            "请 review 这个 PR，但是不要做代码 review",
+            "Review this PR, but do not do code review.",
+        ):
+            with self.subTest(cancelled_pr=cancelled_pr):
+                res = VALIDATION.review_request_intent(cancelled_pr)
+                self.assertFalse(res["requested"])
+                self.assertTrue(res["negated"])
+
+    def test_layer3_selector_reachability_and_diagnosis_envelope_guidance(self) -> None:
+        VALIDATION = self._load_validation()
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="reachability alignment",
+        )
+        build_id = "AAECAwQFBgcICQoLDA0ODw"
+        # 1. Background/guard tokens alone must NOT fire DTO/SDK/API/docs/contract-testing.
+        api_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="data-api-contract-changer",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["accepted-brief"], build_identity=build_id))
+        self.assertEqual(["model-boundary-mapping"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["dto-mapping"], build_identity=build_id))
+        self.assertEqual(["sdk-library-contract-design"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["sdk-contract"], build_identity=build_id))
+        self.assertEqual(["model-boundary-mapping"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["accepted-brief", "dto-mapping"], build_identity=build_id))
+        self.assertEqual(["sdk-library-contract-design"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["accepted-brief", "sdk-contract"], build_identity=build_id))
+        self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["no-security-sink"], build_identity=build_id))
+        self.assertEqual(["api-contract-design"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["input-shape-change"], build_identity=build_id))
+
+        integ_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="integration-change-builder",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(integ_proj, evidence_signals=["accepted-brief", "integration-handoff"], build_identity=build_id))
+        self.assertEqual(
+            ["contract-testing"],
+            VALIDATION.layer3_selector_runtime_selection(
+                integ_proj,
+                evidence_signals=["prove provider consumer compatibility for an API event schema generated client or captured external behavior"],
+                build_identity=build_id,
+            ),
+        )
+
+        doc_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="change-documentation-gate",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(doc_proj, evidence_signals=["no-security-verdict"], build_identity=build_id))
+        self.assertEqual(["documentation-generation"], VALIDATION.layer3_selector_runtime_selection(doc_proj, evidence_signals=["scanner-report-organization"], build_identity=build_id))
+
+        sec_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="security-privacy-gate",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        self.assertEqual(["privacy-data-lifecycle"], VALIDATION.layer3_selector_runtime_selection(sec_proj, evidence_signals=["personal-data-purpose"], build_identity=build_id))
+        self.assertEqual(["privacy-data-lifecycle"], VALIDATION.layer3_selector_runtime_selection(sec_proj, evidence_signals=["retention"], build_identity=build_id))
+
+        eca_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="engineering-change-analysis",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+
+        # Local concurrent write + transaction rollback selects both without cache/lease/distributed signals.
+        both = VALIDATION.layer3_selector_runtime_selection(
+            eca_proj,
+            evidence_signals=[
+                "control concurrent writes races locks leases optimistic conflicts and queues",
+                "design transaction boundaries isolation consistency locking and conflict handling",
+            ],
+            build_identity=build_id,
+        )
+        self.assertEqual({"concurrency-control", "transaction-consistency"}, set(both))
+
+        # 2. Domain Group 3 read-only assessment signal vs task-agent changed-surface only.
+        for role, expected_group3 in (
+            ("analysis-agent", ["changed-surface", "read-only-existing-mechanism-assessment"]),
+            ("review-agent", ["changed-surface", "read-only-existing-mechanism-assessment"]),
+            ("task-agent", ["changed-surface"]),
+        ):
+            proj = VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill="installed-client-change-builder" if role == "task-agent" else (
+                    "engineering-change-analysis" if role == "analysis-agent" else "ai-code-review-refactor"
+                ),
+                profile=role,
+                selection_owner="main-control-agent",
+                exact_layer3=None,
+            )
+            android = next(s for s in proj["selectors"] if s["selector_id"] == "domain:android-platform-extension")
+            self.assertEqual(expected_group3, android["positive_signal_groups"][2])
+
+        # 3. Decision-envelope guidance constant.
+        selectors, _partitions = VALIDATION.layer3_selector_normalized_control_projections(authority)
+        raw_env = copy.deepcopy(selectors["engineering-change-analysis.json"])
+        for row in raw_env["decisions"]:
+            row["path"] = f"selectors/{Path(row['path']).name}"
+        raw_env["complete"]["path"] = "selectors/complete.json"
+        ai_env = VALIDATION.layer3_selector_ai_projection(raw_env)
+        raw_slice = copy.deepcopy(selectors["engineering-change-analysis/failure-diagnosis-analysis.json"])
+        raw_slice["projection"]["reference_records_partition"]["path_template"] = "../reference-records/{owner_skill}.json"
+        ai_slice = VALIDATION.layer3_selector_ai_projection(raw_slice)
+        self.assertEqual(VALIDATION.LAYER3_SELECTOR_AI_DECISION_ENVELOPE_GUIDANCE, ai_env["guidance"])
+        self.assertEqual(VALIDATION.LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE, ai_slice["guidance"])
+        self.assertEqual([], VALIDATION.layer3_selector_ai_document_errors(ai_env))
+        self.assertEqual([], VALIDATION.layer3_selector_ai_document_errors(ai_slice))
+
+    def test_cached_route_and_professional_authorities_isolate_and_detect_live_edits(self) -> None:
+        VALIDATION = self._load_validation()
+        first = VALIDATION.professional_routing_authority()
+        first["review_skills"].append("injected-fake-skill")
+        second = VALIDATION.professional_routing_authority()
+        self.assertNotIn("injected-fake-skill", second["review_skills"])
+
+        with tempfile.TemporaryDirectory() as raw:
+            tmp_path = Path(raw) / "professional-skills.yaml"
+            source_path = ROOT / "src/registry/professional-skills.yaml"
+            tmp_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
+            before = VALIDATION.professional_routing_authority(tmp_path)
+            self.assertIn("ai-code-review-refactor", before["review_skills"])
+            # Mutating the file on disk immediately invalidates the text-keyed cache.
+            tmp_path.write_text("professional_skills: []\n", encoding="utf-8")
+            with self.assertRaises(VALIDATION.ValidationProblem):
+                VALIDATION.professional_routing_authority(tmp_path)
+
+
 if __name__ == "__main__":
     unittest.main()

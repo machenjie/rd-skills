@@ -5841,6 +5841,7 @@ def reference_context_staged_plan(
     task_id: str | None = None,
     brief_task_id: str | None = None,
     prior_results: object | None = None,
+    target_scope: object | None = None,
 ) -> dict[str, object]:
     """Project independent Reference stages from canonical v3 authority."""
 
@@ -5855,12 +5856,17 @@ def reference_context_staged_plan(
             **decision,
             "profile": profile,
             "selection_owner": selection_owner,
+            "prerequisite_mode": "blocked",
             "stages": [],
             "selected_union": [],
             "loaded_union": [],
             "carried_predecessors": [],
             "required_output_receipts": [],
             "carrier_validated": False,
+            "blocked_references": [list(reference) for reference in selected],
+            "blocked_details": [],
+            "unblocked_references": [],
+            "unblocked_stages": [],
         }
     assert isinstance(authority, dict)
     owners = authority["owners"]
@@ -5872,28 +5878,26 @@ def reference_context_staged_plan(
         raise ValidationProblem(
             f"unknown staged Reference selection owner {selection_owner!r}"
         )
-    expected_owner_by_path_profile = {
-        ("direct", "task-agent"): "main-control-agent",
-        ("direct", "review-agent"): "main-control-agent",
-        ("analyzed", "analysis-agent"): "main-control-agent",
-        ("analyzed", "task-agent"): "engineering-brief",
-        ("analyzed", "review-agent"): "engineering-brief",
-    }
-    expected_owner = expected_owner_by_path_profile.get((path, profile))
-    if expected_owner != selection_owner:
-        return {
-            **decision,
-            "reachable": False,
-            "failure_id": "context-selection-owner-path-mismatch",
-            "profile": profile,
-            "selection_owner": selection_owner,
-            "stages": [],
-            "selected_union": [list(reference) for reference in selected],
-            "loaded_union": [],
-            "carried_predecessors": [],
-            "required_output_receipts": [],
-            "carrier_validated": False,
-        }
+
+    def _scope_values(raw_scope: object) -> set[str] | None:
+        if isinstance(raw_scope, str):
+            cleaned = raw_scope.strip()
+            return {cleaned} if cleaned else None
+        if (
+            isinstance(raw_scope, list)
+            and raw_scope
+            and all(isinstance(item, str) and item.strip() for item in raw_scope)
+        ):
+            return {item.strip() for item in raw_scope}
+        return None
+
+    def _nonempty_output(raw_output: object) -> str | None:
+        if isinstance(raw_output, str):
+            cleaned = " ".join(raw_output.split())
+            return cleaned if cleaned else None
+        if isinstance(raw_output, (dict, list)) and raw_output:
+            return json.dumps(raw_output, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        return None
 
     def rule_for(reference: tuple[str, str]) -> dict[str, object] | None:
         owner, reference_path = reference
@@ -5922,20 +5926,134 @@ def reference_context_staged_plan(
             )
         return predecessor_owner, f"references/{predecessor_suffix}"
 
-    def failed(failure_id: str) -> dict[str, object]:
+    def _build_receipts_and_stages(
+        target_refs: list[tuple[str, str]],
+        target_components: list[frozenset[tuple[str, str]]],
+        target_comp_predecessors: dict[frozenset[tuple[str, str]], set[tuple[str, str]]],
+    ) -> tuple[list[dict[str, object]], list[dict[str, object]], set[tuple[str, str]], set[tuple[str, str]]]:
+        receipts: list[dict[str, object]] = []
+        for reference in sorted(target_refs):
+            owner, reference_path = reference
+            owner_projection = owners[owner]
+            outputs = owner_projection["reference_outputs"][reference_path]
+            receipts.append(
+                {
+                    "reference": list(reference),
+                    "required_outputs": list(outputs),
+                }
+            )
+        built_stages: list[dict[str, object]] = []
+        carried_all: set[tuple[str, str]] = set()
+        loaded_all: set[tuple[str, str]] = set()
+        if not target_components:
+            built_stages.append(
+                {
+                    "stage": 0,
+                    "loaded_references": [],
+                    "carried_predecessors": [],
+                    "required_output_receipts": [],
+                }
+            )
+        for stage_index, component in enumerate(target_components):
+            loaded = sorted(component)
+            carried = sorted(target_comp_predecessors.get(component, set()) - set(loaded))
+            stage_receipts = [
+                receipt
+                for receipt in receipts
+                if tuple(receipt["reference"]) in component
+            ]
+            loaded_all.update(loaded)
+            carried_all.update(carried)
+            built_stages.append(
+                {
+                    "stage": stage_index,
+                    "loaded_references": [list(reference) for reference in loaded],
+                    "carried_predecessors": [list(reference) for reference in carried],
+                    "required_output_receipts": stage_receipts,
+                }
+            )
+        return receipts, built_stages, loaded_all, carried_all
+
+    def failed(
+        failure_id: str,
+        *,
+        prerequisite_mode: str = "blocked",
+        blocked_refs: list[tuple[str, str]] | None = None,
+        blocked_details: list[dict[str, object]] | None = None,
+        unblocked_refs: list[tuple[str, str]] | None = None,
+        unblocked_stages: list[dict[str, object]] | None = None,
+    ) -> dict[str, object]:
+        actual_blocked = selected if blocked_refs is None else blocked_refs
+        actual_unblocked = [] if unblocked_refs is None else unblocked_refs
         return {
             **decision,
             "reachable": False,
             "failure_id": failure_id,
             "profile": profile,
             "selection_owner": selection_owner,
+            "prerequisite_mode": prerequisite_mode,
             "stages": [],
             "selected_union": [list(reference) for reference in selected],
             "loaded_union": [],
             "carried_predecessors": [],
             "required_output_receipts": [],
             "carrier_validated": False,
+            "blocked_references": [list(reference) for reference in actual_blocked],
+            "blocked_details": list(blocked_details or []),
+            "unblocked_references": [list(reference) for reference in actual_unblocked],
+            "unblocked_stages": list(unblocked_stages or []),
         }
+
+    expected_owner_by_path_profile = {
+        ("direct", "task-agent"): "main-control-agent",
+        ("direct", "review-agent"): "main-control-agent",
+        ("analyzed", "analysis-agent"): "main-control-agent",
+        ("analyzed", "task-agent"): "engineering-brief",
+        ("analyzed", "review-agent"): "engineering-brief",
+    }
+    expected_owner = expected_owner_by_path_profile.get((path, profile))
+    if expected_owner != selection_owner:
+        return failed("context-selection-owner-path-mismatch")
+
+    # Enforce role authorization (`required_by`): forbid Task/Review from
+    # directly reading analysis-agent-only decision pages.
+    unauthorized_role_refs: list[tuple[str, str]] = []
+    authorized_role_refs: list[tuple[str, str]] = []
+    analysis_only_decision_paths: set[str] = set()
+    for owner_name, owner_proj in owners.items():
+        if not isinstance(owner_proj, dict):
+            continue
+        owner_roles = owner_proj.get("reference_roles", {})
+        if isinstance(owner_roles, dict):
+            for ref_p, ref_roles in owner_roles.items():
+                if isinstance(ref_roles, list) and ref_roles == ["analysis-agent"]:
+                    analysis_only_decision_paths.add(f"{owner_name}/{ref_p}")
+                    analysis_only_decision_paths.add(f"references/layer3/{owner_name}/{ref_p}")
+    for reference in selected:
+        owner, reference_path = reference
+        owner_projection = owners.get(owner, {})
+        ref_roles = (
+            owner_projection.get("reference_roles", {}).get(reference_path, [])
+            if isinstance(owner_projection, dict)
+            else []
+        )
+        if profile not in ref_roles:
+            unauthorized_role_refs.append(reference)
+        else:
+            authorized_role_refs.append(reference)
+    if unauthorized_role_refs:
+        return failed(
+            "context-reference-role-unauthorized",
+            blocked_refs=unauthorized_role_refs,
+            blocked_details=[
+                {
+                    "reference": list(ref),
+                    "reason": "context-reference-role-unauthorized",
+                }
+                for ref in unauthorized_role_refs
+            ],
+            unblocked_refs=authorized_role_refs,
+        )
 
     must_neighbors: dict[tuple[str, str], set[tuple[str, str]]] = {
         reference: set() for reference in selected
@@ -6003,12 +6121,16 @@ def reference_context_staged_plan(
     externally_carried: dict[
         tuple[str, str], set[tuple[str, str]]
     ] = {}
+    required_external_edges: dict[
+        tuple[str, str], list[tuple[tuple[str, str], str]]
+    ] = {}
     for successor in selected:
         rule = rule_for(successor)
         if rule is None:
             continue
         for sequence in rule["sequenced_after"]:
             predecessor = reference_from_qualified(sequence["reference"])
+            req_output = str(sequence["required_output"])
             if predecessor in selected_set:
                 sequence_edges.append((predecessor, successor))
             elif profile in {"task-agent", "review-agent"} and selection_owner in {
@@ -6016,11 +6138,175 @@ def reference_context_staged_plan(
                 "main-control-agent",
             }:
                 externally_carried.setdefault(successor, set()).add(predecessor)
+                required_external_edges.setdefault(successor, []).append(
+                    (predecessor, req_output)
+                )
 
     sequencing_enabled = bool(sequence_edges or externally_carried)
     carrier_validated = False
+    prerequisite_mode = "independent"
+
+    def _validate_prior_items(
+        items: object,
+        *,
+        allowed_source_kinds: set[str],
+        require_task_id: bool,
+    ) -> tuple[
+        dict[tuple[tuple[str, str], str], list[dict[str, object]]],
+        set[tuple[tuple[str, str], str]],
+        set[str],
+    ]:
+        satisfied: dict[tuple[tuple[str, str], str], list[dict[str, object]]] = {}
+        conflicted: set[tuple[tuple[str, str], str]] = set()
+        used_modes: set[str] = set()
+        if not isinstance(items, list) or not items:
+            return satisfied, conflicted, used_modes
+        required_target_scope = (
+            _scope_values(target_scope) if target_scope is not None else None
+        )
+        if target_scope is not None and required_target_scope is None:
+            return satisfied, conflicted, used_modes
+        outputs_by_edge: dict[tuple[tuple[str, str], str], set[str]] = {}
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            source_kind = item.get("source_kind")
+            if source_kind not in allowed_source_kinds:
+                continue
+            if source_kind == "delegated-analysis" and item.get("delegated_by") != "analysis-agent":
+                continue
+            if item.get("is_change_under_review") is not False:
+                continue
+            if item.get("current") is not True:
+                continue
+            source_value = item.get("source")
+            if not isinstance(source_value, str) or not source_value.strip():
+                continue
+            normalized_source = source_value.strip().replace("\\", "/")
+            if any(
+                normalized_source == blocked_path
+                or normalized_source.endswith("/" + blocked_path)
+                for blocked_path in analysis_only_decision_paths
+            ):
+                continue
+            item_task_id = item.get("task_id")
+            if require_task_id or task_id is not None or item_task_id is not None:
+                if (
+                    not isinstance(task_id, str)
+                    or not task_id.strip()
+                    or not isinstance(item_task_id, str)
+                    or not item_task_id.strip()
+                    or item_task_id != task_id
+                ):
+                    continue
+            if profile == "review-agent" and not (
+                review_fresh is True and item.get("review_fresh") is True
+            ):
+                continue
+            raw_ref = item.get("reference")
+            if raw_ref is None:
+                continue
+            if isinstance(raw_ref, str):
+                try:
+                    parsed_ref = reference_from_qualified(raw_ref)
+                except ValidationProblem:
+                    continue
+            elif (
+                isinstance(raw_ref, (list, tuple))
+                and len(raw_ref) == 2
+                and all(isinstance(part, str) and part.strip() for part in raw_ref)
+            ):
+                parsed_ref = (raw_ref[0], raw_ref[1])
+            else:
+                continue
+            req_output = item.get("required_output")
+            if not isinstance(req_output, str) or not req_output.strip():
+                continue
+            normalized_output = _nonempty_output(item.get("output"))
+            if normalized_output is None:
+                continue
+            item_scope = _scope_values(item.get("coverage_scope"))
+            if item_scope is None:
+                continue
+            if required_target_scope is not None and not (required_target_scope <= item_scope):
+                continue
+            edge_key = (parsed_ref, req_output.strip())
+            if item.get("status") == "conflicting" or item.get("conflicts") is True:
+                conflicted.add(edge_key)
+                continue
+            seen_outputs = outputs_by_edge.setdefault(edge_key, set())
+            seen_outputs.add(normalized_output)
+            if len(seen_outputs) > 1:
+                conflicted.add(edge_key)
+                continue
+            satisfied.setdefault(edge_key, []).append(item)
+            used_modes.add(
+                "delegated-analysis" if source_kind == "delegated-analysis" else "direct"
+            )
+        for edge_key in conflicted:
+            satisfied.pop(edge_key, None)
+        return satisfied, conflicted, used_modes
+
+    def _compute_ordered_components(
+        subset_refs: list[tuple[str, str]],
+    ) -> tuple[
+        list[frozenset[tuple[str, str]]],
+        dict[frozenset[tuple[str, str]], set[tuple[str, str]]],
+    ] | None:
+        subset_set = set(subset_refs)
+        sub_components = [
+            comp for comp in components if comp <= subset_set
+        ]
+        comp_successors: dict[
+            frozenset[tuple[str, str]], set[frozenset[tuple[str, str]]]
+        ] = {}
+        comp_predecessors: dict[
+            frozenset[tuple[str, str]], set[tuple[str, str]]
+        ] = {comp: set() for comp in sub_components}
+        sub_indegree = {comp: 0 for comp in sub_components}
+        for predecessor, successor in sequence_edges:
+            if predecessor not in subset_set or successor not in subset_set:
+                continue
+            predecessor_component = component_by_reference[predecessor]
+            successor_component = component_by_reference[successor]
+            if predecessor_component == successor_component:
+                return None
+            successors = comp_successors.setdefault(predecessor_component, set())
+            if successor_component not in successors:
+                successors.add(successor_component)
+                sub_indegree[successor_component] += 1
+            comp_predecessors[successor_component].add(predecessor)
+        for successor, predecessors in externally_carried.items():
+            if successor in subset_set:
+                comp_predecessors[component_by_reference[successor]].update(
+                    predecessors
+                )
+        sub_frontier = sorted(
+            (comp for comp, degree in sub_indegree.items() if degree == 0),
+            key=lambda comp: tuple(sorted(comp)),
+        )
+        ordered: list[frozenset[tuple[str, str]]] = []
+        while sub_frontier:
+            comp = sub_frontier.pop(0)
+            ordered.append(comp)
+            for succ_comp in sorted(
+                comp_successors.get(comp, set()),
+                key=lambda item: tuple(sorted(item)),
+            ):
+                sub_indegree[succ_comp] -= 1
+                if sub_indegree[succ_comp] == 0:
+                    sub_frontier.append(succ_comp)
+                    sub_frontier.sort(key=lambda item: tuple(sorted(item)))
+        if len(ordered) != len(sub_components):
+            raise ValidationProblem("staged Reference component graph is cyclic")
+        return ordered, comp_predecessors
+
     if sequencing_enabled:
+        dependent_refs = {
+            successor for successor in required_external_edges
+        } | {successor for _pred, successor in sequence_edges}
         if selection_owner == "engineering-brief":
+            prerequisite_mode = "existing-brief"
             expected_fields = authority.get("carrier_fields", {}).get(profile, {}).get(
                 selection_owner
             )
@@ -6040,143 +6326,153 @@ def reference_context_staged_plan(
                 and task_binding_valid
                 and (profile != "review-agent" or review_fresh is True)
             )
+            blocked_refs: list[tuple[str, str]] = []
+            blocked_details: list[dict[str, object]] = []
+            failure_reason = "context-reference-carrier-stale"
             if not carrier_validated:
-                return failed("context-reference-carrier-stale")
+                for ref in selected:
+                    if ref in dependent_refs:
+                        blocked_refs.append(ref)
+                        blocked_details.append(
+                            {
+                                "reference": list(ref),
+                                "reason": "context-reference-carrier-stale",
+                            }
+                        )
+            elif prior_results is not None:
+                satisfied, conflicted, _used = _validate_prior_items(
+                    prior_results,
+                    allowed_source_kinds={
+                        "accepted-brief",
+                        "explicit-requirement",
+                        "accepted-contract",
+                        "code-and-tests",
+                        "delegated-analysis",
+                    },
+                    require_task_id=task_id is not None,
+                )
+                for ref in selected:
+                    edges = required_external_edges.get(ref, [])
+                    if not edges:
+                        continue
+                    if any(edge in conflicted for edge in edges):
+                        blocked_refs.append(ref)
+                        blocked_details.append(
+                            {
+                                "reference": list(ref),
+                                "reason": "context-prior-decision-conflict",
+                            }
+                        )
+                        failure_reason = "context-prior-decision-conflict"
+                    elif not all(edge in satisfied for edge in edges):
+                        blocked_refs.append(ref)
+                        blocked_details.append(
+                            {
+                                "reference": list(ref),
+                                "reason": "context-reference-carrier-stale",
+                                "missing_prerequisites": [
+                                    {"reference": list(pred), "required_output": req_out}
+                                    for pred, req_out in edges
+                                    if (pred, req_out) not in satisfied
+                                ],
+                            }
+                        )
+            if blocked_refs:
+                blocked_set = set(blocked_refs)
+                unblocked_refs = [ref for ref in selected if ref not in blocked_set]
+                unblocked_stages: list[dict[str, object]] = []
+                if unblocked_refs:
+                    ordered_unblocked = _compute_ordered_components(unblocked_refs)
+                    if ordered_unblocked is not None:
+                        _r, unblocked_stages, _lu, _cu = _build_receipts_and_stages(
+                            unblocked_refs,
+                            ordered_unblocked[0],
+                            ordered_unblocked[1],
+                        )
+                return failed(
+                    failure_reason,
+                    prerequisite_mode="existing-brief",
+                    blocked_refs=blocked_refs,
+                    blocked_details=blocked_details,
+                    unblocked_refs=unblocked_refs,
+                    unblocked_stages=unblocked_stages,
+                )
         else:
-            valid_source_kinds = {
-                "accepted-brief",
-                "explicit-requirement",
-                "accepted-contract",
-                "code-and-tests",
-            }
-            needed_predecessors = {
-                predecessor
-                for predecessors in externally_carried.values()
-                for predecessor in predecessors
-            }
-            if not isinstance(prior_results, list) or not prior_results:
-                return failed("context-prior-decision-missing")
-            covered_predecessors: set[tuple[str, str]] = set()
-            for item in prior_results:
-                if not isinstance(item, dict):
-                    return failed("context-prior-decision-missing")
-                if item.get("source_kind") not in valid_source_kinds:
-                    return failed("context-prior-decision-missing")
-                if item.get("is_change_under_review") is not False:
-                    return failed("context-prior-decision-missing")
-                if item.get("current", True) is not True:
-                    return failed("context-prior-decision-missing")
-                item_task_id = item.get("task_id")
-                if task_id is not None or item_task_id is not None:
-                    if (
-                        not isinstance(task_id, str)
-                        or not task_id.strip()
-                        or item_task_id != task_id
-                    ):
-                        return failed("context-prior-decision-missing")
-                if profile == "review-agent" and not (
-                    review_fresh is True or item.get("review_fresh") is True
-                ):
-                    return failed("context-prior-decision-missing")
-                raw_ref = item.get("reference")
-                if raw_ref is None:
-                    covered_predecessors.update(needed_predecessors)
-                elif isinstance(raw_ref, str):
-                    covered_predecessors.add(reference_from_qualified(raw_ref))
-                elif (
-                    isinstance(raw_ref, (list, tuple))
-                    and len(raw_ref) == 2
-                    and all(isinstance(part, str) for part in raw_ref)
-                ):
-                    covered_predecessors.add((raw_ref[0], raw_ref[1]))
-                else:
-                    return failed("context-prior-decision-missing")
-            if not needed_predecessors <= covered_predecessors:
-                return failed("context-prior-decision-missing")
+            satisfied, conflicted, used_modes = _validate_prior_items(
+                prior_results,
+                allowed_source_kinds={
+                    "explicit-requirement",
+                    "accepted-contract",
+                    "code-and-tests",
+                    "delegated-analysis",
+                },
+                require_task_id=True,
+            )
+            blocked_refs = []
+            blocked_details = []
+            has_conflict = False
+            for ref in selected:
+                edges = required_external_edges.get(ref, [])
+                if not edges:
+                    continue
+                if any(edge in conflicted for edge in edges):
+                    has_conflict = True
+                    blocked_refs.append(ref)
+                    blocked_details.append(
+                        {
+                            "reference": list(ref),
+                            "reason": "context-prior-decision-conflict",
+                        }
+                    )
+                elif not all(edge in satisfied for edge in edges):
+                    blocked_refs.append(ref)
+                    blocked_details.append(
+                        {
+                            "reference": list(ref),
+                            "reason": "context-prior-decision-missing",
+                            "missing_prerequisites": [
+                                {"reference": list(pred), "required_output": req_out}
+                                for pred, req_out in edges
+                                if (pred, req_out) not in satisfied
+                            ],
+                        }
+                    )
+            prerequisite_mode = (
+                "delegated-analysis"
+                if used_modes == {"delegated-analysis"}
+                else ("direct+delegated-analysis" if "delegated-analysis" in used_modes else "direct")
+            )
+            if blocked_refs:
+                blocked_set = set(blocked_refs)
+                unblocked_refs = [ref for ref in selected if ref not in blocked_set]
+                unblocked_stages = []
+                if unblocked_refs:
+                    ordered_unblocked = _compute_ordered_components(unblocked_refs)
+                    if ordered_unblocked is not None:
+                        _r, unblocked_stages, _lu, _cu = _build_receipts_and_stages(
+                            unblocked_refs,
+                            ordered_unblocked[0],
+                            ordered_unblocked[1],
+                        )
+                return failed(
+                    "context-prior-decision-conflict"
+                    if has_conflict
+                    else "context-prior-decision-missing",
+                    prerequisite_mode=prerequisite_mode,
+                    blocked_refs=blocked_refs,
+                    blocked_details=blocked_details,
+                    unblocked_refs=unblocked_refs,
+                    unblocked_stages=unblocked_stages,
+                )
             carrier_validated = True
 
-    component_successors: dict[
-        frozenset[tuple[str, str]], set[frozenset[tuple[str, str]]]
-    ] = {}
-    component_predecessors: dict[
-        frozenset[tuple[str, str]], set[tuple[str, str]]
-    ] = {component: set() for component in components}
-    indegree = {component: 0 for component in components}
-    for predecessor, successor in sequence_edges:
-        predecessor_component = component_by_reference[predecessor]
-        successor_component = component_by_reference[successor]
-        if predecessor_component == successor_component:
-            return failed("context-reference-simultaneity-unauthorized")
-        successors = component_successors.setdefault(predecessor_component, set())
-        if successor_component not in successors:
-            successors.add(successor_component)
-            indegree[successor_component] += 1
-        component_predecessors[successor_component].add(predecessor)
-    for successor, predecessors in externally_carried.items():
-        component_predecessors[component_by_reference[successor]].update(
-            predecessors
-        )
-    frontier = sorted(
-        (component for component, degree in indegree.items() if degree == 0),
-        key=lambda component: tuple(sorted(component)),
+    ordered_result = _compute_ordered_components(selected)
+    if ordered_result is None:
+        return failed("context-reference-simultaneity-unauthorized")
+    ordered_components, component_predecessors = ordered_result
+    required_output_receipts, stages, loaded_union, carried_union = (
+        _build_receipts_and_stages(selected, ordered_components, component_predecessors)
     )
-    ordered_components: list[frozenset[tuple[str, str]]] = []
-    while frontier:
-        component = frontier.pop(0)
-        ordered_components.append(component)
-        for successor_component in sorted(
-            component_successors.get(component, set()),
-            key=lambda item: tuple(sorted(item)),
-        ):
-            indegree[successor_component] -= 1
-            if indegree[successor_component] == 0:
-                frontier.append(successor_component)
-                frontier.sort(key=lambda item: tuple(sorted(item)))
-    if len(ordered_components) != len(components):
-        raise ValidationProblem("staged Reference component graph is cyclic")
-
-    required_output_receipts: list[dict[str, object]] = []
-    for reference in sorted(selected):
-        owner, reference_path = reference
-        owner_projection = owners[owner]
-        outputs = owner_projection["reference_outputs"][reference_path]
-        required_output_receipts.append(
-            {
-                "reference": list(reference),
-                "required_outputs": list(outputs),
-            }
-        )
-
-    stages: list[dict[str, object]] = []
-    carried_union: set[tuple[str, str]] = set()
-    loaded_union: set[tuple[str, str]] = set()
-    if not ordered_components:
-        stages.append(
-            {
-                "stage": 0,
-                "loaded_references": [],
-                "carried_predecessors": [],
-                "required_output_receipts": [],
-            }
-        )
-    for stage_index, component in enumerate(ordered_components):
-        loaded = sorted(component)
-        carried = sorted(component_predecessors[component] - set(loaded))
-        stage_receipts = [
-            receipt
-            for receipt in required_output_receipts
-            if tuple(receipt["reference"]) in component
-        ]
-        loaded_union.update(loaded)
-        carried_union.update(carried)
-        stages.append(
-            {
-                "stage": stage_index,
-                "loaded_references": [list(reference) for reference in loaded],
-                "carried_predecessors": [list(reference) for reference in carried],
-                "required_output_receipts": stage_receipts,
-            }
-        )
     if loaded_union != selected_set:
         raise ValidationProblem(
             "staged Reference plan dropped selected obligations"
@@ -6185,6 +6481,7 @@ def reference_context_staged_plan(
         **decision,
         "profile": profile,
         "selection_owner": selection_owner,
+        "prerequisite_mode": prerequisite_mode,
         "stages": stages,
         "selected_union": [list(reference) for reference in selected],
         "loaded_union": [list(reference) for reference in sorted(loaded_union)],
@@ -6193,6 +6490,10 @@ def reference_context_staged_plan(
         ],
         "required_output_receipts": required_output_receipts,
         "carrier_validated": carrier_validated,
+        "blocked_references": [],
+        "blocked_details": [],
+        "unblocked_references": [list(reference) for reference in selected],
+        "unblocked_stages": stages,
     }
 
 
@@ -6212,6 +6513,51 @@ def validate_main_execution(main_execution: object, *, route_contract=None) -> l
 def validate_main_assignment(main_assignment: object, *, route_contract=None) -> list[str]:
     """The same small assignment identifies implementation, analysis and review."""
     return validate_main_execution(main_assignment, route_contract=route_contract)
+
+
+@lru_cache(maxsize=4)
+def _cached_route_selector_authority_by_text(
+    root_str: str,
+    foundation_text: str,
+    professional_text: str,
+    domain_text: str,
+) -> dict[str, Any]:
+    root_path = Path(root_str)
+    return layer3_selector_authority(
+        load_yaml_text(
+            foundation_text,
+            root_path / "src" / "registry" / "foundation-skills.yaml",
+        ),
+        load_yaml_text(
+            professional_text,
+            root_path / "src" / "registry" / "professional-skills.yaml",
+        ),
+        load_yaml_text(
+            domain_text,
+            root_path / "src" / "registry" / "domain-skills.yaml",
+        ),
+        context="route decision typed Layer 3 authorization",
+    )
+
+
+def _live_route_selector_authority(root: Path = ROOT) -> dict[str, Any]:
+    registry_root = root / "src" / "registry"
+    if (
+        load_yaml_file is not _DEFAULT_LOAD_YAML_FILE
+        or load_yaml_text is not _DEFAULT_LOAD_YAML_TEXT
+    ):
+        return layer3_selector_authority(
+            load_yaml_file(registry_root / "foundation-skills.yaml"),
+            load_yaml_file(registry_root / "professional-skills.yaml"),
+            load_yaml_file(registry_root / "domain-skills.yaml"),
+            context="route decision typed Layer 3 authorization",
+        )
+    return _cached_route_selector_authority_by_text(
+        str(root.resolve()),
+        (registry_root / "foundation-skills.yaml").read_text(encoding="utf-8"),
+        (registry_root / "professional-skills.yaml").read_text(encoding="utf-8"),
+        (registry_root / "domain-skills.yaml").read_text(encoding="utf-8"),
+    )
 
 
 def validate_route_decision(
@@ -6417,18 +6763,7 @@ def validate_route_decision(
             )
         if valid_primary and valid_start_profile and not unknown_layer3:
             try:
-                selector_authority = layer3_selector_authority(
-                    load_yaml_file(
-                        ROOT / "src" / "registry" / "foundation-skills.yaml"
-                    ),
-                    load_yaml_file(
-                        ROOT / "src" / "registry" / "professional-skills.yaml"
-                    ),
-                    load_yaml_file(
-                        ROOT / "src" / "registry" / "domain-skills.yaml"
-                    ),
-                    context="route decision typed Layer 3 authorization",
-                )
+                selector_authority = _live_route_selector_authority(ROOT)
                 layer3_selector_runtime_projection(
                     selector_authority,
                     professional_skill=primary_skill,
@@ -9784,6 +10119,610 @@ def layer3_selector_validate_exact_selection(
     return list(exact_layer3)
 
 
+ALLOWED_MODES_BY_PRIMARY: dict[str, frozenset[str]] = {
+    "engineering-change-analysis": frozenset(
+        {
+            "source-backed-answer",
+            "diagnosis-only",
+            "implementation-preparation",
+            "technical-investigation",
+        }
+    ),
+    "ai-code-review-refactor": frozenset({"diff-review", "snapshot-audit"}),
+}
+DIFF_ONLY_REVIEW_REFERENCES: frozenset[str] = frozenset(
+    {
+        "references/checklist.md",
+        "references/review-output-and-gates.md",
+    }
+)
+_RUNTIME_LAYER3_REF_RE = re.compile(
+    r"^references/layer3/([a-z0-9-]+)/references/([a-z0-9][a-z0-9.-]*\.md)$"
+)
+_PRIMARY_LOCAL_REF_RE = re.compile(
+    r"^references/([a-z0-9][a-z0-9.-]*\.md)$"
+)
+_QUALIFIED_REF_RE = re.compile(
+    r"^([a-z0-9-]+)[:/]references/([a-z0-9][a-z0-9.-]*\.md)$"
+)
+
+
+def canonicalize_handoff_reference_path(
+    raw_value: object,
+    *,
+    professional_skill: str,
+    allowed_layer3: Iterable[str],
+    expected_owner: str | None = None,
+    allow_qualified: bool = False,
+    label: str = "reference",
+) -> tuple[str, str, str]:
+    """Validate safety, ownership, and canonical form of one Reference path.
+
+    Returns ``(owner_skill, local_path, runtime_path)`` and forbids indexes,
+    escapes, non-canonical segments, and bare Layer 3 paths.
+    """
+
+    if (
+        not isinstance(raw_value, str)
+        or not raw_value
+        or raw_value != raw_value.strip()
+        or "\\" in raw_value
+        or "//" in raw_value
+        or raw_value.startswith("/")
+    ):
+        raise ValidationProblem(f"{label} must be a safe canonical relative path")
+    posix = PurePosixPath(raw_value)
+    if (
+        posix.is_absolute()
+        or any(part in {"", ".", ".."} for part in posix.parts)
+        or posix.name in {"index.md", "catalog.md"}
+    ):
+        raise ValidationProblem(
+            f"{label} cannot escape or name an index or catalog file"
+        )
+    allowed_l3_set = set(allowed_layer3)
+    nested_match = _RUNTIME_LAYER3_REF_RE.fullmatch(raw_value)
+    if nested_match is not None:
+        owner, filename = nested_match.group(1), nested_match.group(2)
+        if owner not in allowed_l3_set:
+            raise ValidationProblem(f"{label} owner {owner!r} was not selected")
+        if expected_owner is not None and owner != expected_owner:
+            raise ValidationProblem(
+                f"{label} owner {owner!r} does not match expected owner {expected_owner!r}"
+            )
+        local_path = f"references/{filename}"
+        return owner, local_path, raw_value
+    primary_match = _PRIMARY_LOCAL_REF_RE.fullmatch(raw_value)
+    if primary_match is not None:
+        if expected_owner is not None and expected_owner != professional_skill:
+            raise ValidationProblem(
+                f"{label} uses bare Primary path {raw_value!r} for Layer 3 owner {expected_owner!r}"
+            )
+        return professional_skill, raw_value, raw_value
+    if allow_qualified:
+        qualified_match = _QUALIFIED_REF_RE.fullmatch(raw_value)
+        if qualified_match is not None:
+            owner, filename = qualified_match.group(1), qualified_match.group(2)
+            if owner != professional_skill and owner not in allowed_l3_set:
+                raise ValidationProblem(
+                    f"{label} owner {owner!r} is not authorized or selected"
+                )
+            if expected_owner is not None and owner != expected_owner:
+                raise ValidationProblem(
+                    f"{label} owner {owner!r} does not match expected owner {expected_owner!r}"
+                )
+            local_path = f"references/{filename}"
+            runtime_path = (
+                local_path
+                if owner == professional_skill
+                else f"references/layer3/{owner}/{local_path}"
+            )
+            return owner, local_path, runtime_path
+    raise ValidationProblem(
+        f"{label} must name one exact canonical Reference path: {raw_value!r}"
+    )
+
+
+def _load_handoff_registry_rows_and_authority(
+    root: Path = ROOT,
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    prof = load_yaml_file(root / "src/registry/professional-skills.yaml")
+    found = load_yaml_file(root / "src/registry/foundation-skills.yaml")
+    dom = load_yaml_file(root / "src/registry/domain-skills.yaml")
+    rows = {
+        row["name"]: row
+        for doc, key in (
+            (prof, "professional_skills"),
+            (found, "foundation_skills"),
+            (dom, "domain_skills"),
+        )
+        for row in doc.get(key, [])
+        if isinstance(row, dict) and isinstance(row.get("name"), str)
+    }
+    ctx_authority = reference_context_admissibility_authority(prof, found, dom)
+    return rows, ctx_authority
+
+
+def resolve_handoff_reference_contract(
+    *,
+    primary_skill: str,
+    profile: str,
+    layer3_skills: object,
+    professional_references: object,
+    layer3_references: object,
+    layer3_references_by_owner: object = None,
+    mode: object = None,
+    purpose: object = None,
+    goal: object = None,
+    asset_paths: object = None,
+    require_asset_paths_for_routing_read: bool = False,
+    has_write_scope: bool = False,
+    write_scope: object = None,
+    has_write_targets: bool = False,
+    write_targets: object = None,
+    has_validation: bool = False,
+    validation: object = None,
+    brief: object = None,
+    authorized_layer3: Iterable[str],
+    rows_by_name: dict[str, dict[str, Any]] | None = None,
+    context_authority: dict[str, Any] | None = None,
+    root: Path = ROOT,
+    check_files_exist: bool = True,
+    allow_qualified_paths: bool = False,
+) -> dict[str, Any]:
+    """Unify tri-state Layer 3/Reference resolution, modes, and read-only checks.
+
+    Shared by projection (``validation_utils.py``), fixture capsule rendering
+    (``fixture_capsule_contract.py``), and budget evaluation
+    (``eval-rendered-context-budget.py``).
+    """
+
+    if rows_by_name is None or context_authority is None:
+        loaded_rows, loaded_ctx = _load_handoff_registry_rows_and_authority(root)
+        if rows_by_name is None:
+            rows_by_name = loaded_rows
+        if context_authority is None:
+            context_authority = loaded_ctx
+
+    if profile in {"analysis-agent", "review-agent"}:
+        if (has_write_scope and write_scope is not None) or write_scope:
+            raise ValidationProblem(
+                f"{profile} assignment must not carry write_scope"
+            )
+        if (has_write_targets and write_targets is not None) or write_targets:
+            raise ValidationProblem(
+                f"{profile} assignment must not carry write_targets"
+            )
+        if (has_validation and validation is not None) or validation:
+            raise ValidationProblem(
+                f"{profile} assignment must not carry post-edit validation instructions"
+            )
+        if mode == "implementation":
+            raise ValidationProblem(
+                f"{profile} assignment must not use implementation mode"
+            )
+
+    authorized_set = set(authorized_layer3)
+    layer3_unresolved = layer3_skills is None
+    if not layer3_unresolved:
+        if (
+            not isinstance(layer3_skills, list)
+            or not all(isinstance(item, str) and item for item in layer3_skills)
+            or len(set(layer3_skills)) != len(layer3_skills)
+        ):
+            raise ValidationProblem(
+                "Layer 3 selection must contain an ordered list of unique Skills"
+            )
+        if any(name not in authorized_set for name in layer3_skills):
+            raise ValidationProblem(
+                "Layer 3 selection is not authorized for the Primary Professional"
+            )
+        if any(
+            name in rows_by_name and profile not in rows_by_name[name].get("role_support", [])
+            for name in layer3_skills
+        ):
+            raise ValidationProblem(
+                "Layer 3 selection is not authorized for this Profile"
+            )
+        selected_layer3 = list(layer3_skills)
+        layer3_state = "specified" if selected_layer3 else "empty"
+    else:
+        selected_layer3 = []
+        layer3_state = "unresolved"
+        if layer3_references is not None or layer3_references_by_owner is not None:
+            raise ValidationProblem(
+                "layer3_references cannot be exact while layer3_skills is unresolved"
+            )
+
+    is_routing_asset_read = False
+    if purpose == "routing-asset-read":
+        if (
+            profile != "analysis-agent"
+            or primary_skill != "engineering-change-analysis"
+            or layer3_unresolved
+            or selected_layer3 != []
+            or mode is not None
+        ):
+            raise ValidationProblem(
+                "routing-asset-read requires analysis-agent on engineering-change-analysis "
+                "with empty layer3_skills and no business mode"
+            )
+        if require_asset_paths_for_routing_read:
+            if (
+                not isinstance(asset_paths, list)
+                or not asset_paths
+                or not all(
+                    isinstance(item, str)
+                    and bool(item.strip())
+                    and "\\" not in item
+                    and not PurePosixPath(item).is_absolute()
+                    and ".." not in PurePosixPath(item).parts
+                    for item in asset_paths
+                )
+            ):
+                raise ValidationProblem(
+                    "routing-asset-read requires non-empty safe relative asset_paths"
+                )
+        is_routing_asset_read = True
+
+    if mode is not None:
+        if not isinstance(mode, str) or not mode.strip():
+            raise ValidationProblem("mode must be non-empty text when provided")
+        allowed_modes = ALLOWED_MODES_BY_PRIMARY.get(primary_skill)
+        if allowed_modes is not None and mode not in allowed_modes:
+            raise ValidationProblem(
+                f"mode {mode!r} is not valid for {primary_skill}; allowed={sorted(allowed_modes)}"
+            )
+
+    if professional_references is not None and (
+        not isinstance(professional_references, list)
+        or not all(isinstance(value, str) for value in professional_references)
+        or len(professional_references) != len(set(professional_references))
+    ):
+        raise ValidationProblem(
+            "professional_references must be unresolved or an ordered unique list"
+        )
+    if layer3_references is not None and (
+        not isinstance(layer3_references, list)
+        or not all(isinstance(value, str) for value in layer3_references)
+        or len(layer3_references) != len(set(layer3_references))
+    ):
+        raise ValidationProblem(
+            "layer3_references must be unresolved or an ordered unique list"
+        )
+    if layer3_references_by_owner is not None:
+        if not isinstance(layer3_references_by_owner, dict):
+            raise ValidationProblem(
+                "layer3_references_by_owner must be a mapping from selected Layer 3 owner to list or null"
+            )
+        for owner_key, owner_vals in layer3_references_by_owner.items():
+            if not isinstance(owner_key, str) or owner_key not in selected_layer3:
+                raise ValidationProblem(
+                    f"layer3_references_by_owner names unselected owner {owner_key!r}"
+                )
+            if owner_vals is not None and (
+                not isinstance(owner_vals, list)
+                or not all(isinstance(v, str) for v in owner_vals)
+                or len(owner_vals) != len(set(owner_vals))
+            ):
+                raise ValidationProblem(
+                    f"layer3_references_by_owner[{owner_key!r}] must be null or an ordered unique list"
+                )
+
+    def _validate_entry(owner: str, local_path: str, label: str) -> dict[str, Any]:
+        owner_row = rows_by_name.get(owner)
+        if not isinstance(owner_row, dict):
+            raise ValidationProblem(f"{label} names unknown owner {owner!r}")
+        entry = next(
+            (
+                item
+                for item in owner_row.get("reference_index", [])
+                if isinstance(item, dict) and item.get("path") == local_path
+            ),
+            None,
+        )
+        if (
+            not entry
+            or entry.get("type") == "index"
+            or profile not in entry.get("required_by", [])
+        ):
+            raise ValidationProblem(
+                f"{label} must be current and authorized for this Profile"
+            )
+        if check_files_exist:
+            physical = root / owner_row["path"] / local_path
+            if physical.is_symlink() or not physical.is_file():
+                raise ValidationProblem(
+                    f"{label} must be current and authorized for this Profile"
+                )
+        return entry
+
+    prof_canonical: list[tuple[str, str, str]] = []
+    seen_canonical_pairs: set[tuple[str, str]] = set()
+    mode_contract_paths: list[str] = []
+    if professional_references is None:
+        primary_reference_state = "unresolved"
+    else:
+        for raw_path in professional_references:
+            owner, local_path, runtime_path = canonicalize_handoff_reference_path(
+                raw_path,
+                professional_skill=primary_skill,
+                allowed_layer3=selected_layer3,
+                expected_owner=primary_skill,
+                allow_qualified=allow_qualified_paths,
+                label="Professional Reference",
+            )
+            pair = (owner, local_path)
+            if pair in seen_canonical_pairs:
+                raise ValidationProblem(
+                    f"duplicate or alias Reference path for {owner}:{local_path}"
+                )
+            entry = _validate_entry(owner, local_path, "Professional Reference")
+            seen_canonical_pairs.add(pair)
+            prof_canonical.append((owner, local_path, runtime_path))
+            if entry.get("type") == "mode-contract":
+                mode_contract_paths.append(local_path)
+        primary_reference_state = "specified" if prof_canonical else "empty"
+
+    if len(mode_contract_paths) > 1:
+        raise ValidationProblem(
+            "Professional Reference list must not combine multiple mode-contract bodies"
+        )
+    if is_routing_asset_read and mode_contract_paths:
+        raise ValidationProblem(
+            "routing-asset-read must not load a mode-contract body"
+        )
+
+    resolved_mode: str | None = mode if isinstance(mode, str) else None
+    mode_unresolved = False
+    if primary_skill == "engineering-change-analysis" and not is_routing_asset_read:
+        if resolved_mode is not None:
+            if professional_references is not None:
+                required_mode_path = f"references/{resolved_mode}.md"
+                if required_mode_path not in {local for _, local, _ in prof_canonical}:
+                    raise ValidationProblem(
+                        f"exact professional_references for {primary_skill} mode {resolved_mode!r} "
+                        f"must include {required_mode_path}"
+                    )
+        else:
+            if len(mode_contract_paths) == 1:
+                resolved_mode = PurePosixPath(mode_contract_paths[0]).stem
+            else:
+                mode_unresolved = True
+    elif primary_skill == "ai-code-review-refactor":
+        prof_locals = {local for _, local, _ in prof_canonical}
+        has_snapshot_body = "references/snapshot-audit.md" in prof_locals
+        has_diff_only_body = bool(prof_locals & DIFF_ONLY_REVIEW_REFERENCES)
+        goal_is_snapshot = False
+        if isinstance(goal, str) and goal.strip():
+            goal_intent = review_request_intent(goal)
+            goal_lower = " ".join(goal.casefold().split())
+            if (
+                goal_intent["target"] == "snapshot"
+                and not goal_intent["diff_requested"]
+            ) or (
+                bool(_REVIEW_SNAPSHOT_RE.search(goal_lower))
+                and not bool(
+                    _REVIEW_DIFF_POSITIVE_RE.search(
+                        _REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", goal_lower)
+                    )
+                )
+            ):
+                goal_is_snapshot = True
+        if has_snapshot_body and has_diff_only_body:
+            raise ValidationProblem(
+                "snapshot-audit must not load diff-only review references"
+            )
+        if resolved_mode == "snapshot-audit" or (
+            resolved_mode is None and goal_is_snapshot
+        ):
+            if has_diff_only_body:
+                raise ValidationProblem(
+                    "snapshot-audit must not load diff-only review references"
+                )
+            if professional_references is not None and not has_snapshot_body:
+                raise ValidationProblem(
+                    "exact professional_references for snapshot-audit must include references/snapshot-audit.md"
+                )
+            if resolved_mode is None:
+                resolved_mode = "snapshot-audit"
+        elif resolved_mode == "diff-review":
+            if has_snapshot_body:
+                raise ValidationProblem(
+                    "diff-review must not load references/snapshot-audit.md"
+                )
+        elif resolved_mode is None:
+            if has_snapshot_body:
+                resolved_mode = "snapshot-audit"
+            elif has_diff_only_body:
+                resolved_mode = "diff-review"
+            else:
+                mode_unresolved = True
+
+    flat_l3_canonical: list[tuple[str, str, str]] = []
+    flat_l3_by_owner: dict[str, list[tuple[str, str, str]]] = {}
+    if layer3_references is not None:
+        for raw_path in layer3_references:
+            owner, local_path, runtime_path = canonicalize_handoff_reference_path(
+                raw_path,
+                professional_skill=primary_skill,
+                allowed_layer3=selected_layer3,
+                allow_qualified=allow_qualified_paths,
+                label="layer3_reference",
+            )
+            if owner == primary_skill:
+                raise ValidationProblem(
+                    "layer3_reference must name one exact nested Layer 3 Reference"
+                )
+            pair = (owner, local_path)
+            if pair in seen_canonical_pairs:
+                raise ValidationProblem(
+                    f"duplicate or alias Reference path for {owner}:{local_path}"
+                )
+            _validate_entry(owner, local_path, "nested Reference")
+            seen_canonical_pairs.add(pair)
+            item = (owner, local_path, runtime_path)
+            flat_l3_canonical.append(item)
+            flat_l3_by_owner.setdefault(owner, []).append(item)
+
+    by_owner_canonical: dict[str, list[tuple[str, str, str]] | None] = {}
+    if layer3_references_by_owner is not None:
+        for owner_key, owner_vals in layer3_references_by_owner.items():
+            if owner_vals is None:
+                by_owner_canonical[owner_key] = None
+                continue
+            parsed_owner_items: list[tuple[str, str, str]] = []
+            owner_pairs: set[tuple[str, str]] = set()
+            for raw_path in owner_vals:
+                owner, local_path, runtime_path = canonicalize_handoff_reference_path(
+                    raw_path,
+                    professional_skill=primary_skill,
+                    allowed_layer3=selected_layer3,
+                    expected_owner=owner_key,
+                    allow_qualified=allow_qualified_paths,
+                    label=f"layer3_references_by_owner[{owner_key!r}]",
+                )
+                pair = (owner, local_path)
+                if pair in owner_pairs:
+                    raise ValidationProblem(
+                        f"duplicate or alias Reference path for {owner}:{local_path}"
+                    )
+                _validate_entry(owner, local_path, "nested Reference")
+                owner_pairs.add(pair)
+                parsed_owner_items.append((owner, local_path, runtime_path))
+            by_owner_canonical[owner_key] = parsed_owner_items
+
+        if layer3_references is not None:
+            if layer3_references == []:
+                for owner_key, owner_items in by_owner_canonical.items():
+                    if owner_items != []:
+                        raise ValidationProblem(
+                            f"layer3_references=[] contradicts layer3_references_by_owner[{owner_key!r}]"
+                        )
+            else:
+                for owner_key, owner_items in by_owner_canonical.items():
+                    flat_items = flat_l3_by_owner.get(owner_key)
+                    if owner_items is None or owner_items == []:
+                        if flat_items:
+                            raise ValidationProblem(
+                                f"layer3_references contains paths for {owner_key!r} marked empty or unresolved in layer3_references_by_owner"
+                            )
+                    else:
+                        if flat_items is not None and {
+                            (o, l) for o, l, _ in flat_items
+                        } != {(o, l) for o, l, _ in owner_items}:
+                            raise ValidationProblem(
+                                f"layer3_references disagrees with layer3_references_by_owner for {owner_key!r}"
+                            )
+
+    l3_owner_states: dict[str, str] = {}
+    resolved_l3_canonical: list[tuple[str, str, str]] = list(flat_l3_canonical)
+    resolved_l3_pairs: set[tuple[str, str]] = {
+        (o, l) for o, l, _ in resolved_l3_canonical
+    }
+    for owner in selected_layer3:
+        if owner in by_owner_canonical:
+            owner_items = by_owner_canonical[owner]
+            if owner_items is None:
+                l3_owner_states[owner] = "unresolved"
+            elif owner_items == []:
+                l3_owner_states[owner] = "empty"
+            else:
+                l3_owner_states[owner] = "specified"
+                for item in owner_items:
+                    pair = (item[0], item[1])
+                    if pair not in resolved_l3_pairs:
+                        resolved_l3_pairs.add(pair)
+                        resolved_l3_canonical.append(item)
+        elif layer3_references is None:
+            l3_owner_states[owner] = "unresolved"
+        elif layer3_references == []:
+            l3_owner_states[owner] = "empty"
+        elif owner in flat_l3_by_owner:
+            l3_owner_states[owner] = "specified"
+        else:
+            l3_owner_states[owner] = "unresolved"
+
+    selected_context_refs = [
+        (owner, local_path) for owner, local_path, _ in prof_canonical
+    ] + [(owner, local_path) for owner, local_path, _ in resolved_l3_canonical]
+    if len(selected_context_refs) != len(set(selected_context_refs)):
+        raise ValidationProblem("Reference selection contains alias duplicate paths")
+    if len(selected_context_refs) > 1:
+        admissibility_path = (
+            "analyzed" if (profile == "analysis-agent" or brief) else "direct"
+        )
+        admissibility = reference_context_admissibility_decisions(
+            context_authority,
+            references=selected_context_refs,
+            path=admissibility_path,
+        )
+        if (
+            not admissibility["reachable"]
+            and admissibility.get("failure_id") == "context-reference-conflict"
+        ):
+            raise ValidationProblem(
+                "Reference selection contains declared conflicting References"
+            )
+
+    primary_mode_unresolved = (
+        primary_skill == "engineering-change-analysis"
+        and not is_routing_asset_read
+        and mode_unresolved
+    )
+    primary_unresolved = (
+        primary_reference_state == "unresolved" or primary_mode_unresolved
+    )
+    unresolved_l3_owners = [
+        owner
+        for owner in selected_layer3
+        if l3_owner_states.get(owner) == "unresolved"
+    ]
+    unresolved_reference_owners = (
+        ([primary_skill] if primary_unresolved else []) + unresolved_l3_owners
+    )
+    any_settled_l3 = any(
+        l3_owner_states.get(owner) in {"specified", "empty"}
+        for owner in selected_layer3
+    )
+    partially_unresolved_l3 = (
+        list(unresolved_l3_owners)
+        if (not layer3_unresolved and any_settled_l3 and unresolved_l3_owners)
+        else []
+    )
+    reference_selection_complete = (
+        not layer3_unresolved
+        and not unresolved_reference_owners
+        and not primary_mode_unresolved
+    )
+    return {
+        "layer3_unresolved": layer3_unresolved,
+        "layer3_state": layer3_state,
+        "selected_layer3": selected_layer3,
+        "primary_reference_state": primary_reference_state,
+        "layer3_owner_states": l3_owner_states,
+        "professional_references": (
+            None
+            if professional_references is None
+            else [runtime_path for _, _, runtime_path in prof_canonical]
+        ),
+        "layer3_references": (
+            None
+            if (layer3_references is None and layer3_references_by_owner is None)
+            else [runtime_path for _, _, runtime_path in resolved_l3_canonical]
+        ),
+        "professional_canonical": prof_canonical,
+        "layer3_canonical": resolved_l3_canonical,
+        "mode": resolved_mode,
+        "mode_unresolved": mode_unresolved,
+        "is_routing_asset_read": is_routing_asset_read,
+        "unresolved_reference_owners": unresolved_reference_owners,
+        "partially_unresolved_l3": partially_unresolved_l3,
+        "later_layer3_references_unresolved": layer3_unresolved,
+        "reference_selection_complete": reference_selection_complete,
+    }
+
+
 def layer3_selector_runtime_projection(
     authority: object,
     *,
@@ -9792,6 +10731,10 @@ def layer3_selector_runtime_projection(
     selection_owner: str,
     exact_layer3: object,
     exact_references: object = None,
+    exact_professional_references: object = None,
+    exact_layer3_references: object = None,
+    mode: str | None = None,
+    purpose: str | None = None,
 ) -> dict[str, Any]:
     """Return one owner/profile-local declarative selector projection."""
 
@@ -9872,7 +10815,7 @@ def layer3_selector_runtime_projection(
         if selected_layer3_validated is None
         else {professional_skill, *selected_layer3_validated}
     )
-    unresolved_reference_owners = (
+    visible_reference_owners = (
         {professional_skill, *authorized_layer3}
         if selected_layer3_validated is None
         else {professional_skill, *selected_layer3_validated}
@@ -9882,7 +10825,7 @@ def layer3_selector_runtime_projection(
         for record in reference_records
         if isinstance(record, dict)
         and profile in record.get("required_by", [])
-        and record.get("owner_skill") in unresolved_reference_owners
+        and record.get("owner_skill") in visible_reference_owners
     ]
     exact_role_reference_records = [
         record
@@ -9904,7 +10847,29 @@ def layer3_selector_runtime_projection(
         raise ValidationProblem(
             "runtime selector Reference projection is malformed or exposes an index"
         )
-    if exact_references is not None:
+
+    using_split_exact = (
+        exact_professional_references is not None
+        or exact_layer3_references is not None
+        or mode is not None
+        or purpose is not None
+    )
+    if using_split_exact and exact_references is not None:
+        raise ValidationProblem(
+            "do not combine legacy exact_references with split exact_professional_references/exact_layer3_references"
+        )
+
+    selected_l3_list = (
+        [] if selected_layer3_validated is None else list(selected_layer3_validated)
+    )
+    later_l3_unresolved = selected_layer3_validated is None
+
+    if exact_references is None and not using_split_exact:
+        unresolved_owners = [professional_skill, *selected_l3_list]
+        resolved_exact_references: list[str] | None = None
+        returned_records = role_reference_records
+        reference_selector_loaded = True
+    elif exact_references is not None:
         if (
             not isinstance(exact_references, list)
             or len(exact_references) != len(set(exact_references))
@@ -9915,37 +10880,163 @@ def layer3_selector_runtime_projection(
             raise ValidationProblem(
                 "exact References must be an ordered unique path list"
             )
-        unresolved_references: list[str] = []
-        ambiguous_references: list[str] = []
+        records_by_pair = {
+            (record["owner_skill"], record["path"]): record
+            for record in exact_role_reference_records
+        }
+        canonical_pairs: list[tuple[str, str]] = []
+        seen_pairs: set[tuple[str, str]] = set()
+        covered_owners: set[str] = set()
         for exact_reference in exact_references:
-            matches = [
-                record
-                for record in exact_role_reference_records
-                if exact_reference == record["path"]
-                or exact_reference
-                == f"{record['owner_skill']}:{record['path']}"
-            ]
-            if not matches:
-                unresolved_references.append(exact_reference)
-            elif len(matches) > 1:
-                ambiguous_references.append(exact_reference)
-        if unresolved_references or ambiguous_references:
-            raise ValidationProblem(
-                "exact References contain unauthorized or ambiguous current-"
-                "Professional/profile paths: "
-                f"unauthorized={sorted(set(unresolved_references))}; "
-                f"ambiguous={sorted(set(ambiguous_references))}"
+            owner, local_path, _runtime_path = canonicalize_handoff_reference_path(
+                exact_reference,
+                professional_skill=professional_skill,
+                allowed_layer3=selected_l3_list,
+                allow_qualified=True,
+                label="exact Reference",
             )
-    reference_delivery = {
+            pair = (owner, local_path)
+            if pair in seen_pairs:
+                raise ValidationProblem(
+                    f"exact References contain alias duplicate for {owner}:{local_path}"
+                )
+            record = records_by_pair.get(pair)
+            if record is None:
+                raise ValidationProblem(
+                    f"exact Reference {exact_reference!r} is unauthorized for "
+                    f"{professional_skill}:{profile}"
+                )
+            seen_pairs.add(pair)
+            canonical_pairs.append(pair)
+            covered_owners.add(owner)
+
+        # Validate mode-contracts, snapshot diff-only exclusion, and mutex conflicts.
+        prof_locals = [
+            local for owner, local in canonical_pairs if owner == professional_skill
+        ]
+        mode_contracts = [
+            local
+            for local in prof_locals
+            if records_by_pair[(professional_skill, local)].get("type") == "mode-contract"
+        ]
+        if len(mode_contracts) > 1:
+            raise ValidationProblem(
+                "exact References must not combine multiple mode-contract bodies"
+            )
+        if (
+            professional_skill == "ai-code-review-refactor"
+            and "references/snapshot-audit.md" in prof_locals
+            and any(local in DIFF_ONLY_REVIEW_REFERENCES for local in prof_locals)
+        ):
+            raise ValidationProblem(
+                "snapshot-audit must not load diff-only review references"
+            )
+        for owner, local in canonical_pairs:
+            ctx = records_by_pair[(owner, local)].get("context_admissibility")
+            conflicts = ctx.get("conflicts_with", []) if isinstance(ctx, dict) else []
+            for other_owner, other_local in canonical_pairs:
+                if other_owner == owner and other_local != local and other_local in conflicts:
+                    raise ValidationProblem(
+                        f"exact References contain declared conflicting References: {owner}:{local} vs {other_local}"
+                    )
+
+        if exact_references == []:
+            unresolved_owners = (
+                [professional_skill]
+                if professional_skill == "engineering-change-analysis"
+                and purpose != "routing-asset-read"
+                else []
+            )
+        else:
+            unresolved_owners = [
+                owner
+                for owner in [professional_skill, *selected_l3_list]
+                if owner not in covered_owners
+            ]
+            if (
+                professional_skill == "engineering-change-analysis"
+                and purpose != "routing-asset-read"
+                and not mode_contracts
+                and professional_skill not in unresolved_owners
+            ):
+                unresolved_owners.insert(0, professional_skill)
+        resolved_exact_references = list(exact_references)
+        reference_selector_loaded = bool(unresolved_owners or later_l3_unresolved)
+        if later_l3_unresolved:
+            returned_records = [
+                record
+                for record in role_reference_records
+                if record["owner_skill"] != professional_skill
+                or professional_skill in unresolved_owners
+            ]
+        else:
+            unresolved_set = set(unresolved_owners)
+            returned_records = [
+                record
+                for record in role_reference_records
+                if record["owner_skill"] in unresolved_set
+            ]
+    else:
+        if isinstance(exact_layer3_references, dict):
+            l3_flat_input = None
+            l3_map_input = exact_layer3_references
+        else:
+            l3_flat_input = exact_layer3_references
+            l3_map_input = None
+        contract_result = resolve_handoff_reference_contract(
+            primary_skill=professional_skill,
+            profile=profile,
+            layer3_skills=selected_layer3_validated,
+            professional_references=exact_professional_references,
+            layer3_references=l3_flat_input,
+            layer3_references_by_owner=l3_map_input,
+            mode=mode,
+            purpose=purpose,
+            brief=selection_owner == "engineering-brief",
+            authorized_layer3=authorized_layer3,
+            root=ROOT,
+            check_files_exist=True,
+            allow_qualified_paths=True,
+        )
+        unresolved_owners = list(contract_result["unresolved_reference_owners"])
+        later_l3_unresolved = bool(contract_result["later_layer3_references_unresolved"])
+        combined_exact: list[str] = [
+            *(contract_result["professional_references"] or []),
+            *(contract_result["layer3_references"] or []),
+        ]
+        resolved_exact_references = (
+            None
+            if (
+                exact_professional_references is None
+                and exact_layer3_references is None
+            )
+            else combined_exact
+        )
+        reference_selector_loaded = bool(unresolved_owners or later_l3_unresolved)
+        if later_l3_unresolved:
+            returned_records = [
+                record
+                for record in role_reference_records
+                if record["owner_skill"] != professional_skill
+                or professional_skill in unresolved_owners
+            ]
+        else:
+            unresolved_set = set(unresolved_owners)
+            returned_records = [
+                record
+                for record in role_reference_records
+                if record["owner_skill"] in unresolved_set
+            ]
+
+    reference_delivery: dict[str, Any] = {
         "reference_selection_owner": selection_owner,
-        "reference_selector_loaded": exact_references is None,
-        "exact_references": (
-            None if exact_references is None else list(exact_references)
-        ),
-        "reference_records": (
-            role_reference_records if exact_references is None else []
-        ),
+        "reference_selector_loaded": reference_selector_loaded,
+        "exact_references": resolved_exact_references,
+        "reference_records": returned_records,
     }
+    if selected_layer3_validated is not None or exact_references is not None or using_split_exact:
+        reference_delivery["unresolved_reference_owners"] = unresolved_owners
+        reference_delivery["later_layer3_references_unresolved"] = later_l3_unresolved
     if selected_layer3_validated is not None:
         selected_layer3 = selected_layer3_validated
         return {
@@ -10054,27 +11145,50 @@ def layer3_selector_runtime_projection(
                 "runtime selector signals must contain concrete positive and "
                 "nearest-negative evidence"
             )
-        # Concrete single-member selector signals are conjunctive (AND) by
-        # default so partial preconditions (e.g. accepted-brief or
-        # no-security-sink alone) cannot fire. Only explicitly disjunctive
-        # selectors remain OR-grouped; anti-trigger guards that also admit
-        # ordinary direct tasks use CNF (guard_i OR member_trigger).
-        if not selector_signals or record["selector_id"] == "backend-idempotency-analysis":
-            groups = [positive]
-        elif record["selector_id"] in {
-            "security-anti-input-shape",
-            "security-anti-scanner-report",
-            "incident-response-coordination",
-        }:
-            member_positive = list(
-                dict.fromkeys(
-                    signal
-                    for item in selectable
-                    for signal in signal_authority.get(item, {}).get(
-                        "positive_signals", []
-                    )
+        # Concrete single-member selector signals distinguish background/guard
+        # tokens (dropped so they cannot fire alone), independent sufficient
+        # facts (OR-grouped, keeping existing [0] order), and genuine necessary
+        # combinations (conjunctive AND).
+        member_positive = list(
+            dict.fromkeys(
+                signal
+                for item in selectable
+                for signal in signal_authority.get(item, {}).get(
+                    "positive_signals", []
                 )
             )
+        )
+        selector_id = record["selector_id"]
+        if not selector_signals:
+            groups = [positive]
+        elif selector_id == "dto-model-boundary-analysis":
+            groups = [list(dict.fromkeys(["dto-mapping", *member_positive]))]
+        elif selector_id == "sdk-contract-analysis":
+            groups = [list(dict.fromkeys(["sdk-contract", *member_positive]))]
+        elif selector_id == "security-anti-input-shape":
+            groups = [list(dict.fromkeys(["input-shape-change", *member_positive]))]
+        elif selector_id == "security-anti-scanner-report":
+            groups = [
+                list(dict.fromkeys(["scanner-report-organization", *member_positive]))
+            ]
+        elif selector_id == "integration-handoff-artifact":
+            groups = [list(member_positive)]
+        elif selector_id == "personal-data-lifecycle":
+            groups = [
+                list(
+                    dict.fromkeys(
+                        ["personal-data-purpose", "retention", *member_positive]
+                    )
+                )
+            ]
+        elif selector_id in {
+            "backend-idempotency-analysis",
+            "concurrency-control-analysis",
+            "distributed-workflow-analysis",
+            "distributed-workflow-consistency-analysis",
+        }:
+            groups = [list(dict.fromkeys([*positive, *member_positive]))]
+        elif selector_id == "incident-response-coordination":
             groups = [
                 list(dict.fromkeys([signal, *member_positive]))
                 for signal in positive
@@ -10105,6 +11219,11 @@ def layer3_selector_runtime_projection(
         )
 
     domain_selectors: list[dict[str, Any]] = []
+    domain_group3 = (
+        ["changed-surface", "read-only-existing-mechanism-assessment"]
+        if profile in {"analysis-agent", "review-agent"}
+        else ["changed-surface"]
+    )
     for domain in domain_authorization:
         if domain not in authorized:
             continue
@@ -10135,7 +11254,7 @@ def layer3_selector_runtime_projection(
                 "positive_signal_groups": [
                     list(triggers),
                     list(boundaries),
-                    ["changed-surface"],
+                    list(domain_group3),
                 ],
                 "nearest_negative_signals": list(nearest_negative),
             }
@@ -10905,6 +12024,11 @@ LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE = (
     "Reuse supplied bodies or read needed record.path verbatim under the Host-selected Professional root "
     "after safe relative-path validation. Deliver each needed body with its directly readable Host path."
 )
+LAYER3_SELECTOR_AI_DECISION_ENVELOPE_GUIDANCE = (
+    "For ordinary diagnosis, use the small slice (selectors/failure-diagnosis-analysis.json); "
+    "when an additional local mechanism is already known at entry or discovered later, "
+    "apply selectors/complete.json directly without leaving diagnosis-only. "
+) + LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE
 LAYER3_SELECTOR_AI_GUIDANCE = (
     "Use only the current role's Layer 3 needed for the task. Each when group "
     "needs a match; any unless match excludes that rule. additional_layer3 is also "
@@ -10923,7 +12047,7 @@ def layer3_selector_ai_projection(document: dict[str, Any]) -> dict[str, Any]:
     if contract == LAYER3_SELECTOR_DECISION_ENVELOPE_CONTRACT:
         return {
             "professional_skill": professional,
-            "guidance": LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE,
+            "guidance": LAYER3_SELECTOR_AI_DECISION_ENVELOPE_GUIDANCE,
             "reference_records": "reference-records/{owner_skill}.json",
             "decisions": [
                 {
@@ -11017,7 +12141,7 @@ def layer3_selector_ai_document_errors(document: object) -> list[str]:
         valid = valid and len(profiles) == len(set(profiles))
     elif "decisions" in document:
         valid = set(document) == {"professional_skill", "guidance", "reference_records", "decisions", "complete"}
-        valid = valid and document.get("guidance") == LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE
+        valid = valid and document.get("guidance") == LAYER3_SELECTOR_AI_DECISION_ENVELOPE_GUIDANCE
         complete = document.get("complete")
         valid = valid and isinstance(complete, dict) and complete == {"path": "selectors/complete.json"}
         decisions = document.get("decisions")
@@ -11049,6 +12173,10 @@ def layer3_selector_expand_runtime_projection(
     selected_layer3: object = None,
     exact_references: object = None,
     exact_reference_bindings: object = None,
+    exact_professional_references: object = None,
+    exact_layer3_references: object = None,
+    mode: str | None = None,
+    purpose: str | None = None,
 ) -> dict[str, Any]:
     """Expand one normalized selector assignment to the canonical runtime view."""
 
@@ -11167,10 +12295,26 @@ def layer3_selector_expand_runtime_projection(
                 "exact Layer 3 contains unauthorized Professional, profile, or Domain items"
             )
 
+    using_split_exact = (
+        exact_professional_references is not None
+        or exact_layer3_references is not None
+        or mode is not None
+        or purpose is not None
+    )
+    if using_split_exact and exact_references is not None:
+        raise ValidationProblem(
+            "do not combine legacy exact_references with split exact_professional_references/exact_layer3_references"
+        )
+
     if selected_layer3 is None:
         if exact_layer3 is not None:
             selected_layer3 = list(exact_layer3)
-        elif exact_references is None and isinstance(partitions, dict) and set(partitions) != {base["professional_skill"]}:
+        elif (
+            exact_references is None
+            and not using_split_exact
+            and isinstance(partitions, dict)
+            and set(partitions) != {base["professional_skill"]}
+        ):
             raise ValidationProblem(
                 "unresolved Layer 3 without selected_layer3 cannot expand non-Primary partitions"
             )
@@ -11188,13 +12332,198 @@ def layer3_selector_expand_runtime_projection(
     if exact_layer3 is not None and selected_layer3 != exact_layer3:
         raise ValidationProblem("selected Layer 3 disagrees with exact Layer 3")
 
+    later_l3_unresolved = exact_layer3 is None
+    professional_skill = base["professional_skill"]
+
+    if exact_references is None and not using_split_exact:
+        unresolved_owners = [professional_skill, *selected_layer3]
+        resolved_exact_references: list[str] | None = None
+    elif exact_references is not None:
+        if (
+            not isinstance(exact_references, list)
+            or len(exact_references) != len(set(exact_references))
+            or not all(isinstance(path, str) and path for path in exact_references)
+        ):
+            raise ValidationProblem(
+                "exact References must be an ordered unique path list"
+            )
+        if exact_reference_bindings is None:
+            exact_reference_bindings = []
+        if (
+            not isinstance(exact_reference_bindings, list)
+            or len(exact_reference_bindings) != len(exact_references)
+        ):
+            raise ValidationProblem("exact References require one ordered native binding each")
+        allowed_exact_owners = {professional_skill, *selected_layer3}
+        registry_rows, ctx_authority = _load_handoff_registry_rows_and_authority(ROOT)
+        covered_owners: set[str] = set()
+        selected_pairs: list[tuple[str, str]] = []
+        mode_contracts: list[str] = []
+        for exact_reference, binding in zip(
+            exact_references, exact_reference_bindings, strict=True
+        ):
+            if (
+                not isinstance(binding, dict)
+                or not isinstance(binding.get("owner_skill"), str)
+                or not isinstance(binding.get("path"), str)
+                or binding["owner_skill"] not in allowed_exact_owners
+            ):
+                raise ValidationProblem(
+                    "exact References contain unauthorized or mismatched native bindings"
+                )
+            b_owner = binding["owner_skill"]
+            b_path = binding["path"]
+            # Forbid bare Primary-shaped path binding to a Layer 3 owner (same-name wrong page).
+            if b_owner != professional_skill and exact_reference == b_path:
+                raise ValidationProblem(
+                    f"exact Reference bare path {exact_reference!r} cannot bind Layer 3 owner {b_owner!r}"
+                )
+            expected_forms = {
+                b_path if b_owner == professional_skill else f"references/layer3/{b_owner}/{b_path}",
+                f"{b_owner}:{b_path}",
+                f"{b_owner}/{b_path}",
+            }
+            if exact_reference not in expected_forms:
+                raise ValidationProblem(
+                    "exact References contain unauthorized or mismatched native bindings"
+                )
+            posix_path = PurePosixPath(b_path)
+            if (
+                posix_path.is_absolute()
+                or ".." in posix_path.parts
+                or "." in posix_path.parts
+                or "\\" in b_path
+                or "//" in b_path
+                or not b_path.startswith("references/")
+                or posix_path.name in {"index.md", "catalog.md"}
+            ):
+                raise ValidationProblem(
+                    f"exact Reference binding path is unsafe or an index: {b_owner}:{b_path}"
+                )
+            owner_row = registry_rows.get(b_owner)
+            owner_entry = (
+                next(
+                    (
+                        item
+                        for item in owner_row.get("reference_index", [])
+                        if isinstance(item, dict) and item.get("path") == b_path
+                    ),
+                    None,
+                )
+                if isinstance(owner_row, dict)
+                else None
+            )
+            if (
+                owner_entry is None
+                or owner_entry.get("type") == "index"
+                or profile not in owner_entry.get("required_by", [])
+                or not (ROOT / owner_row["path"] / b_path).is_file()
+            ):
+                raise ValidationProblem(
+                    f"exact Reference binding is missing, index, or unauthorized for {profile}: {b_owner}:{b_path}"
+                )
+            pair = (b_owner, b_path)
+            if pair in selected_pairs:
+                raise ValidationProblem(
+                    "exact References contain duplicate native bindings"
+                )
+            selected_pairs.append(pair)
+            covered_owners.add(b_owner)
+            if b_owner == professional_skill and owner_entry.get("type") == "mode-contract":
+                mode_contracts.append(b_path)
+        if len(mode_contracts) > 1:
+            raise ValidationProblem(
+                "exact References must not combine multiple mode-contract bodies"
+            )
+        prof_locals = [p for o, p in selected_pairs if o == professional_skill]
+        if (
+            professional_skill == "ai-code-review-refactor"
+            and "references/snapshot-audit.md" in prof_locals
+            and any(p in DIFF_ONLY_REVIEW_REFERENCES for p in prof_locals)
+        ):
+            raise ValidationProblem(
+                "snapshot-audit must not load diff-only review references"
+            )
+        if len(selected_pairs) > 1:
+            admissibility_path = (
+                "analyzed" if (profile == "analysis-agent" or selection_owner == "engineering-brief") else "direct"
+            )
+            admissibility = reference_context_admissibility_decisions(
+                ctx_authority, references=selected_pairs, path=admissibility_path
+            )
+            if not admissibility["reachable"] and admissibility.get("failure_id") == "context-reference-conflict":
+                raise ValidationProblem(
+                    "exact References contain declared conflicting References"
+                )
+        if exact_references == []:
+            unresolved_owners = (
+                [professional_skill]
+                if professional_skill == "engineering-change-analysis"
+                and purpose != "routing-asset-read"
+                else []
+            )
+        else:
+            unresolved_owners = [
+                owner
+                for owner in [professional_skill, *selected_layer3]
+                if owner not in covered_owners
+            ]
+            if (
+                professional_skill == "engineering-change-analysis"
+                and purpose != "routing-asset-read"
+                and not mode_contracts
+                and professional_skill not in unresolved_owners
+            ):
+                unresolved_owners.insert(0, professional_skill)
+        resolved_exact_references = list(exact_references)
+    else:
+        if isinstance(exact_layer3_references, dict):
+            l3_flat_input = None
+            l3_map_input = exact_layer3_references
+        else:
+            l3_flat_input = exact_layer3_references
+            l3_map_input = None
+        contract_result = resolve_handoff_reference_contract(
+            primary_skill=professional_skill,
+            profile=profile,
+            layer3_skills=exact_layer3,
+            professional_references=exact_professional_references,
+            layer3_references=l3_flat_input,
+            layer3_references_by_owner=l3_map_input,
+            mode=mode,
+            purpose=purpose,
+            brief=selection_owner == "engineering-brief",
+            authorized_layer3=authorized_layer3,
+            root=ROOT,
+            check_files_exist=True,
+            allow_qualified_paths=True,
+        )
+        unresolved_owners = list(contract_result["unresolved_reference_owners"])
+        if exact_layer3 is None and selected_layer3:
+            for owner in selected_layer3:
+                if owner not in unresolved_owners:
+                    unresolved_owners.append(owner)
+        later_l3_unresolved = bool(contract_result["later_layer3_references_unresolved"])
+        combined_exact = [
+            *(contract_result["professional_references"] or []),
+            *(contract_result["layer3_references"] or []),
+        ]
+        resolved_exact_references = (
+            None
+            if (
+                exact_professional_references is None
+                and exact_layer3_references is None
+            )
+            else combined_exact
+        )
+
     role_reference_records: list[dict[str, Any]] = []
-    if exact_references is None:
-        required_owners = [base["professional_skill"], *selected_layer3]
+    if unresolved_owners:
+        required_owners = list(unresolved_owners)
         link = base.get("reference_records_partition")
         accepted_partition_templates = {
             (
-                f"../reference-records/{base['professional_skill']}/"
+                f"../reference-records/{professional_skill}/"
                 "{owner_skill}.json"
             ),
             "reference-records/{owner_skill}.json",
@@ -11212,7 +12541,7 @@ def layer3_selector_expand_runtime_projection(
             or set(partitions) != set(required_owners)
         ):
             raise ValidationProblem(
-                "normalized selector requires exactly the Professional and selected Layer 3 partitions"
+                "normalized selector requires exactly the unresolved Reference partitions"
             )
         record_fields = {
             "owner_skill",
@@ -11245,7 +12574,7 @@ def layer3_selector_expand_runtime_projection(
                 or partition.get("contract")
                 != LAYER3_SELECTOR_REFERENCE_RECORDS_CONTRACT
                 or partition.get("authority_contract") != base["authority_contract"]
-                or partition.get("professional_skill") != base["professional_skill"]
+                or partition.get("professional_skill") != professional_skill
                 or partition.get("owner_skill") != owner_skill
                 or (
                     base_build is not None
@@ -11286,98 +12615,14 @@ def layer3_selector_expand_runtime_projection(
                     role_reference_records.append(copy.deepcopy(record))
         if len(identities) != len(set(identities)):
             raise ValidationProblem("normalized selector Reference partitions have duplicate records")
+    elif partitions not in (None, {}):
+        raise ValidationProblem("exact References must not load Reference partitions")
 
-    if exact_references is not None:
-        if (
-            not isinstance(exact_references, list)
-            or len(exact_references) != len(set(exact_references))
-            or not all(isinstance(path, str) and path for path in exact_references)
-        ):
-            raise ValidationProblem(
-                "exact References must be an ordered unique path list"
-            )
-        if partitions not in (None, {}):
-            raise ValidationProblem("exact References must not load Reference partitions")
-        if exact_reference_bindings is None:
-            exact_reference_bindings = []
-        if (
-            not isinstance(exact_reference_bindings, list)
-            or len(exact_reference_bindings) != len(exact_references)
-        ):
-            raise ValidationProblem("exact References require one ordered native binding each")
-        allowed_exact_owners = {base["professional_skill"], *selected_layer3}
-        registry_rows: dict[str, dict[str, Any]] = {}
-        for reg_name, reg_key in (
-            ("professional-skills.yaml", "professional_skills"),
-            ("foundation-skills.yaml", "foundation_skills"),
-            ("domain-skills.yaml", "domain_skills"),
-        ):
-            reg_doc = load_yaml_file(ROOT / "src" / "registry" / reg_name)
-            for row in reg_doc.get(reg_key, []):
-                if isinstance(row, dict) and isinstance(row.get("name"), str):
-                    registry_rows[row["name"]] = row
-        for exact_reference, binding in zip(
-            exact_references, exact_reference_bindings, strict=True
-        ):
-            if (
-                not isinstance(binding, dict)
-                or not isinstance(binding.get("owner_skill"), str)
-                or not isinstance(binding.get("path"), str)
-                or binding["owner_skill"] not in allowed_exact_owners
-                or exact_reference
-                not in {
-                    binding["path"],
-                    f"{binding['owner_skill']}:{binding['path']}",
-                    f"{binding['owner_skill']}/{binding['path']}",
-                }
-            ):
-                raise ValidationProblem(
-                    "exact References contain unauthorized or mismatched native bindings"
-                )
-            b_owner = binding["owner_skill"]
-            b_path = binding["path"]
-            posix_path = PurePosixPath(b_path)
-            if (
-                posix_path.is_absolute()
-                or ".." in posix_path.parts
-                or not b_path.startswith("references/")
-                or posix_path.name in {"index.md", "catalog.md"}
-            ):
-                raise ValidationProblem(
-                    f"exact Reference binding path is unsafe or an index: {b_owner}:{b_path}"
-                )
-            owner_row = registry_rows.get(b_owner)
-            owner_entry = (
-                next(
-                    (
-                        item
-                        for item in owner_row.get("reference_index", [])
-                        if isinstance(item, dict) and item.get("path") == b_path
-                    ),
-                    None,
-                )
-                if isinstance(owner_row, dict)
-                else None
-            )
-            if (
-                owner_entry is None
-                or owner_entry.get("type") == "index"
-                or profile not in owner_entry.get("required_by", [])
-            ):
-                raise ValidationProblem(
-                    f"exact Reference binding is missing, index, or unauthorized for {profile}: {b_owner}:{b_path}"
-                )
-        if len(
-            {(row["owner_skill"], row["path"]) for row in exact_reference_bindings}
-        ) != len(exact_reference_bindings):
-            raise ValidationProblem(
-                "exact References contain duplicate native bindings"
-            )
-
+    reference_selector_loaded = bool(unresolved_owners or later_l3_unresolved)
     result = {
         "contract": LAYER3_SELECTOR_RUNTIME_CONTRACT,
         "authority_contract": base["authority_contract"],
-        "professional_skill": base["professional_skill"],
+        "professional_skill": professional_skill,
         "profile": profile,
         "selection_owner": selection_owner,
         "selection_basis": profile_row["selection_basis"],
@@ -11387,14 +12632,13 @@ def layer3_selector_expand_runtime_projection(
         "exact_layer3": None if exact_layer3 is None else list(exact_layer3),
         "selectors": copy.deepcopy(selector_records) if exact_layer3 is None else [],
         "reference_selection_owner": selection_owner,
-        "reference_selector_loaded": exact_references is None,
-        "exact_references": (
-            None if exact_references is None else list(exact_references)
-        ),
-        "reference_records": (
-            role_reference_records if exact_references is None else []
-        ),
+        "reference_selector_loaded": reference_selector_loaded,
+        "exact_references": resolved_exact_references,
+        "reference_records": role_reference_records,
     }
+    if exact_layer3 is not None or exact_references is not None or using_split_exact:
+        result["unresolved_reference_owners"] = unresolved_owners
+        result["later_layer3_references_unresolved"] = later_l3_unresolved
     if base_build is not None:
         result["build"] = base_build
     return result
@@ -13355,21 +14599,38 @@ _ROUTE_REGISTRY_NAMES = frozenset({
 })
 
 
-@lru_cache(maxsize=len(_ROUTE_REGISTRY_NAMES))
+def _clone_yaml_value(value: Any) -> Any:
+    value_type = type(value)
+    if value_type is dict:
+        return {key: _clone_yaml_value(item) for key, item in value.items()}
+    if value_type is list:
+        return [_clone_yaml_value(item) for item in value]
+    if value_type in {str, int, float, bool, type(None)}:
+        return value
+    return copy.deepcopy(value)
+
+
+@lru_cache(maxsize=len(_ROUTE_REGISTRY_NAMES) * 2)
 def _parsed_registry(text: str, path: Path, parser: Any) -> Any:
     return parser(text)
 
 
 def load_yaml_text(text: str, path: Path) -> Any:
-    registry = (
-        path.name in _ROUTE_REGISTRY_NAMES and path.parent == ROOT / "src" / "registry"
-    )
+    registry = False
+    if path.name in _ROUTE_REGISTRY_NAMES:
+        try:
+            registry = (
+                path.parent == ROOT / "src" / "registry"
+                or path.resolve().parent == (ROOT / "src" / "registry").resolve()
+            )
+        except OSError:
+            registry = False
     parser = _yaml.safe_load if _yaml is not None else _simple_yaml_load
     try:
         # Routes reread the same registries many times. Key by the actual text,
         # path and parser, then isolate every caller, including the first one.
         loaded = (
-            copy.deepcopy(_parsed_registry(text, path, parser))
+            _clone_yaml_value(_parsed_registry(text, path.resolve(), parser))
             if registry else parser(text)
         )
     except Exception as exc:
@@ -13383,31 +14644,30 @@ def load_yaml_file(path: Path) -> Any:
     return load_yaml_text(path.read_text(encoding="utf-8"), path)
 
 
-def professional_routing_authority(
-    path: Path | None = None,
-) -> dict[str, object]:
-    """Project route roles and Layer 3 candidates from the Professional registry."""
+_DEFAULT_LOAD_YAML_TEXT = load_yaml_text
+_DEFAULT_LOAD_YAML_FILE = load_yaml_file
 
-    registry_path = (
-        ROOT / "src" / "registry" / "professional-skills.yaml"
-        if path is None
-        else path
-    )
-    data = load_yaml_file(registry_path)
+
+@lru_cache(maxsize=8)
+def _cached_professional_routing_authority(
+    resolved_path: Path,
+    text: str,
+) -> dict[str, object]:
+    data = load_yaml_text(text, resolved_path)
     if not isinstance(data, dict):
         raise ValidationProblem(
-            f"{registry_path}: Professional registry must be an object"
+            f"{resolved_path}: Professional registry must be an object"
         )
     errors = professional_automatic_routing_contract_errors(
         data,
-        str(registry_path),
+        str(resolved_path),
     )
     if errors:
         raise ValidationProblem("; ".join(errors))
     entries = data.get("professional_skills")
     if not isinstance(entries, list) or not entries:
         raise ValidationProblem(
-            f"{registry_path}: professional_skills must be a non-empty list"
+            f"{resolved_path}: professional_skills must be a non-empty list"
         )
 
     primary_by_profile: dict[str, list[str]] = {
@@ -13419,7 +14679,7 @@ def professional_routing_authority(
     layer3_by_primary: dict[str, list[str]] = {}
     seen_names: set[str] = set()
     for index, entry in enumerate(entries):
-        context = f"{registry_path}:professional_skills[{index}]"
+        context = f"{resolved_path}:professional_skills[{index}]"
         if not isinstance(entry, dict):
             raise ValidationProblem(f"{context}: must be an object")
         name = entry.get("name")
@@ -13427,7 +14687,7 @@ def professional_routing_authority(
             raise ValidationProblem(f"{context}.name must be non-empty text")
         if name in seen_names:
             raise ValidationProblem(
-                f"{registry_path}: Professional Skill names must be unique"
+                f"{resolved_path}: Professional Skill names must be unique"
             )
         seen_names.add(name)
         roles = entry.get("role_support")
@@ -13471,6 +14731,29 @@ def professional_routing_authority(
             for name in sorted(layer3_by_primary)
         },
     }
+
+
+def professional_routing_authority(
+    path: Path | None = None,
+) -> dict[str, object]:
+    """Project route roles and Layer 3 candidates from the Professional registry."""
+
+    registry_path = (
+        ROOT / "src" / "registry" / "professional-skills.yaml"
+        if path is None
+        else path
+    )
+    resolved_path = registry_path.resolve()
+    if (
+        load_yaml_file is not _DEFAULT_LOAD_YAML_FILE
+        or load_yaml_text is not _DEFAULT_LOAD_YAML_TEXT
+    ):
+        text = resolved_path.read_text(encoding="utf-8")
+        return _cached_professional_routing_authority.__wrapped__(resolved_path, text)
+    text = resolved_path.read_text(encoding="utf-8")
+    return _clone_yaml_value(
+        _cached_professional_routing_authority(resolved_path, text)
+    )
 
 
 def load_professional_coverage_policy(
@@ -13994,42 +15277,62 @@ _REVIEW_NEGATOR_ZH_RE = re.compile(
 )
 _REVIEW_VERB_EN_RE = re.compile(
     r"(?:^|\b(?:please|kindly|only|solely|just|independently|separately)\s+)"
-    r"(?:review(?:ing)?|audit(?:ing)?)\b"
+    r"(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b"
     r"|\breview\s+only\b"
     r"|\b(?:review|audit)\s+(?:the|this|that|a|an|our|my|current|supplied|actual|fixed|only)\b"
     r"|\b(?:could\s+you|can\s+you|would\s+you|we\s+need\s+to|we\s+should|need\s+to|request(?:ed)?(?:\s+an?)?)\s+"
-    r"(?:(?:please|independently|only)\s+)?(?:review|audit)\b"
+    r"(?:(?:please|independently|only)\s+)?(?:review|audit|snapshot-audit)\b"
     r"|\b(?:independent|standalone)\s+review\b"
+    r"|\bsnapshot-audit\b"
+    r"|(?:请|只|仅|帮我|帮忙)\s*(?:独立\s*)?(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b"
 )
 _REVIEW_NOUN_FRAME_EN_RE = re.compile(
     r"\b(?:requiring|require|requires|produce|produces|plan|planning|create|creates|"
-    r"update|updates|implement|implements|fix|fixes|for|of)\b[^,.;!?]*$"
+    r"update|updates|implement|implements|fix|fixes|address|addresses|for|of)\b[^,.;!?]*$"
 )
 _REVIEW_NOUN_AFTER_EN_RE = re.compile(
     r"^\s*(?:boundaries|boundary|evidence|documentation|docs|handbook|guide|"
-    r"checklist|criteria|process|workflow|notes|policy|verdict|findings|record|gates?)\b"
+    r"checklist|criteria|process|workflow|notes|policy|verdict|findings|record|gates?|"
+    r"feedback|comments?)\b"
 )
-_REVIEW_VERB_ZH_RE = re.compile(r"(?:代码审查|评审|审查|审核|复审|审阅)")
-_REVIEW_NOUN_AFTER_ZH_RE = re.compile(r"^(?:边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告)")
+_REVIEW_VERB_ZH_RE = re.compile(r"(?:代码审查|快照审计|评审|审查|审核|(?<!修)复审|审阅|审计)")
+_REVIEW_NOUN_AFTER_ZH_RE = re.compile(
+    r"^(?:边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告|日志|完整性|追踪)"
+)
 _REVIEW_DIFF_UNAVAILABLE_RE = re.compile(
     r"\b(?:no\s+(?:actual\s+)?diff(?:\s+exists)?|"
     r"(?:the\s+)?(?:actual\s+|current\s+)?diff\s+(?:is\s+)?(?:inaccessible|unavailable|missing|absent)|"
     r"(?:the\s+)?(?:actual\s+|current\s+)?diff\s+has\s+not\s+been\s+provided|"
     r"missing\s+(?:actual\s+|current\s+)?diff|"
-    r"without\s+(?:an?\s+)?(?:actual\s+|current\s+)?diff)\b"
-    r"|(?:无|没有|缺少|未提供|无法访问|不可用)\s*(?:实际\s*)?(?:diff|差异)"
+    r"without\s+(?:requiring\s+)?(?:an?\s+)?(?:actual\s+|current\s+)?diff)\b"
+    r"|(?:无|没有|缺少|未提供|无法访问|不可用|不要求|无需|不需要)\s*(?:实际\s*)?(?:diff|差异)"
+)
+_REVIEW_PR_FEEDBACK_RE = re.compile(
+    r"\b(?:pr|mr|pull\s+request|merge\s+request)\s+review\s+(?:feedback|comments?)\b"
 )
 _REVIEW_DIFF_POSITIVE_RE = re.compile(
     r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|git\s+diff|code\s+diff|"
-    r"changed\s+files?)\b"
-    r"|(?:当前|这个|该|实际)?\s*diff|(?:代码)?(?:差异|改动|变更)"
+    r"changed\s+files?|(?:this|the|current|actual)\s+(?:pr|mr|pull\s+request|merge\s+request)|"
+    r"(?:pr|mr)\s*#?\d+)\b"
+    r"|(?:当前|这个|该|实际|此)\s*(?:diff|pr|mr|pull\s*request|merge\s*request)"
+    r"|(?:代码)?(?:差异|改动|变更)"
 )
 _REVIEW_SNAPSHOT_RE = re.compile(
-    r"\b(?:snapshot|fixed[- ]commit|current\s+code)\b|固定快照|固定提交|当前代码快照"
+    r"\b(?:snapshot(?:[- ]audit)?|fixed[- ]commit|current\s+code)\b"
+    r"|快照审计|固定快照|固定提交|当前代码快照|当前版本|当前提交"
 )
 _REVIEW_DOC_TARGET_RE = re.compile(
     r"\b(?:documentation|docs|guide|readme|handbook|runbook|release\s+notes?|"
     r"migration\s+guide|migration\s+docs?)\b|文档|指南|手册"
+)
+_REVIEW_MIGRATION_DOC_ONLY_RE = re.compile(
+    r"\b(?:migration\s+(?:docs?|documentation|guide|notes?))\b|迁移(?:说明)?文档|迁移指南"
+)
+_REVIEW_MIGRATION_RISK_RE = re.compile(
+    r"\b(?:rollback|compatib(?:ility|le)|readiness|drop(?:ping)?\s+column|remove\s+column|"
+    r"alter(?:ing)?\s+(?:table|column|schema)|backfill|cutover|coexistence|downtime|"
+    r"data\s+loss|irreversible)\b"
+    r"|回滚|兼容|删列|切流|共存|停机|数据丢失|不可逆"
 )
 _REVIEW_DOC_JUDGMENT_RE = re.compile(
     r"\b(?:accura(?:cy|te)|correctness|coverage|consisten(?:cy|t)|freshness|stale|drift|"
@@ -14075,7 +15378,10 @@ def _classify_review_target(
     has_snapshot = bool(_REVIEW_SNAPSHOT_RE.search(text))
     has_doc_target = bool(_REVIEW_DOC_TARGET_RE.search(text))
     has_doc_judgment = bool(_REVIEW_DOC_JUDGMENT_RE.search(text))
-    has_migration = bool(_REVIEW_MIGRATION_RE.search(text))
+    has_migration_doc_only = bool(_REVIEW_MIGRATION_DOC_ONLY_RE.search(text)) and not bool(
+        _REVIEW_MIGRATION_RISK_RE.search(text)
+    )
+    has_migration = bool(_REVIEW_MIGRATION_RE.search(text)) and not has_migration_doc_only
     has_artifact = bool(_REVIEW_ARTIFACT_RE.search(text))
     has_arch = bool(_REVIEW_ARCH_RE.search(text)) and "material architecture critical path" not in text
     has_quality = bool(_REVIEW_QUALITY_RE.search(text))
@@ -14086,7 +15392,7 @@ def _classify_review_target(
         return "diff", True
     if has_snapshot:
         return "snapshot", False
-    if has_doc_target and has_doc_judgment:
+    if has_migration_doc_only or (has_doc_target and has_doc_judgment):
         return "documentation", False
     if has_migration:
         return "migration", False
@@ -14101,23 +15407,45 @@ def _classify_review_target(
 
 def _classify_negated_review_object(obj_text: str) -> str:
     cleaned = re.sub(
-        r"^(?:the|a|an|any|my|our|their|these|those|this|that)\s+",
+        r"^(?:the|a|an|any|my|our|their|these|those|this|that|do|perform|run)\s+",
         "",
-        obj_text.strip(" \t\r\n.,;:!?()[]\"'"),
+        obj_text.strip(" \t\r\n.,;:!?()[]\"'。，；！？"),
     ).strip()
-    if not cleaned or _REVIEW_BACKREF_OBJECT_RE.fullmatch(obj_text.strip(" \t\r\n.,;:!?()[]\"'")):
+    cleaned = re.sub(r"^(?:做|进行|任何|独立)\s*", "", cleaned).strip()
+    if not cleaned or _REVIEW_BACKREF_OBJECT_RE.fullmatch(cleaned):
         return "backref"
+    if cleaned in {"code", "代码"}:
+        return "diff"
     if _REVIEW_DIFF_POSITIVE_RE.search(_REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", cleaned)):
         return "diff"
     if _REVIEW_SNAPSHOT_RE.search(cleaned):
         return "snapshot"
     if _REVIEW_DOC_TARGET_RE.search(cleaned):
         return "documentation"
-    if _REVIEW_MIGRATION_RE.search(cleaned):
+    if _REVIEW_MIGRATION_RE.search(cleaned) or _REVIEW_MIGRATION_RISK_RE.search(cleaned):
         return "migration"
     if _REVIEW_ARTIFACT_RE.search(cleaned):
         return "engineering-artifact"
     return "other-explicit"
+
+
+_REVIEW_SUFFIX_NEG_RE = re.compile(
+    r"\b(?:review|audit)\s+is\s+(?:not\s+requested|forbidden|out\s+of\s+scope)\b"
+)
+_REVIEW_CLAUSE_NEG_EN_RE = re.compile(
+    r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|will\s+not|"
+    r"cannot|can't|without|never|no|not\s+to|skip|avoid)\b"
+    r"([^,.;!?]{0,60})\b(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b(.*)"
+)
+_REVIEW_CLAUSE_NEG_ZH_RE = re.compile(
+    r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
+    r"(?:做|进行)?([^,，.;!?。；！？]{0,16}?)(?:独立|代码)?\s*"
+    r"(?:评审|审查|审核|复审|审阅|审计|\b(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b)(.*)"
+)
+_REVIEW_INSPECT_DIFF_RE = re.compile(
+    r"\binspect\s+(?:the|this)\s+(?:current|actual)\s+diff\b"
+)
+_REVIEW_SUBCLAUSE_SPLIT_RE = re.compile(r"[,，]+")
 
 
 def review_request_intent(prompt: str) -> dict[str, Any]:
@@ -14149,32 +15477,20 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
         # Check sub-clauses split by commas when evaluating local negation.
         subclauses = [
             part.strip()
-            for part in re.split(r"[,，]+", clause)
+            for part in _REVIEW_SUBCLAUSE_SPLIT_RE.split(clause)
             if part.strip()
         ]
         for sub in subclauses:
             # Explicit suffix negation ("review is not requested / forbidden / out of scope")
-            suffix_neg = re.search(
-                r"\b(?:review|audit)\s+is\s+(?:not\s+requested|forbidden|out\s+of\s+scope)\b",
-                sub,
-            )
+            suffix_neg = _REVIEW_SUFFIX_NEG_RE.search(sub)
             if suffix_neg:
                 negated_object_kinds.append(
                     _classify_negated_review_object(sub[: suffix_neg.start()])
                 )
                 continue
             # English negator + review/audit anywhere in the sub-clause
-            neg_en = re.search(
-                r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|will\s+not|"
-                r"cannot|can't|without|never|no|not\s+to|skip|avoid)\b"
-                r"([^,.;!?]{0,60})\b(?:review(?:ing)?|audit(?:ing)?)\b(.*)",
-                sub,
-            )
-            neg_zh = re.search(
-                r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
-                r"([^,，.;!?。；！？]{0,16})(?:独立|代码)?(?:评审|审查|审核|复审|审阅)(.*)",
-                sub,
-            )
+            neg_en = _REVIEW_CLAUSE_NEG_EN_RE.search(sub)
+            neg_zh = _REVIEW_CLAUSE_NEG_ZH_RE.search(sub)
             if neg_en or neg_zh:
                 match = neg_en or neg_zh
                 assert match is not None
@@ -14185,15 +15501,19 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                 continue
 
             sub_is_positive_review = False
-            # Positive English review verb
-            for match in _REVIEW_VERB_EN_RE.finditer(sub):
-                prefix = sub[: match.start()].strip()
-                suffix = sub[match.end() :]
+            sub_without_pr_feedback = _REVIEW_PR_FEEDBACK_RE.sub(" ", sub)
+            # Positive English / mixed-language review verb
+            for match in _REVIEW_VERB_EN_RE.finditer(sub_without_pr_feedback):
+                prefix = sub_without_pr_feedback[: match.start()].strip()
+                suffix = sub_without_pr_feedback[match.end() :]
                 if _REVIEW_NOUN_AFTER_EN_RE.search(suffix):
                     continue
                 if prefix and _REVIEW_NOUN_FRAME_EN_RE.search(prefix):
                     continue
-                if prefix and _REVIEW_NEGATOR_EN_RE.search(prefix):
+                if prefix and (
+                    _REVIEW_NEGATOR_EN_RE.search(prefix)
+                    or _REVIEW_NEGATOR_ZH_RE.search(prefix)
+                ):
                     negated_object_kinds.append(_classify_negated_review_object(suffix))
                     continue
                 positive_review = True
@@ -14201,9 +15521,9 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                 break
 
             # Positive Chinese review verb
-            for match in _REVIEW_VERB_ZH_RE.finditer(sub):
-                prefix = sub[: match.start()].strip()
-                suffix = sub[match.end() :]
+            for match in _REVIEW_VERB_ZH_RE.finditer(sub_without_pr_feedback):
+                prefix = sub_without_pr_feedback[: match.start()].strip()
+                suffix = sub_without_pr_feedback[match.end() :]
                 if _REVIEW_NOUN_AFTER_ZH_RE.search(suffix):
                     continue
                 if prefix and _REVIEW_NEGATOR_ZH_RE.search(prefix):
@@ -14214,19 +15534,20 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                 break
 
             # "Inspect the current diff" (e.g. USAGE Review only)
-            if re.search(
-                r"\binspect\s+(?:the|this)\s+(?:current|actual)\s+diff\b",
-                sub,
-            ) and not _REVIEW_NEGATOR_EN_RE.search(sub):
+            if _REVIEW_INSPECT_DIFF_RE.search(
+                sub_without_pr_feedback
+            ) and not _REVIEW_NEGATOR_EN_RE.search(sub_without_pr_feedback):
                 positive_inspect_diff = True
-                positive_subclauses.append(sub)
+                positive_subclauses.append(sub_without_pr_feedback)
             else:
-                positive_subclauses.append(sub)
+                positive_subclauses.append(sub_without_pr_feedback)
 
-            # Track positive diff target mention (excluding diff-unavailable disclaimers)
-            cleaned_sub = _REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", sub)
+            # Track positive diff target mention (excluding diff-unavailable disclaimers & PR feedback)
+            cleaned_sub = _REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", sub_without_pr_feedback)
             if _REVIEW_DIFF_POSITIVE_RE.search(cleaned_sub) and (
-                sub_is_positive_review or positive_inspect_diff or not _REVIEW_NEGATOR_EN_RE.search(sub)
+                sub_is_positive_review
+                or positive_inspect_diff
+                or not _REVIEW_NEGATOR_EN_RE.search(sub_without_pr_feedback)
             ):
                 positive_diff_clause = True
 
