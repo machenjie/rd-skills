@@ -71,6 +71,7 @@ CANONICAL_CANDIDATE_RULE_IDS = frozenset(
         "failure-diagnosis-analysis",
         "generic-security-risk",
         "high-risk-architecture-plan",
+        "high-risk-brief-review",
         "high-risk-module-boundary-review",
         "high-risk-technology-stack-review",
         "incident-response-coordination",

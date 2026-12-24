@@ -1,6 +1,6 @@
 ---
 name: delivery-release-gate
-description: "Use the `analysis-agent` role for release decisions, the `task-agent` role for delivery artifacts, or the `review-agent` role for readiness on deployment, migration, rollback, or production risk. Skip local work with no release decision."
+description: "Use `analysis-agent` for release plans, `task-agent` for delivery artifacts, or `review-agent` for deployment, real migration, compatibility, or rollback readiness. Skip docs-only or local work."
 ---
 
 # delivery-release-gate
@@ -65,4 +65,4 @@ description: "Use the `analysis-agent` role for release decisions, the `task-age
 | [checklist](references/checklist.md) | decision-checklist | bounded release checks remain unresolved | mode-specific closure or extended proof is required | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |
 | [delivery output and gates](references/delivery-output-and-gates.md) | targeted | release closure needs extended risk gates | compact release proof is sufficient | analysis-agent, task-agent, review-agent | gate-decision, residual-risk |
 | [index](references/index.md) | index | competing release references require conflict or output-fragment selection | one task-named release reference resolves selection | analysis-agent, task-agent, review-agent | reference-selection |
-| [release evidence](references/release-evidence-patterns.md) | evidence-pattern | release claims depend on runtime or artifact proof | no release claim needs fresh runtime evidence | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |
+| [release evidence](references/release-evidence-patterns.md) | evidence-pattern | release claims depend on runtime or artifact proof | no release claim needs fresh runtime or artifact proof | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |

@@ -151,6 +151,49 @@ class ControlPromptTests(unittest.TestCase):
                 self.assertIn(guidance, text)
                 self.assertTrue(any(guidance in error for error in VALIDATOR.validate_prompt(text.replace(guidance, ""))))
 
+    def test_runtime_decision_trigger_handlers_authority_and_visibility_aligned(self):
+        text = VALIDATOR.PROMPT.read_text(encoding="utf-8")
+        router = (
+            ROOT
+            / "src/control-skills/engineering-control-plane/references/professional-skill-router.md"
+        ).read_text(encoding="utf-8")
+        brief_tpl = (
+            ROOT
+            / "src/control-skills/engineering-control-plane/references/engineering-brief-template.md"
+        ).read_text(encoding="utf-8")
+        combined_main = f"{text}\n{router}"
+        checks = {
+            "trigger-timing": r"re-evaluate before the next affected action or conclusion",
+            "handoff-resume-unresolved-only": r"unresolved or invalidated items",
+            "no-rerun-routine": r"ordinary locating.*same failure.*without new facts",
+            "need-never-expands-perms": r"discovering a need never expands permissions",
+            "handler1-keep-route-reopen-empty": r"reopen(?:ing)? (?:a )?prior \[\]",
+            "handler1-trace-back-only-changed-judgment": r"keep valid current conclusions",
+            "handler2-companion-regression-no-same-name-l3": r"companion regression.*same-name Layer 3",
+            "handler2-pause-dependent-only": r"pause only dependent steps",
+            "handler3-independent-test-quality-gate": r"quality-test-gate.*production edits stay with",
+            "handler4-review-obey-prohibitions": r"prohibitions.*unresolved material uncertainty",
+            "handler4-review-both-layers-no-copy": r"both layers.*(?:forbid|never) copying or merging Task",
+            "handler5-stop-notify-verify-no-unauth-rollback": r"no unauthorized rollback.*cancellation dispatches no new task",
+            "choice-authority-direct-vs-contract-direct": r"host direct use.*contract `direct` path",
+            "choice-authority-analyzed-brief-rebuild": r"analyzed.*Engineering Brief.*rebuild",
+            "choice-authority-worker-no-self-reassign": r"self-reassignment.*global rerouting.*overwriting",
+            "visibility-paths-or-bodies-unresolved": r"current paths or full applicable bodies.*unresolved",
+            "visibility-limits-continue-unaffected": r"continue unaffected authorized work",
+            "visibility-receipt-not-body": r"selection receipt.*another Agent's read does not prove local body availability",
+        }
+        for label, pattern in checks.items():
+            with self.subTest(decision_clause=label):
+                self.assertRegex(
+                    combined_main,
+                    re.compile(pattern, re.IGNORECASE | re.DOTALL),
+                    f"missing runtime decision clause {label}",
+                )
+        self.assertRegex(
+            brief_tpl,
+            re.compile(r"rebuild.*basis.*original contract", re.IGNORECASE | re.DOTALL),
+        )
+
 
 if __name__ == '__main__':
     unittest.main()

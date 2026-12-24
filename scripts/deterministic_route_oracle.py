@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import functools
 import hashlib
 import re
 from dataclasses import dataclass
@@ -32,11 +33,151 @@ from validation_utils import (
     validate_route_decision,
 )
 
-_review_request_intent = review_request_intent
+_ORACLE_REVIEW_CLAUSE_SPLIT_RE = re.compile(
+    r"[.;!?。；！？\n]+|\b(?:but|however|whereas|although|yet)\b|但是|不过|而是|而非|但"
+)
+_ORACLE_REVIEW_VERB_EXTRA_RE = re.compile(
+    r"(?:(?:请|帮我|只|仅|单独|独立|先|做(?:一次)?|进行(?:一次)?)\s*(?:review(?:ing)?|audit(?:ing)?|snapshot[- ]audit)\b"
+    r"|\b(?:run|perform)\s+(?:a|an|the|one)?\s*(?:bounded\s+)?(?:snapshot[- ]|code\s+)?(?:review|audit)\b"
+    r"|\bsnapshot[- ]audit\b"
+    r"|快照审计"
+    r"|审计(?!日志|证据|记录|完整性|追踪|留痕|存储))"
+)
+_ORACLE_REVIEW_NEG_ZH_MIXED_RE = re.compile(
+    r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
+    r"[^,，.;!?。；！？]{0,16}(?:做\s*)?(?:review(?:ing)?|audit(?:ing)?|审计)"
+)
+_ORACLE_REVIEW_PR_TARGET_RE = re.compile(
+    r"(?:\b(?:this|the|that|current)?\s*(?:pr|pull\s+request|mr|merge\s+request)\b"
+    r"|(?:这个|该|当前|本)\s*(?:pr|pull\s+request|mr)\b)"
+)
+_ORACLE_REVIEW_SNAPSHOT_EXTRA_RE = re.compile(
+    r"(?:\b(?:snapshot|snapshot[- ]audit|fixed[- ]commit|current\s+code)\b"
+    r"|固定快照|固定提交|当前代码快照|快照审计|代码快照|当前版本|当前提交)"
+)
+_ORACLE_REVIEW_DIFF_EXEMPT_RE = re.compile(
+    r"(?:\b(?:without\s+requiring|not\s+requiring)\s+(?:an?\s+)?(?:actual\s+|current\s+)?diff\b"
+    r"|(?:不要求|无需|不需要)\s*(?:实际\s*)?(?:diff|差异))"
+)
+_ORACLE_REVIEW_MIGRATION_DOC_RE = re.compile(
+    r"(?:\bmigration\s+(?:docs?|documentation|guide|notes?)\b|迁移(?:说明)?文档|迁移指南)"
+)
+_ORACLE_REVIEW_MIGRATION_RISK_RE = re.compile(
+    r"(?:\b(?:rollback|compatib\w*|readiness|deployment|cutover|backfill|"
+    r"removes?|drops?|alters?|production\s+(?:database\s+)?migration|schema\s+migration)\b"
+    r"|回滚|兼容|就绪|发布|上线|停机|删列|改表|数据库迁移(?!说明文档|文档))"
+)
+_ORACLE_REVIEW_ARTIFACT_EXTRA_RE = re.compile(
+    r"(?:\b(?:engineering\s+brief|task\s+plan|acceptance\s+criteria|brief)\b"
+    r"|工程简报|任务计划|验收标准|高风险\s*engineering\s+brief)"
+)
+_ORACLE_REVIEW_DOC_JUDGMENT_EXTRA_RE = re.compile(
+    r"(?:\b(?:accura(?:cy|te)|correctness|coverage|clarity|completeness|missing\s+steps?)\b"
+    r"|准确|完整|清晰|正确性|一致性|覆盖)"
+)
+
+
+def _review_request_intent(prompt: str) -> dict[str, Any]:
+    """Delegate to validation_utils.review_request_intent with bilingual/PR/snapshot/doc-only alignment."""
+
+    base = dict(review_request_intent(prompt))
+    text = " ".join(prompt.casefold().split())
+    if not text:
+        return base
+
+    clauses = [c.strip() for c in _ORACLE_REVIEW_CLAUSE_SPLIT_RE.split(text) if c.strip()]
+    pos_subs: list[str] = []
+    extra_positive = False
+    extra_negated = False
+    for clause in clauses:
+        for sub in (p.strip() for p in re.split(r"[,，]+", clause) if p.strip()):
+            if _ORACLE_REVIEW_NEG_ZH_MIXED_RE.search(sub) or re.search(
+                r"\b(?:do\s+not|don't|dont|must\s+not|without|never|no|skip|avoid)\b"
+                r"[^,.;!?]{0,40}\b(?:review(?:ing)?|audit(?:ing)?)\b",
+                sub,
+            ):
+                extra_negated = True
+                continue
+            if _ORACLE_REVIEW_VERB_EXTRA_RE.search(sub) and not re.search(
+                r"\b(?:review|audit)\s+(?:feedback|comments?)\b", sub
+            ):
+                extra_positive = True
+            pos_subs.append(sub)
+
+    pos_scope = " ; ".join(pos_subs)
+    if extra_negated and not base["requested"] and not extra_positive:
+        base["negated"] = True
+        return base
+    if extra_negated and extra_positive and not base["requested"]:
+        # Mixed clause where review itself was explicitly forbidden
+        return {**base, "requested": False, "negated": True, "target": "none", "diff_requested": False}
+    if base["negated"] and not base["requested"]:
+        return base
+
+    requested = bool(base["requested"] or extra_positive)
+    if not requested:
+        return base
+
+    diff_exempt = bool(_ORACLE_REVIEW_DIFF_EXEMPT_RE.search(text))
+    diff_unavailable = bool(base["diff_unavailable"] or diff_exempt)
+    has_snapshot = bool(_ORACLE_REVIEW_SNAPSHOT_EXTRA_RE.search(pos_scope))
+    has_pr = bool(_ORACLE_REVIEW_PR_TARGET_RE.search(pos_scope)) and not re.search(
+        r"\bpr\s+review\s+(?:feedback|comments?)\b", pos_scope
+    )
+    has_mig_doc = bool(_ORACLE_REVIEW_MIGRATION_DOC_RE.search(pos_scope))
+    has_mig_subject = bool(re.search(r"\bmigration\b|迁移", pos_scope))
+    has_mig_risk = bool(_ORACLE_REVIEW_MIGRATION_RISK_RE.search(pos_scope))
+    has_artifact = bool(_ORACLE_REVIEW_ARTIFACT_EXTRA_RE.search(pos_scope))
+    has_doc_judgment = bool(_ORACLE_REVIEW_DOC_JUDGMENT_EXTRA_RE.search(pos_scope))
+
+    target = str(base["target"])
+    diff_requested = bool(base["diff_requested"])
+
+    if has_snapshot and not (base["diff_requested"] and not diff_exempt) and not has_pr:
+        target = "snapshot"
+        diff_requested = False
+    elif target == "none" and has_pr:
+        target = "diff"
+        diff_requested = True
+    elif has_mig_doc and not has_mig_risk:
+        target = "documentation"
+        diff_requested = False
+    elif target == "none" and has_artifact:
+        target = "engineering-artifact"
+        diff_requested = False
+    elif target == "none" and has_mig_subject and has_mig_risk:
+        target = "migration"
+        diff_requested = False
+    elif target == "none" and re.search(r"\b(?:documentation|docs|guide)\b|文档|指南", pos_scope) and has_doc_judgment and not has_mig_risk:
+        target = "documentation"
+        diff_requested = False
+
+    return {
+        **base,
+        "requested": requested,
+        "target": target,
+        "diff_requested": diff_requested,
+        "diff_unavailable": diff_unavailable,
+    }
+
 
 _canonical_foundation_runtime_matcher_authority = (
     foundation_runtime_matcher_authority
 )
+_CANONICAL_LOAD_YAML_FILE = load_yaml_file
+_CANONICAL_PROFESSIONAL_AUTOMATIC_ROUTING_AUTHORITY = (
+    professional_automatic_routing_authority
+)
+_CANONICAL_DOMAIN_MODIFIER_ROUTING_AUTHORITY = (
+    domain_modifier_routing_authority
+)
+_CANONICAL_PROFESSIONAL_ROUTING_AUTHORITY = (
+    professional_routing_authority
+)
+_CANONICAL_LAYER3_SELECTOR_AUTHORITY = layer3_selector_authority
+_CANONICAL_ROUTE_AUTHORITY_CACHE: dict[
+    tuple[bytes, bytes, bytes], dict[str, Any]
+] = {}
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN_REGISTRY = ROOT / "src" / "registry" / "domain-skills.yaml"
@@ -1632,6 +1773,8 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                 "domain_signals": ("ios/ipados", "ios", "ipados"),
                 "boundary_signals": (
                     "application lifecycle",
+                    "background session",
+                    "entitlement",
                     "keychain",
                     "mobile lifecycle",
                     "restoration",
@@ -1645,6 +1788,8 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                     "application lifecycle",
                     "keychain",
                     "voiceover",
+                    "entitlement",
+                    "background session",
                 ),
             },
         },
@@ -1663,12 +1808,18 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                     "clipboard",
                     "d-bus",
                     "desktop session",
+                    "keyring",
+                    "portal permission",
                     "state",
                     "wayland",
                     "window",
                     "x11",
                 ),
-                "boundary_atoms": ("desktop session",),
+                "boundary_atoms": (
+                    "desktop session",
+                    "portal permission",
+                    "keyring",
+                ),
             },
         },
     },
@@ -1895,18 +2046,36 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                                                                   'mini-program',
                                                                   'hosted application'),
                                                 'domain_signals': ('browser extension',
+                                                                   'chrome extension',
+                                                                   'firefox extension',
                                                                    'ide extension',
+                                                                   'vscode extension',
                                                                    'mini program',
                                                                    'mini-program',
-                                                                   'hosted application'),
+                                                                   'hosted application',
+                                                                   '浏览器扩展',
+                                                                   '浏览器插件',
+                                                                   'ide 扩展',
+                                                                   'ide 插件',
+                                                                   '小程序'),
                                                 'boundary_signals': ('manifest',
                                                                      'message identity',
                                                                      'background lifetime',
+                                                                     'background lifecycle',
+                                                                     'background service worker',
+                                                                     'background worker',
                                                                      'host permission',
                                                                      'activation',
                                                                      'revocation',
                                                                      'uninstall',
-                                                                     'host api'),
+                                                                     'host api',
+                                                                     '后台生命周期',
+                                                                     '后台存活',
+                                                                     '宿主权限',
+                                                                     '宿主 api',
+                                                                     '权限回收',
+                                                                     '激活',
+                                                                     '卸载'),
                                                 'boundary_atoms': ('manifest',
                                                                    'message identity',
                                                                    'background lifetime',
@@ -2289,15 +2458,22 @@ def _foundation_matcher_contains(clause: str, term: str) -> bool:
     )
 
 
+@functools.lru_cache(maxsize=512)
+def _compiled_foundation_action_pattern(
+    actions: frozenset[str],
+) -> re.Pattern[str]:
+    return re.compile(
+        r"\b(?:" + "|".join(re.escape(action) for action in sorted(actions)) + r")\b"
+    )
+
+
 def _foundation_matcher_has_non_negated_action(
     clause: str,
     actions: frozenset[str],
 ) -> bool:
     if not actions:
         return False
-    action_re = re.compile(
-        r"\b(?:" + "|".join(re.escape(action) for action in sorted(actions)) + r")\b"
-    )
+    action_re = _compiled_foundation_action_pattern(actions)
     for action_match in action_re.finditer(clause):
         prefix = clause[: action_match.start()].rstrip()
         negated = any(
@@ -4508,11 +4684,15 @@ _INSTALLED_CLIENT_SURFACE_SIGNALS = (
 )
 
 
+@functools.lru_cache(maxsize=4096)
+def _compiled_signal_pattern(signal: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<![a-z0-9]){re.escape(signal)}(?![a-z0-9])")
+
+
 def _contains_signal(text: str, signal: str) -> bool:
     """Match one normalized signal without accepting identifier substrings."""
 
-    pattern = rf"(?<![a-z0-9]){re.escape(signal)}(?![a-z0-9])"
-    return re.search(pattern, text) is not None
+    return _compiled_signal_pattern(signal).search(text) is not None
 
 
 def _backend_implementation_subject(text: str) -> bool:
@@ -4555,6 +4735,11 @@ def _explicit_absence_or_unchanged(text: str) -> bool:
     if re.search(
         r"\b(?:behaviou?r|boundar(?:y|ies)|state)\b.{0,32}"
         r"\b(?:is|are)\s+(?:absent|unchanged|the[- ]same)\b",
+        text,
+    ):
+        return True
+    if re.search(
+        r"(?:不涉及|不包含|无关|保持不变|未变更|不改变)(?:浏览器扩展|扩展宿主|扩展|小程序|权限|行为)?",
         text,
     ):
         return True
@@ -4760,9 +4945,13 @@ def _installed_client_scope_subject(scope: str) -> bool:
 
     normalized_scope = _normalize_effect_scope(scope)
     hosted = any(_contains_signal(normalized_scope, target) for target in (
-        "browser extension", "ide extension", "mini program", "hosted application",
+        "browser extension", "chrome extension", "firefox extension", "ide extension",
+        "vscode extension", "mini program", "hosted application",
+        "浏览器扩展", "浏览器插件", "ide 扩展", "ide 插件", "小程序",
     )) and any(_contains_signal(normalized_scope, mechanism) for mechanism in (
-        "manifest", "message", "background", "host permission", "activation", "revocation", "uninstall", "host api",
+        "manifest", "message", "background", "host permission", "activation",
+        "revocation", "uninstall", "host api",
+        "后台生命周期", "后台存活", "宿主权限", "宿主 api", "权限回收", "激活", "卸载",
     ))
     return hosted or (
         any(
@@ -7237,6 +7426,7 @@ _ARTIFACT_REVIEW_CANDIDATE_IDS = frozenset(
     {
         "engineering-artifact-review",
         "high-risk-architecture-plan",
+        "high-risk-brief-review",
         *_ARTIFACT_REVIEW_SPECIALIST_IDS,
     }
 )
@@ -9628,6 +9818,51 @@ def _technology_stack_commitment_risk(text: str) -> bool:
         )
     )
     return technology and commitment
+
+
+def _high_risk_critical_path_brief_review(text: str) -> bool:
+    """Return one explicit high-risk critical-path Engineering Brief review."""
+
+    has_brief = (
+        "engineering brief" in text
+        or "工程简报" in text
+        or (
+            "brief" in text
+            and any(
+                marker in text
+                for marker in ("high-risk", "high risk", "高风险", "critical path", "critical-path", "关键路径")
+            )
+        )
+    )
+    if not has_brief:
+        return False
+    if any(marker in text for marker in ("ordinary ", "普通", "常规")) and not any(
+        marker in text for marker in ("high-risk", "high risk", "高风险", "critical path", "critical-path", "关键路径")
+    ):
+        return False
+    high_risk_anchor = any(
+        marker in text
+        for marker in ("high-risk", "high risk", "高风险", "critical path", "critical-path", "关键路径")
+    )
+    depth_or_boundary = any(
+        marker in text
+        for marker in (
+            "critical path",
+            "critical-path",
+            "关键路径",
+            "architecture boundary",
+            "架构边界",
+            "核心架构",
+            "multiple downstream",
+            "多个下游",
+            "deeper design",
+            "深度设计",
+            "material risk",
+            "rollback",
+            "irreversible",
+        )
+    )
+    return high_risk_anchor and depth_or_boundary
 
 
 def _major_module_boundary_review(text: str) -> bool:
@@ -14355,7 +14590,7 @@ def _route_impl(
             review_intent["target"] == "engineering-artifact"
             or bool(
                 re.search(
-                    r"\b(?:engineering brief|architecture|design|plan)\b",
+                    r"\b(?:engineering brief|architecture|design|plan)\b|工程简报|设计评审|架构边界",
                     prompt,
                     re.I,
                 )
@@ -14364,60 +14599,202 @@ def _route_impl(
         else None
     )
     winner_trace: list[dict[str, Any]] = []
-    canonical_domain_data = load_yaml_file(DOMAIN_REGISTRY)
-    canonical_foundation_data = load_yaml_file(FOUNDATION_REGISTRY)
-    canonical_professional_data = load_yaml_file(PROFESSIONAL_REGISTRY)
-    registry_data = (
-        canonical_domain_data
-        if domain_registry is None
-        else domain_registry
+    use_canonical_cache = (
+        load_yaml_file is _CANONICAL_LOAD_YAML_FILE
+        and layer3_selector_authority is _CANONICAL_LAYER3_SELECTOR_AUTHORITY
+        and professional_automatic_routing_authority
+        is _CANONICAL_PROFESSIONAL_AUTOMATIC_ROUTING_AUTHORITY
+        and domain_modifier_routing_authority
+        is _CANONICAL_DOMAIN_MODIFIER_ROUTING_AUTHORITY
+        and professional_routing_authority
+        is _CANONICAL_PROFESSIONAL_ROUTING_AUTHORITY
     )
-    professional_data = (
-        canonical_professional_data
-        if professional_registry is None
-        else professional_registry
-    )
-    try:
-        foundation_matcher_projections = (
-            foundation_runtime_matcher_authority(
-                canonical_foundation_data,
-                context="Canonical Foundation runtime matcher authority",
+    canonical_bundle: dict[str, Any] | None = None
+    canonical_cache_key: tuple[bytes, bytes, bytes] | None = None
+    if use_canonical_cache:
+        try:
+            canonical_cache_key = (
+                DOMAIN_REGISTRY.read_bytes(),
+                FOUNDATION_REGISTRY.read_bytes(),
+                PROFESSIONAL_REGISTRY.read_bytes(),
             )
-        )
-        admission_authority = oracle_admission_authority(
-            foundation_registry=canonical_foundation_data,
-            professional_registry=canonical_professional_data,
-        )
-        injected_professional_authority = (
-            _professional_automatic_decision_authority(
-                professional_data,
-                context="Injected Professional routing authority",
+        except OSError:
+            canonical_cache_key = None
+        if canonical_cache_key is not None:
+            canonical_bundle = _CANONICAL_ROUTE_AUTHORITY_CACHE.get(
+                canonical_cache_key
             )
+    if canonical_bundle is not None:
+        canonical_domain_data = canonical_bundle["canonical_domain_data"]
+        canonical_foundation_data = canonical_bundle["canonical_foundation_data"]
+        canonical_professional_data = canonical_bundle["canonical_professional_data"]
+        admission_authority = canonical_bundle["admission_authority"]
+        canonical_professional_authority = canonical_bundle[
+            "canonical_professional_authority"
+        ]
+        canonical_domain_authority = canonical_bundle[
+            "canonical_domain_authority"
+        ]
+        domain_specs = canonical_bundle["domain_specs"]
+        professional_authority = canonical_bundle["professional_authority"]
+        domain_authority = canonical_bundle["domain_authority"]
+        professional_route_authority = canonical_bundle[
+            "professional_route_authority"
+        ]
+        known_foundation_layer3 = canonical_bundle["known_foundation_layer3"]
+        try:
+            if (
+                foundation_runtime_matcher_authority
+                is _canonical_foundation_runtime_matcher_authority
+            ):
+                foundation_matcher_projections = canonical_bundle[
+                    "foundation_matcher_projections"
+                ]
+            else:
+                foundation_matcher_projections = (
+                    foundation_runtime_matcher_authority(
+                        canonical_foundation_data,
+                        context="Canonical Foundation runtime matcher authority",
+                    )
+                )
+            if professional_registry is None:
+                injected_professional_authority = (
+                    canonical_professional_authority
+                )
+            else:
+                injected_professional_authority = (
+                    _professional_automatic_decision_authority(
+                        professional_registry,
+                        context="Injected Professional routing authority",
+                    )
+                )
+            if domain_registry is None and professional_registry is None:
+                injected_domain_authority = canonical_domain_authority
+            else:
+                injected_domain_authority = _domain_modifier_decision_authority(
+                    canonical_domain_data
+                    if domain_registry is None
+                    else domain_registry,
+                    canonical_professional_data
+                    if professional_registry is None
+                    else professional_registry,
+                    domain_context="Injected Domain modifier routing authority",
+                    professional_context=(
+                        "Injected Professional modifier routing authority"
+                    ),
+                )
+        except ValidationProblem as exc:
+            raise RoutingIntegrityError(str(exc)) from exc
+    else:
+        canonical_domain_data = load_yaml_file(DOMAIN_REGISTRY)
+        canonical_foundation_data = load_yaml_file(FOUNDATION_REGISTRY)
+        canonical_professional_data = load_yaml_file(PROFESSIONAL_REGISTRY)
+        registry_data = (
+            canonical_domain_data
+            if domain_registry is None
+            else domain_registry
         )
-        canonical_professional_authority = (
-            _professional_automatic_decision_authority(
+        professional_data = (
+            canonical_professional_data
+            if professional_registry is None
+            else professional_registry
+        )
+        try:
+            foundation_matcher_projections = (
+                foundation_runtime_matcher_authority(
+                    canonical_foundation_data,
+                    context="Canonical Foundation runtime matcher authority",
+                )
+            )
+            admission_authority = oracle_admission_authority(
+                foundation_registry=canonical_foundation_data,
+                professional_registry=canonical_professional_data,
+            )
+            canonical_professional_authority = (
+                _professional_automatic_decision_authority(
+                    canonical_professional_data,
+                    context="Canonical Professional routing authority",
+                )
+            )
+            injected_professional_authority = (
+                canonical_professional_authority
+                if professional_registry is None
+                else _professional_automatic_decision_authority(
+                    professional_data,
+                    context="Injected Professional routing authority",
+                )
+            )
+            canonical_domain_authority = _domain_modifier_decision_authority(
+                canonical_domain_data,
                 canonical_professional_data,
-                context="Canonical Professional routing authority",
+                domain_context="Canonical Domain modifier routing authority",
+                professional_context=(
+                    "Canonical Professional modifier routing authority"
+                ),
             )
+            injected_domain_authority = (
+                canonical_domain_authority
+                if domain_registry is None and professional_registry is None
+                else _domain_modifier_decision_authority(
+                    registry_data,
+                    professional_data,
+                    domain_context="Injected Domain modifier routing authority",
+                    professional_context=(
+                        "Injected Professional modifier routing authority"
+                    ),
+                )
+            )
+        except ValidationProblem as exc:
+            raise RoutingIntegrityError(str(exc)) from exc
+        domain_specs = domain_route_specs(canonical_domain_data)
+        professional_authority = professional_automatic_routing_authority(
+            canonical_professional_data,
+            context="Canonical Professional routing authority",
         )
-        injected_domain_authority = _domain_modifier_decision_authority(
-            registry_data,
-            professional_data,
-            domain_context="Injected Domain modifier routing authority",
-            professional_context=(
-                "Injected Professional modifier routing authority"
-            ),
-        )
-        canonical_domain_authority = _domain_modifier_decision_authority(
+        domain_authority = domain_modifier_routing_authority(
             canonical_domain_data,
             canonical_professional_data,
             domain_context="Canonical Domain modifier routing authority",
-            professional_context=(
-                "Canonical Professional modifier routing authority"
-            ),
+            professional_context="Canonical Professional modifier routing authority",
         )
-    except ValidationProblem as exc:
-        raise RoutingIntegrityError(str(exc)) from exc
+        professional_route_authority = professional_routing_authority()
+        if not isinstance(canonical_professional_data, dict):
+            raise RoutingIntegrityError(
+                "Canonical Professional routing authority source must be a mapping"
+            )
+        professional_entries = canonical_professional_data.get(
+            "professional_skills"
+        )
+        if not isinstance(professional_entries, list):
+            raise RoutingIntegrityError(
+                "Canonical Professional routing authority lacks professional_skills"
+            )
+        known_foundation_layer3 = {
+            name
+            for entry in professional_entries
+            if isinstance(entry, dict)
+            for name in entry.get("layer3_candidates", [])
+            if isinstance(name, str) and name
+        }
+        if (
+            canonical_cache_key is not None
+            and foundation_runtime_matcher_authority
+            is _canonical_foundation_runtime_matcher_authority
+        ):
+            _CANONICAL_ROUTE_AUTHORITY_CACHE[canonical_cache_key] = {
+                "canonical_domain_data": canonical_domain_data,
+                "canonical_foundation_data": canonical_foundation_data,
+                "canonical_professional_data": canonical_professional_data,
+                "foundation_matcher_projections": foundation_matcher_projections,
+                "admission_authority": admission_authority,
+                "canonical_professional_authority": canonical_professional_authority,
+                "canonical_domain_authority": canonical_domain_authority,
+                "domain_specs": domain_specs,
+                "professional_authority": professional_authority,
+                "domain_authority": domain_authority,
+                "professional_route_authority": professional_route_authority,
+                "known_foundation_layer3": known_foundation_layer3,
+            }
     if (
         injected_professional_authority
         != canonical_professional_authority
@@ -14431,39 +14808,10 @@ def _route_impl(
             "Domain modifier authority differs from current canonical "
             "registry projection"
         )
-    domain_specs = domain_route_specs(canonical_domain_data)
-    professional_authority = professional_automatic_routing_authority(
-        canonical_professional_data,
-        context="Canonical Professional routing authority",
-    )
-    domain_authority = domain_modifier_routing_authority(
-        canonical_domain_data,
-        canonical_professional_data,
-        domain_context="Canonical Domain modifier routing authority",
-        professional_context="Canonical Professional modifier routing authority",
-    )
     owners_by_family = professional_authority["owners_by_family"]
     implementation_policy = professional_authority["policy"][
         "implementation_owner"
     ]
-    if not isinstance(canonical_professional_data, dict):
-        raise RoutingIntegrityError(
-            "Canonical Professional routing authority source must be a mapping"
-        )
-    professional_entries = canonical_professional_data.get(
-        "professional_skills"
-    )
-    if not isinstance(professional_entries, list):
-        raise RoutingIntegrityError(
-            "Canonical Professional routing authority lacks professional_skills"
-        )
-    known_foundation_layer3 = {
-        name
-        for entry in professional_entries
-        if isinstance(entry, dict)
-        for name in entry.get("layer3_candidates", [])
-        if isinstance(name, str) and name
-    }
     text = _normalize_route_prompt(prompt)
     parsed = _parse_normalized_task_request(text)
     routing_boundary_facts = _routing_boundary_fact_snapshots(
@@ -14556,6 +14904,7 @@ def _route_impl(
     generated_authority_state = _generated_authority_state(text)
     technology_stack_risk = _technology_stack_commitment_risk(text)
     major_module_review = _major_module_boundary_review(text)
+    high_risk_brief_review = _high_risk_critical_path_brief_review(text)
     dependency_package_risk = _dependency_package_risk(text)
     client_context = _task_local_context(text)
     target_domains = _installed_target_domains(client_context)
@@ -14820,7 +15169,31 @@ def _route_impl(
         and not action_intent["analysis"]
         and not action_intent["preparation"]
     ):
-        zh_impl_verb = bool(re.search(r"(?:修复|实现|修改|改造)", text))
+        zh_impl_verb = bool(
+            re.search(r"(?:修复|实现|修改|改造)", text)
+        ) and not re.search(
+            r"(?:不要|无需|别|禁止|只做|只给)[^，。；！？.;!?]{0,12}(?:修复|实现|修改|改代码|改造)",
+            text,
+        )
+        zh_hosted_extension = bool(
+            re.search(
+                r"(?:浏览器扩展|浏览器插件|ide\s*(?:扩展|插件)|小程序|"
+                r"\b(?:browser|chrome|firefox|ide|vscode)\s+extension\b|\bmini[- ]program\b)",
+                text,
+            )
+            and re.search(
+                r"(?:后台生命周期|后台存活|宿主权限|宿主\s*api|权限回收|激活|卸载|"
+                r"\b(?:background|manifest|host\s+permission|host\s+api|activation|revocation|uninstall)\b)",
+                text,
+            )
+            and not re.search(r"(?:不涉及|不包含|无关)(?:浏览器)?扩展", text)
+        )
+        zh_frontend_surface = bool(
+            re.search(
+                r"(?:前端|web\s*前端|web\s*页面|\bpwa\b|页面组件|页面文案|浏览器页面)",
+                text,
+            )
+        ) and not zh_hosted_extension
         zh_backend_surface = bool(
             re.search(r"(?:后端|服务端|服务器|服务实现|\bworker\b|\bdaemon\b)", text)
         ) or _semantic_duplicate_retry_side_effect_zh(text)
@@ -14833,12 +15206,36 @@ def _route_impl(
         zh_subordinate_proof = bool(
             re.search(r"(?:补充|添加|增加)[^，。；！？.;!?]{0,8}(?:回归测试|单元测试|测试)", text)
         ) and not zh_standalone_test
-        if zh_standalone_test and not (zh_impl_verb and zh_backend_surface):
+        if zh_standalone_test and not (
+            zh_impl_verb and (zh_backend_surface or zh_hosted_extension or zh_frontend_surface)
+        ):
             classified_families.append(
                 {
                     "routing_family": "test-validation",
                     "match_evidence": [
                         "behavior-proof-surface",
+                        "effect-changed",
+                        "explicit-implementation-action",
+                    ],
+                }
+            )
+        elif zh_impl_verb and zh_hosted_extension:
+            classified_families.append(
+                {
+                    "routing_family": "installed-client",
+                    "match_evidence": [
+                        "effect-changed",
+                        "explicit-implementation-action",
+                        "installed-application-surface",
+                    ],
+                }
+            )
+        elif zh_impl_verb and zh_frontend_surface:
+            classified_families.append(
+                {
+                    "routing_family": "frontend",
+                    "match_evidence": [
+                        "browser-ui-surface",
                         "effect-changed",
                         "explicit-implementation-action",
                     ],
@@ -16179,6 +16576,25 @@ def _route_impl(
             precedence_class="high-risk-analysis",
             match_evidence=list(selector_module_boundary.evidence_ids),
         )
+    elif (
+        artifact_review_request is not None
+        and high_risk_brief_review
+        and not technology_stack_risk
+    ):
+        add_candidate(
+            "direct",
+            "review-agent",
+            "high-risk-design-review",
+            [],
+            "high-risk-design-review",
+            rule_id="high-risk-brief-review",
+            stage="review",
+            precedence_class="high-risk-analysis",
+            match_evidence=[
+                "high-risk-engineering-brief",
+                "critical-path-or-boundary",
+            ],
+        )
     elif artifact_review_request is None and (
         structure_states["module-boundary"] == EFFECT_CHANGED
         or module_boundary_ownership_analysis
@@ -16875,6 +17291,7 @@ def _route_impl(
     if not action_intent["implementation"] and any(signal in text for signal in (
         "technical investigation", "technical-investigation", "compare framework options",
         "verify version compatibility", "design a feasibility experiment",
+        "版本是否兼容", "版本兼容", "可行性调研", "技术调研", "调研一下",
     )):
         add_candidate(
             "analyzed", "analysis-agent", "engineering-change-analysis", [],
@@ -16882,7 +17299,10 @@ def _route_impl(
             stage="source-analysis", precedence_class="analysis-mode",
             match_evidence=["external-technical-question"],
         )
-    if any(signal in text for signal in ("diagnose the root cause", "failure diagnosis")):
+    if any(signal in text for signal in (
+        "diagnose the root cause", "failure diagnosis",
+        "原因诊断", "根因诊断", "排查根因", "故障诊断", "诊断根因", "诊断原因", "diagnosis-only",
+    )):
         add_candidate(
             "analyzed",
             "analysis-agent",
@@ -16894,8 +17314,14 @@ def _route_impl(
             precedence_class="analysis-mode",
             match_evidence=["root-cause-or-failure-diagnosis"],
         )
-    if "repository source evidence" in text and any(
-        signal in text for signal in ("explain", "question")
+    if (
+        "repository source evidence" in text
+        and any(signal in text for signal in ("explain", "question"))
+    ) or (
+        not action_intent["implementation"]
+        and not review_intent["requested"]
+        and any(signal in text for signal in ("结合源码", "源码分析", "根据源码"))
+        and any(signal in text for signal in ("分析", "解释", "说明", "如何工作"))
     ):
         language_layers = list(dict.fromkeys([*_language_semantic_layers(text), *_professional_mechanism_layers(text)]))
         if language_layers:
@@ -17118,7 +17544,12 @@ def _route_impl(
             precedence_class="analysis-artifact",
             match_evidence=["accepted-brief", "data-consistency-recovery"],
         )
-    if "database migration" in text:
+    if (
+        "database migration" in text
+        and not migration_review
+        and not documentation_review
+        and not documentation_change
+    ):
         add_candidate(
             "analyzed",
             "analysis-agent",
@@ -17550,6 +17981,7 @@ def _route_impl(
         and "material architecture critical path" not in text
         and not technology_stack_risk
         and not major_module_review
+        and not high_risk_brief_review
     ):
         add_candidate(
             "direct",
@@ -17622,7 +18054,7 @@ def _route_impl(
                 in _ARTIFACT_REVIEW_CANDIDATE_IDS
             ):
                 candidate["artifact_review_request"] = artifact_review_request
-    professional_authority = professional_routing_authority()
+    professional_authority = professional_route_authority
     layer3_authority_by_primary = professional_authority[
         "layer3_candidates_by_primary"
     ]

@@ -64,6 +64,15 @@ class ImplementationFirstTests(unittest.TestCase):
         with self.subTest(case='zh-domain-noun-negative-control'):
             routed = selected('修复支付页面文案并补充回归测试。')
             self.assertNotIn(routed['primary_skill'], {'backend-change-builder', 'quality-test-gate'})
+        with self.subTest(case='extension-vs-web-pwa'):
+            ext = selected('修复浏览器扩展后台生命周期异常导致消息丢失的问题。')
+            self.assertEqual('task-agent', ext['start_profile'])
+            self.assertEqual('installed-client-change-builder', ext['primary_skill'])
+            self.assertIn('hosted-app-extension', ext['layer3_skills'])
+            pwa = selected('修复普通 Web 前端页面和 PWA 的加载状态显示 bug。')
+            self.assertEqual('task-agent', pwa['start_profile'])
+            self.assertEqual('frontend-change-builder', pwa['primary_skill'])
+            self.assertNotIn('hosted-app-extension', pwa['layer3_skills'])
 
     def test_local_change_does_not_acquire_concurrency_protocol(self):
         result = selected('Fix the backend service method handling invalid input. Its single owner is serialized; concurrency and transaction behavior remain unchanged.')

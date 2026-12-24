@@ -84,6 +84,34 @@ class DecisionTests(unittest.TestCase):
                 [],
                 ['quality-test-gate'],
             ),
+            (
+                'zh-pr-review-no-edit',
+                '请 review 这个 PR，不要修改',
+                {'start_profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor'},
+                ['code-review'],
+                ['engineering-change-analysis'],
+            ),
+            (
+                'zh-migration-docs-only',
+                '只 review 这份数据库迁移说明文档，检查步骤描述是否准确。',
+                {'start_profile': 'review-agent', 'primary_skill': 'change-documentation-gate'},
+                [],
+                ['delivery-release-gate', 'release-rollback', 'version-compatibility'],
+            ),
+            (
+                'zh-high-risk-brief',
+                '请评审这份涉及关键路径和核心架构边界的高风险 Engineering Brief。',
+                {'start_profile': 'review-agent', 'primary_skill': 'high-risk-design-review'},
+                [],
+                ['engineering-artifact-review'],
+            ),
+            (
+                'zh-extension-lifecycle',
+                '修复浏览器扩展后台生命周期异常导致消息丢失的问题。',
+                {'start_profile': 'task-agent', 'primary_skill': 'installed-client-change-builder'},
+                ['hosted-app-extension'],
+                ['frontend-change-builder'],
+            ),
         ):
             with self.subTest(case=label):
                 payload = {

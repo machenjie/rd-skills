@@ -150,6 +150,49 @@ class RolePromptTests(unittest.TestCase):
             self.assertTrue(validator.projection_errors(root))
 
 
+    def test_worker_prompts_enforce_runtime_decision_authority_and_visibility(self):
+        for role in ("analysis-agent", "task-agent", "review-agent"):
+            text = (validator.SOURCE / f"{role}.md").read_text(encoding="utf-8")
+            with self.subTest(role=role):
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"never self-reassign.*global routing.*overwrite",
+                        re.IGNORECASE | re.DOTALL,
+                    ),
+                )
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"does not prove local body availability",
+                        re.IGNORECASE,
+                    ),
+                )
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"discovering a need never expands permissions",
+                        re.IGNORECASE,
+                    ),
+                )
+        task_text = (validator.SOURCE / "task-agent.md").read_text(encoding="utf-8")
+        self.assertRegex(
+            task_text,
+            re.compile(
+                r"companion regression.*same-name Layer 3.*pause only dependent steps",
+                re.IGNORECASE | re.DOTALL,
+            ),
+        )
+        review_text = (validator.SOURCE / "review-agent.md").read_text(encoding="utf-8")
+        self.assertRegex(
+            review_text,
+            re.compile(
+                r"active prohibitions",
+                re.IGNORECASE,
+            ),
+        )
+
+
 class DistributionTests(unittest.TestCase):
     def test_exact_public_names_and_no_nested_entrypoints(self):
         root = ROOT / "skills"

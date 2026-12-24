@@ -3545,10 +3545,227 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
                 self.assertTrue(excluded.isdisjoint(actual["layer3_skills"]))
 
+    def test_p2_4_bilingual_primary_routing_and_description_alignment(self) -> None:
+        migration_docs_only = (
+            ("mig-docs-en-only", "Review the migration documentation only."),
+            (
+                "mig-docs-en-accuracy",
+                "Review the database migration documentation only for accuracy and missing steps; do not review rollback or compatibility code.",
+            ),
+            ("mig-docs-zh-only", "仅评审迁移文档。"),
+            (
+                "mig-docs-zh-steps",
+                "只 review 这份数据库迁移说明文档，检查步骤描述是否准确。",
+            ),
+            (
+                "mig-docs-mix",
+                "请 review migration docs only，确认说明准确即可。",
+            ),
+        )
+        for label, prompt in migration_docs_only:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("change-documentation-gate", actual["primary_skill"])
+                self.assertEqual("change-documentation-gate", actual["review_skill"])
+                self.assertTrue(
+                    {"release-rollback", "version-compatibility", "data-migration-design"}.isdisjoint(
+                        actual["layer3_skills"]
+                    )
+                )
 
+        real_migration_reviews = (
+            (
+                "mig-real-en",
+                "Review the production database migration and rollback readiness before deployment.",
+            ),
+            (
+                "mig-real-doc-risk-en",
+                "Review only the migration document for compatibility and rollback risks.",
+            ),
+            ("mig-real-zh", "请评审生产环境数据库迁移和回滚就绪方案。"),
+            (
+                "mig-real-mix",
+                "请 review 这个 schema migration 的 compatibility 和 rollback 风险。",
+            ),
+        )
+        for label, prompt in real_migration_reviews:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("delivery-release-gate", actual["primary_skill"])
+                self.assertEqual("delivery-release-gate", actual["review_skill"])
 
+        ordinary_artifact_reviews = (
+            (
+                "brief-ord-en",
+                "Review the Engineering Brief for completeness and consistency before implementation.",
+            ),
+            ("brief-ord-acc-en", "Review this acceptance criteria and Task Plan artifact."),
+            ("brief-ord-zh", "请评审这份普通的 Engineering Brief 和任务计划。"),
+            ("brief-ord-zh-acc", "请 review 这份验收标准文档和 Task Plan。"),
+            ("brief-ord-mix", "Review 这份普通 Engineering Brief，确认没有遗漏。"),
+        )
+        for label, prompt in ordinary_artifact_reviews:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("engineering-artifact-review", actual["primary_skill"])
+                self.assertEqual("engineering-artifact-review", actual["review_skill"])
 
+        high_risk_brief_reviews = (
+            (
+                "brief-hr-en",
+                "Review the high-risk Engineering Brief covering a critical path architecture boundary across multiple downstream tasks.",
+            ),
+            (
+                "brief-hr-zh",
+                "请评审这份涉及关键路径和核心架构边界的高风险 Engineering Brief。",
+            ),
+            (
+                "brief-hr-mix",
+                "请对这份 critical-path 高风险 Engineering Brief 做深度设计评审。",
+            ),
+        )
+        for label, prompt in high_risk_brief_reviews:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("high-risk-design-review", actual["primary_skill"])
+                self.assertEqual("high-risk-design-review", actual["review_skill"])
 
+        pr_reviews = (
+            ("pr-zh-exact", "请 review 这个 PR，不要修改"),
+            ("pr-zh-code", "请 review 这个 PR，不要修改代码。"),
+            ("pr-zh-readonly", "帮我评审这个 PR 的改动，只读不要改文件。"),
+            ("pr-en", "Please review this PR without editing any files."),
+            ("pr-mix", "Review this PR 改动，不要修改文件。"),
+        )
+        for label, prompt in pr_reviews:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("ai-code-review-refactor", actual["primary_skill"])
+                self.assertEqual("ai-code-review-refactor", actual["review_skill"])
+                self.assertIn("code-review", actual["layer3_skills"])
+
+        unclear_review_targets = (
+            ("unclear-zh", "请 review 一下"),
+            ("unclear-en", "Please review this."),
+            ("unclear-module-zh", "请 review 这个模块"),
+        )
+        for label, prompt in unclear_review_targets:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("analysis-agent", actual["profile"])
+                self.assertEqual("engineering-change-analysis", actual["primary_skill"])
+                self.assertIsNone(actual["review_skill"])
+
+        explain_forbid_and_zh_analysis = (
+            ("explain-forbid-en", "Explain how the payment retry module works; do not review it.", None),
+            ("explain-forbid-zh", "只解释一下这个 PR 的逻辑，不要做 review。", None),
+            ("explain-forbid-brief-zh", "解释这份 Engineering Brief 和 Task Plan，不要评审。", None),
+            ("explain-forbid-mix", "Explain this PR only, 禁止 review。", None),
+            (
+                "zh-diagnosis",
+                "请分析一下为什么支付回调会重复创建订单，只做原因诊断不要改代码。",
+                "failure-diagnosis",
+            ),
+            (
+                "zh-source-answer",
+                "请结合源码分析当前权限校验流程是如何工作的，不要修改代码。",
+                "repository-context-map",
+            ),
+        )
+        for label, prompt, required_l3 in explain_forbid_and_zh_analysis:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("analysis-agent", actual["profile"])
+                self.assertEqual("engineering-change-analysis", actual["primary_skill"])
+                self.assertIsNone(actual["review_skill"])
+                if required_l3 is not None:
+                    self.assertIn(required_l3, actual["layer3_skills"])
+
+        snapshot_audits = (
+            (
+                "snapshot-en",
+                "Run a bounded snapshot audit on src/auth/session.py at the current commit without requiring a diff.",
+            ),
+            (
+                "snapshot-zh",
+                "对当前版本 src/auth/session.py 做一次有界快照审计，不要求 diff。",
+            ),
+            (
+                "snapshot-mix",
+                "对当前提交的 src/auth/session.py 做 snapshot-audit，只看指定文件，无需 diff。",
+            ),
+        )
+        for label, prompt in snapshot_audits:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("ai-code-review-refactor", actual["primary_skill"])
+                self.assertEqual("ai-code-review-refactor", actual["review_skill"])
+
+        extension_fixes = (
+            (
+                "ext-en-sw",
+                "Fix the browser extension background service worker lifecycle bug when waking from idle.",
+            ),
+            (
+                "ext-en-ide",
+                "Fix IDE extension activation and host API background lifecycle handling.",
+            ),
+            ("ext-zh-browser", "修复浏览器扩展后台生命周期异常导致消息丢失的问题。"),
+            ("ext-zh-miniprogram", "修复小程序后台生命周期和宿主权限处理缺陷。"),
+            (
+                "ext-mix",
+                "修复 Chrome browser extension 的 background lifetime 和 host permission bug。",
+            ),
+        )
+        for label, prompt in extension_fixes:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("task-agent", actual["profile"])
+                self.assertEqual("installed-client-change-builder", actual["primary_skill"])
+                self.assertIn("hosted-app-extension", actual["layer3_skills"])
+
+        web_pwa_contrasts = (
+            (
+                "web-pwa-en",
+                "Fix the browser PWA service worker cache update and component loading state.",
+            ),
+            ("web-pwa-zh", "修复普通 Web 前端页面和 PWA 的加载状态显示 bug。"),
+            ("web-pwa-mix", "修复 browser PWA 页面组件加载状态，不涉及浏览器扩展。"),
+        )
+        for label, prompt in web_pwa_contrasts:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("task-agent", actual["profile"])
+                self.assertEqual("frontend-change-builder", actual["primary_skill"])
+                self.assertNotIn("hosted-app-extension", actual["layer3_skills"])
+
+        # Visible descriptions must reflect these boundaries within governance limits.
+        from validation_utils import parse_frontmatter
+
+        desc_expectations = {
+            "change-documentation-gate": ("migration docs", "rollback"),
+            "delivery-release-gate": ("migration", "rollback", "docs-only"),
+            "engineering-artifact-review": ("Engineering Brief", "Task Plan", "high-risk"),
+            "high-risk-design-review": ("high-risk Engineering Brief", "critical path"),
+            "ai-code-review-refactor": ("PR/diff", "snapshot-audit", "no diff"),
+            "installed-client-change-builder": ("extension", "mini-program", "browser/PWA"),
+            "frontend-change-builder": ("browser/PWA", "extension"),
+        }
+        for skill_name, markers in desc_expectations.items():
+            meta, _raw, _body = parse_frontmatter(
+                ROOT / "src/professional-skills" / skill_name / "SKILL.md"
+            )
+            desc = str(meta["description"])
+            with self.subTest(description=skill_name):
+                self.assertLessEqual(len(desc.strip()), 220, f"{skill_name} description exceeds 220 chars")
+                for marker in markers:
+                    self.assertIn(marker.casefold(), desc.casefold())
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 ---
 name: installed-client-change-builder
-description: "`task-agent` role: installed or hosted-client implementation; skip ordinary browser/PWA, backend, infrastructure, planning, release, and review."
+description: "`task-agent` role: installed mobile/desktop apps and browser/IDE extension or mini-program host-contract changes; skip ordinary browser/PWA, backend, infrastructure, planning, release, and review."
 ---
 
 # installed-client-change-builder

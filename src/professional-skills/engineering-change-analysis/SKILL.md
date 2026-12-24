@@ -34,6 +34,7 @@ For `analysis-agent`, return one mode's source-backed read-only result.
 ## Professional Decision Rules
 
 - Select one analysis mode with its mode-contract body and active named References per ordinary analysis question.
+- For ordinary `diagnosis-only`, use the bounded diagnosis slice (`failure-diagnosis`). When an additional local mechanism is already known at entry, apply the complete applicable local rules (`selectors/complete.json`) directly; when discovered during diagnosis, supplement per authority without leaving `diagnosis-only`.
 - Preserve the read-only routing-asset-read exception without a mode contract.
 - Skip the Reference index when exact References are assigned.
 - Read only the relevant owner partition when References are unresolved.
