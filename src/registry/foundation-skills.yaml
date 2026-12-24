@@ -549,7 +549,7 @@ foundation_skills:
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "UI states span loading, denial, partial success, forbidden states, rollback, or recovery."
-        do_not_load_when: "No loading, denial, partial success, forbidden-state proof, rollback, or recovery state changes."
+        do_not_load_when: "No loading, denial, partial success, forbidden-state proof, rollback, or recovery state changes or awaits proof."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
     context_admissibility:
@@ -1522,7 +1522,7 @@ foundation_skills:
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "Form changes business rules, session protection, errors, or partial failure."
-        do_not_load_when: "No field, submit, or recovery behavior changes."
+        do_not_load_when: "No form field, business-rule, session-protection, error, submit, or recovery behavior changes."
         required_by: ["task-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
@@ -1828,7 +1828,7 @@ foundation_skills:
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Job safety claims require fresh topology and failure-path results."
-        do_not_load_when: "No durability or replay claim needs closure evidence."
+        do_not_load_when: "No job durability, replay, cancellation, overload, or failure-path claim needs closure evidence."
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["backend-change-builder", "ai-code-review-refactor"]
@@ -1854,7 +1854,7 @@ foundation_skills:
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "change affects error taxonomy correlation redaction audit or retry context"
-        do_not_load_when: "no logging sink or client-error behavior changes"
+        do_not_load_when: "no error taxonomy, correlation, redaction, audit, retry context, logging sink, or client-error behavior changes"
         required_by: ["task-agent", "review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
@@ -1936,7 +1936,7 @@ foundation_skills:
     content_class: compact
     role_support: ["task-agent", "review-agent", "analysis-agent"]
     trigger_signals: ["optimize indexes query plans pagination filters sorting and read paths"]
-    anti_trigger_signals: ["no task-local indexing query optimization decision is required"]
+    anti_trigger_signals: ["no task-local indexing query optimization decision is required", "SQL predicate NULL precision constraint or dialect semantics without a query-plan index or write-cost decision"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
     output_contract: ["query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, proof limits, and residual owners"]
     escalation_signals: ["Slow queries degrade reliability and can trigger costly production incidents"]
@@ -1956,7 +1956,7 @@ foundation_skills:
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Optimization claims need current plans, volumes, and benchmark results."
-        do_not_load_when: "No plan or capacity claim is being approved."
+        do_not_load_when: "No query plan, volume, capacity, or benchmark optimization claim is being approved."
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["data-middleware-change-builder", "ai-code-review-refactor"]
@@ -1967,8 +1967,8 @@ foundation_skills:
     path: "src/foundation/capabilities/transaction-consistency"
     content_class: compact
     role_support: ["analysis-agent", "task-agent"]
-    trigger_signals: ["design transaction boundaries isolation consistency locking and conflict handling"]
-    anti_trigger_signals: ["no task-local transaction consistency decision is required"]
+    trigger_signals: ["design transaction boundaries isolation consistency locking and conflict handling", "local transaction rollback or atomic multi-step write failure boundary"]
+    anti_trigger_signals: ["no task-local transaction consistency decision is required", "serial read or write path with unchanged transaction boundaries and isolation"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
     output_contract: ["consistency plan with transaction scope isolation conflicts and tests"]
     escalation_signals: ["Weak consistency causes lost updates stale reads and broken invariants"]
@@ -2008,7 +2008,7 @@ foundation_skills:
       - path: "references/benchmarks-and-patterns.md"
         type: benchmark-pattern
         load_when: "Read/write pattern, invalidation, fallback, or load protection remains open."
-        do_not_load_when: "No cache topology, invalidation timing, or source-load decision changes."
+        do_not_load_when: "Cache topology, read/write pattern, invalidation timing, fallback, and source-load decisions are already settled."
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
@@ -2440,7 +2440,7 @@ foundation_skills:
     content_class: "compact"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["prove provider consumer compatibility for an API event schema generated client or captured external behavior"]
-    anti_trigger_signals: ["the change has no independent consumer expectation compatibility transition or retained message replay risk"]
+    anti_trigger_signals: ["the change has no independent consumer expectation compatibility transition or retained message replay risk", "handoff label or brief metadata alone without an independent consumer compatibility proof need"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
     output_contract: ["provider-consumer compatibility decision with covered versions, semantic expectations, executable proof, freshness, and explicit non-proof boundaries"]
     escalation_signals: ["Unknown consumers retained payloads undocumented behavior or unavailable compatibility environments prevent a bounded claim"]
@@ -2644,7 +2644,7 @@ foundation_skills:
     content_class: compact
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["control concurrent writes races locks leases optimistic conflicts and queues"]
-    anti_trigger_signals: ["no task-local concurrency control decision is required"]
+    anti_trigger_signals: ["no task-local concurrency control decision is required", "serialized single-writer execution with no concurrent overlap or retry race"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
     output_contract: ["concurrency plan with protected operations, the selected mechanism, conflict and progress tests, evidence, and proof limits"]
     escalation_signals: ["Concurrency defects cause duplicate effects lost updates and intermittent failures"]
@@ -2696,7 +2696,7 @@ foundation_skills:
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Resilience claims need fresh fault tests or telemetry artifacts."
-        do_not_load_when: "No fallback or recovery claim needs proof."
+        do_not_load_when: "No resilience, fallback, circuit-breaker, or recovery claim needs proof."
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
     used_by: ["engineering-change-analysis", "reliability-observability-gate"]
@@ -3756,7 +3756,7 @@ foundation_skills:
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Skill routing build or evaluation assertions require deterministic positive and negative proof"
-        do_not_load_when: "no Skill contract routing or generated artifact changes"
+        do_not_load_when: "no Skill contract, routing, build, evaluation assertion, or generated artifact requires deterministic proof"
         required_by: ["analysis-agent", "review-agent", "task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/pressure-scenarios.md"
@@ -4699,7 +4699,7 @@ foundation_skills:
       - path: "references/accessibility-verification-evidence.md"
         type: evidence-pattern
         load_when: "Accessibility claim needs automated and human verification evidence"
-        do_not_load_when: "No changed accessibility claim awaits verification"
+        do_not_load_when: "No accessibility claim awaits automated or human verification"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["evidence-record", "validation-plan", "proof-limit", "residual-risk"]
     context_admissibility:
@@ -4927,7 +4927,7 @@ foundation_skills:
     content_class_rationale: "Data inventory, purpose, minimization, retention, deletion, telemetry, de-identification, provider, and regional handling decisions are coupled and must be decided together."
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["personal or sensitive data collection derivation storage observation retention deletion export correction sharing de-identification provider or region change"]
-    anti_trigger_signals: ["no personal or sensitive data change or only authentication secret cryptographic legal or one client local-data API"]
+    anti_trigger_signals: ["no personal or sensitive data change or only authentication secret cryptographic legal or one client local-data API", "ordinary application or operational logs without personal or sensitive data"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
     output_contract: ["Privacy engineering decision with data inventory, classification, purpose, and minimization; retention and deletion map; individual-facing operations; telemetry, de-identification, provider, and regional handling; authority gaps, evidence, and proof limits."]
     escalation_signals: ["data purpose authority lifecycle owner or provider handling remains unresolved"]
@@ -5042,7 +5042,7 @@ foundation_skills:
       - path: "references/browser-compatibility-and-verification-evidence.md"
         type: evidence-pattern
         load_when: "Browser compatibility or verification claim needs current evidence"
-        do_not_load_when: "No changed browser compatibility claim awaits verification"
+        do_not_load_when: "No browser compatibility or verification claim awaits current evidence"
         required_by: ["task-agent"]
         required_output: ["evidence-record", "validation-plan", "proof-limit", "residual-risk"]
     context_admissibility:
@@ -5176,28 +5176,28 @@ foundation_skills:
     content_class: complex
     content_class_rationale: "Tenant provenance, storage, cache, search, queue, execution context, telemetry, operations, migration, deletion, and recovery decisions are coupled and must be decided together."
     role_support: ["analysis-agent", "task-agent", "review-agent"]
-    trigger_signals: ["tenant isolation across storage caches queues execution context search telemetry operations migrations deletion export backup or restore changes"]
-    anti_trigger_signals: ["authorization-policy-only work or SaaS lifecycle billing entitlement and customization work without an isolation mechanism change", "no tenant identity propagation isolation or privileged lifecycle boundary changes"]
+    trigger_signals: ["tenant isolation across storage caches queues execution context search telemetry operations migrations deletion export backup or restore changes", "missing cross-tenant negative evidence across storage caches queues execution context search telemetry operations or lifecycle surfaces"]
+    anti_trigger_signals: ["authorization-policy-only work or SaaS lifecycle billing entitlement and customization work without an isolation mechanism change", "no tenant identity propagation isolation or privileged lifecycle boundary changes and current cross-tenant negative evidence already covers affected surfaces"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
     output_contract: ["tenant-isolation decision with context authority surfaces mechanisms privileged lifecycle negative proof limits and residual owners"]
     escalation_signals: ["tenant identity authority propagation shared-state separation privileged access or lifecycle isolation remains unresolved"]
     reference_index:
       - path: "references/data-storage-cache-and-search-isolation.md"
         type: targeted
-        load_when: "Database key query cache object or search-index isolation remains unresolved"
+        load_when: "Database key query cache object or search-index isolation or cross-tenant negative evidence remains unresolved"
         do_not_load_when: "No stored cached object or indexed tenant boundary changes and current negative evidence covers affected surfaces"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["boundary-decision", "validation-plan", "residual-risk"]
       - path: "references/async-queue-and-execution-context-isolation.md"
         type: targeted
-        load_when: "Tenant provenance crosses messages jobs callbacks workers retries replays or shared compute"
-        do_not_load_when: "No asynchronous or compute-context tenant boundary changes"
+        load_when: "Tenant provenance crosses messages jobs callbacks workers retries replays or shared compute or cross-tenant negative evidence remains unresolved"
+        do_not_load_when: "No asynchronous or compute-context tenant boundary changes and current negative evidence covers affected surfaces"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["boundary-decision", "validation-plan", "proof-limit"]
       - path: "references/operations-telemetry-and-lifecycle-isolation.md"
         type: targeted
-        load_when: "Admin support telemetry migration backfill export deletion restore or control-plane paths change"
-        do_not_load_when: "No privileged operational or tenant lifecycle data path changes"
+        load_when: "Admin support telemetry migration backfill export deletion restore or control-plane paths change or cross-tenant negative evidence remains unresolved"
+        do_not_load_when: "No privileged operational or tenant lifecycle data path changes and current negative evidence covers affected surfaces"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["boundary-decision", "validation-plan", "residual-risk"]
     used_by: ["security-privacy-gate"]

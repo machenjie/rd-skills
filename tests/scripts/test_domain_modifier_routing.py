@@ -2312,6 +2312,38 @@ class DomainModifierCorpusContractTests(unittest.TestCase):
             len(domain_cases),
         )
 
+    def test_android_ios_linux_readonly_mechanism_boundaries_are_declared(self) -> None:
+        domains = {
+            row["name"]: row for row in _domain_registry()["domain_skills"]
+        }
+        expected_boundaries = {
+            "android-platform-extension": {
+                "application lifecycle",
+                "accessibility behavior",
+                "keystore",
+                "exported component permission",
+            },
+            "ios-ipados-platform-extension": {
+                "application lifecycle",
+                "keychain",
+                "voiceover",
+                "entitlement",
+                "background session",
+            },
+            "linux-desktop-platform-extension": {
+                "desktop session",
+                "portal permission",
+                "keyring",
+            },
+        }
+        for name, required in expected_boundaries.items():
+            with self.subTest(domain=name):
+                self.assertEqual(required, set(domains[name]["boundary_signals"]))
+                skill_md = (
+                    ROOT / domains[name]["path"] / "SKILL.md"
+                ).read_text(encoding="utf-8").casefold()
+                self.assertIn("explicit read-only assessment", skill_md)
+
 
 if __name__ == "__main__":
     unittest.main()

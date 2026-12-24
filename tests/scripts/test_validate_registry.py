@@ -378,6 +378,22 @@ class FoundationOwnershipRegistryTests(unittest.TestCase):
             ref_errors,
         )
 
+    def test_all_four_registries_dual_parse_identically_with_pyyaml_and_fallback_parser(
+        self,
+    ) -> None:
+        self.assertIsNotNone(VALIDATION._yaml, "PyYAML must be available for dual-parsing parity")
+        for filename in (
+            "control-skills.yaml",
+            "professional-skills.yaml",
+            "foundation-skills.yaml",
+            "domain-skills.yaml",
+        ):
+            with self.subTest(registry=filename):
+                text = (ROOT / "src/registry" / filename).read_text(encoding="utf-8")
+                pyyaml_doc = VALIDATION._yaml.safe_load(text)
+                fallback_doc = VALIDATION._simple_yaml_load(text)
+                self.assertEqual(pyyaml_doc, fallback_doc)
+
 
 if __name__ == "__main__":
     unittest.main()

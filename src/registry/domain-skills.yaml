@@ -452,7 +452,7 @@ domain_skills:
       - path: "references/lifecycle-task-and-state-contracts.md"
         type: targeted
         load_when: "Activity process task back-stack configuration-change or saved-state behavior affects the decision"
-        do_not_load_when: "the change cannot alter Android lifecycle task navigation restoration or state ownership"
+        do_not_load_when: "no Android lifecycle task navigation restoration or state ownership changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/lifecycle-task-and-state-contracts-implementation-and-review-evidence.md"
@@ -464,13 +464,13 @@ domain_skills:
       - path: "references/components-permissions-and-background-contracts.md"
         type: targeted
         load_when: "Intent deep-link exported-component permission foreground-service persistent-work or notification behavior affects the decision"
-        do_not_load_when: "the change has no Android entry authority permission background execution or notification effect"
+        do_not_load_when: "no Android entry authority permission background execution or notification behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["boundary-decision"]
       - path: "references/storage-and-keystore-contracts.md"
         type: targeted
         load_when: "local storage backup account scope encryption or Android Keystore behavior affects the decision"
-        do_not_load_when: "no Android-local data key backup migration logout or recovery behavior can change"
+        do_not_load_when: "no Android-local data key backup migration logout or recovery behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/storage-and-keystore-contracts-implementation-and-review-evidence.md"
@@ -742,7 +742,7 @@ domain_skills:
     path: "src/domain-extensions/ios-ipados-platform-extension"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["iOS/iPadOS"]
-    boundary_signals: ["application lifecycle", "keychain", "voiceover"]
+    boundary_signals: ["application lifecycle", "keychain", "voiceover", "entitlement", "background session"]
     anti_trigger_signals: ["Web PWA backend infrastructure non-Apple-mobile Swift-only or framework-only work without a confirmed iOS/iPadOS target", "store rollout signing authorization or release approval"]
     required_inputs: ["confirmed iOS/iPadOS target OS SDK form factor lifecycle entitlement data artifact signing and device evidence"]
     output_contract: ["iOS/iPadOS decision platform owner target scope normal and failure behavior artifact and device validation proof limits and residual risk"]
@@ -751,7 +751,7 @@ domain_skills:
       - path: "references/lifecycle-scenes-and-background-contracts.md"
         type: targeted
         load_when: "app or scene lifecycle multiple-scene restoration BackgroundTasks or background expiration affects the decision"
-        do_not_load_when: "no iOS/iPadOS lifecycle scene restoration or background-execution behavior can change"
+        do_not_load_when: "no iOS/iPadOS lifecycle scene restoration or background-execution behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/lifecycle-scenes-and-background-contracts-implementation-and-review-evidence.md"
@@ -763,7 +763,7 @@ domain_skills:
       - path: "references/entry-capabilities-and-entitlements-contracts.md"
         type: targeted
         load_when: "URL scheme Universal Link push capability entitlement App ID or provisioning behavior affects the decision"
-        do_not_load_when: "no external entry capability entitlement identity or provisioning behavior changes"
+        do_not_load_when: "no external entry capability entitlement identity or provisioning behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["boundary-decision"]
       - path: "references/entry-capabilities-and-entitlements-contracts-implementation-and-review-evidence.md"
@@ -775,7 +775,7 @@ domain_skills:
       - path: "references/data-keychain-and-extension-contracts.md"
         type: targeted
         load_when: "Keychain Data Protection app group shared container or app-extension data behavior affects the decision"
-        do_not_load_when: "no local secret protected file shared-container or extension boundary changes"
+        do_not_load_when: "no local secret protected file shared-container or extension boundary changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/data-keychain-and-extension-contracts-implementation-and-review-evidence.md"
@@ -932,7 +932,7 @@ domain_skills:
     path: "src/domain-extensions/linux-desktop-platform-extension"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["Linux graphical desktop"]
-    boundary_signals: ["desktop session"]
+    boundary_signals: ["desktop session", "portal permission", "keyring"]
     anti_trigger_signals: ["Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target", "distribution rollout authorization or release approval"]
     required_inputs: ["confirmed Linux desktop distribution environment display session toolkit identity integration package and accessibility evidence"]
     output_contract: ["Linux desktop decision Professional owner distribution session toolkit package scope normal and failure behavior artifact validation proof limits and residual risk"]
@@ -941,7 +941,7 @@ domain_skills:
       - path: "references/display-session-and-toolkit-contracts.md"
         type: targeted
         load_when: "X11 Wayland Xwayland compositor window focus coordinate clipboard input or toolkit behavior affects the decision"
-        do_not_load_when: "no Linux display-session compositor window input or toolkit behavior changes"
+        do_not_load_when: "no Linux display-session compositor window input or toolkit behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["boundary-decision"]
       - path: "references/display-session-and-toolkit-contracts-implementation-and-review-evidence.md"
@@ -953,7 +953,7 @@ domain_skills:
       - path: "references/dbus-portal-and-session-integration-contracts.md"
         type: targeted
         load_when: "D-Bus name object interface desktop portal consent request or graphical-session integration affects the decision"
-        do_not_load_when: "no Linux D-Bus portal consent or session integration changes"
+        do_not_load_when: "no Linux D-Bus portal consent or session integration changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/dbus-portal-and-session-integration-contracts-implementation-and-review-evidence.md"
@@ -965,7 +965,7 @@ domain_skills:
       - path: "references/desktop-entry-mime-and-keyring-contracts.md"
         type: targeted
         load_when: "desktop entry application ID MIME association activation or keyring behavior affects the decision"
-        do_not_load_when: "no Linux launcher association identity activation or secret-store behavior changes"
+        do_not_load_when: "no Linux launcher association identity activation or secret-store behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["boundary-decision"]
       - path: "references/desktop-entry-mime-and-keyring-contracts-implementation-and-review-evidence.md"

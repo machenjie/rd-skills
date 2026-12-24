@@ -282,8 +282,9 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             if item["path"] == "references/evidence-patterns.md"
         )
         expected_skip = (
-            "No selected security or privacy claim depends on runtime evidence "
-            "or the root contract is sufficient"
+            "No selected security or privacy claim depends on runtime, "
+            "artifact, scanner, or denied-case evidence and the root contract "
+            "is sufficient"
         )
         self.assertEqual(expected_skip, contract["do_not_load_when"])
         root = (ROOT / security["path"] / "SKILL.md").read_text(encoding="utf-8")

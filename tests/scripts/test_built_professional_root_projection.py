@@ -553,7 +553,8 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
         runtime_binding = runtime_envelope["decisions"][0]
         self.assertEqual({"professional_skill", "guidance", "reference_records", "decisions", "complete"}, set(runtime_envelope))
         self.assertEqual("reference-records/{owner_skill}.json", runtime_envelope["reference_records"])
-        self.assertEqual(VALIDATION.LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE, runtime_envelope["guidance"])
+        self.assertEqual(VALIDATION.LAYER3_SELECTOR_AI_DECISION_ENVELOPE_GUIDANCE, runtime_envelope["guidance"])
+        self.assertEqual(VALIDATION.LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE, runtime_decision["guidance"])
         self.assertEqual({"when", "profile", "path"}, set(runtime_binding))
         self.assertEqual(source_envelope["decisions"][0]["runtime_key"]["trigger"], runtime_binding["when"])
         self.assertEqual(["failure-diagnosis"], runtime_decision["selected_layer3"])
