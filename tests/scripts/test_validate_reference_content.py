@@ -1631,7 +1631,8 @@ class ValidateReferenceContentTests(unittest.TestCase):
         text = " ".join(path.read_text(encoding="utf-8").split())
         self.assertIn(
             "Load this Reference only when external Android entry or continued "
-            "execution authority changes.",
+            "execution authority changes or is under explicit read-only "
+            "assessment.",
             text,
         )
         self.assertIn(

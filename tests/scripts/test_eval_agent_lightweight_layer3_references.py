@@ -343,7 +343,7 @@ class Layer3ReferenceTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("report the blocker and leave Main", main_prompt)
         self.assertIn("Self-checks do not constitute independent review", main_prompt)
-        self.assertIn("Report unavailable independence", main_prompt)
+        self.assertIn("report unavailable independence", main_prompt.lower())
 
         # 3. Invisible / escaped path rejected fail-closed
         with self.assertRaises(FixtureCapsuleError):

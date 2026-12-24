@@ -15,11 +15,13 @@ failure or convert the result into implementation preparation.
    hypotheses, and unavailable evidence.
 4. Use the smallest non-mutating validation that can confirm or falsify the
    cause, with freshness and proof limits stated explicitly.
-5. When retry, duplicate side-effect, concurrency, or transaction-boundary risk
-   is already known, apply the applicable local guidance directly alongside the
-   diagnosis.
-6. When such risk emerges during diagnosis, add that applicable local guidance
-   incrementally without switching out of `diagnosis-only`.
+5. Ordinary diagnosis starts from the bounded diagnosis slice (`failure-diagnosis`).
+6. When an additional local mechanism (such as retry/duplicate side effects,
+   local concurrency, transaction boundaries, or platform boundaries) is already
+   known at entry, apply the complete applicable local rules
+   (`selectors/complete.json`) directly alongside the diagnosis.
+7. When such a mechanism emerges during diagnosis, supplement per local selector
+   authority incrementally without switching out of `diagnosis-only`.
 
 ## Output Contract
 
