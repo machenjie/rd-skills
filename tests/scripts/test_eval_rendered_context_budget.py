@@ -489,6 +489,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
         case = next(case for case in document["cases"] if case["id"] == "data-migration")
         original = copy.deepcopy(case["steps"][0])
+        original.pop("layer3_references_by_owner", None)
         named = (['references/checklist.md'], original['layer3_references'])
         states = [(None, None), ([], []), named, (None, named[1]),
                   (named[0], None), ([], None), (None, [])]
@@ -586,7 +587,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     f"/{measurement['primary_skill']}/references/{measurement['role']}.md"
                 ))
                 self.assertIn("If assigned, inherit Primary, Layer 3 and Host paths without rerouting", profile_text)
-                self.assertIn("Reuse supplied content. Load missing assets when relevant", profile_text)
+                self.assertIn("Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload.", profile_text)
                 self.assertIn("including []", profile_text)
                 self.assertIn("When standalone, Main means this session", profile_text)
                 capsule = next(item for item in components if item["kind"] == "dispatch_capsule")
@@ -4421,7 +4422,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         self.assertTrue(set(review_layer3).isdisjoint(task_layer3))
         self.assertIn("Use an independent Review assignment or derive review scope from the request", review_components[0]["_text"])
         self.assertIn("Never copy/union Task Layer 3", review_components[0]["_text"])
-        self.assertIn("Reuse supplied content. Load missing assets when relevant", review_components[0]["_text"])
+        self.assertIn("Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload.", review_components[0]["_text"])
         self._assert_semantic_budget_witness(
             review_components,
             budget_class="review",
@@ -6906,6 +6907,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         for case_id, uncovered_pair, partial_refs, legal_empty_map, all_settled_map in configs:
             base_case = next(row for row in document["cases"] if row["id"] == case_id)
             original = copy.deepcopy(base_case["steps"][0])
+            original.pop("layer3_references_by_owner", None)
 
             # 1. Missing layer (layer3_skills unresolved) -> estimated with selector.json, NEVER complete.
             missing_layer = copy.deepcopy(original)
