@@ -151,10 +151,16 @@ class RolePromptTests(unittest.TestCase):
 
 
     def test_worker_prompts_enforce_runtime_decision_authority_and_visibility(self):
-        from validation_utils import ai_readability_findings
+        from validation_utils import ROLE_PROMPT_CONTRACT_MODEL, ai_readability_findings
 
+        limits = ROLE_PROMPT_CONTRACT_MODEL["instruction_rule_count"]
         for path in validator.build.role_prompt_sources():
             text = path.read_text(encoding="utf-8")
+            if path.stem != "main-control-agent":
+                bullets = sum(1 for line in text.splitlines() if line.startswith("- "))
+                with self.subTest(bullet_ceiling=path.name):
+                    self.assertGreaterEqual(bullets, limits["minimum"])
+                    self.assertLessEqual(bullets, limits["maximum"])
             with self.subTest(readability=path.name):
                 blocking = [
                     finding
@@ -190,7 +196,57 @@ class RolePromptTests(unittest.TestCase):
                         re.IGNORECASE,
                     ),
                 )
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"resume, handoff, or closeout.*unresolved or invalidated items",
+                        re.IGNORECASE | re.DOTALL,
+                    ),
+                )
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"re-evaluat(?:e|ion).*before the next affected action or conclusion",
+                        re.IGNORECASE | re.DOTALL,
+                    ),
+                )
+        analysis_text = (validator.SOURCE / "analysis-agent.md").read_text(encoding="utf-8")
+        self.assertRegex(
+            analysis_text,
+            re.compile(
+                r"switching mode.*explanation to diagnosis.*replaces the mode body cleanly without mixing old requirements",
+                re.IGNORECASE | re.DOTALL,
+            ),
+        )
+        self.assertRegex(
+            analysis_text,
+            re.compile(
+                r"no rerun without new facts",
+                re.IGNORECASE,
+            ),
+        )
+        self.assertRegex(
+            analysis_text,
+            re.compile(
+                r"concurrency or transaction risk discovered during diagnosis adds knowledge only and stays read-only",
+                re.IGNORECASE,
+            ),
+        )
         task_text = (validator.SOURCE / "task-agent.md").read_text(encoding="utf-8")
+        self.assertRegex(
+            task_text,
+            re.compile(
+                r"still-valid materials.*routine locating or the same failure triggers no rerun",
+                re.IGNORECASE | re.DOTALL,
+            ),
+        )
+        self.assertRegex(
+            task_text,
+            re.compile(
+                r"After the final material edit, fresh targeted validation under current acceptance",
+                re.IGNORECASE,
+            ),
+        )
         self.assertRegex(
             task_text,
             re.compile(
@@ -203,6 +259,20 @@ class RolePromptTests(unittest.TestCase):
             review_text,
             re.compile(
                 r"active prohibitions",
+                re.IGNORECASE,
+            ),
+        )
+        self.assertRegex(
+            review_text,
+            re.compile(
+                r"Independent selection chooses Primary and both layers by review target and risk",
+                re.IGNORECASE,
+            ),
+        )
+        self.assertRegex(
+            review_text,
+            re.compile(
+                r"mode changes replace the mode body cleanly without mixing old rules",
                 re.IGNORECASE,
             ),
         )

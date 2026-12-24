@@ -152,6 +152,8 @@ class ControlPromptTests(unittest.TestCase):
                 self.assertTrue(any(guidance in error for error in VALIDATOR.validate_prompt(text.replace(guidance, ""))))
 
     def test_runtime_decision_trigger_handlers_authority_and_visibility_aligned(self):
+        from validation_utils import ai_readability_findings
+
         text = VALIDATOR.PROMPT.read_text(encoding="utf-8")
         router = (
             ROOT
@@ -161,25 +163,60 @@ class ControlPromptTests(unittest.TestCase):
             ROOT
             / "src/control-skills/engineering-control-plane/references/engineering-brief-template.md"
         ).read_text(encoding="utf-8")
+        review_tpl = (
+            ROOT
+            / "src/control-skills/engineering-control-plane/references/review-handoff-template.md"
+        ).read_text(encoding="utf-8")
+        eca_skill = (
+            ROOT / "src/professional-skills/engineering-change-analysis/SKILL.md"
+        ).read_text(encoding="utf-8")
+        eca_diag = (
+            ROOT / "src/professional-skills/engineering-change-analysis/references/diagnosis-only.md"
+        ).read_text(encoding="utf-8")
+
+        for label, doc in (
+            ("src/control-prompts/main-control-agent.md", text),
+            ("src/control-skills/engineering-control-plane/references/professional-skill-router.md", router),
+            ("src/control-skills/engineering-control-plane/references/review-handoff-template.md", review_tpl),
+            ("src/professional-skills/engineering-change-analysis/SKILL.md", eca_skill),
+            ("src/professional-skills/engineering-change-analysis/references/diagnosis-only.md", eca_diag),
+        ):
+            with self.subTest(readability=label):
+                blocking = [
+                    finding
+                    for finding in ai_readability_findings(doc, label, check_bullets=True)
+                    if finding["severity"] == "error"
+                ]
+                self.assertEqual([], blocking)
+
+        # Router must scope selection to Core selection authority rather than bare opening "Main owns selection."
+        self.assertFalse(router.splitlines()[5].startswith("Main owns selection."))
+
         combined_main = f"{text}\n{router}"
         checks = {
+            "primary-by-deliverable-owner-permission": r"deliverable.*behavior owner.*permission",
+            "route-once-separate-only-new-or-invalidated": r"route separately only for a new(?:ly added)? independent deliverable or invalidated Primary/role",
             "trigger-timing": r"re-evaluate before the next affected action or conclusion",
             "handoff-resume-unresolved-only": r"unresolved or invalidated items",
             "no-rerun-routine": r"ordinary locating.*same failure.*without new facts",
             "need-never-expands-perms": r"discovering a need never expands permissions",
-            "handler1-keep-route-reopen-empty": r"reopen(?:ing)? (?:a )?prior \[\]",
+            "handler1-keep-route-reopen-empty": r"valid deliverable/Primary/role.*reopen(?:ing)? (?:a )?prior \[\].*existing handoff",
+            "handler1-same-primary-role-mode-switch": r"Same Primary\+role still checks problem/mode.*switching mode/body without mixing old rules",
             "handler1-trace-back-only-changed-judgment": r"keep valid current conclusions",
             "handler2-companion-regression-no-same-name-l3": r"companion regression.*same-name Layer 3",
             "handler2-pause-dependent-only": r"pause only dependent steps",
             "handler3-independent-test-quality-gate": r"quality-test-gate.*production edits stay with",
-            "handler4-review-obey-prohibitions": r"prohibitions.*unresolved material uncertainty",
-            "handler4-review-both-layers-no-copy": r"both layers.*(?:forbid|never) copying or merging Task",
-            "handler5-stop-notify-verify-no-unauth-rollback": r"no unauthorized rollback.*cancellation dispatches no new task",
+            "handler4-review-scoped-self-check-and-non-triggers": r"prohibitions.*current-object unresolved material risk self-check cannot rule out.*ordinary failures.*other-task issues",
+            "handler4-review-both-layers-no-copy": r"Primary and both layers.*(?:forbid|never) copying or merging Task",
+            "handler5-append-preserves-non-conflicting": r"Appending preserves non-conflicting authorization",
+            "handler5-withdraw-narrow-replace-cancel-no-ratify-or-rollback": r"withdrawal, narrowing, replacement, cancellation.*reject invalidated results.*no retroactive ratification or unauthorized rollback.*cancellation dispatches no new task",
+            "handler5-reauthorization-new-scope": r"Re-authorization continues only under new scope",
+            "handler6-post-edit-current-acceptance": r"After the final material edit, require fresh validation by Task under current acceptance",
             "choice-authority-direct-vs-contract-direct": r"host direct use.*contract `direct` path",
             "choice-authority-analyzed-brief-rebuild": r"analyzed.*Engineering Brief.*rebuild",
             "choice-authority-worker-no-self-reassign": r"self-reassignment.*global rerouting.*overwriting",
             "visibility-paths-or-bodies-unresolved": r"current paths or full applicable bodies.*unresolved",
-            "visibility-limits-continue-unaffected": r"continue unaffected authorized work",
+            "visibility-missing-entry-independence-evidence-pause": r"entry, path, independence, or evidence is missing.*state impact, pause only dependent steps.*continue unaffected authorized work",
             "visibility-receipt-not-body": r"selection receipt.*another Agent's read does not prove local body availability",
         }
         for label, pattern in checks.items():
@@ -189,10 +226,23 @@ class ControlPromptTests(unittest.TestCase):
                     re.compile(pattern, re.IGNORECASE | re.DOTALL),
                     f"missing runtime decision clause {label}",
                 )
-        self.assertRegex(
-            brief_tpl,
-            re.compile(r"rebuild.*basis.*original contract", re.IGNORECASE | re.DOTALL),
-        )
+        for label, doc, pattern in (
+            ("router-primary-permission", router, r"Current deliverable, changed behavior owner, and current permission determine Primary"),
+            ("router-core-selection-authority", router, r"Core selection authority.*`analyzed` Task/Review follows a valid Brief.*host direct use starts from a visible Professional entry.*for `direct` Task/Review and initial Analysis, Main owns selection"),
+            ("router-mode-switch", router, r"Same Primary and role still inspect problem and mode.*without mixing old mode rules"),
+            ("router-review-non-triggers", router, r"current-object unresolved material risk cannot be ruled out by self-check.*Ordinary failures, issues in other tasks"),
+            ("review-tpl-non-triggers", review_tpl, r"current-object unresolved material risk self-check cannot rule out.*Ordinary failures, issues in other tasks"),
+            ("brief-tpl-rebuild", brief_tpl, r"rebuild.*basis.*original contract"),
+            ("eca-skill-mode-switch", eca_skill, r"switching modes.*source-backed-answer.*diagnosis-only.*without mixing old mode requirements"),
+            ("eca-skill-diagnosis-ro", eca_skill, r"concurrency, transaction.*emerges during diagnosis.*remaining read-only in `diagnosis-only`"),
+            ("eca-diag-complete-and-ro", eca_diag, r"selectors/complete\.json.*concurrency, transaction.*add\s+knowledge only.*read-only in `diagnosis-only`.*source-backed-answer.*drop old mode requirements"),
+        ):
+            with self.subTest(consumer_clause=label):
+                self.assertRegex(
+                    doc,
+                    re.compile(pattern, re.IGNORECASE | re.DOTALL),
+                    f"missing consumer clause {label}",
+                )
 
 
 if __name__ == '__main__':
