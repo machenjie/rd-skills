@@ -1051,8 +1051,8 @@
         "data-format-contract-usage",
         "offline-sync-conflict-resolution"
       ],
-      "line_count": 76,
-      "decision_rule_count": 6,
+      "line_count": 77,
+      "decision_rule_count": 7,
       "gotcha_count": 1,
       "reference_count": 9,
       "routing_coverage_count": 96,

@@ -2,14 +2,14 @@
   "schema_version": 2,
   "status": "pass",
   "evidence_scope": "deterministic-fixtures",
-  "fixture_count": 38,
+  "fixture_count": 40,
   "rendered_context_summary": {
     "max_main": {
-      "tokens": 2100,
+      "tokens": 2091,
       "soft_target": 2305,
       "hard_ceiling": 2650,
-      "soft_margin_tokens": 205,
-      "hard_margin_tokens": 550,
+      "soft_margin_tokens": 214,
+      "hard_margin_tokens": 559,
       "within_soft_target": true,
       "within_hard_ceiling": true,
       "budget_signal": null,
@@ -19,11 +19,11 @@
     },
     "max_by_budget_class": {
       "analysis": {
-        "tokens": 2547,
+        "tokens": 2652,
         "soft_target": 4500,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": 1953,
-        "hard_margin_tokens": 2453,
+        "soft_margin_tokens": 1848,
+        "hard_margin_tokens": 2348,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -34,11 +34,11 @@
         "primary_skill": "engineering-change-analysis"
       },
       "task": {
-        "tokens": 3342,
+        "tokens": 3371,
         "soft_target": 3000,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": -342,
-        "hard_margin_tokens": 1658,
+        "soft_margin_tokens": -371,
+        "hard_margin_tokens": 1629,
         "within_soft_target": false,
         "within_hard_ceiling": true,
         "budget_signal": "growth-advisory",
@@ -49,11 +49,11 @@
         "primary_skill": "delivery-release-gate"
       },
       "analyzed_task": {
-        "tokens": 1361,
+        "tokens": 1390,
         "soft_target": 6000,
         "hard_ceiling": 6500,
-        "soft_margin_tokens": 4639,
-        "hard_margin_tokens": 5139,
+        "soft_margin_tokens": 4610,
+        "hard_margin_tokens": 5110,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -64,11 +64,11 @@
         "primary_skill": "repository-tooling-change-builder"
       },
       "review": {
-        "tokens": 1917,
+        "tokens": 1959,
         "soft_target": 3700,
         "hard_ceiling": 4000,
-        "soft_margin_tokens": 1783,
-        "hard_margin_tokens": 2083,
+        "soft_margin_tokens": 1741,
+        "hard_margin_tokens": 2041,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,

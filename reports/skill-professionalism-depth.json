@@ -854,9 +854,9 @@
       "path": "src/professional-skills/engineering-change-analysis/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 6,
+      "decision_rule_count": 7,
       "gotcha_count": 1,
-      "line_count": 76
+      "line_count": 77
     },
     {
       "name": "acceptance-criteria-builder",

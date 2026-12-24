@@ -240,9 +240,9 @@
     "routing_cases": 324
   },
   "decision_eval": {
-    "case_count": 58,
+    "case_count": 72,
     "errors": [],
-    "passed_count": 58,
+    "passed_count": 72,
     "results": [
       {
         "actual": {
@@ -952,6 +952,176 @@
         },
         "errors": [],
         "id": "web-pwa-contrast-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [],
+          "primary_skill": "quality-test-gate",
+          "review_skill": null,
+          "start_profile": "task-agent"
+        },
+        "errors": [],
+        "id": "existing-tests-run-only-en",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [],
+          "primary_skill": "quality-test-gate",
+          "review_skill": null,
+          "start_profile": "task-agent"
+        },
+        "errors": [],
+        "id": "existing-tests-run-only-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [],
+          "primary_skill": "quality-test-gate",
+          "review_skill": "quality-test-gate",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "coverage-eval-only-en",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [],
+          "primary_skill": "quality-test-gate",
+          "review_skill": "quality-test-gate",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "coverage-eval-only-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "code-review"
+          ],
+          "primary_skill": "ai-code-review-refactor",
+          "review_skill": "ai-code-review-refactor",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "diff-review-exclude-migration-guide-en",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "code-review"
+          ],
+          "primary_skill": "ai-code-review-refactor",
+          "review_skill": "ai-code-review-refactor",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "diff-review-exclude-migration-guide-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "documentation-generation"
+          ],
+          "primary_skill": "change-documentation-gate",
+          "review_skill": "change-documentation-gate",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "docs-only-review-en",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "documentation-generation"
+          ],
+          "primary_skill": "change-documentation-gate",
+          "review_skill": "change-documentation-gate",
+          "start_profile": "review-agent"
+        },
+        "errors": [],
+        "id": "docs-only-review-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [],
+          "primary_skill": "backend-change-builder",
+          "review_skill": null,
+          "start_profile": "task-agent"
+        },
+        "errors": [],
+        "id": "backend-with-accompanying-tests-en",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [],
+          "primary_skill": "backend-change-builder",
+          "review_skill": null,
+          "start_profile": "task-agent"
+        },
+        "errors": [],
+        "id": "backend-with-accompanying-tests-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "hosted-app-extension"
+          ],
+          "primary_skill": "installed-client-change-builder",
+          "review_skill": null,
+          "start_profile": "task-agent"
+        },
+        "errors": [],
+        "id": "extension-background-recovery-en",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "hosted-app-extension"
+          ],
+          "primary_skill": "installed-client-change-builder",
+          "review_skill": null,
+          "start_profile": "task-agent"
+        },
+        "errors": [],
+        "id": "extension-background-recovery-zh",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "failure-diagnosis"
+          ],
+          "primary_skill": "engineering-change-analysis",
+          "review_skill": null,
+          "start_profile": "analysis-agent"
+        },
+        "errors": [],
+        "id": "local-concurrency-tx-diagnosis-en",
+        "passed": true
+      },
+      {
+        "actual": {
+          "layer3_skills": [
+            "failure-diagnosis"
+          ],
+          "primary_skill": "engineering-change-analysis",
+          "review_skill": null,
+          "start_profile": "analysis-agent"
+        },
+        "errors": [],
+        "id": "local-concurrency-tx-diagnosis-zh",
         "passed": true
       }
     ],

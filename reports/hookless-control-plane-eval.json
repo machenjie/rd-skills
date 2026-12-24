@@ -3,8 +3,8 @@
   "fixture_schema_version": 2,
   "status": "pass",
   "evidence_scope": "deterministic-fixtures",
-  "fixture_count": 38,
-  "negative_fixture_count": 56,
+  "fixture_count": 40,
+  "negative_fixture_count": 57,
   "cases": [
     {
       "id": "local-owner-discovery",
@@ -222,7 +222,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 6,
+        "first_edit_step": 7,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 4,
@@ -241,7 +241,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 6,
+        "first_edit_step": 8,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 4,
@@ -511,7 +511,7 @@
         "analysis_dispatch_count": 1,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 1,
+        "source_read_count": 0,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -602,11 +602,11 @@
         "control_turn_count": 3,
         "duplicate_read_count": 0,
         "verification_action_count": 2,
-        "first_edit_step": 4,
+        "first_edit_step": 5,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 1,
         "loaded_skill_count": 3,
-        "source_read_count": 3,
+        "source_read_count": 4,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -621,11 +621,11 @@
         "control_turn_count": 3,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 9,
+        "first_edit_step": 13,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 2,
+        "source_read_count": 6,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -640,11 +640,49 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 4,
+        "first_edit_step": 5,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 1,
-        "source_read_count": 2,
+        "source_read_count": 3,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "branch-fix-revoke-then-reauthorize",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 8,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 3,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "branch-fix-post-resume-dependency-change",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 5,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 4,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -659,11 +697,11 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 2,
-        "first_edit_step": 4,
+        "first_edit_step": 6,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 1,
-        "source_read_count": 3,
+        "source_read_count": 5,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -701,7 +739,7 @@
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 3,
-        "source_read_count": 3,
+        "source_read_count": 1,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -720,7 +758,7 @@
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 1,
         "loaded_skill_count": 4,
-        "source_read_count": 6,
+        "source_read_count": 2,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -1435,7 +1473,7 @@
         "analysis_dispatch_count": 1,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 1,
+        "source_read_count": 0,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -1456,7 +1494,7 @@
         "analysis_dispatch_count": 1,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 2,
+        "source_read_count": 1,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -1841,7 +1879,7 @@
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 2,
+        "source_read_count": 1,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -1863,7 +1901,7 @@
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 3,
-        "source_read_count": 2,
+        "source_read_count": 1,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -1884,7 +1922,7 @@
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 2,
+        "source_read_count": 1,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -1905,13 +1943,34 @@
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 3,
+        "source_read_count": 1,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
       },
       "errors": [
         "unapproved-recursive-reference-load"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "ordinary-failure-does-not-justify-review",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 5,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 2,
+        "source_read_count": 4,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "extra-agent-without-question"
       ],
       "matches_expected": true
     }
