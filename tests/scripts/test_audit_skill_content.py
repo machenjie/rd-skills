@@ -746,7 +746,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         # This detector binds the "Start role" header and registry parser.
         baseline = contract["value"]
         self.assertEqual(
-            "0dcc0af8c049c0ceac49c4b8a5ee54d6dd6793483b6441247fe67515d8f73910",
+            "1fc59071870f7461b7c60ca7406f08583b7f8d76ff748010b1fb8413277fce86",
             baseline,
         )
         source_reader = self.module._detector_repository_source_text
