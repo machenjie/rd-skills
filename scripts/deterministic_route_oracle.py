@@ -7574,6 +7574,22 @@ _TASK_ACTION_PREFIX_RE = re.compile(
 _TEST_VALIDATION_TASK_OBJECT_SIGNALS = (
     "regression test",
     "regression tests",
+    "new test",
+    "new tests",
+    "unit test",
+    "unit tests",
+    "integration test",
+    "integration tests",
+    "contract test",
+    "contract tests",
+    "e2e test",
+    "e2e tests",
+    "standalone test",
+    "standalone tests",
+    "test case",
+    "test cases",
+    "test suite",
+    "test suites",
     "test proof",
     "test coverage",
     "validation freshness",
@@ -7589,6 +7605,68 @@ _TEST_VALIDATION_TASK_OBJECT_SIGNALS = (
     "proof coverage",
     "current proof",
 )
+_BARE_TEST_DIRECT_OBJECT_RE = re.compile(
+    r"^(?:(?:the|a|an|some|more|additional|extra|focused|targeted|dedicated|new)\s+)*"
+    r"(?:tests\b|test(?=\s*(?:$|for\b|to\b|that\b|which\b|covering\b|verifying\b|proving\b|of\b|in\b|against\b|on\b)))"
+)
+_TEST_STRATEGY_OBJECT_RE = re.compile(
+    r"\b(?:test(?:ing)?|validation)\s+strateg(?:y|ies)\b|测试策略|验证策略"
+)
+_TEST_STRATEGY_PLAN_VERB_EN_RE = re.compile(
+    r"\b(?:plan|design|define|draft|formulate|outline|propose|specify|select|choose)\b"
+)
+_TEST_STRATEGY_PLAN_VERB_ZH_RE = re.compile(
+    r"(?:制定|设计|规划|梳理|确定|拟定|给出|定一下)"
+)
+_TEST_STRATEGY_IMPL_OR_RUN_EN_RE = re.compile(
+    r"\b(?:fix|repair|implement|modify|edit|refactor|run|execute|re-?run|rerun)\b"
+    r"|\b(?:write|add|create)\b(?!\s+(?:a|an|the|one)?\s*(?:test(?:ing)?|validation)\s+strateg)"
+)
+_TEST_STRATEGY_IMPL_OR_RUN_ZH_RE = re.compile(
+    r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下|补写|运行|执行|重跑|跑(?:一下)?)"
+    r"|(?:编写|新增|添加|补充|写)(?=[^，。；！？.;!?]{0,12}(?:测试(?!策略)|单测|回归|用例|代码))"
+)
+
+
+def _strip_negated_test_clauses(text: str) -> str:
+    """Strip clause-local negated action fragments before positive test-intent checks."""
+    cleaned = re.sub(
+        r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b[^.;!?，。；！？]*",
+        " ",
+        text,
+    )
+    cleaned = re.sub(
+        r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|不(?:写|编写|新增|添加|运行|执行|跑|重跑|改|修改|修复|实现))[^，。；！？.;!?]*",
+        " ",
+        cleaned,
+    )
+    return cleaned
+
+
+def _explicit_test_strategy_analysis_intent(
+    text: str,
+    *,
+    review_requested: bool,
+) -> bool:
+    """Detect standalone bilingual test-strategy planning without positive write/run/fix actions."""
+    if review_requested:
+        return False
+    if "already fixed" in text or re.search(r"\bsummari[sz]e\b", text):
+        return False
+    positive = _strip_negated_test_clauses(text)
+    if not _TEST_STRATEGY_OBJECT_RE.search(positive):
+        return False
+    has_plan_verb = bool(
+        _TEST_STRATEGY_PLAN_VERB_EN_RE.search(positive)
+        or _TEST_STRATEGY_PLAN_VERB_ZH_RE.search(positive)
+    )
+    if not has_plan_verb:
+        return False
+    if _TEST_STRATEGY_IMPL_OR_RUN_EN_RE.search(positive):
+        return False
+    if _TEST_STRATEGY_IMPL_OR_RUN_ZH_RE.search(positive):
+        return False
+    return True
 
 
 def _is_test_validation_task_object(value: str) -> bool:
@@ -7596,6 +7674,10 @@ def _is_test_validation_task_object(value: str) -> bool:
     # implemented; "tests with fixtures" still has tests as its direct object.
     value = re.sub(r"^with\s+no\b[^.;!?]{0,80}?\bbehaviou?r\b", "", value).strip()
     direct_object = re.split(r"\bwith\b", value, maxsplit=1)[0]
+    if _TEST_STRATEGY_OBJECT_RE.search(direct_object):
+        return False
+    if _BARE_TEST_DIRECT_OBJECT_RE.match(direct_object.strip()):
+        return True
     return any(
         _contains_signal(direct_object, signal)
         for signal in _TEST_VALIDATION_TASK_OBJECT_SIGNALS
@@ -9042,8 +9124,8 @@ def _test_actions_support_production_change(task: _TaskActionParse) -> bool:
     for action in test_actions:
         text = task.normalized_text[slice(*objects[action.action_id].span.normalized)]
         proof = re.fullmatch(
-            r"(?:(?:a|the|required|necessary|accompanying)\s+)*"
-            r"(?:(?:regression|unit)\s+tests?|test proof)"
+            r"(?:(?:a|the|required|necessary|accompanying|new|focused|targeted)\s+)*"
+            r"(?:(?:(?:regression|unit|integration)\s+)?tests?|test proof)"
             r"(?P<referent>\s+for (?:this|the) (?:fix|change|repair))?",
             text,
         )
@@ -15343,18 +15425,34 @@ def _route_impl(
         zh_backend_surface = bool(
             re.search(r"(?:后端|服务端|服务器|服务实现|\bworker\b|\bdaemon\b)", text)
         ) or _semantic_duplicate_retry_side_effect_zh(text)
+        zh_pos = _strip_negated_test_clauses(text)
+        zh_test_strategy_only = _explicit_test_strategy_analysis_intent(
+            text, review_requested=review_intent["requested"]
+        )
         zh_run_only_existing_tests = bool(
             re.search(
                 r"(?:(?:只|仅)\s*(?:运行|执行|跑|重跑)|(?:重跑|跑|重新运行|重新执行|运行|执行)(?:一下)?)"
                 r"\s*(?:已有|现有|当前)(?:的)?[^，。；！？.;!?]{0,18}(?:测试|单测|回归|用例|套件)",
-                text,
+                zh_pos,
             )
-        ) and not zh_impl_verb
-        zh_standalone_test = zh_run_only_existing_tests or bool(
+        ) and not zh_impl_verb and not zh_test_strategy_only
+        zh_write_standalone_tests = bool(
             re.search(
-                r"(?:独立|单独|仅|只)[^，。；！？.;!?]{0,12}(?:回归测试|单元测试|测试|验证)",
-                text,
+                r"(?:补写|编写|新增|添加|补充|写(?:一下|上|一些)?)"
+                r"\s*(?:新的?|独立(?:的)?|单独(?:的)?)?[^，。；！？.;!?]{0,14}"
+                r"(?:测试(?!策略)|单测|回归测试|单元测试|集成测试|契约测试|端到端测试|测试用例|用例|测试套件)",
+                zh_pos,
             )
+        ) and not zh_impl_verb and not zh_test_strategy_only
+        zh_standalone_test = zh_run_only_existing_tests or zh_write_standalone_tests or (
+            bool(
+                re.search(
+                    r"(?:独立|单独|仅|只)\s*(?:编写|补写|新增|添加|补充|运行|执行|跑|重跑|写|做)?[^，。；！？.;!?]{0,10}"
+                    r"(?:回归测试|单元测试|集成测试|测试(?!策略)|单测|验证(?!策略))",
+                    zh_pos,
+                )
+            )
+            and not zh_test_strategy_only
         )
         zh_subordinate_proof = bool(
             re.search(
@@ -17364,6 +17462,8 @@ def _route_impl(
             )
         )
         for statement in analysis_decision_statements
+    ) or _explicit_test_strategy_analysis_intent(
+        text, review_requested=review_intent["requested"]
     )
     if (
         test_strategy_professional_analysis

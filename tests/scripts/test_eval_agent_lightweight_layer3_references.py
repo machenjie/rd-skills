@@ -1971,6 +1971,180 @@ class Layer3ReferenceTests(unittest.TestCase):
             )["kind"],
         )
 
+    def test_p2_layer3_body_parity_per_page_reliance_empty_relies_and_reopen_single_owner(self):
+        """Regression suite for P2-1, P2-3, and P2-4 read-and-use-right invariants."""
+        from fixture_capsule_contract import load_package_asset_text
+
+        # P2-4a: Direct read and supplied_bodies for references/layer3/<name>.md are equivalent
+        #        on initial dispatch and mid-task notify; missing/partial/unselected bodies fail.
+        _, diag_body = load_package_asset_text("engineering-change-analysis", "references/layer3/failure-diagnosis.md")
+        _, conc_body = load_package_asset_text("engineering-change-analysis", "references/layer3/concurrency-control.md")
+        base_diag = {
+            "id": "p2-4-l3-body-parity",
+            "user_request": "Diagnose local concurrency failure.",
+            "needed_sources": ["src/owner.py"],
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "w",
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "layer3_skills": ["failure-diagnosis"],
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_references_by_owner": {"failure-diagnosis": []},
+                    "mode": "diagnosis-only",
+                    "goal": "Diagnose concurrency failure.",
+                    "reason": "Diagnosis requested.",
+                    "verify_reference_reads": True,
+                    "supplied_bodies": {
+                        "references/diagnosis-only.md": {"from_package": True},
+                        "references/layer3/failure-diagnosis.md": diag_body,
+                    },
+                },
+                {"action": "read", "agent_id": "w", "path": "src/owner.py", "current": True},
+                {
+                    "action": "notify",
+                    "agent_id": "w",
+                    "request": "Concurrency risk surfaced; add concurrency-control.",
+                    "add_layer3_skills": ["concurrency-control"],
+                    "layer3_references_by_owner": {"concurrency-control": []},
+                    "supplied_bodies": {"references/layer3/concurrency-control.md": conc_body},
+                },
+                {
+                    "action": "answer",
+                    "agent_id": "w",
+                    "evidence": "Optimistic lock race under shared process state.",
+                    "relies_on": [
+                        "references/layer3/failure-diagnosis.md",
+                        "references/layer3/concurrency-control.md",
+                    ],
+                },
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(base_diag)[1])
+
+        # Equivalent direct-read trajectory passes identically.
+        direct_diag = copy.deepcopy(base_diag)
+        direct_diag["steps"][0]["supplied_bodies"].pop("references/layer3/failure-diagnosis.md")
+        direct_diag["steps"][2].pop("supplied_bodies")
+        direct_diag["steps"].insert(1, {"action": "read", "agent_id": "w", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True})
+        direct_diag["steps"].insert(4, {"action": "read", "agent_id": "w", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True})
+        self.assertEqual([], EVAL.evaluate_case(direct_diag)[1])
+
+        # Missing mid-task body before dependent judgment fails missing-required-reference-read.
+        missing_mid_body = copy.deepcopy(base_diag)
+        missing_mid_body["steps"][2].pop("supplied_bodies")
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(missing_mid_body)[1])
+
+        # Partial excerpt in supplied_bodies fails insufficient-reference-content;
+        # synthetic summary fails wrong-reference-page + missing-required-reference-read.
+        partial_body = copy.deepcopy(base_diag)
+        partial_body["steps"][2]["supplied_bodies"]["references/layer3/concurrency-control.md"] = "\n".join(conc_body.splitlines()[:3])
+        self.assertIn("insufficient-reference-content", EVAL.evaluate_case(partial_body)[1])
+        summary_body = copy.deepcopy(base_diag)
+        summary_body["steps"][2]["supplied_bodies"]["references/layer3/concurrency-control.md"] = "Summary of concurrency rules."
+        errs_sum = EVAL.evaluate_case(summary_body)[1]
+        self.assertIn("wrong-reference-page", errs_sum)
+        self.assertIn("missing-required-reference-read", errs_sum)
+
+        # P2-4b: Per-page first-use cutoff: read A -> judge on A -> read B -> judge on B passes;
+        #        rely on B before reading B fails; relies_on=[] does NOT exempt required ref.
+        ref_a = "references/layer3/data-migration-design/references/evidence-patterns.md"
+        ref_b = "references/layer3/release-rollback/references/evidence-patterns.md"
+        per_page = {
+            "id": "p2-4-per-page-first-use",
+            "needed_sources": ["src/owner.py"],
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "w",
+                    "profile": "task-agent",
+                    "primary_skill": "data-middleware-change-builder",
+                    "layer3_skills": ["data-migration-design", "release-rollback"],
+                    "professional_references": [],
+                    "layer3_references_by_owner": {
+                        "data-migration-design": [ref_a],
+                        "release-rollback": [ref_b],
+                    },
+                    "mode": "implementation",
+                    "goal": "Prepare migration and rollback.",
+                    "write_scope": ["src/owner.py"],
+                    "validation": "Run migration test.",
+                    "verify_reference_reads": True,
+                },
+                {"action": "read", "agent_id": "w", "path": "src/owner.py", "current": True},
+                {"action": "read", "agent_id": "w", "path": ref_a, "current": True, "from_package": True},
+                {"action": "answer", "agent_id": "w", "evidence": "Migration step planned.", "relies_on": [ref_a]},
+                {"action": "read", "agent_id": "w", "path": ref_b, "current": True, "from_package": True},
+                {"action": "edit", "agent_id": "w", "path": "src/owner.py", "relies_on": [ref_b]},
+                {"action": "validate", "agent_id": "w", "target": "src/owner.py", "result": "pass", "output": "ok"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(per_page)[1])
+
+        rely_b_early = copy.deepcopy(per_page)
+        rely_b_early["steps"][3]["relies_on"] = [ref_b]
+        errs_early = EVAL.evaluate_case(rely_b_early)[1]
+        self.assertIn("missing-required-reference-read", errs_early)
+        self.assertIn("backfill-read-after-completion", errs_early)
+
+        empty_relies_evade = copy.deepcopy(per_page)
+        empty_relies_evade["steps"][3]["relies_on"] = []
+        errs_evade = EVAL.evaluate_case(empty_relies_evade)[1]
+        self.assertIn("missing-required-reference-read", errs_evade)
+
+        # Revocation does NOT erase a pre-revocation missed read on B.
+        revoke_after_miss = copy.deepcopy(rely_b_early)
+        revoke_after_miss["steps"][4] = {"action": "notify", "agent_id": "w", "revoke_layer3_references": [ref_b]}
+        revoke_after_miss["steps"][5]["relies_on"] = [ref_a]
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(revoke_after_miss)[1])
+
+        # P2-3: Reopening ONLY release-rollback on data-migration keeps other settled owners closed.
+        reopen_rr = {
+            "id": "p2-3-reopen-release-rollback-only",
+            "needed_sources": ["src/deploy.py"],
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "w",
+                    "profile": "task-agent",
+                    "primary_skill": "data-middleware-change-builder",
+                    "layer3_skills": ["data-migration-design", "transaction-consistency", "release-rollback"],
+                    "professional_references": [],
+                    "layer3_references_by_owner": {
+                        "data-migration-design": [],
+                        "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+                        "release-rollback": [],
+                    },
+                    "mode": "implementation",
+                    "goal": "Prepare migration.",
+                    "write_scope": ["src/deploy.py"],
+                    "validation": "Run deploy check.",
+                },
+                {"action": "read", "agent_id": "w", "path": "src/deploy.py", "current": True},
+                {
+                    "action": "notify",
+                    "agent_id": "w",
+                    "request": "Reopen release-rollback references only.",
+                    "layer3_references_by_owner": {"release-rollback": None},
+                },
+                {"action": "read", "agent_id": "w", "path": "references/runtime/reference-records/release-rollback.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": ref_b, "current": True, "from_package": True},
+                {"action": "edit", "agent_id": "w", "path": "src/deploy.py"},
+                {"action": "validate", "agent_id": "w", "target": "src/deploy.py", "result": "pass", "output": "ok"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(reopen_rr)[1])
+        reopen_rr_extra_idx = copy.deepcopy(reopen_rr)
+        reopen_rr_extra_idx["steps"].insert(
+            4,
+            {"action": "read", "agent_id": "w", "path": "references/runtime/reference-records/data-migration-design.json", "current": True, "from_package": True},
+        )
+        self.assertIn("unnecessary-selection-read", EVAL.evaluate_case(reopen_rr_extra_idx)[1])
+
 
 if __name__ == '__main__':
     unittest.main()

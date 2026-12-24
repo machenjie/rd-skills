@@ -2124,6 +2124,78 @@ class ContextAdmissibilityTests(unittest.TestCase):
                     )
                     self.assertTrue(same_id_diff_text["reachable"], same_id_diff_text.get("failure_id"))
 
+                    # 11. P1-4 hardening: [None], {"decision": []}, signed/decimal numeric normalization,
+                    #     and opposite booleans sharing the same decision_id MUST fail on Task & Review.
+                    for empty_label, empty_val in (
+                        ("null-list", [None]),
+                        ("empty-decision-list", {"decision": []}),
+                    ):
+                        bad_empty = run_direct(
+                            [
+                                self._valid_prior(
+                                    decision_ref,
+                                    required_output,
+                                    output=empty_val,
+                                    coverage_scope=scope,
+                                    task_id="task-s3-1",
+                                )
+                            ]
+                        )
+                        self.assertFalse(bad_empty["reachable"], empty_label)
+                        self.assertEqual("context-prior-decision-missing", bad_empty["failure_id"])
+
+                    for num_label, left_out, right_out in (
+                        ("signed-minus2-vs-2", "offset -2", "offset 2"),
+                        ("decimal-1.5-vs-15", "timeout 1.5s", "timeout 15s"),
+                    ):
+                        num_conflict = run_direct(
+                            [
+                                self._valid_prior(
+                                    decision_ref,
+                                    required_output,
+                                    source="docs/num-a.md",
+                                    output=left_out,
+                                    coverage_scope=scope,
+                                    task_id="task-s3-1",
+                                ),
+                                self._valid_prior(
+                                    decision_ref,
+                                    required_output,
+                                    source="docs/num-b.md",
+                                    output=right_out,
+                                    coverage_scope=scope,
+                                    task_id="task-s3-1",
+                                ),
+                            ]
+                        )
+                        self.assertFalse(num_conflict["reachable"], num_label)
+                        self.assertEqual("context-prior-decision-conflict", num_conflict["failure_id"])
+
+                    same_id_opposite_bool = run_direct(
+                        [
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/bool-a.md",
+                                output={"allow_background": True},
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                                extra={"decision_id": f"{owner}:bg-policy"},
+                            ),
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/bool-b.md",
+                                output={"allow_background": False},
+                                coverage_scope=scope,
+                                task_id="task-s3-1",
+                                extra={"decision_id": f"{owner}:bg-policy"},
+                            ),
+                        ]
+                    )
+                    self.assertFalse(same_id_opposite_bool["reachable"])
+                    self.assertEqual("context-prior-decision-conflict", same_id_opposite_bool["failure_id"])
+
                     # Direct read of decision page remains strictly forbidden for Task & Review.
                     denied_decision = VALIDATION.reference_context_staged_plan(
                         authority,

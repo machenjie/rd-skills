@@ -4190,6 +4190,65 @@ class SkillRoutingRoleTests(unittest.TestCase):
                     f"{prompt} selected forbidden {forb & selected_all}",
                 )
 
+    def test_p2_5_same_object_bilingual_four_test_intents_and_mixed_controls(
+        self,
+    ) -> None:
+        """Same object (timeout retry) x 4 test intents x EN/ZH paraphrases + mixed-intent controls."""
+        matrix = (
+            # Strategy-only -> quality-test-gate / analysis-agent
+            ("strategy-zh-exact", "只制定测试策略，不写测试也不跑测试", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-zh-retry", "为支付超时重试模块制定测试策略，不要编写或运行测试。", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-zh-reordered", "超时重试模块的测试策略只需要设计好，测试不写、也不运行。", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-en-plan", "Only plan the test strategy for the timeout retry module; do not write or run tests.", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-en-design", "Design a validation strategy for timeout retries only — no test code, no test runs.", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            # Standalone write tests -> quality-test-gate / task-agent
+            ("write-en-new", "Write new tests for the timeout retry module.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("write-en-add", "Add focused integration tests for timeout retry backoff behavior.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("write-zh-add", "为超时重试模块补写测试。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("write-zh-unit", "单独为超时重试逻辑新增单元测试用例。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            # Run existing tests only -> quality-test-gate / task-agent
+            ("run-en-only", "Run the existing timeout retry tests only without modifying code.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("run-en-rerun", "Re-run current timeout retry test suites and report failures only.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("run-zh-only", "只运行现有超时重试测试，不要改代码。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("run-zh-rerun", "重跑一下现有的超时重试单测，汇报结果就行。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            # Coverage / freshness assessment -> quality-test-gate / review-agent
+            ("assess-zh-exact", "只评估现有测试是否覆盖超时重试风险", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-exact", "Review the freshness and coverage of the current test evidence only.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-retry", "Assess whether the existing tests cover the timeout retry risk; do not edit files.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-check-excl", "Check if current tests cover timeout retries only, without writing tests and excluding docs.", "review-agent", "quality-test-gate", (), {"change-documentation-gate", "engineering-change-analysis"}),
+            ("assess-zh-fresh", "评估当前测试证据的新鲜度和覆盖情况，只做评审，排除文档。", "review-agent", "quality-test-gate", (), {"change-documentation-gate", "engineering-change-analysis"}),
+            ("assess-zh-look", "只看现有测试证据是否新鲜、覆盖是否足够。", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            # Production fix with accompanying regression stays with original Task owner
+            ("prod-en-fix-reg", "Fix the server-side timeout retry bug and add a regression test for this fix.", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("prod-zh-fix-reg", "修复服务端超时重试缺陷并补回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+        )
+        for label, prompt, exp_prof, exp_prim, req_l3, forb in matrix:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"p2-5-{label}")
+                self.assertEqual(exp_prof, actual["profile"], prompt)
+                self.assertEqual(exp_prim, actual["primary_skill"], prompt)
+                for l3 in req_l3:
+                    self.assertIn(l3, actual["layer3_skills"], prompt)
+                selected_all = {
+                    actual["primary_skill"],
+                    actual["review_skill"],
+                    *actual["layer3_skills"],
+                }
+                self.assertTrue(
+                    forb.isdisjoint(selected_all),
+                    f"{prompt} selected forbidden {forb & selected_all}",
+                )
+
+        # Mixed-intent counterexamples with implementation actions MUST NOT misroute to review-agent.
+        for label, prompt in (
+            ("mixed-en-check-then-fix", "Check whether existing tests cover timeout retries and then fix the server-side retry bug."),
+            ("mixed-en-check-then-impl", "Check if current tests cover timeout retries, then implement the backend retry fix."),
+            ("mixed-zh-check-then-fix", "先检查现有测试是否覆盖超时重试风险，再修复服务端重试缺陷。"),
+        ):
+            with self.subTest(mixed=label):
+                actual = _route(prompt, task_id=f"p2-5-{label}")
+                self.assertNotEqual("review-agent", actual["profile"], prompt)
+
 
 if __name__ == "__main__":
     unittest.main()

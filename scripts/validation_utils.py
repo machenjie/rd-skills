@@ -5827,6 +5827,225 @@ def reference_context_admissibility_decisions(
     }
 
 
+PREREQUISITE_UNRESOLVED_STATUSES = frozenset(
+    {
+        "unresolved",
+        "open",
+        "pending",
+        "tbd",
+        "unsettled",
+        "todo",
+        "unknown",
+        "deferred",
+        "blocked",
+        "incomplete",
+        "undecided",
+    }
+)
+PREREQUISITE_UNRESOLVED_TEXT_EXACT = frozenset(
+    {
+        "tbd",
+        "todo",
+        "n a",
+        "na",
+        "none",
+        "null",
+        "pending",
+        "open",
+        "unresolved",
+        "unsettled",
+        "unknown",
+        "undecided",
+        "to be decided",
+        "to be determined",
+        "待定",
+        "未定",
+        "未决",
+        "明确未决",
+        "暂未决定",
+        "待确认",
+        "待讨论",
+        "暂无结论",
+        "尚未确定",
+        "尚未决定",
+        "暂未敲定",
+        "尚未敲定",
+        "未敲定",
+        "暂未确定",
+        "待敲定",
+    }
+)
+PREREQUISITE_UNRESOLVED_TEXT_RE = re.compile(
+    r"(?:\b(?:still\s+(?:unresolved|tbd|undecided|pending|open)|"
+    r"remains?\s+(?:unresolved|open|unsettled|pending|undecided)|"
+    r"not\s+yet\s+(?:decided|settled|resolved|confirmed)|"
+    r"pending\s+(?:decision|approval|product|architecture|owner|resolution|sign[- ]?off)|"
+    r"open\s+question|to\s+be\s+(?:decided|determined)|"
+    r"unresolved\s+(?:decision|question|issue)|"
+    r"tbd|undecided)\b"
+    r"|明确未决|(?:尚未|仍未|暂未)(?:确定|决定|解决|敲定|定案|确认)|"
+    r"待(?:确定|决定|确认|讨论|敲定)|未(?:决|敲定)(?:问题|事项|方案)?)"
+)
+_PREREQUISITE_META_KEYS = frozenset({"status", "settled", "resolved", "decision_id"})
+_PREREQUISITE_NUMERIC_LITERAL_RE = re.compile(r"^[+-]?\d+(?:[.,]\d+)?%?$")
+_CANONICAL_PREREQ_TEXT_CACHE: dict[str, str] = {}
+_UNRESOLVED_PREREQ_TEXT_CACHE: dict[str, bool] = {}
+
+
+def canonical_prerequisite_text(raw_text: str) -> str:
+    """Normalize prerequisite prose while preserving numeric signs, decimals, and %."""
+    cached = _CANONICAL_PREREQ_TEXT_CACHE.get(raw_text)
+    if cached is not None:
+        return cached
+    normalized = unicodedata.normalize("NFKC", raw_text).casefold()
+    n = len(normalized)
+    cleaned_chars: list[str] = []
+    for i, ch in enumerate(normalized):
+        if ch == "%":
+            cleaned_chars.append(ch)
+        elif ch in {"-", "+", "\u2212"}:
+            prev_ok = i == 0 or normalized[i - 1].isspace() or normalized[i - 1] in "([{:;,=<>"
+            next_digit = i + 1 < n and normalized[i + 1].isdigit()
+            if prev_ok and next_digit:
+                cleaned_chars.append("-" if ch == "\u2212" else ch)
+            else:
+                cleaned_chars.append(" ")
+        elif ch in {".", ","}:
+            if i > 0 and i + 1 < n and normalized[i - 1].isdigit() and normalized[i + 1].isdigit():
+                cleaned_chars.append(ch)
+            else:
+                cleaned_chars.append(" ")
+        elif unicodedata.category(ch).startswith("P"):
+            cleaned_chars.append(" ")
+        else:
+            cleaned_chars.append(ch)
+    result = " ".join("".join(cleaned_chars).split())
+    if len(_CANONICAL_PREREQ_TEXT_CACHE) > 8192:
+        _CANONICAL_PREREQ_TEXT_CACHE.clear()
+    _CANONICAL_PREREQ_TEXT_CACHE[raw_text] = result
+    return result
+
+
+def prerequisite_text_is_unresolved(raw_text: str) -> bool:
+    """Return True when prerequisite text is blank or explicitly unresolved."""
+    cached = _UNRESOLVED_PREREQ_TEXT_CACHE.get(raw_text)
+    if cached is not None:
+        return cached
+    canonical = canonical_prerequisite_text(raw_text)
+    result = (
+        not canonical
+        or canonical in PREREQUISITE_UNRESOLVED_TEXT_EXACT
+        or bool(
+            PREREQUISITE_UNRESOLVED_TEXT_RE.search(
+                unicodedata.normalize("NFKC", raw_text).casefold()
+            )
+        )
+    )
+    if len(_UNRESOLVED_PREREQ_TEXT_CACHE) > 8192:
+        _UNRESOLVED_PREREQ_TEXT_CACHE.clear()
+    _UNRESOLVED_PREREQ_TEXT_CACHE[raw_text] = result
+    return result
+
+
+def prerequisite_value_is_explicitly_unresolved(value: object) -> bool:
+    """Return True when a structured or textual value carries an explicit unresolved signal."""
+    if isinstance(value, str):
+        return bool(value.strip()) and prerequisite_text_is_unresolved(value)
+    if isinstance(value, dict):
+        if value.get("settled") is False or value.get("resolved") is False:
+            return True
+        sub_status = value.get("status")
+        if (
+            isinstance(sub_status, str)
+            and sub_status.strip().casefold() in PREREQUISITE_UNRESOLVED_STATUSES
+        ):
+            return True
+        sub_values = [
+            v for k, v in value.items() if k not in _PREREQUISITE_META_KEYS
+        ]
+        return any(prerequisite_value_is_explicitly_unresolved(v) for v in sub_values)
+    if isinstance(value, list):
+        return any(prerequisite_value_is_explicitly_unresolved(v) for v in value)
+    return False
+
+
+def prerequisite_value_is_substantive(value: object) -> bool:
+    """Return True iff value carries a non-empty, non-unresolved substantive decision."""
+    if value is None:
+        return False
+    if isinstance(value, (bool, int, float)):
+        return True
+    if isinstance(value, str):
+        return bool(canonical_prerequisite_text(value)) and not prerequisite_text_is_unresolved(value)
+    if isinstance(value, list):
+        if not value:
+            return False
+        if any(prerequisite_value_is_explicitly_unresolved(v) for v in value):
+            return False
+        return any(prerequisite_value_is_substantive(v) for v in value)
+    if isinstance(value, dict):
+        if value.get("settled") is False or value.get("resolved") is False:
+            return False
+        sub_status = value.get("status")
+        if (
+            isinstance(sub_status, str)
+            and sub_status.strip().casefold() in PREREQUISITE_UNRESOLVED_STATUSES
+        ):
+            return False
+        sub_values = [
+            v for k, v in value.items() if k not in _PREREQUISITE_META_KEYS
+        ]
+        if not sub_values:
+            return False
+        if any(prerequisite_value_is_explicitly_unresolved(v) for v in sub_values):
+            return False
+        return any(prerequisite_value_is_substantive(v) for v in sub_values)
+    return False
+
+
+def _extract_prerequisite_typed_scalars(
+    value: object,
+    path: tuple[str, ...] = (),
+) -> dict[tuple[str, ...], tuple[str, object]]:
+    """Extract booleans and numeric values (including signed numeric literals) by key path."""
+    out: dict[tuple[str, ...], tuple[str, object]] = {}
+    if isinstance(value, bool):
+        out[path] = ("bool", value)
+    elif isinstance(value, (int, float)):
+        out[path] = ("num", float(value))
+    elif isinstance(value, str):
+        stripped = unicodedata.normalize("NFKC", value).strip().casefold().replace("\u2212", "-")
+        if stripped in {"true", "false"}:
+            out[path] = ("bool", stripped == "true")
+        elif _PREREQUISITE_NUMERIC_LITERAL_RE.fullmatch(stripped):
+            is_pct = stripped.endswith("%")
+            num_text = stripped[:-1] if is_pct else stripped
+            try:
+                num_val = float(num_text.replace(",", ""))
+                out[path] = ("pct" if is_pct else "num", num_val)
+            except ValueError:
+                pass
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            if k in _PREREQUISITE_META_KEYS:
+                continue
+            out.update(_extract_prerequisite_typed_scalars(v, (*path, str(k))))
+    elif isinstance(value, list):
+        for idx, v in enumerate(value):
+            out.update(_extract_prerequisite_typed_scalars(v, (*path, f"[{idx}]")))
+    return out
+
+
+def _structured_scalars_conflict(
+    left: dict[tuple[str, ...], tuple[str, object]],
+    right: dict[tuple[str, ...], tuple[str, object]],
+) -> bool:
+    for key_path in set(left) & set(right):
+        if left[key_path] != right[key_path]:
+            return True
+    return False
+
+
 def reference_context_staged_plan(
     authority: object,
     *,
@@ -5900,84 +6119,17 @@ def reference_context_staged_plan(
 
     static_cache = getattr(reference_context_staged_plan, "_static_cache", None)
     if static_cache is None:
-        unresolved_statuses = frozenset(
-            {
-                "unresolved",
-                "open",
-                "pending",
-                "tbd",
-                "unsettled",
-                "todo",
-                "unknown",
-                "deferred",
-                "blocked",
-                "incomplete",
-            }
-        )
-        unresolved_text_exact = frozenset(
-            {
-                "tbd",
-                "todo",
-                "n a",
-                "na",
-                "none",
-                "null",
-                "pending",
-                "open",
-                "unresolved",
-                "unsettled",
-                "unknown",
-                "to be decided",
-                "to be determined",
-                "待定",
-                "未定",
-                "未决",
-                "明确未决",
-                "暂未决定",
-                "待确认",
-                "待讨论",
-                "暂无结论",
-                "尚未确定",
-                "尚未决定",
-                "暂未敲定",
-                "尚未敲定",
-                "未敲定",
-                "暂未确定",
-                "待敲定",
-            }
-        )
-        unresolved_text_re = re.compile(
-            r"(?:\b(?:still\s+unresolved|remains?\s+(?:unresolved|open|unsettled|pending)|"
-            r"not\s+yet\s+(?:decided|settled|resolved|confirmed)|"
-            r"pending\s+(?:decision|approval|product|architecture|owner|resolution)|"
-            r"open\s+question|to\s+be\s+(?:decided|determined)|"
-            r"unresolved\s+(?:decision|question|issue))\b"
-            r"|明确未决|(?:尚未|仍未|暂未)(?:确定|决定|解决|敲定|定案|确认)|"
-            r"待(?:确定|决定|确认|讨论|敲定)|未(?:决|敲定)(?:问题|事项|方案)?)"
-        )
         colon_path_re = re.compile(r"\s*:\s*")
-        canon_text_cache: dict[str, str] = {}
-        unresolved_str_cache: dict[str, bool] = {}
         norm_source_cache: dict[str, str] = {}
         owners_blocklist_cache: list[tuple[dict[str, object], frozenset[tuple[str, str]], frozenset[str]]] = []
         static_cache = (
-            unresolved_statuses,
-            unresolved_text_exact,
-            unresolved_text_re,
             colon_path_re,
-            canon_text_cache,
-            unresolved_str_cache,
             norm_source_cache,
             owners_blocklist_cache,
         )
         setattr(reference_context_staged_plan, "_static_cache", static_cache)
     (
-        _unresolved_statuses,
-        _unresolved_text_exact,
-        _unresolved_text_re,
         _colon_path_re,
-        _canon_text_cache,
-        _unresolved_str_cache,
         _norm_source_cache,
         _owners_blocklist_cache,
     ) = static_cache
@@ -5995,23 +6147,11 @@ def reference_context_staged_plan(
         return None
 
     def _canonical_text_for_equivalence(raw_text: str) -> str:
-        cached = _canon_text_cache.get(raw_text)
-        if cached is not None:
-            return cached
-        normalized = unicodedata.normalize("NFKC", raw_text).casefold()
-        cleaned_chars = [
-            " " if unicodedata.category(ch).startswith("P") else ch
-            for ch in normalized
-        ]
-        result = " ".join("".join(cleaned_chars).split())
-        if len(_canon_text_cache) > 8192:
-            _canon_text_cache.clear()
-        _canon_text_cache[raw_text] = result
-        return result
+        return canonical_prerequisite_text(raw_text)
 
     def _canonical_value_for_equivalence(value: object) -> object:
         if isinstance(value, str):
-            return _canonical_text_for_equivalence(value)
+            return canonical_prerequisite_text(value)
         if isinstance(value, dict):
             return {
                 str(k): _canonical_value_for_equivalence(v)
@@ -6021,64 +6161,23 @@ def reference_context_staged_plan(
             return [_canonical_value_for_equivalence(v) for v in value]
         return value
 
-    def _is_unresolved_string(raw_text: str) -> bool:
-        cached = _unresolved_str_cache.get(raw_text)
-        if cached is not None:
-            return cached
-        canonical = _canonical_text_for_equivalence(raw_text)
-        result = (
-            not canonical
-            or canonical in _unresolved_text_exact
-            or bool(
-                _unresolved_text_re.search(
-                    unicodedata.normalize("NFKC", raw_text).casefold()
-                )
-            )
-        )
-        if len(_unresolved_str_cache) > 8192:
-            _unresolved_str_cache.clear()
-        _unresolved_str_cache[raw_text] = result
-        return result
-
-    def _value_has_explicit_unresolved(value: object) -> bool:
-        if isinstance(value, str):
-            return _is_unresolved_string(value)
-        if isinstance(value, dict):
-            if value.get("settled") is False:
-                return True
-            sub_status = value.get("status")
-            if isinstance(sub_status, str) and sub_status.strip().casefold() in _unresolved_statuses:
-                return True
-            sub_values = [
-                v for k, v in value.items() if k not in {"status", "settled", "decision_id"}
-            ]
-            if not sub_values:
-                return True
-            if all(v is None or (isinstance(v, str) and _is_unresolved_string(v)) for v in sub_values):
-                return True
-            return any(_value_has_explicit_unresolved(v) for v in sub_values)
-        if isinstance(value, list):
-            return bool(value) and any(_value_has_explicit_unresolved(v) for v in value)
-        return False
-
     def _is_explicitly_unresolved(item: dict[str, object], raw_output: object) -> bool:
-        if item.get("settled") is False:
+        if item.get("settled") is False or item.get("resolved") is False:
             return True
         status = item.get("status")
-        if isinstance(status, str) and status.strip().casefold() in _unresolved_statuses:
+        if (
+            isinstance(status, str)
+            and status.strip().casefold() in PREREQUISITE_UNRESOLVED_STATUSES
+        ):
             return True
-        if isinstance(raw_output, str):
-            return _is_unresolved_string(raw_output)
-        if isinstance(raw_output, dict):
-            return _value_has_explicit_unresolved(raw_output)
-        if isinstance(raw_output, list):
-            return _value_has_explicit_unresolved(raw_output)
-        return False
+        return prerequisite_value_is_explicitly_unresolved(raw_output)
 
     def _nonempty_output(raw_output: object) -> str | None:
         if isinstance(raw_output, str):
             cleaned = " ".join(raw_output.split())
             return cleaned if cleaned else None
+        if isinstance(raw_output, (bool, int, float)):
+            return json.dumps(raw_output)
         if isinstance(raw_output, (dict, list)) and raw_output:
             return json.dumps(raw_output, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         return None
@@ -6474,7 +6573,8 @@ def reference_context_staged_plan(
         if target_scope is not None and required_target_scope is None:
             return satisfied, conflicted, used_modes, edge_reject_details
         identities_by_edge: dict[
-            tuple[tuple[str, str], str], list[tuple[str | None, str]]
+            tuple[tuple[str, str], str],
+            list[tuple[str | None, str, dict[tuple[str, ...], tuple[str, object]]]],
         ] = {}
         for item in items:
             if not isinstance(item, dict):
@@ -6556,32 +6656,37 @@ def reference_context_staged_plan(
                 continue
             raw_output = item.get("output")
             normalized_output = _nonempty_output(raw_output)
-            if normalized_output is None:
-                edge_reject_details.setdefault(edge_key, set()).add("empty-output")
-                continue
             if _is_explicitly_unresolved(item, raw_output):
                 edge_reject_details.setdefault(edge_key, set()).add(
                     "explicit-unresolved"
                 )
                 continue
+            if normalized_output is None or not prerequisite_value_is_substantive(raw_output):
+                edge_reject_details.setdefault(edge_key, set()).add("empty-output")
+                continue
             cand_id, cand_out = _canonical_decision_identity(item, raw_output)
+            cand_scalars = _extract_prerequisite_typed_scalars(raw_output)
             if not cand_out and cand_id is None:
                 edge_reject_details.setdefault(edge_key, set()).add("empty-output")
                 continue
             prior_identities = identities_by_edge.setdefault(edge_key, [])
             is_conflict = False
-            for existing_id, existing_out in prior_identities:
+            for existing_id, existing_out, existing_scalars in prior_identities:
                 if cand_id is not None and existing_id is not None:
-                    if cand_id != existing_id:
+                    if cand_id != existing_id or _structured_scalars_conflict(
+                        cand_scalars, existing_scalars
+                    ):
                         is_conflict = True
                         break
-                elif cand_out != existing_out:
+                elif cand_out != existing_out or _structured_scalars_conflict(
+                    cand_scalars, existing_scalars
+                ):
                     is_conflict = True
                     break
             if is_conflict:
                 conflicted.add(edge_key)
                 continue
-            prior_identities.append((cand_id, cand_out))
+            prior_identities.append((cand_id, cand_out, cand_scalars))
             satisfied.setdefault(edge_key, []).append(item)
             used_modes.add(
                 "delegated-analysis" if source_kind == "delegated-analysis" else "direct"
@@ -15687,11 +15792,13 @@ _REVIEW_VERB_EN_RE = re.compile(
     r"(?:diff|code|pr|mr|patch|documentation|docs?|coverage|snapshot)\s+review\b"
     r"|\bcheck\s+only\s+(?:the\s+)?(?:[^,.;!?]{0,24}\b)?"
     r"(?:documentation|docs|guide|readme|handbook|runbook|release\s+notes?)\b"
-    r"|\b(?:(?:independently\s+)?(?:evaluate|assess)|independently\s+check|check\s+independently)\s+(?:only\s+)?(?:whether\s+)?"
-    r"(?:[^,.;!?]{0,48}\b)?"
-    r"(?:test\s+coverage|proof\s+coverage|test\s+proof|verification\s+(?:proof|coverage|evidence)|"
-    r"coverage\s+(?:gaps?|quality|sufficiency|adequacy)|validation\s+(?:proof|coverage|freshness|sufficiency)|"
-    r"test\s+(?:sufficiency|adequacy))\b"
+    r"|\b(?:(?:independently\s+)?(?:evaluate|assess)|independently\s+check|check\s+independently|(?:only|just)\s+check|check\s+(?:only|just))\s+(?:only\s+)?(?:if\s+|whether\s+)?"
+    r"(?:[^,.;!?]{0,56}\b)?"
+    r"(?:test\s+coverage|proof\s+coverage|test\s+proof|test\s+evidence|verification\s+(?:proof|coverage|evidence|freshness)|"
+    r"coverage\s+(?:gaps?|quality|sufficiency|adequacy|and\s+freshness)|freshness\s+and\s+coverage|"
+    r"validation\s+(?:proof|coverage|freshness|sufficiency|evidence)|"
+    r"test\s+(?:sufficiency|adequacy|freshness)|tests?\s+cover(?:s|ing)?)\b"
+    r"|\bcheck\s+(?:if|whether)\s+[^,.;!?]{0,56}\b(?:test\s+coverage|test\s+evidence|tests?\s+cover(?:s|ing)?)\b[^.;!?]{0,40}\b(?:only|without\s+(?:writing|editing|modifying|changing))\b"
     r"|\bsnapshot-audit\b"
     r"|(?:请|只|仅|帮我|帮忙)\s*(?:独立\s*)?(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b"
 )
@@ -15707,7 +15814,9 @@ _REVIEW_NOUN_AFTER_EN_RE = re.compile(
 _REVIEW_VERB_ZH_RE = re.compile(
     r"(?:代码审查|快照审计|评审|审查|审核|(?<!修)复审|审阅|审计"
     r"|(?:请|只|仅|单独|独立|帮我|帮忙)\s*审(?!批|计(?:日志|证据|记录|完整性|追踪))"
-    r"|(?:只|仅|独立|单独|请|帮我|帮忙)\s*(?:评(?:估|价)?|核查|检查)(?:一下)?(?=[^,，.;!?。；！？]{0,32}(?:测试覆盖|验证覆盖|证明覆盖|覆盖率|覆盖缺口|测试充分|验证证据|验证充分)))"
+    r"|(?:(?:只|仅|独立|单独|请|帮我|帮忙)\s*)?评(?:估|价)(?:一下)?(?=[^,，.;!?。；！？]{0,36}(?:(?:测试|单测|回归|验证)(?:证据|证明|用例|套件)?[^,，.;!?。；！？]{0,14}(?:覆盖|新鲜度|充分|缺口)|(?:覆盖(?:率|情况|范围|缺口)?|新鲜度|测试充分|验证充分|验证证据|测试证据)))"
+    r"|(?:只|仅|独立|单独|请|帮我|帮忙)\s*(?:核查|检查)(?:一下)?(?=[^,，.;!?。；！？]{0,36}(?:(?:测试|单测|回归|验证)(?:证据|证明|用例|套件)?[^,，.;!?。；！？]{0,14}(?:覆盖|新鲜度|充分|缺口)|(?:覆盖(?:率|情况|范围|缺口)?|新鲜度|测试充分|验证充分|验证证据|测试证据)))"
+    r"|(?:只|仅)\s*看(?:一下)?(?=[^,，.;!?。；！？]{0,36}(?:(?:测试|单测|回归|验证)(?:证据|证明|用例|套件)?[^,，.;!?。；！？]{0,14}(?:覆盖|新鲜度|充分|缺口)|(?:覆盖(?:率|情况|范围|缺口)?|新鲜度|测试充分|验证充分|验证证据|测试证据))))"
 )
 _REVIEW_NOUN_AFTER_ZH_RE = re.compile(
     r"^(?:边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告|日志|完整性|追踪)"
@@ -15778,12 +15887,15 @@ _REVIEW_ARCH_RE = re.compile(
 _REVIEW_QUALITY_RE = re.compile(
     r"\b(?:test\s+strategy|proof\s+coverage|validation\s+proof|coverage\s+verdict|"
     r"test\s+coverage|test\s+proof(?:\s+and\s+(?:test\s+)?coverage)?|"
+    r"test\s+evidence|tests?\s+cover(?:s|ing)?|"
     r"verification\s+(?:proof|coverage|evidence|adequacy|sufficiency|freshness)|"
     r"test\s+(?:sufficiency|adequacy|freshness)|"
-    r"coverage\s+(?:gaps?|quality|adequacy|sufficiency)|"
+    r"coverage\s+(?:gaps?|quality|adequacy|sufficiency|and\s+freshness)|"
+    r"freshness\s+and\s+coverage|"
     r"proof\s+(?:quality|freshness|adequacy|sufficiency)|"
-    r"validation\s+(?:coverage|sufficiency|adequacy|freshness))\b"
-    r"|测试策略|验证覆盖|证明覆盖|测试覆盖率?|测试充分(?:性)?|覆盖缺口|验证充分(?:性)?|验证证据|验证证明"
+    r"validation\s+(?:coverage|sufficiency|adequacy|freshness|evidence))\b"
+    r"|测试策略|验证覆盖|证明覆盖|测试覆盖率?|测试充分(?:性)?|覆盖缺口|验证充分(?:性)?|验证证据|验证证明|测试证据"
+    r"|(?:测试|单测|回归|验证)(?:证据|证明|用例|套件)?[^,，.;!?。；！？]{0,14}(?:是否)?(?:覆盖|新鲜(?:度)?|充分(?:性)?)"
 )
 _REVIEW_EXCLUSION_PHRASE_RE = re.compile(
     r"(?:\b(?:excluding|except\s+for|skip(?:ping)?|omitting|not\s+including|ignor(?:e|ing))\s+([^,.;!?]+)"
@@ -16048,6 +16160,29 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
             kind == "backref" or kind == provisional_target
             for kind in negated_object_kinds
         )
+        # Soft assessment verbs ("assess/evaluate/check/评估") on quality without explicit
+        # review/audit/评审/审查 must not steal mixed implementation requests ("check coverage then fix X").
+        if not cancelled and provisional_target == "quality":
+            has_explicit_review_word = bool(
+                re.search(r"\b(?:review(?:ing)?|audit(?:ing)?)\b|评审|审查|审核|审阅|审计|(?:请|只|仅|单独|独立|帮我|帮忙)\s*审", positive_scope)
+            )
+            if not has_explicit_review_word:
+                pos_no_neg = re.sub(
+                    r"\b(?:do\s+not|don't|dont|without|never|no|not\s+to|skip|avoid)\b[^.;!?，。；！？]*",
+                    " ",
+                    positive_scope,
+                )
+                pos_no_neg = re.sub(
+                    r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|不(?:写|编写|新增|添加|改|修改|修复|实现))[^，。；！？.;!?]*",
+                    " ",
+                    pos_no_neg,
+                )
+                if re.search(
+                    r"\b(?:fix|repair|implement|modify|edit|refactor|write|add|create)\b"
+                    r"|修复|修一下|修掉|修好|实现|修改|改造|改一下|补写|编写|新增(?:测试|代码)",
+                    pos_no_neg,
+                ):
+                    cancelled = True
         if not cancelled:
             requested = True
             target = provisional_target

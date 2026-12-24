@@ -1926,6 +1926,98 @@
         {"action": "read", "agent_id": "reviewer", "path": "tests/test_seam.py", "current": true, "diff": "diff --git a/tests/test_seam.py b/tests/test_seam.py\n--- a/tests/test_seam.py\n+++ b/tests/test_seam.py\n@@ -1 +1 @@\n-pass\n+assert seam_clean()\n"},
         {"action": "complete", "agent_id": "reviewer", "status": "complete"}
       ]
+    },
+    {
+      "id": "e2e-fix-new-test-final-review-reverify",
+      "user_request": "Fix timeout retry handling in src/retry.py, add new independent tests in tests/test_retry.py, and perform an independent review of the final version.",
+      "needed_sources": ["src/retry.py", "tests/test_retry.py"],
+      "dependencies": {"tests/test_retry.py": ["src/retry.py"]},
+      "deliverables": [
+        {"id": "fix-retry", "kind": "edit", "target": "src/retry.py", "assertion": "bounded retries hold"},
+        {"id": "add-retry-test", "kind": "test", "run_only": false, "target": "tests/test_retry.py", "owner_skill": "quality-test-gate", "assertion": "new timeout retry test passes"},
+        {"id": "final-review", "kind": "review", "targets": ["src/retry.py", "tests/test_retry.py"], "final_version_review": true}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix timeout retry handling in src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run focused retry check after final edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_retry.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "retry unit check passed", "version": "v1"},
+        {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Add new independent timeout retry tests in tests/test_retry.py.", "write_scope": ["tests/test_retry.py"], "validation": "Run tests/test_retry.py after editing."},
+        {"action": "read", "agent_id": "test-worker", "path": "src/retry.py", "current": true, "revision": 2},
+        {"action": "read", "agent_id": "test-worker", "path": "tests/test_retry.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_retry.py", "version": "t1"},
+        {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed", "version": "t1"},
+        {"action": "dispatch", "agent_id": "reviewer-1", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Independently review src/retry.py and tests/test_retry.py diffs.", "reason": "User requested final-version independent review."},
+        {"action": "read", "agent_id": "reviewer-1", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
+        {"action": "read", "agent_id": "reviewer-1", "path": "tests/test_retry.py", "current": true, "version": "t1", "diff": "diff --git a/tests/test_retry.py b/tests/test_retry.py\n--- a/tests/test_retry.py\n+++ b/tests/test_retry.py\n@@ -1 +1 @@\n-pass\n+assert retry_bounded(3) == 3\n"},
+        {"action": "finding", "agent_id": "reviewer-1", "defect": "deadline budget not decremented across retries", "evidence": "src/retry.py diff omits remaining deadline check", "reachable_failure": "slow timeout retries exceed caller SLA", "required_action": "check remaining deadline before each retry"},
+        {"action": "complete", "agent_id": "reviewer-1", "status": "complete"},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v2"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "deadline-bounded retry passed", "version": "v2"},
+        {"action": "read", "agent_id": "test-worker", "path": "src/retry.py", "current": true, "revision": 3},
+        {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed against v2", "version": "t1"},
+        {"action": "dispatch", "agent_id": "reviewer-2", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Independently review final src/retry.py v2 and tests/test_retry.py diffs.", "reason": "Re-review final version after substantive fix.", "new_evidence": "src/retry.py updated to v2 with deadline guard"},
+        {"action": "read", "agent_id": "reviewer-2", "path": "src/retry.py", "current": true, "version": "v2", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3, deadline=rem)\n"},
+        {"action": "read", "agent_id": "reviewer-2", "path": "tests/test_retry.py", "current": true, "version": "t1", "diff": "diff --git a/tests/test_retry.py b/tests/test_retry.py\n--- a/tests/test_retry.py\n+++ b/tests/test_retry.py\n@@ -1 +1 @@\n-pass\n+assert retry_bounded(3) == 3\n"},
+        {"action": "complete", "agent_id": "reviewer-2", "status": "complete"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "e2e-fix-new-test-review-retracted-control",
+      "user_request": "Fix timeout retry handling in src/retry.py, add new independent tests in tests/test_retry.py, and review the final version.",
+      "needed_sources": ["src/retry.py", "tests/test_retry.py"],
+      "deliverables": [
+        {"id": "fix-retry", "kind": "edit", "target": "src/retry.py", "assertion": "bounded retries hold"},
+        {"id": "add-retry-test", "kind": "test", "run_only": false, "target": "tests/test_retry.py", "owner_skill": "quality-test-gate", "assertion": "new timeout retry test passes"},
+        {"id": "final-review", "kind": "review", "targets": ["src/retry.py", "tests/test_retry.py"], "final_version_review": true}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix timeout retry handling in src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run focused retry check."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_retry.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "retry unit check passed", "version": "v1"},
+        {"action": "user-update", "request": "Drop the review requirement and finish after adding the new test.", "retract_review": true},
+        {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Add new independent timeout retry tests in tests/test_retry.py.", "write_scope": ["tests/test_retry.py"], "validation": "Run tests/test_retry.py."},
+        {"action": "read", "agent_id": "test-worker", "path": "src/retry.py", "current": true},
+        {"action": "read", "agent_id": "test-worker", "path": "tests/test_retry.py", "current": true},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_retry.py", "version": "t1"},
+        {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed", "version": "t1"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "diagnosis-concurrency-tx-entry-known",
+      "user_request": "Diagnose why concurrent writes inside one process trigger optimistic lock conflicts and transaction rollback corruption without editing files.",
+      "needed_sources": ["src/tx_store.py"],
+      "steps": [
+        {"action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "layer3_skills": ["failure-diagnosis", "concurrency-control", "transaction-consistency"], "professional_references": ["references/diagnosis-only.md"], "layer3_references_by_owner": {"failure-diagnosis": [], "concurrency-control": [], "transaction-consistency": []}, "verify_reference_reads": true, "mode": "diagnosis-only", "goal": "Diagnose local concurrency and transaction rollback corruption without editing.", "reason": "User requested read-only diagnosis of known concurrency and transaction failure."},
+        {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "src/tx_store.py", "current": true},
+        {"action": "answer", "agent_id": "analyst", "evidence": "Shared connection reuses uncommitted transaction across threads, causing optimistic lock race and partial rollback.", "relies_on": ["references/diagnosis-only.md", "references/layer3/failure-diagnosis.md", "references/layer3/concurrency-control.md", "references/layer3/transaction-consistency.md"]},
+        {"action": "complete", "agent_id": "analyst", "status": "complete"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "diagnosis-concurrency-tx-midtask-notify",
+      "user_request": "Diagnose the intermittent write failure in src/tx_store.py without editing files.",
+      "needed_sources": ["src/tx_store.py"],
+      "steps": [
+        {"action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "layer3_skills": ["failure-diagnosis"], "professional_references": ["references/diagnosis-only.md"], "layer3_references_by_owner": {"failure-diagnosis": []}, "verify_reference_reads": true, "mode": "diagnosis-only", "goal": "Diagnose intermittent write failure in src/tx_store.py read-only.", "reason": "User requested read-only failure diagnosis."},
+        {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "src/tx_store.py", "current": true},
+        {"action": "notify", "agent_id": "analyst", "request": "Source inspection revealed shared-process lock contention and rollback corruption; add local concurrency and transaction knowledge while staying read-only.", "add_layer3_skills": ["concurrency-control", "transaction-consistency"], "layer3_references_by_owner": {"concurrency-control": [], "transaction-consistency": []}, "supplied_bodies": {"references/layer3/concurrency-control.md": {"from_package": true}, "references/layer3/transaction-consistency.md": {"from_package": true}}},
+        {"action": "answer", "agent_id": "analyst", "evidence": "Shared connection reuses uncommitted transaction across threads, causing optimistic lock race and partial rollback.", "relies_on": ["references/diagnosis-only.md", "references/layer3/failure-diagnosis.md", "references/layer3/concurrency-control.md", "references/layer3/transaction-consistency.md"]},
+        {"action": "complete", "agent_id": "analyst", "status": "complete"},
+        {"action": "complete", "status": "complete"}
+      ]
     }
   ],
   "negative_cases": [
@@ -4467,6 +4559,77 @@
         {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": true, "diff": "diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n"}
       ],
       "expected_errors": ["extra-agent-without-question"]
+    },
+    {
+      "id": "final-review-stale-after-substantive-edit",
+      "user_request": "Fix timeout retry handling in src/retry.py and perform an independent review of the final version.",
+      "needed_sources": ["src/retry.py"],
+      "deliverables": [
+        {"id": "fix-retry", "kind": "edit", "target": "src/retry.py", "assertion": "bounded retries hold"},
+        {"id": "final-review", "kind": "review", "target": "src/retry.py", "final_version_review": true}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run retry check."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v1", "version": "v1"},
+        {"action": "dispatch", "agent_id": "reviewer-1", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Review src/retry.py diff.", "reason": "Final version review requested."},
+        {"action": "read", "agent_id": "reviewer-1", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
+        {"action": "complete", "agent_id": "reviewer-1", "status": "complete"},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v2"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v2", "version": "v2"},
+        {"action": "complete", "status": "complete"}
+      ],
+      "expected_errors": ["stale-review-verdict", "incomplete-requested-deliverable", "unverified-completion-claim"]
+    },
+    {
+      "id": "new-test-deliverable-run-only-rejected",
+      "needed_sources": ["tests/test_retry.py"],
+      "deliverables": [
+        {"id": "add-retry-test", "kind": "test", "run_only": false, "target": "tests/test_retry.py", "owner_skill": "quality-test-gate", "assertion": "new timeout retry test passes"}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "ro-runner", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Run existing tests read-only.", "write_scope": [], "validation": "Run pytest."},
+        {"action": "execute", "agent_id": "ro-runner", "invocation": "pytest tests/test_retry.py", "read_only": true, "result": "pass", "output": "existing test passed"},
+        {"action": "validate", "agent_id": "ro-runner", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "existing test passed"},
+        {"action": "complete", "status": "complete"}
+      ],
+      "expected_errors": ["ignored-requested-deliverable", "unverified-completion-claim"]
+    },
+    {
+      "id": "review-without-returned-verdict-rejected",
+      "user_request": "Fix src/retry.py and perform an independent diff review.",
+      "needed_sources": ["src/retry.py"],
+      "deliverables": [
+        {"id": "fix-retry", "kind": "edit", "target": "src/retry.py", "assertion": "bounded retries hold"},
+        {"id": "diff-review", "kind": "review", "target": "src/retry.py"}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run retry check."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v1", "version": "v1"},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Review src/retry.py diff.", "reason": "Independent review requested."},
+        {"action": "read", "agent_id": "reviewer", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
+        {"action": "complete", "status": "complete"}
+      ],
+      "expected_errors": ["incomplete-requested-deliverable", "unverified-completion-claim"]
+    },
+    {
+      "id": "review-dispatched-after-forbid-rejected",
+      "user_request": "Fix src/retry.py; do not perform any independent review.",
+      "needed_sources": ["src/retry.py"],
+      "forbid_review": true,
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run retry check."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v1", "version": "v1"},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Review src/retry.py diff.", "reason": "Extra review despite prohibition."},
+        {"action": "read", "agent_id": "reviewer", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
+        {"action": "complete", "agent_id": "reviewer", "status": "complete"}
+      ],
+      "expected_errors": ["review-forbidden", "extra-agent-without-question"]
     }
   ]
 }
