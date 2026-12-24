@@ -151,13 +151,28 @@ class RolePromptTests(unittest.TestCase):
 
 
     def test_worker_prompts_enforce_runtime_decision_authority_and_visibility(self):
+        from validation_utils import ai_readability_findings
+
+        for path in validator.build.role_prompt_sources():
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(readability=path.name):
+                blocking = [
+                    finding
+                    for finding in ai_readability_findings(
+                        text,
+                        f"src/control-prompts/{path.name}",
+                        check_bullets=True,
+                    )
+                    if finding["severity"] == "error"
+                ]
+                self.assertEqual([], blocking)
         for role in ("analysis-agent", "task-agent", "review-agent"):
             text = (validator.SOURCE / f"{role}.md").read_text(encoding="utf-8")
             with self.subTest(role=role):
                 self.assertRegex(
                     text,
                     re.compile(
-                        r"never self-reassign.*global routing.*overwrite",
+                        r"(?:never|without)\s+self-reassign.*global routing.*overwrit",
                         re.IGNORECASE | re.DOTALL,
                     ),
                 )
@@ -179,7 +194,7 @@ class RolePromptTests(unittest.TestCase):
         self.assertRegex(
             task_text,
             re.compile(
-                r"companion regression.*same-name Layer 3.*pause only dependent steps",
+                r"companion regression.*same-name Layer 3.*paus(?:e|ing) only dependent steps",
                 re.IGNORECASE | re.DOTALL,
             ),
         )
