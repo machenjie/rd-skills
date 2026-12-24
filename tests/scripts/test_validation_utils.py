@@ -2527,19 +2527,30 @@ class HandoffProjectionAndIntentTests(unittest.TestCase):
         for preserved_doc in (
             "只 review 这份迁移说明文档，不要 review 回滚方案。",
             "请 review 这份迁移文档的准确性，不要 review 兼容性或回滚代码。",
+            "请 review 这份迁移说明文档，不要做代码 review。",
+            "请 review 这份迁移说明文档，不要做代码评审。",
+            "只 review 这份迁移说明文档，不做独立代码审查。",
+            "Review the migration docs, do not do independent code review.",
+            "Review the migration docs, do not do a code review.",
+            "请 review 这份迁移说明文档（不要做代码 review）",
         ):
             with self.subTest(preserved_doc=preserved_doc):
                 res = VALIDATION.review_request_intent(preserved_doc)
                 self.assertTrue(res["requested"])
                 self.assertFalse(res["negated"])
                 self.assertEqual("documentation", res["target"])
+                self.assertFalse(res["diff_requested"])
 
-        for cancelled_pr in (
+        for cancelled_same in (
             "请 review 这个 PR，但是不要做代码 review",
             "Review this PR, but do not do code review.",
+            "Review this PR, but do not do independent code review.",
+            "请 review 这个 PR，不要做任何独立评审",
+            "请 review 迁移文档的回滚风险，不要 review 迁移文档的回滚风险",
+            "请 review 这份迁移说明文档，不要 review 迁移文档",
         ):
-            with self.subTest(cancelled_pr=cancelled_pr):
-                res = VALIDATION.review_request_intent(cancelled_pr)
+            with self.subTest(cancelled_same=cancelled_same):
+                res = VALIDATION.review_request_intent(cancelled_same)
                 self.assertFalse(res["requested"])
                 self.assertTrue(res["negated"])
 

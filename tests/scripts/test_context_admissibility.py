@@ -1504,6 +1504,37 @@ class ContextAdmissibilityTests(unittest.TestCase):
                 "decision-record",
                 source="references/layer3/android-platform-extension/references/lifecycle-task-and-state-contracts.md",
             ),
+            self._valid_prior(
+                decision_ref,
+                "decision-record",
+                source="references/lifecycle-task-and-state-contracts.md",
+            ),
+            self._valid_prior(
+                decision_ref,
+                "decision-record",
+                source="android-platform-extension:references/lifecycle-task-and-state-contracts.md",
+            ),
+            self._valid_prior(
+                decision_ref,
+                "decision-record",
+                source="./references/lifecycle-task-and-state-contracts.md#section-1",
+            ),
+            self._valid_prior(
+                decision_ref,
+                "decision-record",
+                source="android-platform-extension:./references/lifecycle-task-and-state-contracts.md#L10",
+            ),
+            self._valid_prior(
+                decision_ref,
+                "decision-record",
+                source="file:///repo/android-platform-extension/references/lifecycle-task-and-state-contracts.md#L10",
+            ),
+            # Bare smuggling of another unique analysis-only decision page
+            self._valid_prior(
+                decision_ref,
+                "decision-record",
+                source="references/components-permissions-and-background-contracts.md",
+            ),
             # Unverified delegation claim without actual analysis-agent delegation
             self._valid_prior(
                 decision_ref,

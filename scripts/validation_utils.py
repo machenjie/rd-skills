@@ -8,6 +8,7 @@ import base64
 import binascii
 import hashlib
 import io
+import posixpath
 import subprocess
 import re
 import shlex
@@ -6019,7 +6020,9 @@ def reference_context_staged_plan(
     # directly reading analysis-agent-only decision pages.
     unauthorized_role_refs: list[tuple[str, str]] = []
     authorized_role_refs: list[tuple[str, str]] = []
+    analysis_only_pairs: set[tuple[str, str]] = set()
     analysis_only_decision_paths: set[str] = set()
+    non_analysis_only_bare_paths: set[str] = set()
     for owner_name, owner_proj in owners.items():
         if not isinstance(owner_proj, dict):
             continue
@@ -6027,8 +6030,32 @@ def reference_context_staged_plan(
         if isinstance(owner_roles, dict):
             for ref_p, ref_roles in owner_roles.items():
                 if isinstance(ref_roles, list) and ref_roles == ["analysis-agent"]:
+                    analysis_only_pairs.add((owner_name, ref_p))
                     analysis_only_decision_paths.add(f"{owner_name}/{ref_p}")
-                    analysis_only_decision_paths.add(f"references/layer3/{owner_name}/{ref_p}")
+                    analysis_only_decision_paths.add(
+                        f"references/layer3/{owner_name}/{ref_p}"
+                    )
+                else:
+                    non_analysis_only_bare_paths.add(ref_p)
+    unique_analysis_only_bare_paths: set[str] = {
+        ref_p
+        for _owner_name, ref_p in analysis_only_pairs
+        if ref_p not in non_analysis_only_bare_paths
+    }
+    always_blocked_decision_sources = (
+        analysis_only_decision_paths | unique_analysis_only_bare_paths
+    )
+
+    def _normalize_prior_source_path(raw_source: str) -> str:
+        cleaned = raw_source.strip().replace("\\", "/")
+        cleaned = cleaned.split("#", 1)[0].split("?", 1)[0].strip()
+        if cleaned.startswith("file://"):
+            cleaned = cleaned[len("file://") :]
+        cleaned = re.sub(r"\s*:\s*", "/", cleaned)
+        cleaned = posixpath.normpath(cleaned)
+        while cleaned.startswith("./"):
+            cleaned = cleaned[2:]
+        return cleaned.lstrip("/")
     for reference in selected:
         owner, reference_path = reference
         owner_projection = owners.get(owner, {})
@@ -6182,11 +6209,11 @@ def reference_context_staged_plan(
             source_value = item.get("source")
             if not isinstance(source_value, str) or not source_value.strip():
                 continue
-            normalized_source = source_value.strip().replace("\\", "/")
-            if any(
+            normalized_source = _normalize_prior_source_path(source_value)
+            if not normalized_source or any(
                 normalized_source == blocked_path
                 or normalized_source.endswith("/" + blocked_path)
-                for blocked_path in analysis_only_decision_paths
+                for blocked_path in always_blocked_decision_sources
             ):
                 continue
             item_task_id = item.get("task_id")
@@ -6218,6 +6245,11 @@ def reference_context_staged_plan(
             ):
                 parsed_ref = (raw_ref[0], raw_ref[1])
             else:
+                continue
+            if parsed_ref in analysis_only_pairs and (
+                normalized_source == parsed_ref[1]
+                or normalized_source.endswith("/" + parsed_ref[1])
+            ):
                 continue
             req_output = item.get("required_output")
             if not isinstance(req_output, str) or not req_output.strip():
@@ -15405,13 +15437,21 @@ def _classify_review_target(
     return "none", False
 
 
+_REVIEW_OBJ_PUNCT = " \t\r\n.,;:!?()[]\"'。，；！？（）【】「」『』"
+
+
 def _classify_negated_review_object(obj_text: str) -> str:
+    cleaned = obj_text.strip(_REVIEW_OBJ_PUNCT)
     cleaned = re.sub(
-        r"^(?:the|a|an|any|my|our|their|these|those|this|that|do|perform|run)\s+",
+        r"^(?:(?:the|a|an|any|my|our|their|these|those|this|that|do|perform|run|independent|standalone)\s+)+",
         "",
-        obj_text.strip(" \t\r\n.,;:!?()[]\"'。，；！？"),
-    ).strip()
-    cleaned = re.sub(r"^(?:做|进行|任何|独立)\s*", "", cleaned).strip()
+        cleaned,
+    ).strip(_REVIEW_OBJ_PUNCT)
+    cleaned = re.sub(
+        r"^(?:(?:做|进行|任何|独立|的)\s*)+",
+        "",
+        cleaned,
+    ).strip(_REVIEW_OBJ_PUNCT)
     if not cleaned or _REVIEW_BACKREF_OBJECT_RE.fullmatch(cleaned):
         return "backref"
     if cleaned in {"code", "代码"}:
@@ -15420,12 +15460,18 @@ def _classify_negated_review_object(obj_text: str) -> str:
         return "diff"
     if _REVIEW_SNAPSHOT_RE.search(cleaned):
         return "snapshot"
+    if _REVIEW_MIGRATION_RISK_RE.search(cleaned):
+        return "migration"
     if _REVIEW_DOC_TARGET_RE.search(cleaned):
         return "documentation"
-    if _REVIEW_MIGRATION_RE.search(cleaned) or _REVIEW_MIGRATION_RISK_RE.search(cleaned):
+    if _REVIEW_MIGRATION_RE.search(cleaned):
         return "migration"
     if _REVIEW_ARTIFACT_RE.search(cleaned):
         return "engineering-artifact"
+    if _REVIEW_ARCH_RE.search(cleaned):
+        return "architecture"
+    if _REVIEW_QUALITY_RE.search(cleaned):
+        return "quality"
     return "other-explicit"
 
 
@@ -15439,13 +15485,13 @@ _REVIEW_CLAUSE_NEG_EN_RE = re.compile(
 )
 _REVIEW_CLAUSE_NEG_ZH_RE = re.compile(
     r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
-    r"(?:做|进行)?([^,，.;!?。；！？]{0,16}?)(?:独立|代码)?\s*"
+    r"(?:做|进行)?([^,，.;!?。；！？]{0,16}?)\s*"
     r"(?:评审|审查|审核|复审|审阅|审计|\b(?:review(?:ing)?|audit(?:ing)?|snapshot-audit)\b)(.*)"
 )
 _REVIEW_INSPECT_DIFF_RE = re.compile(
     r"\binspect\s+(?:the|this)\s+(?:current|actual)\s+diff\b"
 )
-_REVIEW_SUBCLAUSE_SPLIT_RE = re.compile(r"[,，]+")
+_REVIEW_SUBCLAUSE_SPLIT_RE = re.compile(r"[,，()（）]+")
 
 
 def review_request_intent(prompt: str) -> dict[str, Any]:
@@ -15494,8 +15540,8 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
             if neg_en or neg_zh:
                 match = neg_en or neg_zh
                 assert match is not None
-                obj_tail = match.group(2).strip()
-                obj_mid = match.group(1).strip()
+                obj_tail = match.group(2).strip(_REVIEW_OBJ_PUNCT)
+                obj_mid = match.group(1).strip(_REVIEW_OBJ_PUNCT)
                 neg_obj = obj_tail if obj_tail else obj_mid
                 negated_object_kinds.append(_classify_negated_review_object(neg_obj))
                 continue
