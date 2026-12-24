@@ -8,7 +8,7 @@
   "baseline_comparison": "not-numerically-comparable",
   "evidence_scope": "deterministic-fixtures",
   "content_audit_summary": {
-    "skill_detector_fingerprint": "660d854bfa7721b1eea6f66d76c7b78c8f042dc66e91cbc12cc68a0cb725c98e",
+    "skill_detector_fingerprint": "b14d5037b4bf4343664c08daa010e9ee29be3e3086fc2d1f0e0bb1a1b491a981",
     "audit_gate_status": {
       "selected_gate": "authoring",
       "authoring": "pass",

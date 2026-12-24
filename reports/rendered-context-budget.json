@@ -20546,7 +20546,7 @@
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "e959dfec0445101f1750d22a89f39e62354f8ae137a44dccb8fc0c77ff591237"
+          "sha256": "60e34382a81dd2c699fefdc788a10aa2937307509decab0047c1802758cd66b4"
         },
         "selector_authority_sha256": "a061b828f3907b62e0878c713ed765457297ea49c27d2bce93373a54ce01d874",
         "control_projection_sha256": "fbc64682f300882800c74e106486d539d687264cd8e3e6512cc05312d385be6d",
@@ -20563,7 +20563,7 @@
         "build_consumers": [],
         "checked_path_fingerprints": {
           "scripts/build.py": "821acfaf4c32f9ccf52ed9dfc70f625ecb6a147cdd3292130271df31fa4b222e",
-          "scripts/validation_utils.py": "6e3a866f936f131d12b18512e00d3a78f212be2cc8bec24e25584b552f87469e",
+          "scripts/validation_utils.py": "c2657f7a6efda95fce5225a7efffe25a6f87aafc17e794d2acf5c00ba5e55eb7",
           "src/control-prompts/main-control-agent.md": "f5a2ecd035aef838eda63b06bddca24724d03d74154f8a2c6142e07d054e41d5",
           "src/control-skills/engineering-control-plane/references/professional-skill-router.md": "2c83d2369d37c5b8a0ff6ff9b81c6ee7582d7606ede53fd10982f3d21c93e9e9"
         }
