@@ -91,7 +91,8 @@ class RoutingEvidenceSpotChecksTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("report the blocker and leave Main", main_prompt)
         self.assertIn("Self-checks do not constitute independent review", main_prompt)
-        self.assertIn("state if independent review is impossible", main_prompt)
+        self.assertIn("report unavailable independence", main_prompt)
+        self.assertIn("If entry, path, independence, or evidence is missing", main_prompt)
 
         non_delegable = copy.deepcopy(
             self.cases_by_id["branch-fix-no-delegation-truthful-blocker"]
