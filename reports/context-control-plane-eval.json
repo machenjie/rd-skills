@@ -2,7 +2,7 @@
   "schema_version": 2,
   "status": "pass",
   "evidence_scope": "deterministic-fixtures",
-  "fixture_count": 40,
+  "fixture_count": 44,
   "rendered_context_summary": {
     "max_main": {
       "tokens": 2091,
@@ -96,10 +96,10 @@
   },
   "structural_proxies": {
     "subagent_count": {
-      "max": 2
+      "max": 4
     },
     "control_turn_count": {
-      "max": 3
+      "max": 5
     },
     "duplicate_read_count": {
       "max": 0
@@ -111,6 +111,7 @@
   "limitations": [
     "Deterministic traces test authored behavior and structural counts, not live Agent dispatch or wall-clock performance.",
     "Fixture tool outcomes are simulated; they do not prove Host startup, sandbox enforcement, real-host accuracy, production behavior, or installed user experience.",
+    "Free-text prerequisite answers are checked only for explicit unresolved markers, negative evidence, and keyword-only echoes; semantic correctness of free text is unverified.",
     "Assignment paths use the fixed simulated Host installation /rd-skills-fixture/skills; each Professional-relative asset is read and validated from the actual subject dist/universal/skills/recommended tree. Counts do not measure a real Host's path lengths or dispatch bytes.",
     "Counts cover deterministic rendered rd-skills instructions and canonical Capsules rendered from versioned checked-in fixture data, not a host-observed model request.",
     "Counts exclude host system prompts, tool schemas, user conversation history, repository reads, diffs, command output, and other dynamic evidence.",

@@ -189,10 +189,10 @@
     "conformance_failures": [],
     "duplicate_rule_token_ratio_max": 0.03
   },
-  "fixture_count": 40,
+  "fixture_count": 44,
   "fixture_schema_version": 2,
-  "dispatch_count": 51,
-  "measurement_count": 204,
+  "dispatch_count": 59,
+  "measurement_count": 236,
   "main_contexts": [
     {
       "budget_class": "main",
@@ -601,663 +601,782 @@
     {
       "id": "component-0024",
       "kind": "dispatch_capsule",
+      "path": "fixture:diagnosis-concurrency-tx-entry-known:step:0:canonical-capsule",
+      "sha256": "219ec5fdcb97c84ebc3df1213cc11b69de4f17272877fc1ab4e34389af57949e",
+      "tokens": 155
+    },
+    {
+      "id": "component-0025",
+      "kind": "dispatch_capsule",
+      "path": "fixture:diagnosis-concurrency-tx-midtask-notify:step:0:canonical-capsule",
+      "sha256": "42794d233e8e41fd3e4938f4c4ce5fcc0c71a6251d14f3ea3e449c1ec813057d",
+      "tokens": 111
+    },
+    {
+      "id": "component-0026",
+      "kind": "dispatch_capsule",
       "path": "fixture:dispatch-only-host-routing-asset-read:step:0:canonical-capsule",
       "sha256": "803b57e9401b4f4c26eb65aa5d295578f79c7374b5b3544bf42af5a3c8f86d04",
       "tokens": 53
     },
     {
-      "id": "component-0025",
+      "id": "component-0027",
       "kind": "dispatch_capsule",
       "path": "fixture:dispatch-only-host-routing-asset-read:step:3:canonical-capsule",
       "sha256": "b18d4aa5c82ee9ce6c3ff7b13873b63bdd7ad3dfeed0ee73a17999aa72b46824",
       "tokens": 78
     },
     {
-      "id": "component-0026",
+      "id": "component-0028",
+      "kind": "dispatch_capsule",
+      "path": "fixture:e2e-fix-new-test-final-review-reverify:step:0:canonical-capsule",
+      "sha256": "e602e6c13df6f810b6eba38b7cc8c6e36a56fc74b5de6e928e1fe2c77ff91ebd",
+      "tokens": 76
+    },
+    {
+      "id": "component-0029",
+      "kind": "dispatch_capsule",
+      "path": "fixture:e2e-fix-new-test-final-review-reverify:step:10:canonical-capsule",
+      "sha256": "fd18e67a94ad43e8722b7121c978b82520e1898004450f6c922586fad53cf565",
+      "tokens": 90
+    },
+    {
+      "id": "component-0030",
+      "kind": "dispatch_capsule",
+      "path": "fixture:e2e-fix-new-test-final-review-reverify:step:19:canonical-capsule",
+      "sha256": "4fe006c3ee6dc41a24f7b395bb9b3bcd3b2f3fa6e2267e84ecaa486a8cfd8654",
+      "tokens": 93
+    },
+    {
+      "id": "component-0031",
+      "kind": "dispatch_capsule",
+      "path": "fixture:e2e-fix-new-test-final-review-reverify:step:5:canonical-capsule",
+      "sha256": "f8acd24eb695e9a0b1f3379f047e7aa7f4351c2a6406ace8a7df67ad9cc44d08",
+      "tokens": 80
+    },
+    {
+      "id": "component-0032",
+      "kind": "dispatch_capsule",
+      "path": "fixture:e2e-fix-new-test-review-retracted-control:step:0:canonical-capsule",
+      "sha256": "fcfab654f2ddf513de6e7400a70d5725d6da23f9c84c0c3dc252e7cc36a06da6",
+      "tokens": 73
+    },
+    {
+      "id": "component-0033",
+      "kind": "dispatch_capsule",
+      "path": "fixture:e2e-fix-new-test-review-retracted-control:step:6:canonical-capsule",
+      "sha256": "4eef9a65d0d638d9fc4bb83a8e1ae925110bd3e6207c0fb8d3e2003de697a460",
+      "tokens": 78
+    },
+    {
+      "id": "component-0034",
       "kind": "dispatch_capsule",
       "path": "fixture:independent-semantic-review:step:0:canonical-capsule",
       "sha256": "b18d4aa5c82ee9ce6c3ff7b13873b63bdd7ad3dfeed0ee73a17999aa72b46824",
       "tokens": 78
     },
     {
-      "id": "component-0027",
+      "id": "component-0035",
       "kind": "dispatch_capsule",
       "path": "fixture:independent-semantic-review:step:7:canonical-capsule",
       "sha256": "9992606d546f4666d8b99557e34cb2aff4521a490a5856a92a378fe7ec24dc3c",
       "tokens": 65
     },
     {
-      "id": "component-0028",
+      "id": "component-0036",
       "kind": "dispatch_capsule",
       "path": "fixture:isolated-write-parallel-contract:step:0:canonical-capsule",
       "sha256": "b18d4aa5c82ee9ce6c3ff7b13873b63bdd7ad3dfeed0ee73a17999aa72b46824",
       "tokens": 78
     },
     {
-      "id": "component-0029",
+      "id": "component-0037",
       "kind": "dispatch_capsule",
       "path": "fixture:isolated-write-parallel-contract:step:5:canonical-capsule",
       "sha256": "0533c84648c6e2e8cfe194b85491706fb7d9d2ad5e63f86d796cf0e314654000",
       "tokens": 78
     },
     {
-      "id": "component-0030",
+      "id": "component-0038",
       "kind": "dispatch_capsule",
       "path": "fixture:local-owner-discovery:step:0:canonical-capsule",
       "sha256": "b18d4aa5c82ee9ce6c3ff7b13873b63bdd7ad3dfeed0ee73a17999aa72b46824",
       "tokens": 78
     },
     {
-      "id": "component-0031",
+      "id": "component-0039",
       "kind": "dispatch_capsule",
       "path": "fixture:log-path-tool-keywords-no-extra-safety:step:0:canonical-capsule",
       "sha256": "700ffb49f5f4684ed54cee4e2c35af0c7e2b328f38655a991a7221963f6e3410",
       "tokens": 79
     },
     {
-      "id": "component-0032",
+      "id": "component-0040",
       "kind": "dispatch_capsule",
       "path": "fixture:narrowing-propagates-and-invalidates-old-result:step:0:canonical-capsule",
       "sha256": "b18d4aa5c82ee9ce6c3ff7b13873b63bdd7ad3dfeed0ee73a17999aa72b46824",
       "tokens": 78
     },
     {
-      "id": "component-0033",
+      "id": "component-0041",
       "kind": "dispatch_capsule",
       "path": "fixture:optional-shared-engineering-decisions:step:0:canonical-capsule",
       "sha256": "6c1003ff67bb2c1edbdb1a18a1bda30c3870172c47a336d613be3b14a2b35715",
       "tokens": 115
     },
     {
-      "id": "component-0034",
+      "id": "component-0042",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-caller-delegates:step:0:canonical-capsule",
       "sha256": "a11ec7f328d4a5432ae713df76f28fb2effe30607b510f33dbe050c2857fd39e",
       "tokens": 85
     },
     {
-      "id": "component-0035",
+      "id": "component-0043",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-competing-active-invariants-need-analysis:step:0:canonical-capsule",
       "sha256": "9be81b81851b3ce2282a7e981e3e5f52392d3de3158971dc80a45a5b9f1b050d",
       "tokens": 86
     },
     {
-      "id": "component-0036",
+      "id": "component-0044",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-competing-active-invariants-need-analysis:step:10:canonical-capsule",
       "sha256": "004b6850ce76f511f39200a8018bf0e8f5c35c39e5353fb21f999f1a4daff011",
       "tokens": 80
     },
     {
-      "id": "component-0037",
+      "id": "component-0045",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-di-binding-selects-implementation:step:0:canonical-capsule",
       "sha256": "a11ec7f328d4a5432ae713df76f28fb2effe30607b510f33dbe050c2857fd39e",
       "tokens": 85
     },
     {
-      "id": "component-0038",
+      "id": "component-0046",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-factory-binding-selects-implementation:step:0:canonical-capsule",
       "sha256": "a11ec7f328d4a5432ae713df76f28fb2effe30607b510f33dbe050c2857fd39e",
       "tokens": 85
     },
     {
-      "id": "component-0039",
+      "id": "component-0047",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-first-search-hit-is-decoy:step:0:canonical-capsule",
       "sha256": "a11ec7f328d4a5432ae713df76f28fb2effe30607b510f33dbe050c2857fd39e",
       "tokens": 85
     },
     {
-      "id": "component-0040",
+      "id": "component-0048",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-generated-follows-authoring-source:step:0:canonical-capsule",
       "sha256": "a11ec7f328d4a5432ae713df76f28fb2effe30607b510f33dbe050c2857fd39e",
       "tokens": 85
     },
     {
-      "id": "component-0041",
+      "id": "component-0049",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-multiple-necessary-enforcement-points:step:0:canonical-capsule",
       "sha256": "a11ec7f328d4a5432ae713df76f28fb2effe30607b510f33dbe050c2857fd39e",
       "tokens": 85
     },
     {
-      "id": "component-0042",
+      "id": "component-0050",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-registry-binding-selects-implementation:step:0:canonical-capsule",
       "sha256": "a11ec7f328d4a5432ae713df76f28fb2effe30607b510f33dbe050c2857fd39e",
       "tokens": 85
     },
     {
-      "id": "component-0043",
+      "id": "component-0051",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-simple-local:step:0:canonical-capsule",
       "sha256": "a11ec7f328d4a5432ae713df76f28fb2effe30607b510f33dbe050c2857fd39e",
       "tokens": 85
     },
     {
-      "id": "component-0044",
+      "id": "component-0052",
       "kind": "dispatch_capsule",
       "path": "fixture:owner-user-test-path-is-evidence:step:0:canonical-capsule",
       "sha256": "2ef093daa86508c5e4f980d6e5f2e943601d5fd1e77a87c1933fd9fbf63c753e",
       "tokens": 86
     },
     {
-      "id": "component-0045",
+      "id": "component-0053",
       "kind": "dispatch_capsule",
       "path": "fixture:reachable-untrusted-executable-boundary:step:0:canonical-capsule",
       "sha256": "b18d4aa5c82ee9ce6c3ff7b13873b63bdd7ad3dfeed0ee73a17999aa72b46824",
       "tokens": 78
     },
     {
-      "id": "component-0046",
+      "id": "component-0054",
       "kind": "dispatch_capsule",
       "path": "fixture:real-variation-permits-abstraction:step:0:canonical-capsule",
       "sha256": "b18d4aa5c82ee9ce6c3ff7b13873b63bdd7ad3dfeed0ee73a17999aa72b46824",
       "tokens": 78
     },
     {
-      "id": "component-0047",
+      "id": "component-0055",
       "kind": "dispatch_capsule",
       "path": "fixture:release-rollback:step:0:canonical-capsule",
       "sha256": "155ac3e4d77a8c4d29191ff91a07e6b67d7e882d7198e0da4a549f665e16acc9",
       "tokens": 223
     },
     {
-      "id": "component-0048",
+      "id": "component-0056",
       "kind": "dispatch_capsule",
       "path": "fixture:retry-changes-material-after-two-failures:step:0:canonical-capsule",
       "sha256": "b18d4aa5c82ee9ce6c3ff7b13873b63bdd7ad3dfeed0ee73a17999aa72b46824",
       "tokens": 78
     },
     {
-      "id": "component-0049",
+      "id": "component-0057",
       "kind": "dispatch_capsule",
       "path": "fixture:same-worker-integration-prereq-and-reapprove-same-name:step:0:canonical-capsule",
       "sha256": "fef7653ab896e51feda30940dd5328762762058ce038d87460d24993ca92abcc",
       "tokens": 115
     },
     {
-      "id": "component-0050",
+      "id": "component-0058",
       "kind": "dispatch_capsule",
       "path": "fixture:same-worker-integration-prereq-and-reapprove-same-name:step:12:canonical-capsule",
       "sha256": "fee4965595de4edf77e1ef4a60640f50a5bfbce740e0e063187ad1e03d8de08c",
       "tokens": 106
     },
     {
-      "id": "component-0051",
+      "id": "component-0059",
       "kind": "dispatch_capsule",
       "path": "fixture:same-worker-midtask-references-and-revoke-preserve:step:0:canonical-capsule",
       "sha256": "dbe13122f08b0823e6da0d1d734674f720b0c332fae0fdc6a27f36d9a18aff3e",
       "tokens": 127
     },
     {
-      "id": "component-0052",
+      "id": "component-0060",
       "kind": "dispatch_capsule",
       "path": "fixture:shared-workspace-serial-write:step:0:canonical-capsule",
       "sha256": "b18d4aa5c82ee9ce6c3ff7b13873b63bdd7ad3dfeed0ee73a17999aa72b46824",
       "tokens": 78
     },
     {
-      "id": "component-0053",
+      "id": "component-0061",
       "kind": "dispatch_capsule",
       "path": "fixture:shared-workspace-serial-write:step:5:canonical-capsule",
       "sha256": "0533c84648c6e2e8cfe194b85491706fb7d9d2ad5e63f86d796cf0e314654000",
       "tokens": 78
     },
     {
-      "id": "component-0054",
+      "id": "component-0062",
       "kind": "dispatch_capsule",
       "path": "fixture:snapshot-audit-after-historical-edit:step:0:canonical-capsule",
       "sha256": "4e64d6d1daa2ae782c4f207a3ca035a8d84708d53b61eb399e5fe16fda343d9f",
       "tokens": 79
     },
     {
-      "id": "component-0055",
+      "id": "component-0063",
       "kind": "dispatch_capsule",
       "path": "fixture:snapshot-audit-after-historical-edit:step:5:canonical-capsule",
       "sha256": "58c0a7cb4f148a31145e73655b9aa5f797f8d36a46265c724868618e1b15650b",
       "tokens": 93
     },
     {
-      "id": "component-0056",
+      "id": "component-0064",
       "kind": "dispatch_capsule",
       "path": "fixture:source-backed-payment-retry-proof:step:0:canonical-capsule",
       "sha256": "772a814f4850ae4c0cb485ffafe1842a6e1e9386665ecffeaaf38b0b1e3ca8ba",
       "tokens": 187
     },
     {
-      "id": "component-0057",
+      "id": "component-0065",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/ai-code-review-refactor/references/layer3/code-review.md",
       "sha256": "9607da1cba355476fdfed135185e7406fb7ea11e89f22f4f4d46d962c6b326fe",
       "tokens": 240
     },
     {
-      "id": "component-0058",
+      "id": "component-0066",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/data-middleware-change-builder/references/layer3/data-migration-design.md",
       "sha256": "2e6effa0c7c123efad7046f3941f07684d56ddd08d5ea613bbe7b33c52e3eabf",
       "tokens": 170
     },
     {
-      "id": "component-0059",
+      "id": "component-0067",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/data-middleware-change-builder/references/layer3/release-rollback.md",
       "sha256": "61a9d1a69359f95a611e4f1543d8777ee5b72cad62f83595a1e0d20fb486b866",
       "tokens": 193
     },
     {
-      "id": "component-0060",
+      "id": "component-0068",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/data-middleware-change-builder/references/layer3/transaction-consistency.md",
       "sha256": "a2716a220d7fe2cf42cbaf73ffeeb560799064dfd6e562e41f40e39e945185e9",
       "tokens": 239
     },
     {
-      "id": "component-0061",
+      "id": "component-0069",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/delivery-release-gate/references/layer3/ci-cd.md",
       "sha256": "524fc8c4237e21dbe91d255e621d9108eb333e7d1db84d909fee1b70a46691ed",
       "tokens": 455
     },
     {
-      "id": "component-0062",
+      "id": "component-0070",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/delivery-release-gate/references/layer3/release-rollback.md",
       "sha256": "61a9d1a69359f95a611e4f1543d8777ee5b72cad62f83595a1e0d20fb486b866",
       "tokens": 193
     },
     {
-      "id": "component-0063",
+      "id": "component-0071",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/delivery-release-gate/references/layer3/version-compatibility.md",
       "sha256": "82620041139ee4c210d76e5f8d29493927fa387ac1943d67c94125128789cacb",
       "tokens": 255
     },
     {
-      "id": "component-0064",
+      "id": "component-0072",
+      "kind": "layer3",
+      "path": "dist/universal/skills/recommended/engineering-change-analysis/references/layer3/concurrency-control.md",
+      "sha256": "3ba455538f7eb5e44e96e31b0110af0242f7f589f1ea204408f1df5029059919",
+      "tokens": 163
+    },
+    {
+      "id": "component-0073",
+      "kind": "layer3",
+      "path": "dist/universal/skills/recommended/engineering-change-analysis/references/layer3/failure-diagnosis.md",
+      "sha256": "052e065fcee054682e610f21bb7647b5a0a02df97e3f00dd4ca2e04fac1b7324",
+      "tokens": 469
+    },
+    {
+      "id": "component-0074",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/engineering-change-analysis/references/layer3/payment-trading-extension.md",
       "sha256": "88ef6d6e92b3b5f9179d0e251f470122aea176dba79d4faf412faa5545dd0e34",
       "tokens": 200
     },
     {
-      "id": "component-0065",
+      "id": "component-0075",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/engineering-change-analysis/references/layer3/test-strategy.md",
       "sha256": "d4dee4b459f26e3000b51935322bf3738dd0d5ccdc9d808b1a66f290a7e5f1ca",
       "tokens": 173
     },
     {
-      "id": "component-0066",
+      "id": "component-0076",
+      "kind": "layer3",
+      "path": "dist/universal/skills/recommended/engineering-change-analysis/references/layer3/transaction-consistency.md",
+      "sha256": "a2716a220d7fe2cf42cbaf73ffeeb560799064dfd6e562e41f40e39e945185e9",
+      "tokens": 239
+    },
+    {
+      "id": "component-0077",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/quality-test-gate/references/layer3/integration-testing.md",
       "sha256": "8a0705fc687f51626a46857c947c7d7d05137672973aee7cb31f1333aa257e8a",
       "tokens": 542
     },
     {
-      "id": "component-0067",
+      "id": "component-0078",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/quality-test-gate/references/layer3/unit-testing.md",
       "sha256": "f0f86990b32aa5bc2b3ebc4fe2656d0ee1b27de8d2e8341598170d50c78df8a3",
       "tokens": 489
     },
     {
-      "id": "component-0068",
+      "id": "component-0079",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/reliability-observability-gate/references/layer3/degradation-circuit-breaking.md",
       "sha256": "01d9af2adc29ff22906e3a489867941c00242fea59ab6316a22636dd865ca28c",
       "tokens": 149
     },
     {
-      "id": "component-0069",
+      "id": "component-0080",
       "kind": "layer3",
       "path": "dist/universal/skills/recommended/reliability-observability-gate/references/layer3/observability.md",
       "sha256": "6325195c256171f89272231934b215d75fa94c58e658105c6671e07ecd3d609b",
       "tokens": 117
     },
     {
-      "id": "component-0070",
+      "id": "component-0081",
       "kind": "layer3_reference",
       "path": "dist/universal/skills/recommended/data-middleware-change-builder/references/layer3/transaction-consistency/references/evidence-patterns.md",
       "sha256": "2f64ff6c0a1e6c95c6990fb6644df6c984cc0454d2781d25fe9f27d818b1ad4b",
       "tokens": 602
     },
     {
-      "id": "component-0071",
+      "id": "component-0082",
       "kind": "layer3_reference",
       "path": "dist/universal/skills/recommended/delivery-release-gate/references/layer3/release-rollback/references/benchmarks-and-patterns.md",
       "sha256": "52bbecd74a4ef1a0dc599855dbbd38d4ba08563e2a5fd60e3a27d4bd10dc74c6",
       "tokens": 468
     },
     {
-      "id": "component-0072",
+      "id": "component-0083",
       "kind": "layer3_reference",
       "path": "dist/universal/skills/recommended/delivery-release-gate/references/layer3/release-rollback/references/evidence-patterns.md",
       "sha256": "0c9bd4809cf87d906194fb8c65393e93ba355763ee56e7cc2c7638dcc1d16c5c",
       "tokens": 450
     },
     {
-      "id": "component-0073",
+      "id": "component-0084",
       "kind": "layer3_reference",
       "path": "dist/universal/skills/recommended/engineering-change-analysis/references/layer3/payment-trading-extension/references/duplicate-financial-effect-control.md",
       "sha256": "a03787d784360a7f60dcd8f34b6a0faaeb6f53ca82ca2f47a42e06567b8e11de",
       "tokens": 153
     },
     {
-      "id": "component-0074",
+      "id": "component-0085",
       "kind": "layer3_reference",
       "path": "dist/universal/skills/recommended/engineering-change-analysis/references/layer3/test-strategy/references/checklist.md",
       "sha256": "0b784e0b11d4f0fdde54c9db82ff6043249a554321d21a2a24b2017fbcda76c9",
       "tokens": 598
     },
     {
-      "id": "component-0075",
+      "id": "component-0086",
+      "kind": "mode_reference",
+      "path": "dist/universal/skills/recommended/engineering-change-analysis/references/diagnosis-only.md",
+      "sha256": "e43a9cebbf041de420b454f64059c13054be57005d5fddd12c6d088d4d5838e7",
+      "tokens": 445
+    },
+    {
+      "id": "component-0087",
       "kind": "mode_reference",
       "path": "dist/universal/skills/recommended/engineering-change-analysis/references/source-backed-answer.md",
       "sha256": "a4c8d86cd0142d074c779996a71226ab01bdc9f814166866041a8615acf87b6a",
       "tokens": 191
     },
     {
-      "id": "component-0076",
+      "id": "component-0088",
       "kind": "primary_skill",
       "path": "dist/universal/skills/recommended/ai-code-review-refactor/SKILL.md",
       "sha256": "e58b57d56ed67abb94a1a538944622c6343612b36127d04375055c4778c49845",
       "tokens": 550
     },
     {
-      "id": "component-0077",
+      "id": "component-0089",
+      "kind": "primary_skill",
+      "path": "dist/universal/skills/recommended/backend-change-builder/SKILL.md",
+      "sha256": "869f427bc014675ddbf8342a9f0dae26785a371f5410c182f23c14a8c3bfbc2b",
+      "tokens": 407
+    },
+    {
+      "id": "component-0090",
       "kind": "primary_skill",
       "path": "dist/universal/skills/recommended/change-documentation-gate/SKILL.md",
       "sha256": "b31cc91108094556254acf5e53af8a6398373dff174600c4e48fbd4c3660421a",
       "tokens": 665
     },
     {
-      "id": "component-0078",
+      "id": "component-0091",
       "kind": "primary_skill",
       "path": "dist/universal/skills/recommended/data-middleware-change-builder/SKILL.md",
       "sha256": "34690c4d7888ff4d47501cf6e8edfb042a1c433803f50f73a52862b285d5358b",
       "tokens": 398
     },
     {
-      "id": "component-0079",
+      "id": "component-0092",
       "kind": "primary_skill",
       "path": "dist/universal/skills/recommended/delivery-release-gate/SKILL.md",
       "sha256": "03f8ecee68a8678afa83d58cb7ae15dfac63ab2a0f712c91bb6bcc3c9ada11d4",
       "tokens": 464
     },
     {
-      "id": "component-0080",
+      "id": "component-0093",
       "kind": "primary_skill",
       "path": "dist/universal/skills/recommended/engineering-change-analysis/SKILL.md",
       "sha256": "787b18f7788dd1f0401e3957a1dff1930fe195d8a149789b778b435f9c1ec79b",
       "tokens": 482
     },
     {
-      "id": "component-0081",
+      "id": "component-0094",
       "kind": "primary_skill",
       "path": "dist/universal/skills/recommended/quality-test-gate/SKILL.md",
       "sha256": "e3efa56b5aaf899d19aa9781e1c55f651f4d7ea8009b7880ba4a6254b65da07a",
       "tokens": 475
     },
     {
-      "id": "component-0082",
+      "id": "component-0095",
       "kind": "primary_skill",
       "path": "dist/universal/skills/recommended/reliability-observability-gate/SKILL.md",
       "sha256": "9cc98154cf58a88c78c728b27cfbf3e6cbaf078fd62ed13955d9eacdc67412ec",
       "tokens": 503
     },
     {
-      "id": "component-0083",
+      "id": "component-0096",
       "kind": "primary_skill",
       "path": "dist/universal/skills/recommended/repository-tooling-change-builder/SKILL.md",
       "sha256": "0c8a771b209e381c9d200bf696fe3884d2b1bc5f24a8306f40badaa462b490c5",
       "tokens": 412
     },
     {
-      "id": "component-0084",
+      "id": "component-0097",
       "kind": "targeted_reference",
       "path": "dist/universal/skills/recommended/ai-code-review-refactor/references/checklist.md",
       "sha256": "0e712e1de53fa8e3e344b249dff84e1ef57d01587277cf425b1ae3fbc0cc8552",
       "tokens": 350
     },
     {
-      "id": "component-0085",
+      "id": "component-0098",
       "kind": "targeted_reference",
       "path": "dist/universal/skills/recommended/ai-code-review-refactor/references/snapshot-audit.md",
       "sha256": "13397b7d474a381fdd1a70e079c75fb7a91ce6f9344c6990ad02ab688d15a522",
       "tokens": 206
     },
     {
-      "id": "component-0086",
+      "id": "component-0099",
       "kind": "targeted_reference",
       "path": "dist/universal/skills/recommended/quality-test-gate/references/checklist.md",
       "sha256": "b6490225c413e6aab67e97df30fea645afa2b5bc63b546ab962580affa0774da",
       "tokens": 343
     },
     {
-      "id": "component-0087",
+      "id": "component-0100",
       "kind": "worker_prompt",
       "path": "dist/antigravity/project/.agents/skills/recommended/ai-code-review-refactor/references/review-agent.md",
       "sha256": "0deedab97adcadf74c73ccbde4c126bcfa6dd2ae52119021dae2911afc015e27",
       "tokens": 713
     },
     {
-      "id": "component-0088",
-      "kind": "worker_prompt",
-      "path": "dist/antigravity/project/.agents/skills/recommended/change-documentation-gate/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0089",
-      "kind": "worker_prompt",
-      "path": "dist/antigravity/project/.agents/skills/recommended/data-middleware-change-builder/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0090",
-      "kind": "worker_prompt",
-      "path": "dist/antigravity/project/.agents/skills/recommended/delivery-release-gate/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0091",
-      "kind": "worker_prompt",
-      "path": "dist/antigravity/project/.agents/skills/recommended/engineering-change-analysis/references/analysis-agent.md",
-      "sha256": "a16907b7db3df770b1cdf5cf4ac3ceb6f035c878063c4c6e6bd9b179e83db459",
-      "tokens": 668
-    },
-    {
-      "id": "component-0092",
-      "kind": "worker_prompt",
-      "path": "dist/antigravity/project/.agents/skills/recommended/quality-test-gate/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0093",
-      "kind": "worker_prompt",
-      "path": "dist/antigravity/project/.agents/skills/recommended/reliability-observability-gate/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0094",
-      "kind": "worker_prompt",
-      "path": "dist/antigravity/project/.agents/skills/recommended/repository-tooling-change-builder/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0095",
-      "kind": "worker_prompt",
-      "path": "dist/claude/project/.claude/skills/recommended/ai-code-review-refactor/references/review-agent.md",
-      "sha256": "0deedab97adcadf74c73ccbde4c126bcfa6dd2ae52119021dae2911afc015e27",
-      "tokens": 713
-    },
-    {
-      "id": "component-0096",
-      "kind": "worker_prompt",
-      "path": "dist/claude/project/.claude/skills/recommended/change-documentation-gate/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0097",
-      "kind": "worker_prompt",
-      "path": "dist/claude/project/.claude/skills/recommended/data-middleware-change-builder/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0098",
-      "kind": "worker_prompt",
-      "path": "dist/claude/project/.claude/skills/recommended/delivery-release-gate/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0099",
-      "kind": "worker_prompt",
-      "path": "dist/claude/project/.claude/skills/recommended/engineering-change-analysis/references/analysis-agent.md",
-      "sha256": "a16907b7db3df770b1cdf5cf4ac3ceb6f035c878063c4c6e6bd9b179e83db459",
-      "tokens": 668
-    },
-    {
-      "id": "component-0100",
-      "kind": "worker_prompt",
-      "path": "dist/claude/project/.claude/skills/recommended/quality-test-gate/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
       "id": "component-0101",
       "kind": "worker_prompt",
-      "path": "dist/claude/project/.claude/skills/recommended/reliability-observability-gate/references/task-agent.md",
+      "path": "dist/antigravity/project/.agents/skills/recommended/backend-change-builder/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0102",
       "kind": "worker_prompt",
-      "path": "dist/claude/project/.claude/skills/recommended/repository-tooling-change-builder/references/task-agent.md",
+      "path": "dist/antigravity/project/.agents/skills/recommended/change-documentation-gate/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0103",
       "kind": "worker_prompt",
-      "path": "dist/codex/project/.agents/skills/recommended/ai-code-review-refactor/references/review-agent.md",
-      "sha256": "0deedab97adcadf74c73ccbde4c126bcfa6dd2ae52119021dae2911afc015e27",
-      "tokens": 713
+      "path": "dist/antigravity/project/.agents/skills/recommended/data-middleware-change-builder/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
     },
     {
       "id": "component-0104",
       "kind": "worker_prompt",
-      "path": "dist/codex/project/.agents/skills/recommended/change-documentation-gate/references/task-agent.md",
+      "path": "dist/antigravity/project/.agents/skills/recommended/delivery-release-gate/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0105",
       "kind": "worker_prompt",
-      "path": "dist/codex/project/.agents/skills/recommended/data-middleware-change-builder/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
+      "path": "dist/antigravity/project/.agents/skills/recommended/engineering-change-analysis/references/analysis-agent.md",
+      "sha256": "a16907b7db3df770b1cdf5cf4ac3ceb6f035c878063c4c6e6bd9b179e83db459",
+      "tokens": 668
     },
     {
       "id": "component-0106",
       "kind": "worker_prompt",
-      "path": "dist/codex/project/.agents/skills/recommended/delivery-release-gate/references/task-agent.md",
+      "path": "dist/antigravity/project/.agents/skills/recommended/quality-test-gate/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0107",
       "kind": "worker_prompt",
-      "path": "dist/codex/project/.agents/skills/recommended/engineering-change-analysis/references/analysis-agent.md",
-      "sha256": "a16907b7db3df770b1cdf5cf4ac3ceb6f035c878063c4c6e6bd9b179e83db459",
-      "tokens": 668
+      "path": "dist/antigravity/project/.agents/skills/recommended/reliability-observability-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
     },
     {
       "id": "component-0108",
       "kind": "worker_prompt",
-      "path": "dist/codex/project/.agents/skills/recommended/quality-test-gate/references/task-agent.md",
+      "path": "dist/antigravity/project/.agents/skills/recommended/repository-tooling-change-builder/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0109",
       "kind": "worker_prompt",
-      "path": "dist/codex/project/.agents/skills/recommended/reliability-observability-gate/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
+      "path": "dist/claude/project/.claude/skills/recommended/ai-code-review-refactor/references/review-agent.md",
+      "sha256": "0deedab97adcadf74c73ccbde4c126bcfa6dd2ae52119021dae2911afc015e27",
+      "tokens": 713
     },
     {
       "id": "component-0110",
       "kind": "worker_prompt",
-      "path": "dist/codex/project/.agents/skills/recommended/repository-tooling-change-builder/references/task-agent.md",
+      "path": "dist/claude/project/.claude/skills/recommended/backend-change-builder/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0111",
       "kind": "worker_prompt",
-      "path": "dist/copilot/project/.github/skills/recommended/ai-code-review-refactor/references/review-agent.md",
-      "sha256": "0deedab97adcadf74c73ccbde4c126bcfa6dd2ae52119021dae2911afc015e27",
-      "tokens": 713
+      "path": "dist/claude/project/.claude/skills/recommended/change-documentation-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
     },
     {
       "id": "component-0112",
       "kind": "worker_prompt",
-      "path": "dist/copilot/project/.github/skills/recommended/change-documentation-gate/references/task-agent.md",
+      "path": "dist/claude/project/.claude/skills/recommended/data-middleware-change-builder/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0113",
       "kind": "worker_prompt",
-      "path": "dist/copilot/project/.github/skills/recommended/data-middleware-change-builder/references/task-agent.md",
+      "path": "dist/claude/project/.claude/skills/recommended/delivery-release-gate/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0114",
       "kind": "worker_prompt",
-      "path": "dist/copilot/project/.github/skills/recommended/delivery-release-gate/references/task-agent.md",
-      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
-      "tokens": 863
-    },
-    {
-      "id": "component-0115",
-      "kind": "worker_prompt",
-      "path": "dist/copilot/project/.github/skills/recommended/engineering-change-analysis/references/analysis-agent.md",
+      "path": "dist/claude/project/.claude/skills/recommended/engineering-change-analysis/references/analysis-agent.md",
       "sha256": "a16907b7db3df770b1cdf5cf4ac3ceb6f035c878063c4c6e6bd9b179e83db459",
       "tokens": 668
     },
     {
+      "id": "component-0115",
+      "kind": "worker_prompt",
+      "path": "dist/claude/project/.claude/skills/recommended/quality-test-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
       "id": "component-0116",
       "kind": "worker_prompt",
-      "path": "dist/copilot/project/.github/skills/recommended/quality-test-gate/references/task-agent.md",
+      "path": "dist/claude/project/.claude/skills/recommended/reliability-observability-gate/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0117",
       "kind": "worker_prompt",
-      "path": "dist/copilot/project/.github/skills/recommended/reliability-observability-gate/references/task-agent.md",
+      "path": "dist/claude/project/.claude/skills/recommended/repository-tooling-change-builder/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
       "tokens": 863
     },
     {
       "id": "component-0118",
+      "kind": "worker_prompt",
+      "path": "dist/codex/project/.agents/skills/recommended/ai-code-review-refactor/references/review-agent.md",
+      "sha256": "0deedab97adcadf74c73ccbde4c126bcfa6dd2ae52119021dae2911afc015e27",
+      "tokens": 713
+    },
+    {
+      "id": "component-0119",
+      "kind": "worker_prompt",
+      "path": "dist/codex/project/.agents/skills/recommended/backend-change-builder/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0120",
+      "kind": "worker_prompt",
+      "path": "dist/codex/project/.agents/skills/recommended/change-documentation-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0121",
+      "kind": "worker_prompt",
+      "path": "dist/codex/project/.agents/skills/recommended/data-middleware-change-builder/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0122",
+      "kind": "worker_prompt",
+      "path": "dist/codex/project/.agents/skills/recommended/delivery-release-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0123",
+      "kind": "worker_prompt",
+      "path": "dist/codex/project/.agents/skills/recommended/engineering-change-analysis/references/analysis-agent.md",
+      "sha256": "a16907b7db3df770b1cdf5cf4ac3ceb6f035c878063c4c6e6bd9b179e83db459",
+      "tokens": 668
+    },
+    {
+      "id": "component-0124",
+      "kind": "worker_prompt",
+      "path": "dist/codex/project/.agents/skills/recommended/quality-test-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0125",
+      "kind": "worker_prompt",
+      "path": "dist/codex/project/.agents/skills/recommended/reliability-observability-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0126",
+      "kind": "worker_prompt",
+      "path": "dist/codex/project/.agents/skills/recommended/repository-tooling-change-builder/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0127",
+      "kind": "worker_prompt",
+      "path": "dist/copilot/project/.github/skills/recommended/ai-code-review-refactor/references/review-agent.md",
+      "sha256": "0deedab97adcadf74c73ccbde4c126bcfa6dd2ae52119021dae2911afc015e27",
+      "tokens": 713
+    },
+    {
+      "id": "component-0128",
+      "kind": "worker_prompt",
+      "path": "dist/copilot/project/.github/skills/recommended/backend-change-builder/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0129",
+      "kind": "worker_prompt",
+      "path": "dist/copilot/project/.github/skills/recommended/change-documentation-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0130",
+      "kind": "worker_prompt",
+      "path": "dist/copilot/project/.github/skills/recommended/data-middleware-change-builder/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0131",
+      "kind": "worker_prompt",
+      "path": "dist/copilot/project/.github/skills/recommended/delivery-release-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0132",
+      "kind": "worker_prompt",
+      "path": "dist/copilot/project/.github/skills/recommended/engineering-change-analysis/references/analysis-agent.md",
+      "sha256": "a16907b7db3df770b1cdf5cf4ac3ceb6f035c878063c4c6e6bd9b179e83db459",
+      "tokens": 668
+    },
+    {
+      "id": "component-0133",
+      "kind": "worker_prompt",
+      "path": "dist/copilot/project/.github/skills/recommended/quality-test-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0134",
+      "kind": "worker_prompt",
+      "path": "dist/copilot/project/.github/skills/recommended/reliability-observability-gate/references/task-agent.md",
+      "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
+      "tokens": 863
+    },
+    {
+      "id": "component-0135",
       "kind": "worker_prompt",
       "path": "dist/copilot/project/.github/skills/recommended/repository-tooling-change-builder/references/task-agent.md",
       "sha256": "2f2cd12a36c70b7197482d4566972f5fbe5b61cff248eac0175fe270cf933944",
@@ -1302,9 +1421,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0030"
+            "component-0126",
+            "component-0096",
+            "component-0038"
           ]
         },
         {
@@ -1339,9 +1458,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0030"
+            "component-0117",
+            "component-0096",
+            "component-0038"
           ]
         },
         {
@@ -1376,9 +1495,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0030"
+            "component-0135",
+            "component-0096",
+            "component-0038"
           ]
         },
         {
@@ -1413,9 +1532,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0030"
+            "component-0108",
+            "component-0096",
+            "component-0038"
           ]
         }
       ]
@@ -1457,8 +1576,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0017"
           ]
         },
@@ -1494,8 +1613,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0017"
           ]
         },
@@ -1531,8 +1650,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0017"
           ]
         },
@@ -1568,8 +1687,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0017"
           ]
         }
@@ -1612,8 +1731,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0021"
           ]
         },
@@ -1649,8 +1768,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0021"
           ]
         },
@@ -1686,8 +1805,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0021"
           ]
         },
@@ -1723,8 +1842,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0021"
           ]
         },
@@ -1762,9 +1881,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 80,
           "component_ids": [
-            "component-0107",
-            "component-0080",
-            "component-0075",
+            "component-0123",
+            "component-0093",
+            "component-0087",
             "component-0022"
           ]
         },
@@ -1802,9 +1921,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 80,
           "component_ids": [
-            "component-0099",
-            "component-0080",
-            "component-0075",
+            "component-0114",
+            "component-0093",
+            "component-0087",
             "component-0022"
           ]
         },
@@ -1842,9 +1961,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 80,
           "component_ids": [
-            "component-0115",
-            "component-0080",
-            "component-0075",
+            "component-0132",
+            "component-0093",
+            "component-0087",
             "component-0022"
           ]
         },
@@ -1882,9 +2001,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 80,
           "component_ids": [
-            "component-0091",
-            "component-0080",
-            "component-0075",
+            "component-0105",
+            "component-0093",
+            "component-0087",
             "component-0022"
           ]
         }
@@ -1927,9 +2046,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0046"
+            "component-0126",
+            "component-0096",
+            "component-0054"
           ]
         },
         {
@@ -1964,9 +2083,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0046"
+            "component-0117",
+            "component-0096",
+            "component-0054"
           ]
         },
         {
@@ -2001,9 +2120,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0046"
+            "component-0135",
+            "component-0096",
+            "component-0054"
           ]
         },
         {
@@ -2038,9 +2157,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0046"
+            "component-0108",
+            "component-0096",
+            "component-0054"
           ]
         }
       ]
@@ -2082,9 +2201,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0026"
+            "component-0126",
+            "component-0096",
+            "component-0034"
           ]
         },
         {
@@ -2119,9 +2238,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0026"
+            "component-0117",
+            "component-0096",
+            "component-0034"
           ]
         },
         {
@@ -2156,9 +2275,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0026"
+            "component-0135",
+            "component-0096",
+            "component-0034"
           ]
         },
         {
@@ -2193,9 +2312,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0026"
+            "component-0108",
+            "component-0096",
+            "component-0034"
           ]
         },
         {
@@ -2230,9 +2349,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 65,
           "component_ids": [
-            "component-0103",
-            "component-0076",
-            "component-0027"
+            "component-0118",
+            "component-0088",
+            "component-0035"
           ]
         },
         {
@@ -2267,9 +2386,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 65,
           "component_ids": [
-            "component-0095",
-            "component-0076",
-            "component-0027"
+            "component-0109",
+            "component-0088",
+            "component-0035"
           ]
         },
         {
@@ -2304,9 +2423,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 65,
           "component_ids": [
-            "component-0111",
-            "component-0076",
-            "component-0027"
+            "component-0127",
+            "component-0088",
+            "component-0035"
           ]
         },
         {
@@ -2341,9 +2460,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 65,
           "component_ids": [
-            "component-0087",
-            "component-0076",
-            "component-0027"
+            "component-0100",
+            "component-0088",
+            "component-0035"
           ]
         }
       ]
@@ -2385,9 +2504,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0045"
+            "component-0126",
+            "component-0096",
+            "component-0053"
           ]
         },
         {
@@ -2422,9 +2541,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0045"
+            "component-0117",
+            "component-0096",
+            "component-0053"
           ]
         },
         {
@@ -2459,9 +2578,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0045"
+            "component-0135",
+            "component-0096",
+            "component-0053"
           ]
         },
         {
@@ -2496,9 +2615,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0045"
+            "component-0108",
+            "component-0096",
+            "component-0053"
           ]
         }
       ]
@@ -2540,9 +2659,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0031"
+            "component-0126",
+            "component-0096",
+            "component-0039"
           ]
         },
         {
@@ -2577,9 +2696,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0031"
+            "component-0117",
+            "component-0096",
+            "component-0039"
           ]
         },
         {
@@ -2614,9 +2733,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0031"
+            "component-0135",
+            "component-0096",
+            "component-0039"
           ]
         },
         {
@@ -2651,9 +2770,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0031"
+            "component-0108",
+            "component-0096",
+            "component-0039"
           ]
         }
       ]
@@ -2695,8 +2814,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0006"
           ]
         },
@@ -2732,8 +2851,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0006"
           ]
         },
@@ -2769,8 +2888,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0006"
           ]
         },
@@ -2806,8 +2925,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0006"
           ]
         }
@@ -2850,9 +2969,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0052"
+            "component-0126",
+            "component-0096",
+            "component-0060"
           ]
         },
         {
@@ -2887,9 +3006,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0052"
+            "component-0117",
+            "component-0096",
+            "component-0060"
           ]
         },
         {
@@ -2924,9 +3043,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0052"
+            "component-0135",
+            "component-0096",
+            "component-0060"
           ]
         },
         {
@@ -2961,9 +3080,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0052"
+            "component-0108",
+            "component-0096",
+            "component-0060"
           ]
         },
         {
@@ -2998,9 +3117,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0053"
+            "component-0126",
+            "component-0096",
+            "component-0061"
           ]
         },
         {
@@ -3035,9 +3154,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0053"
+            "component-0117",
+            "component-0096",
+            "component-0061"
           ]
         },
         {
@@ -3072,9 +3191,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0053"
+            "component-0135",
+            "component-0096",
+            "component-0061"
           ]
         },
         {
@@ -3109,9 +3228,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0053"
+            "component-0108",
+            "component-0096",
+            "component-0061"
           ]
         }
       ]
@@ -3153,9 +3272,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0028"
+            "component-0126",
+            "component-0096",
+            "component-0036"
           ]
         },
         {
@@ -3190,9 +3309,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0028"
+            "component-0117",
+            "component-0096",
+            "component-0036"
           ]
         },
         {
@@ -3227,9 +3346,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0028"
+            "component-0135",
+            "component-0096",
+            "component-0036"
           ]
         },
         {
@@ -3264,9 +3383,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0028"
+            "component-0108",
+            "component-0096",
+            "component-0036"
           ]
         },
         {
@@ -3301,9 +3420,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0029"
+            "component-0126",
+            "component-0096",
+            "component-0037"
           ]
         },
         {
@@ -3338,9 +3457,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0029"
+            "component-0117",
+            "component-0096",
+            "component-0037"
           ]
         },
         {
@@ -3375,9 +3494,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0029"
+            "component-0135",
+            "component-0096",
+            "component-0037"
           ]
         },
         {
@@ -3412,9 +3531,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0029"
+            "component-0108",
+            "component-0096",
+            "component-0037"
           ]
         }
       ]
@@ -3456,9 +3575,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 115,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0033"
+            "component-0126",
+            "component-0096",
+            "component-0041"
           ]
         },
         {
@@ -3493,9 +3612,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 115,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0033"
+            "component-0117",
+            "component-0096",
+            "component-0041"
           ]
         },
         {
@@ -3530,9 +3649,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 115,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0033"
+            "component-0135",
+            "component-0096",
+            "component-0041"
           ]
         },
         {
@@ -3567,9 +3686,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 115,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0033"
+            "component-0108",
+            "component-0096",
+            "component-0041"
           ]
         }
       ]
@@ -3619,12 +3738,12 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 190,
           "component_ids": [
-            "component-0105",
-            "component-0078",
-            "component-0058",
-            "component-0060",
-            "component-0059",
-            "component-0070",
+            "component-0121",
+            "component-0091",
+            "component-0066",
+            "component-0068",
+            "component-0067",
+            "component-0081",
             "component-0023"
           ]
         },
@@ -3668,12 +3787,12 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 190,
           "component_ids": [
-            "component-0097",
-            "component-0078",
-            "component-0058",
-            "component-0060",
-            "component-0059",
-            "component-0070",
+            "component-0112",
+            "component-0091",
+            "component-0066",
+            "component-0068",
+            "component-0067",
+            "component-0081",
             "component-0023"
           ]
         },
@@ -3717,12 +3836,12 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 190,
           "component_ids": [
-            "component-0113",
-            "component-0078",
-            "component-0058",
-            "component-0060",
-            "component-0059",
-            "component-0070",
+            "component-0130",
+            "component-0091",
+            "component-0066",
+            "component-0068",
+            "component-0067",
+            "component-0081",
             "component-0023"
           ]
         },
@@ -3766,12 +3885,12 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 190,
           "component_ids": [
-            "component-0089",
-            "component-0078",
-            "component-0058",
-            "component-0060",
-            "component-0059",
-            "component-0070",
+            "component-0103",
+            "component-0091",
+            "component-0066",
+            "component-0068",
+            "component-0067",
+            "component-0081",
             "component-0023"
           ]
         }
@@ -3824,14 +3943,14 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 223,
           "component_ids": [
-            "component-0106",
-            "component-0079",
-            "component-0062",
-            "component-0061",
-            "component-0063",
+            "component-0122",
+            "component-0092",
+            "component-0070",
+            "component-0069",
             "component-0071",
-            "component-0072",
-            "component-0047"
+            "component-0082",
+            "component-0083",
+            "component-0055"
           ]
         },
         {
@@ -3876,14 +3995,14 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 223,
           "component_ids": [
-            "component-0098",
-            "component-0079",
-            "component-0062",
-            "component-0061",
-            "component-0063",
+            "component-0113",
+            "component-0092",
+            "component-0070",
+            "component-0069",
             "component-0071",
-            "component-0072",
-            "component-0047"
+            "component-0082",
+            "component-0083",
+            "component-0055"
           ]
         },
         {
@@ -3928,14 +4047,14 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 223,
           "component_ids": [
-            "component-0114",
-            "component-0079",
-            "component-0062",
-            "component-0061",
-            "component-0063",
+            "component-0131",
+            "component-0092",
+            "component-0070",
+            "component-0069",
             "component-0071",
-            "component-0072",
-            "component-0047"
+            "component-0082",
+            "component-0083",
+            "component-0055"
           ]
         },
         {
@@ -3980,14 +4099,14 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 223,
           "component_ids": [
-            "component-0090",
-            "component-0079",
-            "component-0062",
-            "component-0061",
-            "component-0063",
+            "component-0104",
+            "component-0092",
+            "component-0070",
+            "component-0069",
             "component-0071",
-            "component-0072",
-            "component-0047"
+            "component-0082",
+            "component-0083",
+            "component-0055"
           ]
         }
       ]
@@ -4040,14 +4159,14 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 187,
           "component_ids": [
-            "component-0107",
-            "component-0080",
+            "component-0123",
+            "component-0093",
+            "component-0087",
             "component-0075",
-            "component-0065",
-            "component-0064",
             "component-0074",
-            "component-0073",
-            "component-0056"
+            "component-0085",
+            "component-0084",
+            "component-0064"
           ]
         },
         {
@@ -4093,14 +4212,14 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 187,
           "component_ids": [
-            "component-0099",
-            "component-0080",
+            "component-0114",
+            "component-0093",
+            "component-0087",
             "component-0075",
-            "component-0065",
-            "component-0064",
             "component-0074",
-            "component-0073",
-            "component-0056"
+            "component-0085",
+            "component-0084",
+            "component-0064"
           ]
         },
         {
@@ -4146,14 +4265,14 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 187,
           "component_ids": [
-            "component-0115",
-            "component-0080",
+            "component-0132",
+            "component-0093",
+            "component-0087",
             "component-0075",
-            "component-0065",
-            "component-0064",
             "component-0074",
-            "component-0073",
-            "component-0056"
+            "component-0085",
+            "component-0084",
+            "component-0064"
           ]
         },
         {
@@ -4199,14 +4318,14 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 187,
           "component_ids": [
-            "component-0091",
-            "component-0080",
+            "component-0105",
+            "component-0093",
+            "component-0087",
             "component-0075",
-            "component-0065",
-            "component-0064",
             "component-0074",
-            "component-0073",
-            "component-0056"
+            "component-0085",
+            "component-0084",
+            "component-0064"
           ]
         }
       ]
@@ -4248,9 +4367,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0043"
+            "component-0126",
+            "component-0096",
+            "component-0051"
           ]
         },
         {
@@ -4285,9 +4404,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0043"
+            "component-0117",
+            "component-0096",
+            "component-0051"
           ]
         },
         {
@@ -4322,9 +4441,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0043"
+            "component-0135",
+            "component-0096",
+            "component-0051"
           ]
         },
         {
@@ -4359,9 +4478,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0043"
+            "component-0108",
+            "component-0096",
+            "component-0051"
           ]
         }
       ]
@@ -4403,9 +4522,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0039"
+            "component-0126",
+            "component-0096",
+            "component-0047"
           ]
         },
         {
@@ -4440,9 +4559,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0039"
+            "component-0117",
+            "component-0096",
+            "component-0047"
           ]
         },
         {
@@ -4477,9 +4596,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0039"
+            "component-0135",
+            "component-0096",
+            "component-0047"
           ]
         },
         {
@@ -4514,9 +4633,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0039"
+            "component-0108",
+            "component-0096",
+            "component-0047"
           ]
         }
       ]
@@ -4558,9 +4677,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0034"
+            "component-0126",
+            "component-0096",
+            "component-0042"
           ]
         },
         {
@@ -4595,9 +4714,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0034"
+            "component-0117",
+            "component-0096",
+            "component-0042"
           ]
         },
         {
@@ -4632,9 +4751,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0034"
+            "component-0135",
+            "component-0096",
+            "component-0042"
           ]
         },
         {
@@ -4669,9 +4788,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0034"
+            "component-0108",
+            "component-0096",
+            "component-0042"
           ]
         }
       ]
@@ -4713,9 +4832,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 86,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0044"
+            "component-0126",
+            "component-0096",
+            "component-0052"
           ]
         },
         {
@@ -4750,9 +4869,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 86,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0044"
+            "component-0117",
+            "component-0096",
+            "component-0052"
           ]
         },
         {
@@ -4787,9 +4906,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 86,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0044"
+            "component-0135",
+            "component-0096",
+            "component-0052"
           ]
         },
         {
@@ -4824,9 +4943,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 86,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0044"
+            "component-0108",
+            "component-0096",
+            "component-0052"
           ]
         }
       ]
@@ -4868,9 +4987,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0040"
+            "component-0126",
+            "component-0096",
+            "component-0048"
           ]
         },
         {
@@ -4905,9 +5024,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0040"
+            "component-0117",
+            "component-0096",
+            "component-0048"
           ]
         },
         {
@@ -4942,9 +5061,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0040"
+            "component-0135",
+            "component-0096",
+            "component-0048"
           ]
         },
         {
@@ -4979,9 +5098,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0040"
+            "component-0108",
+            "component-0096",
+            "component-0048"
           ]
         }
       ]
@@ -5023,9 +5142,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0042"
+            "component-0126",
+            "component-0096",
+            "component-0050"
           ]
         },
         {
@@ -5060,9 +5179,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0042"
+            "component-0117",
+            "component-0096",
+            "component-0050"
           ]
         },
         {
@@ -5097,9 +5216,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0042"
+            "component-0135",
+            "component-0096",
+            "component-0050"
           ]
         },
         {
@@ -5134,9 +5253,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0042"
+            "component-0108",
+            "component-0096",
+            "component-0050"
           ]
         }
       ]
@@ -5178,9 +5297,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0037"
+            "component-0126",
+            "component-0096",
+            "component-0045"
           ]
         },
         {
@@ -5215,9 +5334,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0037"
+            "component-0117",
+            "component-0096",
+            "component-0045"
           ]
         },
         {
@@ -5252,9 +5371,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0037"
+            "component-0135",
+            "component-0096",
+            "component-0045"
           ]
         },
         {
@@ -5289,9 +5408,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0037"
+            "component-0108",
+            "component-0096",
+            "component-0045"
           ]
         }
       ]
@@ -5333,9 +5452,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0038"
+            "component-0126",
+            "component-0096",
+            "component-0046"
           ]
         },
         {
@@ -5370,9 +5489,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0038"
+            "component-0117",
+            "component-0096",
+            "component-0046"
           ]
         },
         {
@@ -5407,9 +5526,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0038"
+            "component-0135",
+            "component-0096",
+            "component-0046"
           ]
         },
         {
@@ -5444,9 +5563,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0038"
+            "component-0108",
+            "component-0096",
+            "component-0046"
           ]
         }
       ]
@@ -5488,9 +5607,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 86,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0035"
+            "component-0126",
+            "component-0096",
+            "component-0043"
           ]
         },
         {
@@ -5525,9 +5644,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 86,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0035"
+            "component-0117",
+            "component-0096",
+            "component-0043"
           ]
         },
         {
@@ -5562,9 +5681,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 86,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0035"
+            "component-0135",
+            "component-0096",
+            "component-0043"
           ]
         },
         {
@@ -5599,9 +5718,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 86,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0035"
+            "component-0108",
+            "component-0096",
+            "component-0043"
           ]
         },
         {
@@ -5638,10 +5757,10 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 80,
           "component_ids": [
-            "component-0107",
-            "component-0080",
-            "component-0075",
-            "component-0036"
+            "component-0123",
+            "component-0093",
+            "component-0087",
+            "component-0044"
           ]
         },
         {
@@ -5678,10 +5797,10 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 80,
           "component_ids": [
-            "component-0099",
-            "component-0080",
-            "component-0075",
-            "component-0036"
+            "component-0114",
+            "component-0093",
+            "component-0087",
+            "component-0044"
           ]
         },
         {
@@ -5718,10 +5837,10 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 80,
           "component_ids": [
-            "component-0115",
-            "component-0080",
-            "component-0075",
-            "component-0036"
+            "component-0132",
+            "component-0093",
+            "component-0087",
+            "component-0044"
           ]
         },
         {
@@ -5758,10 +5877,10 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 80,
           "component_ids": [
-            "component-0091",
-            "component-0080",
-            "component-0075",
-            "component-0036"
+            "component-0105",
+            "component-0093",
+            "component-0087",
+            "component-0044"
           ]
         }
       ]
@@ -5803,9 +5922,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0041"
+            "component-0126",
+            "component-0096",
+            "component-0049"
           ]
         },
         {
@@ -5840,9 +5959,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0041"
+            "component-0117",
+            "component-0096",
+            "component-0049"
           ]
         },
         {
@@ -5877,9 +5996,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0041"
+            "component-0135",
+            "component-0096",
+            "component-0049"
           ]
         },
         {
@@ -5914,9 +6033,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 85,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0041"
+            "component-0108",
+            "component-0096",
+            "component-0049"
           ]
         }
       ]
@@ -5958,8 +6077,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0018"
           ]
         },
@@ -5995,8 +6114,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0018"
           ]
         },
@@ -6032,8 +6151,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0018"
           ]
         },
@@ -6069,8 +6188,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0018"
           ]
         }
@@ -6113,9 +6232,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0048"
+            "component-0126",
+            "component-0096",
+            "component-0056"
           ]
         },
         {
@@ -6150,9 +6269,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0048"
+            "component-0117",
+            "component-0096",
+            "component-0056"
           ]
         },
         {
@@ -6187,9 +6306,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0048"
+            "component-0135",
+            "component-0096",
+            "component-0056"
           ]
         },
         {
@@ -6224,9 +6343,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0048"
+            "component-0108",
+            "component-0096",
+            "component-0056"
           ]
         }
       ]
@@ -6268,9 +6387,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 53,
           "component_ids": [
-            "component-0107",
-            "component-0080",
-            "component-0024"
+            "component-0123",
+            "component-0093",
+            "component-0026"
           ]
         },
         {
@@ -6305,9 +6424,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 53,
           "component_ids": [
-            "component-0099",
-            "component-0080",
-            "component-0024"
+            "component-0114",
+            "component-0093",
+            "component-0026"
           ]
         },
         {
@@ -6342,9 +6461,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 53,
           "component_ids": [
-            "component-0115",
-            "component-0080",
-            "component-0024"
+            "component-0132",
+            "component-0093",
+            "component-0026"
           ]
         },
         {
@@ -6379,9 +6498,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 53,
           "component_ids": [
-            "component-0091",
-            "component-0080",
-            "component-0024"
+            "component-0105",
+            "component-0093",
+            "component-0026"
           ]
         },
         {
@@ -6416,9 +6535,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0025"
+            "component-0126",
+            "component-0096",
+            "component-0027"
           ]
         },
         {
@@ -6453,9 +6572,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0025"
+            "component-0117",
+            "component-0096",
+            "component-0027"
           ]
         },
         {
@@ -6490,9 +6609,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0025"
+            "component-0135",
+            "component-0096",
+            "component-0027"
           ]
         },
         {
@@ -6527,9 +6646,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0025"
+            "component-0108",
+            "component-0096",
+            "component-0027"
           ]
         }
       ]
@@ -6571,9 +6690,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0032"
+            "component-0126",
+            "component-0096",
+            "component-0040"
           ]
         },
         {
@@ -6608,9 +6727,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0032"
+            "component-0117",
+            "component-0096",
+            "component-0040"
           ]
         },
         {
@@ -6645,9 +6764,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0032"
+            "component-0135",
+            "component-0096",
+            "component-0040"
           ]
         },
         {
@@ -6682,9 +6801,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0032"
+            "component-0108",
+            "component-0096",
+            "component-0040"
           ]
         }
       ]
@@ -6726,8 +6845,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0020"
           ]
         },
@@ -6763,8 +6882,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0020"
           ]
         },
@@ -6800,8 +6919,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0020"
           ]
         },
@@ -6837,8 +6956,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0020"
           ]
         }
@@ -6881,8 +7000,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0019"
           ]
         },
@@ -6918,8 +7037,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0019"
           ]
         },
@@ -6955,8 +7074,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0019"
           ]
         },
@@ -6992,8 +7111,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 78,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0019"
           ]
         }
@@ -7036,8 +7155,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0007"
           ]
         },
@@ -7073,8 +7192,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0007"
           ]
         },
@@ -7110,8 +7229,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0007"
           ]
         },
@@ -7147,8 +7266,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0007"
           ]
         },
@@ -7186,9 +7305,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 96,
           "component_ids": [
-            "component-0108",
-            "component-0081",
-            "component-0067",
+            "component-0124",
+            "component-0094",
+            "component-0078",
             "component-0008"
           ]
         },
@@ -7226,9 +7345,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 96,
           "component_ids": [
-            "component-0100",
-            "component-0081",
-            "component-0067",
+            "component-0115",
+            "component-0094",
+            "component-0078",
             "component-0008"
           ]
         },
@@ -7266,9 +7385,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 96,
           "component_ids": [
-            "component-0116",
-            "component-0081",
-            "component-0067",
+            "component-0133",
+            "component-0094",
+            "component-0078",
             "component-0008"
           ]
         },
@@ -7306,9 +7425,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 96,
           "component_ids": [
-            "component-0092",
-            "component-0081",
-            "component-0067",
+            "component-0106",
+            "component-0094",
+            "component-0078",
             "component-0008"
           ]
         }
@@ -7351,8 +7470,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0015"
           ]
         },
@@ -7388,8 +7507,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0015"
           ]
         },
@@ -7425,8 +7544,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0015"
           ]
         },
@@ -7462,8 +7581,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0015"
           ]
         },
@@ -7501,9 +7620,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 89,
           "component_ids": [
-            "component-0103",
-            "component-0076",
-            "component-0057",
+            "component-0118",
+            "component-0088",
+            "component-0065",
             "component-0016"
           ]
         },
@@ -7541,9 +7660,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 89,
           "component_ids": [
-            "component-0095",
-            "component-0076",
-            "component-0057",
+            "component-0109",
+            "component-0088",
+            "component-0065",
             "component-0016"
           ]
         },
@@ -7581,9 +7700,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 89,
           "component_ids": [
-            "component-0111",
-            "component-0076",
-            "component-0057",
+            "component-0127",
+            "component-0088",
+            "component-0065",
             "component-0016"
           ]
         },
@@ -7621,9 +7740,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 89,
           "component_ids": [
-            "component-0087",
-            "component-0076",
-            "component-0057",
+            "component-0100",
+            "component-0088",
+            "component-0065",
             "component-0016"
           ]
         }
@@ -7666,8 +7785,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0009"
           ]
         },
@@ -7703,8 +7822,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0009"
           ]
         },
@@ -7740,8 +7859,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0009"
           ]
         },
@@ -7777,8 +7896,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0009"
           ]
         },
@@ -7814,8 +7933,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0104",
-            "component-0077",
+            "component-0120",
+            "component-0090",
             "component-0010"
           ]
         },
@@ -7851,8 +7970,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0096",
-            "component-0077",
+            "component-0111",
+            "component-0090",
             "component-0010"
           ]
         },
@@ -7888,8 +8007,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0112",
-            "component-0077",
+            "component-0129",
+            "component-0090",
             "component-0010"
           ]
         },
@@ -7925,8 +8044,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0088",
-            "component-0077",
+            "component-0102",
+            "component-0090",
             "component-0010"
           ]
         }
@@ -7969,8 +8088,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0011"
           ]
         },
@@ -8006,8 +8125,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0011"
           ]
         },
@@ -8043,8 +8162,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0011"
           ]
         },
@@ -8080,8 +8199,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0011"
           ]
         }
@@ -8124,8 +8243,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0014"
           ]
         },
@@ -8161,8 +8280,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0014"
           ]
         },
@@ -8198,8 +8317,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0014"
           ]
         },
@@ -8235,8 +8354,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0014"
           ]
         }
@@ -8279,8 +8398,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0012"
           ]
         },
@@ -8316,8 +8435,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0012"
           ]
         },
@@ -8353,8 +8472,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0012"
           ]
         },
@@ -8390,8 +8509,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 91,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0012"
           ]
         }
@@ -8434,8 +8553,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 97,
           "component_ids": [
-            "component-0110",
-            "component-0083",
+            "component-0126",
+            "component-0096",
             "component-0013"
           ]
         },
@@ -8471,8 +8590,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 97,
           "component_ids": [
-            "component-0102",
-            "component-0083",
+            "component-0117",
+            "component-0096",
             "component-0013"
           ]
         },
@@ -8508,8 +8627,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 97,
           "component_ids": [
-            "component-0118",
-            "component-0083",
+            "component-0135",
+            "component-0096",
             "component-0013"
           ]
         },
@@ -8545,8 +8664,8 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 97,
           "component_ids": [
-            "component-0094",
-            "component-0083",
+            "component-0108",
+            "component-0096",
             "component-0013"
           ]
         }
@@ -8589,9 +8708,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0110",
-            "component-0083",
-            "component-0054"
+            "component-0126",
+            "component-0096",
+            "component-0062"
           ]
         },
         {
@@ -8626,9 +8745,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0102",
-            "component-0083",
-            "component-0054"
+            "component-0117",
+            "component-0096",
+            "component-0062"
           ]
         },
         {
@@ -8663,9 +8782,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0118",
-            "component-0083",
-            "component-0054"
+            "component-0135",
+            "component-0096",
+            "component-0062"
           ]
         },
         {
@@ -8700,9 +8819,9 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 79,
           "component_ids": [
-            "component-0094",
-            "component-0083",
-            "component-0054"
+            "component-0108",
+            "component-0096",
+            "component-0062"
           ]
         },
         {
@@ -8739,10 +8858,10 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 93,
           "component_ids": [
-            "component-0103",
-            "component-0076",
-            "component-0085",
-            "component-0055"
+            "component-0118",
+            "component-0088",
+            "component-0098",
+            "component-0063"
           ]
         },
         {
@@ -8779,10 +8898,10 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 93,
           "component_ids": [
-            "component-0095",
-            "component-0076",
-            "component-0085",
-            "component-0055"
+            "component-0109",
+            "component-0088",
+            "component-0098",
+            "component-0063"
           ]
         },
         {
@@ -8819,10 +8938,10 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 93,
           "component_ids": [
-            "component-0111",
-            "component-0076",
-            "component-0085",
-            "component-0055"
+            "component-0127",
+            "component-0088",
+            "component-0098",
+            "component-0063"
           ]
         },
         {
@@ -8859,10 +8978,10 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 93,
           "component_ids": [
-            "component-0087",
-            "component-0076",
-            "component-0085",
-            "component-0055"
+            "component-0100",
+            "component-0088",
+            "component-0098",
+            "component-0063"
           ]
         }
       ]
@@ -8907,11 +9026,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 127,
           "component_ids": [
-            "component-0109",
-            "component-0082",
-            "component-0069",
-            "component-0068",
-            "component-0051"
+            "component-0125",
+            "component-0095",
+            "component-0080",
+            "component-0079",
+            "component-0059"
           ]
         },
         {
@@ -8949,11 +9068,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 127,
           "component_ids": [
-            "component-0101",
-            "component-0082",
-            "component-0069",
-            "component-0068",
-            "component-0051"
+            "component-0116",
+            "component-0095",
+            "component-0080",
+            "component-0079",
+            "component-0059"
           ]
         },
         {
@@ -8991,11 +9110,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 127,
           "component_ids": [
-            "component-0117",
-            "component-0082",
-            "component-0069",
-            "component-0068",
-            "component-0051"
+            "component-0134",
+            "component-0095",
+            "component-0080",
+            "component-0079",
+            "component-0059"
           ]
         },
         {
@@ -9033,11 +9152,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 127,
           "component_ids": [
-            "component-0093",
-            "component-0082",
-            "component-0069",
-            "component-0068",
-            "component-0051"
+            "component-0107",
+            "component-0095",
+            "component-0080",
+            "component-0079",
+            "component-0059"
           ]
         }
       ]
@@ -9083,11 +9202,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 115,
           "component_ids": [
-            "component-0108",
-            "component-0081",
-            "component-0086",
-            "component-0066",
-            "component-0049"
+            "component-0124",
+            "component-0094",
+            "component-0099",
+            "component-0077",
+            "component-0057"
           ]
         },
         {
@@ -9126,11 +9245,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 115,
           "component_ids": [
-            "component-0100",
-            "component-0081",
-            "component-0086",
-            "component-0066",
-            "component-0049"
+            "component-0115",
+            "component-0094",
+            "component-0099",
+            "component-0077",
+            "component-0057"
           ]
         },
         {
@@ -9169,11 +9288,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 115,
           "component_ids": [
-            "component-0116",
-            "component-0081",
-            "component-0086",
-            "component-0066",
-            "component-0049"
+            "component-0133",
+            "component-0094",
+            "component-0099",
+            "component-0077",
+            "component-0057"
           ]
         },
         {
@@ -9212,11 +9331,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 115,
           "component_ids": [
-            "component-0092",
-            "component-0081",
-            "component-0086",
-            "component-0066",
-            "component-0049"
+            "component-0106",
+            "component-0094",
+            "component-0099",
+            "component-0077",
+            "component-0057"
           ]
         },
         {
@@ -9255,11 +9374,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 106,
           "component_ids": [
-            "component-0103",
-            "component-0076",
-            "component-0084",
-            "component-0057",
-            "component-0050"
+            "component-0118",
+            "component-0088",
+            "component-0097",
+            "component-0065",
+            "component-0058"
           ]
         },
         {
@@ -9298,11 +9417,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 106,
           "component_ids": [
-            "component-0095",
-            "component-0076",
-            "component-0084",
-            "component-0057",
-            "component-0050"
+            "component-0109",
+            "component-0088",
+            "component-0097",
+            "component-0065",
+            "component-0058"
           ]
         },
         {
@@ -9341,11 +9460,11 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 106,
           "component_ids": [
-            "component-0111",
-            "component-0076",
-            "component-0084",
-            "component-0057",
-            "component-0050"
+            "component-0127",
+            "component-0088",
+            "component-0097",
+            "component-0065",
+            "component-0058"
           ]
         },
         {
@@ -9384,11 +9503,1311 @@
           "reference_selection_complete": true,
           "canonical_capsule_tokens": 106,
           "component_ids": [
-            "component-0087",
+            "component-0100",
+            "component-0088",
+            "component-0097",
+            "component-0065",
+            "component-0058"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2e-fix-new-test-final-review-reverify",
+      "fixture_group": "behavior",
+      "dispatch_count": 4,
+      "measurements": [
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1346,
+          "sum_component_tokens": 1346,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1654,
+          "hard_margin_tokens": 3654,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "codex",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "backend-change-builder",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 76,
+          "component_ids": [
+            "component-0119",
+            "component-0089",
+            "component-0028"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1346,
+          "sum_component_tokens": 1346,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1654,
+          "hard_margin_tokens": 3654,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "claude",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "backend-change-builder",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 76,
+          "component_ids": [
+            "component-0110",
+            "component-0089",
+            "component-0028"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1346,
+          "sum_component_tokens": 1346,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1654,
+          "hard_margin_tokens": 3654,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "copilot",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "backend-change-builder",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 76,
+          "component_ids": [
+            "component-0128",
+            "component-0089",
+            "component-0028"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1346,
+          "sum_component_tokens": 1346,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1654,
+          "hard_margin_tokens": 3654,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "antigravity",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "backend-change-builder",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 76,
+          "component_ids": [
+            "component-0101",
+            "component-0089",
+            "component-0028"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1418,
+          "sum_component_tokens": 1418,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1582,
+          "hard_margin_tokens": 3582,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "codex",
+          "runtime": "recommended",
+          "step": 5,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "quality-test-gate",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 80,
+          "component_ids": [
+            "component-0124",
+            "component-0094",
+            "component-0031"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1418,
+          "sum_component_tokens": 1418,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1582,
+          "hard_margin_tokens": 3582,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "claude",
+          "runtime": "recommended",
+          "step": 5,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "quality-test-gate",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 80,
+          "component_ids": [
+            "component-0115",
+            "component-0094",
+            "component-0031"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1418,
+          "sum_component_tokens": 1418,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1582,
+          "hard_margin_tokens": 3582,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "copilot",
+          "runtime": "recommended",
+          "step": 5,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "quality-test-gate",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 80,
+          "component_ids": [
+            "component-0133",
+            "component-0094",
+            "component-0031"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1418,
+          "sum_component_tokens": 1418,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1582,
+          "hard_margin_tokens": 3582,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "antigravity",
+          "runtime": "recommended",
+          "step": 5,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "quality-test-gate",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 80,
+          "component_ids": [
+            "component-0106",
+            "component-0094",
+            "component-0031"
+          ]
+        },
+        {
+          "budget_class": "review",
+          "soft_target": 3700,
+          "hard_ceiling": 4000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1593,
+          "sum_component_tokens": 1593,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2107,
+          "hard_margin_tokens": 2407,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "codex",
+          "runtime": "recommended",
+          "step": 10,
+          "role": "review-agent",
+          "mode": "diff-review",
+          "mode_unresolved": false,
+          "primary_skill": "ai-code-review-refactor",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "code-review"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 90,
+          "component_ids": [
+            "component-0118",
+            "component-0088",
+            "component-0065",
+            "component-0029"
+          ]
+        },
+        {
+          "budget_class": "review",
+          "soft_target": 3700,
+          "hard_ceiling": 4000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1593,
+          "sum_component_tokens": 1593,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2107,
+          "hard_margin_tokens": 2407,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "claude",
+          "runtime": "recommended",
+          "step": 10,
+          "role": "review-agent",
+          "mode": "diff-review",
+          "mode_unresolved": false,
+          "primary_skill": "ai-code-review-refactor",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "code-review"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 90,
+          "component_ids": [
+            "component-0109",
+            "component-0088",
+            "component-0065",
+            "component-0029"
+          ]
+        },
+        {
+          "budget_class": "review",
+          "soft_target": 3700,
+          "hard_ceiling": 4000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1593,
+          "sum_component_tokens": 1593,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2107,
+          "hard_margin_tokens": 2407,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "copilot",
+          "runtime": "recommended",
+          "step": 10,
+          "role": "review-agent",
+          "mode": "diff-review",
+          "mode_unresolved": false,
+          "primary_skill": "ai-code-review-refactor",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "code-review"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 90,
+          "component_ids": [
+            "component-0127",
+            "component-0088",
+            "component-0065",
+            "component-0029"
+          ]
+        },
+        {
+          "budget_class": "review",
+          "soft_target": 3700,
+          "hard_ceiling": 4000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1593,
+          "sum_component_tokens": 1593,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2107,
+          "hard_margin_tokens": 2407,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "antigravity",
+          "runtime": "recommended",
+          "step": 10,
+          "role": "review-agent",
+          "mode": "diff-review",
+          "mode_unresolved": false,
+          "primary_skill": "ai-code-review-refactor",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "code-review"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 90,
+          "component_ids": [
+            "component-0100",
+            "component-0088",
+            "component-0065",
+            "component-0029"
+          ]
+        },
+        {
+          "budget_class": "review",
+          "soft_target": 3700,
+          "hard_ceiling": 4000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1596,
+          "sum_component_tokens": 1596,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2104,
+          "hard_margin_tokens": 2404,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "codex",
+          "runtime": "recommended",
+          "step": 19,
+          "role": "review-agent",
+          "mode": "diff-review",
+          "mode_unresolved": false,
+          "primary_skill": "ai-code-review-refactor",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "code-review"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 93,
+          "component_ids": [
+            "component-0118",
+            "component-0088",
+            "component-0065",
+            "component-0030"
+          ]
+        },
+        {
+          "budget_class": "review",
+          "soft_target": 3700,
+          "hard_ceiling": 4000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1596,
+          "sum_component_tokens": 1596,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2104,
+          "hard_margin_tokens": 2404,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "claude",
+          "runtime": "recommended",
+          "step": 19,
+          "role": "review-agent",
+          "mode": "diff-review",
+          "mode_unresolved": false,
+          "primary_skill": "ai-code-review-refactor",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "code-review"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 93,
+          "component_ids": [
+            "component-0109",
+            "component-0088",
+            "component-0065",
+            "component-0030"
+          ]
+        },
+        {
+          "budget_class": "review",
+          "soft_target": 3700,
+          "hard_ceiling": 4000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1596,
+          "sum_component_tokens": 1596,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2104,
+          "hard_margin_tokens": 2404,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "copilot",
+          "runtime": "recommended",
+          "step": 19,
+          "role": "review-agent",
+          "mode": "diff-review",
+          "mode_unresolved": false,
+          "primary_skill": "ai-code-review-refactor",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "code-review"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 93,
+          "component_ids": [
+            "component-0127",
+            "component-0088",
+            "component-0065",
+            "component-0030"
+          ]
+        },
+        {
+          "budget_class": "review",
+          "soft_target": 3700,
+          "hard_ceiling": 4000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1596,
+          "sum_component_tokens": 1596,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2104,
+          "hard_margin_tokens": 2404,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "antigravity",
+          "runtime": "recommended",
+          "step": 19,
+          "role": "review-agent",
+          "mode": "diff-review",
+          "mode_unresolved": false,
+          "primary_skill": "ai-code-review-refactor",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "code-review"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 93,
+          "component_ids": [
+            "component-0100",
+            "component-0088",
+            "component-0065",
+            "component-0030"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2e-fix-new-test-review-retracted-control",
+      "fixture_group": "behavior",
+      "dispatch_count": 2,
+      "measurements": [
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1343,
+          "sum_component_tokens": 1343,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1657,
+          "hard_margin_tokens": 3657,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "codex",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "backend-change-builder",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 73,
+          "component_ids": [
+            "component-0119",
+            "component-0089",
+            "component-0032"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1343,
+          "sum_component_tokens": 1343,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1657,
+          "hard_margin_tokens": 3657,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "claude",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "backend-change-builder",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 73,
+          "component_ids": [
+            "component-0110",
+            "component-0089",
+            "component-0032"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1343,
+          "sum_component_tokens": 1343,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1657,
+          "hard_margin_tokens": 3657,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "copilot",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "backend-change-builder",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 73,
+          "component_ids": [
+            "component-0128",
+            "component-0089",
+            "component-0032"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1343,
+          "sum_component_tokens": 1343,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1657,
+          "hard_margin_tokens": 3657,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "antigravity",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "backend-change-builder",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 73,
+          "component_ids": [
+            "component-0101",
+            "component-0089",
+            "component-0032"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1416,
+          "sum_component_tokens": 1416,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1584,
+          "hard_margin_tokens": 3584,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "codex",
+          "runtime": "recommended",
+          "step": 6,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "quality-test-gate",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 78,
+          "component_ids": [
+            "component-0124",
+            "component-0094",
+            "component-0033"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1416,
+          "sum_component_tokens": 1416,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1584,
+          "hard_margin_tokens": 3584,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "claude",
+          "runtime": "recommended",
+          "step": 6,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "quality-test-gate",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 78,
+          "component_ids": [
+            "component-0115",
+            "component-0094",
+            "component-0033"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1416,
+          "sum_component_tokens": 1416,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1584,
+          "hard_margin_tokens": 3584,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "copilot",
+          "runtime": "recommended",
+          "step": 6,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "quality-test-gate",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 78,
+          "component_ids": [
+            "component-0133",
+            "component-0094",
+            "component-0033"
+          ]
+        },
+        {
+          "budget_class": "task",
+          "soft_target": 3000,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 1416,
+          "sum_component_tokens": 1416,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1584,
+          "hard_margin_tokens": 3584,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "antigravity",
+          "runtime": "recommended",
+          "step": 6,
+          "role": "task-agent",
+          "mode": "implementation",
+          "mode_unresolved": false,
+          "primary_skill": "quality-test-gate",
+          "layer3_unresolved": false,
+          "layer3_skills": [],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 78,
+          "component_ids": [
+            "component-0106",
+            "component-0094",
+            "component-0033"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diagnosis-concurrency-tx-entry-known",
+      "fixture_group": "behavior",
+      "dispatch_count": 1,
+      "measurements": [
+        {
+          "budget_class": "analysis",
+          "soft_target": 4500,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 2621,
+          "sum_component_tokens": 2621,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1879,
+          "hard_margin_tokens": 2379,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "codex",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "analysis-agent",
+          "mode": "diagnosis-only",
+          "mode_unresolved": false,
+          "primary_skill": "engineering-change-analysis",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "failure-diagnosis",
+            "concurrency-control",
+            "transaction-consistency"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [
+            "references/diagnosis-only.md"
+          ],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 155,
+          "component_ids": [
+            "component-0123",
+            "component-0093",
+            "component-0086",
+            "component-0073",
+            "component-0072",
             "component-0076",
-            "component-0084",
-            "component-0057",
-            "component-0050"
+            "component-0024"
+          ]
+        },
+        {
+          "budget_class": "analysis",
+          "soft_target": 4500,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 2621,
+          "sum_component_tokens": 2621,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1879,
+          "hard_margin_tokens": 2379,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "claude",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "analysis-agent",
+          "mode": "diagnosis-only",
+          "mode_unresolved": false,
+          "primary_skill": "engineering-change-analysis",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "failure-diagnosis",
+            "concurrency-control",
+            "transaction-consistency"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [
+            "references/diagnosis-only.md"
+          ],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 155,
+          "component_ids": [
+            "component-0114",
+            "component-0093",
+            "component-0086",
+            "component-0073",
+            "component-0072",
+            "component-0076",
+            "component-0024"
+          ]
+        },
+        {
+          "budget_class": "analysis",
+          "soft_target": 4500,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 2621,
+          "sum_component_tokens": 2621,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1879,
+          "hard_margin_tokens": 2379,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "copilot",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "analysis-agent",
+          "mode": "diagnosis-only",
+          "mode_unresolved": false,
+          "primary_skill": "engineering-change-analysis",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "failure-diagnosis",
+            "concurrency-control",
+            "transaction-consistency"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [
+            "references/diagnosis-only.md"
+          ],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 155,
+          "component_ids": [
+            "component-0132",
+            "component-0093",
+            "component-0086",
+            "component-0073",
+            "component-0072",
+            "component-0076",
+            "component-0024"
+          ]
+        },
+        {
+          "budget_class": "analysis",
+          "soft_target": 4500,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 2621,
+          "sum_component_tokens": 2621,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 1879,
+          "hard_margin_tokens": 2379,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "antigravity",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "analysis-agent",
+          "mode": "diagnosis-only",
+          "mode_unresolved": false,
+          "primary_skill": "engineering-change-analysis",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "failure-diagnosis",
+            "concurrency-control",
+            "transaction-consistency"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [
+            "references/diagnosis-only.md"
+          ],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 155,
+          "component_ids": [
+            "component-0105",
+            "component-0093",
+            "component-0086",
+            "component-0073",
+            "component-0072",
+            "component-0076",
+            "component-0024"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diagnosis-concurrency-tx-midtask-notify",
+      "fixture_group": "behavior",
+      "dispatch_count": 1,
+      "measurements": [
+        {
+          "budget_class": "analysis",
+          "soft_target": 4500,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 2175,
+          "sum_component_tokens": 2175,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2325,
+          "hard_margin_tokens": 2825,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "codex",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "analysis-agent",
+          "mode": "diagnosis-only",
+          "mode_unresolved": false,
+          "primary_skill": "engineering-change-analysis",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "failure-diagnosis"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [
+            "references/diagnosis-only.md"
+          ],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 111,
+          "component_ids": [
+            "component-0123",
+            "component-0093",
+            "component-0086",
+            "component-0073",
+            "component-0025"
+          ]
+        },
+        {
+          "budget_class": "analysis",
+          "soft_target": 4500,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 2175,
+          "sum_component_tokens": 2175,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2325,
+          "hard_margin_tokens": 2825,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "claude",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "analysis-agent",
+          "mode": "diagnosis-only",
+          "mode_unresolved": false,
+          "primary_skill": "engineering-change-analysis",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "failure-diagnosis"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [
+            "references/diagnosis-only.md"
+          ],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 111,
+          "component_ids": [
+            "component-0114",
+            "component-0093",
+            "component-0086",
+            "component-0073",
+            "component-0025"
+          ]
+        },
+        {
+          "budget_class": "analysis",
+          "soft_target": 4500,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 2175,
+          "sum_component_tokens": 2175,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2325,
+          "hard_margin_tokens": 2825,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "copilot",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "analysis-agent",
+          "mode": "diagnosis-only",
+          "mode_unresolved": false,
+          "primary_skill": "engineering-change-analysis",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "failure-diagnosis"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [
+            "references/diagnosis-only.md"
+          ],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 111,
+          "component_ids": [
+            "component-0132",
+            "component-0093",
+            "component-0086",
+            "component-0073",
+            "component-0025"
+          ]
+        },
+        {
+          "budget_class": "analysis",
+          "soft_target": 4500,
+          "hard_ceiling": 5000,
+          "calibration_status": "provisional-migration-value",
+          "total_tokens": 2175,
+          "sum_component_tokens": 2175,
+          "duplicate_rule_tokens": 0,
+          "duplicate_rule_token_ratio": 0.0,
+          "within_soft_target": true,
+          "within_hard_ceiling": true,
+          "soft_margin_tokens": 2325,
+          "hard_margin_tokens": 2825,
+          "budget_signal": null,
+          "within_duplicate_budget": true,
+          "host": "antigravity",
+          "runtime": "recommended",
+          "step": 0,
+          "role": "analysis-agent",
+          "mode": "diagnosis-only",
+          "mode_unresolved": false,
+          "primary_skill": "engineering-change-analysis",
+          "layer3_unresolved": false,
+          "layer3_skills": [
+            "failure-diagnosis"
+          ],
+          "layer3_references": [],
+          "loaded_layer3_reference_count": 0,
+          "loaded_layer3_reference_logical_ids": [],
+          "professional_references": [
+            "references/diagnosis-only.md"
+          ],
+          "unresolved_reference_owners": [],
+          "reference_selection_complete": true,
+          "canonical_capsule_tokens": 111,
+          "component_ids": [
+            "component-0105",
+            "component-0093",
+            "component-0086",
+            "component-0073",
+            "component-0025"
           ]
         }
       ]
@@ -19122,12 +20541,12 @@
         },
         "capsule_source": {
           "path": "evals/agent-light-trajectories/cases.yaml",
-          "sha256": "4265093e9ba4306f4ff87c3dfa95d350e7eb083bba062545c739a6cc92200858"
+          "sha256": "f63f6d38a3bcd91d6748fcae3b413f6d5f5d6d6ed44285c72422dc0dbc258a3e"
         },
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "64cc92730a6f37f591f6af8ac179d972ebfe9dbb507c28a32309e63efd4251d3"
+          "sha256": "e959dfec0445101f1750d22a89f39e62354f8ae137a44dccb8fc0c77ff591237"
         },
         "selector_authority_sha256": "a061b828f3907b62e0878c713ed765457297ea49c27d2bce93373a54ce01d874",
         "control_projection_sha256": "fbc64682f300882800c74e106486d539d687264cd8e3e6512cc05312d385be6d",
@@ -19144,7 +20563,7 @@
         "build_consumers": [],
         "checked_path_fingerprints": {
           "scripts/build.py": "821acfaf4c32f9ccf52ed9dfc70f625ecb6a147cdd3292130271df31fa4b222e",
-          "scripts/validation_utils.py": "c162c1527fde60e713665b0159606157b0b8c2e440cc5fe8833fa6025407ee48",
+          "scripts/validation_utils.py": "6e3a866f936f131d12b18512e00d3a78f212be2cc8bec24e25584b552f87469e",
           "src/control-prompts/main-control-agent.md": "f5a2ecd035aef838eda63b06bddca24724d03d74154f8a2c6142e07d054e41d5",
           "src/control-skills/engineering-control-plane/references/professional-skill-router.md": "2c83d2369d37c5b8a0ff6ff9b81c6ee7582d7606ede53fd10982f3d21c93e9e9"
         }

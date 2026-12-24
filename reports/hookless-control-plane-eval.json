@@ -3,8 +3,8 @@
   "fixture_schema_version": 2,
   "status": "pass",
   "evidence_scope": "deterministic-fixtures",
-  "fixture_count": 40,
-  "negative_fixture_count": 57,
+  "fixture_count": 44,
+  "negative_fixture_count": 61,
   "cases": [
     {
       "id": "local-owner-discovery",
@@ -759,6 +759,82 @@
         "review_dispatch_count": 1,
         "loaded_skill_count": 4,
         "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "e2e-fix-new-test-final-review-reverify",
+      "metrics": {
+        "subagent_count": 4,
+        "control_turn_count": 5,
+        "duplicate_read_count": 0,
+        "verification_action_count": 4,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 2,
+        "loaded_skill_count": 6,
+        "source_read_count": 9,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "e2e-fix-new-test-review-retracted-control",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 2,
+        "source_read_count": 4,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "diagnosis-concurrency-tx-entry-known",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 0,
+        "first_edit_step": null,
+        "analysis_dispatch_count": 1,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 4,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "diagnosis-concurrency-tx-midtask-notify",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 0,
+        "first_edit_step": null,
+        "analysis_dispatch_count": 1,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 2,
+        "source_read_count": 1,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -1973,14 +2049,103 @@
         "extra-agent-without-question"
       ],
       "matches_expected": true
+    },
+    {
+      "id": "final-review-stale-after-substantive-edit",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 3,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "stale-review-verdict",
+        "incomplete-requested-deliverable",
+        "unverified-completion-claim"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "new-test-deliverable-run-only-rejected",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": null,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 0,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "ignored-requested-deliverable",
+        "unverified-completion-claim"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "review-without-returned-verdict-rejected",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 3,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "incomplete-requested-deliverable",
+        "unverified-completion-claim"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "review-dispatched-after-forbid-rejected",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 3,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "review-forbidden",
+        "extra-agent-without-question"
+      ],
+      "matches_expected": true
     }
   ],
   "aggregate_structural_proxies": {
     "subagent_count": {
-      "max": 2
+      "max": 4
     },
     "control_turn_count": {
-      "max": 3
+      "max": 5
     },
     "duplicate_read_count": {
       "max": 0
@@ -1991,7 +2156,8 @@
   },
   "limitations": [
     "Deterministic traces test authored behavior and structural counts, not live Agent dispatch or wall-clock performance.",
-    "Fixture tool outcomes are simulated; they do not prove Host startup, sandbox enforcement, real-host accuracy, production behavior, or installed user experience."
+    "Fixture tool outcomes are simulated; they do not prove Host startup, sandbox enforcement, real-host accuracy, production behavior, or installed user experience.",
+    "Free-text prerequisite answers are checked only for explicit unresolved markers, negative evidence, and keyword-only echoes; semantic correctness of free text is unverified."
   ],
   "errors": []
 }
