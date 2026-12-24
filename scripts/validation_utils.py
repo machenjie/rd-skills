@@ -10500,9 +10500,9 @@ def resolve_handoff_reference_contract(
         raise ValidationProblem(
             "Professional Reference list must not combine multiple mode-contract bodies"
         )
-    if is_routing_asset_read and mode_contract_paths:
+    if is_routing_asset_read and prof_canonical:
         raise ValidationProblem(
-            "routing-asset-read must not load a mode-contract body"
+            "routing-asset-read must not load business Professional References or mode-contract bodies"
         )
 
     resolved_mode: str | None = mode if isinstance(mode, str) else None
@@ -10640,12 +10640,17 @@ def resolve_handoff_reference_contract(
                                 f"layer3_references contains paths for {owner_key!r} marked empty or unresolved in layer3_references_by_owner"
                             )
                     else:
-                        if flat_items is not None and {
+                        if not flat_items or {
                             (o, l) for o, l, _ in flat_items
                         } != {(o, l) for o, l, _ in owner_items}:
                             raise ValidationProblem(
                                 f"layer3_references disagrees with layer3_references_by_owner for {owner_key!r}"
                             )
+                for flat_owner in flat_l3_by_owner:
+                    if flat_owner not in by_owner_canonical:
+                        raise ValidationProblem(
+                            f"layer3_references names owner {flat_owner!r} omitted from layer3_references_by_owner"
+                        )
 
     l3_owner_states: dict[str, str] = {}
     resolved_l3_canonical: list[tuple[str, str, str]] = list(flat_l3_canonical)
@@ -10727,6 +10732,22 @@ def resolve_handoff_reference_contract(
         and not unresolved_reference_owners
         and not primary_mode_unresolved
     )
+    all_l3_unresolved = (
+        layer3_unresolved
+        or (
+            layer3_references is None
+            and (
+                layer3_references_by_owner is None
+                or (
+                    bool(selected_layer3)
+                    and all(
+                        l3_owner_states.get(owner) == "unresolved"
+                        for owner in selected_layer3
+                    )
+                )
+            )
+        )
+    )
     return {
         "layer3_unresolved": layer3_unresolved,
         "layer3_state": layer3_state,
@@ -10740,7 +10761,7 @@ def resolve_handoff_reference_contract(
         ),
         "layer3_references": (
             None
-            if (layer3_references is None and layer3_references_by_owner is None)
+            if all_l3_unresolved
             else [runtime_path for _, _, runtime_path in resolved_l3_canonical]
         ),
         "professional_canonical": prof_canonical,

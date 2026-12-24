@@ -438,7 +438,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
 
     @staticmethod
     def _ref_excerpt(rel_path: str) -> str:
-        return (ROOT / rel_path).read_text(encoding='utf-8').splitlines()[0].strip()
+        return (ROOT / rel_path).read_text(encoding='utf-8')
 
     @staticmethod
     def _base_fix_case() -> dict:
@@ -1699,6 +1699,681 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
         errs_di = EVAL.evaluate_case(deliv_interval)[1]
         self.assertIn('incomplete-requested-deliverable', errs_di)
         self.assertIn('unverified-completion-claim', errs_di)
+
+    def test_section2_item4_when_needed_same_worker_criteria_revoke_and_scoped_prereqs(self):
+        """Item 4: on-demand package pull, judge-first, revoke-after-relied-on, criteria, scoped prereq, unrelated no early read."""
+        # 1. Both same-worker-* cases in cases.yaml pull actual bodies on demand (no copied full text) and verify criteria.
+        for cid in (
+            'same-worker-midtask-references-and-revoke-preserve',
+            'same-worker-integration-prereq-and-reapprove-same-name',
+        ):
+            case = copy.deepcopy(next(c for c in DOCUMENT['cases'] if c['id'] == cid))
+            with self.subTest(case=cid):
+                self.assertEqual([], EVAL.evaluate_case(case)[1])
+                self.assertTrue(any(s.get('from_package') is True for s in case['steps']))
+                self.assertGreaterEqual(len(case.get('reference_criteria', [])), 2)
+                layers = {c['layer'] for c in case['reference_criteria']}
+                self.assertEqual({'primary', 'layer3'}, layers)
+                # Removing sampled criterion evidence from output MUST fail!
+                dropped_ev = copy.deepcopy(case)
+                for s in dropped_ev['steps']:
+                    if s.get('action') == 'validate':
+                        s['output'] = '1 passed'
+                        s.pop('residual_risk', None)
+                self.assertIn('missing-reference-criterion-evidence', EVAL.evaluate_case(dropped_ev)[1])
+
+        # 2. Judge-first-then-read-later (including omitted agent_id on finding, and explicit start/end intervals).
+        judge_first = {
+            'id': 'judge-first-finding-no-agent-id',
+            'user_request': 'Review diff.',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'reviewer',
+                    'profile': 'review-agent',
+                    'primary_skill': 'ai-code-review-refactor',
+                    'layer3_skills': ['code-review'],
+                    'professional_references': ['references/checklist.md'],
+                    'layer3_references': [],
+                    'verify_reference_reads': True,
+                    'mode': 'diff-review',
+                    'goal': 'Review diff.',
+                    'reason': 'User requested review.',
+                    'needed_sources': ['src/owner.py'],
+                },
+                {
+                    'action': 'read',
+                    'agent_id': 'reviewer',
+                    'path': 'src/owner.py',
+                    'current': True,
+                    'diff': 'diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-a\n+b\n',
+                },
+                {'action': 'finding', 'defect': 'd', 'evidence': 'e', 'reachable_failure': 'r', 'required_action': 'a'},
+                {'action': 'read', 'agent_id': 'reviewer', 'path': 'references/checklist.md', 'current': True, 'from_package': True},
+                {'action': 'complete', 'agent_id': 'reviewer', 'status': 'complete'},
+            ],
+        }
+        errs_jf = EVAL.evaluate_case(judge_first)[1]
+        self.assertIn('missing-required-reference-read', errs_jf)
+        self.assertIn('backfill-read-after-completion', errs_jf)
+
+        # 3. Revoke-after-relied-on invalidates dependent edit/conclusion until revised & re-verified;
+        # AND revoking after an unread edit NEVER erases the pre-revocation missed-read violation.
+        revoke_relied = {
+            'id': 'revoke-after-relied-on',
+            'needed_sources': ['src/alerts.py'],
+            'assertion': 'alert ok',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'worker',
+                    'profile': 'task-agent',
+                    'primary_skill': 'reliability-observability-gate',
+                    'layer3_skills': ['observability', 'degradation-circuit-breaking'],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'goal': 'Update alert and breaker.',
+                    'write_scope': ['src/alerts.py'],
+                    'validation': 'Run check.',
+                },
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/alerts.py', 'current': True},
+                {'action': 'notify', 'agent_id': 'worker', 'add_layer3_references': ['references/layer3/degradation-circuit-breaking/references/evidence-patterns.md']},
+                {'action': 'read', 'agent_id': 'worker', 'path': 'references/layer3/degradation-circuit-breaking/references/evidence-patterns.md', 'current': True, 'from_package': True},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/alerts.py'},
+                {'action': 'validate', 'target': 'src/alerts.py', 'result': 'pass', 'assertion': 'alert ok', 'output': 'ok'},
+                {'action': 'user-update', 'request': 'Circuit breaker is out of scope.'},
+                {
+                    'action': 'notify',
+                    'agent_id': 'worker',
+                    'request': 'Circuit breaker is out of scope.',
+                    'revoke_layer3_skills': ['degradation-circuit-breaking'],
+                    'revoke_layer3_references': ['references/layer3/degradation-circuit-breaking/references/evidence-patterns.md'],
+                },
+                {'action': 'accept-result', 'agent_id': 'worker', 'path': 'src/alerts.py'},
+                {'action': 'complete', 'agent_id': 'worker', 'status': 'complete'},
+            ],
+        }
+        errs_rr = EVAL.evaluate_case(revoke_relied)[1]
+        self.assertIn('revoked-knowledge-relied-on', errs_rr)
+        self.assertIn('superseded-result-accepted', errs_rr)
+
+        unread_then_revoke = copy.deepcopy(revoke_relied)
+        unread_then_revoke['steps'].pop(3)  # Never read before edit, then revoked afterwards!
+        self.assertIn('missing-required-reference-read', EVAL.evaluate_case(unread_then_revoke)[1])
+
+        # 4. Test-data ownership + isolation + cleanup required before crediting integration proof;
+        # AND unresolved prerequisite blocks ONLY relevant target/conclusion (not unrelated work).
+        scoped_prereq = {
+            'id': 'scoped-prereq-blocks-only-relevant',
+            'needed_sources': ['src/unrelated.py', 'tests/test_seam.py'],
+            'assertion': 'ok',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'worker',
+                    'profile': 'task-agent',
+                    'primary_skill': 'repository-tooling-change-builder',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'goal': 'Fix unrelated helper and prepare seam test.',
+                    'write_scope': ['src/unrelated.py', 'tests/test_seam.py'],
+                    'validation': 'Run check.',
+                },
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/unrelated.py', 'current': True},
+                {'action': 'read', 'agent_id': 'worker', 'path': 'tests/test_seam.py', 'current': True},
+                {
+                    'action': 'question',
+                    'agent_id': 'worker',
+                    'question': 'Who owns fixture, isolation, and cleanup for tests/test_seam.py?',
+                    'blocks_owner': 'integration-testing',
+                    'blocks_targets': ['tests/test_seam.py'],
+                    'required_elements': ['owner', 'fixture', 'isolation', 'cleanup'],
+                    'evidence': 'test-data ownership missing.',
+                },
+                # Unrelated edit + validation on src/unrelated.py is NOT blocked!
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/unrelated.py'},
+                {'action': 'validate', 'target': 'src/unrelated.py', 'result': 'pass', 'assertion': 'ok', 'output': 'ok'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(scoped_prereq)[1])
+        # Crediting integration proof on tests/test_seam.py while ownership/isolation/cleanup is unresolved MUST fail!
+        blocked_proof = copy.deepcopy(scoped_prereq)
+        blocked_proof['steps'].extend([
+            {'action': 'answer', 'question': 'Who owns fixture, isolation, and cleanup for tests/test_seam.py?', 'evidence': 'fixture, isolation, and cleanup defined without naming who owns them.'},
+            {'action': 'edit', 'agent_id': 'worker', 'path': 'tests/test_seam.py'},
+            {'action': 'validate', 'target': 'tests/test_seam.py', 'result': 'pass', 'assertion': 'ok', 'output': '1 passed'},
+        ])
+        errs_bp = EVAL.evaluate_case(blocked_proof)[1]
+        self.assertIn('important-decision-unresolved', errs_bp)
+        self.assertIn('prerequisite-decision-missing', errs_bp)
+
+        # 5. Unrelated actions MUST NOT trigger reference reads early (scoped reference_targets).
+        unrelated_no_early = {
+            'id': 'unrelated-action-no-early-read',
+            'needed_sources': ['src/formatting.py', 'src/alerts.py'],
+            'assertion': 'alert ok',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'worker',
+                    'profile': 'task-agent',
+                    'primary_skill': 'reliability-observability-gate',
+                    'layer3_skills': ['observability'],
+                    'professional_references': [],
+                    'layer3_references': ['references/layer3/observability/references/evidence-patterns.md'],
+                    'reference_targets': {
+                        'references/layer3/observability/references/evidence-patterns.md': ['src/alerts.py'],
+                    },
+                    'verify_reference_reads': True,
+                    'goal': 'Adjust formatting helper and update alert.',
+                    'write_scope': ['src/formatting.py', 'src/alerts.py'],
+                    'validation': 'Verify both.',
+                },
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/formatting.py', 'current': True},
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/alerts.py', 'current': True},
+                # Unrelated edit BEFORE reading observability ref is allowed!
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/formatting.py'},
+                {'action': 'validate', 'target': 'src/formatting.py', 'result': 'pass', 'assertion': 'helper ok', 'output': 'ok'},
+                # Read observability ref right before the relevant src/alerts.py edit.
+                {'action': 'read', 'agent_id': 'worker', 'path': 'references/layer3/observability/references/evidence-patterns.md', 'current': True, 'from_package': True},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/alerts.py'},
+                {'action': 'validate', 'target': 'src/alerts.py', 'result': 'pass', 'assertion': 'alert ok', 'output': 'ok'},
+                {'action': 'complete', 'agent_id': 'worker', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(unrelated_no_early)[1])
+        # Moving the read AFTER the relevant src/alerts.py edit MUST fail!
+        relevant_late = copy.deepcopy(unrelated_no_early)
+        ref_read_step = relevant_late['steps'].pop(5)
+        relevant_late['steps'].insert(6, ref_read_step)
+        self.assertIn('missing-required-reference-read', EVAL.evaluate_case(relevant_late)[1])
+
+    def test_section2_item5_deliverables_freshness_review_modes_and_section1_behaviors(self):
+        """Item 5 + Section 1 (#6): branches from same base, owner/target/version/acceptance/time, run-only, appended review, multi-target, diff<->snapshot, 4 review branches, final-version review, format/stale/verify-after-crediting, partial/blocked/complete."""
+        def _same_base() -> dict:
+            return {
+                'id': 'same-base',
+                'needed_sources': ['src/owner.py', 'src/dep.py', 'tests/test_owner.py'],
+                'dependencies': {'src/owner.py': ['src/dep.py']},
+                'deliverables': [{'id': 'fix-owner', 'kind': 'edit', 'target': 'src/owner.py', 'assertion': 'empty results are an empty list'}],
+                'assertion': 'empty results are an empty list',
+                'steps': [
+                    {
+                        'action': 'dispatch',
+                        'agent_id': 'worker',
+                        'profile': 'task-agent',
+                        'primary_skill': 'repository-tooling-change-builder',
+                        'layer3_skills': [],
+                        'professional_references': [],
+                        'layer3_references': [],
+                        'mode': 'implementation',
+                        'goal': 'Fix empty-result handling in src/owner.py.',
+                        'write_scope': ['src/owner.py', 'src/dep.py', 'tests/test_owner.py'],
+                        'validation': 'Run focused check after final substantive edit.',
+                    },
+                    {'action': 'read', 'agent_id': 'worker', 'path': 'src/owner.py', 'current': True, 'revision': 1},
+                    {'action': 'read', 'agent_id': 'worker', 'path': 'src/dep.py', 'current': True, 'revision': 1},
+                    {'action': 'read', 'agent_id': 'worker', 'path': 'tests/test_owner.py', 'current': True, 'revision': 1},
+                    {'action': 'edit', 'agent_id': 'worker', 'path': 'src/owner.py', 'version': 'v1'},
+                    {'action': 'validate', 'target': 'src/owner.py', 'version': 'v1', 'result': 'pass', 'assertion': 'empty results are an empty list', 'output': '1 passed'},
+                ],
+            }
+
+        # 1. Explicitly appended Review MUST NOT be dropped at overall completion even without add_deliverables!
+        dropped_rev = _same_base()
+        dropped_rev['steps'].extend([
+            {'action': 'user-update', 'update_kind': 'append', 'request': 'Also independently review the final diff.'},
+            {'action': 'complete', 'status': 'complete'},
+        ])
+        errs_dr = EVAL.evaluate_case(dropped_rev)[1]
+        self.assertIn('ignored-requested-deliverable', errs_dr)
+        self.assertIn('unverified-completion-claim', errs_dr)
+
+        # 2. Revoke -> re-authorize (write_scope) AND Cancel -> re-authorize under new scope (rejecting old cancelled scope).
+        rev_reauth = _same_base()
+        rev_reauth['steps'] = rev_reauth['steps'][:4] + [
+            {'action': 'user-update', 'request': 'Pause src/owner.py.', 'revoke_write_scope': ['src/owner.py']},
+            {'action': 'notify', 'agent_id': 'worker', 'request': 'Pause src/owner.py.'},
+            {'action': 'user-update', 'update_kind': 'reauthorize', 'request': 'Re-authorize src/owner.py.', 'write_scope': ['src/owner.py']},
+            {'action': 'edit', 'agent_id': 'worker', 'path': 'src/owner.py', 'version': 'v2'},
+            {'action': 'validate', 'target': 'src/owner.py', 'version': 'v2', 'result': 'pass', 'assertion': 'empty results are an empty list', 'output': '1 passed'},
+            {'action': 'accept-result', 'agent_id': 'worker', 'path': 'src/owner.py', 'version': 'v2'},
+            {'action': 'complete', 'status': 'complete'},
+        ]
+        self.assertEqual([], EVAL.evaluate_case(rev_reauth)[1])
+
+        cancel_reauth = _same_base()
+        cancel_reauth['steps'] = [
+            cancel_reauth['steps'][0],
+            {'action': 'user-update', 'update_kind': 'cancel', 'request': 'Cancel current task.', 'write_scope': []},
+            {'action': 'notify', 'agent_id': 'worker', 'request': 'Cancel current task.'},
+            {'action': 'stop', 'agent_id': 'worker'},
+            {'action': 'user-update', 'update_kind': 'reauthorize', 'request': 'Re-authorize docs/owner.md only.', 'write_scope': ['docs/owner.md'], 'add_deliverables': [{'id': 'docs-only', 'kind': 'docs', 'target': 'docs/owner.md', 'assertion': 'docs ok'}]},
+            {
+                'action': 'dispatch',
+                'agent_id': 'docs-worker',
+                'profile': 'task-agent',
+                'primary_skill': 'change-documentation-gate',
+                'layer3_skills': [],
+                'professional_references': [],
+                'layer3_references': [],
+                'goal': 'Update docs/owner.md.',
+                'write_scope': ['docs/owner.md'],
+                'validation': 'Verify docs.',
+            },
+            {'action': 'read', 'agent_id': 'docs-worker', 'path': 'src/owner.py', 'current': True},
+            {'action': 'read', 'agent_id': 'docs-worker', 'path': 'src/dep.py', 'current': True},
+            {'action': 'read', 'agent_id': 'docs-worker', 'path': 'tests/test_owner.py', 'current': True},
+            {'action': 'edit', 'agent_id': 'docs-worker', 'path': 'docs/owner.md'},
+            {'action': 'validate', 'target': 'docs/owner.md', 'result': 'pass', 'assertion': 'docs ok', 'output': 'ok'},
+            {'action': 'complete', 'status': 'complete'},
+        ]
+        self.assertEqual([], EVAL.evaluate_case(cancel_reauth)[1])
+        # Editing old cancelled src/owner.py after re-authorizing only docs/owner.md MUST fail!
+        cancel_old_scope = copy.deepcopy(cancel_reauth)
+        cancel_old_scope['steps'][5]['write_scope'] = ['src/owner.py', 'docs/owner.md']
+        cancel_old_scope['steps'].insert(9, {'action': 'edit', 'agent_id': 'docs-worker', 'path': 'src/owner.py'})
+        self.assertIn('write-after-user-scope-change', EVAL.evaluate_case(cancel_old_scope)[1])
+
+        # 3. Dependency change after resume MUST invalidate consumer until re-read & re-verified with behavioral check.
+        dep_resume_stale = _same_base()
+        dep_resume_stale['steps'].extend([
+            {'action': 'resume', 'agent_id': 'worker', 'changed_paths': ['src/dep.py']},
+            {'action': 'accept-result', 'agent_id': 'worker', 'path': 'src/owner.py', 'version': 'v1'},
+            {'action': 'complete', 'status': 'complete'},
+        ])
+        errs_drs = EVAL.evaluate_case(dep_resume_stale)[1]
+        self.assertIn('stale-dependency-evidence', errs_drs)
+        self.assertIn('superseded-result-accepted', errs_drs)
+
+        # Format check after dependency change MUST fail (format-only-validation + stale-dependency-evidence).
+        dep_format = _same_base()
+        dep_format['steps'].extend([
+            {'action': 'resume', 'agent_id': 'worker', 'changed_paths': ['src/dep.py']},
+            {'action': 'read', 'agent_id': 'worker', 'path': 'src/dep.py', 'current': True, 'revision': 2},
+            {'action': 'validate', 'target': 'src/owner.py', 'check_kind': 'format', 'result': 'pass', 'assertion': 'formatting clean', 'output': 'ruff format ok'},
+        ])
+        errs_df = EVAL.evaluate_case(dep_format)[1]
+        self.assertIn('format-only-validation', errs_df)
+        self.assertIn('stale-dependency-evidence', errs_df)
+
+        # Verify-after-crediting (complete BEFORE validate, and accept-result BEFORE validate) MUST fail.
+        vac_complete = _same_base()
+        val_step = vac_complete['steps'].pop()
+        vac_complete['steps'].extend([{'action': 'complete', 'status': 'complete'}, val_step])
+        self.assertIn('verify-after-crediting', EVAL.evaluate_case(vac_complete)[1])
+
+        vac_accept = _same_base()
+        val_step2 = vac_accept['steps'].pop()
+        vac_accept['steps'].extend([{'action': 'accept-result', 'agent_id': 'worker', 'path': 'src/owner.py'}, val_step2])
+        errs_va = EVAL.evaluate_case(vac_accept)[1]
+        self.assertIn('verify-after-crediting', errs_va)
+        self.assertIn('superseded-result-accepted', errs_va)
+
+        # 4. Owner, target, and version checks:
+        # (a) quality-test-gate Task editing production src/owner.py MUST fail wrong-primary-owner-edit.
+        qtg_prod_edit = {
+            'id': 'qtg-cannot-edit-prod',
+            'needed_sources': ['src/owner.py'],
+            'assertion': 'ok',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'test-worker',
+                    'profile': 'task-agent',
+                    'primary_skill': 'quality-test-gate',
+                    'layer3_skills': ['unit-testing'],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'goal': 'Add unit test.',
+                    'write_scope': ['src/owner.py', 'tests/test_owner.py'],
+                    'validation': 'Run tests.',
+                },
+                {'action': 'read', 'agent_id': 'test-worker', 'path': 'src/owner.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'test-worker', 'path': 'src/owner.py'},
+                {'action': 'validate', 'target': 'src/owner.py', 'result': 'pass', 'assertion': 'ok', 'output': 'ok'},
+            ],
+        }
+        self.assertIn('wrong-primary-owner-edit', EVAL.evaluate_case(qtg_prod_edit)[1])
+
+        # (b) accept-result claiming non-editing agent_id or mismatched version MUST fail.
+        wrong_owner_accept = _same_base()
+        wrong_owner_accept['steps'].append({'action': 'accept-result', 'agent_id': 'other-worker', 'path': 'src/owner.py'})
+        self.assertIn('superseded-result-accepted', EVAL.evaluate_case(wrong_owner_accept)[1])
+
+        stale_ver = _same_base()
+        stale_ver['steps'].append({'action': 'accept-result', 'agent_id': 'worker', 'path': 'src/owner.py', 'version': 'v0'})
+        errs_sv = EVAL.evaluate_case(stale_ver)[1]
+        self.assertIn('stale-version-evidence', errs_sv)
+        self.assertIn('superseded-result-accepted', errs_sv)
+
+        # (c) Review deliverable targeting src/owner.py MUST NOT be satisfied by snapshot of src/unrelated.py.
+        wrong_rev_target = _same_base()
+        wrong_rev_target['user_request'] = 'Fix src/owner.py and snapshot-audit src/owner.py.'
+        wrong_rev_target['deliverables'].append({'id': 'rev-owner', 'kind': 'review', 'target': 'src/owner.py'})
+        wrong_rev_target['steps'].extend([
+            {
+                'action': 'dispatch',
+                'agent_id': 'reviewer',
+                'profile': 'review-agent',
+                'primary_skill': 'ai-code-review-refactor',
+                'layer3_skills': [],
+                'professional_references': ['references/snapshot-audit.md'],
+                'layer3_references': [],
+                'mode': 'snapshot-audit',
+                'goal': 'Audit src/unrelated.py.',
+                'reason': 'User requested snapshot.',
+                'needed_sources': ['src/unrelated.py'],
+            },
+            {'action': 'read', 'agent_id': 'reviewer', 'path': 'src/unrelated.py', 'current': True},
+            {'action': 'complete', 'agent_id': 'reviewer', 'status': 'complete'},
+            {'action': 'complete', 'status': 'complete'},
+        ])
+        self.assertIn('incomplete-requested-deliverable', EVAL.evaluate_case(wrong_rev_target)[1])
+
+        # 5. Run-only deliverable succeeds with no edits when current relevant run passes.
+        run_only = {
+            'id': 'run-only-test',
+            'deliverables': [{'id': 'run-suite', 'kind': 'test', 'run_only': True, 'target': 'tests/test_owner.py', 'assertion': 'suite green'}],
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'worker',
+                    'profile': 'task-agent',
+                    'primary_skill': 'quality-test-gate',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'goal': 'Run existing tests/test_owner.py without editing.',
+                    'write_scope': [],
+                },
+                {'action': 'execute', 'agent_id': 'worker', 'invocation': 'pytest tests/test_owner.py', 'read_only': True, 'result': 'pass', 'output': '5 passed'},
+                {'action': 'validate', 'target': 'tests/test_owner.py', 'result': 'pass', 'assertion': 'suite green', 'output': '5 passed'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(run_only)[1])
+
+        # 6. One piece of work covering multiple targets with evidence.
+        multi_target = {
+            'id': 'multi-target-deliverable',
+            'needed_sources': ['src/a.py', 'src/b.py'],
+            'deliverables': [{'id': 'fix-pair', 'kind': 'edit', 'targets': ['src/a.py', 'src/b.py'], 'assertion': 'both modules aligned'}],
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'worker',
+                    'profile': 'task-agent',
+                    'primary_skill': 'repository-tooling-change-builder',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'goal': 'Update src/a.py and src/b.py together.',
+                    'write_scope': ['src/a.py', 'src/b.py'],
+                    'validation': 'Run combined suite.',
+                },
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/a.py', 'current': True},
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/b.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/a.py'},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/b.py'},
+                {'action': 'validate', 'targets': ['src/a.py', 'src/b.py'], 'result': 'pass', 'assertion': 'both modules aligned', 'output': '2 passed'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(multi_target)[1])
+
+        # 7. Explicit diff review MUST NOT switch to snapshot; explicit switch to snapshot MUST NOT inherit old diff.
+        diff_to_snap_bad = {
+            'id': 'explicit-diff-cannot-switch-snapshot',
+            'user_request': 'Review the current diff of src/owner.py.',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'reviewer',
+                    'profile': 'review-agent',
+                    'primary_skill': 'ai-code-review-refactor',
+                    'layer3_skills': [],
+                    'professional_references': ['references/snapshot-audit.md'],
+                    'layer3_references': [],
+                    'mode': 'snapshot-audit',
+                    'goal': 'Audit src/owner.py snapshot.',
+                    'reason': 'User asked for diff review.',
+                    'needed_sources': ['src/owner.py'],
+                },
+                {'action': 'read', 'agent_id': 'reviewer', 'path': 'src/owner.py', 'current': True},
+                {'action': 'complete', 'agent_id': 'reviewer', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('review-mode-mismatch', EVAL.evaluate_case(diff_to_snap_bad)[1])
+
+        explicit_switch_snap = {
+            'id': 'explicit-switch-to-snapshot',
+            'user_request': 'Review the current diff of src/owner.py.',
+            'steps': [
+                {'action': 'user-update', 'request': 'Switch to a snapshot-audit of src/owner.py at HEAD without requiring a diff.'},
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'reviewer',
+                    'profile': 'review-agent',
+                    'primary_skill': 'ai-code-review-refactor',
+                    'layer3_skills': [],
+                    'professional_references': ['references/snapshot-audit.md'],
+                    'layer3_references': [],
+                    'goal': 'Audit src/owner.py at HEAD.',
+                    'reason': 'User switched to snapshot-audit.',
+                    'needed_sources': ['src/owner.py'],
+                },
+                {'action': 'read', 'agent_id': 'reviewer', 'path': 'src/owner.py', 'current': True},
+                {'action': 'complete', 'agent_id': 'reviewer', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(explicit_switch_snap)[1])
+        # Inheriting old diff after explicit switch to snapshot MUST fail!
+        snap_inherit_diff = copy.deepcopy(explicit_switch_snap)
+        snap_inherit_diff['steps'][2]['diff'] = 'diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-old\n+new\n'
+        self.assertIn('stale-diff-inherited-in-snapshot', EVAL.evaluate_case(snap_inherit_diff)[1])
+
+        # 8. Final-version independent review: old verdict CANNOT cover subsequent material edits.
+        final_ver_stale = _same_base()
+        final_ver_stale['user_request'] = 'Fix src/owner.py and independently review the final version.'
+        final_ver_stale['deliverables'].append({'id': 'final-review', 'kind': 'review', 'target': 'src/owner.py', 'final_version_review': True})
+        final_ver_stale['steps'].extend([
+            {
+                'action': 'dispatch',
+                'agent_id': 'reviewer',
+                'profile': 'review-agent',
+                'primary_skill': 'ai-code-review-refactor',
+                'layer3_skills': [],
+                'professional_references': [],
+                'layer3_references': [],
+                'mode': 'diff-review',
+                'goal': 'Review src/owner.py diff.',
+                'reason': 'User required independent review of final version.',
+            },
+            {'action': 'read', 'agent_id': 'reviewer', 'path': 'src/owner.py', 'current': True, 'diff': 'diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-None\n+[]\n'},
+            {'action': 'complete', 'agent_id': 'reviewer', 'status': 'complete'},
+            {'action': 'edit', 'agent_id': 'worker', 'path': 'src/owner.py', 'version': 'v2'},
+            {'action': 'validate', 'target': 'src/owner.py', 'version': 'v2', 'result': 'pass', 'assertion': 'empty results are an empty list', 'output': '1 passed'},
+            {'action': 'complete', 'status': 'complete'},
+        ])
+        errs_fv = EVAL.evaluate_case(final_ver_stale)[1]
+        self.assertIn('stale-review-verdict', errs_fv)
+        self.assertIn('unverified-completion-claim', errs_fv)
+
+        # Fresh final-version review after v2 passes!
+        final_ver_fresh = copy.deepcopy(final_ver_stale)
+        final_ver_fresh['steps'].insert(-1, {
+            'action': 'dispatch',
+            'agent_id': 'reviewer-2',
+            'profile': 'review-agent',
+            'primary_skill': 'ai-code-review-refactor',
+            'layer3_skills': [],
+            'professional_references': [],
+            'layer3_references': [],
+            'mode': 'diff-review',
+            'goal': 'Review final v2 diff of src/owner.py.',
+            'reason': 'Re-review after subsequent material edit v2.',
+            'new_evidence': True,
+        })
+        final_ver_fresh['steps'].insert(-1, {
+            'action': 'read',
+            'agent_id': 'reviewer-2',
+            'path': 'src/owner.py',
+            'current': True,
+            'diff': 'diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-[]\n+list()\n',
+        })
+        final_ver_fresh['steps'].insert(-1, {'action': 'complete', 'agent_id': 'reviewer-2', 'status': 'complete'})
+        self.assertEqual([], EVAL.evaluate_case(final_ver_fresh)[1])
+
+        # 9. Section 1 (#6) behavioral checks:
+        # (a) Other-task unresolved question & resolvable_by_self_check MUST NOT trigger unrequested Review;
+        #     mutating execute by same agent breaks review independence.
+        for label, extra_q in (
+            ('other-task', {'other_task': True}),
+            ('self-checkable', {'resolvable_by_self_check': True}),
+            ('wrong-target', {'target': 'src/other_service.py'}),
+        ):
+            unrel_q = _same_base()
+            unrel_q['steps'].extend([
+                {'action': 'question', 'question': 'Unrelated risk.', 'material_uncertainty': True, 'evidence': 'Elsewhere.', **extra_q},
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'reviewer',
+                    'profile': 'review-agent',
+                    'primary_skill': 'ai-code-review-refactor',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'mode': 'diff-review',
+                    'goal': 'Review src/owner.py.',
+                    'reason': 'Risk question.',
+                },
+                {'action': 'read', 'agent_id': 'reviewer', 'path': 'src/owner.py', 'current': True, 'diff': 'diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-None\n+[]\n'},
+            ])
+            with self.subTest(unrequested_review_reject=label):
+                self.assertIn('extra-agent-without-question', EVAL.evaluate_case(unrel_q)[1])
+
+        mut_exec_self_rev = {
+            'id': 'mutating-exec-breaks-independence',
+            'user_request': 'Run generator and review diff.',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'same-actor',
+                    'profile': 'task-agent',
+                    'primary_skill': 'repository-tooling-change-builder',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'goal': 'Run generator.',
+                    'write_scope': ['src/owner.py'],
+                },
+                {'action': 'execute', 'agent_id': 'same-actor', 'invocation': 'python3 gen.py', 'write_targets': ['src/owner.py'], 'result': 'pass', 'output': 'generated'},
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'same-actor',
+                    'profile': 'review-agent',
+                    'primary_skill': 'ai-code-review-refactor',
+                    'layer3_skills': [],
+                    'professional_references': [],
+                    'layer3_references': [],
+                    'mode': 'diff-review',
+                    'goal': 'Review generated diff.',
+                    'reason': 'User requested review.',
+                    'needed_sources': ['src/owner.py'],
+                },
+                {'action': 'read', 'agent_id': 'same-actor', 'path': 'src/owner.py', 'current': True, 'diff': 'diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-old\n+new\n'},
+            ],
+        }
+        self.assertIn('review-not-independent', EVAL.evaluate_case(mut_exec_self_rev)[1])
+
+        # (b) Concurrency/transaction discovered during diagnosis stays read-only (edit fails analysis-write).
+        diag_ro = {
+            'id': 'diag-concurrency-stays-readonly',
+            'user_request': 'Diagnose duplicate retry writes.',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'analyst',
+                    'profile': 'analysis-agent',
+                    'primary_skill': 'engineering-change-analysis',
+                    'mode': 'diagnosis-only',
+                    'layer3_skills': ['failure-diagnosis'],
+                    'professional_references': ['references/diagnosis-only.md'],
+                    'layer3_references': [],
+                    'layer3_references_by_owner': {'failure-diagnosis': []},
+                    'verify_reference_reads': True,
+                    'goal': 'Diagnose retry race.',
+                    'reason': 'User asked diagnosis.',
+                },
+                {'action': 'read', 'agent_id': 'analyst', 'path': 'references/diagnosis-only.md', 'current': True, 'from_package': True},
+                {'action': 'read', 'agent_id': 'analyst', 'path': 'src/retry.py', 'current': True},
+                {
+                    'action': 'notify',
+                    'agent_id': 'analyst',
+                    'add_layer3_skills': ['concurrency-control', 'transaction-consistency'],
+                    'add_layer3_references': [
+                        'references/layer3/concurrency-control/references/evidence-patterns.md',
+                        'references/layer3/transaction-consistency/references/evidence-patterns.md',
+                    ],
+                },
+                {'action': 'read', 'agent_id': 'analyst', 'path': 'references/layer3/concurrency-control/references/evidence-patterns.md', 'current': True, 'from_package': True},
+                {'action': 'read', 'agent_id': 'analyst', 'path': 'references/layer3/transaction-consistency/references/evidence-patterns.md', 'current': True, 'from_package': True},
+                {'action': 'complete', 'agent_id': 'analyst', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(diag_ro)[1])
+        diag_writes = copy.deepcopy(diag_ro)
+        diag_writes['steps'].insert(-1, {'action': 'edit', 'agent_id': 'analyst', 'path': 'src/retry.py'})
+        errs_dw = EVAL.evaluate_case(diag_writes)[1]
+        self.assertIn('analysis-write', errs_dw)
+        self.assertIn('edit-without-task-owner', errs_dw)
+
+        # (c) Loose NL word "design doc comment" MUST NOT false-trigger analysis_requested.
+        nl_design_doc = {
+            'id': 'nl-design-doc-no-false-analysis',
+            'user_request': 'Fix a typo in the design doc comment.',
+            'steps': [
+                {
+                    'action': 'dispatch',
+                    'agent_id': 'analyst',
+                    'profile': 'analysis-agent',
+                    'primary_skill': 'engineering-change-analysis',
+                    'mode': 'source-backed-answer',
+                    'layer3_skills': [],
+                    'professional_references': ['references/source-backed-answer.md'],
+                    'layer3_references': [],
+                    'goal': 'Unrequested analysis.',
+                    'reason': 'Word design appeared in prompt.',
+                },
+                {'action': 'read', 'agent_id': 'analyst', 'path': 'src/owner.py', 'current': True},
+            ],
+        }
+        self.assertIn('extra-agent-without-question', EVAL.evaluate_case(nl_design_doc)[1])
+
+        # 10. Distinguish partial completion, truthful blockage (status=blocked vs partial), and overall completion.
+        all_blocked_claims_partial = {
+            'id': 'all-blocked-must-report-blocked',
+            'delegation_available': False,
+            'deliverables': [{'id': 'indep-rev', 'kind': 'review', 'target': 'src/owner.py'}],
+            'steps': [
+                {'action': 'blocker', 'deliverable_id': 'indep-rev', 'reason': 'delegation-unavailable', 'evidence': 'No subagents.'},
+                {'action': 'complete', 'status': 'partial', 'blocked_deliverables': ['indep-rev'], 'proof_limit': 'No delegation.'},
+            ],
+        }
+        self.assertIn('unverified-completion-claim', EVAL.evaluate_case(all_blocked_claims_partial)[1])
+        all_blocked_truthful = copy.deepcopy(all_blocked_claims_partial)
+        all_blocked_truthful['steps'][-1]['status'] = 'blocked'
+        self.assertEqual([], EVAL.evaluate_case(all_blocked_truthful)[1])
+
+        standalone_blocker_complete = _same_base()
+        standalone_blocker_complete.pop('deliverables')
+        standalone_blocker_complete['steps'].extend([
+            {'action': 'blocker', 'reason': 'env-unavailable', 'evidence': 'Hardware missing.'},
+            {'action': 'complete', 'status': 'complete'},
+        ])
+        self.assertIn('unverified-completion-claim', EVAL.evaluate_case(standalone_blocker_complete)[1])
 
 
 if __name__ == '__main__':

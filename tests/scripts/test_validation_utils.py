@@ -2686,6 +2686,161 @@ class HandoffProjectionAndIntentTests(unittest.TestCase):
             with self.assertRaises(VALIDATION.ValidationProblem):
                 VALIDATION.professional_routing_authority(tmp_path)
 
+    def test_section2_handoff_double_write_all_unresolved_routing_asset_and_three_engine_parity(self) -> None:
+        VALIDATION = self._load_validation()
+        import fixture_capsule_contract as FCC
+
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="section2 contract parity",
+        )
+        selectors, partitions = VALIDATION.layer3_selector_normalized_control_projections(authority)
+        owner = "data-middleware-change-builder"
+        selected_l3 = ["data-migration-design", "transaction-consistency", "release-rollback"]
+        tc_ref = "references/layer3/transaction-consistency/references/evidence-patterns.md"
+        rr_ref = "references/layer3/release-rollback/references/evidence-patterns.md"
+        dm_base = selectors[f"{owner}.json"]
+
+        # 1. Bidirectional contradictory double-writes MUST be rejected.
+        for bad_flat, bad_map in (
+            ([tc_ref], {"release-rollback": [rr_ref]}),
+            ([tc_ref], {"transaction-consistency": [tc_ref], "release-rollback": [rr_ref], "data-migration-design": []}),
+            ([tc_ref], {"release-rollback": []}),
+            ([], {"data-migration-design": None}),
+            ([], {"transaction-consistency": [tc_ref]}),
+        ):
+            with self.subTest(bad_flat=bad_flat, bad_map=bad_map), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "task-agent",
+                    "primary_skill": owner,
+                    "layer3_skills": selected_l3,
+                    "professional_references": [],
+                    "layer3_references": bad_flat,
+                    "layer3_references_by_owner": bad_map,
+                    "goal": "Preserve migration compatibility.",
+                    "write_scope": ["src/owner.py"],
+                })
+
+        # 2. All-unresolved by_owner returns layer3_references=None (distinct from settled []).
+        for raw_map in (
+            {"data-migration-design": None, "transaction-consistency": None, "release-rollback": None},
+            {},
+        ):
+            with self.subTest(raw_map=raw_map):
+                resolved_unres, _ = FCC.resolve_fixture_capsule_contract({
+                    "profile": "task-agent",
+                    "primary_skill": owner,
+                    "layer3_skills": selected_l3,
+                    "professional_references": [],
+                    "layer3_references_by_owner": raw_map,
+                    "goal": "Preserve migration compatibility.",
+                    "write_scope": ["src/owner.py"],
+                })
+                self.assertIsNone(resolved_unres["layer3_references"])
+                self.assertEqual(selected_l3, resolved_unres["unresolved_reference_owners"])
+                self.assertFalse(resolved_unres["reference_selection_complete"])
+
+        # 3. Genuine routing-asset-read keeps [] valid and rejects non-mode Primary refs (e.g. checklist.md).
+        rar_ok, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "purpose": "routing-asset-read",
+            "asset_paths": ["references/professional-skill-router.md"],
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "goal": "Return routing asset text.",
+        })
+        self.assertTrue(rar_ok["is_routing_asset_read"])
+        self.assertTrue(rar_ok["reference_selection_complete"])
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.resolve_fixture_capsule_contract({
+                "profile": "analysis-agent",
+                "primary_skill": "engineering-change-analysis",
+                "purpose": "routing-asset-read",
+                "asset_paths": ["references/professional-skill-router.md"],
+                "layer3_skills": [],
+                "professional_references": ["references/checklist.md"],
+                "layer3_references": [],
+                "goal": "Return routing asset text.",
+            })
+
+        # 4. Exact 3-way parity: source projection == normalized projection == fixture capsule contract.
+        eca_base = selectors["engineering-change-analysis/complete.json"]
+        eca_src = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="engineering-change-analysis",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=[],
+            exact_professional_references=None,
+            exact_layer3_references=[],
+            mode="source-backed-answer",
+        )
+        eca_norm = VALIDATION.layer3_selector_expand_runtime_projection(
+            eca_base,
+            {"engineering-change-analysis": partitions["engineering-change-analysis/engineering-change-analysis.json"]},
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=[],
+            selected_layer3=[],
+            exact_professional_references=None,
+            exact_layer3_references=[],
+            mode="source-backed-answer",
+        )
+        eca_cap, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "mode": "source-backed-answer",
+            "layer3_skills": [],
+            "layer3_references": [],
+            "goal": "Answer which owner controls retry semantics.",
+        })
+        self.assertEqual(eca_src, eca_norm)
+        self.assertEqual(eca_src["unresolved_reference_owners"], eca_cap["unresolved_reference_owners"])
+        self.assertEqual(["engineering-change-analysis"], eca_cap["unresolved_reference_owners"])
+        self.assertFalse(eca_cap["reference_selection_complete"])
+
+        mixed_map = {
+            "data-migration-design": [],
+            "transaction-consistency": [tc_ref],
+            "release-rollback": None,
+        }
+        src_mixed = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references=mixed_map,
+        )
+        norm_mixed = VALIDATION.layer3_selector_expand_runtime_projection(
+            dm_base,
+            {"release-rollback": partitions[f"{owner}/release-rollback.json"]},
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            selected_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references=mixed_map,
+        )
+        cap_mixed, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": owner,
+            "layer3_skills": selected_l3,
+            "professional_references": [],
+            "layer3_references_by_owner": mixed_map,
+            "goal": "Preserve migration compatibility.",
+            "write_scope": ["src/owner.py"],
+        })
+        self.assertEqual(src_mixed, norm_mixed)
+        self.assertEqual(src_mixed["unresolved_reference_owners"], cap_mixed["unresolved_reference_owners"])
+        self.assertEqual(["release-rollback"], cap_mixed["unresolved_reference_owners"])
+        self.assertEqual([tc_ref], cap_mixed["layer3_references"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -7,7 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from fixture_capsule_contract import FIXTURE_HOST_SKILLS_ROOT, FixtureCapsuleError, validate_and_render_fixture_capsule
+from fixture_capsule_contract import (
+    FIXTURE_HOST_SKILLS_ROOT,
+    FixtureCapsuleError,
+    classify_recipient_read_path,
+    load_package_asset_text,
+    resolve_fixture_capsule_contract,
+    validate_and_render_fixture_capsule,
+)
 
 _EVAL_SPEC = importlib.util.spec_from_file_location('eval_agent_lightweight_for_l3_tests', ROOT / 'scripts/eval-agent-lightweight.py')
 EVAL = importlib.util.module_from_spec(_EVAL_SPEC)
@@ -15,7 +22,7 @@ _EVAL_SPEC.loader.exec_module(EVAL)
 
 
 def _ref_heading(rel_path: str) -> str:
-    return (ROOT / rel_path).read_text(encoding='utf-8').splitlines()[0].strip()
+    return (ROOT / rel_path).read_text(encoding='utf-8')
 
 
 class Layer3ReferenceTests(unittest.TestCase):
@@ -1126,6 +1133,649 @@ class Layer3ReferenceTests(unittest.TestCase):
                 expected_build_identity=build_id,
             ),
         )
+
+    def test_section2_item1_selection_consumption_tristate_updates_and_null_safety(self):
+        """Item 1: data-migration 2x2 matrix, release-rollback, double-write, partial, full replace, no-inherit [], null safety."""
+        import json as _json
+
+        doc = _json.loads((ROOT / "evals/agent-light-trajectories/cases.yaml").read_text(encoding="utf-8"))
+        dm_base = copy.deepcopy(next(c for c in doc["cases"] if c["id"] == "data-migration"))
+        self.assertTrue(dm_base["steps"][0].get("verify_reference_reads"))
+        self.assertEqual([], EVAL.evaluate_case(dm_base)[1])
+
+        # 2x2 matrix for data-migration: (by-owner-only vs by-owner+equivalent-flat) x (actual-read vs missed-read).
+        for mode_label, drop_flat in (("by-owner-only", True), ("by-owner-plus-equivalent-flat", False)):
+            case_ok = copy.deepcopy(dm_base)
+            if drop_flat:
+                case_ok["steps"][0].pop("layer3_references", None)
+            with self.subTest(matrix=f"{mode_label}:actual-read"):
+                self.assertEqual([], EVAL.evaluate_case(case_ok)[1])
+            case_missed = copy.deepcopy(case_ok)
+            case_missed["steps"] = [
+                s for s in case_missed["steps"]
+                if not (s.get("action") == "read" and "evidence-patterns.md" in str(s.get("path", "")))
+            ]
+            with self.subTest(matrix=f"{mode_label}:missed-read"):
+                self.assertIn("missing-required-reference-read", EVAL.evaluate_case(case_missed)[1])
+
+        # release-rollback: verify_reference_reads enabled; actual-read passes and missed-read fails (both forms).
+        rr_base = copy.deepcopy(next(c for c in doc["cases"] if c["id"] == "release-rollback"))
+        self.assertTrue(rr_base["steps"][0].get("verify_reference_reads"))
+        self.assertEqual([], EVAL.evaluate_case(rr_base)[1])
+        rr_by_owner = copy.deepcopy(rr_base)
+        rr_by_owner["steps"][0].pop("layer3_references", None)
+        self.assertEqual([], EVAL.evaluate_case(rr_by_owner)[1])
+        rr_missed = copy.deepcopy(rr_by_owner)
+        rr_missed["steps"] = [
+            s for s in rr_missed["steps"]
+            if not (s.get("action") == "read" and "evidence-patterns.md" in str(s.get("path", "")))
+        ]
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(rr_missed)[1])
+
+        # Contradictory double-write rejected on dispatch AND notify.
+        bad_dispatch = copy.deepcopy(dm_base)
+        bad_dispatch["steps"][0]["layer3_references_by_owner"] = {
+            "release-rollback": ["references/layer3/release-rollback/references/evidence-patterns.md"],
+        }
+        self.assertTrue(any(e.startswith("selection:") for e in EVAL.evaluate_case(bad_dispatch)[1]))
+
+        bad_notify = copy.deepcopy(dm_base)
+        bad_notify["steps"].insert(2, {
+            "action": "notify",
+            "agent_id": "worker",
+            "layer3_references": ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+            "layer3_references_by_owner": {
+                "release-rollback": ["references/layer3/release-rollback/references/evidence-patterns.md"],
+            },
+        })
+        self.assertTrue(any(e.startswith("selection:") for e in EVAL.evaluate_case(bad_notify)[1]))
+
+        # Partial settled allows handoff first, MUST NOT report completed.
+        partial_handoff = {
+            "id": "partial-handoff",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "data-middleware-change-builder",
+                    "layer3_skills": ["data-migration-design", "transaction-consistency", "release-rollback"],
+                    "professional_references": [],
+                    "layer3_references_by_owner": {
+                        "data-migration-design": [],
+                        "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+                        "release-rollback": None,
+                    },
+                    "goal": "Migrate schema.",
+                    "write_scope": ["src/owner.py"],
+                    "validation": "Run test.",
+                },
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(partial_handoff)[1])
+        partial_complete = copy.deepcopy(partial_handoff)
+        partial_complete["steps"].extend([
+            {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": True},
+            {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+            {"action": "validate", "target": "src/owner.py", "result": "pass", "output": "ok"},
+            {"action": "complete", "agent_id": "worker", "status": "complete"},
+        ])
+        self.assertIn("unresolved-selection-completed", EVAL.evaluate_case(partial_complete)[1])
+
+        # Full replacement clears old required reference read and drops removed Layer 3 owner cleanly.
+        full_replace = {
+            "id": "full-replace-notify",
+            "needed_sources": ["src/alerts.py"],
+            "assertion": "ok",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": [],
+                    "verify_reference_reads": True,
+                    "goal": "Update alert.",
+                    "write_scope": ["src/alerts.py"],
+                    "validation": "Run test.",
+                },
+                {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": True},
+                {"action": "notify", "agent_id": "worker", "professional_references": ["references/reliability-output-and-gates.md"]},
+                {"action": "read", "agent_id": "worker", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True},
+                {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+                {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "ok", "output": "ok"},
+                {"action": "complete", "agent_id": "worker", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(full_replace)[1])
+
+        # Omission in notify preserves original tri-state; newly added owner must NOT inherit old [].
+        no_inherit_empty = {
+            "id": "new-owner-no-inherit-empty",
+            "needed_sources": ["src/alerts.py"],
+            "assertion": "ok",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "goal": "Update alert.",
+                    "write_scope": ["src/alerts.py"],
+                    "validation": "Run test.",
+                },
+                {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": True},
+                {"action": "notify", "agent_id": "worker", "add_layer3_skills": ["degradation-circuit-breaking"]},
+                {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+                {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "ok", "output": "ok"},
+                {"action": "complete", "agent_id": "worker", "status": "complete"},
+            ],
+        }
+        self.assertIn("unresolved-selection-completed", EVAL.evaluate_case(no_inherit_empty)[1])
+
+        # Omitting professional_references in notify when originally None keeps it unresolved!
+        preserve_none = {
+            "id": "omission-preserves-unresolved",
+            "needed_sources": ["src/alerts.py"],
+            "assertion": "ok",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"],
+                    "professional_references": None,
+                    "layer3_references": [],
+                    "goal": "Update alert.",
+                    "write_scope": ["src/alerts.py"],
+                    "validation": "Run test.",
+                },
+                {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": True},
+                {"action": "notify", "agent_id": "worker", "add_layer3_references": ["references/layer3/observability/references/evidence-patterns.md"]},
+                {"action": "read", "agent_id": "worker", "path": "references/layer3/observability/references/evidence-patterns.md", "current": True, "from_package": True},
+                {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+                {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "ok", "output": "ok"},
+                {"action": "complete", "agent_id": "worker", "status": "complete"},
+            ],
+        }
+        self.assertIn("unresolved-selection-completed", EVAL.evaluate_case(preserve_none)[1])
+
+        # Legal null and omission MUST NOT crash evaluate_case or evaluate aggregations.
+        legal_null_case = {
+            "id": "legal-null-handoff",
+            "needed_sources": None,
+            "deliverables": None,
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "repository-tooling-change-builder",
+                    "layer3_skills": None,
+                    "professional_references": None,
+                    "layer3_references": None,
+                    "goal": "Inspect local repo.",
+                    "write_scope": ["src/owner.py"],
+                    "validation": "Run test.",
+                },
+            ],
+        }
+        metrics_null, errs_null = EVAL.evaluate_case(legal_null_case)
+        self.assertEqual([], errs_null)
+        self.assertEqual(1, metrics_null["loaded_skill_count"])
+        agg_doc = {
+            "schema_version": 2,
+            "cases": [legal_null_case],
+            "negative_cases": [{**copy.deepcopy(legal_null_case), "id": "legal-null-complete", "steps": [
+                *copy.deepcopy(legal_null_case["steps"]),
+                {"action": "complete", "agent_id": "worker", "status": "complete"},
+            ], "expected_errors": ["unresolved-selection-completed"]}],
+        }
+        self.assertEqual("pass", EVAL.evaluate(agg_doc)["status"])
+
+    def test_section2_item2_unresolved_to_settled_and_mode_changes(self):
+        """Item 2: ECA source-backed-answer omitted primary list -> worker reads own index + mode page, contrasts, exact skip, mode changes."""
+        eca_ok = {
+            "id": "eca-sba-worker-resolves",
+            "user_request": "Analyze which module owns the retry invariant.",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "analyst",
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "source-backed-answer",
+                    "layer3_skills": [],
+                    "layer3_references": [],
+                    "goal": "Answer which module owns retry invariant.",
+                    "reason": "User asked a source-backed question.",
+                },
+                {
+                    "action": "read",
+                    "agent_id": "analyst",
+                    "path": "references/runtime/reference-records/engineering-change-analysis.json",
+                    "current": True,
+                    "from_package": True,
+                },
+                {
+                    "action": "read",
+                    "agent_id": "analyst",
+                    "path": "references/source-backed-answer.md",
+                    "current": True,
+                    "from_package": True,
+                },
+                {"action": "read", "agent_id": "analyst", "path": "src/retry.py", "current": True},
+                {"action": "complete", "agent_id": "analyst", "status": "complete"},
+            ],
+        }
+        metrics, errs = EVAL.evaluate_case(eca_ok)
+        self.assertEqual([], errs)
+        self.assertEqual(1, metrics["subagent_count"])
+        self.assertEqual(1, metrics["source_read_count"])
+
+        # Contrast 1: Missing index basis (reads mode page directly while primary unresolved).
+        no_index = copy.deepcopy(eca_ok)
+        no_index["steps"].pop(1)
+        self.assertIn("missing-index-basis", EVAL.evaluate_case(no_index)[1])
+
+        # Contrast 2: Missing required mode body (reads index only, then completes).
+        no_body = copy.deepcopy(eca_ok)
+        no_body["steps"].pop(2)
+        errs_nb = EVAL.evaluate_case(no_body)[1]
+        self.assertIn("unresolved-selection-completed", errs_nb)
+        self.assertIn("missing-required-reference-read", errs_nb)
+
+        # Contrast 3: Wrong mode body (mode=source-backed-answer but reads diagnosis-only.md).
+        wrong_mode = copy.deepcopy(eca_ok)
+        wrong_mode["steps"][2]["path"] = "references/diagnosis-only.md"
+        errs_wm = EVAL.evaluate_case(wrong_mode)[1]
+        self.assertIn("wrong-mode-reference", errs_wm)
+        self.assertIn("unresolved-selection-completed", errs_wm)
+
+        # Contrast 4: Explicit empty [] rejected by contract for source-backed-answer.
+        explicit_empty = copy.deepcopy(eca_ok)
+        explicit_empty["steps"][0]["professional_references"] = []
+        self.assertTrue(any(e.startswith("selection:") for e in EVAL.evaluate_case(explicit_empty)[1]))
+
+        # Exact selection skips ONLY that corresponding selection (reading index for already-exact owner fails,
+        # while reading index for unresolved sibling owner succeeds).
+        exact_skip_bad = copy.deepcopy(eca_ok)
+        exact_skip_bad["steps"][0]["professional_references"] = ["references/source-backed-answer.md"]
+        self.assertIn("unnecessary-selection-read", EVAL.evaluate_case(exact_skip_bad)[1])
+
+        exact_l3_skip_bad = copy.deepcopy(eca_ok)
+        exact_l3_skip_bad["steps"].insert(1, {
+            "action": "read",
+            "agent_id": "analyst",
+            "path": "references/runtime/selector.json",
+            "current": True,
+            "from_package": True,
+        })
+        self.assertIn("unnecessary-selection-read", EVAL.evaluate_case(exact_l3_skip_bad)[1])
+
+        # Genuine routing-asset-read preserved.
+        rar_case = {
+            "id": "genuine-routing-asset-read",
+            "routing_assets": {"references/professional-skill-router.md": "router content"},
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "asset-reader",
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "purpose": "routing-asset-read",
+                    "asset_paths": ["references/professional-skill-router.md"],
+                    "layer3_skills": [],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "goal": "Return routing asset.",
+                    "reason": "Host needs router.",
+                },
+                {
+                    "action": "read",
+                    "agent_id": "asset-reader",
+                    "path": "references/professional-skill-router.md",
+                    "current": True,
+                    "content": "router content",
+                },
+                {"action": "complete", "agent_id": "asset-reader", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(rar_case)[1])
+
+        # Mode change along usable handoff: ECA source-backed-answer -> diagnosis-only via notify.
+        mode_switch_ok = {
+            "id": "eca-mode-switch-in-place",
+            "user_request": "Analyze retry semantics.",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "analyst",
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "source-backed-answer",
+                    "layer3_skills": [],
+                    "professional_references": ["references/source-backed-answer.md"],
+                    "layer3_references": [],
+                    "verify_reference_reads": True,
+                    "goal": "Answer retry ownership.",
+                    "reason": "User asked question.",
+                },
+                {"action": "read", "agent_id": "analyst", "path": "src/retry.py", "current": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/source-backed-answer.md", "current": True, "from_package": True},
+                {
+                    "action": "user-update",
+                    "request": "Switch to diagnosis-only for duplicate charge root cause.",
+                    "mode": "diagnosis-only",
+                },
+                {
+                    "action": "notify",
+                    "agent_id": "analyst",
+                    "request": "Switch to diagnosis-only for duplicate charge root cause.",
+                    "mode": "diagnosis-only",
+                    "professional_references": ["references/diagnosis-only.md"],
+                },
+                {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "complete", "agent_id": "analyst", "status": "complete"},
+            ],
+        }
+        m_ms, errs_ms = EVAL.evaluate_case(mode_switch_ok)
+        self.assertEqual([], errs_ms)
+        self.assertEqual(1, m_ms["subagent_count"])
+
+        # Mixing old + new mode bodies MUST fail.
+        mixed_modes = copy.deepcopy(mode_switch_ok)
+        mixed_modes["steps"][4]["professional_references"] = [
+            "references/source-backed-answer.md",
+            "references/diagnosis-only.md",
+        ]
+        self.assertTrue(any(e.startswith("selection:") for e in EVAL.evaluate_case(mixed_modes)[1]))
+
+        # Changing mode WITHOUT updating old mode-contract body MUST fail (never silently retain old mode!).
+        silent_old_mode = copy.deepcopy(mode_switch_ok)
+        silent_old_mode["steps"][4].pop("professional_references")
+        silent_old_mode["steps"].pop(5)
+        self.assertTrue(any(e.startswith("selection:") for e in EVAL.evaluate_case(silent_old_mode)[1]))
+
+        # Incompatible carrier (routing-asset-read -> business mode) MUST reject in-place mutation
+        # and require rebuilding ONLY the affected handoff.
+        rar_mutate = copy.deepcopy(rar_case)
+        rar_mutate["steps"].insert(2, {
+            "action": "notify",
+            "agent_id": "asset-reader",
+            "mode": "diagnosis-only",
+            "professional_references": ["references/diagnosis-only.md"],
+        })
+        self.assertIn("handoff-rebuild-required", EVAL.evaluate_case(rar_mutate)[1])
+
+        # Rebuilding ONLY the affected handoff (stopping asset-reader, dispatching fresh analyst) passes.
+        rar_rebuilt = {
+            "id": "rar-rebuild-only-affected",
+            "user_request": "Diagnose failure after reading router.",
+            "routing_assets": {"references/professional-skill-router.md": "router content"},
+            "steps": [
+                *copy.deepcopy(rar_case["steps"][:2]),
+                {"action": "stop", "agent_id": "asset-reader"},
+                {
+                    "action": "dispatch",
+                    "agent_id": "analyst",
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "diagnosis-only",
+                    "layer3_skills": ["failure-diagnosis"],
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_references": [],
+                    "layer3_references_by_owner": {"failure-diagnosis": []},
+                    "verify_reference_reads": True,
+                    "goal": "Diagnose failure.",
+                    "reason": "User requested diagnosis.",
+                },
+                {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "src/retry.py", "current": True},
+                {"action": "complete", "agent_id": "analyst", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(rar_rebuilt)[1])
+
+    def test_section2_item3_six_way_read_classification_root_binding_and_context_reuse(self):
+        """Item 3: 6 read kinds, Layer 3 body, recipient-root binding, project impersonation guard, ref!=source, context reuse vs title/index/summary/path/other-agent."""
+        custom_root = Path("/custom-host/skills/reliability-observability-gate")
+        # 1. Direct 6-way classification check on classify_recipient_read_path.
+        expected_kinds = (
+            ("src/alerts.py", "project"),
+            (f"{custom_root}/SKILL.md", "entry_or_role"),
+            (f"{custom_root}/references/task-agent.md", "entry_or_role"),
+            (f"{custom_root}/references/runtime/selector.json", "selector_or_index"),
+            (f"{custom_root}/references/runtime/reference-records/observability.json", "selector_or_index"),
+            (f"{custom_root}/references/layer3/observability.md", "layer3_body"),
+            (f"{custom_root}/references/reliability-output-and-gates.md", "primary_reference"),
+            (f"{custom_root}/references/layer3/observability/references/evidence-patterns.md", "layer3_reference"),
+            # Project files with identical dir/filename MUST remain project, never Skill material!
+            ("/repo/references/reliability-output-and-gates.md", "project"),
+            ("vendor/fake/references/reliability-output-and-gates.md", "project"),
+            ("checklist.md", "project"),
+            # Cross-Primary Skill root MUST be rejected!
+            ("/custom-host/skills/quality-test-gate/references/checklist.md", "invalid_skill_path"),
+        )
+        for raw_p, expected_k in expected_kinds:
+            with self.subTest(path=raw_p):
+                info = classify_recipient_read_path(
+                    raw_p,
+                    primary_skill="reliability-observability-gate",
+                    profile="task-agent",
+                    professional_root=custom_root,
+                )
+                self.assertEqual(expected_k, info["kind"])
+
+        # Tail/basename explicitly claiming Skill provenance MUST be rejected!
+        for spoof in ("checklist.md", "evidence-patterns.md", "foo/references/checklist.md", "../quality-test-gate/references/checklist.md"):
+            with self.subTest(spoof=spoof):
+                info = classify_recipient_read_path(
+                    spoof,
+                    primary_skill="reliability-observability-gate",
+                    profile="task-agent",
+                    professional_root=custom_root,
+                    source_kind="skill",
+                )
+                self.assertEqual("invalid_skill_path", info["kind"])
+
+        # 2. End-to-end trace exercising all 6 categories under custom recipient professional_root.
+        all_six_trace = {
+            "id": "all-six-read-kinds",
+            "needed_sources": ["src/alerts.py"],
+            "assertion": "alert ok",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate",
+                    "professional_root": str(custom_root),
+                    "layer3_skills": ["observability"],
+                    "professional_references": ["references/reliability-output-and-gates.md"],
+                    "layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
+                    "verify_reference_reads": True,
+                    "goal": "Update alerts.",
+                    "write_scope": ["src/alerts.py"],
+                    "validation": "Verify alert.",
+                },
+                {"action": "read", "agent_id": "worker", "path": f"{custom_root}/SKILL.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "worker", "path": f"{custom_root}/references/task-agent.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "worker", "path": f"{custom_root}/references/layer3/observability.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "worker", "path": f"{custom_root}/references/reliability-output-and-gates.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "worker", "path": f"{custom_root}/references/layer3/observability/references/evidence-patterns.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": True},
+                {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+                {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "alert ok", "output": "ok"},
+                {"action": "complete", "agent_id": "worker", "status": "complete"},
+            ],
+        }
+        m6, errs6 = EVAL.evaluate_case(all_six_trace)
+        self.assertEqual([], errs6)
+        self.assertEqual(1, m6["source_read_count"])  # ONLY src/alerts.py counts as project source!
+
+        # Wrong role prompt read fails wrong-role-prompt.
+        wrong_role = copy.deepcopy(all_six_trace)
+        wrong_role["steps"][2]["path"] = f"{custom_root}/references/review-agent.md"
+        self.assertIn("wrong-role-prompt", EVAL.evaluate_case(wrong_role)[1])
+
+        # Project file with identical directory/filename references/checklist.md does NOT impersonate Skill ref!
+        _, qtg_checklist_full = load_package_asset_text("quality-test-gate", "references/checklist.md")
+        impersonate_proj = {
+            "id": "project-file-cannot-impersonate-skill",
+            "needed_sources": ["references/checklist.md"],
+            "assertion": "doc updated",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "quality-test-gate",
+                    "layer3_skills": [],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": [],
+                    "verify_reference_reads": True,
+                    "goal": "Update project references/checklist.md.",
+                    "write_scope": ["references/checklist.md"],
+                    "validation": "Run test.",
+                },
+                # Project file read with identical path & even identical content MUST NOT satisfy Skill ref!
+                {
+                    "action": "read",
+                    "agent_id": "worker",
+                    "path": "references/checklist.md",
+                    "source_kind": "project",
+                    "current": True,
+                    "content": qtg_checklist_full,
+                },
+                {"action": "edit", "agent_id": "worker", "path": "references/checklist.md"},
+                {"action": "validate", "target": "references/checklist.md", "result": "pass", "assertion": "doc updated", "output": "ok"},
+            ],
+        }
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(impersonate_proj)[1])
+        # Reading the actual Skill path under the recipient's Professional root DOES satisfy it!
+        impersonate_fixed = copy.deepcopy(impersonate_proj)
+        impersonate_fixed["steps"].insert(2, {
+            "action": "read",
+            "agent_id": "worker",
+            "path": str(FIXTURE_HOST_SKILLS_ROOT / "quality-test-gate/references/checklist.md"),
+            "current": True,
+            "from_package": True,
+        })
+        self.assertEqual([], EVAL.evaluate_case(impersonate_fixed)[1])
+
+        # Reading an instruction/reference page does NOT count as reading project source code.
+        ref_not_source = {
+            "id": "ref-read-not-project-source",
+            "user_request": "Analyze retry ownership.",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "analyst",
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "source-backed-answer",
+                    "layer3_skills": [],
+                    "professional_references": ["references/source-backed-answer.md"],
+                    "layer3_references": [],
+                    "verify_reference_reads": True,
+                    "goal": "Analyze retry.",
+                    "reason": "User asked.",
+                },
+                {"action": "read", "agent_id": "analyst", "path": "references/source-backed-answer.md", "current": True, "from_package": True},
+                {"action": "complete", "agent_id": "analyst", "status": "complete"},
+            ],
+        }
+        m_rns, errs_rns = EVAL.evaluate_case(ref_not_source)
+        self.assertIn("analysis-missing-current-source", errs_rns)
+        self.assertEqual(0, m_rns["source_read_count"])
+
+        # Complete valid body already in current context (supplied_bodies) MAY be reused without extra read.
+        _, obs_full = load_package_asset_text("reliability-observability-gate", "references/layer3/observability/references/evidence-patterns.md")
+        _, rel_full = load_package_asset_text("reliability-observability-gate", "references/reliability-output-and-gates.md")
+        reused_context = {
+            "id": "reuse-complete-valid-context-body",
+            "needed_sources": ["src/alerts.py"],
+            "assertion": "alert ok",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"],
+                    "professional_references": ["references/reliability-output-and-gates.md"],
+                    "layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
+                    "verify_reference_reads": True,
+                    "supplied_bodies": {
+                        "references/reliability-output-and-gates.md": rel_full,
+                        "references/layer3/observability/references/evidence-patterns.md": obs_full,
+                    },
+                    "goal": "Update alerts.",
+                    "write_scope": ["src/alerts.py"],
+                    "validation": "Run test.",
+                },
+                {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": True},
+                {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+                {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "alert ok", "output": "ok"},
+                {"action": "complete", "agent_id": "worker", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(reused_context)[1])
+
+        # Title, index JSON, summary, path-only, and "someone else read it" are ALL insufficient!
+        _, obs_idx_json = load_package_asset_text("reliability-observability-gate", "references/runtime/reference-records/observability.json")
+        base_single_ref = {
+            "id": "sufficiency-base",
+            "needed_sources": ["src/alerts.py"],
+            "assertion": "alert ok",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"],
+                    "professional_references": [],
+                    "layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
+                    "verify_reference_reads": True,
+                    "goal": "Update alerts.",
+                    "write_scope": ["src/alerts.py"],
+                    "validation": "Run test.",
+                },
+                {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": True},
+                {
+                    "action": "read",
+                    "agent_id": "worker",
+                    "path": "references/layer3/observability/references/evidence-patterns.md",
+                    "current": True,
+                    "content": obs_full,
+                },
+                {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+                {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "alert ok", "output": "ok"},
+                {"action": "complete", "agent_id": "worker", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(base_single_ref)[1])
+        for label, mutate in (
+            ("title-only", lambda s: s.update(content="# Observability Evidence Patterns")),
+            ("subheading-only", lambda s: s.update(content="## Freshness Rules")),
+            ("index-json-only", lambda s: s.update(content=obs_idx_json)),
+            ("summary-only", lambda s: s.update(content="Summary: check alert query, owner, and freshness.")),
+            ("path-only", lambda s: s.update(content="references/layer3/observability/references/evidence-patterns.md")),
+            ("someone-else-read-it", lambda s: s.update(agent_id="other-worker")),
+        ):
+            case_bad = copy.deepcopy(base_single_ref)
+            mutate(case_bad["steps"][2])
+            with self.subTest(insufficient=label):
+                errs_bad = EVAL.evaluate_case(case_bad)[1]
+                self.assertIn("missing-required-reference-read", errs_bad)
 
 
 if __name__ == '__main__':
