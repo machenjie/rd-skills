@@ -4280,6 +4280,7 @@ class SkillRoutingRoleTests(unittest.TestCase):
             ("mixed-en-assess-and-update", "Assess whether current tests cover timeout retries and update the retry handler.", "en"),
             ("mixed-en-assess-and-run", "Assess whether existing tests cover timeout retries and run the test suite.", "en"),
             ("mixed-en-assess-modal-update", "Assess whether existing tests cover timeout retries, then our service must update the timeout logic.", "en"),
+            ("mixed-en-assess-plural-update", "Assess whether existing tests cover timeout retries, then our services update retry logic.", "en"),
             ("mixed-zh-assess-then-add-test", "评估现有测试是否覆盖超时重试风险，然后添加缺失的测试用例。", "zh"),
             ("mixed-zh-assess-then-fix", "先评估现有测试是否覆盖超时重试风险，再修复服务端重试缺陷。", "zh"),
             ("mixed-zh-assess-then-reimpl", "评估现有测试是否覆盖超时重试风险，然后重新实现服务端重试逻辑。", "zh"),
@@ -4295,10 +4296,27 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 actual = _route(prompt, task_id=f"p2-5-{label}")
                 self.assertNotEqual("review-agent", actual["profile"], prompt)
 
-        # Comma-delimited negation, modal predicate, & bare 用例 non-regression controls.
+        # Cross-clause `only` / `no changes` / non-review actions must NOT hijack `check if ... tests cover` to review-agent.
+        for label, prompt, exp_prof, exp_prim in (
+            ("cross-clause-diagnose-only", "Check if existing tests cover timeout retries. We only want to diagnose why retries fail in production.", "analysis-agent", "engineering-change-analysis"),
+            ("cross-clause-migrate-no-api-changes", "Check if tests cover timeout retries; migrate the retry table with no changes to the public API.", "analysis-agent", "engineering-change-analysis"),
+            ("cross-clause-strategy-only-noedit", "Check if existing tests cover timeout retries; design a test strategy only without editing code.", "analysis-agent", "quality-test-gate"),
+            ("cross-clause-delete-only", "Check if tests cover timeout retries; delete only the deprecated retry helper.", "analysis-agent", "engineering-change-analysis"),
+            ("cross-clause-deploy-only", "Check if tests cover timeout retries; deploy only the retry worker.", "analysis-agent", "engineering-change-analysis"),
+            ("cross-clause-explain-only-when", "Check if current tests cover timeout retries; explain why retries fail only when latency spikes.", "analysis-agent", "engineering-change-analysis"),
+        ):
+            with self.subTest(cross_clause=label):
+                ri_c = VALIDATION.review_request_intent(prompt)
+                self.assertFalse(ri_c["requested"], prompt)
+                actual = _route(prompt, task_id=f"p2-5-{label}")
+                self.assertEqual(exp_prof, actual["profile"], prompt)
+                self.assertEqual(exp_prim, actual["primary_skill"], prompt)
+
+        # Comma-delimited negation, modal/plural predicate, & bare 用例 non-regression controls.
         for label, prompt in (
             ("no-mocks-comma-then-fix", "Design a test strategy with no mocks, and then fix the server-side timeout retry bug."),
             ("en-strategy-modal-should-fix", "Plan the test strategy for retries and this worker should fix the timeout bug."),
+            ("en-strategy-plural-patch", "Plan the test strategy for retries and our workers patch timeout handling."),
             ("zh-readme-usage-example", "给README添加使用用例。"),
             ("zh-doc-usage-example", "为文档补充使用用例。"),
         ):

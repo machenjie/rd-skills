@@ -16046,13 +16046,18 @@ _REVIEW_CHECK_COVERAGE_EN_RE = re.compile(
     r"(?:test\s+coverage|test\s+evidence|tests?\s+cover(?:s|ing)?)\b"
 )
 _REVIEW_CLAUSE_READONLY_EN_RE = re.compile(
-    r"\b(?:only|without\s+(?:writing|editing|modifying|changing|running)|"
+    r"\b(?:only|read[- ]?only|without\s+(?:writing|editing|modifying|changing|running)|"
     r"(?:do\s+not|don't|dont)\s+(?:write|edit|modify|change|run)|"
-    r"no\s+(?:edits?|changes?|code\s+changes?|writes?))\b"
+    r"no\s+(?:edits?|code\s+changes?|writes?))\b"
+)
+_REVIEW_PROMPT_NOEDIT_EN_RE = re.compile(
+    r"\b(?:read[- ]?only|without\s+(?:writing|editing|modifying|changing|running)\b|"
+    r"(?:do\s+not|don't|dont)\s+(?:write|edit|modify|change|run)\b|"
+    r"no\s+(?:edits?|code\s+changes?|writes?)\b)"
 )
 _REVIEW_MIXED_NEG_EN_RE = re.compile(
     r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b"
-    r"(?:(?![,.;!?，。；！？]|\b(?:and\s+then|then|but|however)\b|\band\s+(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun)\b).)*"
+    r"(?:(?![,.;!?，。；！？]|\b(?:and\s+then|then|but|however)\b|\band\s+(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun|delete|remove|migrate|deploy)\b).)*"
 )
 _REVIEW_MIXED_NEG_ZH_RE = re.compile(
     r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|"
@@ -16063,14 +16068,15 @@ _REVIEW_NOMINAL_ACTION_EN_RE = re.compile(
     r"\b(?:the|this|that|a|an|our|my|current|existing|recent|latest|previous|new)\s+"
     r"(?:(?!(?:should|must|will|shall|can|could|would|may|might|to|need|needs|also|then|and|or|do|does|did|cannot|can't|won't|don't|doesn't)\b)[a-z0-9_-]+\s+){0,3}"
     r"(?:fix|patch|change|update|edit|run|refactor)\b"
-    r"(?!\s+(?:the|a|an|this|that|these|those|our|my|existing|current)\b)"
+    r"(?=$|\s*[,.;:!?()\[\]]|\s+(?:for|of|in|on|to|with|without|from|at|by|under|against|across|before|after|during|when|if|whether|that|which|and|or|but|only|yet|already|still|is|are|was|were|has|have|had|does|do|can|could|should|will|would|may|might|risks?|behaviou?rs?|branch(?:es)?|cases?|paths?|edges?|boundar(?:y|ies)|scenarios?|scopes?|regressions?|coverage|evidence|proof|freshness|adequacy|sufficiency|quality|tests?|suites?|checks?)\b)"
 )
 _REVIEW_NOMINAL_ACTION_ZH_RE = re.compile(
     r"(?:(?:本次|此次|这次|当前|现有|已有|上述|这个|新的|旧的|原有的|原来的|(?<!应)该|(?<![因为就由对于以如])此)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
     r"|(?<!重新)(?<!应该)(?<!必须)(?<!需要)(?<!然后)(?<!再)(?<!并)(?:修复|实现|修改|改动|更新|调整|优化|重构)的)"
 )
 _REVIEW_MIXED_ACTION_RE = re.compile(
-    r"\b(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun)\b"
+    r"\b(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun|delete|remove|migrate|deploy|diagnose|explain)\b"
+    r"|\b(?:design|plan|draft|outline|formulate)\s+(?:a|an|the|our)?\s*(?:test(?:ing)?|validation)\s+strateg"
     r"|修复|修一下|修掉|修好|实现|修改|改造|改一下|更新|调整|优化|重构|补写|编写|新增|添加|补充|写|运行|执行|重跑|跑(?:一下)?"
 )
 
@@ -16100,8 +16106,9 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
     positive_diff_clause = False
     positive_inspect_diff = False
 
-    prompt_has_readonly_en = bool(_REVIEW_CLAUSE_READONLY_EN_RE.search(text))
+    prompt_has_noedit_en = bool(_REVIEW_PROMPT_NOEDIT_EN_RE.search(text))
     for clause in clauses:
+        clause_has_readonly_en = bool(_REVIEW_CLAUSE_READONLY_EN_RE.search(clause)) or prompt_has_noedit_en
         # Check sub-clauses split by commas when evaluating local negation.
         subclauses = [
             part.strip()
@@ -16170,7 +16177,7 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
 
             if (
                 not sub_is_positive_review
-                and prompt_has_readonly_en
+                and clause_has_readonly_en
                 and _REVIEW_CHECK_COVERAGE_EN_RE.search(sub_without_pr_feedback)
             ):
                 chk_m = _REVIEW_CHECK_COVERAGE_EN_RE.search(sub_without_pr_feedback)

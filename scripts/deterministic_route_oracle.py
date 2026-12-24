@@ -7631,7 +7631,7 @@ _TEST_STRATEGY_NOMINAL_EN_RE = re.compile(
     r"\b(?:the|this|that|a|an|our|my|current|existing|recent|latest|previous|new)\s+"
     r"(?:(?!(?:should|must|will|shall|can|could|would|may|might|to|need|needs|also|then|and|or|do|does|did|cannot|can't|won't|don't|doesn't)\b)[a-z0-9_-]+\s+){0,3}"
     r"(?:fix|patch|change|update|edit|run|refactor)\b"
-    r"(?!\s+(?:the|a|an|this|that|these|those|our|my|existing|current)\b)"
+    r"(?=$|\s*[,.;:!?()\[\]]|\s+(?:for|of|in|on|to|with|without|from|at|by|under|against|across|before|after|during|when|if|whether|that|which|and|or|but|only|yet|already|still|is|are|was|were|has|have|had|does|do|can|could|should|will|would|may|might|risks?|behaviou?rs?|branch(?:es)?|cases?|paths?|edges?|boundar(?:y|ies)|scenarios?|scopes?|regressions?|coverage|evidence|proof|freshness|adequacy|sufficiency|quality|tests?|suites?|checks?)\b)"
 )
 _TEST_STRATEGY_NOMINAL_ZH_RE = re.compile(
     r"(?:(?:本次|此次|这次|当前|现有|已有|上述|这个|新的|旧的|原有的|原来的|(?<!应)该|(?<![因为就由对于以如])此)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
