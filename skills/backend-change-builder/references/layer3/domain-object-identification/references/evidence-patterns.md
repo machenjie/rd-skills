@@ -23,7 +23,7 @@ Identify where the object is defined, created, changed, merged, split or renamed
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, old incidents, prior naming decisions, generated schemas, and docs as selectors until current source and fresh validation confirm them.
-- Accept prior "this table is the object", "resource equals aggregate", "term owner is known", or "writer path is unique" claims only when current source, schemas, tests, events, and owners still match.
+- Accept these prior claims only when current source, schemas, tests, events, and owners still match. Covered claims are "this table is the object", "resource equals aggregate", "term owner is known", and "writer path is unique".
 - Mark evidence stale after edits to object names, identity fields, lifecycle states, writer paths, schemas, generated clients, events, docs, reports, or validation outputs.
 - For each final object-identification claim, cite current command, test, report, or owner-review evidence.
 - Record the selected classification and the rejected alternatives. Explain identity or value equality and the applicable immutability rules.

@@ -19,48 +19,37 @@ description: "Analyze candidate task nodes, dependencies, collisions, and critic
 
 ## Skill Role
 
-Analyze nodes and edges as advisory pre-DAG candidate graph evidence that a consumer accepts or rejects. This Skill does not emit the final Task DAG or schedule execution.
+Analyze nodes and edges as advisory pre-DAG graph evidence for consumer acceptance or rejection. This Skill does not emit final Task DAGs or schedule execution.
 
 ## Inputs
 
-- acceptance outcomes and candidate produced outputs;
-- current evidence for producer-consumer relationships, contracts, and order constraints;
-- candidate read, write, shared-resource, and collision surfaces;
-- available duration estimates, units, sources, and uncertainty about nodes, edges, ownership, resources, or timing.
+- acceptance outcomes and candidate outputs;
+- evidence for producer-consumer edges, contracts, and order constraints;
+- read, write, shared-resource, and collision surfaces;
+- duration estimates, units, sources, and node/edge/timing uncertainty.
 
 ## High-Value Rules
 
-1. Propose a candidate node only when it owns an acceptance-linked outcome and produced output.
-2. Classify every proposed dependency as a data edge, control edge, contract edge, or order edge.
-3. Before accepting or rejecting an edge, record current evidence. Acceptance requires a downstream blocker; preference, proximity, or chronology alone is nonblocking.
+1. Propose a candidate node when it owns an acceptance-linked outcome and produced output.
+2. Classify dependencies as data, control, contract, or order edges.
+3. Accept a dependency edge with current evidence of a downstream blocker; reject edges backed by preference, proximity, or chronology alone.
 4. Map collision, shared-write, and resource surfaces across files, generated outputs, contracts, schemas, fixtures, stores, queues, and external resources.
-5. Derive the candidate critical path from supported edges and evidence-backed durations in a common unit. Without duration evidence, report dependency order and mark timing unknown.
-6. Identify parallel opportunity only where no supported path dependency exists. Retain collision and resource evidence for the consumer.
-7. Detect cycles and ambiguous output ownership. Preserve unresolved facts as uncertainty.
-8. State proof limits and residual risk for every material graph conclusion.
+5. Derive the candidate critical path from supported edges and comparable durations, marking timing unknown when durations are absent.
+6. Identify parallel opportunities where no supported path dependency exists, retaining collision and resource evidence.
+7. Flag cycles and ambiguous output ownership while preserving unresolved facts as uncertainty.
+8. State proof limits and residual risk for material graph conclusions.
 
 ## Anti-Patterns
 
-- Different file paths do not by themselves eliminate a collision.
-- Chronology, preference, or architectural proximity does not by itself prove an edge.
-- More nodes do not improve a graph when outputs or acceptance outcomes are duplicated.
-- Absence of a supported edge does not establish an executable parallel schedule.
-
-## Execution Checklist
-
-1. Map each candidate node to its acceptance-linked outcome and produced output.
-2. Classify and source every proposed edge.
-3. Record rejected edges and cycles.
-4. Map collision, shared-write, and resource surfaces.
-5. Record duration evidence or timing unknown.
-6. Identify parallel opportunity separately.
-7. Return uncertainty, proof limits, and residual risk for consumer acceptance or rejection.
+- Assuming distinct paths eliminate shared-resource or generated-output collisions.
+- Treating chronology, preference, or proximity as proof of a dependency edge.
+- Duplicating outputs across nodes, or treating missing edges as a ready parallel schedule.
 
 ## Stop Conditions
 
-- Return insufficient node evidence when a candidate cannot bind both an outcome and an output.
-- Return insufficient edge evidence when a proposed dependency lacks a current source or downstream blocker.
-- Return a cyclic or uncertain graph when supported edges form a cycle or resource identity remains unresolved.
+- Return insufficient node evidence when a candidate lacks an acceptance outcome or produced output.
+- Return insufficient edge evidence when a required edge lacks source evidence for a downstream blocker.
+- Return a cyclic or uncertain graph when supported edges form a cycle or resource identity is unresolved.
 
 ## Output Contract
 

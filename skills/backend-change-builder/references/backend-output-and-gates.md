@@ -14,7 +14,7 @@ Add backend evidence selected by the actual changed behavior:
 
 1. **Trust and resource scope:** identity source, validation boundary, permission/tenant rule, denied behavior, and—when attacker-controlled—server-side ownership/policy plus cross-user/tenant proof.
 2. **Consistency and side effects:** when partial success threatens an invariant, order, commit boundary, recovery, effect visibility, and transaction/compensation evidence for risky multi-step writes.
-3. **Repeatable execution and delivery:** retry source, duplicate outcome, idempotency scope, and recovery limit; message/job delivery additionally needs guarantee, acknowledgement timing, replay, poison handling, and broker/job recovery evidence.
+3. **Repeatable execution and delivery:** retry source, duplicate outcome, idempotency scope, and recovery limit. Message or job delivery adds guarantee, ack timing, replay, poison handling, and recovery evidence.
 4. **API and data compatibility:** changed request/response/error/persistence/event/message consumers, compatibility evidence, and any version, migration, dual-operation, or rollout boundary.
 5. **Material rollout risk:** detection, rollout/watch, containment, and rollback/forward-repair conditions.
 

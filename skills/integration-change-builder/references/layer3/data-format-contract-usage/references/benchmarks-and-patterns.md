@@ -32,9 +32,9 @@ Unsafe YAML loaders, XML external entities, Python pickle-like deserialization, 
 
 ## CPE Decision Pattern
 
-- Select the governing CPE specification version and accepted external form; for CPE 2.3, distinguish WFN, formatted-string binding, and legacy URI binding as the contract requires.
-- Parse or unbind that form into logical attributes before deciding identity; preserve `ANY` and `NA` as distinct logical values and keep escaped literals distinct from wildcards.
-- Apply normalization defined by the selected specification and contract; guessed vendor, product, or version aliases and collapsed missing, empty, `ANY`, or `NA` states remain invalid.
+- Select the governing CPE version and accepted external form. For CPE 2.3, distinguish WFN, formatted-string binding, and legacy URI binding per contract.
+- Parse or unbind that form into logical attributes before deciding identity. Preserve `ANY` and `NA` as distinct values and separate escaped literals from wildcards.
+- Apply normalization defined by the selected specification and contract. Guessed vendor, product, or version aliases and collapsed missing, empty, `ANY`, or `NA` states remain invalid.
 - Compare each source CPE attribute with its target counterpart, including version.
 - Record both the component relations and the overall CPE matching relation.
 - If the caller also needs a version range or ordering policy, decide that separately.

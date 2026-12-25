@@ -25,31 +25,29 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when feasible so
 
 ## Skill Role
 
-Choose feasible solutions by hard constraints, total-change cost, reversibility, option value, and evidence limits, using accepted specialist conclusions as fixed inputs.
+Choose feasible solutions by hard constraints, total-change cost, reversibility, option value, and evidence limits using accepted specialist conclusions.
 
 ## High-Value Rules
 
-- Define the problem, acceptance, hard constraints, non-goals, and decision owner without preferring a mechanism.
-- Reject candidates with unproved correctness, compatibility, security, policy, or operability constraints; weighted scores cannot override hard-constraint gaps.
-- Compare the selected option with the strongest feasible simpler or established alternative and any candidate capable of changing the decision.
-- Compare total-change cost across implementation, coexistence, testing, release, operation, incidents, exit, deletion, and opportunity cost.
-- Evaluate reversibility through rollback, migration, coexistence, information loss, and staged learning's option value under uncertain or costly exit.
-- Compare combined solutions using accepted specialist conclusions as fixed facts and constraints, exposing evidence limits without reopening specialist selection.
+- Define problem, acceptance, hard constraints, non-goals, and decision owner without preferring a mechanism.
+- Reject candidates with unproved correctness, compatibility, security, policy, or operability constraints; weighted scores cannot override gaps.
+- Compare the selected option with the strongest simpler or established alternative and any decision-changing candidate.
+- Compare total-change cost across implementation, coexistence, tests, release, ops, incidents, exit, deletion, and opportunity cost.
+- Evaluate reversibility via rollback, migration, coexistence, information loss, and staged learning under costly exit.
+- Compare combined solutions using accepted specialist conclusions as fixed inputs without reopening specialist choices.
 - Record plausible omissions from discriminating resource and maintenance comparisons as decision limits.
 - Require performance claims to identify workload, expected and worst cases, budget, environment, and measurement limits.
 
 ## Anti-Patterns
 
-- Deferred cost or optimization has no owner, reopening condition, rollback clue, or residual-risk statement.
+- Leave deferred cost or optimization without an owner, reopening condition, rollback clue, or residual risk.
 
 ## Stop Conditions
 
-- Route architecture-wide tradeoffs to `architecture-tradeoff-analysis`, existence to `minimal-correct-implementation`, and placement to `implementation-structure-design`.
-- Route algorithm or data-structure selection to `algorithm-data-structure-selection`.
-- Route language or runtime selection to `language-runtime-selection`, and fixed-runtime behavior to `language-performance-safety`.
-- Route package or dependency choice to `package-dependency-management`.
+- Route architecture tradeoffs to `architecture-tradeoff-analysis`, existence to `minimal-correct-implementation`, and placement to `implementation-structure-design`.
+- Route algorithms/data structures to `algorithm-data-structure-selection`, runtimes to `language-runtime-selection`, and fixed-runtime behavior to `language-performance-safety`.
+- Route packages to `package-dependency-management`, budgets to `performance-budgeting`, bottlenecks to `profiling`, and proof to `quality-test-gate`.
 - Route technology-stack commitments involving a framework, platform, datastore, infrastructure component, or managed service to `technology-stack-selection`.
-- Route budgets to `performance-budgeting`, disputed bottlenecks to `profiling`, and executable proof to `quality-test-gate`.
 
 ## Output Contract
 

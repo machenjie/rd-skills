@@ -133,9 +133,9 @@ class TaskDagDecompositionContractTests(unittest.TestCase):
 
     def test_final_dag_boundary_and_consumers_remain_registered(self) -> None:
         normalized = re.sub(r"\s+", " ", self.body.casefold())
-        self.assertIn("pre-dag candidate graph", normalized)
-        self.assertIn("does not emit the final task dag", normalized)
-        self.assertIn("consumer accepts or rejects", normalized)
+        self.assertIn("advisory pre-dag graph evidence", normalized)
+        self.assertIn("does not emit final task dags", normalized)
+        self.assertIn("consumer acceptance or rejection", normalized)
         self.assertEqual(
             ["task-dag-planner"],
             self.entry["used_by"],
@@ -185,7 +185,8 @@ class TaskDagDecompositionContractTests(unittest.TestCase):
             self.selector["owner_bindings"],
         )
         self.assertNotIn("task-dag-decomposition", self.router)
-        self.assertIn("never truncate an invalid selection or load the full Foundation/Domain catalog", self.router)
+        self.assertIn("Never truncate an invalid selection", self.router)
+        self.assertIn("full Foundation/Domain catalog", self.router)
         self.assertNotIn("layer3: [task-dag-decomposition]", self.routing_scenarios)
         parallel = next(
             row for row in load_yaml_file(ROUTING_SCENARIOS)["scenarios"]
@@ -221,7 +222,6 @@ class TaskDagDecompositionContractTests(unittest.TestCase):
                 "Inputs",
                 "High-Value Rules",
                 "Anti-Patterns",
-                "Execution Checklist",
                 "Stop Conditions",
                 "Output Contract",
                 "Targeted References",

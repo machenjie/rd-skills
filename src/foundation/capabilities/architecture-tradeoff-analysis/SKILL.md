@@ -21,13 +21,13 @@ Compare feasible architecture options against hard constraints, material consequ
 
 ## High-Value Rules
 
-- **Bound the decision before comparing options.** Name the decision owner, affected boundary, in-scope outcome, excluded decisions, and sourced contractual, policy, ownership, compatibility, safety, capacity, or delivery constraints.
+- **Bound the decision before comparing options.** Name decision owner, affected boundary, scope, exclusions, and sourced contractual, policy, ownership, compatibility, safety, capacity, or delivery constraints.
 - **Exclude infeasible and unresolved options from preference comparison.** Screen candidates against hard constraints, classifying evidence-backed failures as disqualified and unresolved feasibility as pending.
 - **Separate disqualifiers from preferences.** A hard constraint determines feasibility; a preference differentiates feasible choices. Do not let weighting, popularity, familiarity, or sunk cost average away a disqualifier.
 - **Record only material consequences.** Include only consequences that can change selection, ownership, public behavior, boundaries, operations, cost, delivery, validation, or future change.
 - **Make reversibility and exit concrete.** Identify what must be migrated, restored, unwound, or retained; name data/contract portability, authority, dependency, validation, and residual obligations on exit.
 - **Make decisive evidence falsifiable.** Map claims that determine feasibility or selection to current source, contract, policy, prototype, measurement, or owner evidence plus a check capable of rejecting the claim; otherwise state the proof limit.
-- **Review when an assumption changes.** Name the constraint, workload, ownership, vendor, regulatory, cost, incident, or capability signal that reopens the choice, its owned source, and the decision consequence.
+- **Review when assumptions change.** Name the constraint, workload, ownership, vendor, regulatory, cost, incident, or capability signal reopening the choice, with its source and consequence.
 
 ## Anti-Patterns
 
@@ -37,7 +37,9 @@ Compare feasible architecture options against hard constraints, material consequ
 
 ## Stop Conditions
 
-Escalate when the decision boundary or owner is unclear, candidate feasibility is unproved, a hard constraint lacks authority, or decisive evidence is inaccessible. Also escalate when exit would strand data, contracts, or ownership, or the choice changes a public contract, trust boundary, compliance scope, availability objective, vendor dependency, or irreversible operating commitment.
+- Escalate when decision boundary or owner is unclear, feasibility is unproved, a hard constraint lacks authority, or decisive evidence is inaccessible.
+- Escalate when exit would strand data, contracts, or ownership.
+- Escalate when the choice changes a public contract, trust boundary, compliance scope, availability objective, vendor dependency, or irreversible operating commitment.
 
 ## Output Contract
 

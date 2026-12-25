@@ -22,6 +22,6 @@ Use this reference when closing a DAG, repair, parallelization decision, or plan
 For example, let A precede B, each taking one hour, with independent C taking ten hours. The duration critical path is C, not the deeper A-to-B path. Serial completion takes twelve hours; two slots with no overhead finish in ten. Three additional hours of parallel-only integration make that schedule take thirteen hours. Scheduling does not shorten the graph's ten-hour dependency lower bound.
 
 ## Closure Rules
-- Do not close a DAG when any node still says TBD, TODO, similar to above, handle edge cases, write tests, or cleanup without named files and behavior.
+- Do not close a DAG when a node still contains TBD, TODO, or vague placeholders lacking named files and concrete behavior.
 - Do not claim parallelism without a shared-resource scan and owner decision.
 - Do not treat green validation as plan closure unless it is fresh against the final task graph and final changed files.

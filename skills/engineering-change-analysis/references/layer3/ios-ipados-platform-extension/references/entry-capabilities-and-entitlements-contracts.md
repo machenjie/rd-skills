@@ -16,8 +16,7 @@ Official Apple Developer pages below were accessed on 2026-07-24.
 
 ## Capability and Entitlement Decision
 
-- Derive each capability from a product need and bind its entitlement value to
-  the exact app or extension target, bundle/App ID, team, and distribution mode.
+- Derive each capability from a product need. Its entitlement value binds to the exact target, bundle/App ID, team, and distribution mode.
 
 ## Primary Sources
 

@@ -19,34 +19,35 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when language/ru
 
 ## Skill Role
 
-Select a language and runtime from workload fit, semantic guarantees, concurrency and memory model, ecosystem lifecycle, deployment artifact, cross-language boundaries, operational coverage, and exit risk. Exclude stack-wide platform selection.
+Select a language and runtime by workload fit, semantics, concurrency, memory, ecosystem, deployment, FFI, and exit risk. Exclude stack selection.
 
 ## High-Value Rules
 
-- Select one implementation language for a real module. Keep legacy secondary code read-only and limit cross-language choices to independent ownership boundaries.
-- Screen candidates against hard workload, latency, throughput, memory, startup, platform, safety, contract, deployment, and support constraints. Compare against the approved runtime and justify a new runtime by a current constraint or independent boundary.
-- Compare runtime semantics across types, errors, numerics, serialization, and external boundaries without treating compile-time types as input validation.
-- Compare threads, coroutines, event loops, scheduling, cancellation, backpressure, synchronization, and blocking behavior against the workload's failure and shutdown paths.
-- Compare allocation and ownership, GC or manual memory behavior, resource cleanup, startup and initialization, artifact footprint, and crash or recovery behavior on target platforms.
-- Verify package ecosystem, toolchain and platform support, lifecycle policy, supply-chain controls, profiler and debugger coverage, release upgrades, and accountable operational support.
+- Select one language per module; keep legacy secondary code read-only and bound multi-language splits to independent owners.
+- Compare candidates against hard latency, throughput, memory, startup, platform, safety, and support constraints; justify any new runtime against the baseline.
+- Compare type, error, numeric, and serialization semantics without treating compile-time types as external input validation.
+- Compare concurrency, scheduling, cancellation, backpressure, and blocking behavior against failure and shutdown paths.
+- Compare memory management, cleanup, startup cost, footprint, and crash recovery on target platforms.
+- Verify ecosystem, toolchain support, lifecycle policy, supply-chain controls, debugging, and operational ownership.
 - Define deployment, migration, rollback, and exit behavior plus any ABI/FFI, generated-contract, mixed-runtime-observability, or coexistence obligations the choice actually creates.
 - Record versions, environment, sample, date, and unproved limits for benchmark and support claims.
 
 ## Anti-Patterns
 
-- Popularity, team familiarity, or language reputation substitutes for workload and failure-mode evidence.
-- A type system is treated as validation for untrusted or versioned external data.
-- A prototype or public benchmark ignores the built artifact, deployment topology, scheduler, allocator, dependencies, or target concurrency.
-- A new runtime hides another build/deploy lane, package ecosystem, incident toolchain, FFI ownership, or retirement obligation.
+- Let popularity override workload and failure-mode evidence.
+- Treat compile-time types as external input validation.
+- Extrapolate prototypes or public benchmarks without target artifact, scheduler, allocator, or concurrency proof.
+- Hide extra build lanes, supply chains, FFI ownership, or retirement costs behind a new runtime.
 
 ## Stop Conditions
 
-- Route stack, comparison, package, build, configuration, idiom, runtime-safety, test, and native-boundary decisions to their named owners.
-- Return an unresolved selection when candidate feasibility, representative measurements, platform support, operational ownership, coexistence safety, migration or rollback, or exit authority lacks current evidence.
+- Route stack choice to `technology-stack-selection`, tradeoffs to `solution-optimality-evaluation`, packages to `package-dependency-management`, idioms to `language-idiom-enforcement`, and safety to `language-performance-safety`.
+- Return unresolved selection when feasibility, measurements, platform support, ownership, coexistence, or exit authority lacks evidence.
 
 ## Output Contract
 
-- language-runtime decision with selected candidate, rejected alternatives, hard-constraint evidence, workload and semantic fit, concurrency, memory, lifecycle, ecosystem, deployment, FFI, migration, rollback, exit, specialist routes, proof limits, residual risk, and unresolved owner
+- language-runtime decision with selected and rejected candidates, hard-constraint evidence, semantic/concurrency/memory fit, ecosystem, and deployment/migration/exit plan
+- cross-runtime FFI/coexistence obligations, specialist routes, proof limits, residual risk, and unresolved owner
 
 ## Targeted References
 

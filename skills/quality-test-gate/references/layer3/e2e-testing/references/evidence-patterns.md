@@ -11,7 +11,7 @@ These records distinguish assembled-journey proof from lower-level and productio
 ## Execution Claim
 
 - For a run, record the scoped command, environment, selected browser/device/version, result, final-edit freshness, and the artifacts actually used to diagnose or support the claim.
-- Record each retained screenshot, trace, video, console, or network artifact's classification, minimized capture scope, redaction, access boundary, retention expiry, disposal owner, and deletion status.
+- Record each retained screenshot, trace, video, console, or network artifact's classification, capture scope, and redaction. Access boundary, retention expiry, disposal owner, and deletion status belong alongside it.
 - For planned or unavailable execution, record the reason, missing environment or authority, release consequence, owner, and next gate without inventing output.
 - Mark evidence stale after material route, fixture, selector, stub, environment, test-config, generated-input, or asserted-behavior changes.
 

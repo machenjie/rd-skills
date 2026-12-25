@@ -11,4 +11,4 @@ Use this Reference only for the named state-derivation-and-recovery-decisions de
 5. Apply disclosure policy before distinguishing denied, missing, filtered, or failed states.
 6. Keep unknown, partial, and optimistic outcomes distinct until reconciliation closes them.
 
-Model optimistic rejection, conflicting updates, rollback, duplicate prevention, accepted or queued work, partial application, completion, failure, compensation, refresh, and stale views only where the backend contract exposes them. Reject an optimistic delete without the accepted rollback or forward-reconciliation path or timeout copy that falsely says cancelled.
+Model optimistic rejection, conflicts, rollback, duplicate prevention, queued work, partial effects, failure, compensation, refresh, and stale views where backend contracts expose them. Reject an optimistic delete without the accepted rollback or forward-reconciliation path or timeout copy that falsely says cancelled.

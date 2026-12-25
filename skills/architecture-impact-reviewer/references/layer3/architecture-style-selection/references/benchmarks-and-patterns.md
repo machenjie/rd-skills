@@ -32,7 +32,7 @@ Load this reference when a system-wide style, runtime boundary, migration path o
 | Public/event contract | Consumer inventory, compatibility/versioning, schema/generated evidence and deprecation owner. |
 | Network/dependency | Latency/timeout/failure budget, identity/authorization, retry/idempotency and blast-radius behavior where required. |
 
-ADRs, diagrams, repository graphs and prior incidents are discovery evidence; they do not prove live topology, traffic, ownership, provider limits, production cost or incident readiness. Validate the forces and new runtime obligations after the final architecture edit.
+ADRs, diagrams, repository graphs, and prior incidents are discovery evidence. They do not prove live topology, traffic, ownership, provider limits, production cost, or incident readiness. Validate the forces and new runtime obligations after the final architecture edit.
 
 Route module shape to `module-boundary-design`, extraction to `microservice-splitting`, events to `event-driven-architecture`, layer rules to `layered-architecture-design`, operability to `reliability-observability-gate`, and regulated perimeters to `security-privacy-gate`.
 

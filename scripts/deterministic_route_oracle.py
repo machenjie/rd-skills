@@ -116,6 +116,7 @@ _EXPECTED_PRIMARY_TASK_SKILLS = (
     "integration-change-builder",
     "library-tool-product-builder",
     "logging-design-gate",
+    "maintain-project-guidance",
     "platform-infrastructure-change-builder",
     "quality-test-gate",
     "reliability-observability-gate",
@@ -131,6 +132,7 @@ _EXPECTED_REVIEW_TASK_SKILLS = (
     "engineering-artifact-review",
     "high-risk-design-review",
     "logging-design-gate",
+    "maintain-project-guidance",
     "quality-test-gate",
     "reliability-observability-gate",
     "security-privacy-gate",
@@ -4514,6 +4516,183 @@ def _explicit_absence_or_unchanged(text: str) -> bool:
     ) is not None
 
 
+# These are fixture aliases for project artifacts. They say nothing about
+# which file a Host loads, or whether a worker may write it.
+_GUIDANCE_COMPONENT = r"\.?[\w-]+(?:\.[\w-]+)*"
+_GUIDANCE_TARGET = re.compile(
+    rf"`?(?:(?:\./)?(?P<entry>(?:{_GUIDANCE_COMPONENT}/)*(?:"
+    r"(?:agents|claude)\.md|\.github/copilot-instructions\.md|"
+    rf"(?P<skill>\.github/skills(?:/{_GUIDANCE_COMPONENT}(?:/skill\.md)?)?)/?))"
+    r"(?![a-z0-9_/-]|\.[a-z0-9])|"
+    r"(?:(?:project|repository|repo|(?:module|package)[- ]level)(?:'s)? (?:agent |coding agent )?|"
+    r"agent )(?P<kind>guidance|instructions|skills?)\b|"
+    r"(?:project-local|local) skills?\b|"
+    r"(?:本|当前|这个)?(?:项目|仓库|模块)(?:的)?\s*(?:agent|智能体)?\s*"
+    r"(?P<local>指导|指令|本地技能|本地\s*skills?))`?"
+)
+
+
+def _guidance_objects(phrase: str, *, audit: bool = False) -> set[tuple[str, str | None]]:
+    """Read a coordinated list of guidance objects, retaining named entries."""
+    objects = set()
+    while match := _GUIDANCE_TARGET.match(phrase):
+        rest = phrase[match.end():].lstrip()
+        if audit and re.match(r"[,; ]*(?:first|before|then|and then)\b", rest):
+            break
+        if re.match(
+            r"(?:package|installation|installer|generator|documentation|parser|loader|validator|"
+            r"ci|(?:regression )?tests?|for (?:end users|customers|operators)|"
+            r"(?:examples? )?in (?:the )?(?:readme|docs|documentation)|readme)\b|"
+            r"说明|文档|生成器|安装器|测试|后|[，, ]*(?:再|然后)", rest,
+        ):
+            break
+        entry = match["entry"]
+        if entry:
+            objects.add(("skills" if match["skill"] else "instructions", entry.rstrip("/")))
+        else:
+            kind = match["kind"] or match["local"]
+            instructions = kind in {"instructions", "guidance", "指导", "指令"}
+            objects.add(("instructions" if instructions else "skills", None))
+        join = re.match(r"(?:and\b|or\b|,|，|、|和|与|及)\s*(?:the )?", rest)
+        if not join:
+            break
+        phrase = rest[join.end():]
+    return objects
+
+
+_GUIDANCE_DIRECTORY = re.compile(rf"`?(?:\./)?({_GUIDANCE_COMPONENT}(?:/{_GUIDANCE_COMPONENT})*)/`?")
+_GUIDANCE_JOIN = re.compile(r"(?:,\s*|\s+)(?:and|or)\s+|[,，、和与及或]")
+
+
+def _guidance_limit_items(target: str, *, location: bool) -> list[str]:
+    """Keep conjunctions inside a recognized path, even after an unrelated sibling."""
+    items = []
+    while True:
+        target = target.strip().removeprefix("the ")
+        if location:
+            target = re.sub(r"^(?:in|under) (?:the )?", "", target)
+        named = _GUIDANCE_TARGET.match(target) or _GUIDANCE_DIRECTORY.match(target)
+        join = _GUIDANCE_JOIN.search(target, named.end() if named else 0)
+        if not join:
+            return [*items, target]
+        items.append(target[:join.start()].rstrip())
+        target = target[join.end():]
+
+
+def _guidance_path_matches(path: str | None, entry: str | None, *, exception: bool) -> bool:
+    """An unnamed target cannot prove disjointness from a ban or inclusion in an exception."""
+    if entry is None:
+        return True
+    if path is None:
+        return not exception
+    return path == entry or path.startswith(entry + "/")
+
+
+def _project_guidance_role(text: str) -> str | None:
+    """Identify the requested deliverables before applying scoped prohibitions."""
+    invocation = re.match(
+        r"^(?:please |请)?(?:use |invoke |使用\s*|用\s*)?[$/]?maintain-project-guidance"
+        r"(?=$|[\s:：,，.!。])(?: to |[\s:：,，.!。]*)", text,
+    )
+    if invocation:
+        text = text[invocation.end():]
+        if not text:
+            return "task-agent"
+
+    edit = r"create|write|edit|modify|update|maintain|migrate|repair|revise|创建|编写|修改|维护|更新|迁移|修订"
+    audit = r"audit|review|check|inspect|审查|检查|审计"
+    boundaries = re.finditer(
+        rf"(?P<next_phase>[.。;；,，]?\s*(?:\bthen\b|然后|再))\s*(?={edit}|{audit})|"
+        r"[。；！？]|[.!?;](?=\s|$)|\bbut\b|(?<=only)[,:]|"
+        rf"(?:\band\b|[,，])\s*(?={edit}|{audit})|$", text,
+    )
+    requested = set()
+    reviewing = False
+    limits = []
+    start = 0
+    for boundary in boundaries:
+        clause = text[start:boundary.start()].strip()
+        start = boundary.end()
+        # A nominal action in Chinese follows its object.
+        nominal = re.fullmatch(r"(?:请)?进行\s*(.+?)\s*(维护|审查|检查)", clause)
+        if nominal:
+            clause = nominal[2] + nominal[1]
+        request = re.match(
+            r"(?:please |请)?(?:帮我)?(?:read[- ]only |only |只读|仅)?"
+            rf"(?:(?P<audit>{audit})|{edit})\s*"
+            r"(?:(?:the|our|this|existing|current|a|an|only) )*"
+            r"(?:effective (?:rules|instructions) (?:in|of) )?", clause,
+        )
+        # A read-only review qualifier ends with that phase. Keep explicit
+        # prohibitions in its body, even when the next action is an edit.
+        if request and request["audit"] and boundary["next_phase"]:
+            limits.append(clause[request.end():])
+        else:
+            limits.append(clause)
+        if not request:
+            continue
+        obj = clause[request.end():]
+        if request["audit"]:
+            if _guidance_objects(obj, audit=True) or (
+                invocation and re.match(r"(?:rules|exceptions|triggers)\b", obj)
+            ):
+                reviewing = True
+        else:
+            requested.update(_guidance_objects(obj))
+    if not requested:
+        return "review-agent" if reviewing else None
+
+    # Only an unrestricted edit target makes this an implementation task.
+    # A general or ambiguous restriction never authorizes a write.
+    constraints = "; ".join(limits)
+    for ban in re.finditer(
+        r"(?:\b(?:do not|don't) (?:edit|modify|update|change|write(?: to)?)\b|"
+        r"\bwithout (?:editing|modifying|updating|changing|writing(?: to)?)\b|"
+        r"\bno edits?(?: to)?\b|(?:禁止|不要|不得|不能)(?:修改|改动|更新|写入)|"
+        r"(?P<readonly>(?:^|[.,;:!?]\s*|\bbut )read[- ]only\b(?: (?:review|audit|check))?|"
+        r"\b(?:(?:review|audit) only|only (?:review|audit))\b|只读(?:检查|审查)?|仅(?:检查|审查)))"
+        r"\s*(?:(?:the|any|all) |(?:任何|所有|全部))?", constraints,
+    ):
+        obj = constraints[ban.end():].partition(";")[0]
+        if re.match(r"anything else\b|other (?:project )?files?\b|其他文件", obj):
+            continue
+        # Resolve a restricted location or exception before treating a
+        # quantifier such as "any files" as an unrestricted object.
+        scope = re.match(
+            r"(?:(?:project |repository )?files?|anything) (in|under|except|other than) (?:the )?", obj,
+        )
+        target = obj[scope.end():] if scope else obj
+        # A non-guidance sibling must not hide later targets of the same
+        # prohibition or exception. Never look across a clause boundary.
+        location = bool(scope and scope[1] in {"in", "under"})
+        blocked = set()
+        for item in _guidance_limit_items(target, location=location):
+            entries = _guidance_objects(item)
+            if entries:
+                blocked.update(entries)
+                continue
+            directory = _GUIDANCE_DIRECTORY.fullmatch(item)
+            if directory:
+                blocked.update((kind, directory[1]) for kind, _ in requested)
+            elif location or re.match(
+                r"(?:it|them|either|both|anything|this|that|these|those|(?:[\w-]+ )?files?)\b|"
+                r"(?:(?:本|当前|这个)?(?:项目|仓库)[中内]?的?)?(?:任何|所有|全部)?文件|"
+                r"两者|二者|$|[.;:!?。；：]", item,
+            ):
+                return "review-agent"
+        if not blocked and (scope or ban["readonly"]):
+            return "review-agent"
+        exception = bool(scope and scope[1] in {"except", "other than"})
+        requested = {
+            (kind, path) for kind, path in requested
+            if any(
+                kind == other and _guidance_path_matches(path, entry, exception=exception)
+                for other, entry in blocked
+            ) == exception
+        }
+    return "task-agent" if requested else "review-agent"
+
+
 def _documentation_only(text: str) -> bool:
     """Recognize a copy or documentation action with no behavior change."""
 
@@ -7233,6 +7412,7 @@ _TASK_ACTION_PREFIX_RE = re.compile(
 _TEST_VALIDATION_TASK_OBJECT_SIGNALS = (
     "regression test",
     "regression tests",
+    "ci tests",
     "test proof",
     "test coverage",
     "validation freshness",
@@ -9926,6 +10106,68 @@ def _professional_mechanism_layers(text: str) -> list[str]:
     return list(dict.fromkeys(selected))
 
 
+def _implementation_failure_layers(
+    family: str, scopes: tuple[str, ...]
+) -> list[str]:
+    """Distinguish open causal questions from changes to caller obligations."""
+
+    diagnosis = False
+    contract = False
+    previous_symptom = False
+    for scope in scopes:
+        follows_symptom = previous_symptom
+        previous_symptom = False
+        # Exclude edits to copy itself, not a component whose name includes
+        # a copy noun (e.g. a label renderer or a documentation exporter).
+        subject = re.sub(r"\btext of (?:the )?label\b", "label text", scope)
+        subject = re.split(r"\b(?:for|about|in|of|on|with|describing)\b", subject, maxsplit=1)[0]
+        if re.search(
+            r"\b(?:typo|label(?: text)?|wording|copy|docs|documentation(?: page)?|guide|help text|comments?|"
+            r"background context|inventory|release notes)(?: only)?$", subject.rstrip(),
+        ):
+            continue
+        previous_symptom = bool(re.search(
+            r"\b(?:failures?|crash(?:es)?|regression|timeouts?|errors?|bug|mismatch)\b", scope,
+        ))
+        # A short follow-up may supply evidence about the preceding symptom.
+        if previous_symptom or follows_symptom:
+            if re.search(
+                r"\b(?:competing|plausible|possible) (?:causes|hypotheses|explanations)\b"
+                r"(?![^.;]{0,40}\b(?:ruled out|excluded|resolved)\b)|"
+                r"\b(?:unknown|unverified|unexplained|unresolved|unclear) (?:root )?cause\b|"
+                r"\b(?:root )?cause (?:is |remains )?(?:unknown|unverified|unresolved|unclear)\b|"
+                r"\bunexplained (?:failure|crash|regression|timeout|error|mismatch)\b",
+                scope,
+            ):
+                diagnosis = True
+        if family != "backend" or not _task_action_intent(scope)["implementation"]:
+            continue
+        # A boundary can change without a reported symptom. Match the object
+        # being changed, excluding qualifiers about obligations to retain.
+        change = re.split(
+            r"\b(?:preserv(?:e|ing)|retain(?:ing)?|(?:with|under) (?:the )?existing)\b",
+            scope, maxsplit=1,
+        )[0]
+        if re.search(
+            r"\b(?:failure|error) (?:mapping|translation|classification|contract|semantics)\b"
+            r"(?!(?: is| are)? fixed\b)",
+            change,
+        ) or (
+            re.search(r"\b(?:failures?|errors?|timeouts?|cancellation|partial outcomes?)\b", change)
+            and re.search(
+                r"\b(?:map|classify|translate|distinguish|treat)\b.{0,60}\b(?:retryable|terminal|partial|degraded)\b",
+                change,
+            )
+        ):
+            contract = True
+    selected = []
+    if contract:
+        selected.append("failure-contract-design")
+    if diagnosis:
+        selected.append("failure-diagnosis")
+    return selected
+
+
 def _implementation_owner_layer3(
     family: str,
     text: str,
@@ -9939,7 +10181,8 @@ def _implementation_owner_layer3(
 
     configuration_risk = _configuration_runtime_policy_risk(text)
     dependency_risk = _dependency_package_risk(text)
-    active_text = " ; ".join(_active_knowledge_scopes(text))
+    active_scopes = _active_knowledge_scopes(text)
+    active_text = " ; ".join(active_scopes)
     # Owner knowledge follows changed objects, never repository technology
     # inventory or a neighboring module mentioned as background.
     text = " ; ".join(
@@ -10216,6 +10459,7 @@ def _implementation_owner_layer3(
         if any(signal in active_text for signal in ("structural refactor", "behavior preserving refactor", "behaviour preserving refactor")):
             if not any(signal in active_text for signal in ("simple rename", "formatting only", "owner is unresolved")):
                 selected.append("refactoring")
+        selected.extend(_implementation_failure_layers(family, active_scopes))
         if any(signal in active_text for signal in ("local ci mismatch", "local passes but ci fails", "environment differential")):
             selected.append("failure-diagnosis")
         languages = _language_semantic_layers(text)
@@ -15851,7 +16095,12 @@ def _route_impl(
         )
 
     documentation_change = (
-        (
+        re.match(
+            r"^(?:please )?(?:edit|revise|update|write) (?:the )?"
+            r"(?:[\w./ -]+ examples? in (?:the )?)?readme(?:\.md)?(?: only)?(?:[.!;]|$)",
+            text,
+        ) is not None
+        or (
             all(
                 signal in text
                 for signal in (
@@ -15891,7 +16140,17 @@ def _route_impl(
             and structure_states["pattern"] != EFFECT_CHANGED
         )
     )
-    if documentation_change:
+    guidance_role = _project_guidance_role(text)
+    if guidance_role:
+        add_candidate(
+            "direct", guidance_role, "maintain-project-guidance", [],
+            "maintain-project-guidance",
+            rule_id="project-guidance-maintenance",
+            stage="documentation",
+            precedence_class="non-runtime-change",
+            match_evidence=["project-guidance-deliverable"],
+        )
+    elif documentation_change:
         add_candidate(
             "direct",
             "task-agent",

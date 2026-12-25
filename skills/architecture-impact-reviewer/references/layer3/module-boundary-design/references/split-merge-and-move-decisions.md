@@ -19,7 +19,7 @@ Language and build mechanisms prove only the scopes, imports, targets, deps, and
 - Select keep, split, move, or merge and name the responsibility and authority preserved by that outcome.
 - Record before/after owners, public surfaces, state authority, allowed edges, consumers, tests, migration, rollback, and residual unknowns.
 - Route file and object placement inside the selected module to `implementation-structure-design`.
-- Split when responsibility, invariant lifecycle, release/change reason, or consumer contract can vary independently without a cycle; merge when separation creates pass-through ownership or hidden coordination.
+- Split when responsibility, invariant lifecycle, release/change reason, or consumer contract can vary independently without a cycle. Separation creating pass-through ownership or hidden coordination calls for merging.
 
 ## Anti-Patterns
 

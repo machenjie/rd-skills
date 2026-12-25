@@ -15,10 +15,9 @@ Skip internal repository plugins without an IDE host lifecycle or capability con
 - Restore necessary state after host restart without reusing stale workspace identity.
 - Preserve supported configuration and stored-state migration across extension upgrades.
 - Check that remote paths, credentials, and process results are not confused with local equivalents.
-
-- Separate unload from uninstall using the target host contract; do not assume an uninstall callback exists.
-- Define uninstall cleanup and retained durable state, external registrations, and grants according to their actual owners.
-- Verify reinstall recovery against that retention policy, including externally retained registrations.
+- Separate host deactivation from extension uninstall; confirm whether the IDE invokes an uninstall hook.
+- Define cleanup for global storage, workspace settings, secret storage, and external daemon registrations.
+- Verify IDE reinstall recovery against retained workspace state and secrets without reviving stale grants.
 
 ## Failure Probes
 
@@ -29,8 +28,7 @@ Skip internal repository plugins without an IDE host lifecycle or capability con
 | Host restarts with pending work | State and registrations recover without duplicate effects |
 | Contribution activates on another supported version | Activation matches that version contribution contract |
 | Webview sends a forged message | Receiver validates message identity and permitted operation |
-
-| Uninstall then reinstall with retained external state | Cleanup and recovery follow the target host policy without duplicate registrations or revived grants |
+| Extension uninstalls then reinstalls across workspace or remote hosts | Stored settings, secrets, and remote registrations recover cleanly |
 
 ## Proof Limits
 

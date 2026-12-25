@@ -16,7 +16,7 @@ Load this reference when current input and consumer evidence leaves multiple aut
 
 ## Boundary Guardrails
 
-- Derive constraints and representation order from the actual transport, consumer, storage, and effect; the same field can require distinct forms for authenticity, comparison, display, or persistence.
+- Derive constraints and representation order from the actual transport, consumer, storage, and effect. The same field can require distinct forms for authenticity, comparison, display, or persistence.
 - Route browser or server exploit-path analysis to `web-security`.
 - Route subject-resource-action policy to `permission-boundary-modeling`.
 - Use `threat-modeling` to trace protected outcomes across boundaries, prioritize reachable abuse, and locate candidate controls.
@@ -26,4 +26,4 @@ Load this reference when current input and consumer evidence leaves multiple aut
 
 ## Proof Limits
 
-Scoped source and tests prove the inspected entry points, parsers, consumers, state fixtures, mappings, and external-response samples. They do not establish unknown callers, production payload diversity, provider behavior, deployment limits, future fields, concurrent state outside tested cases, or adjacent security and permission contracts unless independently verified.
+Scoped source and tests prove the inspected entry points, parsers, consumers, state fixtures, mappings, and external-response samples. Without independent verification, they do not establish unknown callers, production payload diversity, provider behavior, or deployment limits. Future fields, concurrent state outside tested cases, and adjacent security and permission contracts also remain unproven.

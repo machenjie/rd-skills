@@ -70,7 +70,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
 
         contract = authority.load_authoring_router_contract(ROOT)
         text = (ROOT / authority.ROUTER_PATH).read_text()
-        self.assertEqual((38, 26, 78), (len(contract["primary_rows"]), len(contract["domain_rows"]), contract["line_limit"]))
+        self.assertEqual((42, 26, 82), (len(contract["primary_rows"]), len(contract["domain_rows"]), contract["line_limit"]))
         self.assertEqual([], authority.authoring_router_markdown_errors(text, contract))
         first_row = "| " + " | ".join(contract["primary_rows"][0]) + " |"
         domain_row = "| " + " | ".join(contract["domain_rows"][0]) + " |"
@@ -86,7 +86,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         for name, changed in variants.items():
             with self.subTest(name=name):
                 self.assertTrue(authority.authoring_router_markdown_errors(changed, contract))
-                self.assertEqual(78, authority.load_authoring_router_contract(ROOT)["line_limit"])
+                self.assertEqual(82, authority.load_authoring_router_contract(ROOT)["line_limit"])
         for groups in (
             authority.DOMAIN_ROUTER_ROW_GROUPS[1:],
             authority.DOMAIN_ROUTER_ROW_GROUPS + authority.DOMAIN_ROUTER_ROW_GROUPS[:1],
@@ -116,7 +116,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
             .replace("## Domain Modifiers", "-->\n## Domain Modifiers", 1)
             .replace("\n\n| Active mechanism", "\n| Active mechanism", 1)
         )
-        self.assertEqual(78, len(hidden_primary.splitlines()))
+        self.assertEqual(82, len(hidden_primary.splitlines()))
         hidden_domain = text.replace("| Active mechanism |", "<!--\n| Active mechanism |", 1)
         raw_container = "<div hidden>\n\n" + text.replace("\n\n", "\n", 1)
         variants = {
@@ -720,10 +720,11 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         self.assertEqual(8, report["schema_version"])
         self.assertEqual(contract, report["detector_contract"])
 
-        # This detector binds the "Start role" header and registry parser.
+        # This detector binds the "Start role" header, router declaration
+        # (including guidance creation and review), and registry parser.
         baseline = contract["value"]
         self.assertEqual(
-            "732cbebd47ec79334c5a17a4621f31d40b5b386c7ba0fefdb3e195204a736da5",
+            "967f1eee4cb724e0adf8a27defb97c381d14ae6b718ce41305591da1d65e7730",
             baseline,
         )
         source_reader = self.module._detector_repository_source_text
@@ -2493,21 +2494,6 @@ Return security authority decisions to the service that owns the protected resou
             "recompute path, profile, Professional owner, Review Skill, Execution "
             "Level, or Level Basis."
         )
-        replacement = (
-            "Main owns selection. Each Analysis, Task, and Review assignment carries "
-            "directly readable Host-resolved paths for Primary SKILL.md, selected Layer 3 "
-            "bodies, and necessary Professional/Layer 3 Reference bodies. Reuse supplied "
-            "content; read missing bodies at those paths. For unresolved References, carry "
-            "the relevant owner partition Host paths and assign conditional discovery to "
-            "the recipient. Exact Layer 3 skips only Layer 3 selection. Only exact "
-            "References, including [], skip Reference selection. For unresolved References, "
-            "read current Primary/selected Layer 3 owner partitions directly at their Host "
-            "paths; match required_by/load_when/do_not_load_when/required_output and "
-            "context_admissibility. Read needed record.path verbatim under that Professional "
-            "Host root after safe relative-path validation. Never guess roots or "
-            "infer Worker discovery from Main discovery. Return unavailable assets to "
-            "Main before affected judgment. Bounded source discovery may precede loading."
-        )
 
         def mechanism_candidates(sentence: str) -> list[tuple[str, str]]:
             report = self.module._collect_root_semantic_advisories(
@@ -2536,15 +2522,23 @@ Return security authority decisions to the service that owns the protected resou
             [("unconditional_mechanism_candidate", "P1")],
             mechanism_candidates(old),
         )
-        self.assertEqual([], mechanism_candidates(replacement))
-
         router = (
             ROOT
             / "src/control-skills/engineering-control-plane/references"
             / "professional-skill-router.md"
         ).read_text(encoding="utf-8")
         self.assertNotIn(old, router)
-        self.assertIn(replacement, router)
+        # Check the actual Domain rule and the cross-reference to Main, whose
+        # assignment and Reference obligations are tested in the prompt suite.
+        self.assertIn("under the control prompt's assignment and Reference rules", router)
+        introduction = router.split("## Domain Modifiers\n", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("through that Professional's generated selector", introduction)
+        self.assertIn("Primary and role remain with the task outcome", introduction)
+        self.assertEqual([], mechanism_candidates(introduction))
+        self.assertEqual(
+            [("unconditional_mechanism_candidate", "P1")],
+            mechanism_candidates(f"{introduction} {old}"),
+        )
 
     def test_frontmatter_fragment_metrics_and_semantics_require_raw_eof_proof(self) -> None:
         body = """# Capability

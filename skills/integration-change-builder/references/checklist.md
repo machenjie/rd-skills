@@ -1,6 +1,6 @@
 # Integration Checklist
 
-Apply each check only to an affected mechanism in the current provider/protocol and accepted scope; do not introduce signing, circuit breaking, reconciliation, or monitoring solely to satisfy this checklist.
+Apply each check only to an affected mechanism in the current provider/protocol and accepted scope. Signing, circuit breaking, reconciliation, and monitoring are not introduced solely to satisfy this checklist.
 
 - Name provider, owner, environment, producer/consumer contracts, version skew, authority, and partial-failure behavior.
 - Define timeout, retry/backoff, circuit breaking, aggregate budget, idempotency, duplicates, unknown outcomes, ordering, compensation, and reconciliation.

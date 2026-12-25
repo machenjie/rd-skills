@@ -7,9 +7,7 @@ description: Use when a selected Professional decision materially depends on con
 
 ## Role
 
-This focused Layer 3 Domain Skill modifies the selected Professional decision
-for `analysis-agent`, `task-agent`, and `review-agent` with confirmed cloud
-authority; it never becomes the Professional owner. Infrastructure source
+This focused Layer 3 Domain Skill modifies the selected Professional decision for `analysis-agent`, `task-agent`, and `review-agent` with confirmed cloud authority. It preserves that boundary and never becomes the Professional owner. Infrastructure source
 remains with `platform-infrastructure-change-builder`.
 
 ## When To Use

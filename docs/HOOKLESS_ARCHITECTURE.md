@@ -15,7 +15,7 @@ fresh validation, and independent review when justified. It does not install exe
 an interception bridge, a second sandbox, private runtime evidence, or an
 internal task-state engine.
 
-There is one Runtime Skill surface: 1 Control plus 26 Professional top-level
+There is one Runtime Skill surface: 1 Control plus 27 Professional top-level
 Skills. Foundation and modifier-only Domain knowledge is selected JIT behind a
 Professional owner. Each Professional Skill carries its supported role
 templates and local selection rules. An AI can coordinate a set of these

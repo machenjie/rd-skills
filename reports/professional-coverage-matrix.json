@@ -125,6 +125,7 @@
       "logging-error-handling",
       "low-level-systems-extension",
       "macos-platform-extension",
+      "maintain-project-guidance",
       "message-queue-design",
       "microservice-splitting",
       "minimal-correct-implementation",
@@ -570,6 +571,9 @@
       "macos-platform-extension": [
         "full-evaluation"
       ],
+      "maintain-project-guidance": [
+        "full-evaluation"
+      ],
       "message-queue-design": [
         "full-evaluation"
       ],
@@ -856,7 +860,7 @@
     "required_skill_count": 10,
     "pass_count": 10,
     "fail_count": 0,
-    "not_required_count": 194
+    "not_required_count": 195
   },
   "rows": [
     {
@@ -2516,7 +2520,8 @@
         ],
         "negative_route": [
           "daily-refactor-task-owner",
-          "daily-snapshot-explain-negative"
+          "daily-snapshot-explain-negative",
+          "maintain-project-guidance-review"
         ],
         "behavior": [
           "evals/professional-benchmarks/ai-review/generated-code-invented-helper-without-reuse-search",
@@ -2535,7 +2540,7 @@
       },
       "evidence_counts": {
         "positive_route": 18,
-        "negative_route": 2,
+        "negative_route": 3,
         "behavior": 5,
         "pressure": 1,
         "release_critical": 0,
@@ -2575,7 +2580,9 @@
           "structure-documentation-only-module-wording",
           "structure-pattern-word-comment-only"
         ],
-        "negative_route": [],
+        "negative_route": [
+          "maintain-project-guidance-create"
+        ],
         "behavior": [],
         "pressure": [],
         "release_critical": [],
@@ -2583,7 +2590,7 @@
       },
       "evidence_counts": {
         "positive_route": 4,
-        "negative_route": 0,
+        "negative_route": 1,
         "behavior": 0,
         "pressure": 0,
         "release_critical": 0,
@@ -2592,7 +2599,7 @@
       "coverage_states": {
         "registered": true,
         "route_covered": true,
-        "negative_route_covered": false,
+        "negative_route_covered": true,
         "behavior_covered": false,
         "pressure_covered": false,
         "release_critical_covered": false
@@ -2990,6 +2997,50 @@
         "registered": true,
         "route_covered": true,
         "negative_route_covered": true,
+        "behavior_covered": false,
+        "pressure_covered": false,
+        "release_critical_covered": false
+      },
+      "required_states": [],
+      "unmet_required_states": [],
+      "coverage_gate_status": "not-required"
+    },
+    {
+      "name": "maintain-project-guidance",
+      "layer": "professional",
+      "role_support": [
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_contract": "present",
+      "anti_trigger_contract": "present",
+      "layer3_candidates": [
+        "repository-impact-inspection"
+      ],
+      "authoring_status": "pass",
+      "evidence_case_ids": {
+        "positive_route": [
+          "maintain-project-guidance-create",
+          "maintain-project-guidance-review"
+        ],
+        "negative_route": [],
+        "behavior": [],
+        "pressure": [],
+        "release_critical": [],
+        "adversarial_negative_control": []
+      },
+      "evidence_counts": {
+        "positive_route": 2,
+        "negative_route": 0,
+        "behavior": 0,
+        "pressure": 0,
+        "release_critical": 0,
+        "adversarial_negative_control": 0
+      },
+      "coverage_states": {
+        "registered": true,
+        "route_covered": true,
+        "negative_route_covered": false,
         "behavior_covered": false,
         "pressure_covered": false,
         "release_critical_covered": false

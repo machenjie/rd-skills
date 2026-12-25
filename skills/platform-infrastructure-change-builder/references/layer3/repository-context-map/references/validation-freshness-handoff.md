@@ -15,7 +15,7 @@ Use this reference when repository context must feed validation selection, revie
 
 ## Closure Rules
 
-1. When a completion handoff relies on validation for changed behavior, use evidence produced after the last material edit; otherwise label the evidence stale and name the residual risk.
+1. When a completion handoff relies on validation for changed behavior, use evidence produced after the last material edit. Otherwise the handoff labels that evidence stale and names the residual risk.
 2. A targeted command proves only its covered paths, not full release readiness.
 3. Report, dist, package, and install outputs need source/build freshness before handoff.
 4. When repository context is handed to downstream implementation or review, include the next owner, validation limits, residual risks, and any known task-relevant rollback clue. When a needed rollback clue is unavailable, mark that gap instead of inventing one.

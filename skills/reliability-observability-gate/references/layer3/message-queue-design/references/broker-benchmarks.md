@@ -8,11 +8,11 @@ Use current broker/provider documentation and deployed configuration, actual pro
 
 ## Broker Decision Questions
 
-1. What delivery guarantee is effective for the configured producer/consumer path, and where do acknowledgement, offset, visibility/lock renewal, retention, and redelivery occur relative to the durable side effect?
+1. What delivery guarantee applies to the configured path? Where do acknowledgement, offset, lease renewal, retention, and redelivery occur relative to durable side effects?
 2. What partition, message-group, session, key, or queue topology defines ordering, and what happens to later messages when one item fails or is paused?
 3. What is the real scope and lifetime of broker deduplication or transactional guarantees, and which downstream side effects still require application idempotency or reconciliation?
-4. Which failures are transient, permanent, malformed, unauthorized, dependency-limited, or poison? Select retry or no-retry first; only for a selected retry derive attempts/delay/backoff/jitter from failure duration, provider guidance, rate limits, processing objective, ordering impact, and overload risk.
-5. Once the configured broker path classifies a failure as terminal—immediately for a non-retryable class or after its evidence-derived retry policy is exhausted—record an observable, policy-permitted disposition and accountable recovery owner. DLQ/dead-letter topic, quarantine/table, pause, reject/drop where policy permits, manual repair, compensating action, or controlled replay are candidates; DLQ is not universal.
+4. Which failures are transient, permanent, malformed, unauthorized, dependency-limited, or poison? Select retry or no-retry first. When retry is selected, attempts, delay, backoff, and jitter come from failure duration, limits, objective, ordering, and overload risk.
+5. Once a broker path marks a failure terminal (immediately for non-retryable faults or after retry exhaustion), record an observable disposition and recovery owner. DLQ/dead-letter topic, quarantine/table, pause, reject/drop where policy permits, manual repair, compensating action, or controlled replay are candidates; DLQ is not universal.
 6. When business state and publish intent must commit together, evaluate a supported coordination mechanism using relay-duplication, lag, schema-governance, and recovery proof rather than an assumed exactly-once effect.
 
 ## Replay And Failure Outcomes
@@ -25,6 +25,6 @@ Use current broker/provider documentation and deployed configuration, actual pro
 ## Evidence Outcomes
 
 - Inspect broker/topic/queue, producer acknowledgement, consumer group/subscription, ordering, retention, visibility/lock, delivery count, terminal routing, and replay configuration actually deployed.
-- Select tests from paths triggered by the actual broker, topology, and effects: duplicate/redelivery, crash before/after effect and acknowledgement, poison/malformed item, ordering blockage, lag/overload, broker outage, replay, and version skew.
+- Select tests from paths triggered by the actual broker, topology, and effects. Triggered paths include duplicate/redelivery, crash before/after effect and acknowledgement, poison/malformed item, ordering blockage, lag/overload, broker outage, replay, and version skew.
 - Where expiry permits redelivery, let the first attempt outlast its visibility timeout or lease with application retries disabled. Force overlap when handlers can run concurrently. Observe redelivery and check each durable effect against the consumer contract. For example, a billing contract may require one charge per operation key and a receipt for each delivery.
 - State provider-limit, production-lag, regional-failover, large-replay, and operator-recovery proof limits of local tests with their owner.

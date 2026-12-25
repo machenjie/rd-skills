@@ -1,6 +1,6 @@
 # Documentation Generation Evidence Patterns
 
-Use this reference when documentation closure depends on claim-to-source mapping, generated or executable example freshness, no-docs proof, stale prior source or task evidence claims, command safety, tool permission boundaries, or proof limits. Keep it as an evidence map, not a second documentation guide.
+Use this reference when documentation closure depends on claim-to-source mapping, generated or executable example freshness, or no-docs proof. It also applies to stale prior source or task evidence claims, command safety, tool permission boundaries, and proof limits. Keep it as an evidence map, not a second documentation guide.
 
 ## Documentation-To-Evidence Map
 
@@ -18,7 +18,7 @@ Use this reference when documentation closure depends on claim-to-source mapping
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, previous handoffs, generated docs, and old examples as discovery inputs until current source, docs, and validation confirm them.
-- Accept prior "docs are current", "example works", "runbook exists", or "no docs needed" claims only when current source, audience, docs, and final validation still match.
+- Accept these prior claims only when current source, audience, docs, and final validation still match. Covered claims are "docs are current", "example works", "runbook exists", and "no docs needed".
 - Mark evidence stale after edits to source behavior, schemas, configs, public exports, docs, generated inputs/outputs, examples, commands, validators, reports, or build outputs.
 - Map every final documentation claim to a source path, command, generated artifact, validation report, owner review, or explicit not-verified residual risk.
 

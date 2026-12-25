@@ -20,7 +20,7 @@ Use this reference when extensibility closure depends on repository inspection, 
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, old roadmap notes, generated docs, previous validation reports, and execution traces as discovery inputs until current source confirms them.
-- Accept prior "future provider", "plugin user", "tenant variation", "callback contract", or "feature flag is still used" claims only when current callers, implementers, config, tests, generated artifacts, or owner records still match.
+- Accept prior "future provider", "plugin user", "tenant variation", "callback contract", or "feature flag is still used" claims only when matched. Current callers, implementers, config, tests, generated artifacts, or owner records still match them.
 - Reject or downgrade memory when it is undated, lacks owner, conflicts with current graph, names no implementer, or predates contract/schema/generated changes.
 - Mark evidence stale after edits to extension interfaces, config schemas, generated artifacts, registry entries, docs, tests, release flags, sandbox policy, validators, or build/install outputs.
 - For each final extension-safety claim about the changed extension point, cite a current command, test, validator, report, diff, review artifact, or owner approval. An unsupported claim remains not run with named residual risk.

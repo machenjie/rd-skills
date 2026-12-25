@@ -16,7 +16,7 @@ Use this reference when `language-performance-safety` needs deeper tool selectio
 
 ## Calibration Anchors
 
-- **Amdahl's Law:** Prioritize the fraction whose measured contribution can materially move the named end-to-end latency or throughput objective; treat correctness, safety, cost, memory, and tail-risk work as separate justified objectives.
+- **Amdahl's Law:** Prioritize the fraction whose measured contribution can materially move the named end-to-end latency or throughput objective. Correctness, safety, cost, memory, and tail-risk work remain separate justified objectives.
 - **Universal Scalability Law:** model contention and coherency when concurrency gains flatten or reverse.
 - **Little's Law:** use throughput and mean residence time for the same stable boundary. Mean queue depth equals throughput × mean waiting time. Mean work in the system equals throughput × mean total residence time. With one worker per job, throughput × mean service time estimates busy workers. Pool capacity also depends on observed saturation and latency targets.
 - **USE and RED methods:** separate utilization, saturation, errors, rate, and duration before changing code.

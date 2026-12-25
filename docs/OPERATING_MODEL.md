@@ -8,7 +8,7 @@ sources and emits standard artifacts into `dist/`. The Python installer consumes
 The Skills CLI installs the generated packages tracked in `skills/`. Build manifests, package provenance, and source-to-dist freshness prevent
 mixed or stale delivery; they are not per-task approval records.
 
-The Runtime exposes 1 Control and 26 Professional Skills. Foundation
+The Runtime exposes 1 Control and 27 Professional Skills. Foundation
 capabilities and modifier-only Domains remain JIT Layer 3 behind the selected
 Professional and never enter Host top-level discovery. There is no task state
 engine, private evidence store, executable interceptor, or second sandbox.
@@ -46,6 +46,58 @@ validation, and unresolved issues. A dependency plan is useful for real
 ordering, integration, or independently executable work. File count alone does
 not create tasks, a DAG, or review requirements.
 
+## Working with a project
+
+Start with the task and the effective Instructions supplied by the Host.
+Resolve only missing rules and authority for the operation and module in
+scope, including when a newly discovered consumer crosses a module boundary.
+Host discovery and precedence vary. Direct use and coordinated workers both
+check these rules locally. Main passes relevant constraints, known entry
+points, evidence locations and gaps. Workers verify access and return any
+new evidence affecting their assignment before acting on it.
+
+| Source | What it decides |
+| --- | --- |
+| rd-skills | General methods for choosing, implementing and checking a change |
+| Project Instructions | Binding project rules, scope, authoritative sources and workflow triggers |
+| Project Skills | Applicable local procedures, tools and checks within the assigned role and authority |
+| Current project context | What code, contracts, dependencies, builds and deployed configuration actually do |
+| Project experience | Prior decisions, failed approaches and regression cases worth checking |
+| Host and engineering tools | Available permissions, isolation, executable checks and enforcement |
+
+Use the project's existing operation when applicable. Skip unrelated Skills.
+If one is unavailable, continue with current source and existing tools where
+authorized. Identify any missing mandatory check or critical fact that still
+prevents a decision. No specific filename, extra Skill, hook or CI is required.
+Never widen the task or override a binding rule to follow a procedure,
+copy a precedent or apply general advice. Where rules differ, respect each
+module's scope. Report material conflicts that the authority hierarchy leaves
+unresolved before making dependent edits.
+
+For example, a project instruction could say “For changes to import formats,
+consult the reader contract and run our compatibility suite. The export
+module follows its own version policy.” A local Skill could explain how to
+generate that suite's fixtures. A past incident may justify retaining a
+legacy reader only while supported clients still write the format. Check
+the current contract, callers and regression tests before accepting a
+request to discard it. Reproduce a real failure in the suite when possible.
+Leave project history in the project.
+
+Treat proposed causes and solutions as testable unless a solution is
+required. For material choices start with hard constraints. Compare the
+simplest viable existing approach, including no code change, with its
+strongest rival on maintenance, evolution and operational risk. Name the
+decisive observation and the evidence that would reverse the choice. A
+challenge warrants checking for overlooked facts. Revise on contrary
+evidence, even from a different worker. Repetition alone changes no facts.
+
+On handoff or resume, compare current inputs and dependency edges with the
+evidence behind each affected result. A dirty file can change again without
+a status change. A new caller or build flag can invalidate a check even
+when the owner is unchanged. Revisit dependent choices and checks, retain
+unaffected results, and pass pointers instead of resending logs. After
+parallel work one designated Task verifies the integrated behavior.
+
 ## Professional Knowledge
 
 For a coordinated assignment, Main's Professional Router selects one Primary
@@ -57,6 +109,14 @@ Layer 3 and necessary Targeted References. An explicitly assigned worker
 preserves the route and scope without rerunning global routing. Direct use
 requires no global router. Neither mode loads the full Foundation or Domain
 catalog.
+
+An unresolved choice requires discovery. An explicitly empty selection
+skips only that decision. New evidence can reopen it. For example, when a
+routine edit exposes competing causes of duplicate writes, consult the
+local selector for diagnosis. If recovery semantics are also undecided,
+check failure contracts. Assigned workers report the changed facts to Main
+for a targeted update. A confirmed cause with fixed handling needs neither
+extra investigation nor a fresh global route.
 
 Reuse existing owners and structures. A new abstraction, protocol, validator,
 factory, adapter, extension point, safety layer, or dependency needs current

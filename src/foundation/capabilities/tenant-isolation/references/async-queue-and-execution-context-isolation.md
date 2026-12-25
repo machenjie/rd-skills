@@ -27,7 +27,7 @@ Select a tenant-context propagation and execution-isolation contract that fails 
 
 ## Verification
 
-Select checks from affected matrix boundaries and supported topologies. Preserve missing, conflicting, forged, stale, and valid context cases for every affected tenant entry; absent brokers, job APIs, or deployment variants are not new implementation requirements.
+Select checks from affected matrix boundaries and supported topologies. Preserve missing, conflicting, forged, stale, and valid context cases for affected tenant entries. Absent brokers, job APIs, or deployment variants are not new implementation requirements.
 
 - For message consumers, publish missing, conflicting, forged, stale, and valid tenant envelopes through the real consumer.
 - Reuse affected workers, connections, callbacks, or temporary state across alternating tenants.

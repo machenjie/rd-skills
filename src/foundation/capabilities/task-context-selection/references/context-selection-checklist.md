@@ -18,11 +18,11 @@ Use this checklist for one current decision, including resumed work, not for dow
 
 ## Resuming Interrupted Work
 
-For the resumed decision, reconstruct the relevant conversation and
-artifacts: the current goal and constraints, changes already saved, unfinished
-parts, the last confirmed state and checks, operations with unknown outcomes,
-and the next action. An attempted operation is not a confirmed result; retain
-that distinction when earlier context was compressed or a tool response was lost.
+For the resumed decision, reconstruct the relevant conversation and artifacts:
+the current goal, constraints, saved changes, and unfinished parts. Include the
+last confirmed state and checks, operations with unknown outcomes, and the next
+action. An attempted operation is not a confirmed result; retain that
+distinction when earlier context was compressed or a tool response was lost.
 
 Re-read the affected current files and diff, then obtain necessary current Host
 or external-operation status through the authorized owner. Compare them with the

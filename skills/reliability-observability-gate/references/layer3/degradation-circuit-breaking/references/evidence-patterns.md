@@ -1,6 +1,6 @@
 # Degradation Circuit Breaking Evidence Patterns
 
-Use this evidence map for a named degradation claim whose freshness, execution evidence, permission boundary, or proof limit remains open; it is not a second resilience catalog.
+Use this evidence map when a degradation claim's freshness, execution proof, permission boundary, or proof limit remains open. It is not a second resilience catalog.
 
 ## Degradation-To-Validation Map
 

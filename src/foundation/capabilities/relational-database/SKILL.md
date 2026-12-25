@@ -24,7 +24,7 @@ Define physical relational representation, database-enforceable integrity, engin
 
 - Place each invariant at the strongest authority that can express it under concurrent writers. Use a database constraint as the final authority for an engine-expressible predicate reachable through concurrent writer paths.
 - Treat application validation as feedback rather than race-safe authority for such predicates.
-- Define key, relationship, and lifecycle semantics before DDL: identity stability, tenant scope, composite uniqueness, null versus absent meaning, foreign-key update or delete behavior, soft deletion, history, and orphan handling. Physical convenience cannot invent business meaning.
+- Define key, relationship, and lifecycle semantics before DDL: identity stability, tenant scope, uniqueness, nullability, FK actions, soft delete, history, and orphans. Physical convenience cannot invent business meaning.
 - Treat constraint conflicts as expected concurrent outcomes. Map uniqueness, reference, check, or version conflicts into stable domain failures.
 - Prove the losing path of a constraint conflict preserves required failure atomicity. A read-then-write precheck alone is race-prone.
 - Name the anomaly before selecting isolation, locks, or versions from effective engine, connection, replica, and retry semantics.

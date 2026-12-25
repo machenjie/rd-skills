@@ -17,7 +17,7 @@ Use this reference when queue-design closure depends on validation freshness, du
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, topology docs, runbooks, dashboards, and prior incidents as selectors until current producer/consumer code, broker config, schemas, tests, and execution results confirm them.
-- Accept prior "consumer handles duplicates", "terminal routing exists", "lag alert works", or "broker config is safe" claims only when current source/config and validation still match.
+- Prior "consumer handles duplicates", "terminal routing exists", "lag alert works", or "broker config is safe" claims stay unverified. Acceptance holds only when current source/config and validation still match.
 - Mark evidence stale after edits to producer paths, consumer handlers, topic/queue config, schemas, retry/terminal settings, partition keys, dashboards, runbooks, tests, reports, or generated topology docs.
 - Map each triggered claim and accepted check to current evidence. For checks not run, record `planned` or `not_run`, reason, owner, and residual risk instead of inventing command or artifact evidence.
 

@@ -1,6 +1,6 @@
 # Controller Boundary Patterns
 
-Use this reference when a controller may be doing non-transport work, when generated handlers are being reviewed, or when route, service, DTO, error, authorization, and idempotency ownership are unclear. Keep the decision local to controller boundaries; hand deeper behavior to the owning capability.
+Use this reference when a controller may do non-transport work or when reviewing generated handlers. It also applies when route, service, DTO, error, authorization, and idempotency ownership are unclear. Keep the decision local to controller boundaries; hand deeper behavior to the owning capability.
 
 ## Responsibility Split
 

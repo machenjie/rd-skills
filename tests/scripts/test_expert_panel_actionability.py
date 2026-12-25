@@ -103,6 +103,26 @@ class ExpertPanelActionabilityTests(unittest.TestCase):
             created_on="2026-07-24",
         )
 
+    def _synthetic_content_targets_audit_and_packet(self) -> tuple[dict, dict]:
+        audit = copy.deepcopy(self.audit)
+        flagged = 0
+        for row in audit["skills"]:
+            if row.get("classification") not in {"REVIEW_DENSITY", "TIGHTEN_BODY"}:
+                row["classification"] = "REVIEW_DENSITY"
+                row["review_reasons"] = sorted(
+                    {*row.get("review_reasons", []), "density_review"}
+                )
+                flagged += 1
+                if flagged == 2:
+                    break
+        self._synchronize_actionability_audit_contract(audit)
+        packet = PANEL.prepare_packet(
+            audit=audit,
+            review_id="synthetic-content-target-fixture",
+            created_on="2026-07-24",
+        )
+        return audit, packet
+
     @staticmethod
     def _current_readability_authority(
         packet: dict, *, track_source_changes: bool = True
@@ -332,16 +352,28 @@ class ExpertPanelActionabilityTests(unittest.TestCase):
         }
         baseline = PANEL._readability_source_fingerprints(**arguments)
 
-        administrative = copy.deepcopy(arguments)
+        content_packet = (
+            packet
+            if packet["content_targets"]
+            else self._synthetic_content_targets_audit_and_packet()[1]
+        )
+        content_arguments = {
+            **arguments,
+            "content_targets": content_packet["content_targets"],
+        }
+        content_baseline = PANEL._readability_source_fingerprints(
+            **content_arguments
+        )
+        administrative = copy.deepcopy(content_arguments)
         administrative["content_targets"] = copy.deepcopy(
-            packet["content_targets"]
+            content_packet["content_targets"]
         )
         administrative["content_targets"][0]["review_state"] = "REPORT_ONLY"
         administrative["content_targets"][0]["review_reasons"] = [
             "report-only"
         ]
         self.assertEqual(
-            baseline,
+            content_baseline,
             PANEL._readability_source_fingerprints(**administrative),
         )
 
@@ -880,7 +912,8 @@ class ExpertPanelActionabilityTests(unittest.TestCase):
                 )
 
         partial = copy.deepcopy(bindings)
-        partial["content"].pop(next(iter(partial["content"])))
+        drop_category = "content" if partial["content"] else "readability"
+        partial[drop_category].pop(next(iter(partial[drop_category])))
         with self.assertRaises(PANEL.panel_attestation.AttestationError):
             PANEL.panel_attestation.parse_attestation_bytes(
                 payload,
@@ -910,7 +943,16 @@ class ExpertPanelActionabilityTests(unittest.TestCase):
             )
 
     def test_content_source_binding_is_current_only_and_fail_closed(self) -> None:
-        packet = self.packet
+        if len(self.packet["content_targets"]) >= 2:
+            packet = self.packet
+            authority_ctx = mock.patch.object(
+                PANEL,
+                "_current_readability_target_projection",
+                side_effect=PANEL._current_readability_target_projection,
+            )
+        else:
+            _audit, packet = self._synthetic_content_targets_audit_and_packet()
+            authority_ctx = self._current_readability_authority(packet)
         thin = copy.deepcopy(packet)
         thin["panel_contract"].pop("content_source_binding_contract", None)
         for target in thin["content_targets"]:
@@ -921,64 +963,65 @@ class ExpertPanelActionabilityTests(unittest.TestCase):
             target.pop("document_context", None)
             target.pop("content_fingerprint", None)
 
-        PANEL.validate_packet(thin, validation_mode="historical")
-        with self.assertRaisesRegex(PANEL.PanelReviewError, "content source binding"):
-            PANEL.validate_packet(thin)
-        with self.assertRaisesRegex(PANEL.PanelReviewError, "content source binding"):
-            PANEL.prepare_readability_ballot_template(
-                packet=thin,
-                packet_sha256="a" * 64,
-                voter_id="thin-current",
-                agent_id="thin-current-agent",
-                role="thin current reviewer",
-                expertise=["readability"],
-                created_on="2026-07-17",
-            )
-
-        mutations = {
-            "delete": lambda value: value["content_targets"].pop(),
-            "document-part-missing": lambda value: value["content_targets"][
-                0
-            ].pop("document_part"),
-            "document-part-non-body": lambda value: value["content_targets"][
-                0
-            ].__setitem__("document_part", "description"),
-            "document-part-tamper": lambda value: value["content_targets"][
-                0
-            ].__setitem__("document_part", "body "),
-            "selector-swap": lambda value: (
-                value["content_targets"][0].__setitem__(
-                    "source_selector",
-                    copy.deepcopy(value["content_targets"][1]["source_selector"]),
+        with authority_ctx:
+            PANEL.validate_packet(thin, validation_mode="historical")
+            with self.assertRaisesRegex(PANEL.PanelReviewError, "content source binding"):
+                PANEL.validate_packet(thin)
+            with self.assertRaisesRegex(PANEL.PanelReviewError, "content source binding"):
+                PANEL.prepare_readability_ballot_template(
+                    packet=thin,
+                    packet_sha256="a" * 64,
+                    voter_id="thin-current",
+                    agent_id="thin-current-agent",
+                    role="thin current reviewer",
+                    expertise=["readability"],
+                    created_on="2026-07-17",
                 )
-            ),
-            "owner-swap": lambda value: value["content_targets"][0].__setitem__(
-                "owner", value["content_targets"][1]["owner"]
-            ),
-            "document-id-swap": lambda value: value["content_targets"][0].__setitem__(
-                "document_id", value["content_targets"][1]["document_id"]
-            ),
-            "context-swap": lambda value: value["content_targets"][0].__setitem__(
-                "document_context",
-                copy.deepcopy(value["content_targets"][1]["document_context"]),
-            ),
-            "fingerprint-tamper": lambda value: value["content_targets"][0].__setitem__(
-                "content_fingerprint", "0" * 64
-            ),
-            "text-tamper": lambda value: value["content_targets"][0][
-                "document_context"
-            ].__setitem__("text", "tampered"),
-            "line-tamper": lambda value: value["content_targets"][0][
-                "document_context"
-            ]["lines"][0].__setitem__("text", "tampered"),
-        }
-        for label, mutate in mutations.items():
-            changed = copy.deepcopy(packet)
-            mutate(changed)
-            with self.subTest(label=label), self.assertRaises(
-                PANEL.PanelReviewError
-            ):
-                PANEL.validate_packet(changed)
+
+            mutations = {
+                "delete": lambda value: value["content_targets"].pop(),
+                "document-part-missing": lambda value: value["content_targets"][
+                    0
+                ].pop("document_part"),
+                "document-part-non-body": lambda value: value["content_targets"][
+                    0
+                ].__setitem__("document_part", "description"),
+                "document-part-tamper": lambda value: value["content_targets"][
+                    0
+                ].__setitem__("document_part", "body "),
+                "selector-swap": lambda value: (
+                    value["content_targets"][0].__setitem__(
+                        "source_selector",
+                        copy.deepcopy(value["content_targets"][1]["source_selector"]),
+                    )
+                ),
+                "owner-swap": lambda value: value["content_targets"][0].__setitem__(
+                    "owner", value["content_targets"][1]["owner"]
+                ),
+                "document-id-swap": lambda value: value["content_targets"][0].__setitem__(
+                    "document_id", value["content_targets"][1]["document_id"]
+                ),
+                "context-swap": lambda value: value["content_targets"][0].__setitem__(
+                    "document_context",
+                    copy.deepcopy(value["content_targets"][1]["document_context"]),
+                ),
+                "fingerprint-tamper": lambda value: value["content_targets"][0].__setitem__(
+                    "content_fingerprint", "0" * 64
+                ),
+                "text-tamper": lambda value: value["content_targets"][0][
+                    "document_context"
+                ].__setitem__("text", "tampered"),
+                "line-tamper": lambda value: value["content_targets"][0][
+                    "document_context"
+                ]["lines"][0].__setitem__("text", "tampered"),
+            }
+            for label, mutate in mutations.items():
+                changed = copy.deepcopy(packet)
+                mutate(changed)
+                with self.subTest(label=label), self.assertRaises(
+                    PANEL.PanelReviewError
+                ):
+                    PANEL.validate_packet(changed)
 
         stale_content = copy.deepcopy(packet["content_targets"])
         stale_content[0]["owner"] = stale_content[1]["owner"]
@@ -999,31 +1042,32 @@ class ExpertPanelActionabilityTests(unittest.TestCase):
         digest = hashlib.sha256(
             (json.dumps(thin, indent=2) + "\n").encode("utf-8")
         ).hexdigest()
-        ballot = self._ballot(packet, digest, 1)
-        with self.assertRaisesRegex(PANEL.PanelReviewError, "content source binding"):
-            PANEL.validate_ballot(thin, ballot, packet_sha256=digest)
-        PANEL.validate_ballot(
-            thin,
-            ballot,
-            packet_sha256=digest,
-            validation_mode="historical",
-        )
-        with tempfile.TemporaryDirectory(dir=ROOT) as raw:
-            packet_path = Path(raw) / "packet.json"
-            _write(packet_path, thin)
-            ballots = [
-                (Path(raw) / f"ballot-{voter}.json", self._ballot(packet, digest, voter))
-                for voter in range(1, 4)
-            ]
-            with self.assertRaisesRegex(
-                PANEL.PanelReviewError, "content source binding"
-            ):
-                PANEL.aggregate_ballots(
-                    packet=thin,
-                    packet_path=packet_path,
-                    ballot_values=ballots,
-                    decided_on="2026-07-17",
-                )
+        with authority_ctx:
+            ballot = self._ballot(packet, digest, 1)
+            with self.assertRaisesRegex(PANEL.PanelReviewError, "content source binding"):
+                PANEL.validate_ballot(thin, ballot, packet_sha256=digest)
+            PANEL.validate_ballot(
+                thin,
+                ballot,
+                packet_sha256=digest,
+                validation_mode="historical",
+            )
+            with tempfile.TemporaryDirectory(dir=ROOT) as raw:
+                packet_path = Path(raw) / "packet.json"
+                _write(packet_path, thin)
+                ballots = [
+                    (Path(raw) / f"ballot-{voter}.json", self._ballot(packet, digest, voter))
+                    for voter in range(1, 4)
+                ]
+                with self.assertRaisesRegex(
+                    PANEL.PanelReviewError, "content source binding"
+                ):
+                    PANEL.aggregate_ballots(
+                        packet=thin,
+                        packet_path=packet_path,
+                        ballot_values=ballots,
+                        decided_on="2026-07-17",
+                    )
 
     def test_prepare_uses_explicit_kind_model_and_applicability_not_raw_score(
         self,

@@ -18,17 +18,15 @@ Model ordered journeys through actor goal, preconditions, reachable entries, bra
 
 ## Anti-Patterns
 
-- A happy path is complete while direct entry, interruption, unknown outcome, partial completion, or re-entry remains implicit.
-- Input or draft preservation and sensitive-value cleanup are selected by convention without a current owner and lifecycle rule.
-- A retry, back navigation, refresh, or duplicate action can repeat a side effect. Flag the missing server contract for idempotency or transport status when the flow invents a client key or status to cover that gap.
-- Hidden, disabled, or omitted UI is presented as authorization, or denial reveals protected state without a disclosure decision.
+- Mark a happy path complete while direct entry, interruption, unknown outcomes, partial completion, or re-entry stay implicit.
+- Pick draft retention or sensitive-value cleanup by convention without an owner and lifecycle rule.
+- Let retries, back navigation, refresh, or duplicates repeat side effects; flag missing server idempotency or status contracts instead of inventing client keys.
+- Present hidden or disabled UI as authorization, or expose protected state in denials without a disclosure decision.
 
 ## Stop Conditions
 
-- Stop fail-closed only when an applicable fact decisive to the changed journey is unknown or unavailable.
-- Accept evidence-backed non-applicability for authority or disclosure ownership, downstream consumers, and side effects.
-- Treat missing journey-validation evidence as blocking only when it could change the selected branch or recovery or re-entry behavior.
-- Do not select branch or recovery behavior from assumptions.
-- Route actor, scenario, information, route, and view-state decisions to their specialist owners.
-- Route authorization, duplicate handling, effects, implementation, acceptance, and proof to their specialist owners.
+- Stop fail-closed when an applicable fact decisive to the changed journey is unknown or unavailable.
+- Accept evidence-backed non-applicability for disclosure authority, downstream consumers, and side effects.
+- Treat missing journey validation as blocking only when it can alter branch, recovery, or re-entry behavior; avoid assumption-driven selection.
+- Route actor, scenario, information, routing, view-state, authorization, idempotency, effects, acceptance, and proof decisions to specialist owners.
 

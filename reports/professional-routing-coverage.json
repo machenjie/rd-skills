@@ -7,8 +7,8 @@
     "Fixture coverage does not prove live router precision or recall.",
     "No latency, context-size, accuracy, or adoption threshold is evaluated."
   ],
-  "routing_cases_checked": 324,
-  "professional_skills_checked": 26,
+  "routing_cases_checked": 326,
+  "professional_skills_checked": 27,
   "layer3_skills_checked": 177,
   "errors": [],
   "cases": [
@@ -6038,6 +6038,40 @@
       "domain_anti": null,
       "domain_anti_variant": null,
       "errors": []
+    },
+    {
+      "case_id": "maintain-project-guidance-create",
+      "profile": "task-agent",
+      "path": "direct",
+      "primary_skill": "maintain-project-guidance",
+      "layer3_skills": [],
+      "review_skill": null,
+      "excluded_skills": [
+        "change-documentation-gate"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
+    },
+    {
+      "case_id": "maintain-project-guidance-review",
+      "profile": "review-agent",
+      "path": "direct",
+      "primary_skill": "maintain-project-guidance",
+      "layer3_skills": [],
+      "review_skill": "maintain-project-guidance",
+      "excluded_skills": [
+        "ai-code-review-refactor"
+      ],
+      "passed": true,
+      "domain_family": null,
+      "domain_transition": null,
+      "domain_anti": null,
+      "domain_anti_variant": null,
+      "errors": []
     }
   ],
   "professional_coverage": [
@@ -6059,7 +6093,7 @@
       "task_routable": true,
       "primary_case_count": 18,
       "review_case_count": 18,
-      "negative_case_count": 2
+      "negative_case_count": 3
     },
     {
       "name": "architecture-impact-reviewer",
@@ -6091,7 +6125,7 @@
       "task_routable": true,
       "primary_case_count": 4,
       "review_case_count": 0,
-      "negative_case_count": 0
+      "negative_case_count": 1
     },
     {
       "name": "change-intake-compiler",
@@ -6248,6 +6282,17 @@
       "primary_case_count": 5,
       "review_case_count": 3,
       "negative_case_count": 1
+    },
+    {
+      "name": "maintain-project-guidance",
+      "role_support": [
+        "task-agent",
+        "review-agent"
+      ],
+      "task_routable": true,
+      "primary_case_count": 2,
+      "review_case_count": 1,
+      "negative_case_count": 0
     },
     {
       "name": "platform-infrastructure-change-builder",
@@ -7350,10 +7395,10 @@
   "admission_coverage": {
     "schema_version": 1,
     "evaluation_kind": "registry-derived-actual-route-admission",
-    "expected_obligation_count": 530,
-    "current_case_count": 530,
-    "passing_case_count": 530,
-    "covered_obligation_count": 530,
+    "expected_obligation_count": 534,
+    "current_case_count": 534,
+    "passing_case_count": 534,
+    "covered_obligation_count": 534,
     "missing_obligation_count": 0,
     "missing_obligations": [],
     "errors": []

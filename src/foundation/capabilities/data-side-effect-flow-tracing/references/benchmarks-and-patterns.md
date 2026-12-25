@@ -7,7 +7,7 @@ Use this reference when `data-side-effect-flow-tracing` needs more depth than th
 - Command-query separation: pure reads and decisions should not mutate external state.
 - Transactional outbox and publish-after-commit: consumers should not observe rolled-back state.
 - Unit of work and source-of-truth cache discipline: writes, cache, and events need explicit order.
-- Idempotent side-effect design: when an operation can be retried or replayed, define duplicate behavior for each reachable effect and record unknown semantics for externally owned effects.
+- Idempotent side-effect design: when work can retry or replay, define duplicate behavior per reachable effect. Record unknown semantics for externally owned effects.
 - Saga compensation: multi-step durable effects need forward recovery or explicit irreversible risk.
 - Diagnostic telemetry should record behavior without changing business outcomes or leaking sensitive data. Protected audit records follow their accepted owner's durability, failure, and transaction-coupling contract.
 

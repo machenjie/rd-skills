@@ -18,12 +18,13 @@ Implement the authority that accepts or rejects reachable state transitions, cal
 
 ## Anti-Patterns
 
-- Using controller, UI, service prechecks, fixtures, or ORM hooks as the final protection for a business invariant.
-- Creating a domain service, value object, or aggregate because a pattern catalog suggests it rather than because authority and lifecycle evidence require it.
-- Copying formulas, transition guards, or policy branches into reporting, mappers, jobs, and consumers.
-- Treating happy-path tests or a database constraint as proof that bypasses, denials, historical data, and concurrent writes are safe.
+- Rely on controllers, UI, service prechecks, fixtures, or ORM hooks as final invariant protection.
+- Introduce a domain service, value object, or aggregate from pattern convention rather than authority and lifecycle evidence.
+- Duplicate formulas, transition guards, or policy branches in reporting, mappers, jobs, or consumers.
+- Treat happy-path tests or a database constraint as proof against bypasses, denials, historical data, and races.
 
 ## Stop Conditions
 
-- Escalate when rule truth or authority is disputed, or a cross-boundary invariant has no consistency owner. Also escalate when historical data violates the new rule, or money, permission, entitlement, inventory, compliance, or irreversible state lacks denied and recovery semantics.
+- Escalate disputed rule authority or cross-boundary invariants lacking a consistency owner.
+- Escalate historical data violations or money, permission, entitlement, inventory, compliance, or irreversible state lacking denied and recovery semantics.
 

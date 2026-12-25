@@ -15,10 +15,9 @@ Skip ordinary websites, PWAs, and changes without a browser extension target.
 - Migrate stored state across supported extension versions and preserve explicit recovery on partial upgrade.
 - Release subscriptions, ports, and native-process resources according to their owners.
 - Test permission revocation and late responses without reviving denied operations.
-
-- Separate unload from uninstall using the target host contract; do not assume an uninstall callback exists.
-- Define uninstall cleanup and retained durable state, external registrations, and grants according to their actual owners.
-- Verify reinstall recovery against that retention policy, including externally retained registrations.
+- Separate service-worker unload from extension uninstall; avoid relying on an in-extension uninstall hook.
+- Define browser storage cleanup versus retained synced data, native-host registrations, and external OAuth grants.
+- Verify browser reinstall recovery against retained backend or native-host registrations without reviving revoked grants.
 
 ## Failure Probes
 
@@ -29,8 +28,7 @@ Skip ordinary websites, PWAs, and changes without a browser extension target.
 | Extension upgrades with old stored data | Migration preserves accepted state or reports recovery failure |
 | Native messaging disconnects after a request | Outcome is reconciled before repeating an external effect |
 | Permission is revoked before a late reply | Late completion cannot restore revoked capability |
-
-| Uninstall then reinstall with retained external state | Cleanup and recovery follow the target host policy without duplicate registrations or revived grants |
+| Extension uninstalls then reinstalls with synced or backend state | Cleanup and reinstall honor storage, native-host, and grant ownership |
 
 ## Proof Limits
 

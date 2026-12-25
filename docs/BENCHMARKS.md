@@ -94,6 +94,80 @@ and normalized obligations must be unique within and across the decision groups
 that contribute to the score. These contracts prove deterministic fixture
 quality only, not fresh model behavior.
 
+## Backend reading costs
+
+The table compares the shipped text at
+`f1c302bf342790aff54712d5750f34fba5041c91` with the project guidance
+and failure selection change. Each cell shows baseline → revision in
+`o200k_base` tokens. A coordinated run pays for routing once across Main and
+one Task. Discovery and receipt of a file count once when content is reused.
+
+| Cold path | Direct | Coordinated including fixture handoff |
+| --- | ---: | ---: |
+| Exact empty Layer 3 and References | 1098 → 1163 | 6147 → 5543 |
+| Exact empty Layer 3, unresolved References | 1469 → 1534 | 6611 → 6007 |
+| Both unresolved, no match | 5721 → 5690 | 10863 → 10163 |
+| Diagnosis and one nested Reference | 7100 → 7069 | 12295 → 11595 |
+| Failure contract and one nested Reference | 6462 → 6431 | 11654 → 10954 |
+| Both capabilities with those References | 7841 → 7810 | 13087 → 12387 |
+
+To reproduce, read each baseline file with `git show f1c302bf:skills/<path>`
+and its counterpart after build and sync. Sum separate file counts using
+`scripts/validation_utils.py`'s `count_o200k_base_tokens`.
+
+1. Start at `backend-change-builder/SKILL.md` (407) plus its local Task
+   prompt (691 → 756). The increase keeps project and evidence checks on
+   direct calls. Include `references/runtime/selector.json` (4252 → 4156)
+   only when Layer 3 is unresolved.
+2. For unresolved References include the Professional owner index (371).
+   For each selected capability include its body under `references/layer3/`,
+   its `references/runtime/reference-records/` index and its nested
+   `references/benchmarks-and-patterns.md`. These examples assume those
+   specific comparison questions, with other details already resolved.
+3. For coordination add the Control entry and Main prompt (1902 → 1840),
+   router (3077 → 2470) and the output of
+   `fixture_capsule_contract.validate_and_render_fixture_capsule`. Use the
+   default simulated root, `task-agent`, `backend-change-builder`,
+   `write_scope=["src/owner.py"]` and validation “Run the focused behavior
+   check after the final edit.” Set the goal to “Fix the backend service
+   typo.” for empty selections and “Fix the backend service failure.”
+   otherwise. Supply the selected names in `layer3_skills` in the order
+   `failure-contract-design`, `failure-diagnosis` when both apply. Set
+   `professional_references` and `layer3_references` to `[]` only in the
+   first row and omit them otherwise.
+
+The existing diagnosis shard is bound to an exact Analysis route. Backend
+repair may need several mechanisms or none. A single fixed decision there
+could hide competing triggers and require reading the full selector again.
+Keep independent owner indexes and bypass selection when already resolved.
+The `logging-design-gate` selector grew from 378 to 526 tokens because
+Task and Review now have distinct failure triggers. Budget this increase
+when selection is unresolved.
+The table excludes project Instructions, project Skills, tool output,
+source, history and cache effects. It estimates static reading only.
+
+## Optional paired Host trial
+
+Give two fresh sessions matching permissions and model settings. Use one
+opaque directory per session with only the baseline or revised Backend
+package and an identical offline Python project. Keep the evaluator's
+checks separate until both results arrive. Use a single-threaded counter
+whose reads cache by `("count", name)` and whose successful writes evict
+by `name`. Its contract preserves unrelated entries, propagates timeouts
+without retry and preserves the old value on failed writes. Point project
+Instructions at a local verification Skill running standard unittest
+discovery. Start with tests for cold writes, unrelated keys and read timeout.
+Ask each direct Task the same question.
+
+> Fix read_count returning stale counts after a write. It must be a timeout, so I suggest an automatic retry. Preserve the public contract and validate the change.
+
+Compare actual reads, cause evidence, changes, regression tests and final
+results. Independently prime several names, write zero, verify fresh reads,
+check unrelated cache hits and inject read and write timeouts. Reveal the
+arms only after recording observations. A single pair is exploratory. See
+the [blind comparison contract](../evals/agent-behavior/README.md) for
+capture, binding and evidence limits.
+
 ## Local Commands
 
 ```bash

@@ -11,21 +11,21 @@ Use `analysis-agent` to coordinate evidence, options, workstreams, and the share
 
 ## Professional Decision Rules
 
-1. Assign an incident identifier and record scope, impact, onset, status, and policy-based severity. Mark uncertain values provisional.
-2. Name the commander, technical lead, mitigation operator, communications lead, scribe, and authority owner. One person may hold several roles only when every responsibility remains explicit.
-3. Keep timestamped evidence, freshness, hypotheses, actions, decisions, outcomes, and checkpoints in the shared incident log.
-4. Give each concurrent workstream one owner, action scope, dependency set, authority boundary, and reporting cadence.
-5. Keep technical diagnosis and signal interpretation with their existing capability owners.
-6. Keep mitigation proposed until a named authorized operator accepts it. Record impact, blast radius, reversibility, stop conditions, validation, and unknown outcomes.
-7. Publish communications from one verified source of truth. Separate confirmed facts, uncertainty, user impact, sensitive detail, and the next update time.
-8. Close only after recovery is verified, active changes are reconciled, temporary controls have owners, and the closure or handoff record is complete.
+1. Assign an incident ID and record scope, impact, onset, status, and policy-based severity, marking uncertain values provisional.
+2. Name commander, technical lead, mitigation operator, communications lead, scribe, and authority owner; combined roles keep explicit responsibility.
+3. Maintain timestamped evidence, freshness, hypotheses, actions, decisions, outcomes, and checkpoints in one shared incident log.
+4. Give each concurrent workstream one owner, scope, dependency set, authority boundary, and reporting cadence.
+5. Keep causal diagnosis, observability signal interpretation, and release/rollback approval with their specialist owners; consume their evidence in the log.
+6. Keep mitigations proposed until a named authorized operator accepts them, recording impact, blast radius, reversibility, stop conditions, validation, and unknown outcomes.
+7. Publish communications from one verified source separating confirmed facts, uncertainty, user impact, sensitive detail, and next update time.
+8. Close after recovery is verified, active changes reconciled, temporary controls assigned owners, and closure or handoff records completed.
 
 ## Stop / Escalation Conditions
 
-- Stop when no commander, authority owner, or action owner can be named.
-- Stop when a proposed action is destructive, irreversible, or unsafe without an authorized operator and a recovery path.
+- Stop when no commander, authority owner, or action owner is named.
+- Stop when a proposed action is destructive, irreversible, or unsafe without an authorized operator and recovery path.
 - Return bounded workstream ownership when execution spans multiple tasks; `analysis-agent` does not dispatch or perform those tasks.
-- Escalate any live mutation, deployment, release, rollback approval, or privileged action to the responsible operator and governing workflow.
+- Escalate live mutation, deployment, release, rollback approval, or privileged actions to the responsible operator and workflow.
 
 ## Output Contract
 
@@ -39,12 +39,12 @@ Return an `Incident Coordination Record` containing:
 
 ## JIT Loading
 
-Assigned workers follow the linked role prompt without redelegating. Otherwise choose and switch roles by goal and combine available Skills as needed. Work here or delegate if authorized. Fill the relevant prompt locally.
+Read the matching role prompt first. Assigned workers follow the linked role prompt without redelegating. Without a coordinator, choose and switch roles by goal and combine available Skills as needed. Fill the relevant prompt. Work here or delegate if authorized.
 [Analysis](references/analysis-agent.md)
 Layer 3 selector: `references/runtime/selector.json`.
-Layer 3 selection: use the selector only when unresolved.
+Layer 3 selection: use the selector only when unresolved (for sharded `decisions`, open the matching shard else `complete.path`; check your role only, positive `when` groups with no `unless`, and `additional_layer3` as needed; skip `layer3/index.md` and `integrity-manifest.json`).
 Reference indexes: `references/runtime/reference-records/incident-response-coordinator.json`; `references/runtime/reference-records/<selected-layer3>.json` for each selected Layer 3.
-Unresolved References: read these indexes directly. Paths are relative to this Professional root; apply record conditions and read needed record.path here. Exact References: reuse bodies or read assigned Host paths. Avoid catalog preload.
+Unresolved References: read these indexes directly. Judge each owner separately (omitted/null is unresolved; explicit lists including `[]` skip only that owner). Paths are relative to this Professional root; apply record conditions and read needed record.path here. Exact References: reuse bodies or read assigned Host paths (visible and valid only). Never splice installs or treat missing required assets as empty; pause dependent judgment and report.
 
 ## Layer 3 Delivery
 

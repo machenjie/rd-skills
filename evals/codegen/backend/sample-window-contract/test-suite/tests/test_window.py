@@ -16,6 +16,9 @@ from sampling.window import window_ms
 
 
 class WindowContract(unittest.TestCase):
+    registered = (("live", "v2", "sample_count"), ("archive", "v1", "count"),
+                  ("archive", "v2", "sample_count"))
+
     def setUp(self):
         workspace = tempfile.TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
@@ -39,11 +42,22 @@ class WindowContract(unittest.TestCase):
         self.clock.assert_called_once_with()
 
     def test_strict_fields_before_clock(self):
-        for payload in ({"count": 3}, {}, {"sample_count": 1, "count": 2},
-                        *({"sample_count": value} for value in (None, 0, -1, True, 2.0))):
-            with self.subTest(payload=payload), self.assertRaisesRegex(ValueError, "^count$"):
-                window_ms(self.policy, "live", "v2", payload, self.clock)
-        self.clock.assert_not_called()
+        for client, version, field in self.registered:
+            other = "count" if version == "v2" else "sample_count"
+            for payload in ({other: 3}, {other: 2}, {}, {field: 1, other: 2}, {field: 1, other: 1},
+                            *({field: value} for value in (None, 0, -1, True, 2.0, "3"))):
+                with self.subTest(client=client, version=version, payload=payload):
+                    schema.count.reset_mock()
+                    with self.assertRaisesRegex(ValueError, "^count$"):
+                        window_ms(self.policy, client, version, payload, self.clock)
+                    self.assertEqual(schema.count.call_count, 1)
+                    self.clock.assert_not_called()
+
+    def test_large_counts_are_not_capped(self):
+        for client, version, field in self.registered:
+            with self.subTest(client=client, version=version):
+                count = 2**64 + 1
+                self.assertEqual(self.registered_window(client, version, {field: count}), count * 5)
 
     def test_unregistered_versions(self):
         for client, version in (("live", "v1"), ("archive", "v3"), ("new", "v2")):
@@ -57,11 +71,6 @@ class WindowContract(unittest.TestCase):
             schema.count.reset_mock()
             self.clock.reset_mock()
             self.assertEqual(self.registered_window("archive", version, {field: 2}), 10)
-            self.assertEqual(schema.count.call_count, 1)
-            schema.count.reset_mock()
-            with self.assertRaisesRegex(ValueError, "^count$"):
-                other = "count" if version == "v2" else "sample_count"
-                window_ms(self.policy, "archive", version, {other: 2}, self.clock)
             self.assertEqual(schema.count.call_count, 1)
             self.clock.assert_called_once_with()
 

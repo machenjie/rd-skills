@@ -8,27 +8,26 @@ Protect access, resources, untrusted content, lifecycle, and cleanup across file
 
 ## High-Value Rules
 
-- Classify file origin, active-content risk, size and archive exposure, expected consumers, and consequence before selecting extension, MIME, structural, malware, or isolation gates.
-- Enforce tenant and object authorization at upload, download, processing, metadata, and delegated-access boundaries from authenticated server context. Origin, download, and public-access controls depend on the actual rendering and execution boundary.
-- Constrain direct uploads and approve only the generation actually validated. Authorize reads and derivatives against that immutable version or a write-once copy, with fresh validation for replacements.
-- Select a bounded transfer mechanism from object distribution, memory budget, retry semantics, and provider limits.
-- Validate declared type against an allowed content contract and independent content evidence when a mismatch can change execution, rendering, or parsing risk.
-- Derive signed-access method, object scope, content bounds, expiry, and revocation response from the use case, data sensitivity, current policy, and exposure consequence.
-- Define owned raw, quarantined, processed, retained, and deleted states, including abandoned transfers, failed processing, orphan detection, legal hold, and erasure conflicts where applicable.
-- Isolate active or parser-exposed content at its processing boundary. Object keys and metadata need validation and sanitization for their actual storage or interpretation sinks.
+- Classify file origin, active-content risk, archive exposure, consumers, and consequence before selecting MIME, structural, malware, or isolation gates.
+- Enforce tenant and object authorization from authenticated server context across upload, download, processing, metadata, and delegated-access boundaries.
+- Constrain direct uploads and approve only the validated generation. Authorize reads and derivatives against that immutable version, re-validating replacements.
+- Select bounded transfer mechanisms from object size, memory budget, retry semantics, and provider limits; declared types still need content verification when mismatch alters risk.
+- Derive signed-access method, object scope, bounds, expiry, and revocation response from sensitivity, current policy, and exposure consequence.
+- Isolate active or parser-exposed content at the processing boundary with bounded resources, credentials, and network authority.
+- Validate and sanitize object keys, filenames, and metadata for their actual storage, rendering, and interpretation sinks.
+- Define owned raw, quarantined, processed, retained, and deleted states, covering abandoned transfers, failed processing, and orphan cleanup.
 
 ## Anti-Patterns
 
-- Reusing approval after an object key points to different bytes bypasses validation.
-- Trusting the browser's advisory content type in place of controls for polyglot, archive traversal, expansion, and parser risks in the accepted formats.
-- Processing isolation without bounded resources, credentials, network authority, and failure cleanup leaves the storage boundary exposed.
-- Granting signed access without a credible incident containment path for the chosen storage system. Signed access may remain valid until expiry.
+- Reuse prior approval after an object key points to different bytes.
+- Trust advisory browser content types in place of polyglot, archive-traversal, expansion, and parser controls.
+- Isolate processing without bounded resources, credentials, network authority, and failure cleanup.
+- Grant signed access without an expiry and incident containment path for the chosen storage system.
 
 ## Stop Conditions
 
-- Escalate to `security-privacy-gate` for regulated or executable content, public access, parser authority, or unresolved tenant isolation.
-- Escalate to `delivery-release-gate` for storage policy, identity, encryption-key, or production lifecycle changes.
-- Escalate when signed write access lacks object binding or an expiry and containment decision derived from current policy and exposure risk.
-- Escalate to `reliability-observability-gate` when object distribution, throughput, processing, or cleanup can exceed measured resource and recovery bounds.
+- Escalate regulated or executable content, public access, parser authority, tenant isolation, or unbound signed writes to `security-privacy-gate`.
+- Escalate storage policy, identity, encryption-key, or production lifecycle changes to `delivery-release-gate`.
+- Escalate throughput, processing, or cleanup exceeding measured resource or recovery bounds to `reliability-observability-gate`.
 - Escalate legal-hold and erasure conflicts to the policy owner.
 

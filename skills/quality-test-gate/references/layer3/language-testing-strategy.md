@@ -4,28 +4,28 @@
 
 ## Decision Boundary
 
-Define test-runner and runtime execution semantics through discovery, scheduling, deadlines, async completion, isolation, cache freshness, instrumentation, and reproducible failures. Exclude proof-portfolio and case selection.
+Define test-runner and runtime execution semantics: discovery, scheduling, deadlines, async completion, isolation, cache freshness, instrumentation, and failure reproduction. Exclude proof-portfolio and case selection.
 
 ## High-Value Rules
 
-- Verify runner version, configuration, discovery filters, shards, environment, and local/CI invocation from current repository sources before comparing results.
-- Match test concurrency to the runtime model and assign isolation owners for shared module, class, process, database, port, or global state. Support concurrency claims with a concurrent run because a serial pass exercises only serial behavior.
-- Distinguish a runner timeout from the system deadline under test; cancellation reaches the subject, owned work terminates, and cleanup becomes observable before the harness exits.
-- Await or join owned async work and surface background panics, rejected promises, task exceptions, and subprocess failures instead of letting the test finish first.
-- Invalidate watch, incremental, test-result, transform, coverage, and build caches when their source, config, environment, generated input, or instrumentation key changes.
-- Define fixture ownership for temporary paths, ports, environment, clock, randomness, locale, timezone, processes, and containers, including parallel isolation and cleanup on failure.
-- Select failure-mechanism-specific test modes with reproducible first-failure evidence and repository-authorized limits.
-- Return the language-test execution decision with inspected harness evidence, proof limits, and specialist routes even when no Reference loads.
+- Verify runner version, config, discovery filters, shards, environment, and local/CI commands from current repository sources before comparing results.
+- Match test concurrency to the runtime model and assign isolation owners for shared module, process, database, port, or global state. Support concurrency claims with concurrent runs rather than serial passes.
+- Distinguish runner timeouts from system deadlines; ensure cancellation reaches the subject, owned work stops, and cleanup completes before exit.
+- Await or join owned async work and surface background panics, rejected promises, exceptions, and subprocess failures before the test exits.
+- Invalidate watch, incremental, test-result, transform, coverage, and build caches whenever source, config, environment, generated inputs, or instrumentation change.
+- Own fixture lifecycles for temp paths, ports, env, clocks, randomness, locale, timezone, processes, and containers, including parallel isolation and failure cleanup.
+- Select failure-specific test modes with reproducible first-failure evidence within repository limits.
+- Return the execution decision with harness evidence, proof limits, and specialist routes even without loading a Reference.
 
 ## Anti-Patterns
 
-- A command catalog selects a runner or flag without checking the repository version and configuration.
-- A cached, watched, serial, or filtered pass is reported as evidence for a different CI shard or runtime mode.
-- A runner timeout or retry converts a hang, leak, deadlock, or flake into a passing result.
-- Coverage or instrumentation changes scheduling, module loading, or emitted code while the result is treated as equivalent.
+- Pick a runner or flag from a generic catalog without verifying repository version and config.
+- Report a cached, watched, serial, or filtered pass as proof for another CI shard or runtime mode.
+- Let a runner timeout or retry mask hangs, leaks, deadlocks, or flakes as passes.
+- Ignore scheduling, module-loading, or codegen shifts introduced by coverage or instrumentation.
 
 ## Stop Conditions
 
-- Route risk portfolios to `test-strategy` and case design to `unit-testing`, `integration-testing`, `contract-testing`, `e2e-testing`, or `frontend-testing`.
-- Route runner dependencies to `package-dependency-management`, lanes and cache keys to `build-tool-professional-usage`, and final freshness or sufficiency to `quality-test-gate`.
+- Route portfolios to `test-strategy` and cases to `unit-testing`, `integration-testing`, `contract-testing`, `e2e-testing`, or `frontend-testing`.
+- Route runner packages to `package-dependency-management`, CI cache keys to `build-tool-professional-usage`, and final sufficiency to `quality-test-gate`.
 

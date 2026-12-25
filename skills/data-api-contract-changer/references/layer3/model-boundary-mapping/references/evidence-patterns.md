@@ -17,8 +17,8 @@ Use this reference when model-boundary closure depends on validation freshness, 
 
 ## Current Evidence And Freshness
 
-- Treat repository inspection, generated artifacts, prior task evidence, prior incidents, fixtures, dashboards, reports, and validation output as selectors until current source, schemas, tests, contracts, and owner evidence confirm them.
-- Accept prior "no boundary leak", "mapper tested", "no consumers", "generated client fresh", or "null semantics safe" only when current callers, consumers, generated outputs, fixtures, and validation still match.
+- Treat repository inspection, generated artifacts, prior task evidence, prior incidents, fixtures, dashboards, reports, and validation output as selectors. They remain selectors until current source, schemas, tests, contracts, and owner evidence confirm them.
+- Prior "no boundary leak", "mapper tested", "no consumers", "generated client fresh", or "null semantics safe" claims stay unverified. Acceptance holds only when current callers, consumers, generated outputs, fixtures, and validation still match.
 - Mark boundary evidence stale after edits to source or target fields, mapper placement, validation owner, generated artifacts, serializers, events, public exports, fixtures, tests, reports, or build outputs.
 - Map final model-boundary claims to fresh evidence or an explicit not-run disclosure.
 - Name unknown consumers separately.

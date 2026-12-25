@@ -1,6 +1,6 @@
 # Acceptance Criteria Evidence Patterns
 
-Use this reference when acceptance closure depends on proving that criteria are mapped to validation evidence, stakeholder sign-off is fresh, manual or audit evidence is bounded, and residual risk is explicit. Keep `SKILL.md` for selection and output rules; load this file only for concrete evidence closure.
+Use this reference when acceptance closure depends on proving criteria are mapped to validation evidence and stakeholder sign-off is fresh. It also applies when manual or audit evidence is bounded and residual risk is explicit. Keep `SKILL.md` for selection and output rules; load this file only for concrete evidence closure.
 
 ## Evidence Map
 

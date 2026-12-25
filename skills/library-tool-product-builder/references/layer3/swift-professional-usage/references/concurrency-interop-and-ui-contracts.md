@@ -17,7 +17,7 @@ Use for a named isolation, task, Objective-C, SwiftUI, or package-boundary decis
 
 ## Required Proof
 
-Select probes from the active matrix rows and affected runtime paths; a module-only change requires its resource and consumer proof without inventing task or UI behavior.
+Select probes from the active matrix rows and affected runtime paths. A module-only change requires its resource and consumer proof without inventing task or UI behavior.
 
 - For affected task or callback lifecycles, exercise completion, cancellation before/during suspension, owner teardown, and callback outcomes.
 - Exercise reentrancy for affected actors and unsafe/imported non-`Sendable` crossings where present.

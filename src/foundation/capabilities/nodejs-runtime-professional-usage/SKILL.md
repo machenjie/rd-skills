@@ -29,7 +29,7 @@ Own Node.js runtime and core-library semantics. Exclude product, build, package-
 - Define Buffer encoding, byte length, initialized allocation, copy/view choice, alias lifetime, and conversion.
 - Define signals, exit codes, children, IPC, Workers, shutdown, and the terminal uncaught-exception boundary.
 - Isolate `AsyncLocalStorage` context and resolve ESM/CommonJS, exports, side effects, cycles, and cache identity for supported consumers.
-- Require every owned runtime resource to close, destroy, or terminate, or explicitly transfer liveness ownership to a named owner with bounded lifetime, shutdown, and reacquisition behavior; `unref()` alone is not cleanup.
+- Close, destroy, or terminate owned runtime resources—or transfer liveness to a named owner with bounded lifetime and shutdown—since `unref()` alone is not cleanup.
 
 ## Anti-Patterns
 

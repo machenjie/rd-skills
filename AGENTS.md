@@ -102,11 +102,11 @@ gates every indexed Reference's effective type, load, and do-not-load contract.
 
 ## Built Content Rules
 
-The source inventory is 1 Control, 26 Professional, 157 Foundation, and 20
-Domain Skills: 204 total and 203 non-Control. Built Skills must be emitted into
+The source inventory is 1 Control, 27 Professional, 157 Foundation, and 20
+Domain Skills: 205 total and 204 non-Control. Built Skills must be emitted into
 `dist/`, and every installed Skill folder must contain `SKILL.md` at its root.
-The single Runtime exposes 27 top-level Skills: 1 Control and 26 Professional.
-Its delivery is 27/168/9 top-level/targeted/routing-only. The internal
+The single Runtime exposes 28 top-level Skills: 1 Control and 27 Professional.
+Its delivery is 28/168/9 top-level/targeted/routing-only. The internal
 `recommended` directory and manifest identity is retained only for
 compatibility; `full` and `dev` are retired build, install, package, doctor, and
 discovery surfaces. The optional control Skill serves Main only. It includes
@@ -119,7 +119,7 @@ Skill includes the full templates for its declared `role_support` under
 
 The Skills CLI consumes tracked packages in `skills/`. Refresh them from the build with `python3 scripts/sync-skills.py`
 and verify them with `python3 scripts/sync-skills.py --check`. Keep only the
-27 generated Skill directories there. Never edit those copies by hand.
+28 generated Skill directories there. Never edit those copies by hand.
 
 Foundation is a capability-modifier layer and Domain is `modifier-only`.
 Neither may become a Runtime top-level Skill. Runtime selection remains Primary
@@ -199,7 +199,7 @@ non-defect adjacency rationale needs one from each package. The schema-3-only
 phrase matcher cannot bridge generic tokens, lines, or anchors. Relaxed defect
 and uniform-template guards are fingerprinted review contracts;
 schema 1 and schema 2 semantics remain unchanged. Formal release also
-requires all 203 non-Control Skill packages to be accepted with zero
+requires all 204 non-Control Skill packages to be accepted with zero
 professional corrections and zero unresolved professional disagreements.
 Qualification claims are static declarations and do not prove reviewer identity,
 credentials, or experience. Professional schema 1 and schema 2 remain
@@ -223,7 +223,7 @@ every mode.
 Formal Release additionally requires every fixed attestation to be byte-equal to
 `HEAD` and clean; Git history is the audit trail for replaced attestations.
 Runtime plan lineage is capped at eight rounds before a full-fresh checkpoint. A
-review-contract change forces all 203 packages fresh; a local binding change
+review-contract change forces all 204 packages fresh; a local binding change
 reopens only the package and its machine-derived affected dependencies.
 
 The authorized expansion replaces the Phase 2 inventory baseline. Current counts are validated against physical source identities and registry declarations; they are not fixed ceilings. Formal Release requires

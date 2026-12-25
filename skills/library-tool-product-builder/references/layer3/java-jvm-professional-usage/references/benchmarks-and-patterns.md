@@ -17,6 +17,6 @@ This contract focuses JVM review on runtime call paths, task lifecycle, classloa
 
 ## Decision Limits
 
-- For a JVM claim carried into handoff, cite current source, command, test, or artifact matched to the changed surface; otherwise mark it not run and name the residual risk.
+- For a JVM claim carried into handoff, cite current source, command, test, or artifact matched to the changed surface. Without current matching proof, the claim stays marked not run with its residual risk named.
 - Virtual threads, collectors, proxy mechanisms, ORM behavior, and serializers are version- and workload-dependent candidates rather than universal defaults.
 - Route transaction design, persistence, packages/builds, security, performance, and generic concurrency conclusions to their specialist owners.

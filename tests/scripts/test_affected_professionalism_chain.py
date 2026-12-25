@@ -68,27 +68,20 @@ class AffectedProfessionalismChainTests(unittest.TestCase):
             # Authoring evaluates the full affected closure. The separate
             # Formal review-cost ceiling must not truncate that closure or
             # turn stale evidence into carry authorization.
-            baseline = json.loads(
-                (repository / "evals/expert-panel/professional-completeness.json")
-                .read_text(encoding="utf-8")
-            )
+            baseline_path = "evals/expert-panel/professional-completeness.json"
+            baseline_bytes = (repository / baseline_path).read_bytes()
+            baseline = json.loads(baseline_bytes)
             expected_stale = (
                 baseline["schema_version"]
                 != panel.panel_attestation.ATTESTATION_SCHEMA_VERSION
                 or baseline["review_contract_fingerprint"]
                 != panel._professional_evidence_review_contract_fingerprint()
             )
-            if expected_stale:
-                expected_fresh = expected_direct_fresh
-                expected_carried = []
-                expected_unevaluated = sorted(
-                    set(expected_bindings) - set(expected_fresh)
-                )
-            else:
+            if not expected_stale:
                 # Global contract currentness does not make every package's
                 # prior source and adjacency evidence eligible for carry.
                 decoded = panel.panel_attestation.parse_attestation_storage_selector_bytes(
-                    (repository / "evals/expert-panel/professional-completeness.json").read_bytes()
+                    baseline_bytes
                 )
                 eligible = set()
                 for finding in decoded["findings"]:
@@ -96,9 +89,13 @@ class AffectedProfessionalismChainTests(unittest.TestCase):
                     binding = expected_bindings[skill_id]
                     dependencies = finding["result"]["review_dependencies"]
                     required = binding["adjacency"]["required_candidate_ids"]
-                    dependency_ids = set(required) | set(
-                        dependencies["reviewer_added_candidate_ids_union"]
-                    )
+                    added = set(dependencies["reviewer_added_candidate_ids_union"])
+                    # Promotion to required invalidates the baseline's
+                    # relationship partition for the entire plan.
+                    if added.intersection(required):
+                        expected_stale = True
+                        break
+                    dependency_ids = set(required) | added
                     if (
                         all(finding[key] == binding[key] for key in (
                             "package_material_binding", "review_unit_binding",
@@ -117,6 +114,20 @@ class AffectedProfessionalismChainTests(unittest.TestCase):
                         and dependencies["evidence_complete"] is True
                     ):
                         eligible.add(skill_id)
+            if expected_stale:
+                self.assertEqual(
+                    subprocess.check_output(
+                        ["git", "show", f"{context['head_sha']}:{baseline_path}"],
+                        cwd=ROOT,
+                    ),
+                    baseline_bytes,
+                )
+                expected_fresh = expected_direct_fresh
+                expected_carried = []
+                expected_unevaluated = sorted(
+                    set(expected_bindings) - set(expected_fresh)
+                )
+            else:
                 if decoded["review_cost_input"]["plan_lineage_depth"] >= (
                     panel.PROFESSIONAL_COMPLETENESS_MAX_PLAN_LINEAGE_DEPTH
                 ):

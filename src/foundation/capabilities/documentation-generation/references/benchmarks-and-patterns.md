@@ -1,6 +1,6 @@
 # Documentation Generation Benchmarks And Patterns
 
-Use this reference only when the root `SKILL.md` needs deeper support for source/doc evidence mapping, generated documentation validation, current source/diff/validation coupling, command safety, no-docs proof, or stale-doc failure review. Keep examples small, use safe placeholders, and do not include secrets, private topology, real user data, or exploit detail beyond audience need.
+Use this reference only when the root `SKILL.md` needs deeper support for these topics. Covered topics are source/doc evidence mapping, generated documentation validation, current source/diff/validation coupling, command safety, no-docs proof, and stale-doc failure review. Keep examples small, use safe placeholders, and do not include secrets, private topology, real user data, or exploit detail beyond audience need.
 
 ## Documentation Evidence Matrix
 

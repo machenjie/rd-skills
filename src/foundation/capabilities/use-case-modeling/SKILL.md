@@ -21,13 +21,13 @@ Define actor goal, authority, trigger, preconditions, success and alternative pa
 
 ## High-Value Rules
 
-- **Bound one goal and system responsibility.** Name the initiating actor, affected parties, desired outcome, system boundary, included variants, and excluded goals so the use case does not become a feature catalog.
-- **Distinguish actor identity from authority.** Record who initiates, who benefits or bears consequence, what authority is presented, and where permission is decided without treating role labels as authorization proof.
+- **Bound one goal and system responsibility.** Define initiating actor, affected parties, desired outcome, system boundary, included variants, and excluded goals. This keeps the use case from becoming a feature catalog.
+- **Distinguish actor identity from authority.** Record who initiates, who benefits or bears consequence, what authority is presented, and where permission is decided. Role labels are not treated as authorization proof.
 - **Source triggers and preconditions.** Separate external events, scheduled or system triggers, required business state, environmental assumptions, and setup performed by the use case itself.
 - **Describe decisions and observable outcomes, not screen choreography.** Capture system responses, business branches, state transitions, and external effects while leaving layout and interaction detail to experience modeling.
 - **Model alternatives by consequence.** Include denial, invalid input, conflict, timeout, duplicate request, partial effect, unavailable dependency, cancellation, and recovery only where reachable and material.
 - **State guarantees at termination.** Define committed state, emitted or suppressed effects, user-visible outcome, audit or notification consequence, and what remains uncertain after success, rejection, or interruption.
-- **Trace claims to acceptance and ownership.** Connect each material path to current rule or contract evidence, an observable acceptance oracle, and an owner for unresolved policy, data, permission, or integration behavior.
+- **Trace claims to acceptance and ownership.** Map material paths to current rule or contract evidence and an observable acceptance oracle. Unresolved policy, data, permission, or integration behavior also has an assigned owner.
 
 ## Anti-Patterns
 

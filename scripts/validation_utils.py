@@ -2992,11 +2992,11 @@ def decision_eval_contract_errors(
         if len({item[3] for item in actual_bindings}) != len(actual_bindings):
             errors.append("Decision Eval failure ids must be unique")
     if contract["compatibility_baseline"] != {
-        "routing_cases": 324,
+        "routing_cases": 326,
         "capability_cases": 62,
     }:
         errors.append(
-            "decision_eval_contract.compatibility_baseline must freeze 324+62 routes"
+            "decision_eval_contract.compatibility_baseline must freeze 326+62 routes"
         )
     if contract["route_once"] != "required":
         errors.append("decision_eval_contract.route_once must be required")
@@ -9846,6 +9846,13 @@ def layer3_selector_runtime_projection(
                 "runtime selector lacks declarative selector signals"
             )
         positive = list(selector_signals)
+        # Incident coordination and external integration identify Analysis
+        # routes. A Task or Review selecting just the failure Skill needs its own
+        # trigger, including when neither broader route is active.
+        if profile in {"task-agent", "review-agent"} and selectable in (
+            ["failure-diagnosis"], ["failure-contract-design"]
+        ):
+            positive = []
         if not positive:
             positive = list(
                 dict.fromkeys(
@@ -9878,6 +9885,18 @@ def layer3_selector_runtime_projection(
             groups = [[signal for signal in positive if signal != "actual-diff"]]
             if profile == "review-agent":
                 groups.insert(0, ["actual-diff"])
+        # The external integration route supports either member independently.
+        # An unchanged error contract must not veto a changed payload consumer.
+        if selectable == ["consumer-impact-analysis", "failure-contract-design"]:
+            for item in selectable:
+                selectors.append({
+                    "selector_id": f"{record['selector_id']}:{item}",
+                    "selector_kind": "foundation",
+                    "selectable_layer3": [item],
+                    "positive_signal_groups": groups,
+                    "nearest_negative_signals": list(signal_authority[item]["nearest_negative_signals"]),
+                })
+            continue
         selectors.append(
             {
                 "selector_id": record["selector_id"],
@@ -10683,16 +10702,12 @@ def layer3_selector_runtime_decision_envelope(
 
 
 LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE = (
-    "Exact Layer 3 skips only Layer 3 selection. Only exact References, including [], skip Reference selection. "
-    "For unresolved References read this Professional and selected Layer 3 owner partitions; "
-    "match required_by, load_when, do_not_load_when, required_output and context_admissibility. "
-    "Reuse supplied bodies or read needed record.path verbatim under the Host-selected Professional root "
-    "after safe relative-path validation. Deliver each needed body with its directly readable Host path."
+    "If sharded with decisions, open only the matching role/when shard, else complete.path. "
+    "Judge Primary and each selected Layer 3 owner's Reference rules separately, even with exact Layer 3."
 )
 LAYER3_SELECTOR_AI_GUIDANCE = (
-    "Use only the current role's Layer 3 needed for the task. Each when group "
-    "needs a match; any unless match excludes that rule. additional_layer3 is also "
-    "authorized when the task needs its expertise. "
+    "Current role only. Require positive evidence for every when group and no unless exclusion. "
+    "Check additional_layer3 as needed without defaulting to all or none. "
 ) + LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE
 
 

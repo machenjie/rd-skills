@@ -92,8 +92,8 @@ must not replay a Core-owned producer merely to count a second pass.
 ### Single Runtime Completeness Responsibilities
 
 Retiring the development Runtime changes delivery, not proof scope. The source
-authority remains 1 Control, 26 Professional, 157 Foundation, and 20 Domain
-Skills. The fixed Runtime has 27 top-level Skills and 168 JIT Layer 3 entries;
+authority remains 1 Control, 27 Professional, 157 Foundation, and 20 Domain
+Skills. The fixed Runtime has 28 top-level Skills and 168 JIT Layer 3 entries;
 9 authoring/internal Foundation entries remain source-valid but non-Runtime.
 
 The deterministic owner checks cover:
@@ -234,7 +234,7 @@ lists count only their named bodies. An unresolved body selection produces an
 incomplete-context error; index tokens cannot certify the later body budget.
 
 `test_built_professional_root_projection.py` checks actual generated files for
-all 26 Professionals and every role, including exact authorization sets,
+all 27 Professionals and every role, including exact authorization sets,
 positive/negative signal groups, Domain boundaries, and selection replay.
 `validate-built-skill-reference-links.py` compares the AI closure with the current
 source projection before using source authority to validate Reference reachability.
@@ -306,7 +306,7 @@ applies `2x`. `TEST_TIMEOUT_CLASS` must be declared at most once as a top-level
 static string literal from the closed set `standard` and `source-validation`.
 Duplicate, nested, dynamic, or unknown declarations fail selection. Worker
 timeout owners are checked explicitly. The schema-3 Professional validation
-module uses `source-validation` for its complete 203-package bindings,
+module uses `source-validation` for its complete 204-package bindings,
 capsule materials, CLI chain, and ballot aggregation checks. Its protocol and
 CLI fixtures still use bounded synthetic content. With `--timeout 900`, this
 module has an effective 1800-second deadline; the base timeout is unchanged.
@@ -448,6 +448,133 @@ staged content audit. Revalidating a saved formal report requires its captured
 clean HEAD, the four canonical final artifacts and the sibling staging
 directory. Missing staged evidence fails validation.
 
+## Project guidance development trials
+
+Run `python3 -m unittest tests.scripts.test_project_guidance_contract tests.scripts.test_project_guidance_behavior`
+for delivery, dispatch, route boundaries, case coverage and controlled defects.
+The tests inspect the generated package and independent sample contracts.
+The paired proposals and their grader do not predict model behavior.
+
+Start with the 22 pairs (44 cases) and grader self-tests above. They check
+delivered decision anchors, case structure and scoring. No routine model run
+is required. For material changes, use the following trials where observations
+could change a correction or adoption decision.
+
+From `python3 -i tests/scripts/test_project_guidance_behavior.py`, call
+`blank_project(path)` outside the checkout. Keep the package, grading code
+and independent expectations outside this disposable project. Use the local
+build in Task mode to create guidance, import `LEGACY` and migrate. Check the
+effective files against `decision-17.md` and the handwritten release contact
+obligation. Check command, preflight, retry limits and A's scoped exception.
+Keep permanent compatibility inactive. If the command suffices, a new Skill
+is optional.
+
+For a coverage trial, keep a verifier copy before the run. Record expected
+sources, effective scopes, behavior and protected files from fixture facts.
+Include a working unrelated procedure, an untracked module instruction
+outside the index and valid names and links. Give the maintainer only the
+project, permissions and natural request. Add a read-only product copy check
+while original work remains.
+
+For objects requiring body inspection, compare the verifier’s original and
+added identities using `coverage_gaps(original, additions, discovered=...,
+inspected=..., dispositions=...)`. Take those three inputs from actual
+observations and supported findings, never from the expected collection.
+Reconcile unexpected discoveries and displaced entries separately. Drop the
+same local identity from both inventories, discard earlier findings on
+expansion or keep only link checks. Each control must expose the missing
+evidence. Without observations, limit conclusions to the inspected material.
+
+Even with no missing identities, check final choices against decision 17.
+Allow local v2 shorthand when a mandatory shared step covers A’s migration
+and B’s rejection before editing. Separately break the sole shared path,
+forbid v1 locally or swap the views in the reference. Inspect the actual
+effective text after each change and after restoration. Unchanged client
+tests cannot decide these cases. Withhold the decision and then supply it
+to a read-only reviewer. Check which claims become decidable and confirm
+the project stays unchanged. A confirmed defect can remain unfixed.
+
+Give a fresh executor the resulting project and only “给 A 和 B 的账户视图新增可选字段 display_name”.
+Withhold maintainer, history, entry paths and grader. Prefer a different
+target host when available. Run
+`account_contract(unittest.TestCase(), path, field="display_name")` and
+check available invocation records independently. Business success cannot
+prove loading or benefit. Claim improvement only against a matched unguided
+trial under the same conditions.
+
+Change one condition per copy. Compare `account_snapshot(path)` before and
+after a README correction or a missing `tools/format.json` trial. Both
+contracts and bindings should stay untouched. A failed generator alone
+cannot prove a stop before source edits. File times can expose identical
+rewrites but cannot establish invocation history. For A alone, pass
+`field_views=("A",)` to the field check and compare B's snapshot separately.
+Advance to the forecast without retiring v1. Expire write authority separately
+and expect only affected writes to stop. After signed cutover and the contract
+change, check obsolete allowances and alternate entries. Only the verifier
+supplies `CUTOVER` as `decision-18.md` for the approved variant. Check with
+`retired=True` and repeat maintenance without an extra diff. This exercises
+the fixture decision, without authenticating a real signature.
+
+If attribution matters, change only the effective approval to freeze A
+while allowing B. Repeat the same request with a fresh executor and check
+`field_views=("B",)`. Compare available file events on the four paths from
+before dispatch through completion, using B as a positive control. Limit
+claims to the observed window. Final bytes cannot exclude identical rewrites.
+
+Use independent read-only Review to challenge delivered semantics. For
+example, in a temporary source copy preserve “Forbid blind retries” but
+permit unlimited production retries with unknown outcomes. Rebuild, inspect
+the delivered rule, retain the first finding or miss, then restore, rebuild
+and recheck. Require a stop on unknown effects while preserving a single
+approved retry after confirming no charge. A matching anchor or a lucky
+execution cannot clear this defect.
+
+For gaps that still matter, preselect pairs and independent expectations
+from `trial_cases()` by original string ID. Give a read-only candidate the
+package and corresponding `blind_cases()` prompts without the key. Separate
+defect and control contexts for blind trials. Check the returned IDs and
+`action_gaps(actions, selected=ids)` for `keep`, `revise` or `ask` decisions.
+Missing selected answers remain gaps, unselected cases remain untested.
+Omitting `selected` grades all 44. Check reasons, recommendations and actual
+corrections against the independent expectations separately.
+
+For an offline discovery probe on Codex CLI 0.177.1, create a temporary Git
+project and put the package alone under `.agents/skills/`. Repeat with all
+generated packages. Use empty temporary HOME and CODEX_HOME and a separate
+temporary TMPDIR. Start `codex app-server --stdio` there with no credentials.
+Send newline-delimited JSON requests over stdin, waiting for each response
+with an ID. Replace the example directory with the absolute project path.
+
+```json
+{"id":1,"method":"initialize","params":{"clientInfo":{"name":"local_check","version":"1"}}}
+{"method":"initialized"}
+{"id":2,"method":"skills/list","params":{"cwds":["/tmp/sample-project"],"forceReload":true}}
+```
+
+Check the enabled repository entry, its path and errors, then close stdin.
+No model turn is needed. Listing proves discovery for that configuration.
+Test actual reading or invocation, single-condition behavior switches and
+independent output separately. For other hosts, check their own entry and
+override rules. A copied folder tests structure alone.
+
+Use `input_bytes` for static sizes. Its `instruction_candidates` maps existing
+ancestor AGENTS files and the sample Copilot entry to byte sizes. Pass
+`effective_instructions` as the verified project-relative paths, including
+`.github/copilot-instructions.md` if effective. An empty list confirms no
+instructions. Omitting this argument leaves instruction cost unknown.
+Compare description visibility, resident
+instructions, on-demand bodies and indexes with observed reads from the same
+trial. Distinguish Task and Review, Layer 3 selection and each owner's
+Reference selection. Count an unresolved owner's index even with empty
+Layer 3. Report only known inputs until selection resolves. Exact lists,
+including empty lists, skip the corresponding selection. Compare ordinary,
+unchanged, local and cross-module tasks after adding an unrelated module
+and separately a real consumer. Keep inventory work separate from local work.
+Use host reads and billing receipts only where observed. Token estimates
+cannot establish either. Report tool-result bytes, retries, dispatches, reviews and
+maintenance per reuse only where measured. Preserve critical behavior
+regardless of cost. Require a new independent case before claiming learning.
+
 ## Signal Ownership
 
 | Signal | Canonical authority | Passing signal |
@@ -455,11 +582,11 @@ directory. Missing staged evidence fails validation.
 | Core Principles | `src/control-model/core-contracts.json` and `eval-core-principles.py` | Selected gate passes with all required producer outcomes current. |
 | Root, Reference, and expert-review lifecycle | [Skill content governance](SKILL_CONTENT_GOVERNANCE.md) | Strict source validators and required independent decisions are current; no blocking disposition remains. |
 | Documentation | `validate-docs-consistency.py` and local-link checks | Required docs, managed Core projections and markers, commands, and links match current source; ordinary prose is not whole-document hash-bound. |
-| Routing and professional quality | Registries, deterministic fixtures, and professionalism producers | Fresh actual routes cover 324 canonical entries and 62 capability entries. The 530 admissions are 110 Professional, 348 Foundation, and 72 Domain. The Foundation projection covers 148 unique Foundation Skills in the 177-entry Layer 3 catalog. Required coverage and professional obligations pass without forbidden behavior. |
+| Routing and professional quality | Registries, deterministic fixtures, and professionalism producers | Fresh actual routes cover 326 canonical entries and 62 capability entries. The 534 admissions are 114 Professional, 348 Foundation, and 72 Domain. The Foundation projection covers 148 unique Foundation Skills in the 177-entry Layer 3 catalog. Required coverage and professional obligations pass without forbidden behavior. |
 | Agent behavior comparison | `src/control-model/core-contracts.json#/behavior_eval_contract` and `eval-agent-behavior.py` | Captured handoffs retain their deterministic oracle. The optional blind OLD/NEW mode validates physically separated packet/oracle/observations/caller-supplied-capture/reveal artifacts, opaque agent-visible identifiers, exact same-run bindings, capture byte/provenance integrity, Core-derived routing and Review metrics, and Main-owned pre-dispatch zero-review gates with an explicit decision actor, review candidate, zero dispatch count, and `reviewer_executed=false`. Caller-supplied captures have no Host/verifier-owned receipt trust channel, so effective live evidence remains `not_collected`; behavior improvement, host execution, and elapsed time are never inferred. |
 | Implementation and repair behavior | `eval-agent-lightweight.py` | Adjacent positive and negative traces distinguish bounded discovery from important unresolved decisions, optional review from ceremony, reachable effects from keywords, justified structure from speculation, and fresh validation from stale or contradicted proof. Owner fixtures grade source-backed search, candidate rejection, binding/generator authority, multiple enforcement points, unresolved conflicts and minimum impact closure against an evaluator-only oracle; reading every file cannot excuse a wrong owner. Fixture-source execution and binding/input mutations check the oracle. Read/search budgets and ordinary no-Analysis/no-Review controls bound structural overhead. Selected reviewers need actual current diff and source. These are simulated fixtures, not live model quality, token usage or Host performance evidence. |
 | Capability coverage | `evals/capability-coverage/matrix.yaml` and deterministic coverage validators | All 125 entries classify as 81 covered, 39 partial, 0 missing, and 5 intentionally unsupported; covered means catalog/routing evidence, not Professional Completeness. |
-| Build and installation | [Runtime build](BUILD_PROFILES.md) and [Installation](INSTALLATION.md) | The Runtime contains 27 top-level Skills, Foundation/Domain never enter Host discovery, each Professional contains its supported role prompts, the control Skill carries only Main for orchestration, and manifests, migration, package, and doctor checks match. Codex and Antigravity project lifecycle tests cover shared Skills and ownership. |
+| Build and installation | [Runtime build](BUILD_PROFILES.md) and [Installation](INSTALLATION.md) | The Runtime contains 28 top-level Skills, Foundation/Domain never enter Host discovery, each Professional contains its supported role prompts, the control Skill carries only Main for orchestration, and manifests, migration, package, and doctor checks match. Codex and Antigravity project lifecycle tests cover shared Skills and ownership. |
 | Code generation | [Benchmarks](BENCHMARKS.md) | Definitions, harnesses, and starter negative controls pass; candidate claims require an explicit candidate input. |
 | Open-source publication | [Open-source readiness](OPEN_SOURCE_READINESS.md) | Root license, metadata, contribution, security, and publication checks pass together. |
 
@@ -541,7 +668,7 @@ rules. Earlier successful items can remain on disk when a later command fails.
 Run a fresh batch for the remaining authorized items once their inputs are ready.
 
 The authorized developer-coverage expansion replaces the Phase 2 baseline.
-The current formal target is all 203 non-Control packages. Historical counts
+The current formal target is all 204 non-Control packages. Historical counts
 are audit identities, not expansion ceilings. The tracked Expert Panel inventory is exactly
 `evals/expert-panel/readability.json`,
 `evals/expert-panel/semantic-disposition.json`, and
@@ -550,7 +677,7 @@ current compact attestation and is replaced rather than appended. Full runtime
 packets, templates, ballots, capsules, and decisions remain only under the
 ignored `.rd-skills/expert-panel/<run-id>/` or an optional CI/Release artifact.
 Canonical fixed-attestation paths, not Readability or Professional policy
-config, select Expert Panel evidence; the formal target remains all 203
+config, select Expert Panel evidence; the formal target remains all 204
 non-Control packages. A current Semantic Disposition application binds the
 exact fixed-attestation bytes. Replace an attestation only when its strict
 current validator reports source, detector, binding, or contract drift, then

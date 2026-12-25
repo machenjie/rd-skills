@@ -1,6 +1,6 @@
 # Test Data Management Benchmarks And Patterns
 
-Load this Reference for a named fixture ownership, isolation, privacy, determinism, volume, external sandbox, or cleanup decision; skip a single inline value owned by one test.
+Load this Reference for a named fixture ownership, isolation, privacy, determinism, volume, external sandbox, or cleanup decision. A single inline value owned by one test is skipped.
 
 ## Artifact Ownership
 
@@ -28,4 +28,5 @@ Load this Reference for a named fixture ownership, isolation, privacy, determini
 - Secret scans do not prove de-identification; namespace cleanup proves only that namespace.
 - Keep collision and volume claims unverified without parallel and validated-distribution evidence.
 - Reject mutable global users, schema-complete overfixtures, unseeded asserted output, stale goldens, unowned side effects, shared load credentials, and resets reaching another suite.
-- Route proof-level choice to `test-strategy`, real seams to integration testing, schema fixtures to contract testing, browser journeys to e2e testing, regressions to regression testing, regulated data to `security-privacy-gate`, volume budgets to performance budgeting, and restore data to backup recovery.
+- Route proof-level choice to `test-strategy`, real seams to integration testing, schema fixtures to contract testing, and browser journeys to e2e testing.
+- Route regressions to regression testing, regulated data to `security-privacy-gate`, volume budgets to performance budgeting, and restore data to backup recovery.

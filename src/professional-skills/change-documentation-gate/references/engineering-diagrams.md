@@ -27,4 +27,4 @@ State the question and scope through a title, caption, or labels. Use the relati
 - Keep editable source when future maintenance requires it. A simple supplied flow needs no new tool installation.
 - Compare nodes, relationships, branch conditions, and relevant outcomes with the source facts. For asynchronous interactions, distinguish acceptance from completion and preserve relevant retry, late-message, or cancellation semantics.
 - Check syntax and target compatibility where applicable. Preview or render when layout, export, or the target carrier needs it, using available tooling; state unavailable checks. A successful render proves presentation, not semantic correctness.
-- Return the diagram or its source with scope, omissions, and validation information needed by its consumer; no separate report or fixed rendering sequence is required.
+- Return the diagram or its source with scope, omissions, and validation information needed by its consumer. No separate report or fixed rendering sequence is required.

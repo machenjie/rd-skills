@@ -6,7 +6,7 @@ Resolve the named question: competing owner, behavior or invariant, shared contr
 
 An Engineering Brief is optional, for complex cross-agent work needing stable decisions. If needed, retain Goal, important constraints/invariants, key decisions, validation, and unresolved issues. Do not require a complete Brief, Task Contract, First Executable Slice, DAG, or independent Review before ordinary implementation.
 
-Preserve settled decisions. Reopen only the affected questions when new evidence invalidates an important judgment; do not re-analyze on task switches, ordinary discovery, repair, or a preference for a different design.
+Preserve settled decisions. Reopen only the affected questions when new evidence invalidates an important judgment. Re-analysis does not apply to task switches, ordinary discovery, repair, or a preference for a different design.
 
 ## Evidence Discipline
 
@@ -15,8 +15,8 @@ Preserve settled decisions. Reopen only the affected questions when new evidence
   unknowns. An unknown cannot be reported as no impact.
 - Treat generated reports, dependency graphs, examples, and prior analysis as
   selectors until current source confirms them.
-- Scan for the same failure or ownership pattern before proposing a local fix;
-  record searched scope, related occurrences, and why the change is local or broad.
+- Scan for the same failure or ownership pattern before proposing a local fix.
+  Record searched scope, related occurrences, and why the change is local or broad.
 - Map each changed surface to a validation signal and state what that signal cannot prove.
 - Do not use provider-only checks as proof of downstream consumer behavior.
 

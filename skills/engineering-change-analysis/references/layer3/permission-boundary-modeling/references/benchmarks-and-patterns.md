@@ -16,7 +16,7 @@ Load this reference when object, relationship, context, collection, bulk, delega
 ## Enforcement, Denial, And Change
 
 - Place the authoritative decision before the protected disclosure or effect on each reachable path. Choose controller, service, repository/query, worker, policy service, gateway, or multiple layers according to the actual architecture and bypass analysis.
-- Derive unauthenticated, invisible-resource, forbidden-action, conditional, and policy-unavailable outcomes from the current disclosure and failure contract while retaining their distinction through in-scope gateways, SDKs, jobs, and clients.
+- Derive unauthenticated, invisible-resource, forbidden-action, conditional, and policy-unavailable outcomes from the disclosure and failure contract. Those distinctions stay intact across gateways, SDKs, jobs, and clients.
 - Compare old and new allow/deny behavior during policy rollout, stale-policy or relationship windows, partial deployment, rollback, and legitimate-access regression.
 - Audit the real/effective actor, resource, action, decision, stable reason or policy version, scoped context, and approved purpose without secrets or unnecessary sensitive data.
 

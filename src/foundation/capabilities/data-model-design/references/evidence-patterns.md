@@ -22,7 +22,7 @@ Use this reference when model closure depends on repository inspection and prior
 - Accept a prior claim only while current schema, repositories, generated clients, jobs, reports, migrations, and tests still match. Examples include "single writer", "no direct DB consumers", "DTO boundary is clean", "null is harmless", and "projection is derived".
 - Mark evidence stale after edits to schema/model files, migrations, generated clients, DTO mappers, repository methods, fixtures, validation queries, reports, build/install outputs, or registry/routing rules.
 - Record inspected and skipped consumers: application readers/writers, jobs, imports, reports, ETL, dashboards, generated clients, external integrations, support tooling, and manual query surfaces.
-- For model-safety claims made about task-affected surfaces, cite fresh claim-specific command, test, validator, report, schema or generated-client diff, or review evidence; otherwise record `not_run` and the residual risk.
+- For model-safety claims on task-affected surfaces, cite fresh claim-specific command, test, validator, report, schema or generated-client diff, or review evidence. Otherwise, `not_run` and the residual risk are recorded.
 
 - If local schema generation, migration dry run, or fixture DB reset, record dataset, cleanup/reset, and absence of production credentials.
 - If production DB, migration, backup, restore, cloud, or deploy command, require permission, dry-run when available, rollback/forward-fix path, stop condition, and redaction rule.

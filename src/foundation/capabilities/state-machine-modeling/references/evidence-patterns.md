@@ -24,8 +24,8 @@ Use this reference when state-machine closure depends on lifecycle graph freshne
 
 ## Tool Permission Boundary
 
-- Production repair transitions, data patches, replays, requeues, provider calls, and migrations require an authorized state scope, available dry-run or staging proof, terminal stop condition, and accepted recovery or explicitly non-reversible transition limits.
-- When an authorized repair mutates lifecycle state, preserve its source and target state, actor or policy authority, applicable replay or idempotency stance, and transitions the inspected repair path cannot reverse.
+- Production repair transitions, data patches, replays, requeues, provider calls, and migrations require an authorized state scope and terminal stop condition. They also require available dry-run or staging proof, plus accepted recovery or explicitly non-reversible transition limits.
+- When an authorized repair mutates lifecycle state, preserve its source and target state and actor or policy authority. Its applicable replay or idempotency stance and transitions the inspected repair path cannot reverse also stay preserved.
 
 ## Handoff Evidence Shape
 

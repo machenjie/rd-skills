@@ -4,14 +4,10 @@ Load this reference only when a review needs detailed finding taxonomy, severity
 
 ## Industry Benchmarks
 
-- Secure-review and taxonomy sources: **OWASP Code Review Guide v2**, **OWASP
-  ASVS v4**, **OWASP Top 10 2021**, **OWASP API Security Top 10 2023**,
-  **CWE Top 25 2024**, **Microsoft SDL Code Review**, and **SAFECode
-  Fundamental Practices** 4.3.
-- Review and evidence sources: **Google Engineering Practices - Code Review
-  Guide**, **Conventional Comments**, **NIST SP 800-218 SSDF**, **A Practical
-  Guide to Static Analysis**, **SonarQube**, **Semgrep**, **CodeQL**, and
-  **Architecture Decision Records**.
+- Secure-review sources: **OWASP Code Review Guide v2**, **OWASP ASVS v4**, **OWASP Top 10 2021**, and **OWASP API Security Top 10 2023**.
+- Taxonomy and SDL sources: **CWE Top 25 2024**, **Microsoft SDL Code Review**, and **SAFECode Fundamental Practices** 4.3.
+- Review guides: **Google Engineering Practices - Code Review Guide**, **Conventional Comments**, **NIST SP 800-218 SSDF**, and **Architecture Decision Records**.
+- Static-analysis sources: **A Practical Guide to Static Analysis**, **SonarQube**, **Semgrep**, and **CodeQL**.
 - AI-generated surfaces include invented APIs/configuration, version mismatch,
   null/error propagation gaps, and unsupported assumptions.
 
@@ -49,7 +45,7 @@ not set severity alone.
   remains unresolved, including actual authorization, payment, cryptographic,
   privacy, migration, or native-system risks. A surface label alone does not
   require another review.
-- Report a **finding** with its consequence and a reachable failure for a functional defect, an applicable rule and breach for an engineering violation, or equivalent coverage for redundancy.
+- Report a **finding** with its consequence and reachable failure for functional defects. Engineering violations cite the breached rule; redundancy cites equivalent coverage.
 - Include exceptional effects in the comparison. Style preferences stay optional.
 - Report an **evidence gap** when a material surface cannot be verified.
 

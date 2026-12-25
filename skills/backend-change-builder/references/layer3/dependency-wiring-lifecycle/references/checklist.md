@@ -10,4 +10,4 @@
 - For lazy/provider decisions, record race behavior, error caching, retry behavior, first-use latency, observability, and test override behavior.
 - For config-driven wiring, record typed config, defaults, variant matrix, startup fail-fast, secret boundary, rollout/rollback, and tests.
 - For test overrides, preserve production graph semantics through public seams; avoid private/global patching unless justified and owned.
-- Map every changed dependency, graph edge, lifecycle scope, config variant, startup/shutdown path, override seam, repository inspection/prior evidence claim, and generated artifact to validation evidence or residual risk.
+- Map changed dependencies, graph edges, lifecycle scopes, config variants, startup/shutdown paths, override seams, and generated artifacts to validation evidence or residual risk.

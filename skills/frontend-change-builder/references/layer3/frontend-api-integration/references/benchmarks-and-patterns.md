@@ -15,7 +15,7 @@ Represent applicable idle, loading, stale/revalidating, success, accepted/pendin
 
 ## Boundary Mapping
 
-- Decode status and error codes through the current contract: validation violations, unauthenticated, denied/non-leaking not-found, conflict/stale version, rate limit, dependency/server failure, network/offline, and malformed response need different recovery only when those distinctions exist.
+- Decode status and error codes via the current contract. Distinguish validation, auth, non-leaking not-found, conflict, rate-limit, server, offline, and malformed responses when recovery differs.
 - Validate untrusted wire data before render/cache commitment through generated contracts, a runtime schema, or an equivalent checked decoder, not static types alone.
 - At a client-visible untrusted boundary, map server or provider failures to stable safe error fields and an available correlation identifier. Redact stack traces, raw provider or constraint detail, credentials, authorization headers, tokens, and sensitive request bodies.
 - Logs and telemetry exclude tokens, PII, and raw provider payloads. Propagate an approved trace context across each actual client/gateway/service boundary or generate one at the owning boundary. Verify runtime emission, correlation, redaction, and label/cardinality safety.
