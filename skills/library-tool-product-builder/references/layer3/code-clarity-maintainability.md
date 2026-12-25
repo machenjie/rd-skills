@@ -24,4 +24,3 @@ Make changed behavior and obligations traceable from its public entry point. Exc
 
 - Route placement or public-contract ownership to `implementation-structure-design`, `module-boundary-design`, or the relevant API capability.
 - Route behavior-preserving movement to `refactoring`, language semantics to `language-idiom-enforcement`, and runtime cost or safety to `language-performance-safety`.
-

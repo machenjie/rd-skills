@@ -1456,7 +1456,7 @@ def _render_layer3_reference(
         [
             f"<!-- Layer: {item.layer}; source: {item.path.relative_to(ROOT)} -->",
             "",
-            body,
+            body.rstrip("\n"),
             "",
         ]
     )

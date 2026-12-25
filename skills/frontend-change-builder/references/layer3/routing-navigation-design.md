@@ -25,4 +25,3 @@ Define route identity, parameter and state semantics, navigation intent, guards,
 ## Stop Conditions
 
 Escalate when canonical route ownership is unknown, return targets or deep links cross trust boundaries, or compatibility consumers are uninspected. Also escalate when history can repeat consequential actions, routing leaks authorization, or the current environment cannot exercise affected recovery paths.
-

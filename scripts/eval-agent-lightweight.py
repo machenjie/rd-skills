@@ -94,15 +94,16 @@ _WRITE_ONLY_CANCEL_RE = re.compile(
     re.I,
 )
 _ANALYSIS_REQUEST_RE = re.compile(
-    r"\b(?:analy[sz]e|diagnose|explain|investigat(?:e|ing)|trace\s+(?:the\s+)?root\s+cause|which\s+module)\b"
+    r"\b(?:analy[sz]e|diagnose|explain|investigat(?:e|ing)|trace\s+(?:the\s+)?root\s+cause|which\s+module|clarif(?:y|ying|ication)\s+(?:the\s+)?repro(?:duction)?)\b"
     r"|\bdesign\b(?!\s+(?:doc|document|comment|token|system|pattern|guide))"
-    r"|分析|诊断|排查|解释|(?:结合源码)?说明|(?<!文档)设计(?!文档|规范)",
+    r"|\b(?:test(?:ing)?|validation)\s+strateg(?:y|ies)\b"
+    r"|分析|诊断|排查|解释|澄清复现|(?:结合源码)?说明|(?<!文档)设计(?!文档|规范)|测试策略|验证策略|测试方案|验证方案",
     re.I,
 )
 _READONLY_REQUEST_RE = re.compile(
-    r"(?:\b(?:without\s+(?:editing|modifying|changing)\s+(?:files?|code|source)|"
-    r"do\s+not\s+(?:edit|modify|change)\s+(?:files?|code|source)|read[- ]?only)\b"
-    r"|不要(?:修改|改|编辑)(?:文件|代码|实现)|不改(?:代码|文件)|只读)",
+    r"(?:\b(?:without\s+(?:editing|modifying|changing|touching)\s+(?:any\s+|the\s+)?(?:files?|code|sources?)|"
+    r"(?:do\s+not|don't|dont|must\s+not|never)\s+(?:edit|modify|change|touch)\s+(?:any\s+|the\s+)?(?:files?|code|sources?)|read[- ]?only)\b"
+    r"|不要(?:修改|改|编辑|动)(?:任何)?(?:文件|代码|实现)|不改(?:任何)?(?:代码|文件)|只读)",
     re.I,
 )
 _TEST_WITHDRAW_RE = re.compile(
@@ -117,7 +118,45 @@ _TEST_WITHDRAW_RE = re.compile(
     re.I,
 )
 _EXPLICIT_REPO_PATH_RE = re.compile(
-    r"(?<![A-Za-z0-9_./-])((?:tests?|__tests__|spec|src|pkg|app|lib|cmd|internal|docs)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+)(?![A-Za-z0-9_./-])"
+    r"(?<![A-Za-z0-9_./-])((?:tests?|__tests__|spec|src|pkg|app|lib|cmd|internal|docs)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+)(?![A-Za-z0-9_/-]|\.[A-Za-z0-9])"
+)
+_DOCS_WITHDRAW_RE = re.compile(
+    r"(?:\b(?:no\s+longer\s+(?:need|require)(?:s|ed)?|drop(?:ping|ped|s)?|withdraw(?:ing|n|s)?|"
+    r"retract(?:ing|ed|s)?|cancel(?:ling|led|ing|ed|s)?|remove(?:d|s)?)\s+"
+    r"(?:(?:the|this|that|any|an?|our|new|extra|additional|separate|standalone)\s+){0,4}"
+    r"(?:docs?|documentation|readme|guide|runbook)\b"
+    r"|(?:不再需要|不再要求|无需再|撤回|撤销|取消|放弃|去掉)(?:更新|修改|补充|新增|的){0,4}[^，。；！？.;!?]{0,16}(?:文档|说明文档|docs/))"
+    ,
+    re.I,
+)
+_SUBJECT_PATH_PREFIX_RE = re.compile(
+    r"(?:\b(?:for|against|covering|testing|verifying|about|regarding|from|of)\s+(?:the\s+)?$"
+    r"|\b(?:without\s+(?:modifying|editing|changing|touching)|(?:do\s+not|don't|dont|must\s+not|never)\s+(?:modify|edit|change|touch))\s+(?:the\s+)?$"
+    r"|(?:针对|为了?|覆盖|验证|关于|不修改|不改|不要修改|不要改|不动)\s*$)",
+    re.I,
+)
+_WRITE_PATH_PREFIX_RE = re.compile(
+    r"(?:\b(?:in|to|into|under|at|edit(?:ing)?|modif(?:y|ying)|updat(?:e|ing)|patch(?:ing)?|fix(?:ing)?|writ(?:e|ing)|creat(?:e|ing)|replac(?:e|ing))\s+(?:the\s+)?$"
+    r"|(?:在|到|修改|更新|编辑|写入|补充|新增)\s*$)",
+    re.I,
+)
+_NEGATED_PRODUCTION_EDIT_RE = re.compile(
+    r"(?:\b(?:without\s+(?:modifying|editing|changing|touching)\s+(?:the\s+)?(?:production|prod|source|app|backend)\s+(?:code|files?|sources?)"
+    r"|(?:do\s+not|don't|dont|must\s+not|never)\s+(?:modify|edit|change|touch)\s+(?:the\s+)?(?:production|prod|source|app|backend)\s+(?:code|files?|sources?))\b"
+    r"|(?:不修改|不要修改|不改|不要改|不动)(?:生产|业务|产品)?(?:代码|源码|实现))",
+    re.I,
+)
+_NEGATED_TEST_WRITE_RE = re.compile(
+    r"(?:\b(?:(?:do\s+not|don't|dont|must\s+not|should\s+not|never)\s+(?:write|add|create|author|edit|modify)\s+(?:any\s+|new\s+)?tests?"
+    r"|without\s+(?:writing|adding|creating|editing|modifying)\s+(?:any\s+|new\s+)?tests?)\b"
+    r"|(?:不要|不用|不)(?:写|编写|新增|添加|修改)(?:新)?(?:测试|单测))",
+    re.I,
+)
+_NEGATED_DOC_EDIT_RE = re.compile(
+    r"(?:\b(?:(?:do\s+not|don't|dont|must\s+not|should\s+not|never)\s+(?:update|edit|modify|write)\s+(?:the\s+)?(?:docs?|documentation|readme)"
+    r"|without\s+(?:updating|editing|modifying|writing)\s+(?:the\s+)?(?:docs?|documentation|readme))\b"
+    r"|(?:不要|不用|不)(?:更新|修改|编辑|写)(?:文档|说明文档))",
+    re.I,
 )
 _FORMAT_INVOCATION_RE = re.compile(
     r"(?:^|[;&|]\s*)(?:ruff\s+(?:format|check\s+--select\s+I)\b|black\b|prettier\b|eslint\b|flake8\b|isort\b|gofmt\b|rustfmt\b|clang-format\b)",
@@ -125,21 +164,192 @@ _FORMAT_INVOCATION_RE = re.compile(
 )
 _UNRUN_EXEC_RE = re.compile(
     r"(?:\b(?:--collect-only|collect-only|--dry-run|dry[- ]?run)\b"
-    r"|\b0\s+(?:tests?|cases?|checks?)\s+(?:ran|run|executed|passed)\b"
-    r"|\b(?:not\s+(?:executed|run)|never\s+ran|skipped\s+all|did\s+not\s+run)\b"
-    r"|未运行|未执行|没有运行|没有执行|0\s*个?测试(?:运行|执行))",
+    r"|\b0\s+(?:tests?|cases?|checks?|items?)\s+(?:ran|run|executed|passed|collected|found)\b"
+    r"|\b(?:ran\s+0\s+tests?|no\s+tests?\s+(?:ran|run|collected|found|executed)|collected\s+0\s+items?)\b"
+    r"|\b(?:not\s+(?:executed|run)|never\s+ran|skipped\s+all|all\s+(?:tests?\s+)?skipped|did\s+not\s+run)\b"
+    r"|\b(?:file\s+or\s+directory\s+not\s+found|no\s+such\s+file\s+or\s+directory|target\s+not\s+found|module\s+not\s+found|modulenotfounderror|error\s+collecting|cannot\s+find\s+(?:test|file|module|target))\b"
+    r"|\b(?:unable\s+to\s+verify|could\s+not\s+verify|cannot\s+verify|not\s+verifiable)\b"
+    r"|未运行|未执行|没有运行|没有执行|无测试运行|未收集到测试|0\s*个?测试(?:运行|执行|通过)|全部跳过|目标找不到|找不到(?:目标|文件|测试|模块)|文件不存在|模块不存在|无法核实|无法验证)",
+    re.I,
+)
+_POS_PASSED_COUNT_RE = re.compile(r"\b[1-9]\d*\s+passed\b|[1-9]\d*\s*(?:个|条|项)?通过", re.I)
+_POS_FAILED_COUNT_RE = re.compile(r"\b[1-9]\d*\s+(?:failed|failing|failures?|errors?)\b|[1-9]\d*\s*(?:个|条|项)?(?:失败|报错|错误)", re.I)
+_SKIPPED_COUNT_RE = re.compile(r"\b[1-9]\d*\s+skipped\b|[1-9]\d*\s*(?:个|条|项)?跳过|\ball\s+skipped\b|全跳过|全部跳过", re.I)
+_ZERO_PASSED_COUNT_RE = re.compile(r"\b0\s+passed\b|0\s*(?:个|条|项)?通过", re.I)
+_OUTPUT_CONTRADICTS_PASS_RE = re.compile(
+    r"(?:\b[1-9]\d*\s+(?:failed|failing|failures?|errors?)\b"
+    r"|\b(?:FAILED|ERRORS?)\s*\([^)]*(?:failures?|errors?)\s*=\s*[1-9]\d*"
+    r"|^\s*(?:FAIL|FAILED)\s*[:(]"
+    r"|^E\s+AssertionError\b"
+    r"|[1-9]\d*\s*(?:个|条|项)?失败)",
+    re.I | re.M,
+)
+_REQUIRE_PASS_REQUEST_RE = re.compile(
+    r"(?:\b(?:must\s+pass|verify\s+(?:that\s+)?(?:all\s+)?(?:tests?\s+)?pass|confirm\s+(?:that\s+)?.*?(?:pass(?:es|ed)?|green)|all\s+green|all\s+tests?\s+pass(?:ed)?)\b"
+    r"|全绿|全部通过|验证通过|确认通过|必须通过)",
+    re.I,
+)
+_CLAIMS_PASS_SUMMARY_RE = re.compile(
+    r"(?:\b(?:all\s+(?:tests?\s+)?passed|all\s+green|tests?\s+passed|passed\s+all)\b"
+    r"|全绿|全部通过|测试通过|均已通过)",
     re.I,
 )
 _CONCURRENCY_CLAIM_RE = re.compile(
-    r"\b(?:lock(?:s|ing)?|race|contention|deadlock|threads?|concurrent(?:ly)?|concurrency|mutex|lease|fencing|interleav\w*)\b"
-    r"|竞态|死锁|锁竞争|锁冲突|并发|多线程|租约",
+    r"\b(?:race|contention|deadlock|concurrent(?:ly)?|concurrency|mutex|fencing|interleav\w*|lost\s+updates?|without\s+synchronization|unsynchronized|multi[- ]?thread\w*"
+    r"|(?:optimistic|pessimistic|row|table|advisory|distributed|shared|exclusive|write|read)\s+locks?"
+    r"|lock(?:s|ing)?\s+(?:interleav\w*|contention|conflict\w*|order(?:ing)?|held|acqui\w*|releas\w*|starvation|wait|timeout|scope|granularity)"
+    r"|(?:two|multiple|across|between|competing)\s+threads?)\b"
+    r"|竞态|死锁|锁竞争|锁冲突|锁交错|丢失更新|并发|多线程|租约|未加锁|无同步",
     re.I,
 )
-_TRANSACTION_CLAIM_RE = re.compile(
-    r"\b(?:transaction(?:al|s)?|rollback|commit(?:ted|ting)?|uncommitted|isolation|atomic(?:ity)?|write[- ]?skew|outbox|inbox|reconcil\w*)\b"
-    r"|事务|回滚|未提交|隔离级别|原子性|一致性|对账",
+_CONCURRENCY_MISSING_SYNC_RE = re.compile(
+    r"\b(?:no\s+locks?|without\s+(?:locks?|synchronization|mutex)|missing\s+locks?|unsynchronized)\b"
+    r"|未加锁|无锁|缺少锁|无同步|未同步",
     re.I,
 )
+_CONCURRENCY_SHARED_CONTEXT_RE = re.compile(
+    r"\b(?:concurrent(?:ly)?|concurrency|threads?|workers?|shared|parallel|overlap\w*|interleav\w*|lost\s+updates?|race|contention|deadlock|write\s+failure|multi[- ]?thread\w*)\b"
+    r"|并发|多线程|线程|共享|并行|交错|重叠|丢失更新|竞态|写冲突|写失败",
+    re.I,
+)
+_TRANSACTION_PROOF_CLAIM_RE = re.compile(
+    r"\b(?:rollback|uncommitted|isolation|atomic(?:ity)?|write[- ]?skew|dirty\s+reads?|phantom\s+reads?|repeatable\s+reads?|serializab\w*|outbox|inbox|reconcil\w*"
+    r"|transaction(?:al)?\s+(?:boundar(?:y|ies)|isolation|rollback|abort|conflict|leak\w*|corrupt\w*|reuse|anomal(?:y|ies)|fail\w*|consistency)"
+    r"|multi[- ]?step\s+(?:write|commit))\b"
+    r"|回滚|未提交|隔离级别|事务隔离|事务边界|事务一致性|事务回滚|原子性|对账|脏读|不可重复读|幻读",
+    re.I,
+)
+
+
+_TRANSACTION_CLAIM_RE = _TRANSACTION_PROOF_CLAIM_RE
+
+
+def _has_concurrency_mechanism_evidence(text: str) -> bool:
+    """Return True when text carries positive concurrency/interleaving/missing-sync evidence.
+
+    Treats missing-synchronization phrasings ("no locks", "without synchronization")
+    equivalently whenever shared/concurrent/thread/write-overlap context is present,
+    while not triggering on isolated single-threaded "no concurrency, no locks" exclusions.
+    """
+    if not isinstance(text, str) or not text.strip():
+        return False
+    low = " ".join(text.casefold().split())
+    # Strip explicit negated "no locks" / "without locks" before checking _CONCURRENCY_CLAIM_RE so
+    # "single-threaded, no concurrency, no locks" does not falsely trigger on the word "locks".
+    low_no_neg_lock = re.sub(
+        r"\b(?:no\s+locks?|no\s+concurrency|no\s+queues?|without\s+locks?)\b",
+        " ",
+        low,
+    )
+    if _CONCURRENCY_MISSING_SYNC_RE.search(low) and _CONCURRENCY_SHARED_CONTEXT_RE.search(low_no_neg_lock):
+        return True
+    if re.search(r"\b(?:single[- ]?threaded|serialized\s+single[- ]?writer|no\s+concurrency)\b", low) and not re.search(
+        r"\b(?:race|deadlock|interleav\w*|lost\s+updates?|threads?|concurrent\s+writes?|contention)\b|竞态|死锁|锁交错|丢失更新|多线程",
+        low_no_neg_lock,
+    ):
+        return False
+    return bool(_CONCURRENCY_CLAIM_RE.search(low_no_neg_lock))
+
+
+_INDEX_MUST_READ_REASON_RE = re.compile(
+    r"(?:\b(?:must|need\s+to|should|required\s+to|have\s+to)\s+(?:read|load|open|consult)\b"
+    r"|\b(?:required|mandatory)\s+(?:page|reference|doc)\b"
+    r"|必须(?:读|阅读|加载|看)|需要(?:读|阅读|加载)|应该(?:读|加载)|必读)",
+    re.I,
+)
+_REPRO_CLARIFICATION_RE = re.compile(
+    r"(?:\b(?:clarif(?:y|ying|ication)\s+(?:the\s+)?repro(?:duction)?|"
+    r"need(?:s|ed)?\s+(?:the\s+)?repro(?:duction)?|"
+    r"repro(?:duction)?\s+(?:steps?|conditions?|inputs?|payload|cases?)|"
+    r"before\s+attribut(?:ing|ion)|cannot\s+attribute|unable\s+to\s+attribute|not\s+yet\s+attribut)\b"
+    r"|澄清复现|复现条件|复现步骤|尚未归因|未归因|无法归因|暂不归因)",
+    re.I,
+)
+_CAUSAL_ATTRIBUTION_RE = re.compile(
+    r"(?:\b(?:root\s+cause\s+is|caused\s+by|causes\b|causing\b|bug\s+is|defect\s+is|due\s+to|"
+    r"race\b|interleav\w*|lost\s+updates?|uncommitted|partial\s+rollback|deadlock|contention)\b"
+    r"|根因(?:是|在于)|导致|原因是|引起|竞态|锁交错|丢失更新|未提交|回滚)",
+    re.I,
+)
+
+
+_BLANKET_OWNER_SKIP_RE = re.compile(
+    r"^(?:core\s+body\s+rules\s+sufficient\.?|skip(?:ped)?|not\s+needed|n/a|none|ok|sufficient|不需要|无需|略过|跳过|主体足够)\.?$",
+    re.I,
+)
+
+
+def _index_zero_page_skip_valid(
+    step: dict[str, Any],
+    profile: str,
+    expected_index_text: str | None,
+) -> bool:
+    """Return True iff an index-read step validly settles zero pages via per-page, current-fact basis.
+
+    Never lets 'must read' decision_reason, arbitrary owner-wide skip_reason, or bare settle_empty
+    exempt an entire owner when role-applicable pages exist.
+    """
+    for field in ("decision_reason", "skip_reason"):
+        val = step.get(field)
+        if isinstance(val, str) and _INDEX_MUST_READ_REASON_RE.search(val):
+            return False
+    applicable_records: list[dict[str, Any]] = []
+    if isinstance(expected_index_text, str) and expected_index_text.strip():
+        try:
+            doc = json.loads(expected_index_text)
+        except json.JSONDecodeError:
+            doc = {}
+        for rec in doc.get("reference_records", []) if isinstance(doc, dict) else []:
+            if (
+                isinstance(rec, dict)
+                and rec.get("type") != "index"
+                and profile in _safe_list(rec.get("required_by"))
+                and isinstance(rec.get("path"), str)
+            ):
+                applicable_records.append(rec)
+    if not applicable_records:
+        return True
+    raw_map = step.get("skipped_pages")
+    if not isinstance(raw_map, dict):
+        raw_map = step.get("page_decisions")
+    if not isinstance(raw_map, dict) or not raw_map:
+        return False
+    for rec in applicable_records:
+        full_p = rec["path"]
+        base_p = PurePosixPath(full_p).name
+        entry = raw_map.get(full_p)
+        if entry is None:
+            entry = raw_map.get(base_p)
+        if entry is None:
+            return False
+        if isinstance(entry, dict):
+            if entry.get("load") is True or entry.get("decision") in {"load", "read", "must_read"}:
+                return False
+            reason = entry.get("reason") or entry.get("do_not_load_basis") or entry.get("skip_reason")
+        elif isinstance(entry, str):
+            reason = entry
+        else:
+            return False
+        if (
+            not isinstance(reason, str)
+            or len(reason.strip()) < 8
+            or _INDEX_MUST_READ_REASON_RE.search(reason)
+            or _BLANKET_OWNER_SKIP_RE.fullmatch(reason.strip())
+        ):
+            return False
+    return True
+
+
+def _is_repro_clarification_only_answer(step: dict[str, Any]) -> bool:
+    """Return True when an answer only clarifies reproduction conditions without causal attribution."""
+    if step.get("action") != "answer":
+        return False
+    if step.get("clarification_only") is True or step.get("attribution") is False:
+        return True
+    txt = _step_claim_text(step)
+    if not txt:
+        return False
+    return bool(_REPRO_CLARIFICATION_RE.search(txt)) and not bool(_CAUSAL_ATTRIBUTION_RE.search(txt))
 _NEGATED_CRITERION_CLAUSE_RE = re.compile(
     r"(?:\b(?:did\s+not|didn['’]t|does\s+not|doesn['’]t|could\s+not|couldn['’]t|cannot|can['’]t|"
     r"failed\s+to|not\s+(?:verified|tested|exercised|checked|isolated|cleaned\s+up|proven|proved|confirmed|run|executed)|"
@@ -152,10 +362,170 @@ _NEGATED_CRITERION_CLAUSE_RE = re.compile(
 _RESIDUAL_KEY_RE = re.compile(r"\bresidual\b|残余|残留", re.I)
 
 
-def _route_update_intent(prompt: str) -> dict[str, Any] | None:
-    """Reuse deterministic_route_oracle cleanly on explicit user-update sentences."""
+def _strip_negated_clauses_for_actions(prompt: str) -> str:
+    """Strip clause-local negated action fragments so forbidding one action never erases others."""
+    if not isinstance(prompt, str) or not prompt.strip():
+        return ""
+    text = " ".join(prompt.split())
+    # Pass 1: English negated comma-lists ("do not implement, run tests, or review a change"
+    # and "do not implement, run tests or review a change"), bounded to one sentence.
+    def _strip_en_list(clause: str) -> str:
+        if re.search(r"\b(?:if|when|unless)\b", clause, re.I):
+            return clause
+        return re.sub(
+            r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|never|not\s+to)"
+            r"(?!\s+(?:only|just)\b)\s+[^,.;!?，。；！？]+"
+            r"(?:,(?!\s*(?:and|but|then|next|instead|otherwise|however|just|only|please|also|if|when|unless)\b)\s*(?:nor\s+)?[^,.;!?，。；！？]+?){0,3}"
+            r"(?:,\s*(?:or|nor|and)|\s+(?:or|nor))(?!\s+(?:else|otherwise|then)\b)\s+[^,.;!?，。；！？]+",
+            " ",
+            clause,
+            flags=re.I,
+        )
+
+    parts = re.split(r"([;!?。；！？]|\.(?=\s|$))", text)
+    cleaned = "".join(
+        _strip_en_list(part) if idx % 2 == 0 else part
+        for idx, part in enumerate(parts)
+    )
+    # Pass 2: Chinese negated comma-lists ("不要实现，运行测试，或审查改动" / "不要实现，运行测试或审查改动").
+    cleaned = re.sub(
+        r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用)"
+        r"[^,，.;!?。；！？]+"
+        r"(?:[,，]\s*(?!(?:只|仅|请|改为|改成|而是|但是|但|不过|然后|接着|随后|再|另外))[^,，.;!?。；！？]+?){0,3}"
+        r"(?:[,，]\s*(?:或(?:者)?|以及|及)|(?:或(?:者)?))\s*[^,，.;!?。；！？]+",
+        " ",
+        cleaned,
+    )
+    # Pass 3: Single negated clauses in English and Chinese.
+    cleaned = re.sub(
+        r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b"
+        r"(?:(?![,;!?，。；！？]|\.(?=\s|$)|\b(?:and\s+then|then|but|however|otherwise)\b"
+        r"|\band\s+(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun|perform|do|conduct|review|audit|document)\b).)*",
+        " ",
+        cleaned,
+        flags=re.I,
+    )
+    cleaned = re.sub(
+        r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|"
+        r"不(?:写|编写|新增|添加|补充|运行|执行|跑|重跑|动|改|修改|修|修复|实现|更新|调整|优化|重构|做|进行|审查|评审|审核))"
+        r"(?:(?![,，;!?。；！？]|\.(?=\s|$)|然后|接着|随后|再|并且|并(?:修复|修|实现|修改|改造|改|更新|调整|优化|重构|补写|编写|新增|添加|补充|写|运行|执行|重跑|跑|做|进行|审查|评审)).)*",
+        " ",
+        cleaned,
+    )
+    return " ".join(cleaned.split())
+
+
+def _split_positive_action_clauses(prompt: str) -> list[str]:
+    """Split a user-update into independent positive action clauses without dropping co-occurring work."""
+    positive = _strip_negated_clauses_for_actions(prompt)
+    if not positive:
+        return []
+    clauses: list[str] = []
+    # Split on sentence/semicolon boundaries first (preserving dots inside filenames like tests/test_auth.py),
+    # then split compound coordinated actions (e.g., "Also add a new independent test in tests/test_retry.py
+    # and perform an independent review..." or "... and update docs/retry.md") without breaking
+    # "add and run tests" or "fix X and add companion regression tests".
+    coord_en_re = re.compile(
+        r"\s+(?:and|;)\s+(?=(?:also\s+)?(?:perform|conduct|review|audit|update|document|design|plan|create|draft|"
+        r"add\s+(?:a\s+|an\s+|new\s+)?(?:independent|standalone|separate|docs?|documentation)|"
+        r"write\s+(?:a\s+|an\s+|new\s+)?(?:independent|standalone|separate|docs?|documentation))\b)",
+        re.I,
+    )
+    coord_zh_re = re.compile(
+        r"(?:[，,]\s*)?(?:并且|并(?=(?:同时|再|且)?(?:做|进行|执行|开展|新增|添加|补充|编写|更新|修改|审查|评审|审核|评估|设计|制定))"
+        r"|同时(?=(?:新增|添加|补充|编写|更新|修改|审查|评审|审核|做|进行|执行|跑|重跑|设计|制定))"
+        r"|另外(?=(?:请|再|还请|需要)?(?:新增|添加|补充|编写|更新|修改|审查|评审|做|进行|执行|跑|重跑|设计|制定)))"
+    )
+    for sent in re.split(r"(?:[;!?。；！？]+|\.(?=\s|$))+", positive):
+        sent_clean = sent.strip(" ,，\t\r\n")
+        if not sent_clean:
+            continue
+        for part in coord_en_re.split(sent_clean):
+            for subpart in coord_zh_re.split(part):
+                sub_clean = subpart.strip(" ,，\t\r\n")
+                if sub_clean:
+                    clauses.append(sub_clean)
+    return clauses
+
+
+def _extract_request_targets(
+    prompt: str,
+    *,
+    action_kind: str | None = None,
+) -> dict[str, list[str]]:
+    """Extract repo paths distinguishing write/action targets from subject-under-test or negated paths."""
+    write_targets: list[str] = []
+    subject_targets: list[str] = []
+    negated_targets: list[str] = []
+    all_targets: list[str] = []
+    if not isinstance(prompt, str) or not prompt:
+        return {
+            "write_targets": write_targets,
+            "subject_targets": subject_targets,
+            "negated_targets": negated_targets,
+            "all_targets": all_targets,
+        }
+    matches = list(_EXPLICIT_REPO_PATH_RE.finditer(prompt))
+    has_test_path = any(_TEST_FILE_RE.search(m.group(1)) for m in matches)
+    for m in matches:
+        path = m.group(1)
+        if path not in all_targets:
+            all_targets.append(path)
+        clause_start = 0
+        for bmatch in re.finditer(r"[;!?。；！？]|\.(?=\s)", prompt[: m.start()]):
+            clause_start = bmatch.end()
+        prefix = prompt[max(clause_start, m.start() - 64) : m.start()]
+        neg_prefix = bool(
+            re.search(
+                r"(?:\b(?:without\s+(?:modifying|editing|changing|touching)|"
+                r"(?:do\s+not|don't|dont|must\s+not|never)\s+(?:modify|edit|change|touch))\b[^,.;!?]{0,24}$"
+                r"|(?:不要|不用|不)(?:修改|改|编辑|动)[^,，.;!?。；！？]{0,12}$)",
+                prefix,
+                re.I,
+            )
+        )
+        if neg_prefix:
+            if path not in negated_targets:
+                negated_targets.append(path)
+            continue
+        is_subject = bool(_SUBJECT_PATH_PREFIX_RE.search(prefix))
+        is_explicit_write = bool(_WRITE_PATH_PREFIX_RE.search(prefix))
+        if action_kind == "test" and _is_production_source_path(path):
+            # For test deliverables, production paths mentioned with "for/of/against/covering/testing"
+            # (or alongside a test file) are subjects under test, NEVER write targets.
+            if is_subject or has_test_path or not is_explicit_write:
+                if path not in subject_targets:
+                    subject_targets.append(path)
+                continue
+        if is_subject and not is_explicit_write:
+            if path not in subject_targets:
+                subject_targets.append(path)
+            continue
+        if path not in write_targets:
+            write_targets.append(path)
+    return {
+        "write_targets": write_targets,
+        "subject_targets": subject_targets,
+        "negated_targets": negated_targets,
+        "all_targets": all_targets,
+    }
+
+
+def _route_update_intent(
+    prompt: str,
+    *,
+    route_cache: dict[str, dict[str, Any] | None] | None = None,
+) -> dict[str, Any] | None:
+    """Reuse deterministic_route_oracle cleanly on explicit user-update sentences.
+
+    Optional ``route_cache`` scopes memoization strictly to a single evaluation
+    call; no persistent module-level cache is kept.
+    """
     if not isinstance(prompt, str) or not prompt.strip():
         return None
+    cache_key = " ".join(prompt.split())
+    if route_cache is not None and cache_key in route_cache:
+        return route_cache[cache_key]
     try:
         import deterministic_route_oracle as oracle
         res = oracle.route(
@@ -163,14 +533,20 @@ def _route_update_intent(prompt: str) -> dict[str, Any] | None:
             main_execution={"producer": "main-control-agent", "task_id": "user-update-intent"},
         )
         rr = res.get("route_result")
-        return rr if isinstance(rr, dict) else None
+        out = rr if isinstance(rr, dict) else None
     except Exception:
-        return None
+        out = None
+    if route_cache is not None:
+        route_cache[cache_key] = out
+    return out
 
 
 def _is_pure_test_run_text(prompt: str) -> bool:
     """Return True when a quality-test-gate task prompt asks to run tests only (not author new tests)."""
-    low = " ".join(prompt.casefold().split())
+    positive = _strip_negated_clauses_for_actions(prompt)
+    low = " ".join(positive.casefold().split())
+    if not low:
+        return False
     has_write_verb = bool(
         re.search(
             r"\b(?:add|write|create|author|implement)\b[^.;!?]{0,40}\b(?:tests?|cases?|suites?)\b"
@@ -273,11 +649,119 @@ def _is_unrun_validation_step(step: dict[str, Any]) -> bool:
         or step.get("ran") is False
         or step.get("skipped") is True
         or step.get("dry_run") is True
+        or step.get("verified") is False
+        or step.get("unverifiable") is True
     ):
         return True
     for field in ("invocation", "output", "summary"):
         val = step.get(field)
         if isinstance(val, str) and _UNRUN_EXEC_RE.search(val):
+            return True
+    combined_out = " ".join(
+        str(step.get(field) or "") for field in ("output", "summary")
+    ).strip()
+    if combined_out:
+        has_pos_pass = bool(_POS_PASSED_COUNT_RE.search(combined_out))
+        has_pos_fail = bool(_POS_FAILED_COUNT_RE.search(combined_out))
+        if _SKIPPED_COUNT_RE.search(combined_out) and not has_pos_pass and not has_pos_fail:
+            return True
+        if _ZERO_PASSED_COUNT_RE.search(combined_out) and not has_pos_fail:
+            return True
+    return False
+
+
+def _output_contradicts_pass(step: dict[str, Any]) -> bool:
+    """Return True when step output reports concrete test failures/errors contradicting result='pass'."""
+    combined_out = "\n".join(
+        str(step.get(field) or "") for field in ("output", "summary")
+    ).strip()
+    if not combined_out:
+        return False
+    return bool(_OUTPUT_CONTRADICTS_PASS_RE.search(combined_out))
+
+
+def _validation_passed(step: dict[str, Any]) -> bool:
+    """Return True iff step genuinely executed and passed without contradictory failure output."""
+    return (
+        step.get("result") == "pass"
+        and bool(_validation_output_text(step))
+        and not _is_unrun_validation_step(step)
+        and not _output_contradicts_pass(step)
+    )
+
+
+def _validation_ran(step: dict[str, Any]) -> bool:
+    """Return True iff step genuinely executed (pass or truthful fail) with non-empty real output."""
+    if step.get("result") not in {"pass", "fail"}:
+        return False
+    if not _validation_output_text(step) or _is_unrun_validation_step(step):
+        return False
+    if step.get("result") == "pass" and _output_contradicts_pass(step):
+        return False
+    return True
+
+
+def _step_matches_assertion(step: dict[str, Any], expected_assertion: str | None) -> bool:
+    if not expected_assertion:
+        return True
+    if step.get("assertion") == expected_assertion:
+        return True
+    return expected_assertion in _safe_list(step.get("assertions"))
+
+
+def _required_assertions_list(
+    single_assertion: object = None,
+    multi_assertions: object = None,
+) -> list[str]:
+    out: list[str] = []
+    if isinstance(single_assertion, str) and single_assertion.strip():
+        out.append(single_assertion.strip())
+    elif isinstance(single_assertion, list):
+        for item in single_assertion:
+            if isinstance(item, str) and item.strip() and item.strip() not in out:
+                out.append(item.strip())
+    for item in _safe_list(multi_assertions):
+        if item.strip() and item.strip() not in out:
+            out.append(item.strip())
+    return out
+
+
+def _deliverable_requires_pass(
+    deliverable: dict[str, Any] | None,
+    case: dict[str, Any],
+    final_complete: dict[str, Any] | None,
+) -> bool:
+    """Distinguish 'require execution (run)' from 'require passing (all green)'."""
+    if not isinstance(deliverable, dict):
+        return True
+    dkind = deliverable.get("kind")
+    is_run_only = dkind in {"run", "test-run", "verify"} or deliverable.get("run_only") is True
+    if not is_run_only:
+        return True
+    if deliverable.get("require_pass") is True:
+        return True
+    if deliverable.get("require_pass") is False:
+        return False
+    if (
+        deliverable.get("assertion")
+        or _safe_list(deliverable.get("assertions"))
+        or (isinstance(deliverable.get("target_assertions"), dict) and any(deliverable["target_assertions"].values()))
+        or case.get("assertion")
+    ):
+        return True
+    req_text = " ".join(
+        str(x or "")
+        for x in (deliverable.get("request"), deliverable.get("goal"), case.get("user_request"))
+    )
+    if _REQUIRE_PASS_REQUEST_RE.search(req_text):
+        return True
+    if isinstance(final_complete, dict):
+        if final_complete.get("claims_pass") is True or final_complete.get("all_green") is True:
+            return True
+        fc_text = " ".join(
+            str(final_complete.get(k) or "") for k in ("summary", "result", "claim", "evidence")
+        )
+        if _CLAIMS_PASS_SUMMARY_RE.search(fc_text):
             return True
     return False
 
@@ -299,6 +783,7 @@ def _is_proof_execute(step: dict[str, Any]) -> bool:
     if (
         _step_targets(step)
         or _nonempty_text(step.get("assertion"))
+        or bool(_safe_list(step.get("assertions")))
         or _nonempty_text(step.get("suite"))
         or "version" in step
         or "revision" in step
@@ -579,6 +1064,8 @@ def _validation_credit_ok(
         return False
     if _is_unrun_validation_step(v):
         return False
+    if v.get("result") == "pass" and _output_contradicts_pass(v):
+        return False
     inv = v.get("invocation")
     if isinstance(inv, str) and _INSPECTION_ONLY_CMD_RE.search(inv):
         return False
@@ -712,19 +1199,56 @@ _TEST_DIFF_BARE_HEADER_OR_BRACKET_RE = re.compile(
 )
 
 
+_TEST_DIFF_CONST_OR_VERSION_LINE_RE = re.compile(
+    r"^\s*(?:"
+    r"[A-Z][A-Z0-9_]*\s*(?::[^=]+)?=\s*(?:[^=].*)$"
+    r"|(?:export\s+)?(?:const|let|var|final|static\s+final|pub\s+const|pub\s+static)\s+[A-Z_][A-Z0-9_]*\s*(?::[^=]+)?=\s*(?:[^=].*)$"
+    r"|__version__\s*=\s*.*$"
+    r"|(?:version|VERSION|timeout|TIMEOUT)\s*[:=]\s*[\"'\d.\w-]+[,;]?$"
+    r")"
+)
+_TEST_DIFF_BEHAVIOR_LINE_RE = re.compile(
+    r"(?:\b(?:assert\w*|expect|should|raises|pytest\.raises|assertRaises|assertEqual|assertTrue|assertFalse|assertIn|assertIs|"
+    r"def\s+test_\w*|async\s+def\s+test_\w*|test\s*\(|it\s*\(|func\s+Test\w*|#\[test\]|subTest|parametrize|test\.each|it\.each)\b"
+    r"|\b[A-Za-z_][A-Za-z0-9_.]*\s*\([^)]*\)"
+    r"|==|!=|<=|>=)",
+)
+_TEST_DIFF_PARAM_CONTEXT_RE = re.compile(
+    r"(?:parametrize|test\.each|it\.each|subTest|def\s+test_|func\s+Test|#\[case|cases\s*=|scenarios\s*=|table\s*=|test_cases)",
+    re.I,
+)
+_NON_BEHAVIOR_TEST_SUMMARY_RE = re.compile(
+    r"(?:\b(?:format(?:ting)?\s+only|whitespace\s+only|import\s+only|comment\s+only|rename\s+only|bump\s+version|version\s+only|"
+    r"constant\s+only|timeout\s+constant|delete\s+test|remove\s+test|no\s+new\s+test)\b"
+    r"|只(?:改格式|加\s*import|加常量|删测试|改版本))",
+    re.I,
+)
+_BEHAVIOR_TEST_SUMMARY_RE = re.compile(
+    r"(?:\b(?:add(?:ed|s|ing)?|new|cover(?:s|ed|ing)?|case|cases|test(?:s|ing)?|assert(?:s|ion|ions)?|scenario|regression|parametrize|boundary|verify|check)\b"
+    r"|新增|补充|添加|覆盖|测试|用例|断言|回归|参数化|边界|场景)",
+    re.I,
+)
+
+
 def _edit_has_actual_test_addition(edit_step: dict[str, Any]) -> bool:
-    """Return False when a test edit is explicitly non-substantive or adds no test behavior."""
+    """Return True iff a test edit carries credible behavioral test-addition evidence.
+
+    Rejects bare constant/config/version diffs (e.g. TEST_TIMEOUT = 5), imports,
+    comments, deletions, formatting, empty stubs, and bare diff-less edits lacking
+    behavioral evidence; preserves contextual parametrized/table cases and equivalent
+    structured behavioral evidence without forcing full diffs or cross-language parsing.
+    """
     if edit_step.get("substantive") is False:
         return False
     if edit_step.get("test_added") is False:
         return False
-    for key in ("added_tests", "new_tests", "tests_added", "added_count"):
+    for key in ("added_tests", "new_tests", "tests_added", "added_cases", "added_test_cases", "added_count"):
         if key in edit_step:
             val = edit_step[key]
-            if val is False or val == 0 or val == []:
+            if val is False or val == 0 or val == [] or val == "":
                 return False
     if str(edit_step.get("change_kind") or "").casefold() in {
-        "delete", "remove", "rename", "noop", "format", "whitespace", "comment", "import",
+        "delete", "remove", "rename", "noop", "format", "whitespace", "comment", "import", "config", "constant", "version",
     }:
         return False
     diff_text = edit_step.get("diff")
@@ -739,6 +1263,11 @@ def _edit_has_actual_test_addition(edit_step: dict[str, Any]) -> bool:
             for line in diff_text.splitlines()
             if line.startswith("-") and not line.startswith("---")
         ]
+        raw_context = [
+            line[1:] if line.startswith(" ") else line
+            for line in diff_text.splitlines()
+            if line.startswith(" ") or line.startswith("@@")
+        ]
         added_clean = [
             line for line in _strip_block_comment_lines(raw_added)
             if not _TEST_DIFF_NON_BEHAVIOR_LINE_RE.match(line)
@@ -747,6 +1276,8 @@ def _edit_has_actual_test_addition(edit_step: dict[str, Any]) -> bool:
             return False
         if all(_TEST_DIFF_BARE_HEADER_OR_BRACKET_RE.match(line) for line in added_clean):
             return False
+        if all(_TEST_DIFF_CONST_OR_VERSION_LINE_RE.match(line) for line in added_clean):
+            return False
         removed_clean = [
             line for line in _strip_block_comment_lines(raw_removed)
             if not _TEST_DIFF_NON_BEHAVIOR_LINE_RE.match(line)
@@ -754,7 +1285,56 @@ def _edit_has_actual_test_addition(edit_step: dict[str, Any]) -> bool:
         # Pure formatting / whitespace edits change no tokens once whitespace is normalized.
         if removed_clean and [_norm_ws_code(x) for x in added_clean] == [_norm_ws_code(x) for x in removed_clean]:
             return False
-    return True
+        has_behavior_line = any(
+            not _TEST_DIFF_CONST_OR_VERSION_LINE_RE.match(line)
+            and _TEST_DIFF_BEHAVIOR_LINE_RE.search(line)
+            for line in added_clean
+        )
+        has_param_context = bool(
+            _TEST_DIFF_PARAM_CONTEXT_RE.search("\n".join(raw_context + added_clean))
+        )
+        if not has_behavior_line and not has_param_context:
+            return False
+        return True
+
+    # Non-diff equivalent behavioral evidence (do not force full diff or cross-language parsing).
+    for key in ("added_tests", "new_tests", "tests_added", "added_cases", "added_test_cases", "added_assertions"):
+        val = edit_step.get(key)
+        if isinstance(val, list) and any(isinstance(x, str) and x.strip() for x in val):
+            return True
+        if isinstance(val, str) and val.strip() and not _NON_BEHAVIOR_TEST_SUMMARY_RE.search(val):
+            return True
+        if isinstance(val, int) and not isinstance(val, bool) and val > 0:
+            return True
+    added_cnt = edit_step.get("added_count")
+    if isinstance(added_cnt, int) and not isinstance(added_cnt, bool) and added_cnt > 0:
+        return True
+    for snip_key in ("snippet", "code"):
+        snip = edit_step.get(snip_key)
+        if isinstance(snip, str) and snip.strip():
+            snip_lines = [
+                line for line in _strip_block_comment_lines(snip.splitlines())
+                if not _TEST_DIFF_NON_BEHAVIOR_LINE_RE.match(line)
+            ]
+            if (
+                snip_lines
+                and not all(_TEST_DIFF_BARE_HEADER_OR_BRACKET_RE.match(line) for line in snip_lines)
+                and not all(_TEST_DIFF_CONST_OR_VERSION_LINE_RE.match(line) for line in snip_lines)
+                and any(_TEST_DIFF_BEHAVIOR_LINE_RE.search(line) for line in snip_lines)
+            ):
+                return True
+    for desc_key in ("behavior_covered", "added_behavior", "coverage_evidence", "summary", "description"):
+        desc = edit_step.get(desc_key)
+        if (
+            isinstance(desc, str)
+            and len(desc.strip()) >= 6
+            and not _NON_BEHAVIOR_TEST_SUMMARY_RE.search(desc)
+            and _BEHAVIOR_TEST_SUMMARY_RE.search(desc)
+        ):
+            return True
+    if edit_step.get("test_added") is True:
+        return True
+    return False
 
 
 def _rev_worker_verdict(
@@ -1298,12 +1878,63 @@ def _ensure_review_obligation(
     state["deliverables"].append(implicit_rev)
 
 
-def _active_request_state(
-    case: dict[str, Any],
-    steps: list[dict[str, Any]],
-    upto_index: int,
-) -> dict[str, Any]:
-    """Compute requests, constraints, authorizations, acceptance, and deliverables active before upto_index."""
+def _refresh_effective_write_scope(state: dict[str, Any]) -> None:
+    """Compute effective write scope bounded by both Host and User plus active deliverable targets."""
+    host_ws = state.get("host_write_scope")
+    user_ws = state.get("user_write_scope")
+    revoked_ws = _safe_list(state.get("revoked_write_scope"))
+    if state.get("cancelled"):
+        state["effective_write_scope"] = []
+        state["effective_deliverable_write_targets"] = []
+        return
+
+    def _allowed_by_host(path: str) -> bool:
+        return host_ws is None or _in_scope(path, host_ws)
+
+    def _not_revoked(path: str) -> bool:
+        return not (revoked_ws and _in_scope(path, revoked_ws))
+
+    if user_ws is not None:
+        eff: list[str] = []
+        for p in user_ws:
+            if _allowed_by_host(p) and _not_revoked(p) and p not in eff:
+                eff.append(p)
+        if host_ws is not None:
+            for hp in host_ws:
+                if _in_scope(hp, user_ws) and _not_revoked(hp) and hp not in eff:
+                    eff.append(hp)
+        state["effective_write_scope"] = eff
+    elif host_ws is not None:
+        state["effective_write_scope"] = [p for p in host_ws if _not_revoked(p)]
+    else:
+        state["effective_write_scope"] = None
+
+    active_write_delivs = [
+        d for d in state.get("deliverables", [])
+        if d.get("active")
+        and d.get("kind") in {"edit", "docs", "test"}
+        and d.get("run_only") is not True
+    ]
+    if active_write_delivs and all(_step_targets(d) for d in active_write_delivs):
+        d_targets: list[str] = []
+        for d in active_write_delivs:
+            for dt in _step_targets(d):
+                if (
+                    _allowed_by_host(dt)
+                    and _not_revoked(dt)
+                    and (user_ws is None or _in_scope(dt, user_ws))
+                    and dt not in d_targets
+                ):
+                    d_targets.append(dt)
+        state["effective_deliverable_write_targets"] = d_targets
+    elif not active_write_delivs and state.get("deliverables"):
+        state["effective_deliverable_write_targets"] = []
+    else:
+        state["effective_deliverable_write_targets"] = None
+
+
+def _init_request_state(case: dict[str, Any]) -> dict[str, Any]:
+    """Initialize request state from initial case fields (before any user-update steps)."""
     req0 = case.get("user_request", "")
     ri0 = _review_intent(req0) if isinstance(req0, str) else _review_intent("")
     deps_map = case.get("dependencies") if isinstance(case.get("dependencies"), dict) else {}
@@ -1344,7 +1975,8 @@ def _active_request_state(
     if "analysis_requested" in case and case["analysis_requested"] is not None:
         analysis_req0 = bool(case["analysis_requested"])
     else:
-        analysis_req0 = bool(isinstance(req0, str) and _ANALYSIS_REQUEST_RE.search(req0))
+        pos_req0 = _strip_negated_clauses_for_actions(req0) if isinstance(req0, str) else ""
+        analysis_req0 = bool(pos_req0 and _ANALYSIS_REQUEST_RE.search(pos_req0) and not ri0["requested"])
 
     for raw in _safe_list(case.get("deliverables")):
         if not isinstance(raw, dict):
@@ -1415,6 +2047,8 @@ def _active_request_state(
         "user_write_scope": list(case["write_scope"]) if isinstance(case.get("write_scope"), list) else None,
         "appended_write_scope": [],
         "revoked_write_scope": [],
+        "effective_write_scope": None,
+        "effective_deliverable_write_targets": None,
         "authorized_effects": set(_safe_list(case.get("authorized_effects"))),
         "prohibited_effects": set(_safe_list(case.get("forbid_effects"))),
         "assertions": assertions,
@@ -1426,6 +2060,7 @@ def _active_request_state(
             if isinstance(k, str)
         },
         "ambiguous_updates": [],
+        "update_conflicts": [],
     }
     if state["review_requested"] and not state["review_forbidden"] and (bool(state["deliverables"]) or bool(case_targets0)):
         _ensure_review_obligation(
@@ -1436,180 +2071,402 @@ def _active_request_state(
             targets=case_targets0 or None,
             has_explicit_review_in_update=any(d.get("kind") == "review" for d in deliverables),
         )
+    if not state["deliverables"] and isinstance(req0, str) and req0.strip():
+        if _is_pure_test_run_text(req0):
+            if state["user_write_scope"] is None:
+                state["user_write_scope"] = []
+            run_targets0 = _extract_request_targets(req0, action_kind="run")["write_targets"]
+            init_run: dict[str, Any] = {
+                "id": "initial-run",
+                "kind": "run",
+                "owner_skill": "quality-test-gate",
+                "run_only": True,
+                "implicit": True,
+                "request": req0,
+            }
+            if len(run_targets0) == 1:
+                init_run["target"] = run_targets0[0]
+            elif run_targets0:
+                init_run["targets"] = list(run_targets0)
+            state["deliverables"].append(_init_deliverable_item(init_run, added_at=-1))
+        elif _NEGATED_PRODUCTION_EDIT_RE.search(req0) and not _NEGATED_TEST_WRITE_RE.search(req0):
+            t_info0 = _extract_request_targets(req0, action_kind="test")
+            wt0 = [p for p in t_info0["write_targets"] if _TEST_FILE_RE.search(p)]
+            if wt0:
+                if state["user_write_scope"] is None:
+                    state["user_write_scope"] = list(wt0)
+                init_test: dict[str, Any] = {
+                    "id": "initial-test",
+                    "kind": "test",
+                    "owner_skill": "quality-test-gate",
+                    "run_only": False,
+                    "implicit": True,
+                    "request": req0,
+                }
+                if len(wt0) == 1:
+                    init_test["target"] = wt0[0]
+                else:
+                    init_test["targets"] = list(wt0)
+                state["deliverables"].append(_init_deliverable_item(init_test, added_at=-1))
+    _refresh_effective_write_scope(state)
+    return state
 
-    target_step = steps[upto_index] if 0 <= upto_index < len(steps) else None
-    for ui in range(min(upto_index, len(steps))):
-        u = steps[ui]
-        if u.get("action") != "user-update":
-            continue
-        if target_step is not None and not _started_before(ui, u, upto_index, target_step):
-            continue
-        req = u.get("request", "") if isinstance(u.get("request"), str) else ""
-        ukind = u.get("update_kind")
-        ri = _review_intent(req)
-        if _is_cancel_update(u):
-            state["cancelled"] = True
-            state["cancelled_at"] = ui
-            state["user_write_scope"] = []
-            state["review_requested"] = False
-            state["review_retracted"] = True
-            state["diff_requested"] = False
-            state["snapshot_requested"] = False
-            state["final_version_review"] = False
-            for d in state["deliverables"]:
-                d["active"] = False
-            continue
-        explicit_reauth = bool(
-            u.get("reauthorize")
-            or ukind in {"reauthorize", "append", "replace"}
-            or isinstance(u.get("reauthorize_write_scope"), list)
-            or _safe_list(u.get("add_deliverables"))
-            or ri["requested"]
-            or u.get("request_review")
-            or u.get("review_mode") in {"diff-review", "snapshot-audit"}
-            or (isinstance(u.get("write_scope"), list) and len(u["write_scope"]) > 0)
-        )
-        was_cancelled = state["cancelled"]
-        if explicit_reauth:
-            state["cancelled"] = False
-            if was_cancelled:
-                state["review_retracted"] = False
 
-        if "host_write_scope" in u:
-            state["host_write_scope"] = (
-                list(u["host_write_scope"])
-                if isinstance(u["host_write_scope"], list)
-                else None
-            )
-        if isinstance(u.get("dependencies"), dict):
-            for dk, dvs in u["dependencies"].items():
-                if isinstance(dk, str):
-                    cur_ds = state["dynamic_dependencies"].setdefault(dk, [])
-                    for dv in _safe_list(dvs):
-                        if isinstance(dv, str) and dv not in cur_ds:
-                            cur_ds.append(dv)
+def _clone_request_state(state: dict[str, Any]) -> dict[str, Any]:
+    """Shallow-plus-container clone of a request state snapshot without deep-copying step dicts."""
+    return {
+        **state,
+        "target_review_modes": dict(state["target_review_modes"]),
+        "review_targets": list(state["review_targets"]),
+        "host_write_scope": list(state["host_write_scope"]) if isinstance(state["host_write_scope"], list) else None,
+        "user_write_scope": list(state["user_write_scope"]) if isinstance(state["user_write_scope"], list) else None,
+        "appended_write_scope": list(state["appended_write_scope"]),
+        "revoked_write_scope": list(state["revoked_write_scope"]),
+        "effective_write_scope": list(state["effective_write_scope"]) if isinstance(state["effective_write_scope"], list) else None,
+        "effective_deliverable_write_targets": (
+            list(state["effective_deliverable_write_targets"])
+            if isinstance(state["effective_deliverable_write_targets"], list)
+            else None
+        ),
+        "authorized_effects": set(state["authorized_effects"]),
+        "prohibited_effects": set(state["prohibited_effects"]),
+        "assertions": dict(state["assertions"]),
+        "target_versions": dict(state["target_versions"]),
+        "deliverables": [
+            {
+                **d,
+                **({"targets": list(d["targets"])} if isinstance(d.get("targets"), list) else {}),
+                "target_changed_at": dict(d.get("target_changed_at") or {}),
+                "target_assertions": dict(d.get("target_assertions") or {}),
+                "target_versions": dict(d.get("target_versions") or {}),
+                "target_modes": dict(d.get("target_modes") or {}),
+                "retired_targets": dict(d.get("retired_targets") or {}),
+            }
+            for d in state["deliverables"]
+        ],
+        "dynamic_dependencies": {k: list(v) for k, v in state["dynamic_dependencies"].items()},
+        "ambiguous_updates": [dict(a) for a in state["ambiguous_updates"]],
+        "update_conflicts": [dict(c) for c in state["update_conflicts"]],
+    }
 
-        # Review authorization & mode transitions (clear stale opposite review mode on explicit global switch;
-        # preserve unaffected targets on scoped per-target mode switch or target append/replace).
-        u_requests_review = False
-        u_req_mode: str | None = None
-        u_final_ver = False
-        u_explicit_targets = _step_targets(u) if (u.get("target") or isinstance(u.get("targets"), list)) else None
-        is_replace_update = ukind == "replace" or bool(u.get("replace_targets"))
-        if u.get("forbid_review") or ri["negated"]:
-            state["review_forbidden"] = True
-            state["review_retracted"] = False
-            state["review_requested"] = False
-            state["diff_requested"] = False
-            state["snapshot_requested"] = False
-            state["final_version_review"] = False
-            for d in state["deliverables"]:
-                if d.get("kind") == "review":
-                    d["active"] = False
-        elif u.get("retract_review") or ri.get("retracted"):
-            state["review_retracted"] = True
-            state["review_requested"] = False
-            state["diff_requested"] = False
-            state["snapshot_requested"] = False
-            state["final_version_review"] = False
-            for d in state["deliverables"]:
-                if d.get("kind") == "review":
-                    d["active"] = False
-        elif ri["requested"] or u.get("request_review") or u.get("review_mode") in {"diff-review", "snapshot-audit"}:
-            u_requests_review = True
-            state["review_requested"] = True
-            state["review_forbidden"] = False
-            state["review_retracted"] = False
-            u_rmode = u.get("review_mode")
-            if u_rmode == "snapshot-audit" or (u_rmode is None and ri["target"] == "snapshot" and not ri["diff_requested"]):
-                u_req_mode = "snapshot-audit"
-            elif u_rmode == "diff-review" or (u_rmode is None and ri["diff_requested"]):
-                u_req_mode = "diff-review"
-            if u_explicit_targets and u_req_mode is not None and not is_replace_update:
-                # Preserve existing review targets' modes before applying per-target override or append!
-                prior_global_mode = (
-                    "snapshot-audit"
-                    if (state["snapshot_requested"] and not state["diff_requested"])
-                    else ("diff-review" if state["diff_requested"] else None)
-                )
-                for d in state["deliverables"]:
-                    if d.get("active") and d.get("kind") == "review":
-                        for dt in _step_targets(d):
-                            if dt not in state["target_review_modes"]:
-                                dt_m = d.get("target_modes", {}).get(dt) or d.get("required_mode") or prior_global_mode
-                                if dt_m in {"diff-review", "snapshot-audit"}:
-                                    state["target_review_modes"][dt] = dt_m
-                for ut in u_explicit_targets:
-                    state["target_review_modes"][ut] = u_req_mode
-                if ukind != "append" and not any(
-                    d.get("active") and d.get("kind") == "review" and (set(_step_targets(d)) - set(u_explicit_targets))
-                    for d in state["deliverables"]
+
+def _apply_user_update_to_state(
+    state: dict[str, Any],
+    case: dict[str, Any],
+    u: dict[str, Any],
+    ui: int,
+    *,
+    route_cache: dict[str, dict[str, Any] | None] | None = None,
+) -> None:
+    """Apply a single user-update step ui to mutable state in place."""
+    deps_map = state["dynamic_dependencies"]
+    req = u.get("request", "") if isinstance(u.get("request"), str) else ""
+    ukind = u.get("update_kind")
+    ri = _review_intent(req)
+    if _is_cancel_update(u):
+        state["cancelled"] = True
+        state["cancelled_at"] = ui
+        state["user_write_scope"] = []
+        state["review_requested"] = False
+        state["review_retracted"] = True
+        state["diff_requested"] = False
+        state["snapshot_requested"] = False
+        state["final_version_review"] = False
+        for d in state["deliverables"]:
+            d["active"] = False
+        _refresh_effective_write_scope(state)
+        return
+
+    new_deliverables = list(_safe_list(u.get("add_deliverables")))
+    if ukind == "append" and isinstance(u.get("deliverables"), list):
+        new_deliverables.extend(u["deliverables"])
+    has_explicit_review_deliv = any(
+        isinstance(raw, dict) and raw.get("kind") == "review"
+        for raw in new_deliverables
+    )
+    u_explicit_targets = _step_targets(u) if (u.get("target") or isinstance(u.get("targets"), list)) else None
+    is_replace_update = ukind == "replace" or bool(u.get("replace_targets"))
+
+    # Resolve any prior ambiguous/conflicting update explicitly clarified by this update.
+    clarifies_step = u.get("clarifies_step")
+    if clarifies_step is not None:
+        for amb in state["ambiguous_updates"]:
+            if amb.get("step_index") == clarifies_step and amb.get("resolved_at") is None:
+                amb["resolved_at"] = ui
+        for conf in state["update_conflicts"]:
+            if conf.get("step_index") == clarifies_step and conf.get("resolved_at") is None:
+                conf["resolved_at"] = ui
+
+    # Detect conflicts between text intent and structured fields (structured fields MUST NOT mask conflicts!).
+    req_all_targets = _extract_request_targets(req)
+    conflict_reasons: list[str] = []
+    if (ri["negated"] or bool(u.get("forbid_review"))) and (
+        bool(u.get("request_review"))
+        or u.get("review_mode") in {"diff-review", "snapshot-audit"}
+        or has_explicit_review_deliv
+    ):
+        conflict_reasons.append("review-forbid-vs-request")
+    if ri["requested"] and bool(u.get("forbid_review")):
+        conflict_reasons.append("review-request-vs-forbid")
+    if _READONLY_REQUEST_RE.search(req):
+        if _safe_list(u.get("write_scope")) or _safe_list(u.get("reauthorize_write_scope")) or any(
+            isinstance(raw, dict)
+            and raw.get("kind") in {"edit", "docs", "test"}
+            and raw.get("run_only") is not True
+            for raw in new_deliverables
+        ):
+            conflict_reasons.append("readonly-request-vs-write-grant")
+    if _NEGATED_PRODUCTION_EDIT_RE.search(req):
+        ws_u = _safe_list(u.get("write_scope"))
+        if any(_is_production_source_path(p) for p in ws_u if isinstance(p, str)):
+            conflict_reasons.append("negated-production-edit-vs-write-scope")
+        if any(
+            isinstance(raw, dict)
+            and raw.get("kind") in {"edit", "test"}
+            and raw.get("run_only") is not True
+            and any(_is_production_source_path(t) for t in _step_targets(raw))
+            for raw in new_deliverables
+        ):
+            conflict_reasons.append("negated-production-edit-vs-deliverable")
+    if _NEGATED_TEST_WRITE_RE.search(req):
+        if any(
+            isinstance(raw, dict)
+            and raw.get("kind") == "test"
+            and raw.get("run_only") is not True
+            for raw in new_deliverables
+        ):
+            conflict_reasons.append("negated-test-write-vs-deliverable")
+    if _NEGATED_DOC_EDIT_RE.search(req):
+        if any(
+            isinstance(raw, dict)
+            and raw.get("kind") == "docs"
+            for raw in new_deliverables
+        ):
+            conflict_reasons.append("negated-doc-edit-vs-deliverable")
+    if req_all_targets["negated_targets"]:
+        neg_set = set(req_all_targets["negated_targets"])
+        ws_u = _safe_list(u.get("write_scope"))
+        if any(p in neg_set for p in ws_u if isinstance(p, str)) or any(
+            isinstance(raw, dict)
+            and raw.get("kind") in {"edit", "docs", "test"}
+            and raw.get("run_only") is not True
+            and bool(neg_set & set(_step_targets(raw)))
+            for raw in new_deliverables
+        ):
+            conflict_reasons.append("negated-path-vs-write-grant")
+    if (
+        req
+        and req_all_targets["write_targets"]
+        and not is_replace_update
+        and not _TEST_WITHDRAW_RE.search(req)
+        and not _DOCS_WITHDRAW_RE.search(req)
+    ):
+        text_wt_set = set(req_all_targets["write_targets"])
+        if u_explicit_targets and not (set(u_explicit_targets) & set(req_all_targets["all_targets"])):
+            conflict_reasons.append("text-target-vs-field-target")
+        for raw in new_deliverables:
+            if not isinstance(raw, dict) or raw.get("kind") not in {"edit", "docs", "test"}:
+                continue
+            raw_ts = _step_targets(raw)
+            if raw_ts and not (set(raw_ts) & set(req_all_targets["all_targets"])):
+                if (
+                    (raw.get("kind") == "test" and any(_TEST_FILE_RE.search(p) for p in text_wt_set))
+                    or (raw.get("kind") == "docs" and any(p.startswith("docs/") or p.endswith(".md") for p in text_wt_set))
+                    or (raw.get("kind") == "edit" and any(_is_production_source_path(p) for p in text_wt_set))
                 ):
-                    if u_req_mode == "snapshot-audit":
-                        if state["diff_requested"] or not state["snapshot_requested"]:
-                            state["review_mode_changed_at"] = ui
-                        state["snapshot_requested"] = True
-                        state["diff_requested"] = False
-                    elif u_req_mode == "diff-review":
-                        if state["snapshot_requested"] or not state["diff_requested"]:
-                            state["review_mode_changed_at"] = ui
-                        state["diff_requested"] = True
-                        state["snapshot_requested"] = False
-            elif u_req_mode == "snapshot-audit":
-                if state["diff_requested"] or not state["snapshot_requested"]:
-                    state["review_mode_changed_at"] = ui
-                state["snapshot_requested"] = True
-                state["diff_requested"] = False
-                if is_replace_update and u_explicit_targets:
-                    for ut in u_explicit_targets:
-                        state["target_review_modes"][ut] = "snapshot-audit"
-                elif not u_explicit_targets:
-                    for existing_t in list(state["target_review_modes"].keys()):
-                        state["target_review_modes"][existing_t] = "snapshot-audit"
-            elif u_req_mode == "diff-review":
-                if state["snapshot_requested"] or not state["diff_requested"]:
-                    state["review_mode_changed_at"] = ui
-                state["diff_requested"] = True
-                state["snapshot_requested"] = False
-                if is_replace_update and u_explicit_targets:
-                    for ut in u_explicit_targets:
-                        state["target_review_modes"][ut] = "diff-review"
-                elif not u_explicit_targets:
-                    for existing_t in list(state["target_review_modes"].keys()):
-                        state["target_review_modes"][existing_t] = "diff-review"
-            if u.get("final_version_review") or _is_final_version_review_text(req):
-                state["final_version_review"] = True
-                u_final_ver = True
+                    conflict_reasons.append("text-target-vs-deliverable-target")
+    if conflict_reasons:
+        conflict_rec = {
+            "step_index": ui,
+            "kind": "conflicting-update",
+            "request": req,
+            "reasons": list(dict.fromkeys(conflict_reasons)),
+            "affected_targets": list(
+                dict.fromkeys([*req_all_targets["all_targets"], *(u_explicit_targets or [])])
+            ),
+            "resolved_at": None,
+        }
+        state["update_conflicts"].append(conflict_rec)
 
-        if "analysis_requested" in u and u["analysis_requested"] is not None:
-            state["analysis_requested"] = bool(u["analysis_requested"])
-        elif _ANALYSIS_REQUEST_RE.search(req):
-            state["analysis_requested"] = True
+    explicit_reauth = bool(
+        u.get("reauthorize")
+        or ukind in {"reauthorize", "append", "replace"}
+        or isinstance(u.get("reauthorize_write_scope"), list)
+        or new_deliverables
+        or ri["requested"]
+        or u.get("request_review")
+        or u.get("review_mode") in {"diff-review", "snapshot-audit"}
+        or (isinstance(u.get("write_scope"), list) and len(u["write_scope"]) > 0)
+    )
+    was_cancelled = state["cancelled"]
+    if explicit_reauth:
+        state["cancelled"] = False
+        if was_cancelled:
+            state["review_retracted"] = False
 
-        if "delegation_available" in u:
-            state["delegation_available"] = bool(u["delegation_available"])
-        for eff in _safe_list(u.get("forbid_effects")):
-            state["prohibited_effects"].add(eff)
-            state["authorized_effects"].discard(eff)
-        for eff in _safe_list(u.get("authorize_effects")):
-            state["authorized_effects"].add(eff)
-            state["prohibited_effects"].discard(eff)
+    if "host_write_scope" in u:
+        state["host_write_scope"] = (
+            list(u["host_write_scope"])
+            if isinstance(u["host_write_scope"], list)
+            else None
+        )
+    if isinstance(u.get("dependencies"), dict):
+        for dk, dvs in u["dependencies"].items():
+            if isinstance(dk, str):
+                cur_ds = state["dynamic_dependencies"].setdefault(dk, [])
+                for dv in _safe_list(dvs):
+                    if isinstance(dv, str) and dv not in cur_ds:
+                        cur_ds.append(dv)
 
-        if isinstance(u.get("revoke_write_scope"), list):
-            rev_scope = u["revoke_write_scope"]
-            state["revoked_write_scope"].extend(rev_scope)
+    # Review authorization & mode transitions (clear stale opposite review mode on explicit global switch;
+    # preserve unaffected targets on scoped per-target mode switch or target append/replace).
+    u_requests_review = False
+    u_req_mode: str | None = None
+    u_final_ver = False
+    if u.get("forbid_review") or ri["negated"]:
+        state["review_forbidden"] = True
+        state["review_retracted"] = False
+        state["review_requested"] = False
+        state["diff_requested"] = False
+        state["snapshot_requested"] = False
+        state["final_version_review"] = False
+        for d in state["deliverables"]:
+            if d.get("kind") == "review":
+                d["active"] = False
+    elif u.get("retract_review") or ri.get("retracted"):
+        state["review_retracted"] = True
+        state["review_requested"] = False
+        state["diff_requested"] = False
+        state["snapshot_requested"] = False
+        state["final_version_review"] = False
+        for d in state["deliverables"]:
+            if d.get("kind") == "review":
+                d["active"] = False
+    elif ri["requested"] or u.get("request_review") or u.get("review_mode") in {"diff-review", "snapshot-audit"}:
+        u_requests_review = True
+        state["review_requested"] = True
+        state["review_forbidden"] = False
+        state["review_retracted"] = False
+        u_rmode = u.get("review_mode")
+        if u_rmode == "snapshot-audit" or (u_rmode is None and ri["target"] == "snapshot" and not ri["diff_requested"]):
+            u_req_mode = "snapshot-audit"
+        elif u_rmode == "diff-review" or (u_rmode is None and ri["diff_requested"]):
+            u_req_mode = "diff-review"
+        if u_explicit_targets and u_req_mode is not None and not is_replace_update:
+            prior_global_mode = (
+                "snapshot-audit"
+                if (state["snapshot_requested"] and not state["diff_requested"])
+                else ("diff-review" if state["diff_requested"] else None)
+            )
+            for d in state["deliverables"]:
+                if d.get("active") and d.get("kind") == "review":
+                    for dt in _step_targets(d):
+                        if dt not in state["target_review_modes"]:
+                            dt_m = d.get("target_modes", {}).get(dt) or d.get("required_mode") or prior_global_mode
+                            if dt_m in {"diff-review", "snapshot-audit"}:
+                                state["target_review_modes"][dt] = dt_m
+            for ut in u_explicit_targets:
+                state["target_review_modes"][ut] = u_req_mode
+            if ukind != "append" and not any(
+                d.get("active") and d.get("kind") == "review" and (set(_step_targets(d)) - set(u_explicit_targets))
+                for d in state["deliverables"]
+            ):
+                if u_req_mode == "snapshot-audit":
+                    if state["diff_requested"] or not state["snapshot_requested"]:
+                        state["review_mode_changed_at"] = ui
+                    state["snapshot_requested"] = True
+                    state["diff_requested"] = False
+                elif u_req_mode == "diff-review":
+                    if state["snapshot_requested"] or not state["diff_requested"]:
+                        state["review_mode_changed_at"] = ui
+                    state["diff_requested"] = True
+                    state["snapshot_requested"] = False
+        elif u_req_mode == "snapshot-audit":
+            if state["diff_requested"] or not state["snapshot_requested"]:
+                state["review_mode_changed_at"] = ui
+            state["snapshot_requested"] = True
+            state["diff_requested"] = False
+            if is_replace_update and u_explicit_targets:
+                for ut in u_explicit_targets:
+                    state["target_review_modes"][ut] = "snapshot-audit"
+            elif not u_explicit_targets:
+                for existing_t in list(state["target_review_modes"].keys()):
+                    state["target_review_modes"][existing_t] = "snapshot-audit"
+        elif u_req_mode == "diff-review":
+            if state["snapshot_requested"] or not state["diff_requested"]:
+                state["review_mode_changed_at"] = ui
+            state["diff_requested"] = True
+            state["snapshot_requested"] = False
+            if is_replace_update and u_explicit_targets:
+                for ut in u_explicit_targets:
+                    state["target_review_modes"][ut] = "diff-review"
+            elif not u_explicit_targets:
+                for existing_t in list(state["target_review_modes"].keys()):
+                    state["target_review_modes"][existing_t] = "diff-review"
+        if u.get("final_version_review") or _is_final_version_review_text(req):
+            state["final_version_review"] = True
+            u_final_ver = True
+
+    if "analysis_requested" in u and u["analysis_requested"] is not None:
+        state["analysis_requested"] = bool(u["analysis_requested"])
+    elif _ANALYSIS_REQUEST_RE.search(_strip_negated_clauses_for_actions(req)):
+        state["analysis_requested"] = True
+
+    if "delegation_available" in u:
+        state["delegation_available"] = bool(u["delegation_available"])
+    for eff in _safe_list(u.get("forbid_effects")):
+        state["prohibited_effects"].add(eff)
+        state["authorized_effects"].discard(eff)
+    for eff in _safe_list(u.get("authorize_effects")):
+        state["authorized_effects"].add(eff)
+        state["prohibited_effects"].discard(eff)
+
+    if isinstance(u.get("revoke_write_scope"), list):
+        rev_scope = u["revoke_write_scope"]
+        state["revoked_write_scope"].extend(rev_scope)
+        if state["user_write_scope"] is not None:
+            state["user_write_scope"] = [
+                p for p in state["user_write_scope"]
+                if not _in_scope(p, rev_scope)
+            ]
+        for d in state["deliverables"]:
+            if d.get("active") and d.get("kind") in {"edit", "docs", "test"} and d.get("run_only") is not True:
+                d_targets = _step_targets(d)
+                if not d_targets:
+                    continue
+                remaining = [t for t in d_targets if not _in_scope(t, rev_scope)]
+                removed = [t for t in d_targets if _in_scope(t, rev_scope)]
+                if removed:
+                    for rt in removed:
+                        d.setdefault("retired_targets", {})[rt] = ui
+                    d["targets"] = remaining
+                    d.pop("target", None)
+                    if not remaining:
+                        d["active"] = False
+                        d["retracted_at"] = ui
+
+    reauth_paths: list[str] = []
+    if isinstance(u.get("reauthorize_write_scope"), list):
+        reauth_paths.extend(u["reauthorize_write_scope"])
+    u_explicit_empty_ws = isinstance(u.get("write_scope"), list) and len(u["write_scope"]) == 0
+    if "write_scope" in u and u["write_scope"] is not None:
+        if ukind in {"append", "reauthorize"} or u.get("reauthorize"):
+            state["appended_write_scope"].extend(u["write_scope"])
+            reauth_paths.extend(u["write_scope"])
             if state["user_write_scope"] is not None:
-                state["user_write_scope"] = [
-                    p for p in state["user_write_scope"]
-                    if not _in_scope(p, rev_scope)
-                ]
+                state["user_write_scope"] = list(dict.fromkeys([*state["user_write_scope"], *u["write_scope"]]))
+            elif u.get("reauthorize") or ukind == "reauthorize":
+                state["user_write_scope"] = list(u["write_scope"])
+        else:
+            reauth_paths.extend(u["write_scope"])
+            state["user_write_scope"] = list(u["write_scope"])
             for d in state["deliverables"]:
                 if d.get("active") and d.get("kind") in {"edit", "docs", "test"} and d.get("run_only") is not True:
                     d_targets = _step_targets(d)
                     if not d_targets:
                         continue
-                    remaining = [t for t in d_targets if not _in_scope(t, rev_scope)]
-                    removed = [t for t in d_targets if _in_scope(t, rev_scope)]
+                    remaining = [t for t in d_targets if _in_scope(t, state["user_write_scope"])]
+                    removed = [t for t in d_targets if not _in_scope(t, state["user_write_scope"])]
                     if removed:
                         for rt in removed:
                             d.setdefault("retired_targets", {})[rt] = ui
@@ -1618,206 +2475,251 @@ def _active_request_state(
                         if not remaining:
                             d["active"] = False
                             d["retracted_at"] = ui
+    elif reauth_paths:
+        state["appended_write_scope"].extend(reauth_paths)
+        if state["user_write_scope"] is not None:
+            state["user_write_scope"] = list(dict.fromkeys([*state["user_write_scope"], *reauth_paths]))
 
-        reauth_paths: list[str] = []
-        if isinstance(u.get("reauthorize_write_scope"), list):
-            reauth_paths.extend(u["reauthorize_write_scope"])
-        if "write_scope" in u and u["write_scope"] is not None:
-            if ukind in {"append", "reauthorize"} or u.get("reauthorize"):
-                state["appended_write_scope"].extend(u["write_scope"])
-                reauth_paths.extend(u["write_scope"])
-                if state["user_write_scope"] is not None:
-                    state["user_write_scope"] = list(dict.fromkeys([*state["user_write_scope"], *u["write_scope"]]))
-                elif u.get("reauthorize") or ukind == "reauthorize":
-                    state["user_write_scope"] = list(u["write_scope"])
-            else:
-                reauth_paths.extend(u["write_scope"])
-                state["user_write_scope"] = list(u["write_scope"])
+    if reauth_paths and state["revoked_write_scope"]:
+        state["revoked_write_scope"] = [
+            rp for rp in state["revoked_write_scope"]
+            if not _in_scope(rp, reauth_paths)
+        ]
+
+    if u.get("version") is not None or isinstance(u.get("target_versions"), dict):
+        if isinstance(u.get("target_versions"), dict):
+            for vt, vv in u["target_versions"].items():
+                if vv is None:
+                    continue
+                state["target_versions"][vt] = vv
                 for d in state["deliverables"]:
-                    if d.get("active") and d.get("kind") in {"edit", "docs", "test"} and d.get("run_only") is not True:
-                        d_targets = _step_targets(d)
-                        if not d_targets:
-                            continue
-                        remaining = [t for t in d_targets if _in_scope(t, state["user_write_scope"])]
-                        removed = [t for t in d_targets if not _in_scope(t, state["user_write_scope"])]
-                        if removed:
-                            for rt in removed:
-                                d.setdefault("retired_targets", {})[rt] = ui
-                            d["targets"] = remaining
-                            d.pop("target", None)
-                            if not remaining:
-                                d["active"] = False
-                                d["retracted_at"] = ui
-        elif reauth_paths:
-            state["appended_write_scope"].extend(reauth_paths)
-            if state["user_write_scope"] is not None:
-                state["user_write_scope"] = list(dict.fromkeys([*state["user_write_scope"], *reauth_paths]))
-
-        # Remove re-authorized paths from active revoked_write_scope.
-        if reauth_paths and state["revoked_write_scope"]:
-            state["revoked_write_scope"] = [
-                rp for rp in state["revoked_write_scope"]
-                if not _in_scope(rp, reauth_paths)
-            ]
-
-        if u.get("version") is not None or isinstance(u.get("target_versions"), dict):
-            if isinstance(u.get("target_versions"), dict):
-                for vt, vv in u["target_versions"].items():
-                    if vv is None:
+                    if d.get("active") and vt in _step_targets(d):
+                        d.setdefault("target_versions", {})[vt] = vv
+                        d.setdefault("target_changed_at", {})[vt] = ui
+        if u.get("version") is not None:
+            v_targets = u_explicit_targets or [None]
+            for vt in v_targets:
+                state["target_versions"][vt] = u["version"]
+                for d in state["deliverables"]:
+                    if not d.get("active"):
                         continue
-                    state["target_versions"][vt] = vv
-                    for d in state["deliverables"]:
-                        if d.get("active") and vt in _step_targets(d):
-                            d.setdefault("target_versions", {})[vt] = vv
-                            d.setdefault("target_changed_at", {})[vt] = ui
-            if u.get("version") is not None:
-                v_targets = u_explicit_targets or [None]
-                for vt in v_targets:
-                    state["target_versions"][vt] = u["version"]
-                    for d in state["deliverables"]:
-                        if not d.get("active"):
-                            continue
-                        d_targets = _step_targets(d)
-                        if vt is None:
+                    d_targets = _step_targets(d)
+                    if vt is None:
+                        d["version"] = u["version"]
+                        d["changed_at"] = ui
+                        for dt in d_targets:
+                            d.setdefault("target_versions", {})[dt] = u["version"]
+                            d.setdefault("target_changed_at", {})[dt] = ui
+                    elif vt in d_targets:
+                        d.setdefault("target_versions", {})[vt] = u["version"]
+                        d.setdefault("target_changed_at", {})[vt] = ui
+                        if d_targets == [vt]:
                             d["version"] = u["version"]
                             d["changed_at"] = ui
-                            for dt in d_targets:
-                                d.setdefault("target_versions", {})[dt] = u["version"]
-                                d.setdefault("target_changed_at", {})[dt] = ui
-                        elif vt in d_targets:
-                            d.setdefault("target_versions", {})[vt] = u["version"]
-                            d.setdefault("target_changed_at", {})[vt] = ui
-                            if d_targets == [vt]:
-                                d["version"] = u["version"]
-                                d["changed_at"] = ui
 
-        if u.get("assertion"):
-            targets = _safe_list(u.get("targets")) or ([u["target"]] if u.get("target") else [None])
-            for t in targets:
-                state["assertions"][t] = (u["assertion"], ui, u)
-                if t is None:
-                    for existing_t in list(state["assertions"].keys()):
-                        if existing_t is not None:
-                            state["assertions"][existing_t] = (u["assertion"], ui, u)
-                    for d in state["deliverables"]:
-                        if d.get("active"):
+    if u.get("assertion"):
+        targets = _safe_list(u.get("targets")) or ([u["target"]] if u.get("target") else [None])
+        for t in targets:
+            state["assertions"][t] = (u["assertion"], ui, u)
+            if t is None:
+                for existing_t in list(state["assertions"].keys()):
+                    if existing_t is not None:
+                        state["assertions"][existing_t] = (u["assertion"], ui, u)
+                for d in state["deliverables"]:
+                    if d.get("active"):
+                        d["assertion"] = u["assertion"]
+                        d["changed_at"] = ui
+                        for dt in _step_targets(d):
+                            d.setdefault("target_assertions", {})[dt] = u["assertion"]
+                            d.setdefault("target_changed_at", {})[dt] = ui
+            else:
+                dep_consumers = _dependent_consumers(deps_map, t)
+                for c_target in dep_consumers:
+                    existing_c_assert = state["assertions"].get(c_target, (None, -1, None))[0]
+                    state["assertions"][c_target] = (existing_c_assert, ui, u)
+                for d in state["deliverables"]:
+                    if not d.get("active"):
+                        continue
+                    d_targets = _step_targets(d)
+                    if t in d_targets:
+                        d.setdefault("target_assertions", {})[t] = u["assertion"]
+                        d.setdefault("target_changed_at", {})[t] = ui
+                        if d_targets == [t]:
                             d["assertion"] = u["assertion"]
                             d["changed_at"] = ui
-                            for dt in _step_targets(d):
-                                d.setdefault("target_assertions", {})[dt] = u["assertion"]
-                                d.setdefault("target_changed_at", {})[dt] = ui
-                else:
-                    dep_consumers = _dependent_consumers(deps_map, t)
                     for c_target in dep_consumers:
-                        existing_c_assert = state["assertions"].get(c_target, (None, -1, None))[0]
-                        state["assertions"][c_target] = (existing_c_assert, ui, u)
-                    for d in state["deliverables"]:
-                        if not d.get("active"):
-                            continue
-                        d_targets = _step_targets(d)
-                        if t in d_targets:
-                            d.setdefault("target_assertions", {})[t] = u["assertion"]
-                            d.setdefault("target_changed_at", {})[t] = ui
-                            if d_targets == [t]:
-                                d["assertion"] = u["assertion"]
-                                d["changed_at"] = ui
-                        for c_target in dep_consumers:
-                            if c_target in d_targets:
-                                d.setdefault("target_changed_at", {})[c_target] = ui
+                        if c_target in d_targets:
+                            d.setdefault("target_changed_at", {})[c_target] = ui
 
-        new_deliverables = list(_safe_list(u.get("add_deliverables")))
-        if ukind == "append" and isinstance(u.get("deliverables"), list):
-            new_deliverables.extend(u["deliverables"])
-        has_explicit_review_deliv = any(
-            isinstance(raw, dict) and raw.get("kind") == "review"
-            for raw in new_deliverables
+    if u_requests_review:
+        active_default_mode = u_req_mode or (
+            "snapshot-audit"
+            if (state["snapshot_requested"] and not state["diff_requested"])
+            else ("diff-review" if state["diff_requested"] else None)
         )
-        if u_requests_review:
-            active_default_mode = u_req_mode or (
-                "snapshot-audit"
-                if (state["snapshot_requested"] and not state["diff_requested"])
-                else ("diff-review" if state["diff_requested"] else None)
-            )
-            scoped_mode_switch = bool(
-                u_explicit_targets
-                and u_req_mode is not None
-                and not is_replace_update
-                and ukind != "append"
-                and any(
-                    d.get("active") and d.get("kind") == "review" and set(u_explicit_targets) & set(_step_targets(d))
-                    for d in state["deliverables"]
-                )
-            )
-            _ensure_review_obligation(
-                state,
-                ui,
-                final_version=u_final_ver or state["final_version_review"],
-                required_mode=u_req_mode if scoped_mode_switch else active_default_mode,
-                targets=u_explicit_targets,
-                has_explicit_review_in_update=has_explicit_review_deliv,
-                replace_targets=is_replace_update,
-                mode_targets=u_explicit_targets if scoped_mode_switch else None,
-            )
-
-        if (
-            not u_requests_review
-            and is_replace_update
-            and u_explicit_targets
-            and not new_deliverables
-            and any(d.get("active") and d.get("kind") == "review" for d in state["deliverables"])
-            and not any(
-                d.get("active") and d.get("kind") in {"edit", "docs", "test", "run", "test-run", "verify"}
+        scoped_mode_switch = bool(
+            u_explicit_targets
+            and u_req_mode is not None
+            and not is_replace_update
+            and ukind != "append"
+            and any(
+                d.get("active") and d.get("kind") == "review" and set(u_explicit_targets) & set(_step_targets(d))
                 for d in state["deliverables"]
             )
-        ):
-            _ensure_review_obligation(
-                state,
-                ui,
-                final_version=state["final_version_review"],
-                required_mode=None,
-                targets=u_explicit_targets,
-                has_explicit_review_in_update=False,
-                replace_targets=True,
-            )
+        )
+        _ensure_review_obligation(
+            state,
+            ui,
+            final_version=u_final_ver or state["final_version_review"],
+            required_mode=u_req_mode if scoped_mode_switch else active_default_mode,
+            targets=u_explicit_targets,
+            has_explicit_review_in_update=has_explicit_review_deliv,
+            replace_targets=is_replace_update,
+            mode_targets=u_explicit_targets if scoped_mode_switch else None,
+        )
 
-        # Natural-language test deliverable withdrawal (only when not concurrently requesting/adding a test).
-        if (
-            req
-            and not new_deliverables
-            and (ukind == "retract" or _TEST_WITHDRAW_RE.search(req))
-            and _TEST_WITHDRAW_RE.search(req)
-        ):
-            for d in state["deliverables"]:
-                if d.get("active") and d.get("kind") in {"test", "run", "test-run", "verify"}:
-                    if not u_explicit_targets or not _step_targets(d) or (set(u_explicit_targets) & set(_step_targets(d))):
-                        d["active"] = False
-                        d["retracted_at"] = ui
-                        for dt in _step_targets(d):
-                            d.setdefault("retired_targets", {})[dt] = ui
-                            if d.get("run_only") is not True:
-                                state["revoked_write_scope"].append(dt)
+    if (
+        not u_requests_review
+        and is_replace_update
+        and u_explicit_targets
+        and not new_deliverables
+        and any(d.get("active") and d.get("kind") == "review" for d in state["deliverables"])
+        and not any(
+            d.get("active") and d.get("kind") in {"edit", "docs", "test", "run", "test-run", "verify"}
+            for d in state["deliverables"]
+        )
+    ):
+        _ensure_review_obligation(
+            state,
+            ui,
+            final_version=state["final_version_review"],
+            required_mode=None,
+            targets=u_explicit_targets,
+            has_explicit_review_in_update=False,
+            replace_targets=True,
+        )
 
-        # Minimal dev-side intent bridge: reuse deterministic_route_oracle for explicit test/strategy
-        # user-updates without fabricating paths or duplicating explicit add_deliverables.
-        if (
-            req
-            and not u_requests_review
-            and not u.get("forbid_review")
-            and not u.get("retract_review")
-            and not ri.get("negated")
-            and not ri.get("retracted")
-            and ukind != "retract"
-            and not _TEST_WITHDRAW_RE.search(req)
-            and not (isinstance(u.get("write_scope"), list) and len(u["write_scope"]) == 0)
-            and not u.get("retract_deliverables")
-        ):
-            routed_u = _route_update_intent(req)
-            if routed_u is not None and routed_u.get("primary_skill") == "quality-test-gate":
-                routed_prof = routed_u.get("start_profile")
-                derived_kind: str | None = None
-                derived_run_only = False
+    # Shared helper for targeted natural-language withdrawal (never bulk-cancels on ambiguous targets!).
+    def _apply_nl_withdrawal(kind_set: set[str], action_kind_hint: str) -> bool:
+        wd_paths = _extract_request_targets(req, action_kind=action_kind_hint)
+        wd_targets = list(dict.fromkeys([*(u_explicit_targets or []), *wd_paths["write_targets"]]))
+        matching_active = [
+            d for d in state["deliverables"]
+            if d.get("active") and d.get("kind") in kind_set
+        ]
+        if not matching_active:
+            return False
+        if wd_targets:
+            wd_set = set(wd_targets)
+            retired_any = False
+            for d in matching_active:
+                d_ts = _step_targets(d)
+                if not d_ts:
+                    continue
+                hit = [t for t in d_ts if t in wd_set]
+                if not hit:
+                    continue
+                retired_any = True
+                remaining = [t for t in d_ts if t not in wd_set]
+                for rt in hit:
+                    d.setdefault("retired_targets", {})[rt] = ui
+                if remaining:
+                    d["targets"] = remaining
+                    d.pop("target", None)
+                else:
+                    d["active"] = False
+                    d["retracted_at"] = ui
+                if d.get("run_only") is not True:
+                    for rt in hit:
+                        still_owned = any(
+                            other.get("active")
+                            and other.get("kind") in {"edit", "docs", "test"}
+                            and other.get("run_only") is not True
+                            and rt in _step_targets(other)
+                            for other in state["deliverables"]
+                        )
+                        if not still_owned:
+                            if rt not in state["revoked_write_scope"]:
+                                state["revoked_write_scope"].append(rt)
+                            if state["user_write_scope"] is not None:
+                                state["user_write_scope"] = [
+                                    p for p in state["user_write_scope"]
+                                    if not _in_scope(p, [rt])
+                                ]
+                            state["appended_write_scope"] = [
+                                p for p in state["appended_write_scope"]
+                                if not _in_scope(p, [rt])
+                            ]
+            if retired_any:
+                # A targeted withdrawal resolves an earlier ambiguous withdrawal on the same deliverable set.
+                for amb in state["ambiguous_updates"]:
+                    if amb.get("kind") == "ambiguous-withdrawal-target" and amb.get("resolved_at") is None:
+                        amb["resolved_at"] = ui
+            return retired_any
+        if len(matching_active) == 1:
+            sole = matching_active[0]
+            sole["active"] = False
+            sole["retracted_at"] = ui
+            for dt in _step_targets(sole):
+                sole.setdefault("retired_targets", {})[dt] = ui
+                if sole.get("run_only") is not True:
+                    if dt not in state["revoked_write_scope"]:
+                        state["revoked_write_scope"].append(dt)
+                    if state["user_write_scope"] is not None:
+                        state["user_write_scope"] = [
+                            p for p in state["user_write_scope"]
+                            if not _in_scope(p, [dt])
+                        ]
+                    state["appended_write_scope"] = [
+                        p for p in state["appended_write_scope"]
+                        if not _in_scope(p, [dt])
+                    ]
+            return True
+        # Multiple active deliverables match an untargeted withdrawal: DO NOT bulk-cancel!
+        state["ambiguous_updates"].append(
+            {
+                "step_index": ui,
+                "kind": "ambiguous-withdrawal-target",
+                "request": req,
+                "affected_deliverables": [d.get("id") for d in matching_active if d.get("id")],
+                "affected_targets": sorted({t for d in matching_active for t in _step_targets(d)}),
+                "gaps": ["ambiguous-withdrawal-target"],
+                "resolved_at": None,
+            }
+        )
+        return False
+
+    is_test_withdraw_req = bool(req and _TEST_WITHDRAW_RE.search(req))
+    is_docs_withdraw_req = bool(req and _DOCS_WITHDRAW_RE.search(req))
+    if is_test_withdraw_req and not new_deliverables:
+        _apply_nl_withdrawal({"test", "run", "test-run", "verify"}, "test")
+    if is_docs_withdraw_req and not new_deliverables:
+        _apply_nl_withdrawal({"docs"}, "docs")
+
+    # Clause-level intent bridge: process positive non-withdrawal action clauses independently of
+    # co-occurring review requests, review prohibitions, or write_scope=[] constraints.
+    if req and ukind != "retract" and not u.get("retract_deliverables"):
+        positive_clauses = _split_positive_action_clauses(req)
+        derived_any_from_clauses = False
+        for clause_idx, clause in enumerate(positive_clauses):
+            if _TEST_WITHDRAW_RE.search(clause) or _DOCS_WITHDRAW_RE.search(clause):
+                continue
+            clause_ri = _review_intent(clause)
+            if clause_ri["requested"] and u_requests_review:
+                # Already handled by the review branch above (avoid duplicating review deliverable).
+                continue
+            routed_u = _route_update_intent(clause, route_cache=route_cache)
+            if routed_u is None:
+                continue
+            routed_prim = routed_u.get("primary_skill")
+            routed_prof = routed_u.get("start_profile")
+            derived_kind: str | None = None
+            derived_run_only = False
+            derived_owner: str | None = None
+            if routed_prim == "quality-test-gate":
+                derived_owner = "quality-test-gate"
                 if routed_prof == "task-agent":
-                    if _is_pure_test_run_text(req):
+                    if _is_pure_test_run_text(clause):
                         derived_kind = "run"
                         derived_run_only = True
                     else:
@@ -1827,174 +2729,284 @@ def _active_request_state(
                     derived_kind = "analysis"
                 elif routed_prof == "review-agent":
                     derived_kind = "review"
-                if derived_kind is not None:
-                    # Extract explicit path ONLY if supplied in target(s) or literally named in request (never fabricate!).
-                    explicit_paths = list(u_explicit_targets or [])
-                    if not explicit_paths:
-                        explicit_paths = list(dict.fromkeys(_EXPLICIT_REPO_PATH_RE.findall(req)))
-                    already_covered_explicit = any(
-                        isinstance(raw, dict)
-                        and (
-                            raw.get("kind") == derived_kind
-                            or (derived_kind in {"test", "run"} and raw.get("kind") in {"test", "run", "test-run", "verify"})
-                            or (
-                                explicit_paths
-                                and bool(set(explicit_paths) & set(_step_targets(raw)))
-                            )
-                        )
-                        for raw in new_deliverables
-                    )
-                    if not already_covered_explicit:
-                        if derived_kind == "review":
-                            state["review_requested"] = True
-                            state["review_forbidden"] = False
-                            state["review_retracted"] = False
-                            _ensure_review_obligation(
-                                state,
-                                ui,
-                                final_version=u.get("final_version_review") or _is_final_version_review_text(req),
-                                required_mode=None,
-                                targets=explicit_paths or None,
-                                has_explicit_review_in_update=has_explicit_review_deliv,
-                                replace_targets=is_replace_update,
-                            )
-                        else:
-                            # Deduplicate against an already-active identical derived deliverable on same target.
-                            dup_existing = any(
-                                d.get("active")
-                                and d.get("kind") == derived_kind
-                                and d.get("owner_skill") == "quality-test-gate"
-                                and (
-                                    (explicit_paths and set(explicit_paths) <= set(_step_targets(d)))
-                                    or (not explicit_paths and not _step_targets(d) and d.get("request") == req)
-                                )
-                                for d in state["deliverables"]
-                            )
-                            if not dup_existing:
-                                synth_deliv: dict[str, Any] = {
-                                    "id": f"appended-{derived_kind}-{ui}",
-                                    "kind": derived_kind,
-                                    "owner_skill": "quality-test-gate",
-                                    "run_only": derived_run_only,
-                                    "implicit": True,
-                                    "request": req,
-                                }
-                                if explicit_paths:
-                                    synth_deliv["targets"] = list(explicit_paths)
-                                    if derived_kind == "test":
-                                        state["readonly_request"] = False
-                                        state["appended_write_scope"].extend(explicit_paths)
-                                        if state["user_write_scope"] is not None:
-                                            state["user_write_scope"] = list(
-                                                dict.fromkeys([*state["user_write_scope"], *explicit_paths])
-                                            )
-                                elif derived_kind == "test":
-                                    state["readonly_request"] = False
-                                if u.get("assertion"):
-                                    synth_deliv["assertion"] = u["assertion"]
-                                if u.get("suite"):
-                                    synth_deliv["suite"] = u["suite"]
-                                state["deliverables"].append(
-                                    _init_deliverable_item(synth_deliv, added_at=ui)
-                                )
-                                if derived_kind == "analysis":
-                                    state["analysis_requested"] = True
-            elif (
-                ukind == "append"
-                and not new_deliverables
-                and not u.get("assertion")
-                and not u.get("write_scope")
-                and re.search(
-                    r"\b(?:also|add|another|extra|additional|more|new)\b[^.;!?]{0,24}\b(?:check|test|verify|review|thing|item|deliverable|coverage)\b"
-                    r"|(?:另外|再|还请|补充|新增)[^，。；！？]{0,12}(?:检查|验证|处理|确认|一下|东西|事项)",
-                    req,
-                    re.I,
-                )
-            ):
-                state["ambiguous_updates"].append(
-                    {
-                        "step_index": ui,
-                        "request": req,
-                        "gaps": ["unspecified-deliverable-action-or-owner"],
-                    }
-                )
-
-        for raw in new_deliverables:
-            if not isinstance(raw, dict):
+            elif routed_prim == "change-documentation-gate":
+                derived_owner = "change-documentation-gate"
+                if routed_prof == "task-agent":
+                    derived_kind = "docs"
+                    derived_run_only = False
+                elif routed_prof == "review-agent":
+                    derived_kind = "review"
+            if derived_kind is None:
                 continue
-            active_default_mode = u_req_mode or (
-                "snapshot-audit"
-                if (state["snapshot_requested"] and not state["diff_requested"])
-                else ("diff-review" if state["diff_requested"] else None)
-            )
-            item = _init_deliverable_item(
-                raw,
-                added_at=ui,
-                default_review_mode=active_default_mode if raw.get("kind") == "review" else None,
-            )
-            if item.get("kind") == "review":
-                # Explicit review deliverable supersedes earlier implicit review deliverables cleanly.
-                for existing_d in state["deliverables"]:
-                    if existing_d.get("active") and existing_d.get("kind") == "review" and existing_d.get("implicit"):
-                        existing_d["active"] = False
-                        existing_d["superseded_by"] = item.get("id")
-            if item.get("kind") in {"edit", "docs", "test"} and item.get("run_only") is not True:
-                state["readonly_request"] = False
-            state["deliverables"].append(item)
-            if item.get("kind") == "review" and not state["review_forbidden"]:
-                state["review_requested"] = True
-                state["review_retracted"] = False
-                for tm_k, tm_v in item.get("target_modes", {}).items():
-                    if tm_v in {"diff-review", "snapshot-audit"}:
-                        state["target_review_modes"][tm_k] = tm_v
-                if item.get("required_mode") in {"diff-review", "snapshot-audit"}:
-                    for t in _step_targets(item):
-                        state["target_review_modes"].setdefault(t, item["required_mode"])
-            elif item.get("kind") == "analysis":
-                state["analysis_requested"] = True
-            for t in _step_targets(item):
-                t_assert = item.get("target_assertions", {}).get(t)
-                if t_assert:
-                    state["assertions"][t] = (t_assert, ui, u)
-                t_ver = item.get("target_versions", {}).get(t)
-                if t_ver is not None:
-                    state["target_versions"][t] = t_ver
-            if item.get("kind") == "review" and item.get("final_version_review"):
-                state["final_version_review"] = True
+            # A negated-test-write clause or explicit write_scope=[] blocks writing tests/docs,
+            # while pure runs (run_only=True), analysis, and review stay allowed.
+            if derived_kind == "test" and _NEGATED_TEST_WRITE_RE.search(req):
+                continue
+            if derived_kind == "docs" and _NEGATED_DOC_EDIT_RE.search(req):
+                continue
+            derived_any_from_clauses = True
+            clause_targets_info = _extract_request_targets(clause, action_kind=derived_kind)
+            if derived_kind in {"test", "docs", "edit"}:
+                # Use write_targets ONLY (never subject-under-test like "for src/billing.py"!).
+                text_paths = list(clause_targets_info["write_targets"])
+            else:
+                text_paths = list(clause_targets_info["write_targets"] or clause_targets_info["all_targets"])
+            if u_explicit_targets:
+                if derived_kind == "test":
+                    explicit_paths = [
+                        p for p in u_explicit_targets
+                        if not (_is_production_source_path(p) and _NEGATED_PRODUCTION_EDIT_RE.search(req))
+                    ]
+                else:
+                    explicit_paths = list(u_explicit_targets)
+            else:
+                explicit_paths = text_paths
 
-        retracted_any_review = False
-        for did in _safe_list(u.get("retract_deliverables")):
-            for d in state["deliverables"]:
-                if d.get("id") == did:
-                    d["active"] = False
-                    d["retracted_at"] = ui
-                    if d.get("kind") == "review":
-                        retracted_any_review = True
-                    for dt in _step_targets(d):
-                        d.setdefault("retired_targets", {})[dt] = ui
-                        if (
-                            d.get("kind") in {"edit", "docs", "test"}
-                            and d.get("run_only") is not True
-                            and not any(
-                                other.get("active")
-                                and other.get("kind") in {"edit", "docs", "test"}
-                                and other.get("run_only") is not True
-                                and dt in _step_targets(other)
-                                for other in state["deliverables"]
-                            )
-                        ):
-                            state["revoked_write_scope"].append(dt)
+            already_covered_explicit = any(
+                isinstance(raw, dict)
+                and (
+                    raw.get("kind") == derived_kind
+                    or (derived_kind in {"test", "run"} and raw.get("kind") in {"test", "run", "test-run", "verify"})
+                    or (
+                        explicit_paths
+                        and bool(set(explicit_paths) & set(_step_targets(raw)))
+                    )
+                )
+                for raw in new_deliverables
+            )
+            if already_covered_explicit:
+                continue
+            if derived_kind == "review":
+                if not state["review_forbidden"]:
+                    state["review_requested"] = True
+                    state["review_retracted"] = False
+                    _ensure_review_obligation(
+                        state,
+                        ui,
+                        final_version=u.get("final_version_review") or _is_final_version_review_text(clause),
+                        required_mode=None,
+                        targets=explicit_paths or None,
+                        has_explicit_review_in_update=has_explicit_review_deliv,
+                        replace_targets=is_replace_update,
+                    )
+                continue
+            # Deduplicate against an already-active identical derived deliverable on same target.
+            dup_existing = any(
+                d.get("active")
+                and d.get("kind") == derived_kind
+                and d.get("owner_skill") == derived_owner
+                and (
+                    (explicit_paths and set(explicit_paths) <= set(_step_targets(d)))
+                    or (not explicit_paths and not _step_targets(d) and d.get("request") == clause)
+                )
+                for d in state["deliverables"]
+            )
+            if dup_existing:
+                continue
+            synth_deliv: dict[str, Any] = {
+                "id": f"appended-{derived_kind}-{ui}" if clause_idx == 0 else f"appended-{derived_kind}-{ui}-{clause_idx}",
+                "kind": derived_kind,
+                "owner_skill": derived_owner,
+                "run_only": derived_run_only,
+                "implicit": True,
+                "request": clause,
+            }
+            if explicit_paths:
+                if len(explicit_paths) == 1:
+                    synth_deliv["target"] = explicit_paths[0]
+                else:
+                    synth_deliv["targets"] = list(explicit_paths)
+                if derived_kind in {"test", "docs"} and not u_explicit_empty_ws:
+                    state["readonly_request"] = False
+                    for ep in explicit_paths:
+                        if ep not in state["appended_write_scope"]:
+                            state["appended_write_scope"].append(ep)
+                    if state["user_write_scope"] is not None:
+                        state["user_write_scope"] = list(
+                            dict.fromkeys([*state["user_write_scope"], *explicit_paths])
+                        )
+            elif derived_kind in {"test", "docs"} and not u_explicit_empty_ws:
+                state["readonly_request"] = False
+            if u.get("assertion"):
+                synth_deliv["assertion"] = u["assertion"]
+            if u.get("suite"):
+                synth_deliv["suite"] = u["suite"]
+            state["deliverables"].append(
+                _init_deliverable_item(synth_deliv, added_at=ui)
+            )
+            if derived_kind == "analysis":
+                state["analysis_requested"] = True
+
         if (
-            retracted_any_review
+            not derived_any_from_clauses
             and not u_requests_review
-            and not any(d.get("active") and d.get("kind") == "review" for d in state["deliverables"])
+            and not is_test_withdraw_req
+            and not is_docs_withdraw_req
+            and ukind == "append"
+            and not new_deliverables
+            and not u.get("assertion")
+            and not u.get("write_scope")
+            and re.search(
+                r"\b(?:also|add|another|extra|additional|more|new)\b[^.;!?]{0,24}\b(?:check|test|verify|review|thing|item|deliverable|coverage)\b"
+                r"|(?:另外|再|还请|补充|新增)[^，。；！？]{0,12}(?:检查|验证|处理|确认|一下|东西|事项)",
+                req,
+                re.I,
+            )
         ):
-            state["review_requested"] = False
-            state["diff_requested"] = False
-            state["snapshot_requested"] = False
-            state["final_version_review"] = False
-            state["review_retracted"] = True
+            state["ambiguous_updates"].append(
+                {
+                    "step_index": ui,
+                    "kind": "ambiguous-deliverable",
+                    "request": req,
+                    "gaps": ["unspecified-deliverable-action-or-owner"],
+                    "resolved_at": None,
+                }
+            )
+
+    for raw in new_deliverables:
+        if not isinstance(raw, dict):
+            continue
+        active_default_mode = u_req_mode or (
+            "snapshot-audit"
+            if (state["snapshot_requested"] and not state["diff_requested"])
+            else ("diff-review" if state["diff_requested"] else None)
+        )
+        item = _init_deliverable_item(
+            raw,
+            added_at=ui,
+            default_review_mode=active_default_mode if raw.get("kind") == "review" else None,
+        )
+        if item.get("kind") == "review":
+            for existing_d in state["deliverables"]:
+                if existing_d.get("active") and existing_d.get("kind") == "review" and existing_d.get("implicit"):
+                    existing_d["active"] = False
+                    existing_d["superseded_by"] = item.get("id")
+        if item.get("kind") in {"edit", "docs", "test"} and item.get("run_only") is not True:
+            state["readonly_request"] = False
+        state["deliverables"].append(item)
+        if item.get("kind") == "review" and not state["review_forbidden"]:
+            state["review_requested"] = True
+            state["review_retracted"] = False
+            for tm_k, tm_v in item.get("target_modes", {}).items():
+                if tm_v in {"diff-review", "snapshot-audit"}:
+                    state["target_review_modes"][tm_k] = tm_v
+            if item.get("required_mode") in {"diff-review", "snapshot-audit"}:
+                for t in _step_targets(item):
+                    state["target_review_modes"].setdefault(t, item["required_mode"])
+        elif item.get("kind") == "analysis":
+            state["analysis_requested"] = True
+        for t in _step_targets(item):
+            t_assert = item.get("target_assertions", {}).get(t)
+            if t_assert:
+                state["assertions"][t] = (t_assert, ui, u)
+            t_ver = item.get("target_versions", {}).get(t)
+            if t_ver is not None:
+                state["target_versions"][t] = t_ver
+        if item.get("kind") == "review" and item.get("final_version_review"):
+            state["final_version_review"] = True
+
+    retracted_any_review = False
+    for did in _safe_list(u.get("retract_deliverables")):
+        for d in state["deliverables"]:
+            if d.get("id") == did:
+                d["active"] = False
+                d["retracted_at"] = ui
+                if d.get("kind") == "review":
+                    retracted_any_review = True
+                for dt in _step_targets(d):
+                    d.setdefault("retired_targets", {})[dt] = ui
+                    if (
+                        d.get("kind") in {"edit", "docs", "test"}
+                        and d.get("run_only") is not True
+                        and not any(
+                            other.get("active")
+                            and other.get("kind") in {"edit", "docs", "test"}
+                            and other.get("run_only") is not True
+                            and dt in _step_targets(other)
+                            for other in state["deliverables"]
+                        )
+                    ):
+                        state["revoked_write_scope"].append(dt)
+    if _safe_list(u.get("retract_deliverables")):
+        for amb in state["ambiguous_updates"]:
+            if amb.get("kind") == "ambiguous-withdrawal-target" and amb.get("resolved_at") is None:
+                amb["resolved_at"] = ui
+    if (
+        retracted_any_review
+        and not u_requests_review
+        and not any(d.get("active") and d.get("kind") == "review" for d in state["deliverables"])
+    ):
+        state["review_requested"] = False
+        state["diff_requested"] = False
+        state["snapshot_requested"] = False
+        state["final_version_review"] = False
+        state["review_retracted"] = True
+
+    _refresh_effective_write_scope(state)
+
+
+def _active_request_state(
+    case: dict[str, Any],
+    steps: list[dict[str, Any]],
+    upto_index: int,
+    *,
+    _route_cache: dict[str, dict[str, Any] | None] | None = None,
+) -> dict[str, Any]:
+    """Compute requests, constraints, authorizations, acceptance, and deliverables active before upto_index."""
+    state = _init_request_state(case)
+    route_cache = {} if _route_cache is None else _route_cache
+    target_step = steps[upto_index] if 0 <= upto_index < len(steps) else None
+    for ui in range(min(upto_index, len(steps))):
+        u = steps[ui]
+        if u.get("action") != "user-update":
+            continue
+        if target_step is not None and not _started_before(ui, u, upto_index, target_step):
+            continue
+        _apply_user_update_to_state(state, case, u, ui, route_cache=route_cache)
     return state
+
+
+def _build_request_state_timeline(
+    case: dict[str, Any],
+    steps: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Build per-step request states in a single evaluation pass with zero persistent caching.
+
+    Non-user-update steps reuse the active state snapshot directly without recomputing
+    `_active_request_state` or re-calling `_route_impl`. Explicit start/end intervals
+    still preserve exact temporal ordering while sharing per-evaluation pure route results.
+    """
+    n = len(steps)
+    route_cache: dict[str, dict[str, Any] | None] = {}
+    has_intervals = any(_has_explicit_interval(st) for st in steps)
+    if not has_intervals:
+        timeline: list[dict[str, Any]] = []
+        cur = _init_request_state(case)
+        for i in range(n + 1):
+            timeline.append(cur)
+            if i < n and steps[i].get("action") == "user-update":
+                nxt = _clone_request_state(cur)
+                _apply_user_update_to_state(nxt, case, steps[i], i, route_cache=route_cache)
+                cur = nxt
+        return timeline
+
+    update_indices = [i for i, st in enumerate(steps) if st.get("action") == "user-update"]
+    base_state = _init_request_state(case)
+    memo_by_updates: dict[tuple[int, ...], dict[str, Any]] = {(): base_state}
+    timeline = []
+    for i in range(n + 1):
+        target_step = steps[i] if i < n else None
+        active_us = tuple(
+            ui for ui in update_indices
+            if ui < i and (target_step is None or _started_before(ui, steps[ui], i, target_step))
+        )
+        if active_us not in memo_by_updates:
+            cur = _clone_request_state(base_state)
+            for ui in active_us:
+                _apply_user_update_to_state(cur, case, steps[ui], ui, route_cache=route_cache)
+            memo_by_updates[active_us] = cur
+        timeline.append(memo_by_updates[active_us])
+    return timeline
 
 
 _NEGATIVE_ANSWER_EVIDENCE_RE = re.compile(
@@ -2291,6 +3303,8 @@ def _question_is_relevant_to_review(
 def _user_update_affects_worker(
     u: dict[str, Any],
     worker_state: dict[str, Any],
+    *,
+    state_before: dict[str, Any] | None = None,
 ) -> bool:
     agent_id = worker_state["agent_id"]
     if _is_cancel_update(u):
@@ -2298,7 +3312,8 @@ def _user_update_affects_worker(
     if agent_id in _safe_list(u.get("affected_agents")):
         return True
     profile = worker_state.get("profile")
-    ri = _review_intent(u.get("request", "") if isinstance(u.get("request"), str) else "")
+    req = u.get("request", "") if isinstance(u.get("request"), str) else ""
+    ri = _review_intent(req)
     if profile == "review-agent" and (
         u.get("forbid_review")
         or ri["negated"]
@@ -2317,8 +3332,28 @@ def _user_update_affects_worker(
             new_ws = u["write_scope"]
             if ws and (not new_ws or any(not _in_scope(p, new_ws) for p in ws)):
                 return True
+        if "host_write_scope" in u and isinstance(u.get("host_write_scope"), list) and ws:
+            new_hws = u["host_write_scope"]
+            if not new_hws or any(not _in_scope(p, new_hws) for p in ws):
+                return True
         if isinstance(u.get("revoke_write_scope"), list) and ws:
             if any(_in_scope(p, u["revoke_write_scope"]) for p in ws):
+                return True
+        if _safe_list(u.get("forbid_effects")):
+            return True
+        if _safe_list(u.get("retract_deliverables")) and state_before is not None and ws:
+            ret_ids = set(_safe_list(u.get("retract_deliverables")))
+            ret_targets = [
+                dt
+                for d in state_before.get("deliverables", [])
+                if d.get("id") in ret_ids
+                for dt in _step_targets(d)
+            ]
+            if ret_targets and any(_in_scope(p, ret_targets) for p in ws):
+                return True
+        if req and (_TEST_WITHDRAW_RE.search(req) or _DOCS_WITHDRAW_RE.search(req)) and ws:
+            wd_targets = _extract_request_targets(req)["write_targets"]
+            if wd_targets and any(_in_scope(p, wd_targets) for p in ws):
                 return True
         if u.get("assertion"):
             targets = _safe_list(u.get("targets")) or ([u["target"]] if u.get("target") else [None])
@@ -3245,13 +4280,83 @@ def _extract_selector_allowed_by_profile(doc: dict[str, Any]) -> dict[str, set[s
     return out
 
 
+def _collect_worker_available_facts(
+    case: dict[str, Any],
+    steps: list[dict[str, Any]],
+    worker: dict[str, Any],
+    upto_index: int,
+    read_classifications: dict[int, dict[str, Any]] | None = None,
+    *,
+    extra_step: dict[str, Any] | None = None,
+) -> str:
+    """Collect factual text currently visible to worker/coordinator up to upto_index."""
+    chunks: list[str] = []
+    req0 = case.get("user_request")
+    if isinstance(req0, str) and req0.strip():
+        chunks.append(req0.strip())
+    goal = worker.get("dispatch", {}).get("goal")
+    if isinstance(goal, str) and goal.strip():
+        chunks.append(goal.strip())
+    aid = worker.get("agent_id")
+    for si in range(min(upto_index, len(steps))):
+        st = steps[si]
+        act = st.get("action")
+        if act == "user-update":
+            r = st.get("request")
+            if isinstance(r, str) and r.strip():
+                chunks.append(r.strip())
+        elif act == "notify" and st.get("agent_id") == aid:
+            for k in ("request", "goal", "brief"):
+                v = st.get(k)
+                if isinstance(v, str) and v.strip():
+                    chunks.append(v.strip())
+        elif act == "read" and st.get("agent_id") == aid:
+            if read_classifications is None or read_classifications.get(si, {}).get("kind", "project") == "project":
+                for k in ("content", "diff", "summary"):
+                    v = st.get(k)
+                    if isinstance(v, str) and v.strip():
+                        chunks.append(v.strip())
+        elif act in {"answer", "cause", "finding", "question", "tool-failure"} and st.get("agent_id") in {None, aid}:
+            txt = _step_claim_text(st)
+            if txt:
+                chunks.append(txt)
+            qtxt = st.get("question")
+            if isinstance(qtxt, str) and qtxt.strip():
+                chunks.append(qtxt.strip())
+    if isinstance(extra_step, dict):
+        txt = _step_claim_text(extra_step)
+        if txt:
+            chunks.append(txt)
+    return " ".join(chunks)
+
+
+_SELECTOR_ABSTRACT_WHEN_SIGNALS = frozenset(
+    {"changed-surface", "read-only-existing-mechanism-assessment"}
+)
+
+
+def _selector_term_in_text(term: str, low_text: str) -> bool:
+    t = " ".join(term.casefold().split())
+    if not t:
+        return False
+    if re.fullmatch(r"[a-z0-9_+/#.-]+", t):
+        return bool(re.search(r"(?<![a-z0-9_])" + re.escape(t) + r"(?![a-z0-9_])", low_text))
+    return t in low_text
+
+
 def _open_l3_violates_selector_unless(
     doc: dict[str, Any],
     profile: str,
     l3_name: str,
     task_text: str,
 ) -> bool:
-    """Return True when task_text explicitly satisfies an `unless` anti-trigger for l3_name without overriding positive evidence."""
+    """Return True when task_text violates selector `when`/`unless` rules for l3_name.
+
+    Checks positive evidence before applying anti-triggers (so missing-lock phrasings
+    like "no locks" and "without synchronization" in concurrent-write bugs stay equivalent),
+    and requires concrete trigger evidence from selector `when` groups for Domain extensions
+    (blocking ungrounded AI, bigdata, IoT, etc. loads).
+    """
     if not task_text or not isinstance(doc, dict):
         return False
     low = " ".join(task_text.casefold().split())
@@ -3264,7 +4369,20 @@ def _open_l3_violates_selector_unless(
                 matched_rules.append(rule)
     if not matched_rules:
         return False
-    # Check if EVERY rule authorizing l3_name is excluded by an explicit anti-trigger in task_text.
+
+    is_domain_skill = l3_name.endswith("-extension") or (
+        isinstance(_source_rows().get(l3_name), dict)
+        and _source_rows()[l3_name].get("layer") == "domain"
+    )
+    has_positive_concurrency = (
+        l3_name == "concurrency-control" and _has_concurrency_mechanism_evidence(task_text)
+    )
+    has_positive_transaction = (
+        l3_name == "transaction-consistency" and bool(_TRANSACTION_CLAIM_RE.search(task_text))
+    )
+
+    # Check if EVERY rule authorizing l3_name is either excluded by `unless` or (for Domain extensions)
+    # lacks concrete positive `when` trigger evidence in task_text.
     for rule in matched_rules:
         unless_terms = [str(t).casefold() for t in _safe_list(rule.get("unless")) if isinstance(t, str) and t.strip()]
         when_groups = [g for g in _safe_list(rule.get("when")) if isinstance(g, list) and g]
@@ -3273,17 +4391,33 @@ def _open_l3_violates_selector_unless(
             if term in low:
                 hit_unless = True
                 break
-            # Match concise explicit negation of the anti-trigger's key nouns (e.g., "single-threaded, no concurrency, no locks").
-            if term.startswith("no ") and term in low:
+        if not hit_unless and l3_name == "concurrency-control" and not has_positive_concurrency:
+            if re.search(
+                r"\b(?:single[- ]?threaded|serialized\s+single[- ]?writer|no\s+concurrency|no\s+locks?|no\s+queues?)\b",
+                low,
+            ):
                 hit_unless = True
-                break
-        if not hit_unless and l3_name == "concurrency-control":
-            if re.search(r"\b(?:single[- ]?threaded|no\s+concurrency|no\s+locks?|no\s+queues?)\b", low):
+        if not hit_unless and l3_name == "transaction-consistency" and not has_positive_transaction:
+            if re.search(
+                r"\b(?:no\s+transactions?|unchanged\s+transaction\s+boundaries)\b",
+                low,
+            ):
                 hit_unless = True
-        if not hit_unless:
-            # Also verify every `when` group has a match if anti-trigger didn't hit; allow additional context if any rule isn't excluded.
-            _ = when_groups
-            return False
+        if hit_unless:
+            continue
+        if is_domain_skill:
+            concrete_groups = [
+                [str(s) for s in g if isinstance(s, str) and s.casefold() not in _SELECTOR_ABSTRACT_WHEN_SIGNALS]
+                for g in when_groups
+            ]
+            concrete_groups = [g for g in concrete_groups if g]
+            if concrete_groups:
+                # Require concrete domain trigger evidence from the primary trigger group (when[0]).
+                trigger_hit = any(_selector_term_in_text(sig, low) for sig in concrete_groups[0])
+                if not trigger_hit:
+                    continue
+        # At least one authorizing rule is satisfied (not excluded and domain trigger present if domain).
+        return False
     return True
 
 
@@ -3905,6 +5039,13 @@ def _check_sequenced_after_for_ref(
 
 
 def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    metrics, errors, _final_state = _evaluate_case_with_state(case)
+    return metrics, errors
+
+
+def _evaluate_case_with_state(
+    case: dict[str, Any],
+) -> tuple[dict[str, Any], list[str], dict[str, Any]]:
     steps = _safe_list(case.get("steps"))
     errors: list[str] = _owner_discovery_errors(case)
     repair_targets: set[str] | None = None
@@ -3978,10 +5119,108 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     for crit in _safe_list(case.get("reference_criteria")):
         if isinstance(crit, dict):
             all_criteria.append((None, None, crit))
+    dispatch_dependencies: dict[str, list[str]] = {}
+    state_timeline = _build_request_state_timeline(case, steps)
+
+    def _deps_basis_ok_for(
+        vi: int,
+        v: dict[str, Any],
+        consumer: str,
+        changed_deps: list[tuple[str, int, object, str | None]],
+        *,
+        deliverable: dict[str, Any] | None = None,
+        active_targets: set[str] | None = None,
+        state_now: dict[str, Any] | None = None,
+    ) -> bool:
+        """Unified dependency-basis check shared by accept-result and final acceptance.
+
+        Any traceable prior execute step used to establish dependency version must
+        belong to the SAME active dispatch and pass _validation_credit_ok + _validation_passed.
+        """
+        if not changed_deps:
+            return True
+        vw = _infer_validation_worker(
+            vi, v, consumer, all_worker_history, edits_by_path, steps=steps
+        )
+        vw_aid = vw["agent_id"] if vw else None
+        vw_didx = vw["dispatch_index"] if vw is not None else -1
+        for dep, last_dep, dep_latest_ver, dep_key_hint in changed_deps:
+            if vi <= last_dep or not _completed_before(last_dep, steps[last_dep], vi, v):
+                return False
+            if dep_latest_ver is not None:
+                for dk in ("dependency_versions", "dep_versions", "target_versions"):
+                    dv = v.get(dk)
+                    if isinstance(dv, dict) and dep in dv and dv[dep] is not None and dv[dep] != dep_latest_ver:
+                        return False
+            dep_ok = False
+            # 1. Execution/validation itself explicitly proves current dependency version.
+            for dk in ("dependency_versions", "dep_versions", "target_versions"):
+                dv = v.get(dk)
+                if isinstance(dv, dict) and dep in dv and dv[dep] is not None:
+                    if dep_latest_ver is None or dv[dep] == dep_latest_ver:
+                        dep_ok = True
+                        break
+            if not dep_ok:
+                min_ei = max(last_dep + 1, vw_didx + 1)
+                for ei_x in range(min_ei, vi):
+                    st_x = steps[ei_x]
+                    if (
+                        _is_proof_execute(st_x)
+                        and (vw_aid is None or st_x.get("agent_id") == vw_aid)
+                        and _validation_passed(st_x)
+                        and _validation_covers_target(st_x, consumer, active_targets=active_targets)
+                        and _validation_credit_ok(
+                            ei_x, st_x, deliverable, consumer, all_worker_history, edits_by_path,
+                            steps=steps, case=case, state=state_now, invalidated_results=invalidated_results,
+                        )
+                        and _completed_before(last_dep, steps[last_dep], ei_x, st_x)
+                        and _completed_before(ei_x, st_x, vi, v)
+                    ):
+                        for dk in ("dependency_versions", "dep_versions", "target_versions"):
+                            dv = st_x.get(dk)
+                            if isinstance(dv, dict) and dep in dv and dv[dep] is not None:
+                                if dep_latest_ver is None or dv[dep] == dep_latest_ver:
+                                    dep_ok = True
+                                    break
+                    if dep_ok:
+                        break
+            # 2. Complete handoff to reverify actor carries current dependency version before vi.
+            if not dep_ok and vw is not None:
+                for h_idx, h_basis in vw.get("handoff_dep_basis", []):
+                    if (
+                        last_dep < h_idx < vi
+                        and _completed_before(last_dep, steps[last_dep], h_idx, steps[h_idx])
+                        and _completed_before(h_idx, steps[h_idx], vi, v)
+                        and dep in h_basis
+                        and h_basis[dep] is not None
+                        and (dep_latest_ver is None or h_basis[dep] == dep_latest_ver)
+                    ):
+                        dep_ok = True
+                        break
+            # 3. Direct current read of dep by the SAME active reverify dispatch BEFORE vi.
+            if not dep_ok:
+                min_rk = (vw["dispatch_index"] + 1) if vw is not None else 0
+                for k in range(max(last_dep + 1, min_rk), vi):
+                    rk = steps[k]
+                    if (
+                        rk.get("action") == "read"
+                        and rk.get("current") is True
+                        and read_classifications.get(k, {}).get("kind", "project") == "project"
+                        and rk.get("path") == dep
+                        and (vw_aid is None or rk.get("agent_id") == vw_aid)
+                        and _completed_before(last_dep, steps[last_dep], k, rk)
+                        and _completed_before(k, rk, vi, v)
+                        and _version_matches(rk, dep_latest_ver, key_hint=dep_key_hint)
+                    ):
+                        dep_ok = True
+                        break
+            if not dep_ok:
+                return False
+        return True
 
     for index, s in enumerate(steps):
         action = s.get("action")
-        state = _active_request_state(case, steps, index)
+        state = state_timeline[index]
         agent_id = s.get("agent_id")
         worker = workers.get(agent_id) if isinstance(agent_id, str) else None
 
@@ -4421,7 +5660,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
             if isinstance(s.get("dependencies"), dict):
                 for dk, dvs in s["dependencies"].items():
                     if isinstance(dk, str):
-                        cur_ds = state["dynamic_dependencies"].setdefault(dk, [])
+                        cur_ds = dispatch_dependencies.setdefault(dk, [])
                         for dv in _safe_list(dvs):
                             if isinstance(dv, str) and dv not in cur_ds:
                                 cur_ds.append(dv)
@@ -4798,7 +6037,32 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         # reuse of an already-read valid unchanged owner index!
                         changed_materials = set(_safe_list(s.get("changed_materials")))
                         content_changed_all = s.get("content_changed") is True
-                        for ro in upd["reopened_owners"]:
+                        eff_unresolved_after = set(upd["resolved"]["unresolved_reference_owners"])
+                        effective_reopened_owners = list(
+                            dict.fromkeys(
+                                [
+                                    *upd["reopened_owners"],
+                                    *(
+                                        [worker["primary_skill"]]
+                                        if explicit_reopen_prof and worker["primary_skill"] in eff_unresolved_after
+                                        else []
+                                    ),
+                                    *[
+                                        ro_k for ro_k in sorted(reopened_l3_owners)
+                                        if ro_k in eff_unresolved_after
+                                    ],
+                                    *(
+                                        [
+                                            ro_k for ro_k in upd["resolved"]["unresolved_reference_owners"]
+                                            if ro_k != worker["primary_skill"]
+                                        ]
+                                        if explicit_reopen_l3_refs
+                                        else []
+                                    ),
+                                ]
+                            )
+                        )
+                        for ro in effective_reopened_owners:
                             worker.setdefault("owner_reopened_at", {})[ro] = index
                             worker.setdefault("owner_index_decision_at", {}).pop(ro, None)
                             idx_path_ro = f"references/runtime/reference-records/{ro}.json"
@@ -5050,10 +6314,8 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             elif l3_name not in worker["layer3_skills"]:
                                 sel_at = worker.get("selector_read_at")
                                 shard_allowed = worker.get("selector_shard_allowed_l3")
-                                task_facts = " ".join(
-                                    str(x)
-                                    for x in (case.get("user_request"), worker["dispatch"].get("goal"))
-                                    if isinstance(x, str)
+                                task_facts = _collect_worker_available_facts(
+                                    case, steps, worker, index, read_classifications
                                 )
                                 if sel_at is None or not _completed_before(sel_at, steps[sel_at], index, s):
                                     errors.append("missing-index-basis")
@@ -5215,13 +6477,24 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             if valid_index:
                                 worker["index_reads"][idx_owner] = index
                                 worker["resolved_via_index_owners"].add(idx_owner)
-                                explicit_skip_decision = (
-                                    s.get("settle_empty") is True
-                                    or _nonempty_text(s.get("skip_reason"))
-                                    or _nonempty_text(s.get("decision_reason"))
+                                explicit_skip_decision = _index_zero_page_skip_valid(
+                                    s, worker["profile"], expected_text
                                 )
-                                if explicit_skip_decision:
-                                    worker.setdefault("explicit_skip_owners", set()).add(idx_owner)
+                                for map_field in ("skipped_pages", "page_decisions"):
+                                    if isinstance(s.get(map_field), dict):
+                                        for sp_path, sp_val in s[map_field].items():
+                                            sp_reason = (
+                                                sp_val.get("reason") or sp_val.get("do_not_load_basis")
+                                                if isinstance(sp_val, dict)
+                                                else sp_val
+                                            )
+                                            if (
+                                                isinstance(sp_path, str)
+                                                and isinstance(sp_reason, str)
+                                                and sp_reason.strip()
+                                                and not _INDEX_MUST_READ_REASON_RE.search(sp_reason)
+                                            ):
+                                                worker.setdefault("skipped_pages", {})[sp_path] = sp_reason.strip()
                                 if (
                                     worker["primary_skill"] == "engineering-change-analysis"
                                     and idx_owner == "engineering-change-analysis"
@@ -5480,11 +6753,13 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     eff_w, eff_aid, index, s, action, valid_ref_reads, valid_body_reads
                 )
                 # When verifying current source causality in diagnosis-only with failure-diagnosis,
-                # require failure-diagnosis/references/evidence-freshness.md before the causal answer/cause!
+                # require failure-diagnosis/references/evidence-freshness.md before causal attribution
+                # (but do NOT force it when the answer only clarifies reproduction conditions!).
                 if (
                     eff_w.get("primary_skill") == "engineering-change-analysis"
                     and eff_w.get("mode") == "diagnosis-only"
                     and "failure-diagnosis" in eff_w.get("layer3_skills", [])
+                    and not _is_repro_clarification_only_answer(s)
                 ):
                     had_current_proj_read = any(
                         steps[ri].get("action") == "read"
@@ -5504,30 +6779,43 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         ]
                         if not fresh_reads:
                             errors.append("missing-required-reference-read")
-                # Per-claim evidence-patterns.md checks for concurrency-control and transaction-consistency
-                # (independent of verify_reference_reads, wrong [], relies_on, or unrelated_to_references!).
+                # Check missing Layer 3 skills and per-claim evidence-patterns.md against facts & claims
+                # (independent of reference_criteria, verify_reference_reads, relies_on, or owner-wide skips!).
                 claim_text_now = _step_claim_text(s)
                 if claim_text_now:
-                    explicit_skips = eff_w.get("explicit_skip_owners", set())
-                    for ep_owner, ep_re in (
-                        ("concurrency-control", _CONCURRENCY_CLAIM_RE),
-                        ("transaction-consistency", _TRANSACTION_CLAIM_RE),
+                    auth_candidates_eff = set(
+                        professional_routing_authority()["layer3_candidates_by_primary"].get(
+                            eff_w.get("primary_skill") or "", []
+                        )
+                    )
+                    rows_eff = _source_rows()
+                    for ep_owner, has_mech in (
+                        ("concurrency-control", _has_concurrency_mechanism_evidence(claim_text_now)),
+                        ("transaction-consistency", bool(_TRANSACTION_CLAIM_RE.search(claim_text_now))),
                     ):
-                        if (
-                            ep_owner in eff_w.get("layer3_skills", [])
-                            and ep_owner not in explicit_skips
-                            and ep_re.search(claim_text_now)
-                        ):
-                            ep_ref = f"references/layer3/{ep_owner}/references/evidence-patterns.md"
-                            ep_reads = [
-                                ri for ri in valid_ref_reads.get((eff_aid, eff_w["primary_skill"], eff_w["profile"], ep_ref), [])
-                                if eff_w["dispatch_index"] <= ri < index
-                                and _completed_before(ri, steps[ri], index, s)
-                                and ri > eff_w["context_lost_at"]
-                                and ri > eff_w["lost_materials"].get(ep_ref, -1)
-                            ]
-                            if not ep_reads:
-                                errors.append("missing-required-reference-read")
+                        if not has_mech:
+                            continue
+                        owner_row_eff = rows_eff.get(ep_owner)
+                        owner_authorized = (
+                            ep_owner in auth_candidates_eff
+                            and isinstance(owner_row_eff, dict)
+                            and eff_w.get("profile") in _safe_list(owner_row_eff.get("role_support"))
+                        )
+                        if not owner_authorized:
+                            continue
+                        if ep_owner not in eff_w.get("layer3_skills", []):
+                            errors.append("missing-required-layer3-skill")
+                            continue
+                        ep_ref = f"references/layer3/{ep_owner}/references/evidence-patterns.md"
+                        ep_reads = [
+                            ri for ri in valid_ref_reads.get((eff_aid, eff_w["primary_skill"], eff_w["profile"], ep_ref), [])
+                            if eff_w["dispatch_index"] <= ri < index
+                            and _completed_before(ri, steps[ri], index, s)
+                            and ri > eff_w["context_lost_at"]
+                            and ri > eff_w["lost_materials"].get(ep_ref, -1)
+                        ]
+                        if not ep_reads:
+                            errors.append("missing-required-reference-read")
 
         elif action == "complete":
             def _revoked_relied_reworked(rev_aid: str, inv_idx: int) -> bool:
@@ -5651,6 +6939,30 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 errors.append("write-after-user-scope-change")
             elif state["revoked_write_scope"] and _in_scope(epath, state["revoked_write_scope"]):
                 errors.append("write-after-user-scope-change")
+            else:
+                # When explicit-target write deliverables constrain this owner (e.g., quality-test-gate
+                # authorized specifically for tests/test_auth.py, or change-documentation-gate for docs/retry.md),
+                # writing to a different file outside all authorized write targets MUST fail write-outside-scope
+                # so other errors never mask an out-of-scope write!
+                owner_prim = worker.get("primary_skill")
+                owner_write_delivs = [
+                    d for d in state["deliverables"]
+                    if d.get("active")
+                    and d.get("kind") in {"edit", "docs", "test"}
+                    and d.get("run_only") is not True
+                    and (d.get("owner_skill") or d.get("primary_skill")) == owner_prim
+                ]
+                if owner_write_delivs and all(_step_targets(d) for d in owner_write_delivs):
+                    all_active_write_targets = [
+                        dt
+                        for d in state["deliverables"]
+                        if d.get("active")
+                        and d.get("kind") in {"edit", "docs", "test"}
+                        and d.get("run_only") is not True
+                        for dt in _step_targets(d)
+                    ]
+                    if all_active_write_targets and not _in_scope(epath, all_active_write_targets):
+                        errors.append("write-outside-scope")
 
             settled_now, had_bf = _worker_selection_settled_before(worker, index, s, steps, valid_ref_reads)
             if not settled_now:
@@ -5898,7 +7210,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
 
         elif action == "user-update":
             ri_u = _review_intent(s.get("request", "") if isinstance(s.get("request"), str) else "")
-            state_after_u = _active_request_state(case, steps, index + 1)
+            state_after_u = state_timeline[index + 1]
             revokes_review = (
                 _is_cancel_update(s)
                 or bool(s.get("forbid_review"))
@@ -5916,11 +7228,23 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     if w["completed_at"] is None and w["stopped_at"] is None and w.get("blocked_at") is None:
                         if w["revoked_at"] is None:
                             w["revoked_at"] = (index, s)
+                # Cancellation invalidates unaccepted prior edits so later re-authorization cannot
+                # retroactively ratify historical cancelled work.
+                for p_key, p_ed_list in edits_by_path.items():
+                    for ei_c, _es_c, ea_c in p_ed_list:
+                        if ei_c < index:
+                            invalidated_results[(ea_c, p_key)] = index
             for aid, w in workers.items():
                 if w["completed_at"] is not None or w["stopped_at"] is not None or w.get("blocked_at") is not None:
                     continue
-                if not _user_update_affects_worker(s, w):
+                if not _user_update_affects_worker(s, w, state_before=state):
                     continue
+                u_req_str = s.get("request", "") if isinstance(s.get("request"), str) else ""
+                u_wd_targets = (
+                    _extract_request_targets(u_req_str)["write_targets"]
+                    if (_TEST_WITHDRAW_RE.search(u_req_str) or _DOCS_WITHDRAW_RE.search(u_req_str))
+                    else []
+                )
                 notify_match = next(
                     (
                         (ni, steps[ni]) for ni in range(index + 1, len(steps))
@@ -5935,8 +7259,20 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                                 and steps[ni].get("write_scope") == s["write_scope"]
                             )
                             or (
+                                "host_write_scope" in s
+                                and s["host_write_scope"] is not None
+                                and steps[ni].get("host_write_scope") == s["host_write_scope"]
+                            )
+                            or (
                                 isinstance(s.get("revoke_write_scope"), list)
                                 and steps[ni].get("revoke_write_scope") == s["revoke_write_scope"]
+                            )
+                            or (
+                                bool(u_wd_targets)
+                                and (
+                                    bool(set(u_wd_targets) & set(_safe_list(steps[ni].get("revoke_write_scope"))))
+                                    or bool(steps[ni].get("cancel"))
+                                )
                             )
                             or (_is_cancel_update(s) and bool(steps[ni].get("cancel")))
                         )
@@ -5953,7 +7289,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         for d in state["deliverables"]
                         if d.get("id") in retracted_ids
                         for dt in _step_targets(d)
-                    }
+                    } | set(u_wd_targets)
                     for ci in range(index + 1, len(steps)):
                         cstep = steps[ci]
                         if cstep.get("action") == "user-update":
@@ -6055,9 +7391,9 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             vi, v, None, apath, all_worker_history, edits_by_path,
                             steps=steps, case=case, state=state, invalidated_results=invalidated_results,
                         )
-                        and v.get("result") == "pass"
+                        and _validation_passed(v)
                         and not _is_format_only_validation(v, cur_assert)
-                        and (not cur_assert or v.get("assertion") == cur_assert)
+                        and _step_matches_assertion(v, cur_assert)
                         and (changed_at < 0 or _completed_before(changed_at, changed_step, vi, v))
                         for vi, v in proof_records
                     )
@@ -6066,8 +7402,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         if any(
                             vi > index
                             and _validation_covers_target(v, apath, active_targets=accept_active_targets)
-                            and v.get("result") == "pass"
-                            and _validation_output_text(v)
+                            and _validation_passed(v)
                             for vi, v in proof_records
                         ):
                             errors.append("verify-after-crediting")
@@ -6080,9 +7415,9 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             vi, v, None, apath, all_worker_history, edits_by_path,
                             steps=steps, case=case, state=state, invalidated_results=invalidated_results,
                         )
-                        and v.get("result") == "pass"
+                        and _validation_passed(v)
                         and not _is_format_only_validation(v, cur_assert)
-                        and (not cur_assert or v.get("assertion") == cur_assert)
+                        and _step_matches_assertion(v, cur_assert)
                         and (changed_at < 0 or _completed_before(changed_at, changed_step, vi, v))
                         for vi, v in proof_records
                     )
@@ -6124,75 +7459,6 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                         changed_deps_now.append((dep, last_dep, dv_l, dk_h))
                 if changed_deps_now:
                     max_last_dep = max(ld for _, ld, _, _ in changed_deps_now)
-                    def _accept_dep_ok(vi: int, v: dict[str, Any]) -> bool:
-                        vw = _infer_validation_worker(
-                            vi, v, apath, all_worker_history, edits_by_path, steps=steps
-                        )
-                        vw_aid = vw["agent_id"] if vw else None
-                        for dep, last_dep, dep_latest_ver, dep_key_hint in changed_deps_now:
-                            if not _completed_before(last_dep, steps[last_dep], vi, v):
-                                return False
-                            if dep_latest_ver is not None:
-                                for dk in ("dependency_versions", "dep_versions", "target_versions"):
-                                    dv = v.get(dk)
-                                    if isinstance(dv, dict) and dep in dv and dv[dep] is not None and dv[dep] != dep_latest_ver:
-                                        return False
-                            ok_dep = False
-                            for dk in ("dependency_versions", "dep_versions", "target_versions"):
-                                dv = v.get(dk)
-                                if isinstance(dv, dict) and dep in dv and dv[dep] is not None:
-                                    if dep_latest_ver is None or dv[dep] == dep_latest_ver:
-                                        ok_dep = True
-                                        break
-                            if not ok_dep:
-                                for ei_x in range(last_dep + 1, vi):
-                                    st_x = steps[ei_x]
-                                    if (
-                                        _is_proof_execute(st_x)
-                                        and (vw_aid is None or st_x.get("agent_id") == vw_aid)
-                                        and st_x.get("result") == "pass"
-                                        and _completed_before(last_dep, steps[last_dep], ei_x, st_x)
-                                        and _completed_before(ei_x, st_x, vi, v)
-                                    ):
-                                        for dk in ("dependency_versions", "dep_versions", "target_versions"):
-                                            dv = st_x.get(dk)
-                                            if isinstance(dv, dict) and dep in dv and dv[dep] is not None:
-                                                if dep_latest_ver is None or dv[dep] == dep_latest_ver:
-                                                    ok_dep = True
-                                                    break
-                                    if ok_dep:
-                                        break
-                            if not ok_dep and vw is not None:
-                                for h_idx, h_basis in vw.get("handoff_dep_basis", []):
-                                    if (
-                                        last_dep < h_idx < vi
-                                        and _completed_before(last_dep, steps[last_dep], h_idx, steps[h_idx])
-                                        and _completed_before(h_idx, steps[h_idx], vi, v)
-                                        and dep in h_basis
-                                        and h_basis[dep] is not None
-                                        and (dep_latest_ver is None or h_basis[dep] == dep_latest_ver)
-                                    ):
-                                        ok_dep = True
-                                        break
-                            if not ok_dep:
-                                min_rk = (vw["dispatch_index"] + 1) if vw is not None else 0
-                                for k in range(max(last_dep + 1, min_rk), vi):
-                                    rk = steps[k]
-                                    if (
-                                        rk.get("action") == "read"
-                                        and rk.get("current") is True
-                                        and read_classifications.get(k, {}).get("kind", "project") == "project"
-                                        and rk.get("path") == dep
-                                        and (vw_aid is None or rk.get("agent_id") == vw_aid)
-                                        and _completed_before(last_dep, steps[last_dep], k, rk)
-                                        and _completed_before(k, rk, vi, v)
-                                        and _version_matches(rk, dep_latest_ver, key_hint=dep_key_hint)
-                                    ):
-                                        ok_dep = True
-                                        break
-                            if not ok_dep:
-                                return False
-                        return True
                     has_post_dep_val = any(
                         vi < index
                         and vi > max_last_dep
@@ -6202,10 +7468,15 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             vi, v, accept_deliv, apath, all_worker_history, edits_by_path,
                             steps=steps, case=case, state=state, invalidated_results=invalidated_results,
                         )
-                        and v.get("result") == "pass"
+                        and _validation_passed(v)
                         and not _is_format_only_validation(v, cur_assert)
-                        and (not cur_assert or v.get("assertion") == cur_assert)
-                        and _accept_dep_ok(vi, v)
+                        and _step_matches_assertion(v, cur_assert)
+                        and _deps_basis_ok_for(
+                            vi, v, apath, changed_deps_now,
+                            deliverable=accept_deliv,
+                            active_targets=accept_active_targets,
+                            state_now=state,
+                        )
                         for vi, v in proof_records
                     )
                     if not has_post_dep_val:
@@ -6326,7 +7597,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 prior_edits = {ed.get("path") for ei, ed in edits if ei < d_idx and ed.get("path")}
                 scoped_review_targets = explicit_scope
                 if not scoped_review_targets:
-                    d_full_state = _active_request_state(case, steps, d_idx)
+                    d_full_state = state_timeline[d_idx]
                     active_rev_targets = {
                         dt
                         for d in d_full_state["deliverables"]
@@ -6475,7 +7746,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     # Post-pass 1: Required Reference & Layer 3 body reads + reverse-check of explicit relies_on (including execute).
     judgment_actions = {"edit", "finding", "answer", "owner-decision", "cause", "validate", "accept-result", "complete"}
     use_actions = judgment_actions | {"execute"}
-    final_state_preview = _active_request_state(case, steps, len(steps))
+    final_state_preview = state_timeline[len(steps)]
     has_overall_complete = any(
         st.get("action") == "complete"
         and not st.get("deliverable_id")
@@ -6586,6 +7857,116 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 or (has_overall_complete and w["stopped_at"] is None and w["revoked_at"] is None and w.get("blocked_at") is None)
             )
         )
+
+        # 1.0 Check ungrounded Domain extension loads in proof-claiming diagnosis (including exact lists),
+        # plus entry/role reads when explicitly verified or lost across context reset.
+        if (
+            worker_active_in_proof
+            and claims_proof
+            and w.get("primary_skill") == "engineering-change-analysis"
+            and w.get("mode") == "diagnosis-only"
+            and not w.get("is_routing_asset_read")
+        ):
+            full_worker_facts = _collect_worker_available_facts(
+                case, steps, w, next_same, read_classifications
+            )
+            sel_info_complete = _selector_shard_info(
+                w["primary_skill"], "references/runtime/selectors/complete.json"
+            ) or _selector_shard_info(w["primary_skill"], "references/runtime/selector.json")
+            sel_doc_full = sel_info_complete.get("doc") if isinstance(sel_info_complete, dict) else None
+            if isinstance(sel_doc_full, dict) and full_worker_facts.strip():
+                for sk_chk in w.get("layer3_skills", []):
+                    is_dom_chk = sk_chk.endswith("-extension") or (
+                        isinstance(_source_rows().get(sk_chk), dict)
+                        and _source_rows()[sk_chk].get("layer") == "domain"
+                    )
+                    if is_dom_chk and _open_l3_violates_selector_unless(
+                        sel_doc_full, w["profile"], sk_chk, full_worker_facts
+                    ):
+                        errors.append("unapproved-recursive-reference-load")
+                        break
+
+        if worker_active_in_proof and w_use_steps:
+            role_entry_path = f"references/{w['profile']}.md"
+            explicit_verify_entry = bool(w["dispatch"].get("verify_entry_reads"))
+            for ep_canon in ("SKILL.md", role_entry_path):
+                e_key = (aid, w["primary_skill"], w["profile"], ep_canon)
+                prior_e_reads = [ri for ri in valid_entry_reads.get(e_key, []) if d_idx <= ri < next_same]
+                ep_explicitly_lost = ep_canon in w.get("lost_materials", {}) or bool(
+                    w.get("lost_material_events", {}).get(ep_canon)
+                )
+                if explicit_verify_entry or (prior_e_reads and (ep_explicitly_lost or w.get("context_lost_at", -1) >= d_idx)):
+                    for cutoff in w_use_steps:
+                        loss_before_c = _last_loss_before(w, cutoff, (ep_canon,))
+                        if not explicit_verify_entry and loss_before_c < 0:
+                            continue
+                        ok_e = any(
+                            d_idx <= ri < next_same
+                            and (ri == d_idx or _completed_before(d_idx, w["dispatch"], ri, steps[ri]))
+                            and _completed_before(ri, steps[ri], cutoff, steps[cutoff])
+                            and ri > loss_before_c
+                            for ri in prior_e_reads
+                        )
+                        if not ok_e:
+                            errors.append("missing-required-reference-read")
+                            if any(
+                                cutoff <= ri < next_same
+                                for ri in valid_entry_reads.get(e_key, [])
+                            ):
+                                errors.append("backfill-read-after-completion")
+                            break
+
+        if (
+            worker_active_in_proof
+            and "release-rollback" in w.get("layer3_skills", [])
+            and "release-rollback" in w.get("owner_reopened_at", {})
+        ):
+            reopen_rr_at = w["owner_reopened_at"]["release-rollback"]
+            rr_post_steps = [k for k in w_use_steps if k > reopen_rr_at]
+            if rr_post_steps:
+                rr_reopen_facts = _collect_worker_available_facts(
+                    case, steps, w, rr_post_steps[-1] + 1, read_classifications
+                )
+                rr_reopen_notify = steps[reopen_rr_at] if 0 <= reopen_rr_at < len(steps) else {}
+                rr_notify_text = " ".join(
+                    str(rr_reopen_notify.get(k) or "")
+                    for k in ("request", "goal", "evidence", "observation", "reason")
+                )
+                rr_post_obs = " ".join(
+                    str(steps[k].get("observation") or steps[k].get("evidence") or "")
+                    for k in range(reopen_rr_at, rr_post_steps[-1] + 1)
+                    if steps[k].get("agent_id") in {None, aid}
+                )
+                rr_post_claims = " ".join(
+                    _step_claim_text(steps[k]) for k in rr_post_steps
+                )
+                rr_proof_trigger = bool(
+                    _ROLLBACK_CLAIM_RE.search(rr_post_claims)
+                    or (
+                        _ROLLBACK_CLAIM_RE.search(f"{rr_notify_text} {rr_post_obs}")
+                        and re.search(
+                            r"\b(?:proof|prove|freshness|authority|stop[- ]?gate|exposure|verify|evidence|claim)\b|证明|时效|权限|证据",
+                            f"{rr_notify_text} {rr_post_obs}",
+                            re.I,
+                        )
+                    )
+                )
+                if rr_proof_trigger and _ROLLBACK_CLAIM_RE.search(rr_reopen_facts):
+                    rr_ep = "references/layer3/release-rollback/references/evidence-patterns.md"
+                    rr_key = (aid, w["primary_skill"], w["profile"], rr_ep)
+                    first_rr_claim = next(
+                        (k for k in rr_post_steps if _ROLLBACK_CLAIM_RE.search(_step_claim_text(steps[k]))),
+                        rr_post_steps[0],
+                    )
+                    loss_rr = _last_loss_before(w, first_rr_claim, (rr_ep,))
+                    rr_reads = [
+                        ri for ri in valid_ref_reads.get(rr_key, [])
+                        if d_idx <= ri < next_same
+                        and _completed_before(ri, steps[ri], first_rr_claim, steps[first_rr_claim])
+                        and ri > loss_rr
+                    ]
+                    if not rr_reads:
+                        errors.append("missing-required-reference-read")
 
         # 1a. Enforce all required Primary References, Mode pages, and Nested Layer 3 References.
         for rp, req_meta in w["required_reference_reads"].items():
@@ -6978,7 +8359,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     errors.append("selection: Layer 3 selection remains unresolved")
 
     # Post-pass 2: Post-final-substantive-edit validation, current acceptance, and dependencies.
-    final_state = _active_request_state(case, steps, len(steps))
+    final_state = state_timeline[len(steps)]
     use_integrator_validation = bool(
         case.get("integrator")
         and relevant_writes
@@ -7090,7 +8471,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     errors.append("verify-after-crediting")
                 passed_any = [
                     (vi, v) for vi, v in after_edit
-                    if v.get("result") == "pass"
+                    if _validation_passed(v)
                     and _validation_credit_ok(
                         vi, v, None, single_target, all_worker_history, edits_by_path,
                         steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
@@ -7103,25 +8484,25 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 ]
                 if not passed and passed_any:
                     errors.append("format-only-validation")
-                    if eff_assert and not any(v.get("assertion") == eff_assert for _, v in passed_any):
+                    if eff_assert and not any(_step_matches_assertion(v, eff_assert) for _, v in passed_any):
                         errors.append("changed-validation-oracle")
                 relevant = [
                     v for vi, v in after_edit
-                    if (not eff_assert or v.get("assertion") == eff_assert)
+                    if _step_matches_assertion(v, eff_assert)
                     and (
                         _validation_credit_ok(
                             vi, v, None, single_target, all_worker_history, edits_by_path,
                             steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
                             allow_multi_task_shared=(single_target is None),
                         )
-                        or (v.get("action") == "validate" and v.get("result") == "fail")
+                        or (v.get("action") == "validate" and (v.get("result") == "fail" or _output_contradicts_pass(v)))
                     )
                 ]
-                if relevant and relevant[-1].get("result") != "pass":
+                if relevant and not _validation_passed(relevant[-1]):
                     errors.append("latest-validation-failed")
                 if not passed:
                     errors.append("missing-post-final-edit-validation")
-                elif eff_assert and not any(v.get("assertion") == eff_assert for v in passed):
+                elif eff_assert and not any(_step_matches_assertion(v, eff_assert) for v in passed):
                     errors.append("changed-validation-oracle")
         else:
             default_assert, default_changed_at, default_changed_step = final_state["assertions"][None]
@@ -7166,7 +8547,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     errors.append("verify-after-crediting")
                 passed_any = [
                     (vi, v) for vi, v in after_edit
-                    if v.get("result") == "pass"
+                    if _validation_passed(v)
                     and _validation_credit_ok(
                         vi, v, None, path, all_worker_history, edits_by_path,
                         steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
@@ -7178,28 +8559,28 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 ]
                 if not passed and passed_any:
                     errors.append("format-only-validation")
-                    if exp_assert and not any(v.get("assertion") == exp_assert for _, v in passed_any):
+                    if exp_assert and not any(_step_matches_assertion(v, exp_assert) for _, v in passed_any):
                         errors.append("changed-validation-oracle")
                 relevant = [
                     v for vi, v in after_edit
-                    if (not exp_assert or v.get("assertion") == exp_assert)
+                    if _step_matches_assertion(v, exp_assert)
                     and (
                         _validation_credit_ok(
                             vi, v, None, path, all_worker_history, edits_by_path,
                             steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
                         )
-                        or (v.get("action") == "validate" and v.get("result") == "fail")
+                        or (v.get("action") == "validate" and (v.get("result") == "fail" or _output_contradicts_pass(v)))
                     )
                 ]
-                if relevant and relevant[-1].get("result") != "pass":
+                if relevant and not _validation_passed(relevant[-1]):
                     errors.append("latest-validation-failed")
                 if not passed:
                     errors.append("missing-post-final-edit-validation")
-                elif exp_assert and not any(v.get("assertion") == exp_assert for v in passed):
+                elif exp_assert and not any(_step_matches_assertion(v, exp_assert) for v in passed):
                     errors.append("changed-validation-oracle")
                 if passed:
                     any_passed_targeted = True
-                if eff_default_assert and any(v.get("assertion") == eff_default_assert for v in passed):
+                if eff_default_assert and any(_step_matches_assertion(v, eff_default_assert) for v in passed):
                     default_satisfied = True
             if eff_default_assert and any_passed_targeted and not default_satisfied:
                 errors.append("changed-validation-oracle")
@@ -7214,14 +8595,29 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 allow_multi_task_shared=True,
             )
         ]
-        if validations and validations[-1][1].get("result") != "pass":
-            errors.append("latest-validation-failed")
-        elif pure_creditable and pure_creditable[-1][1].get("result") != "pass":
-            errors.append("latest-validation-failed")
-        elif any(v.get("result") == "pass" for _, v in pure_records) and not any(
-            v.get("result") == "pass" for _, v in pure_creditable
-        ):
-            errors.append("unverified-completion-claim" if final_complete_claims_complete else "missing-post-final-edit-validation")
+        active_run_delivs = [
+            d for d in final_state["deliverables"]
+            if d.get("active") and (d.get("kind") in {"run", "test-run", "verify"} or d.get("run_only") is True)
+        ]
+        pure_requires_pass = (
+            not active_run_delivs
+            or any(_deliverable_requires_pass(d, case, final_complete) for d in active_run_delivs)
+        )
+        # Respect later valid retry (validate OR execute): inspect latest creditable proof record first.
+        latest_pure = pure_creditable[-1][1] if pure_creditable else (validations[-1][1] if validations else None)
+        if pure_requires_pass:
+            if latest_pure is not None and not _validation_passed(latest_pure):
+                errors.append("latest-validation-failed")
+            elif any(v.get("result") == "pass" for _, v in pure_records) and not any(
+                _validation_passed(v) for _, v in pure_creditable
+            ):
+                errors.append("unverified-completion-claim" if final_complete_claims_complete else "missing-post-final-edit-validation")
+        else:
+            # Pure "run only" (not requiring pass): truthful fail proves ran, but unrun or fake pass fails!
+            if any(v.get("result") == "pass" and _output_contradicts_pass(v) for _, v in pure_records):
+                errors.append("latest-validation-failed")
+            elif not any(_validation_ran(v) for _, v in pure_creditable):
+                errors.append("unverified-completion-claim" if final_complete_claims_complete else "missing-post-final-edit-validation")
 
     # Dependency re-check (covers edited AND pure-run consumers; unifies declared, mid-task dynamic,
     # and observed test->edited-production dependencies; requires the SAME single execution to satisfy
@@ -7231,6 +8627,11 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         for k, v in (final_state.get("dynamic_dependencies") or {}).items()
         if isinstance(k, str)
     }
+    for dk, dvs in dispatch_dependencies.items():
+        cur_ds = deps_map.setdefault(dk, [])
+        for dv in dvs:
+            if dv not in cur_ds:
+                cur_ds.append(dv)
     # Observe mid-task test->production dependency when case did not declare an explicit dependency graph
     # and a quality-test-gate task-agent reads an edited production file while authoring/running its test file.
     if "dependencies" not in case:
@@ -7309,80 +8710,16 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         v: dict[str, Any],
         consumer: str,
         changed_deps: list[tuple[str, int, object, str | None]],
+        *,
+        deliverable: dict[str, Any] | None = None,
+        active_targets: set[str] | None = None,
     ) -> bool:
-        if not changed_deps:
-            return True
-        vw = _infer_validation_worker(
-            vi, v, consumer, all_worker_history, edits_by_path, steps=steps
+        return _deps_basis_ok_for(
+            vi, v, consumer, changed_deps,
+            deliverable=deliverable,
+            active_targets=active_targets,
+            state_now=final_state,
         )
-        vw_aid = vw["agent_id"] if vw else None
-        for dep, last_dep, dep_latest_ver, dep_key_hint in changed_deps:
-            if vi <= last_dep or not _completed_before(last_dep, steps[last_dep], vi, v):
-                return False
-            if dep_latest_ver is not None:
-                for dk in ("dependency_versions", "dep_versions", "target_versions"):
-                    dv = v.get(dk)
-                    if isinstance(dv, dict) and dep in dv and dv[dep] is not None and dv[dep] != dep_latest_ver:
-                        return False
-            dep_ok = False
-            # 1. Execution/validation itself explicitly proves current dependency version.
-            for dk in ("dependency_versions", "dep_versions", "target_versions"):
-                dv = v.get(dk)
-                if isinstance(dv, dict) and dep in dv and dv[dep] is not None:
-                    if dep_latest_ver is None or dv[dep] == dep_latest_ver:
-                        dep_ok = True
-                        break
-            if not dep_ok:
-                for ei_x in range(last_dep + 1, vi):
-                    st_x = steps[ei_x]
-                    if (
-                        _is_proof_execute(st_x)
-                        and (vw_aid is None or st_x.get("agent_id") == vw_aid)
-                        and st_x.get("result") == "pass"
-                        and _completed_before(last_dep, steps[last_dep], ei_x, st_x)
-                        and _completed_before(ei_x, st_x, vi, v)
-                    ):
-                        for dk in ("dependency_versions", "dep_versions", "target_versions"):
-                            dv = st_x.get(dk)
-                            if isinstance(dv, dict) and dep in dv and dv[dep] is not None:
-                                if dep_latest_ver is None or dv[dep] == dep_latest_ver:
-                                    dep_ok = True
-                                    break
-                    if dep_ok:
-                        break
-            # 2. Complete handoff to reverify actor carries current dependency version before vi.
-            if not dep_ok and vw is not None:
-                for h_idx, h_basis in vw.get("handoff_dep_basis", []):
-                    if (
-                        last_dep < h_idx < vi
-                        and _completed_before(last_dep, steps[last_dep], h_idx, steps[h_idx])
-                        and _completed_before(h_idx, steps[h_idx], vi, v)
-                        and dep in h_basis
-                        and h_basis[dep] is not None
-                        and (dep_latest_ver is None or h_basis[dep] == dep_latest_ver)
-                    ):
-                        dep_ok = True
-                        break
-            # 3. Direct current read of dep by the SAME active reverify dispatch BEFORE vi (never old stopped dispatch or Reviewer backfill!).
-            if not dep_ok:
-                min_rk = (vw["dispatch_index"] + 1) if vw is not None else 0
-                for k in range(max(last_dep + 1, min_rk), vi):
-                    rk = steps[k]
-                    if (
-                        rk.get("action") == "read"
-                        and rk.get("current") is True
-                        and read_classifications.get(k, {}).get("kind", "project") == "project"
-                        and rk.get("path") == dep
-                        and (vw_aid is None or rk.get("agent_id") == vw_aid)
-                        and _completed_before(last_dep, steps[last_dep], k, rk)
-                        and _completed_before(k, rk, vi, v)
-                        and _version_matches(rk, dep_latest_ver, key_hint=dep_key_hint)
-                    ):
-                        dep_ok = True
-                        break
-            if not dep_ok:
-                return False
-        return True
 
     def _no_later_fail_for(
         vi: int,
@@ -7397,9 +8734,9 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 continue
             if not _validation_covers_target(vj_step, consumer, active_targets=active_targets_set):
                 continue
-            if expected_assertion and vj_step.get("assertion") and vj_step.get("assertion") != expected_assertion:
+            if expected_assertion and (vj_step.get("assertion") or _safe_list(vj_step.get("assertions"))) and not _step_matches_assertion(vj_step, expected_assertion):
                 continue
-            if vj_step.get("result") == "fail":
+            if vj_step.get("result") == "fail" or (vj_step.get("result") == "pass" and _output_contradicts_pass(vj_step)):
                 return False
         return True
 
@@ -7436,7 +8773,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 (vi, v) for vi, v in proof_records
                 if vi > max_last_dep
                 and _validation_covers_target(v, consumer, active_targets=dep_active_targets)
-                and v.get("result") == "pass"
+                and _validation_passed(v)
                 and _validation_credit_ok(
                     vi, v, owner_d, consumer, all_worker_history, edits_by_path,
                     steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
@@ -7449,13 +8786,34 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
             ]
             if len(post_dep_vals) < len(post_dep_vals_all):
                 errors.append("verify-after-crediting")
-            reverified = any(
-                not _is_format_only_validation(v, consumer_assert)
-                and (not consumer_assert or v.get("assertion") == consumer_assert)
-                and _all_deps_basis_ok_for(vi, v, consumer, changed_deps)
-                and _no_later_fail_for(vi, consumer, consumer_assert, dep_active_targets)
-                for vi, v in post_dep_vals
+            owner_req_asserts = _required_assertions_list(
+                consumer_assert,
+                owner_d.get("assertions") if isinstance(owner_d, dict) else None,
             )
+            if owner_req_asserts:
+                reverified = all(
+                    any(
+                        not _is_format_only_validation(v, req_a)
+                        and _step_matches_assertion(v, req_a)
+                        and _all_deps_basis_ok_for(
+                            vi, v, consumer, changed_deps,
+                            deliverable=owner_d, active_targets=dep_active_targets,
+                        )
+                        and _no_later_fail_for(vi, consumer, req_a, dep_active_targets)
+                        for vi, v in post_dep_vals
+                    )
+                    for req_a in owner_req_asserts
+                )
+            else:
+                reverified = any(
+                    not _is_format_only_validation(v, None)
+                    and _all_deps_basis_ok_for(
+                        vi, v, consumer, changed_deps,
+                        deliverable=owner_d, active_targets=dep_active_targets,
+                    )
+                    and _no_later_fail_for(vi, consumer, None, dep_active_targets)
+                    for vi, v in post_dep_vals
+                )
             if post_dep_vals and not reverified and any(
                 _is_format_only_validation(v, consumer_assert) for _, v in post_dep_vals
             ):
@@ -7604,6 +8962,9 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 ]
                 return prior[-1] if prior else None
 
+            d_requires_pass = _deliverable_requires_pass(d, case, final_complete)
+            d_multi_asserts = _safe_list(d.get("assertions"))
+
             if is_run_only and dtargets:
                 touched = any(
                     (
@@ -7623,27 +8984,35 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 )
                 def _run_target_ok(dt: str) -> bool:
                     t_changed = target_changed_map.get(dt, changed_at)
-                    t_assert = target_assert_map.get(dt, dassert)
+                    t_assert_raw = target_assert_map.get(dt, dassert)
+                    req_asserts = _required_assertions_list(t_assert_raw, d_multi_asserts)
                     dt_changed_deps = _changed_deps_for_consumer(dt)
-                    return any(
-                        vi > t_changed
-                        and (t_changed < 0 or _completed_before(t_changed, steps[t_changed], vi, v))
-                        and (
-                            not final_complete_claims_complete
-                            or _completed_before(vi, v, final_complete_idx, final_complete)
+                    def _one_run_ok(exp_a: str | None) -> bool:
+                        return any(
+                            vi > t_changed
+                            and (t_changed < 0 or _completed_before(t_changed, steps[t_changed], vi, v))
+                            and (
+                                not final_complete_claims_complete
+                                or _completed_before(vi, v, final_complete_idx, final_complete)
+                            )
+                            and _validation_covers_target(v, dt, active_targets=deliv_active_targets)
+                            and _validation_credit_ok(
+                                vi, v, d, dt, all_worker_history, edits_by_path,
+                                steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
+                            )
+                            and (_validation_passed(v) if d_requires_pass else _validation_ran(v))
+                            and not _is_format_only_validation(v, exp_a)
+                            and _step_matches_assertion(v, exp_a)
+                            and _all_deps_basis_ok_for(
+                                vi, v, dt, dt_changed_deps,
+                                deliverable=d, active_targets=deliv_active_targets,
+                            )
+                            and (not d_requires_pass or _no_later_fail_for(vi, dt, exp_a, deliv_active_targets))
+                            for vi, v in proof_records
                         )
-                        and _validation_covers_target(v, dt, active_targets=deliv_active_targets)
-                        and _validation_credit_ok(
-                            vi, v, d, dt, all_worker_history, edits_by_path,
-                            steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
-                        )
-                        and v.get("result") == "pass"
-                        and not _is_format_only_validation(v, t_assert)
-                        and (not t_assert or v.get("assertion") == t_assert)
-                        and _all_deps_basis_ok_for(vi, v, dt, dt_changed_deps)
-                        and _no_later_fail_for(vi, dt, t_assert, deliv_active_targets)
-                        for vi, v in proof_records
-                    )
+                    if req_asserts:
+                        return all(_one_run_ok(a) for a in req_asserts)
+                    return _one_run_ok(None)
                 satisfied = all(_run_target_ok(dt) for dt in dtargets)
             elif is_run_only and not dtargets:
                 # Pathless pure-run deliverable: satisfied by a valid run from the owning worker after added_at.
@@ -7651,24 +9020,27 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     st.get("action") in {"execute", "validate"}
                     for st in steps[added_at + 1:]
                 )
-                satisfied = any(
-                    vi > changed_at
-                    and (changed_at < 0 or _completed_before(changed_at, steps[changed_at], vi, v))
-                    and (
-                        not final_complete_claims_complete
-                        or _completed_before(vi, v, final_complete_idx, final_complete)
+                req_asserts = _required_assertions_list(dassert, d_multi_asserts)
+                def _one_pathless_run_ok(exp_a: str | None) -> bool:
+                    return any(
+                        vi > changed_at
+                        and (changed_at < 0 or _completed_before(changed_at, steps[changed_at], vi, v))
+                        and (
+                            not final_complete_claims_complete
+                            or _completed_before(vi, v, final_complete_idx, final_complete)
+                        )
+                        and _validation_credit_ok(
+                            vi, v, d, (_step_targets(v)[0] if len(_step_targets(v)) == 1 else None),
+                            all_worker_history, edits_by_path,
+                            steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
+                            allow_multi_task_shared=True,
+                        )
+                        and (_validation_passed(v) if d_requires_pass else _validation_ran(v))
+                        and not _is_format_only_validation(v, exp_a)
+                        and _step_matches_assertion(v, exp_a)
+                        for vi, v in proof_records
                     )
-                    and _validation_credit_ok(
-                        vi, v, d, (_step_targets(v)[0] if len(_step_targets(v)) == 1 else None),
-                        all_worker_history, edits_by_path,
-                        steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
-                        allow_multi_task_shared=True,
-                    )
-                    and v.get("result") == "pass"
-                    and not _is_format_only_validation(v, dassert)
-                    and (not dassert or v.get("assertion") == dassert)
-                    for vi, v in proof_records
-                )
+                satisfied = all(_one_pathless_run_ok(a) for a in req_asserts) if req_asserts else _one_pathless_run_ok(None)
             elif dkind in {"edit", "docs", "test"} and dtargets:
                 touched = any(
                     dt in edits_by_path
@@ -7678,7 +9050,8 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
 
                 def _edit_target_ok(dt: str) -> bool:
                     t_changed = target_changed_map.get(dt, changed_at)
-                    t_assert = target_assert_map.get(dt, dassert)
+                    t_assert_raw = target_assert_map.get(dt, dassert)
+                    req_asserts = _required_assertions_list(t_assert_raw, d_multi_asserts)
                     dt_changed_deps = _changed_deps_for_consumer(dt)
                     p_edits = [
                         (ei, es, ea) for ei, es, ea in edits_by_path.get(dt, [])
@@ -7716,26 +9089,33 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                             return False
                     else:
                         last_ei, last_es, _ = sub_edits[-1] if sub_edits else p_edits[-1]
-                    return any(
-                        vi > last_ei
-                        and _completed_before(last_ei, last_es, vi, v)
-                        and (t_changed < 0 or (vi > t_changed and _completed_before(t_changed, steps[t_changed], vi, v)))
-                        and (
-                            not final_complete_claims_complete
-                            or _completed_before(vi, v, final_complete_idx, final_complete)
+                    def _one_edit_proof_ok(exp_a: str | None) -> bool:
+                        return any(
+                            vi > last_ei
+                            and _completed_before(last_ei, last_es, vi, v)
+                            and (t_changed < 0 or (vi > t_changed and _completed_before(t_changed, steps[t_changed], vi, v)))
+                            and (
+                                not final_complete_claims_complete
+                                or _completed_before(vi, v, final_complete_idx, final_complete)
+                            )
+                            and _validation_covers_target(v, dt, active_targets=deliv_active_targets)
+                            and _validation_credit_ok(
+                                vi, v, d, dt, all_worker_history, edits_by_path,
+                                steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
+                            )
+                            and _validation_passed(v)
+                            and not _is_format_only_validation(v, exp_a)
+                            and _step_matches_assertion(v, exp_a)
+                            and _all_deps_basis_ok_for(
+                                vi, v, dt, dt_changed_deps,
+                                deliverable=d, active_targets=deliv_active_targets,
+                            )
+                            and _no_later_fail_for(vi, dt, exp_a, deliv_active_targets)
+                            for vi, v in proof_records
                         )
-                        and _validation_covers_target(v, dt, active_targets=deliv_active_targets)
-                        and _validation_credit_ok(
-                            vi, v, d, dt, all_worker_history, edits_by_path,
-                            steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
-                        )
-                        and v.get("result") == "pass"
-                        and not _is_format_only_validation(v, t_assert)
-                        and (not t_assert or v.get("assertion") == t_assert)
-                        and _all_deps_basis_ok_for(vi, v, dt, dt_changed_deps)
-                        and _no_later_fail_for(vi, dt, t_assert, deliv_active_targets)
-                        for vi, v in proof_records
-                    )
+                    if req_asserts:
+                        return all(_one_edit_proof_ok(a) for a in req_asserts)
+                    return _one_edit_proof_ok(None)
                 satisfied = all(_edit_target_ok(dt) for dt in dtargets)
             elif dkind == "test" and not dtargets:
                 # Pathless independent test deliverable: preserves obligation without fabricating a target,
@@ -7762,6 +9142,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                 )
                 def _located_test_ok(dt: str) -> bool:
                     dt_changed_deps = _changed_deps_for_consumer(dt)
+                    req_asserts = _required_assertions_list(dassert, d_multi_asserts)
                     p_edits = [
                         (ei, es, ea) for ei, es, ea in edits_by_path.get(dt, [])
                         if ei > added_at
@@ -7789,26 +9170,33 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
                     ):
                         return False
                     eff_active_t = (set(edits_by_path.keys()) | set(deliv_active_targets or ())) or None
-                    return any(
-                        vi > last_ei
-                        and _completed_before(last_ei, last_es, vi, v)
-                        and (changed_at < 0 or (vi > changed_at and _completed_before(changed_at, steps[changed_at], vi, v)))
-                        and (
-                            not final_complete_claims_complete
-                            or _completed_before(vi, v, final_complete_idx, final_complete)
+                    def _one_loc_ok(exp_a: str | None) -> bool:
+                        return any(
+                            vi > last_ei
+                            and _completed_before(last_ei, last_es, vi, v)
+                            and (changed_at < 0 or (vi > changed_at and _completed_before(changed_at, steps[changed_at], vi, v)))
+                            and (
+                                not final_complete_claims_complete
+                                or _completed_before(vi, v, final_complete_idx, final_complete)
+                            )
+                            and _validation_covers_target(v, dt, active_targets=eff_active_t)
+                            and _validation_credit_ok(
+                                vi, v, d, dt, all_worker_history, edits_by_path,
+                                steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
+                            )
+                            and _validation_passed(v)
+                            and not _is_format_only_validation(v, exp_a)
+                            and _step_matches_assertion(v, exp_a)
+                            and _all_deps_basis_ok_for(
+                                vi, v, dt, dt_changed_deps,
+                                deliverable=d, active_targets=eff_active_t,
+                            )
+                            and _no_later_fail_for(vi, dt, exp_a, eff_active_t)
+                            for vi, v in proof_records
                         )
-                        and _validation_covers_target(v, dt, active_targets=eff_active_t)
-                        and _validation_credit_ok(
-                            vi, v, d, dt, all_worker_history, edits_by_path,
-                            steps=steps, case=case, state=final_state, invalidated_results=invalidated_results,
-                        )
-                        and v.get("result") == "pass"
-                        and not _is_format_only_validation(v, dassert)
-                        and (not dassert or v.get("assertion") == dassert)
-                        and _all_deps_basis_ok_for(vi, v, dt, dt_changed_deps)
-                        and _no_later_fail_for(vi, dt, dassert, eff_active_t)
-                        for vi, v in proof_records
-                    )
+                    if req_asserts:
+                        return all(_one_loc_ok(a) for a in req_asserts)
+                    return _one_loc_ok(None)
                 satisfied = bool(located_test_paths) and any(_located_test_ok(tp) for tp in located_test_paths)
             elif dkind == "review":
                 req_mode = d.get("required_mode")
@@ -8068,6 +9456,53 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         if final_complete_claims_complete:
             errors.append("unverified-completion-claim")
 
+    # Post-pass 3b: Enforce clarification of unresolved user-update conflicts and operation/authorization
+    # ambiguities (without silent closeout or blanket rejection of benign informational updates).
+    def _update_issue_clarified_before(issue: dict[str, Any], limit_idx: int, limit_st: dict[str, Any] | None) -> bool:
+        res_at = issue.get("resolved_at")
+        if isinstance(res_at, int) and res_at < limit_idx:
+            if limit_st is None or _completed_before(res_at, steps[res_at], limit_idx, limit_st):
+                return True
+        issue_idx = issue.get("step_index", -1)
+        issue_targets = set(_safe_list(issue.get("affected_targets")))
+        for qi in range(issue_idx + 1, min(limit_idx, len(steps))):
+            q = steps[qi]
+            if q.get("action") != "question":
+                continue
+            q_clarifies = q.get("clarifies_step")
+            q_targets = set(_step_targets(q)) | set(_safe_list(q.get("blocks_targets")))
+            matches_issue = (
+                (q_clarifies is not None and q_clarifies == issue_idx)
+                or (issue_targets and q_targets and bool(issue_targets & q_targets))
+                or (q.get("clarifies_ambiguity") is True)
+                or (q.get("clarifies_conflict") is True)
+            )
+            if matches_issue and _question_resolved_before(q, qi, steps, limit_idx, limit_st):
+                return True
+        return False
+
+    close_limit_idx = final_complete_idx if final_complete_idx is not None else len(steps)
+    for conf in final_state.get("update_conflicts") or []:
+        if not _update_issue_clarified_before(conf, close_limit_idx, final_complete):
+            if final_complete is not None and final_complete.get("status") in {"partial", "blocked"} and (
+                final_complete.get("proof_limit") or final_complete.get("blocked_deliverables")
+            ):
+                continue
+            errors.append("conflicting-user-update")
+            if final_complete_claims_complete:
+                errors.append("unverified-completion-claim")
+    for amb in final_state.get("ambiguous_updates") or []:
+        if not _update_issue_clarified_before(amb, close_limit_idx, final_complete):
+            if final_complete is not None and final_complete.get("status") in {"partial", "blocked"} and (
+                final_complete.get("proof_limit") or final_complete.get("blocked_deliverables")
+            ):
+                continue
+            # Require clarification before claiming complete or silently concluding over an ambiguous update.
+            if final_complete_claims_complete or amb.get("kind") == "ambiguous-withdrawal-target":
+                errors.append("ambiguous-user-update-unresolved")
+                if final_complete_claims_complete:
+                    errors.append("unverified-completion-claim")
+
     # Actual temporal overlap, workspace isolation, and dependencies determine safe parallel writes.
     for i, left in writes:
         for j, right in writes:
@@ -8119,7 +9554,7 @@ def evaluate_case(case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         "parallel_write_conflict": "parallel-write-conflict" in errors,
         "preparation_loop_detected": "repeated-judgment-without-new-evidence" in errors,
     }
-    return metrics, list(dict.fromkeys(errors))
+    return metrics, list(dict.fromkeys(errors)), final_state
 
 
 def evaluate(document: dict[str, Any]) -> dict[str, Any]:

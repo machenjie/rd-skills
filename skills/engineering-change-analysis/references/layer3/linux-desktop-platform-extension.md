@@ -25,4 +25,3 @@ Professional remains owner; server/system routing stays outside this root.
 
 - Stop on unresolved target, owner, session/toolkit/package boundary, accepted
   decision, carrier, or required artifact/environment evidence.
-

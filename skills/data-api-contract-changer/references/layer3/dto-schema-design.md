@@ -33,4 +33,3 @@ Design versioned transfer contracts decoupling API, event, form, SDK, and integr
 - Escalate public or unknown consumers when missing evidence blocks a bounded compatibility judgment, or when consumer absence is unproved.
 - Escalate unresolved permission, tenant, sensitive, or mutation-bearing fields to `security-privacy-gate`.
 - Escalate PATCH nullability shifts, enum growth without unknown handling, new required fields, unversioned meaning changes, persistence leakage, or stale code generation.
-

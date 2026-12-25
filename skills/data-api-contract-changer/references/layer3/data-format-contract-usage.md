@@ -25,4 +25,3 @@ Define format dialect, parser and serializer semantics, schema evolution, canoni
 ## Stop Conditions
 
 Escalate when the dialect or schema authority is unknown, persisted data cannot be sampled safely, old readers or writers are unowned, or parser behavior differs across supported runtimes. Also escalate when canonicalization affects signing or identity, rollback can make data unreadable, or resource bounds cannot contain untrusted input.
-

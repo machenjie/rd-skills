@@ -27,4 +27,3 @@ Apply model-validity and solver-evidence constraints while reusing established n
 
 - Stop acceptance when the governing model, units, solver applicability, or failure meaning is unresolved.
 - Escalate contradictions between converged output, physical constraints, and trusted reference evidence.
-

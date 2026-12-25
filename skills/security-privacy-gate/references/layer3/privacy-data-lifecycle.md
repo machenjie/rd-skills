@@ -20,4 +20,3 @@ Own engineering data-flow purpose, minimization, lifecycle, individual operation
 
 - Stop on unknown meaning, purpose authority, retention, deletion reachability, provider/region flow, or re-identification risk.
 - Route legal/compliance conclusions to accountable governance.
-

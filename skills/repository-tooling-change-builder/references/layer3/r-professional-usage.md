@@ -26,4 +26,3 @@ Protect R shape, value, evaluation, and reproducibility contracts.
 ## Stop Conditions
 
 - Resolve vector shape, missing-value policy, random-stream ownership, and environment identity before accepting numerical results.
-

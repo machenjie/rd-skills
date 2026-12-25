@@ -19,4 +19,3 @@ Prove executable compatibility on named provider-consumer surfaces. Exclude broa
 ## Stop Conditions
 
 - Stop when unknown/deployed consumers, retained messages, undocumented behavior, or unavailable environments prevent an owned bounded claim.
-

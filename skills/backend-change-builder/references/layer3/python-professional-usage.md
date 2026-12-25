@@ -28,4 +28,3 @@ Protect Python import and initialization behavior, async and blocking boundaries
 
 - Route language, package, build, test, and performance decisions to their specialist owners.
 - Route hostile deserialization or command execution to `security-privacy-gate`, public schemas to `data-api-contract-changer`, and money or timezone semantics to `i18n-timezone-money-safety`.
-

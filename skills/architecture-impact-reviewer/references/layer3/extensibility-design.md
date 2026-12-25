@@ -28,4 +28,3 @@ Prove real variation and define extension authority, isolation, lifecycle, compa
 - Escalate unclear ownership, executable trust or tenant crossings, corrupting failure, unknown populations, unavailable isolation, or unobservable retirement.
 - Escalate executable installs or updates lacking selected trust proof, or update channels lacking authenticated metadata.
 - Escalate unproved last-known-good recovery for mutable activation, or inapplicable-control claims lacking concise rationale and inspected evidence.
-

@@ -23,4 +23,3 @@ Define build graph, source/generated authority, inputs, toolchain identity, cach
 ## Stop Conditions
 
 Escalate unknown authority/inputs, racing or irreproducible output, unexpected network credentials, or unproved artifacts.
-

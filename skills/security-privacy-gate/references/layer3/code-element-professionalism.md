@@ -28,4 +28,3 @@ Protect local value-state distinctions, evaluation semantics, and exit obligatio
 
 - Route readability to `code-clarity-maintainability`, structure to `implementation-structure-design`, public shapes to API capabilities, and refactors to `refactoring`.
 - Route idioms to `language-idiom-enforcement`, runtime safety to `language-performance-safety`, and commit/effect order to `transaction-consistency` or `data-side-effect-flow-tracing`.
-

@@ -1756,7 +1756,7 @@
         {"action": "read", "agent_id": "test-worker", "path": "src/owner.py", "current": true, "revision": 2},
         {"action": "read", "agent_id": "test-worker", "path": "src/dep.py", "current": true, "revision": 1},
         {"action": "read", "agent_id": "test-worker", "path": "tests/test_owner.py", "current": true, "revision": 2},
-        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_independent_owner.py"},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_independent_owner.py", "added_tests": ["test_empty_result_returns_empty_list"]},
         {"action": "validate", "target": "tests/test_independent_owner.py", "result": "pass", "assertion": "independent test passes", "output": "1 passed"},
         {"action": "user-update", "request": "Change src/owner.py empty result contract from [] to null and update src/dep.py.", "target": "src/owner.py", "assertion": "empty results are null", "changed_dependencies": ["src/dep.py"]},
         {"action": "notify", "agent_id": "worker", "request": "Change src/owner.py empty result contract from [] to null and update src/dep.py."},
@@ -2011,7 +2011,7 @@
         {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Add new independent timeout retry tests in tests/test_retry.py.", "write_scope": ["tests/test_retry.py"], "validation": "Run tests/test_retry.py after editing."},
         {"action": "read", "agent_id": "test-worker", "path": "src/retry.py", "current": true, "revision": 2},
         {"action": "read", "agent_id": "test-worker", "path": "tests/test_retry.py", "current": true, "revision": 1},
-        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_retry.py", "version": "t1"},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_retry.py", "version": "t1", "added_tests": ["test_retry_bounded_timeout_cap"], "behavior_covered": "asserts bounded retry limit on timeout"},
         {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed", "version": "t1"},
         {"action": "dispatch", "agent_id": "reviewer-1", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Independently review src/retry.py and tests/test_retry.py diffs.", "reason": "User requested final-version independent review."},
         {"action": "read", "agent_id": "reviewer-1", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
@@ -2050,7 +2050,7 @@
         {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Add new independent timeout retry tests in tests/test_retry.py.", "write_scope": ["tests/test_retry.py"], "validation": "Run tests/test_retry.py."},
         {"action": "read", "agent_id": "test-worker", "path": "src/retry.py", "current": true},
         {"action": "read", "agent_id": "test-worker", "path": "tests/test_retry.py", "current": true},
-        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_retry.py", "version": "t1"},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_retry.py", "version": "t1", "added_tests": ["test_retry_bounded_timeout_cap"], "behavior_covered": "asserts bounded retry limit on timeout"},
         {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed", "version": "t1"},
         {"action": "complete", "status": "complete"}
       ]

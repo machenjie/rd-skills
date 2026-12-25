@@ -31,4 +31,3 @@ Protect JVM runtime semantics. Leave architecture, persistence, public contracts
 - Escalate deserialization to Main/`security-privacy-gate` when type admission, trust, executable sinks, authority, resource exhaustion, or privacy changes leave control/proof unresolved.
 - Keep ordinary format/compatibility validation with its owner.
 - Return locks, allocation, and tests to `concurrency-control`, `language-performance-safety`, and `language-testing-strategy`, respectively.
-

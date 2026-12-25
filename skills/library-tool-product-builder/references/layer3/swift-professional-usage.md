@@ -20,4 +20,3 @@ Own Swift memory, concurrency, type, interop, SwiftUI, and module semantics; exc
 
 - Stop on unknown controlling version or boundary.
 - Route Apple policy and generic risks to their owners.
-

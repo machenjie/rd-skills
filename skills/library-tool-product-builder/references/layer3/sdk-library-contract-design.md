@@ -21,4 +21,3 @@ Own contract compatibility, generated lineage, adoption, and consumer proof.
 ## Stop Conditions
 
 Stop when missing surface, consumer, lineage, adoption, recovery, or publication-authority evidence prevents an owned bounded decision. Record uninspected external consumers and supported-scope limits without claiming exhaustive compatibility.
-

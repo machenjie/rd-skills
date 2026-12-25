@@ -809,11 +809,53 @@ def _validate_selector_shard_for_worker(
     return None, True, listed
 
 
+_FILTER_FLAG_RE = re.compile(
+    r"(?:^|\s)(?P<flag>-k|-m|--filter|-run|--grep|-t|--testNamePattern|--include|--exclude)\s+"
+    r"(?P<val>\"[^\"]+\"|'[^']+'|\S+)"
+)
+_NODEID_FILTER_RE = re.compile(
+    r"(?:[A-Za-z0-9_./-]+\.(?:py|js|ts|tsx|go|rs|java|rb|php|cs|cpp|c))::[A-Za-z0-9_.:/\[\]-]+"
+)
+_INVOCATION_FILE_RE = re.compile(
+    r"(?<![A-Za-z0-9_./-])"
+    r"(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.(?:py|js|ts|tsx|jsx|go|rs|java|kt|rb|php|cs|cpp|c|h|hpp|md|rst|txt|json|ya?ml|toml|sql|sh)"
+    r"(?![A-Za-z0-9_.-])"
+)
+
+
+def _extract_validation_filter_tokens(step: dict[str, Any]) -> list[str]:
+    tokens: list[str] = []
+    for k in ("filter", "test_filter", "marker", "markers", "selector"):
+        val = step.get(k)
+        if isinstance(val, str) and val.strip():
+            tokens.append(f"{k}={val.strip()}")
+        elif isinstance(val, list):
+            for item in val:
+                if isinstance(item, str) and item.strip():
+                    tokens.append(f"{k}={item.strip()}")
+    for field in ("invocation", "suite", "command"):
+        raw = step.get(field)
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        for m in _FILTER_FLAG_RE.finditer(raw):
+            f = m.group("flag").strip()
+            v = m.group("val").strip().strip("\"'")
+            tok = f"{f} {v}"
+            if tok not in tokens:
+                tokens.append(tok)
+        for m in _NODEID_FILTER_RE.finditer(raw):
+            tok = f"node={m.group(0)}"
+            if tok not in tokens:
+                tokens.append(tok)
+    return sorted(set(tokens))
+
+
 def _trajectory_task_equivalence_basis(
     case: dict[str, Any],
     workers_list: list[dict[str, Any]],
     *,
     has_delivery_flow: bool,
+    precomputed_active_state: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a normalized scope/deliverable/proof equivalence basis independent of case_id."""
     steps = case.get("steps") if isinstance(case.get("steps"), list) else []
@@ -841,16 +883,142 @@ def _trajectory_task_equivalence_basis(
                 if isinstance(p, str) and p:
                     needed_sources.add(p)
 
+    actual_project_targets: set[str] = set(needed_sources) | set(write_scope)
+    workers_by_aid: dict[str, dict[str, Any]] = {
+        str(w["agent_id"]): w for w in workers_list
+    }
+    if isinstance(case.get("user_request"), str):
+        for m in _INVOCATION_FILE_RE.finditer(case["user_request"]):
+            actual_project_targets.add(m.group(0))
+
+    validation_scopes_set: set[tuple[tuple[str, ...], str, tuple[str, ...]]] = set()
+    validation_assertions: set[str] = set()
+    if isinstance(case.get("assertion"), str) and case["assertion"].strip():
+        validation_assertions.add(case["assertion"].strip())
+    for a in case.get("assertions") or []:
+        if isinstance(a, str) and a.strip():
+            validation_assertions.add(a.strip())
+    target_versions: dict[str, Any] = {}
+    if case.get("version") is not None:
+        target_versions["__default__"] = case["version"]
+    elif case.get("revision") is not None:
+        target_versions["__default__"] = case["revision"]
+
+    dependencies: dict[str, set[str]] = {}
+    if isinstance(case.get("dependencies"), dict):
+        for dk, dv in case["dependencies"].items():
+            if isinstance(dk, str) and isinstance(dv, list):
+                dependencies.setdefault(dk, set()).update(
+                    x for x in dv if isinstance(x, str) and x
+                )
+    latest_dependency_versions: dict[str, Any] = {}
+
+    edited_paths: set[str] = set()
+    for s in steps:
+        if not isinstance(s, dict):
+            continue
+        act = s.get("action")
+        if act == "dispatch":
+            if isinstance(s.get("goal"), str):
+                for m in _INVOCATION_FILE_RE.finditer(s["goal"]):
+                    if not m.group(0).startswith("references/"):
+                        actual_project_targets.add(m.group(0))
+            if isinstance(s.get("dependencies"), dict):
+                for dk, dv in s["dependencies"].items():
+                    if isinstance(dk, str) and isinstance(dv, list):
+                        dependencies.setdefault(dk, set()).update(
+                            x for x in dv if isinstance(x, str) and x
+                        )
+        elif act == "user-update":
+            if isinstance(s.get("request"), str):
+                for m in _INVOCATION_FILE_RE.finditer(s["request"]):
+                    if not m.group(0).startswith("references/"):
+                        actual_project_targets.add(m.group(0))
+            if isinstance(s.get("dependencies"), dict):
+                for dk, dv in s["dependencies"].items():
+                    if isinstance(dk, str) and isinstance(dv, list):
+                        dependencies.setdefault(dk, set()).update(
+                            x for x in dv if isinstance(x, str) and x
+                        )
+        elif act == "read":
+            rpath = s.get("path")
+            if isinstance(rpath, str) and rpath.strip():
+                w_ref = workers_by_aid.get(str(s.get("agent_id") or ""))
+                r_info = classify_recipient_read_path(
+                    rpath,
+                    primary_skill=w_ref["primary_skill"] if w_ref else None,
+                    profile=w_ref["profile"] if w_ref else None,
+                    professional_root=w_ref["host_prof_root"] if w_ref else None,
+                    source_kind=s.get("source_kind") or s.get("root") or s.get("scope"),
+                    from_package=bool(s.get("from_package") or s.get("from_package_path")),
+                    project_paths=w_ref["project_paths"] if w_ref else (),
+                )
+                if r_info["kind"] == "project":
+                    actual_project_targets.add(rpath)
+        elif act == "edit":
+            epath = s.get("path")
+            if isinstance(epath, str) and epath.strip():
+                actual_project_targets.add(epath)
+                edited_paths.add(epath)
+                if s.get("version") is not None:
+                    target_versions[epath] = s["version"]
+                elif s.get("revision") is not None:
+                    target_versions[epath] = s["revision"]
+        elif act in {"validate", "execute"}:
+            st_targets: list[str] = []
+            if isinstance(s.get("target"), str) and s["target"].strip():
+                st_targets.append(s["target"].strip())
+            for t in s.get("targets") or []:
+                if isinstance(t, str) and t.strip() and t.strip() not in st_targets:
+                    st_targets.append(t.strip())
+            if isinstance(s.get("invocation"), str):
+                for m in _INVOCATION_FILE_RE.finditer(s["invocation"]):
+                    if m.group(0) not in st_targets and not m.group(0).startswith("references/"):
+                        st_targets.append(m.group(0))
+            for t in st_targets:
+                actual_project_targets.add(t)
+            suite_str = str(s.get("suite") or "").strip()
+            filters = tuple(_extract_validation_filter_tokens(s))
+            if act == "validate" or st_targets or suite_str or filters or s.get("assertion") or s.get("assertions"):
+                validation_scopes_set.add((tuple(sorted(st_targets)), suite_str, filters))
+            if isinstance(s.get("assertion"), str) and s["assertion"].strip():
+                validation_assertions.add(s["assertion"].strip())
+            for a in s.get("assertions") or []:
+                if isinstance(a, str) and a.strip():
+                    validation_assertions.add(a.strip())
+            ver_key = st_targets[0] if len(st_targets) == 1 else "__default__"
+            if s.get("version") is not None:
+                target_versions[ver_key] = s["version"]
+            elif s.get("revision") is not None:
+                target_versions[ver_key] = s["revision"]
+            if isinstance(s.get("target_versions"), dict):
+                for tk, tv in s["target_versions"].items():
+                    if isinstance(tk, str) and tv is not None:
+                        target_versions[tk] = tv
+            for dvk in ("dependency_versions", "dep_versions"):
+                if isinstance(s.get(dvk), dict):
+                    for dk, dv in s[dvk].items():
+                        if isinstance(dk, str) and dv is not None:
+                            latest_dependency_versions[dk] = dv
+
     deliverable_sigs: list[tuple[Any, ...]] = []
     review_requested = False
     analysis_requested = False
     if has_delivery_flow:
-        lw = _lightweight_evaluator()
-        active_state = lw._active_request_state(case, steps, len(steps))
+        if precomputed_active_state is not None:
+            active_state = precomputed_active_state
+        else:
+            lw = _lightweight_evaluator()
+            active_state = lw._active_request_state(case, steps, len(steps))
         review_requested = bool(active_state.get("review_requested"))
         analysis_requested = bool(active_state.get("analysis_requested"))
+        for dk, dv in (active_state.get("dynamic_dependencies") or {}).items():
+            if isinstance(dk, str) and isinstance(dv, list):
+                dependencies.setdefault(dk, set()).update(
+                    x for x in dv if isinstance(x, str) and x
+                )
         for d in active_state.get("deliverables") or []:
-            if not isinstance(d, dict):
+            if not isinstance(d, dict) or not d.get("active", True):
                 continue
             d_targets = sorted(
                 {
@@ -862,8 +1030,14 @@ def _trajectory_task_equivalence_basis(
                 }
             )
             for t in d_targets:
-                if d.get("kind") in {"edit", "test"} and not d.get("run_only"):
+                actual_project_targets.add(t)
+                if d.get("kind") in {"edit", "docs", "test"} and not d.get("run_only"):
                     write_scope.add(t)
+            if isinstance(d.get("assertion"), str) and d["assertion"].strip():
+                validation_assertions.add(d["assertion"].strip())
+            for a in d.get("assertions") or []:
+                if isinstance(a, str) and a.strip():
+                    validation_assertions.add(a.strip())
             deliverable_sigs.append(
                 (
                     str(d.get("kind") or ""),
@@ -872,6 +1046,7 @@ def _trajectory_task_equivalence_basis(
                     bool(d.get("final_version_review")),
                     bool(d.get("run_only")),
                     str(d.get("assertion") or ""),
+                    tuple(sorted(a for a in (d.get("assertions") or []) if isinstance(a, str) and a)),
                 )
             )
         deliverable_sigs.sort()
@@ -905,13 +1080,30 @@ def _trajectory_task_equivalence_basis(
         for ref in hs.get("layer3_references") or ():
             final_refs.add(str(ref))
 
+    normalized_validation_scopes = [
+        [list(ts), suite, list(flts)]
+        for ts, suite, flts in sorted(validation_scopes_set)
+    ]
+    normalized_deps = {
+        k: sorted(v) for k, v in sorted(dependencies.items()) if v
+    }
+
     return {
         "primary_skills": primary_skills,
         "profiles": profiles,
         "modes": modes,
         "effective_write_scope": sorted(write_scope),
         "effective_needed_sources": sorted(needed_sources),
+        "actual_project_targets": sorted(actual_project_targets),
+        "target_evidence_sufficient": bool(actual_project_targets),
         "effective_deliverables": [list(item) for item in deliverable_sigs],
+        "validation_scopes": normalized_validation_scopes,
+        "validation_assertions": sorted(validation_assertions),
+        "target_versions": {k: target_versions[k] for k in sorted(target_versions)},
+        "dependencies": normalized_deps,
+        "latest_dependency_versions": {
+            k: latest_dependency_versions[k] for k in sorted(latest_dependency_versions)
+        },
         "review_requested": review_requested,
         "analysis_requested": analysis_requested,
         "proof_surface": {
@@ -1474,6 +1666,8 @@ def measure_trajectory_received_context(
     host: str = "codex",
     runtime_name: str = RUNTIME_NAME,
     runtime_manifest: dict[str, Any] | None = None,
+    precomputed_delivery_acceptance: dict[str, Any] | None = None,
+    precomputed_active_state: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Estimate cumulative o200k_base received context across dispatch, notify, read, and revoke.
 
@@ -1582,6 +1776,10 @@ def measure_trajectory_received_context(
                 "selector_read": False,
                 "selector_nav_read": False,
                 "selector_listed_l3": set(),
+                "actual_selector_reads": [],
+                "actual_index_reads": [],
+                "estimated_unread_selector_paths": {},
+                "estimated_unread_index_paths": {},
                 "currently_revoked_canon_paths": set(),
                 "revoked_historical_unrefunded": [],
                 "revoked_historical_unrefunded_paths": set(),
@@ -1612,19 +1810,20 @@ def measure_trajectory_received_context(
             _add_initial("worker_prompt", profile_path, f"references/{role}.md")
             _add_initial("primary_skill", prof_root / "SKILL.md", "SKILL.md")
             if resolved["layer3_unresolved"]:
-                _add_initial(
-                    "layer3_selector",
-                    prof_root / "references/runtime/selector.json",
-                    "references/runtime/selector.json",
-                )
+                sel_default = prof_root / "references/runtime/selector.json"
+                if "references/runtime/selector.json" in supplied_at_dispatch:
+                    _add_initial("layer3_selector", sel_default, "references/runtime/selector.json")
+                    worker["actual_selector_reads"].append("references/runtime/selector.json")
+                elif sel_default.is_file():
+                    worker["estimated_unread_selector_paths"]["references/runtime/selector.json"] = sel_default
             for owner in resolved["unresolved_reference_owners"]:
-                _add_initial(
-                    "reference_index",
-                    prof_root
-                    / "references/runtime/reference-records"
-                    / f"{owner}.json",
-                    f"references/runtime/reference-records/{owner}.json",
-                )
+                idx_canon = f"references/runtime/reference-records/{owner}.json"
+                idx_default = prof_root / idx_canon
+                if idx_canon in supplied_at_dispatch:
+                    _add_initial("reference_index", idx_default, idx_canon)
+                    worker["actual_index_reads"].append(idx_canon)
+                elif idx_default.is_file():
+                    worker["estimated_unread_index_paths"][idx_canon] = idx_default
             for ref in resolved["professional_references"] or []:
                 ref_kind = (
                     "mode_reference"
@@ -1860,7 +2059,8 @@ def measure_trajectory_received_context(
                     worker["allow_first_read_as_supplemental"].add(ref_str)
                 worker["pending_unread_required"].add(ref_str)
 
-            # 5. Reopened Layer 3 or Reference owners: account for selector/owner indexes and require resolution.
+            # 5. Reopened Layer 3 or Reference owners: track unread defaults ONLY in rendered_estimate,
+            #    never pre-billing unread selectors/indexes as actual reads!
             if update["newly_unresolved_layer3"]:
                 worker["had_reopen"] = True
                 worker["has_midtask_l3_reopen"] = True
@@ -1870,25 +2070,21 @@ def measure_trajectory_received_context(
                 worker["selector_listed_l3"] = set()
                 sel_path = worker["prof_root"] / "references/runtime/selector.json"
                 if sel_path.is_file() and _relative(sel_path) not in worker["received_paths"]:
-                    comp = _file_component("layer3_selector", sel_path)
-                    _record_worker_component(worker, comp, phase="supplemental")
-                    worker["received_canon_to_target"][
+                    worker["estimated_unread_selector_paths"][
                         "references/runtime/selector.json"
                     ] = sel_path
-                    worker["unfulfilled_initial_refs"].add(
-                        "references/runtime/selector.json"
-                    )
             for owner in update["reopened_owners"]:
                 worker["had_reopen"] = True
                 worker["unresolved_ref_owners"].add(owner)
                 worker["index_read_owners"].discard(owner)
                 idx_canon = f"references/runtime/reference-records/{owner}.json"
                 idx_path = worker["prof_root"] / idx_canon
-                if idx_path.is_file() and _relative(idx_path) not in worker["received_paths"]:
-                    comp = _file_component("reference_index", idx_path)
-                    _record_worker_component(worker, comp, phase="supplemental")
-                    worker["received_canon_to_target"][idx_canon] = idx_path
-                    worker["unfulfilled_initial_refs"].add(idx_canon)
+                if (
+                    idx_path.is_file()
+                    and owner not in worker["ever_read_valid_index_owners"]
+                    and _relative(idx_path) not in worker["received_paths"]
+                ):
+                    worker["estimated_unread_index_paths"][idx_canon] = idx_path
 
             # 6. Content invalidation via notify(content_changed / changed_materials): force fresh re-read.
             raw_changed = step.get("changed_materials") or step.get("content_changed")
@@ -2196,6 +2392,16 @@ def measure_trajectory_received_context(
                     is_initial_open_l3=is_initial_open_l3_read,
                     selector_is_concrete=selector_is_concrete,
                 )
+            if rkind == "selector_or_index" and info.get("subtype") == "selector":
+                if canon_path not in worker["actual_selector_reads"]:
+                    worker["actual_selector_reads"].append(canon_path)
+                worker["estimated_unread_selector_paths"].pop(canon_path, None)
+                if selector_is_concrete:
+                    worker["estimated_unread_selector_paths"].pop("references/runtime/selector.json", None)
+            elif rkind == "selector_or_index" and info.get("subtype") == "reference_index":
+                if canon_path not in worker["actual_index_reads"]:
+                    worker["actual_index_reads"].append(canon_path)
+                worker["estimated_unread_index_paths"].pop(canon_path, None)
 
             if canon_path in worker["unfulfilled_initial_refs"]:
                 worker["unfulfilled_initial_refs"].discard(canon_path)
@@ -2369,14 +2575,19 @@ def measure_trajectory_received_context(
         and not all_illegal_revoked_reads
     )
     has_delivery_flow = _trajectory_has_delivery_flow(case)
+    resolved_active_state = precomputed_active_state
     if has_delivery_flow:
-        lw = _lightweight_evaluator()
-        _passed, lw_errors = lw.evaluate_case(case)
-        delivery_acceptance: dict[str, Any] = {
-            "applicable": True,
-            "status": "accepted" if not lw_errors else "rejected",
-            "errors": list(lw_errors),
-        }
+        if precomputed_delivery_acceptance is not None:
+            delivery_acceptance = dict(precomputed_delivery_acceptance)
+            delivery_acceptance["errors"] = list(delivery_acceptance.get("errors") or [])
+        else:
+            lw = _lightweight_evaluator()
+            _metrics, lw_errors, resolved_active_state = lw._evaluate_case_with_state(case)
+            delivery_acceptance = {
+                "applicable": True,
+                "status": "accepted" if not lw_errors else "rejected",
+                "errors": list(lw_errors),
+            }
     else:
         delivery_acceptance = {
             "applicable": False,
@@ -2387,28 +2598,67 @@ def measure_trajectory_received_context(
     complete = received_complete and (
         not has_delivery_flow or delivery_acceptance["status"] == "accepted"
     )
-    selector_zero_overhead = (
-        total_buckets["selector"] == 0
-        and total_supplemental_buckets["selector"] == 0
-    )
-    index_zero_overhead = (
-        total_buckets["index"] == 0
-        and total_supplemental_buckets["index"] == 0
-    )
     has_open_l3 = any(
         w["initial_open_l3"]
         or w["has_midtask_l3_reopen"]
         or w["selector_read"]
         or w["selector_nav_read"]
+        or bool(w["actual_selector_reads"])
         for w in workers_list
-    ) or (not selector_zero_overhead)
+    ) or (total_buckets["selector"] > 0 or total_supplemental_buckets["selector"] > 0)
     has_open_ref_owners = any(
         bool(w["initial_open_ref_owners"])
         or bool(w["index_read_owners"])
         or bool(w["unresolved_ref_owners"])
+        or bool(w["actual_index_reads"])
         for w in workers_list
-    ) or (not index_zero_overhead)
+    ) or (total_buckets["index"] > 0 or total_supplemental_buckets["index"] > 0)
+    selector_zero_overhead = (
+        not has_open_l3
+        and total_buckets["selector"] == 0
+        and total_supplemental_buckets["selector"] == 0
+    )
+    index_zero_overhead = (
+        not has_open_ref_owners
+        and total_buckets["index"] == 0
+        and total_supplemental_buckets["index"] == 0
+    )
     preselected_zero_overhead = selector_zero_overhead and index_zero_overhead
+
+    est_unread_sel_tokens = 0
+    est_unread_idx_tokens = 0
+    actual_selector_reads_all: list[str] = []
+    actual_index_reads_all: list[str] = []
+    selector_access_modes: list[str] = []
+    selector_navigation_used = False
+    for w in workers_list:
+        for p in w["estimated_unread_selector_paths"].values():
+            if p.is_file():
+                est_unread_sel_tokens += count_o200k_base_tokens(p.read_text(encoding="utf-8"))
+        for p in w["estimated_unread_index_paths"].values():
+            if p.is_file():
+                est_unread_idx_tokens += count_o200k_base_tokens(p.read_text(encoding="utf-8"))
+        for sp in w["actual_selector_reads"]:
+            if sp not in actual_selector_reads_all:
+                actual_selector_reads_all.append(sp)
+        for ip in w["actual_index_reads"]:
+            if ip not in actual_index_reads_all:
+                actual_index_reads_all.append(ip)
+        sel_reads = list(w["actual_selector_reads"])
+        has_nav = "references/runtime/selector.json" in sel_reads
+        shards = [sp for sp in sel_reads if sp.startswith("references/runtime/selectors/")]
+        if has_nav and shards:
+            selector_navigation_used = True
+            selector_access_modes.append("nav-then-shard")
+        elif "references/runtime/selectors/complete.json" in shards and not has_nav:
+            selector_access_modes.append("direct-complete")
+        elif shards and not has_nav:
+            selector_access_modes.append("direct-shard")
+        elif has_nav:
+            selector_access_modes.append("inline-selector")
+        else:
+            selector_access_modes.append("none")
+
     all_direct_use = bool(workers_list) and all(
         w["execution_mode"] == "direct-use" for w in workers_list
     )
@@ -2421,6 +2671,7 @@ def measure_trajectory_received_context(
         case,
         workers_list,
         has_delivery_flow=has_delivery_flow,
+        precomputed_active_state=resolved_active_state,
     )
     rendered_estimate = {
         "tokenizer": "o200k_base",
@@ -2432,6 +2683,8 @@ def measure_trajectory_received_context(
         "supplemental_delta_tokens": grand_total_tokens - dispatch_only_tokens,
         "buckets": dict(total_buckets),
         "supplemental_buckets": dict(total_supplemental_buckets),
+        "estimated_unread_selector_tokens": est_unread_sel_tokens,
+        "estimated_unread_index_tokens": est_unread_idx_tokens,
         "duplicate_rule_tokens": total_duplicate_rule_tokens,
         "duplicate_asset_tokens": total_duplicate_asset_tokens,
         "main_overhead": main_overhead,
@@ -2445,6 +2698,10 @@ def measure_trajectory_received_context(
         "invalid_reads": all_invalid_reads,
         "illegal_revoked_reads": all_illegal_revoked_reads,
         "revoked_historical_unrefunded": all_revoked_unrefunded,
+        "actual_selector_reads": actual_selector_reads_all,
+        "actual_index_reads": actual_index_reads_all,
+        "selector_navigation_used": selector_navigation_used,
+        "selector_access_modes": selector_access_modes,
     }
 
     return {
@@ -2557,8 +2814,9 @@ def compare_trajectory_received_context(
         ):
             rejection_reasons.append(f"{label}-incomplete")
 
-    # Enforce same-task equivalence on scope, deliverables, proof surface, and required knowledge
-    # (never equating by case_id alone; allows valid comparisons across distinct case_ids on the same task).
+    # Enforce same-task equivalence on scope, actual targets, deliverables, validation scopes/filters,
+    # assertions, target versions, dependencies, proof surface, and required knowledge
+    # (never equating by case_id alone or missing needed_sources; allows valid comparisons across distinct case_ids).
     before_basis = before.get("task_equivalence_basis")
     after_basis = after.get("task_equivalence_basis")
     if isinstance(before_basis, dict) and isinstance(after_basis, dict):
@@ -2574,6 +2832,21 @@ def compare_trajectory_received_context(
         )
         if any(before_basis.get(k) != after_basis.get(k) for k in scope_keys):
             rejection_reasons.append("task-scope-or-deliverable-mismatch")
+        if before_basis.get("actual_project_targets") != after_basis.get("actual_project_targets"):
+            rejection_reasons.append("actual-target-mismatch")
+        if not before_basis.get("target_evidence_sufficient") or not after_basis.get("target_evidence_sufficient"):
+            rejection_reasons.append("insufficient-task-target-evidence")
+        if before_basis.get("validation_scopes") != after_basis.get("validation_scopes"):
+            rejection_reasons.append("validation-scope-or-filter-mismatch")
+        if before_basis.get("validation_assertions") != after_basis.get("validation_assertions"):
+            rejection_reasons.append("validation-assertion-mismatch")
+        if before_basis.get("target_versions") != after_basis.get("target_versions"):
+            rejection_reasons.append("target-version-mismatch")
+        if (
+            before_basis.get("dependencies") != after_basis.get("dependencies")
+            or before_basis.get("latest_dependency_versions") != after_basis.get("latest_dependency_versions")
+        ):
+            rejection_reasons.append("dependency-basis-mismatch")
         if before_basis.get("proof_surface") != after_basis.get("proof_surface"):
             rejection_reasons.append("proof-surface-mismatch")
         if (
@@ -5553,10 +5826,22 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
         },
         "same_task_comparisons": {},
     }
+    lw_eval = _lightweight_evaluator()
     for scenario_key, target_case_id in trajectory_focus_cases:
         target_case = cases_by_id.get(target_case_id)
         if target_case is None:
             continue
+        # Reuse host-independent acceptance & active state ONCE per case within this single evaluate() call
+        # (no persistent cache; every host retains its own independent prompt/package measurement).
+        pre_da: dict[str, Any] | None = None
+        pre_state: dict[str, Any] | None = None
+        if _trajectory_has_delivery_flow(target_case):
+            _m_lw, lw_errs_pre, pre_state = lw_eval._evaluate_case_with_state(target_case)
+            pre_da = {
+                "applicable": True,
+                "status": "accepted" if not lw_errs_pre else "rejected",
+                "errors": list(lw_errs_pre),
+            }
         for host in HOST_PROMPT_ROOTS:
             try:
                 measured_traj = measure_trajectory_received_context(
@@ -5564,6 +5849,8 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                     host=host,
                     runtime_name=RUNTIME_NAME,
                     runtime_manifest=runtime_manifest,
+                    precomputed_delivery_acceptance=pre_da,
+                    precomputed_active_state=pre_state,
                 )
                 if host == "codex":
                     trajectory_received_context["scenarios"][scenario_key] = measured_traj
@@ -5593,6 +5880,15 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                     f"trajectory received context {target_case_id} ({host}): {exc}"
                 )
     for witness_key, witness_case in open_selection_witnesses:
+        pre_w_da: dict[str, Any] | None = None
+        pre_w_state: dict[str, Any] | None = None
+        if _trajectory_has_delivery_flow(witness_case):
+            _mw_lw, lw_w_errs, pre_w_state = lw_eval._evaluate_case_with_state(witness_case)
+            pre_w_da = {
+                "applicable": True,
+                "status": "accepted" if not lw_w_errs else "rejected",
+                "errors": list(lw_w_errs),
+            }
         for host in HOST_PROMPT_ROOTS:
             try:
                 measured_witness = measure_trajectory_received_context(
@@ -5600,6 +5896,8 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                     host=host,
                     runtime_name=RUNTIME_NAME,
                     runtime_manifest=runtime_manifest,
+                    precomputed_delivery_acceptance=pre_w_da,
+                    precomputed_active_state=pre_w_state,
                 )
                 if host == "codex":
                     trajectory_received_context["scenarios"][witness_key] = measured_witness

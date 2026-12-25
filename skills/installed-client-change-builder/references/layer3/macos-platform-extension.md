@@ -27,4 +27,3 @@ Professional remains owner; this root never selects route or review owner.
 - Stop on an unresolved target, owner, boundary, accepted decision, or carrier.
 - Stop when required artifact or hardware evidence is unavailable.
 - Return release authorization to its owner.
-

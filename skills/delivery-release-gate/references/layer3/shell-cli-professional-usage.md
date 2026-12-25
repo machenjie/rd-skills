@@ -25,4 +25,3 @@ Protect shell-language execution, failure propagation, argument boundaries, secr
 
 - Escalate production/release, elevated privilege, destructive resources, secret-bearing commands, or attacker-controlled evaluation when authority, rollback, or safer language/tooling is unresolved.
 - Route unresolved non-trivial command grammar, help, configuration precedence, output compatibility, and exit semantics to `cli-daemon-interface-design`.
-

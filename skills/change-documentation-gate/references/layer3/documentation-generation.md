@@ -25,4 +25,3 @@ Support source-grounded documentation work with an explicit role boundary.
 ## Stop Conditions
 
 Return unresolved contract, security/privacy, compliance-authority, migration, production, incident, release, or recovery judgments to Main for the relevant owner. A documentation topic alone does not require another gate. Stop for exposed secrets, source conflicts, unvalidated generation, or ownerless release documentation.
-

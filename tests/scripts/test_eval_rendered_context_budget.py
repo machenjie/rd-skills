@@ -8182,7 +8182,11 @@ class RenderedContextBudgetTests(unittest.TestCase):
             }
         )
         self.assertFalse(dm_reopen_unread["complete"])
-        self.assertGreater(dm_reopen_unread["supplemental_buckets"]["index"], 0)
+        # Default unread index estimate must NOT be billed as an actual read!
+        self.assertEqual(0, dm_reopen_unread["supplemental_buckets"]["index"])
+        self.assertGreater(
+            dm_reopen_unread["rendered_estimate"]["estimated_unread_index_tokens"], 0
+        )
         self.assertEqual(
             [{"worker": "worker", "kind": "reference_owner", "owner": "release-rollback"}],
             dm_reopen_unread["unresolved_selections"],
@@ -8219,7 +8223,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         self.assertTrue(dm_reopen_read["complete"])
         self.assertEqual(0, dm_reopen_read["buckets"]["duplicates"])
         self.assertEqual(
-            dm_reopen_unread["supplemental_buckets"]["index"],
+            dm_reopen_unread["rendered_estimate"]["estimated_unread_index_tokens"],
             dm_reopen_read["supplemental_buckets"]["index"],
         )
         self.assertGreater(dm_reopen_read["supplemental_buckets"]["body"], 0)
@@ -8393,7 +8397,11 @@ class RenderedContextBudgetTests(unittest.TestCase):
             }
         )
         self.assertFalse(add_on_empty["complete"])
-        self.assertGreater(add_on_empty["supplemental_buckets"]["index"], 0)
+        # Unread reopened index estimate stays in rendered_estimate, not billed as an actual read!
+        self.assertEqual(0, add_on_empty["supplemental_buckets"]["index"])
+        self.assertGreater(
+            add_on_empty["rendered_estimate"]["estimated_unread_index_tokens"], 0
+        )
         self.assertEqual(
             [{"worker": "w", "kind": "reference_owner", "owner": "release-rollback"}],
             add_on_empty["unresolved_selections"],
@@ -9135,6 +9143,174 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 self.assertGreater(cmp_dedup["validated_savings_tokens"], 0)
                 self.assertEqual(m_before["buckets"]["duplicates"], cmp_dedup["validated_savings_tokens"])
                 self.assertEqual(0, cmp_dedup["main_overhead_delta_tokens"])
+
+    def test_section4_equivalence_direct_complete_rollback_reuse_and_call_counts(self) -> None:
+        """Section 4 regressions: retry vs invoice (no needed_sources), full vs -k smoke, direct complete.json vs nav-first, rollback index reuse, 20-read dev call counts, and 4-host reuse parity."""
+        import deterministic_route_oracle as dro
+        lw = EVAL._lightweight_evaluator()
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        cases_by_id = {c["id"]: c for c in document["cases"]}
+
+        # 1. Retry diagnosis vs Invoice error (both omitting needed_sources): actual-target-mismatch & insufficient target evidence!
+        diag_retry = {
+            "id": "sec4-diag-retry",
+            "user_request": "Diagnose retry timeout error in src/retry.py without editing.",
+            "steps": [
+                {"action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                 "layer3_skills": ["failure-diagnosis"], "professional_references": ["references/diagnosis-only.md"],
+                 "layer3_references_by_owner": {"failure-diagnosis": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
+                 "mode": "diagnosis-only", "goal": "Diagnose retry timeout.", "reason": "User asked."},
+                {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "src/retry.py", "current": True},
+                {"action": "answer", "agent_id": "a", "evidence": "Retry backoff overflow in src/retry.py."},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        diag_invoice = copy.deepcopy(diag_retry)
+        diag_invoice["id"] = "sec4-diag-invoice"
+        diag_invoice["user_request"] = "Diagnose invoice tax error in src/invoice.py without editing."
+        diag_invoice["steps"][0]["goal"] = "Diagnose invoice tax error."
+        diag_invoice["steps"][4]["path"] = "src/invoice.py"
+        diag_invoice["steps"][5]["evidence"] = "Invoice tax bug in src/invoice.py."
+        cmp_ri = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(diag_retry),
+            EVAL.measure_trajectory_received_context(diag_invoice),
+            task_id="fake-same-diag",
+        )
+        self.assertFalse(cmp_ri["comparable"])
+        self.assertIsNone(cmp_ri["validated_savings_tokens"])
+        self.assertEqual(["actual-target-mismatch"], cmp_ri["rejection_reasons"])
+
+        no_target_a = copy.deepcopy(diag_retry)
+        no_target_a["user_request"] = "Diagnose retry error."
+        no_target_a["steps"] = [s for s in no_target_a["steps"] if s.get("path") != "src/retry.py"]
+        no_target_b = copy.deepcopy(no_target_a)
+        no_target_b["id"] = "sec4-no-target-b"
+        m_nta = EVAL.measure_trajectory_received_context(no_target_a)
+        m_ntb = EVAL.measure_trajectory_received_context(no_target_b)
+        self.assertGreater(m_nta["total_tokens"], 0)
+        cmp_nt = EVAL.compare_trajectory_received_context(m_nta, m_ntb, task_id="no-target-evidence")
+        self.assertFalse(cmp_nt["comparable"])
+        self.assertIsNone(cmp_nt["validated_savings_tokens"])
+        self.assertIn("insufficient-task-target-evidence", cmp_nt["rejection_reasons"])
+
+        # 2. Full suite vs -k smoke MUST fail validation-scope-or-filter-mismatch.
+        full_suite = {
+            "id": "sec4-run-full",
+            "user_request": "Run the retry tests only.",
+            "deliverables": [{"id": "r", "kind": "run", "target": "tests/test_retry.py", "owner_skill": "quality-test-gate", "assertion": "all pass"}],
+            "steps": [
+                {"action": "dispatch", "agent_id": "t", "profile": "task-agent", "primary_skill": "quality-test-gate",
+                 "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation",
+                 "goal": "Run full retry suite.", "write_scope": [], "validation": "pytest tests/test_retry.py"},
+                {"action": "execute", "agent_id": "t", "target": "tests/test_retry.py", "invocation": "pytest tests/test_retry.py",
+                 "read_only": True, "result": "pass", "assertion": "all pass", "output": "12 passed"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        smoke_suite = copy.deepcopy(full_suite)
+        smoke_suite["id"] = "sec4-run-smoke"
+        smoke_suite["steps"][1]["invocation"] = "pytest tests/test_retry.py -k smoke"
+        smoke_suite["steps"][1]["output"] = "2 passed"
+        cmp_fs = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(full_suite),
+            EVAL.measure_trajectory_received_context(smoke_suite),
+            task_id="retry-suite",
+        )
+        self.assertFalse(cmp_fs["comparable"])
+        self.assertIsNone(cmp_fs["validated_savings_tokens"])
+        self.assertEqual(["validation-scope-or-filter-mismatch"], cmp_fs["rejection_reasons"])
+
+        # 3. Direct selectors/complete.json vs nav-first (selector.json -> complete.json) metered separately; unread default never billed as actual read.
+        open_steps = [
+            {"action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+             "mode": "diagnosis-only", "professional_references": ["references/diagnosis-only.md"],
+             "goal": "Diagnose concurrent writes in src/tx_store.py."},
+            {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "a", "path": "references/runtime/selectors/complete.json", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/failure-diagnosis.json", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
+        ]
+        m_direct = EVAL.measure_trajectory_received_context({"id": "sec4-direct-complete", "needed_sources": ["src/tx_store.py"], "steps": copy.deepcopy(open_steps)})
+        nav_steps = copy.deepcopy(open_steps)
+        nav_steps.insert(2, {"action": "read", "agent_id": "a", "path": "references/runtime/selector.json", "current": True, "from_package": True})
+        m_nav = EVAL.measure_trajectory_received_context({"id": "sec4-nav-complete", "needed_sources": ["src/tx_store.py"], "steps": nav_steps})
+        self.assertTrue(m_direct["complete"] and m_nav["complete"])
+        self.assertLess(m_direct["buckets"]["selector"], m_nav["buckets"]["selector"])
+        self.assertFalse(m_direct["received_evidence"]["selector_navigation_used"])
+        self.assertTrue(m_nav["received_evidence"]["selector_navigation_used"])
+        self.assertEqual(["direct-complete"], m_direct["received_evidence"]["selector_access_modes"])
+        self.assertEqual(["nav-then-shard"], m_nav["received_evidence"]["selector_access_modes"])
+
+        # 4. Positive rollback index reuse comparison across distinct case_ids yields validated savings > 0!
+        dm_base = copy.deepcopy(cases_by_id["data-migration"])
+        dm_base["steps"][0]["layer3_references_by_owner"]["release-rollback"] = None
+        ed_i = next(i for i, s in enumerate(dm_base["steps"]) if s.get("action") == "edit")
+        dm_reuse = copy.deepcopy(dm_base)
+        dm_reuse["id"] = "sec4-dm-rollback-index-reuse"
+        dm_reuse["steps"][ed_i:ed_i] = [
+            {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/release-rollback.json", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "worker", "path": "references/layer3/release-rollback/references/benchmarks-and-patterns.md", "current": True, "from_package": True},
+            {"action": "notify", "agent_id": "worker", "request": "Reopen release-rollback for proof.", "layer3_references_by_owner": {"release-rollback": None}},
+            {"action": "read", "agent_id": "worker", "path": "references/layer3/release-rollback/references/evidence-patterns.md", "current": True, "from_package": True},
+        ]
+        dm_reread = copy.deepcopy(dm_reuse)
+        dm_reread["id"] = "sec4-dm-rollback-index-reread"
+        dm_reread["steps"].insert(ed_i + 3, {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/release-rollback.json", "current": True, "from_package": True})
+        cmp_rb = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(dm_reread),
+            EVAL.measure_trajectory_received_context(dm_reuse),
+            task_id="data-migration-rollback-reopen",
+        )
+        self.assertTrue(cmp_rb["comparable"])
+        self.assertTrue(cmp_rb["savings_claim_allowed"])
+        self.assertGreater(cmp_rb["validated_savings_tokens"], 0)
+
+        # 5. 1 user-update + 20 non-intent reads: dev call counts stay O(updates), not O(reads), and 4-host reuse is exact!
+        steps_20 = [
+            {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "backend-change-builder",
+             "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation",
+             "goal": "Fix src/retry.py.", "write_scope": ["src/retry.py"], "validation": "pytest"},
+            {"action": "read", "agent_id": "w", "path": "src/retry.py", "current": True},
+            {"action": "user-update", "update_kind": "append", "request": "Also update docs/retry.md."},
+            *[{"action": "read", "agent_id": "w", "path": f"src/h_{i}.py", "current": True} for i in range(20)],
+            {"action": "edit", "agent_id": "w", "path": "src/retry.py"},
+            {"action": "validate", "agent_id": "w", "target": "src/retry.py", "result": "pass", "output": "1 passed"},
+            {"action": "dispatch", "agent_id": "dw", "profile": "task-agent", "primary_skill": "change-documentation-gate",
+             "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation",
+             "goal": "Update docs/retry.md.", "write_scope": ["docs/retry.md"], "validation": "doc check"},
+            {"action": "read", "agent_id": "dw", "path": "src/retry.py", "current": True},
+            {"action": "read", "agent_id": "dw", "path": "docs/retry.md", "current": True},
+            {"action": "edit", "agent_id": "dw", "path": "docs/retry.md"},
+            {"action": "validate", "agent_id": "dw", "target": "docs/retry.md", "result": "pass", "output": "ok"},
+            {"action": "complete", "status": "complete"},
+        ]
+        case_20 = {"id": "sec4-20-reads", "user_request": "Fix src/retry.py.", "needed_sources": ["src/retry.py"],
+                   "deliverables": [{"id": "f", "kind": "edit", "target": "src/retry.py"}], "steps": steps_20}
+        call_counts = {"active_state": 0, "route_impl": 0}
+        orig_ars, orig_ri = lw._active_request_state, dro._route_impl
+        with (
+            mock.patch.object(lw, "_active_request_state", side_effect=lambda *a, **kw: (call_counts.__setitem__("active_state", call_counts["active_state"] + 1), orig_ars(*a, **kw))[1]),
+            mock.patch.object(dro, "_route_impl", side_effect=lambda *a, **kw: (call_counts.__setitem__("route_impl", call_counts["route_impl"] + 1), orig_ri(*a, **kw))[1]),
+        ):
+            _, errs_20 = lw.evaluate_case(case_20)
+        self.assertEqual([], errs_20)
+        self.assertEqual(0, call_counts["active_state"])
+        self.assertEqual(1, call_counts["route_impl"])
+
+        # Host-independent reuse produces byte-equal per-host results across all 4 hosts.
+        _m, lw_errs, pre_st = lw._evaluate_case_with_state(case_20)
+        pre_da = {"applicable": True, "status": "accepted" if not lw_errs else "rejected", "errors": list(lw_errs)}
+        for host in EVAL.HOST_PROMPT_ROOTS:
+            m_direct_host = EVAL.measure_trajectory_received_context(case_20, host=host)
+            m_reused_host = EVAL.measure_trajectory_received_context(
+                case_20, host=host, precomputed_delivery_acceptance=pre_da, precomputed_active_state=pre_st
+            )
+            self.assertEqual(m_direct_host, m_reused_host)
 
 
 if __name__ == "__main__":

@@ -29,4 +29,3 @@ Discover minimum pre-plan context: source of truth, candidate owner, change surf
 - Return through Main to `security-privacy-gate` if source reveals an unresolved trust boundary, sensitive-data flow, or privacy risk.
 - Return through Main to `delivery-release-gate` for unresolved release, exposure, migration, or rollback decisions; retain local build/install ownership otherwise.
 - Block planning when the runtime source of truth cannot be located.
-

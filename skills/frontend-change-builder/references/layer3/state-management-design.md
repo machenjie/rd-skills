@@ -19,4 +19,3 @@ Own state authority, identity, scope, transitions, persistence, cleanup, and evi
 ## Stop Conditions
 
 Stop on ambiguous authority, cross-identity state, unowned persistence, or unverified cleanup.
-

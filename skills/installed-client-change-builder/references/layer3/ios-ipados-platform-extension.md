@@ -27,4 +27,3 @@ remains owner; this root never selects a new route or review owner.
 - Stop on an unresolved target, owner, boundary, accepted decision, or carrier.
 - Stop when required archive or device evidence is unavailable.
 - Return release authorization to its owner.
-

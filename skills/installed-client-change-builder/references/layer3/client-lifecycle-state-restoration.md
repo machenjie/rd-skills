@@ -19,4 +19,3 @@ Own shared lifecycle and restoration boundaries; exclude platform callbacks, sto
 ## Stop Conditions
 
 Stop on unknown snapshot authority, identity, compatibility, or effect status.
-

@@ -1836,7 +1836,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
             {'action': 'read', 'agent_id': 'test-worker', 'path': 'references/layer3/unit-testing.md', 'current': True, 'from_package': True},
             {'action': 'read', 'agent_id': 'test-worker', 'path': 'src/owner.py', 'current': True},
             {'action': 'read', 'agent_id': 'test-worker', 'path': 'tests/test_owner.py', 'current': True},
-            {'action': 'edit', 'agent_id': 'test-worker', 'path': 'tests/test_integration_owner.py'},
+            {'action': 'edit', 'agent_id': 'test-worker', 'path': 'tests/test_integration_owner.py', 'added_tests': ['test_empty_result_returns_empty_list']},
             {'action': 'validate', 'target': 'tests/test_integration_owner.py', 'result': 'pass', 'assertion': 'independent test passes', 'output': '1 passed'},
             {'action': 'complete', 'status': 'complete'},
         ])
@@ -3440,7 +3440,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                 _task_dispatch(aid='w2', primary='quality-test-gate', ws=['tests/test_a.py']),
                 {'action': 'read', 'agent_id': 'w2', 'path': 'src/a.py', 'current': True},
                 {'action': 'read', 'agent_id': 'w2', 'path': 'tests/test_a.py', 'current': True},
-                {'action': 'edit', 'agent_id': 'w2', 'path': 'tests/test_a.py'},
+                {'action': 'edit', 'agent_id': 'w2', 'path': 'tests/test_a.py', 'added_tests': ['test_a_behavior']},
                 # Unattributed validate for src/a.py must credit w1 (editor), not active w2!
                 {'action': 'validate', 'target': 'src/a.py', 'result': 'pass', 'assertion': 'a ok', 'output': 'ok'},
                 {'action': 'validate', 'agent_id': 'w2', 'target': 'tests/test_a.py', 'result': 'pass', 'assertion': 't ok', 'output': 'ok'},
@@ -4521,6 +4521,276 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
         c_with_risk = copy.deepcopy(integ_case)
         c_with_risk['steps'][val_idx]['output'] = str(c_with_risk['steps'][val_idx].get('output', '')) + '; residual risk: prod failover not exercised'
         self.assertEqual([], EVAL.evaluate_case(c_with_risk)[1])
+
+    def test_section1_dynamic_deliverables_targets_auth_and_section3_proofs(self):
+        """Targeted Section 1 & Section 3 regressions: pure runs, target bounds, withdrawal, conflicts, execution vs pass, and test coverage evidence."""
+        # 1a. Pure run clauses keep pure run with write_scope=[], forbid writes, and never trigger extra-agent-without-question.
+        for label, req in (
+            ('en-run-no-review', 'Run the retry tests only, do not review the changes.'),
+            ('en-run-no-write', 'Only run the retry tests. Do not write tests.'),
+            ('zh-run-no-review', '只重新跑一遍重试测试，不要做代码审查'),
+        ):
+            with self.subTest(pure_run=label):
+                case = {
+                    'id': f'sec1-pure-{label}',
+                    'user_request': req,
+                    'steps': [
+                        {'action': 'dispatch', 'agent_id': 't', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                         'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                         'goal': 'Run retry tests read-only.', 'write_scope': [], 'validation': 'pytest tests/test_retry.py'},
+                        {'action': 'execute', 'agent_id': 't', 'target': 'tests/test_retry.py', 'invocation': 'pytest tests/test_retry.py',
+                         'read_only': True, 'result': 'pass', 'output': '4 passed'},
+                        {'action': 'complete', 'status': 'complete'},
+                    ],
+                }
+                st = EVAL._active_request_state(case, case['steps'], len(case['steps']))
+                self.assertEqual([], EVAL.evaluate_case(case)[1])
+                self.assertEqual([], st['user_write_scope'])
+                self.assertTrue(any(d.get('run_only') is True for d in st['deliverables']))
+                # Attempting a write under write_scope=[] MUST fail!
+                bad_write = copy.deepcopy(case)
+                bad_write['steps'].insert(1, {'action': 'edit', 'agent_id': 't', 'path': 'tests/test_retry.py'})
+                errs_bw = EVAL.evaluate_case(bad_write)[1]
+                self.assertIn('write-outside-scope', errs_bw)
+
+        # 1b. Target binding & punctuation + subject-only non-write grant ("for src/billing.py without modifying production code").
+        for label, upd in (
+            ('with-period', {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_auth.py.'}),
+            ('no-period', {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_auth.py'}),
+            ('explicit-target', {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_auth.py.', 'target': 'tests/test_auth.py'}),
+        ):
+            with self.subTest(target_bound=label):
+                c_wrong = {
+                    'id': f'sec1-target-{label}',
+                    'user_request': 'Fix timeout retry handling in src/retry.py.',
+                    'needed_sources': ['src/retry.py'],
+                    'deliverables': [{'id': 'fix-retry', 'kind': 'edit', 'target': 'src/retry.py', 'assertion': 'bounded retries hold'}],
+                    'steps': [
+                        {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                         'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                         'goal': 'Fix src/retry.py.', 'write_scope': ['src/retry.py'], 'validation': 'pytest'},
+                        {'action': 'read', 'agent_id': 'w', 'path': 'src/retry.py', 'current': True},
+                        {'action': 'edit', 'agent_id': 'w', 'path': 'src/retry.py', 'version': 'v1'},
+                        {'action': 'validate', 'agent_id': 'w', 'target': 'src/retry.py', 'result': 'pass', 'assertion': 'bounded retries hold', 'output': '1 passed', 'version': 'v1'},
+                        upd,
+                        {'action': 'dispatch', 'agent_id': 'tw', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                         'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                         'goal': 'Wrongly edit tests/test_retry.py instead of tests/test_auth.py.', 'write_scope': ['tests/test_retry.py'], 'validation': 'pytest'},
+                        {'action': 'read', 'agent_id': 'tw', 'path': 'src/retry.py', 'current': True},
+                        {'action': 'edit', 'agent_id': 'tw', 'path': 'tests/test_retry.py', 'added_tests': ['test_wrong_target']},
+                        {'action': 'validate', 'agent_id': 'tw', 'target': 'tests/test_retry.py', 'result': 'pass', 'output': '1 passed'},
+                        {'action': 'complete', 'status': 'complete'},
+                    ],
+                }
+                st = EVAL._active_request_state(c_wrong, c_wrong['steps'], len(c_wrong['steps']))
+                test_ds = [d for d in st['deliverables'] if d.get('active') and d.get('kind') == 'test']
+                self.assertEqual(1, len(test_ds))
+                self.assertEqual(['tests/test_auth.py'], EVAL._step_targets(test_ds[0]))
+                self.assertIn('tests/test_auth.py', st['effective_deliverable_write_targets'])
+                self.assertNotIn('tests/test_retry.py', st['effective_deliverable_write_targets'])
+                errs = EVAL.evaluate_case(c_wrong)[1]
+                self.assertIn('write-outside-scope', errs)
+                self.assertIn('ignored-requested-deliverable', errs)
+
+        subj_case = {
+            'id': 'sec1-subject-only-no-write',
+            'user_request': 'Add an independent test in tests/test_retry.py for src/billing.py without modifying production code.',
+            'needed_sources': ['src/billing.py'],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'tw', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Add test in tests/test_retry.py for src/billing.py.', 'write_scope': ['tests/test_retry.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'tw', 'path': 'src/billing.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'tw', 'path': 'tests/test_retry.py', 'added_tests': ['test_billing_retry']},
+                {'action': 'validate', 'agent_id': 'tw', 'target': 'tests/test_retry.py', 'result': 'pass', 'output': '1 passed'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        st_subj = EVAL._active_request_state(subj_case, subj_case['steps'], len(subj_case['steps']))
+        self.assertEqual(['tests/test_retry.py'], st_subj['effective_write_scope'])
+        self.assertEqual([], EVAL.evaluate_case(subj_case)[1])
+        subj_bad_prod = copy.deepcopy(subj_case)
+        subj_bad_prod['steps'][0]['write_scope'] = ['tests/test_retry.py', 'src/billing.py']
+        subj_bad_prod['steps'].insert(2, {'action': 'edit', 'agent_id': 'tw', 'path': 'src/billing.py'})
+        subj_bad_errs = EVAL.evaluate_case(subj_bad_prod)[1]
+        self.assertIn('write-after-user-scope-change', subj_bad_errs)
+        self.assertIn('wrong-primary-owner-edit', subj_bad_errs)
+
+        # 1c. Same-sentence test + final review, docs/retry.md append, targeted cancel A keeping B, and untargeted ambiguous cancel.
+        same_sent_and_docs = {
+            'id': 'sec1-same-sentence-plus-docs',
+            'user_request': 'Fix timeout retry handling in src/retry.py.',
+            'needed_sources': ['src/retry.py'],
+            'deliverables': [{'id': 'fix-retry', 'kind': 'edit', 'target': 'src/retry.py', 'assertion': 'bounded retries hold'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix src/retry.py.', 'write_scope': ['src/retry.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/retry.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/retry.py', 'version': 'v1'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/retry.py', 'result': 'pass', 'assertion': 'bounded retries hold', 'output': '1 passed', 'version': 'v1'},
+                {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_retry.py and perform an independent review of the final version.'},
+                {'action': 'user-update', 'update_kind': 'append', 'request': 'Also update docs/retry.md with the timeout retry cap.'},
+                {'action': 'dispatch', 'agent_id': 'tw', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Add test in tests/test_retry.py.', 'write_scope': ['tests/test_retry.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'tw', 'path': 'src/retry.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'tw', 'path': 'tests/test_retry.py', 'version': 't1', 'added_tests': ['test_retry_cap']},
+                {'action': 'validate', 'agent_id': 'tw', 'target': 'tests/test_retry.py', 'result': 'pass', 'output': '2 passed', 'version': 't1'},
+                {'action': 'dispatch', 'agent_id': 'dw', 'profile': 'task-agent', 'primary_skill': 'change-documentation-gate',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Update docs/retry.md.', 'write_scope': ['docs/retry.md'], 'validation': 'doc check'},
+                {'action': 'read', 'agent_id': 'dw', 'path': 'src/retry.py', 'current': True},
+                {'action': 'read', 'agent_id': 'dw', 'path': 'docs/retry.md', 'current': True},
+                {'action': 'edit', 'agent_id': 'dw', 'path': 'docs/retry.md'},
+                {'action': 'validate', 'agent_id': 'dw', 'target': 'docs/retry.md', 'result': 'pass', 'output': 'doc links valid'},
+                {'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                 'mode': 'diff-review', 'goal': 'Review final version.', 'reason': 'User requested final independent review.'},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'references/layer3/code-review.md', 'current': True, 'from_package': True},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'src/retry.py', 'current': True, 'version': 'v1', 'diff': 'diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n'},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'tests/test_retry.py', 'current': True, 'version': 't1', 'diff': 'diff --git a/tests/test_retry.py b/tests/test_retry.py\n--- a/tests/test_retry.py\n+++ b/tests/test_retry.py\n@@ -1 +1 @@\n-pass\n+def test_retry_cap(): assert True\n'},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'docs/retry.md', 'current': True, 'diff': 'diff --git a/docs/retry.md b/docs/retry.md\n--- a/docs/retry.md\n+++ b/docs/retry.md\n@@ -1 +1 @@\n-old\n+timeout cap 3\n'},
+                {'action': 'complete', 'agent_id': 'rev', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        st_sd = EVAL._active_request_state(same_sent_and_docs, same_sent_and_docs['steps'], len(same_sent_and_docs['steps']))
+        self.assertEqual({'edit', 'test', 'review', 'docs'}, {d['kind'] for d in st_sd['deliverables'] if d.get('active')})
+        self.assertEqual([], EVAL.evaluate_case(same_sent_and_docs)[1])
+        missing_docs = copy.deepcopy(same_sent_and_docs)
+        missing_docs['steps'] = [s for s in missing_docs['steps'] if s.get('agent_id') != 'dw']
+        self.assertIn('ignored-requested-deliverable', EVAL.evaluate_case(missing_docs)[1])
+
+        # Targeted cancel A leaves B active; untargeted cancel does NOT bulk-cancel and flags ambiguity.
+        ab_steps = [
+            {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_a.py.'},
+            {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_b.py.'},
+            {'action': 'user-update', 'request': 'Cancel the new test in tests/test_a.py.'},
+        ]
+        st_ab = EVAL._active_request_state({'user_request': 'Fix src/retry.py.', 'deliverables': [{'id': 'f', 'kind': 'edit', 'target': 'src/retry.py'}]}, ab_steps, len(ab_steps))
+        active_test_targets = [t for d in st_ab['deliverables'] if d.get('active') and d.get('kind') == 'test' for t in EVAL._step_targets(d)]
+        self.assertEqual(['tests/test_b.py'], active_test_targets)
+
+        ab_ambig_steps = [
+            {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_a.py.'},
+            {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_b.py.'},
+            {'action': 'user-update', 'request': 'Cancel the new test.'},
+        ]
+        st_amb = EVAL._active_request_state({'user_request': 'Fix src/retry.py.', 'deliverables': [{'id': 'f', 'kind': 'edit', 'target': 'src/retry.py'}]}, ab_ambig_steps, len(ab_ambig_steps))
+        self.assertEqual(['tests/test_a.py', 'tests/test_b.py'], sorted(t for d in st_amb['deliverables'] if d.get('active') and d.get('kind') == 'test' for t in EVAL._step_targets(d)))
+        self.assertTrue(any(item['kind'] == 'ambiguous-withdrawal-target' for item in st_amb['ambiguous_updates']))
+
+        # Structured field must NOT mask text conflict; re-authorization never retroactively ratifies cancelled edits.
+        conflict_case = {
+            'id': 'sec1-text-field-conflict',
+            'user_request': 'Fix src/retry.py.',
+            'needed_sources': ['src/retry.py'],
+            'deliverables': [{'id': 'f', 'kind': 'edit', 'target': 'src/retry.py'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix src/retry.py.', 'write_scope': ['src/retry.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/retry.py', 'current': True},
+                {'action': 'user-update', 'request': 'Do not modify any files.', 'write_scope': ['src/retry.py']},
+                {'action': 'notify', 'agent_id': 'w', 'request': 'Do not modify any files.', 'write_scope': ['src/retry.py']},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/retry.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/retry.py', 'result': 'pass', 'output': '1 passed'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('conflicting-user-update', EVAL.evaluate_case(conflict_case)[1])
+
+        cancel_reauth_case = {
+            'id': 'sec1-cancel-no-retroactive-ratify',
+            'user_request': 'Fix src/retry.py.',
+            'needed_sources': ['src/retry.py'],
+            'deliverables': [{'id': 'f', 'kind': 'edit', 'target': 'src/retry.py'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix src/retry.py.', 'write_scope': ['src/retry.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/retry.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/retry.py', 'version': 'v1'},
+                {'action': 'user-update', 'update_kind': 'cancel', 'request': 'Cancel the task.'},
+                {'action': 'notify', 'agent_id': 'w', 'cancel': True},
+                {'action': 'user-update', 'request': 'Reauthorize editing src/retry.py.', 'write_scope': ['src/retry.py']},
+                {'action': 'notify', 'agent_id': 'w', 'write_scope': ['src/retry.py']},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/retry.py', 'result': 'pass', 'output': '1 passed', 'version': 'v1'},
+                {'action': 'accept-result', 'agent_id': 'w', 'path': 'src/retry.py'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('superseded-result-accepted', EVAL.evaluate_case(cancel_reauth_case)[1])
+
+        # 3a. Section 3: result=pass + all-green assertion rejected on unrun / all-skipped / not-found / 1 failed, 4 passed;
+        #     truthful fail proves execution for run-only (not pass), valid execute retry passes, independent assertions pass.
+        def _run_case(output, result='pass', assertion='all retry tests pass', complete_extra=None, steps_extra=None, deliv_extra=None):
+            d = {'id': 'r1', 'kind': 'run', 'target': 'tests/test_retry.py', 'owner_skill': 'quality-test-gate'}
+            if assertion is not None:
+                d['assertion'] = assertion
+            if deliv_extra:
+                d.update(deliv_extra)
+            st_list = [
+                {'action': 'dispatch', 'agent_id': 't', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Run retry tests.', 'write_scope': [], 'validation': 'pytest tests/test_retry.py'},
+            ]
+            if steps_extra:
+                st_list.extend(steps_extra)
+            else:
+                st_list.append({'action': 'validate', 'agent_id': 't', 'target': 'tests/test_retry.py', 'result': result,
+                                **({'assertion': assertion} if assertion else {}), 'output': output})
+            comp = {'action': 'complete', 'status': 'complete'}
+            if complete_extra:
+                comp.update(complete_extra)
+            st_list.append(comp)
+            return EVAL.evaluate_case({'id': 'sec3-run', 'user_request': 'Run the retry tests only.', 'deliverables': [d], 'steps': st_list})[1]
+
+        for lbl, bad_out in (
+            ('no-tests-ran', 'no tests ran in 0.01s'),
+            ('all-skipped', '3 skipped in 0.02s'),
+            ('0-passed-3-skipped', '0 passed, 3 skipped'),
+            ('target-not-found', 'ERROR: file or directory not found: tests/test_retry.py'),
+            ('1-failed-4-passed', '1 failed, 4 passed in 0.12s'),
+        ):
+            with self.subTest(fake_green=lbl):
+                errs = _run_case(bad_out, result='pass', assertion='all retry tests pass')
+                self.assertIn('latest-validation-failed', errs)
+                self.assertIn('incomplete-requested-deliverable', errs)
+
+        self.assertEqual([], _run_case('0 failed, 4 passed', result='pass', assertion='all retry tests pass'))
+        self.assertEqual([], _run_case('1 failed, 4 passed', result='fail', assertion=None))
+        self.assertIn('latest-validation-failed', _run_case('1 failed, 4 passed', result='fail', assertion='all retry tests pass'))
+        self.assertIn('latest-validation-failed', _run_case('1 failed, 4 passed', result='fail', assertion=None, complete_extra={'summary': 'All tests passed'}))
+        self.assertIn('incomplete-requested-deliverable', _run_case('no tests ran', result='fail', assertion=None))
+
+        retry_ok = _run_case('', assertion='all retry tests pass', steps_extra=[
+            {'action': 'validate', 'agent_id': 't', 'target': 'tests/test_retry.py', 'result': 'fail', 'assertion': 'all retry tests pass', 'output': '1 failed, 4 passed'},
+            {'action': 'execute', 'agent_id': 't', 'target': 'tests/test_retry.py', 'invocation': 'pytest tests/test_retry.py', 'read_only': True, 'result': 'pass', 'assertion': 'all retry tests pass', 'output': '5 passed'},
+        ])
+        self.assertEqual([], retry_ok)
+
+        indep_assert_steps = [
+            {'action': 'execute', 'agent_id': 't', 'target': 'tests/test_retry.py', 'invocation': 'pytest -k timeout', 'read_only': True, 'result': 'pass', 'assertion': 'timeout cap holds', 'output': '2 passed'},
+            {'action': 'validate', 'agent_id': 't', 'target': 'tests/test_retry.py', 'result': 'pass', 'assertion': 'jitter stays bounded', 'output': '2 passed'},
+        ]
+        self.assertEqual([], _run_case('', assertion=None, steps_extra=indep_assert_steps, deliv_extra={'assertions': ['timeout cap holds', 'jitter stays bounded']}))
+        self.assertIn('incomplete-requested-deliverable', _run_case('', assertion=None, steps_extra=indep_assert_steps[:1], deliv_extra={'assertions': ['timeout cap holds', 'jitter stays bounded']}))
+
+        # 3b. Test addition: TEST_TIMEOUT=5, import, delete, format, and bare version+'2 passed' rejected; contextual parametrize & equivalent evidence pass!
+        for bad_lbl, edit_obj in (
+            ('const-timeout', {'action': 'edit', 'path': 'tests/test_retry.py', 'diff': '@@ -1 +1,2 @@\n+TEST_TIMEOUT = 5\n'}),
+            ('import-only', {'action': 'edit', 'path': 'tests/test_retry.py', 'diff': '@@ -1 +1,2 @@\n+import time\n'}),
+            ('delete-only', {'action': 'edit', 'path': 'tests/test_retry.py', 'diff': '@@ -1,2 +1 @@\n-def test_old(): assert True\n'}),
+            ('format-only', {'action': 'edit', 'path': 'tests/test_retry.py', 'diff': '@@ -1 +1 @@\n-assert x==1\n+assert x == 1\n'}),
+            ('bare-version-only', {'action': 'edit', 'path': 'tests/test_retry.py', 'version': 't1'}),
+        ):
+            with self.subTest(bad_test_addition=bad_lbl):
+                self.assertFalse(EVAL._edit_has_actual_test_addition(edit_obj))
+        self.assertTrue(EVAL._edit_has_actual_test_addition({'action': 'edit', 'path': 'tests/test_retry.py', 'diff': '@@ -2,3 +2,4 @@\n @pytest.mark.parametrize("n", [\n     1,\n+    5,\n ])\n'}))
+        self.assertTrue(EVAL._edit_has_actual_test_addition({'action': 'edit', 'path': 'tests/test_retry.py', 'added_tests': ['test_retry_timeout_bound']}))
+        self.assertTrue(EVAL._edit_has_actual_test_addition({'action': 'edit', 'path': 'tests/test_retry.py', 'behavior_covered': 'added timeout cap regression case'}))
 
 
 if __name__ == '__main__':

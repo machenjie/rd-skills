@@ -21,4 +21,3 @@ Own bounded dependency-failure behavior under immutable gateway ceilings.
 ## Stop Conditions
 
 Stop when selected degradation behavior lacks an owned safety or recovery proof.
-

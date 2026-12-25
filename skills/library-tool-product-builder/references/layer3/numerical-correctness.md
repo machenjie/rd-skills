@@ -27,4 +27,3 @@ Protect numerical meaning across input domains, algorithms, representations, and
 ## Stop Conditions
 
 - Stop numerical acceptance when units, input domain, error budget, or an independent oracle remains unresolved.
-

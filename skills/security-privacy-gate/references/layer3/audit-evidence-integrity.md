@@ -20,4 +20,3 @@ Define audit coverage, identity/time/causality, integrity/storage/access, lifecy
 
 - Stop without owners and current proof for coverage/attribution, integrity/bypass, and lifecycle/export/custody.
 - Route legal admissibility and compliance conclusions to accountable owners.
-

@@ -27,4 +27,3 @@ Prove critical assembled journeys across real participating boundaries. Exclude 
 ## Stop Conditions
 
 - Escalate when isolation, safe cleanup, environment authority, irreversible side effects, diagnostic-artifact protection, or a deployment-blocking flake cannot be bounded by an owner and policy.
-

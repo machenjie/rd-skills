@@ -25,4 +25,3 @@ Transform raw requests into sourced current behavior, desired outcomes, actors, 
 ## Stop Conditions
 
 Escalate when current behavior cannot be observed, actor or outcome is ambiguous, material constraints conflict, or scope crosses unowned consumers or data. Also escalate when an unresolved decision changes architecture or risk, or consequential behavior lacks an acceptance owner.
-

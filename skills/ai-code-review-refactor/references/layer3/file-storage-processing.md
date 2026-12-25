@@ -30,4 +30,3 @@ Protect access, resources, untrusted content, lifecycle, and cleanup across file
 - Escalate storage policy, identity, encryption-key, or production lifecycle changes to `delivery-release-gate`.
 - Escalate throughput, processing, or cleanup exceeding measured resource or recovery bounds to `reliability-observability-gate`.
 - Escalate legal-hold and erasure conflicts to the policy owner.
-

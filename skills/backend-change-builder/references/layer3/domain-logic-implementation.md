@@ -27,4 +27,3 @@ Implement the authority that accepts or rejects reachable state transitions, cal
 
 - Escalate disputed rule authority or cross-boundary invariants lacking a consistency owner.
 - Escalate historical data violations or money, permission, entitlement, inventory, compliance, or irreversible state lacking denied and recovery semantics.
-

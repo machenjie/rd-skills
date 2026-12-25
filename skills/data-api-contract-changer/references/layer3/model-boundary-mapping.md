@@ -20,4 +20,3 @@ Own mapping, validation, semantic preservation, and leakage boundaries.
 ## Stop Conditions
 
 Stop on unknown boundary ownership, public-consumer impact, sensitive leakage, or hidden mapper effects.
-

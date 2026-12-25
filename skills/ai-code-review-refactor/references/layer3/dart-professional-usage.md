@@ -26,4 +26,3 @@ Protect Dart value validity, asynchronous ownership, stream contracts, and isola
 ## Stop Conditions
 
 - Resolve Future, subscription, and isolate ownership before accepting completion or cancellation behavior.
-

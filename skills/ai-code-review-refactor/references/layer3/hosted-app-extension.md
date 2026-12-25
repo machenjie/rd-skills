@@ -26,4 +26,3 @@ Apply host lifecycle, capability, execution-context, and upgrade constraints to 
 
 - Stop when the host target, execution context, permission grant, or migration authority cannot be established.
 - Escalate a reachable message path that can invoke effects outside the granted host capability.
-

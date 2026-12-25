@@ -28,4 +28,3 @@ Verify Linux runtime behavior against actual process, supervisor, permission, fi
 - Escalate privilege, secret, public-socket, or security-module changes to `security-privacy-gate`.
 - Escalate restart, saturation, or shutdown risk to `reliability-observability-gate`, and package/kernel/host rollouts to `delivery-release-gate`.
 - Escalate kernel, driver, ABI, native-memory, or syscall work to `low-level-systems-extension`.
-

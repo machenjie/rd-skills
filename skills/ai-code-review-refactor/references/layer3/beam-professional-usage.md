@@ -27,4 +27,3 @@ Protect process identity, message correlation, supervision semantics, and distri
 ## Stop Conditions
 
 - Resolve process authority, delivery outcome, and supervision policy before retrying effects or accepting recovery.
-

@@ -25,4 +25,3 @@ Define layer responsibilities, dependency direction, domain independence, orches
 ## Stop Conditions
 
 Escalate when responsibility or authority is ambiguous, domain logic depends directly on volatile infrastructure, or transactions or permissions span layers without an owner. Also escalate when a proposed layer lacks a decision boundary, or actual dependency direction cannot be established.
-

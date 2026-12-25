@@ -16880,6 +16880,19 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                             _classify_negated_review_object(sub)
                         )
                     continue
+                elif re.search(r"\b(?:or|nor)\b|或(?:者)?", sub):
+                    # Final item in a negated comma list without Oxford comma
+                    # ("Do not implement, run tests or review a change.", "不要实现，运行测试或审查改动。").
+                    for coord_part in re.split(r"\b(?:or|nor)\b|或(?:者)?", sub):
+                        part_clean = coord_part.strip(_REVIEW_OBJ_PUNCT)
+                        if not part_clean:
+                            continue
+                        if _REVIEW_VERB_EN_RE.search(part_clean) or _REVIEW_VERB_ZH_RE.search(part_clean):
+                            negated_object_kinds.append(
+                                _classify_negated_review_object(part_clean)
+                            )
+                    clause_neg_list_active = False
+                    continue
                 else:
                     clause_neg_list_active = False
             if _REVIEW_LIST_NEG_START_RE.search(sub) and not re.search(

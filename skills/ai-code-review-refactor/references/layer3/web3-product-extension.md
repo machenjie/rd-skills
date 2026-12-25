@@ -18,4 +18,3 @@ This focused Layer 3 Domain Skill gives `analysis-agent`, `task-agent`, and `rev
 ## Stop / Escalation Conditions
 
 - Stop on unknown authority or material loss, privileged-key, irreversible, bridge/oracle, or audit uncertainty.
-

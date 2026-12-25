@@ -4768,6 +4768,77 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 "review-agent",
                 "ai-code-review-refactor",
             ),
+            # Strategy with & without Oxford comma + Chinese 只做/只设计
+            (
+                "en-test-strategy-oxford-comma",
+                "Create a test strategy only. Do not implement, run tests, or review a change.",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "en-test-strategy-no-oxford-comma",
+                "Create a test strategy only. Do not implement, run tests or review a change.",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-test-strategy-zuo",
+                "只做支付重试测试方案",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-test-strategy-sheji",
+                "只设计支付重试测试方案",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            # Pure test run variants with negated review or negated writing
+            (
+                "en-pure-run-no-review",
+                "Run the retry tests only, do not review the changes.",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "en-pure-run-no-write",
+                "Only run the retry tests. Do not write tests.",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-pure-run-no-review",
+                "只重新跑一遍重试测试，不要做代码审查",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            # Standalone coverage/sufficiency/freshness review -> quality-test-gate review-agent
+            (
+                "en-test-proof-coverage-review",
+                "Independently review test coverage, sufficiency, and proof freshness for the retry suite.",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            # Inspect coverage first then fix backend -> backend-change-builder task-agent
+            (
+                "en-check-coverage-then-fix-backend",
+                "Check existing retry test coverage first, then fix the backend timeout retry bug in src/retry.py.",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            # Appended documentation update -> change-documentation-gate task-agent
+            (
+                "en-append-docs-retry",
+                "Also update docs/retry.md with the new timeout retry limits.",
+                "task-agent",
+                "change-documentation-gate",
+            ),
+            (
+                "zh-append-docs-retry",
+                "请同时更新 docs/retry.md 文档。",
+                "task-agent",
+                "change-documentation-gate",
+            ),
         )
         for label, prompt, exp_profile, exp_primary in cases:
             with self.subTest(bilingual=label):

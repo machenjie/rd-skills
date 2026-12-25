@@ -27,4 +27,3 @@ Define the initial repository scaffold, bootstrap contract, source/generated aut
 
 - Escalate unresolved service or module ownership, extraction from a live system, public package/SDK commitments, regulated-data boundaries, or bootstrap that requires production credentials or destructive external setup.
 - Stop initialization closure when the clean-checkout environment, source-of-truth commands, generated policy, or residual unverified scope is unknown.
-

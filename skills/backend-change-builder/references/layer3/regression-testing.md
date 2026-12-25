@@ -21,4 +21,3 @@ causal trigger and observable result. Exclude speculative guards and release ver
 ## Stop Conditions
 
 - Stop when reproduction is unsafe, requires irreversible/shared effects, or leaves material same-pattern exposure without accepted detection and ownership.
-

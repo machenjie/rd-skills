@@ -3571,6 +3571,18 @@ class HandoffProjectionAndIntentTests(unittest.TestCase):
         self.assertTrue(pr_diff_ri["requested"])
         self.assertTrue(pr_diff_ri["diff_requested"])
 
+        # Negated comma-list with AND without Oxford comma before "or" must negate review.
+        for strat_neg in (
+            "Create a test strategy only. Do not implement, run tests, or review a change.",
+            "Create a test strategy only. Do not implement, run tests or review a change.",
+            "Run the retry tests only, do not review the changes.",
+            "只重新跑一遍重试测试，不要做代码审查。",
+        ):
+            with self.subTest(negated_review=strat_neg):
+                ri = VALIDATION.review_request_intent(strat_neg)
+                self.assertFalse(ri["requested"], strat_neg)
+                self.assertTrue(ri["negated"], strat_neg)
+
 
 if __name__ == "__main__":
     unittest.main()

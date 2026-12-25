@@ -26,4 +26,3 @@ Professional remains owner; service routing stays outside this root.
 
 - Stop on unresolved target, owner, identity/service/trust boundary, accepted
   decision, carrier, or required artifact/host evidence.
-

@@ -27,4 +27,3 @@ Define symptom, hypothesis, profiler choice, comparable workload, measured bottl
 ## Stop Conditions
 
 Escalate unrepresentative comparisons, unknown overhead, optimizations missing the dominant bottleneck, or unauthorized production captures lacking stop mechanisms or artifact lifecycle controls. Escalate proposals weakening protections, involving owners before changing contracts, schemas, capacity controls, or restart policies.
-

@@ -7620,6 +7620,7 @@ _TEST_STRATEGY_PLAN_VERB_EN_RE = re.compile(
 _TEST_STRATEGY_PLAN_VERB_ZH_RE = re.compile(
     r"(?:(?<!怎么)(?<!如何)(?<!的)制定(?!的|过程|原因)|(?<!的)设计(?!思路|原理|背景|结构|文档)|规划|梳理|确定|拟定|给出|定一下|创建|建立|编制|起草|撰写|"
     r"(?:给我|输出|提供)(?!\s*(?:解释|说明|介绍|讲|分析|看看|查|看|评估|评审|审查))|"
+    r"(?<!怎么)(?<!如何)(?<!的)(?:出|写|做)(?:一份|一个|一下)?(?=[^，。；！？.;!?]{0,16}(?:测试策略|验证策略|测试方案|验证方案))|"
     r"出(?:一份|一个|一下)|写(?:一份|一个|一下)|做(?:一份|一个|一下)|"
     r"(?:只要|只需要|仅需要)(?=[^，。；！？.;!?解释说明介绍讲看了解确认检查分析评审审查评估]{0,12}(?:测试策略|验证策略|测试方案|验证方案)))"
 )
@@ -7655,8 +7656,8 @@ def _strip_negated_test_clauses(text: str) -> str:
         return re.sub(
             r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|never|not\s+to)"
             r"(?!\s+(?:only|just)\b)\s+[^,.;!?，。；！？]+"
-            r"(?:,(?!\s*(?:and|but|then|next|instead|otherwise|however|just|only|please|also|if|when|unless)\b)\s*(?:nor\s+)?[^,.;!?，。；！？]+){0,3}"
-            r",\s*(?:or|nor|and)(?!\s+(?:else|otherwise|then)\b)\s+[^,.;!?，。；！？]+",
+            r"(?:,(?!\s*(?:and|but|then|next|instead|otherwise|however|just|only|please|also|if|when|unless)\b)\s*(?:nor\s+)?[^,.;!?，。；！？]+?){0,3}"
+            r"(?:,\s*(?:or|nor|and)|\s+(?:or|nor))(?!\s+(?:else|otherwise|then)\b)\s+[^,.;!?，。；！？]+",
             " ",
             clause,
         )
@@ -7666,12 +7667,12 @@ def _strip_negated_test_clauses(text: str) -> str:
         _strip_en_negated_or_list(part) if idx % 2 == 0 else part
         for idx, part in enumerate(parts)
     )
-    # Pass 1a-zh: Chinese negated comma-list ("不要实现，运行测试，或审查改动。")
+    # Pass 1a-zh: Chinese negated comma-list ("不要实现，运行测试，或审查改动。" / "不要实现，运行测试或审查改动。")
     cleaned = re.sub(
         r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用)"
         r"[^,，.;!?。；！？]+"
-        r"(?:[,，]\s*(?!(?:只|仅|请|改为|改成|而是|但是|但|不过|然后|接着|随后|再|另外))[^,，.;!?。；！？]+){0,3}"
-        r"[,，]\s*(?:或(?:者)?|以及|及)\s*[^,，.;!?。；！？]+",
+        r"(?:[,，]\s*(?!(?:只|仅|请|改为|改成|而是|但是|但|不过|然后|接着|随后|再|另外))[^,，.;!?。；！？]+?){0,3}"
+        r"(?:[,，]\s*(?:或(?:者)?|以及|及)|(?:或(?:者)?))\s*[^,，.;!?。；！？]+",
         " ",
         cleaned,
     )
@@ -17116,19 +17117,30 @@ def _route_impl(
             and structure_states["pattern"] != EFFECT_CHANGED
         )
         or (
-            action_intent["implementation"]
+            (
+                action_intent["implementation"]
+                or bool(
+                    re.search(
+                        r"(?:更新|修改|补充|编写|完善|重写|写)[^，。；！？.;!?]{0,24}(?:docs/[a-z0-9_./-]+\.(?:md|rst|txt)|文档|说明文档|指南|手册)",
+                        text,
+                    )
+                )
+            )
             and not classified_families
             and not review_only_intent
-            and any(
-                _contains_signal(text, signal)
-                for signal in (
-                    "readme",
-                    "api docs",
-                    "api usage guide",
-                    "usage guide",
-                    "runbook",
-                    "changelog",
+            and (
+                any(
+                    _contains_signal(text, signal)
+                    for signal in (
+                        "readme",
+                        "api docs",
+                        "api usage guide",
+                        "usage guide",
+                        "runbook",
+                        "changelog",
+                    )
                 )
+                or bool(re.search(r"(?<![a-z0-9_./-])docs/[a-z0-9_./-]+\.(?:md|rst|txt)(?![a-z0-9_/-])", text))
             )
             and not any(
                 signal in text
