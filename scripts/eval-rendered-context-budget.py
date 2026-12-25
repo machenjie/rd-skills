@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import copy
+import gc
 import hashlib
 import importlib.util
 import json
@@ -15,6 +16,7 @@ import sys
 import tempfile
 import unicodedata
 from collections import Counter, defaultdict
+from collections.abc import Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from functools import lru_cache
@@ -569,11 +571,26 @@ def _validate_profile_digest(
         errors.append(f"{_relative(profile_path)} differs from the {host} role prompt source")
 
 
+def _host_skill_root(host: str | None, runtime_name: str) -> Path:
+    """Return the built host skill root when available, respecting DIST_SKILLS overrides."""
+    default_universal = ROOT / "dist" / "universal" / "skills"
+    if (
+        host in HOST_PROMPT_ROOTS
+        and runtime_name == RUNTIME_NAME
+        and DIST_SKILLS == default_universal
+        and HOST_PROMPT_ROOTS[host].is_dir()
+    ):
+        return HOST_PROMPT_ROOTS[host]
+    return DIST_SKILLS / runtime_name
+
+
 def _layer3_path(
     runtime_name: str,
     primary: str,
     name: str,
     manifest: dict[str, Any],
+    *,
+    host: str | None = None,
 ) -> Path:
     compiled = manifest.get("compiled_layer3_references", {}).get(primary, [])
     is_compiled = name in compiled
@@ -583,9 +600,329 @@ def _layer3_path(
             f"{runtime_name}:{primary} must resolve routed Layer 3 Skill {name!r} "
             "through exactly one compiled or top-level delivery path"
         )
+    skill_root = _host_skill_root(host, runtime_name)
     if is_compiled:
-        return DIST_SKILLS / runtime_name / primary / "references" / "layer3" / f"{name}.md"
-    return DIST_SKILLS / runtime_name / name / "SKILL.md"
+        return skill_root / primary / "references" / "layer3" / f"{name}.md"
+    return skill_root / name / "SKILL.md"
+
+
+@lru_cache(maxsize=1)
+def _lightweight_evaluator() -> Any:
+    """Lazily load eval-agent-lightweight.py once for per-trajectory delivery acceptance."""
+    script_path = Path(__file__).resolve().with_name("eval-agent-lightweight.py")
+    module_name = "changeforge_budget_lightweight_eval"
+    spec = importlib.util.spec_from_file_location(module_name, script_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load lightweight evaluator at {script_path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _measure_main_coordination_overhead(
+    host: str,
+    runtime_name: str,
+    *,
+    main_coordination_used: bool = True,
+) -> dict[str, Any]:
+    """Measure Main-side o200k_base overhead separately so worker savings never hide cost shifts."""
+    skill_root = _host_skill_root(host, runtime_name)
+    control_root = skill_root / "engineering-control-plane"
+    if not (control_root / "SKILL.md").is_file():
+        control_root = DIST_SKILLS / runtime_name / "engineering-control-plane"
+    prompt_path = _profile_path(host, "engineering-control-plane", "main-control-agent")
+    if not prompt_path.is_file():
+        prompt_path = CONTROL_PROMPT
+    control_skill_path = control_root / "SKILL.md"
+    router_path = control_root / "references" / "professional-skill-router.md"
+    impl_tmpl_path = control_root / "references" / "implementation-handoff-template.md"
+    rev_tmpl_path = control_root / "references" / "review-handoff-template.md"
+
+    def _safe_text(path: Path) -> str:
+        return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+    prompt_text = _safe_text(prompt_path)
+    skill_text = _safe_text(control_skill_path)
+    router_text = _safe_text(router_path)
+    impl_text = _safe_text(impl_tmpl_path)
+    rev_text = _safe_text(rev_tmpl_path)
+
+    prompt_tokens = count_o200k_base_tokens(prompt_text) if prompt_text else 0
+    skill_tokens = count_o200k_base_tokens(skill_text) if skill_text else 0
+    router_tokens = count_o200k_base_tokens(router_text) if router_text else 0
+    handoff_template_tokens = (
+        (count_o200k_base_tokens(impl_text) if impl_text else 0)
+        + (count_o200k_base_tokens(rev_text) if rev_text else 0)
+    )
+    entry_parts = [t.rstrip() for t in (prompt_text, skill_text) if t.strip()]
+    full_parts = [
+        t.rstrip()
+        for t in (prompt_text, skill_text, router_text, impl_text, rev_text)
+        if t.strip()
+    ]
+    entry_tokens = count_o200k_base_tokens("\n\n".join(entry_parts)) if entry_parts else 0
+    full_tokens = count_o200k_base_tokens("\n\n".join(full_parts)) if full_parts else 0
+    return {
+        "host": host,
+        "runtime": runtime_name,
+        "tokenizer": "o200k_base",
+        "main_coordination_used": bool(main_coordination_used),
+        "counted_separately_from_worker_savings": True,
+        "control_prompt_tokens": prompt_tokens if main_coordination_used else 0,
+        "control_skill_tokens": skill_tokens if main_coordination_used else 0,
+        "router_tokens": router_tokens if main_coordination_used else 0,
+        "handoff_template_tokens": handoff_template_tokens if main_coordination_used else 0,
+        "entry_tokens": entry_tokens if main_coordination_used else 0,
+        "full_coordination_tokens": full_tokens if main_coordination_used else 0,
+    }
+
+
+def _trajectory_has_delivery_flow(case: dict[str, Any]) -> bool:
+    """Return True when a trajectory carries task/proof/delivery actions rather than pure routing metrics."""
+    if any(
+        case.get(k)
+        for k in (
+            "deliverables",
+            "reference_criteria",
+            "reproduction_unavailable",
+            "dependencies",
+        )
+    ):
+        return True
+    if "repository" in case:
+        return True
+    for step in case.get("steps") or []:
+        if not isinstance(step, dict):
+            continue
+        act = step.get("action")
+        if act in {
+            "edit",
+            "validate",
+            "complete",
+            "accept-result",
+            "finding",
+            "answer",
+            "cause",
+            "owner-decision",
+            "blocker",
+            "user-update",
+            "resume",
+            "execute",
+        }:
+            return True
+        if step.get("reference_criteria") or "relies_on" in step:
+            return True
+    return False
+
+
+def _selector_doc_listed_layer3(
+    selector_doc: dict[str, Any],
+    profile: str,
+) -> tuple[bool, set[str]]:
+    """Inspect a parsed selector/shard JSON document and return (is_concrete, listed_layer3_skills)."""
+    if isinstance(selector_doc.get("selected_layer3"), list):
+        return True, {
+            item
+            for item in selector_doc["selected_layer3"]
+            if isinstance(item, str) and item
+        }
+    selection = selector_doc.get("selection")
+    if isinstance(selection, list):
+        listed: set[str] = set()
+        for group in selection:
+            if not isinstance(group, dict):
+                continue
+            profiles = group.get("profiles")
+            if isinstance(profiles, list) and profiles and profile not in profiles:
+                continue
+            for extra in group.get("additional_layer3") or []:
+                if isinstance(extra, str) and extra:
+                    listed.add(extra)
+            for rule in group.get("rules") or []:
+                if not isinstance(rule, dict):
+                    continue
+                for l3 in rule.get("layer3") or []:
+                    if isinstance(l3, str) and l3:
+                        listed.add(l3)
+        return True, listed
+    return False, set()
+
+
+def _validate_selector_shard_for_worker(
+    worker: dict[str, Any],
+    canon_path: str,
+    target: Path,
+) -> tuple[str | None, bool, set[str]]:
+    """Validate a selector or shard read against selector.json declarations and return (error, is_concrete, listed)."""
+    try:
+        doc = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return "malformed-selector-json", False, set()
+    if not isinstance(doc, dict):
+        return "malformed-selector-json", False, set()
+    if canon_path == "references/runtime/selector.json":
+        is_concrete, listed = _selector_doc_listed_layer3(doc, worker["profile"])
+        return None, is_concrete, listed
+    # Concrete shard under references/runtime/selectors/*.json: verify against selector.json declaration.
+    root_selector_path = worker["prof_root"] / "references/runtime/selector.json"
+    if not root_selector_path.is_file():
+        return "wrong-selector-shard", False, set()
+    try:
+        root_doc = json.loads(root_selector_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return "malformed-selector-json", False, set()
+    rel_under_runtime = canon_path.removeprefix("references/runtime/")
+    complete_entry = root_doc.get("complete")
+    complete_rel = (
+        complete_entry.get("path") if isinstance(complete_entry, dict) else None
+    )
+    decisions = root_doc.get("decisions") if isinstance(root_doc.get("decisions"), list) else []
+    matching_decision = next(
+        (
+            d
+            for d in decisions
+            if isinstance(d, dict) and d.get("path") == rel_under_runtime
+        ),
+        None,
+    )
+    if rel_under_runtime != complete_rel and matching_decision is None:
+        return "wrong-selector-shard", False, set()
+    if matching_decision is not None:
+        dec_profile = matching_decision.get("profile")
+        if isinstance(dec_profile, str) and dec_profile and dec_profile != worker["profile"]:
+            return "wrong-selector-shard", False, set()
+        dec_when = str(matching_decision.get("when") or "").casefold()
+        if (
+            "diagnosis-only" in dec_when
+            and worker.get("mode")
+            and worker["mode"] != "diagnosis-only"
+        ):
+            return "wrong-selector-shard", False, set()
+    shard_profile = doc.get("profile")
+    if isinstance(shard_profile, str) and shard_profile and shard_profile != worker["profile"]:
+        return "wrong-selector-shard", False, set()
+    is_concrete, listed = _selector_doc_listed_layer3(doc, worker["profile"])
+    if not is_concrete:
+        return "wrong-selector-shard", False, set()
+    return None, True, listed
+
+
+def _trajectory_task_equivalence_basis(
+    case: dict[str, Any],
+    workers_list: list[dict[str, Any]],
+    *,
+    has_delivery_flow: bool,
+) -> dict[str, Any]:
+    """Build a normalized scope/deliverable/proof equivalence basis independent of case_id."""
+    steps = case.get("steps") if isinstance(case.get("steps"), list) else []
+    primary_skills = sorted({str(w["primary_skill"]) for w in workers_list if w.get("primary_skill")})
+    profiles = sorted({str(w["profile"]) for w in workers_list if w.get("profile")})
+    modes = sorted({str(w["mode"]) for w in workers_list if w.get("mode")})
+
+    write_scope: set[str] = set()
+    for p in case.get("write_scope") or []:
+        if isinstance(p, str) and p:
+            write_scope.add(p)
+    for w in workers_list:
+        ws = w.get("handoff_state", {}).get("write_scope")
+        if isinstance(ws, list):
+            for p in ws:
+                if isinstance(p, str) and p:
+                    write_scope.add(p)
+    needed_sources: set[str] = set()
+    for p in case.get("needed_sources") or []:
+        if isinstance(p, str) and p:
+            needed_sources.add(p)
+    for s in steps:
+        if isinstance(s, dict) and s.get("action") == "dispatch":
+            for p in s.get("needed_sources") or []:
+                if isinstance(p, str) and p:
+                    needed_sources.add(p)
+
+    deliverable_sigs: list[tuple[Any, ...]] = []
+    review_requested = False
+    analysis_requested = False
+    if has_delivery_flow:
+        lw = _lightweight_evaluator()
+        active_state = lw._active_request_state(case, steps, len(steps))
+        review_requested = bool(active_state.get("review_requested"))
+        analysis_requested = bool(active_state.get("analysis_requested"))
+        for d in active_state.get("deliverables") or []:
+            if not isinstance(d, dict):
+                continue
+            d_targets = sorted(
+                {
+                    t
+                    for t in (
+                        ([d["target"]] if isinstance(d.get("target"), str) and d.get("target") else [])
+                        + [x for x in (d.get("targets") or []) if isinstance(x, str) and x]
+                    )
+                }
+            )
+            for t in d_targets:
+                if d.get("kind") in {"edit", "test"} and not d.get("run_only"):
+                    write_scope.add(t)
+            deliverable_sigs.append(
+                (
+                    str(d.get("kind") or ""),
+                    tuple(d_targets),
+                    str(d.get("owner_skill") or ""),
+                    bool(d.get("final_version_review")),
+                    bool(d.get("run_only")),
+                    str(d.get("assertion") or ""),
+                )
+            )
+        deliverable_sigs.sort()
+
+    has_edit = any(isinstance(s, dict) and s.get("action") == "edit" for s in steps)
+    has_validation = any(
+        isinstance(s, dict)
+        and (s.get("action") == "validate" or s.get("action") == "execute")
+        for s in steps
+    )
+    has_analysis_answer = any(
+        isinstance(s, dict) and s.get("action") in {"answer", "cause"} for s in steps
+    )
+    has_review = any(
+        isinstance(s, dict)
+        and (
+            s.get("action") == "finding"
+            or (s.get("action") == "dispatch" and s.get("profile") == "review-agent")
+        )
+        for s in steps
+    )
+
+    final_layer3: set[str] = set()
+    final_refs: set[str] = set()
+    for w in workers_list:
+        hs = w.get("handoff_state") or {}
+        for l3 in w.get("active_layer3_skills") or ():
+            final_layer3.add(str(l3))
+        for ref in hs.get("professional_references") or ():
+            final_refs.add(str(ref))
+        for ref in hs.get("layer3_references") or ():
+            final_refs.add(str(ref))
+
+    return {
+        "primary_skills": primary_skills,
+        "profiles": profiles,
+        "modes": modes,
+        "effective_write_scope": sorted(write_scope),
+        "effective_needed_sources": sorted(needed_sources),
+        "effective_deliverables": [list(item) for item in deliverable_sigs],
+        "review_requested": review_requested,
+        "analysis_requested": analysis_requested,
+        "proof_surface": {
+            "has_delivery_flow": bool(has_delivery_flow),
+            "has_edit": has_edit,
+            "has_validation": has_validation,
+            "has_analysis_answer": has_analysis_answer,
+            "has_review": has_review,
+        },
+        "final_active_layer3": sorted(final_layer3),
+        "final_active_references": sorted(final_refs),
+    }
 
 
 def _runtime_reference_partition(
@@ -879,7 +1216,11 @@ def _trajectory_component_kind_and_target(
     if rkind == "layer3_body":
         l3_owner = str(info["owner"] or "")
         return "layer3", _layer3_path(
-            runtime_name, worker["primary_skill"], l3_owner, manifest
+            runtime_name,
+            worker["primary_skill"],
+            l3_owner,
+            manifest,
+            host=worker.get("host"),
         )
     if rkind in {"primary_reference", "layer3_reference"}:
         _, target = _runtime_reference_record_and_target(
@@ -984,14 +1325,19 @@ def _sync_handoff_state_from_asset(
     owner: str | None,
     subtype: str | None,
     is_initial_open_l3: bool = False,
+    selector_is_concrete: bool = True,
 ) -> None:
     """Keep worker['handoff_state'] synchronized as open-selection assets are read or supplied."""
     hs = worker["handoff_state"]
     if rkind == "selector_or_index":
         if subtype == "selector":
-            worker["selector_read"] = True
+            if selector_is_concrete:
+                worker["selector_read"] = True
+            else:
+                worker["selector_nav_read"] = True
         elif subtype == "reference_index" and owner:
             worker["index_read_owners"].add(owner)
+            worker["ever_read_valid_index_owners"].add(owner)
             worker["unresolved_ref_owners"].discard(owner)
             if owner == worker["primary_skill"]:
                 if (
@@ -1043,6 +1389,8 @@ def _sync_handoff_state_from_asset(
         if canon_path not in hs["professional_references"]:
             hs["professional_references"].append(canon_path)
         hs["primary_reference_state"] = "specified"
+        if worker["primary_skill"] in worker["ever_read_valid_index_owners"]:
+            worker["unresolved_ref_owners"].discard(worker["primary_skill"])
         if worker["primary_skill"] in hs.get("unresolved_reference_owners", []):
             hs["unresolved_reference_owners"].remove(worker["primary_skill"])
     elif rkind == "layer3_reference" and owner:
@@ -1056,6 +1404,8 @@ def _sync_handoff_state_from_asset(
                 cur.append(canon_path)
             hs["layer3_references_by_owner"][owner] = cur
             hs["layer3_owner_states"][owner] = "specified"
+            if owner in worker["ever_read_valid_index_owners"]:
+                worker["unresolved_ref_owners"].discard(owner)
             if owner in hs.get("unresolved_reference_owners", []):
                 hs["unresolved_reference_owners"].remove(owner)
 
@@ -1175,8 +1525,13 @@ def measure_trajectory_received_context(
             supplied_at_dispatch: dict[str, dict[str, Any]] = dict(
                 resolved.get("supplied_bodies") or {}
             )
-            prof_root = DIST_SKILLS / runtime_name / primary
+            prof_root = _host_skill_root(host, runtime_name) / primary
             profile_path = _profile_path(host, primary, role)
+            execution_mode = str(
+                step.get("execution_mode")
+                or case.get("execution_mode")
+                or ("direct-use" if step.get("delegated") is False or case.get("delegated") is False else "coordinated")
+            )
 
             worker_key = (
                 agent_id
@@ -1188,6 +1543,7 @@ def measure_trajectory_received_context(
                 "worker_key": worker_key,
                 "agent_id": agent_id,
                 "host": host,
+                "execution_mode": execution_mode,
                 "dispatch_step": index,
                 "profile": role,
                 "primary_skill": primary,
@@ -1219,7 +1575,10 @@ def measure_trajectory_received_context(
                 "has_midtask_l3_reopen": False,
                 "open_selected_l3": set(),
                 "index_read_owners": set(),
+                "ever_read_valid_index_owners": set(),
                 "selector_read": False,
+                "selector_nav_read": False,
+                "selector_listed_l3": set(),
                 "currently_revoked_canon_paths": set(),
                 "revoked_historical_unrefunded": [],
                 "revoked_historical_unrefunded_paths": set(),
@@ -1275,7 +1634,7 @@ def measure_trajectory_received_context(
                 )
                 _add_initial(ref_kind, ref_target, ref)
             for layer3_name in resolved["selected_layer3"]:
-                l3_path = _layer3_path(runtime_name, primary, layer3_name, manifest)
+                l3_path = _layer3_path(runtime_name, primary, layer3_name, manifest, host=host)
                 _add_initial("layer3", l3_path, f"references/layer3/{layer3_name}.md")
             for l3_ref in resolved["layer3_references"] or []:
                 _, l3_target = _runtime_reference_record_and_target(
@@ -1364,7 +1723,7 @@ def measure_trajectory_received_context(
                     not update["newly_unresolved_layer3"]
                 )
                 l3_path = _layer3_path(
-                    runtime_name, worker["primary_skill"], l3_str, manifest
+                    runtime_name, worker["primary_skill"], l3_str, manifest, host=host
                 )
                 _record_revoked_item(
                     worker,
@@ -1478,7 +1837,7 @@ def measure_trajectory_received_context(
                     continue
                 worker["midtask_notify_canon_paths"].add(canon_l3)
                 l3_path = _layer3_path(
-                    runtime_name, worker["primary_skill"], l3_str, manifest
+                    runtime_name, worker["primary_skill"], l3_str, manifest, host=host
                 )
                 if canon_l3 in worker["actually_read_or_supplied"]:
                     continue
@@ -1504,6 +1863,8 @@ def measure_trajectory_received_context(
                 worker["has_midtask_l3_reopen"] = True
                 worker["unresolved_l3"] = True
                 worker["selector_read"] = False
+                worker["selector_nav_read"] = False
+                worker["selector_listed_l3"] = set()
                 sel_path = worker["prof_root"] / "references/runtime/selector.json"
                 if sel_path.is_file() and _relative(sel_path) not in worker["received_paths"]:
                     comp = _file_component("layer3_selector", sel_path)
@@ -1525,6 +1886,71 @@ def measure_trajectory_received_context(
                     _record_worker_component(worker, comp, phase="supplemental")
                     worker["received_canon_to_target"][idx_canon] = idx_path
                     worker["unfulfilled_initial_refs"].add(idx_canon)
+
+            # 6. Content invalidation via notify(content_changed / changed_materials): force fresh re-read.
+            raw_changed = step.get("changed_materials") or step.get("content_changed")
+            changed_list: list[str] = []
+            if raw_changed is True:
+                changed_list = [
+                    p
+                    for p in list(worker["actually_read_or_supplied"])
+                    if p not in {"SKILL.md", f"references/{worker['profile']}.md"}
+                ]
+            elif isinstance(raw_changed, list):
+                changed_list = [str(p) for p in raw_changed if isinstance(p, str)]
+            for ch_path in changed_list:
+                ch_info = classify_recipient_read_path(
+                    ch_path,
+                    primary_skill=worker["primary_skill"],
+                    profile=worker["profile"],
+                    professional_root=worker["host_prof_root"],
+                    from_package=True,
+                    project_paths=worker["project_paths"],
+                )
+                ch_canon = ch_info.get("canonical_path")
+                if not isinstance(ch_canon, str):
+                    continue
+                worker["actually_read_or_supplied"].discard(ch_canon)
+                if ch_canon.startswith("references/runtime/reference-records/") and ch_canon.endswith(".json"):
+                    ch_owner = PurePosixPath(ch_canon).stem
+                    worker["ever_read_valid_index_owners"].discard(ch_owner)
+                    worker["index_read_owners"].discard(ch_owner)
+                if ch_canon not in worker["currently_revoked_canon_paths"]:
+                    worker["pending_unread_required"].add(ch_canon)
+                    worker["allow_first_read_as_supplemental"].add(ch_canon)
+        elif action == "resume" and agent_id in active_workers:
+            worker = active_workers[agent_id]
+            raw_lost = step.get("lost_materials")
+            lost_paths: list[str] = []
+            if isinstance(raw_lost, list):
+                lost_paths = [str(p) for p in raw_lost if isinstance(p, str)]
+            elif step.get("context_lost") is True:
+                hs = worker["handoff_state"]
+                lost_paths = (
+                    list(hs.get("professional_references") or [])
+                    + [f"references/layer3/{l3}.md" for l3 in (worker["active_layer3_skills"] or [])]
+                    + list(hs.get("layer3_references") or [])
+                )
+            for lp in lost_paths:
+                lp_info = classify_recipient_read_path(
+                    lp,
+                    primary_skill=worker["primary_skill"],
+                    profile=worker["profile"],
+                    professional_root=worker["host_prof_root"],
+                    from_package=True,
+                    project_paths=worker["project_paths"],
+                )
+                lp_canon = lp_info.get("canonical_path")
+                if not isinstance(lp_canon, str):
+                    continue
+                worker["actually_read_or_supplied"].discard(lp_canon)
+                if lp_canon.startswith("references/runtime/reference-records/") and lp_canon.endswith(".json"):
+                    lp_owner = PurePosixPath(lp_canon).stem
+                    worker["ever_read_valid_index_owners"].discard(lp_owner)
+                    worker["index_read_owners"].discard(lp_owner)
+                if lp_canon not in worker["currently_revoked_canon_paths"]:
+                    worker["pending_unread_required"].add(lp_canon)
+                    worker["allow_first_read_as_supplemental"].add(lp_canon)
         elif action == "read" and agent_id in active_workers:
             rpath = step.get("path", "")
             worker = active_workers[agent_id]
@@ -1596,6 +2022,16 @@ def measure_trajectory_received_context(
                     }
                 )
                 continue
+            if step.get("truncated") is True:
+                worker["truncated_materials"].append(
+                    {
+                        "worker": worker["worker_key"],
+                        "step": index,
+                        "path": canon_path,
+                        "reason": "explicitly-truncated-read",
+                    }
+                )
+                continue
             if step.get("current") is False:
                 worker["invalid_reads"].append(
                     {
@@ -1606,6 +2042,32 @@ def measure_trajectory_received_context(
                     }
                 )
                 continue
+
+            # Validate explicit from_package_skill / from_package_path source binding when present.
+            fp_skill = step.get("from_package_skill")
+            if isinstance(fp_skill, str) and fp_skill and fp_skill != worker["primary_skill"]:
+                worker["invalid_reads"].append(
+                    {
+                        "worker": worker["worker_key"],
+                        "step": index,
+                        "path": canon_path,
+                        "reason": "from-package-skill-mismatch",
+                    }
+                )
+                continue
+            fp_path = step.get("from_package_path")
+            if isinstance(fp_path, str) and fp_path:
+                fp_norm = fp_path.replace("\\", "/").lstrip("./")
+                if fp_norm != canon_path and not fp_norm.endswith(f"/{worker['primary_skill']}/{canon_path}"):
+                    worker["invalid_reads"].append(
+                        {
+                            "worker": worker["worker_key"],
+                            "step": index,
+                            "path": canon_path,
+                            "reason": "from-package-path-mismatch",
+                        }
+                    )
+                    continue
 
             expected_text = target.read_text(encoding="utf-8")
             if "content" in step and step["content"] is not None:
@@ -1635,11 +2097,29 @@ def measure_trajectory_received_context(
                     }
                 )
 
-            # Validate authorization for exact workers without dropping received tokens on violation.
+            # Validate authorization for exact and open workers without dropping received tokens on violation.
             hs = worker["handoff_state"]
             read_owner = str(info.get("owner") or "")
             unapproved_reason: str | None = None
-            if rkind == "selector_or_index" and info["subtype"] == "reference_index":
+            selector_is_concrete = True
+            if rkind == "selector_or_index" and info["subtype"] == "selector":
+                if (
+                    not worker["unresolved_l3"]
+                    and not worker["selector_read"]
+                    and not worker["selector_nav_read"]
+                    and canon_path not in worker["unfulfilled_initial_refs"]
+                    and worker["execution_mode"] != "direct-use"
+                ):
+                    unapproved_reason = "unnecessary-selection-read"
+                else:
+                    sel_err, selector_is_concrete, listed_l3 = _validate_selector_shard_for_worker(
+                        worker, canon_path, target
+                    )
+                    if sel_err is not None:
+                        unapproved_reason = sel_err
+                    elif selector_is_concrete:
+                        worker["selector_listed_l3"].update(listed_l3)
+            elif rkind == "selector_or_index" and info["subtype"] == "reference_index":
                 allowed_idx_owners = (
                     worker["unresolved_ref_owners"] | worker["index_read_owners"]
                 )
@@ -1651,18 +2131,27 @@ def measure_trajectory_received_context(
             elif rkind == "layer3_body":
                 if (
                     read_owner not in worker["active_layer3_skills"]
-                    and not worker["unresolved_l3"]
-                    and not worker["selector_read"]
                     and canon_path not in worker["pending_unread_required"]
                     and canon_path not in worker["unfulfilled_initial_refs"]
                 ):
-                    unapproved_reason = "unapproved-layer3-read"
+                    if not worker["selector_read"]:
+                        unapproved_reason = (
+                            "nav-only-selector-insufficient"
+                            if worker["selector_nav_read"]
+                            else "unapproved-layer3-read"
+                        )
+                    elif (
+                        worker["selector_listed_l3"]
+                        and read_owner not in worker["selector_listed_l3"]
+                    ):
+                        unapproved_reason = "wrong-selector-shard-or-unlisted-layer3"
             elif rkind == "primary_reference":
                 approved_prof = set(hs.get("professional_references") or [])
                 if (
                     canon_path not in approved_prof
                     and worker["primary_skill"] not in worker["unresolved_ref_owners"]
                     and worker["primary_skill"] not in worker["index_read_owners"]
+                    and worker["primary_skill"] not in worker["ever_read_valid_index_owners"]
                     and canon_path not in worker["pending_unread_required"]
                     and canon_path not in worker["unfulfilled_initial_refs"]
                 ):
@@ -1673,6 +2162,7 @@ def measure_trajectory_received_context(
                     canon_path not in approved_l3
                     and read_owner not in worker["unresolved_ref_owners"]
                     and read_owner not in worker["index_read_owners"]
+                    and read_owner not in worker["ever_read_valid_index_owners"]
                     and canon_path not in worker["pending_unread_required"]
                     and canon_path not in worker["unfulfilled_initial_refs"]
                 ):
@@ -1701,6 +2191,7 @@ def measure_trajectory_received_context(
                     owner=read_owner or None,
                     subtype=info.get("subtype"),
                     is_initial_open_l3=is_initial_open_l3_read,
+                    selector_is_concrete=selector_is_concrete,
                 )
 
             if canon_path in worker["unfulfilled_initial_refs"]:
@@ -1866,7 +2357,7 @@ def measure_trajectory_received_context(
         total_buckets=total_buckets,
     )
     required_materials_truncated = bool(all_truncated_materials)
-    complete = (
+    received_complete = (
         dispatch_count > 0
         and not all_missing_required
         and not all_unresolved_selections
@@ -1874,12 +2365,84 @@ def measure_trajectory_received_context(
         and not all_invalid_reads
         and not all_illegal_revoked_reads
     )
-    preselected_zero_overhead = (
+    has_delivery_flow = _trajectory_has_delivery_flow(case)
+    if has_delivery_flow:
+        lw = _lightweight_evaluator()
+        _passed, lw_errors = lw.evaluate_case(case)
+        delivery_acceptance: dict[str, Any] = {
+            "applicable": True,
+            "status": "accepted" if not lw_errors else "rejected",
+            "errors": list(lw_errors),
+        }
+    else:
+        delivery_acceptance = {
+            "applicable": False,
+            "status": "not-applicable",
+            "errors": [],
+        }
+
+    complete = received_complete and (
+        not has_delivery_flow or delivery_acceptance["status"] == "accepted"
+    )
+    selector_zero_overhead = (
         total_buckets["selector"] == 0
-        and total_buckets["index"] == 0
         and total_supplemental_buckets["selector"] == 0
+    )
+    index_zero_overhead = (
+        total_buckets["index"] == 0
         and total_supplemental_buckets["index"] == 0
     )
+    has_open_l3 = any(
+        w["initial_open_l3"]
+        or w["has_midtask_l3_reopen"]
+        or w["selector_read"]
+        or w["selector_nav_read"]
+        for w in workers_list
+    ) or (not selector_zero_overhead)
+    has_open_ref_owners = any(
+        bool(w["initial_open_ref_owners"])
+        or bool(w["index_read_owners"])
+        or bool(w["unresolved_ref_owners"])
+        for w in workers_list
+    ) or (not index_zero_overhead)
+    preselected_zero_overhead = selector_zero_overhead and index_zero_overhead
+    all_direct_use = bool(workers_list) and all(
+        w["execution_mode"] == "direct-use" for w in workers_list
+    )
+    main_overhead = _measure_main_coordination_overhead(
+        host,
+        runtime_name,
+        main_coordination_used=not all_direct_use,
+    )
+    task_equivalence_basis = _trajectory_task_equivalence_basis(
+        case,
+        workers_list,
+        has_delivery_flow=has_delivery_flow,
+    )
+    rendered_estimate = {
+        "tokenizer": "o200k_base",
+        "measurement_kind": "deterministic-rendered-estimate",
+        "is_live_host_usage": False,
+        "total_tokens": grand_total_tokens,
+        "sum_component_tokens": grand_sum_component_tokens,
+        "dispatch_only_tokens": dispatch_only_tokens,
+        "supplemental_delta_tokens": grand_total_tokens - dispatch_only_tokens,
+        "buckets": dict(total_buckets),
+        "supplemental_buckets": dict(total_supplemental_buckets),
+        "duplicate_rule_tokens": total_duplicate_rule_tokens,
+        "duplicate_asset_tokens": total_duplicate_asset_tokens,
+        "main_overhead": main_overhead,
+    }
+    received_evidence = {
+        "complete": received_complete,
+        "required_materials_truncated": required_materials_truncated,
+        "missing_required_materials": all_missing_required,
+        "unresolved_selections": all_unresolved_selections,
+        "truncated_materials": all_truncated_materials,
+        "invalid_reads": all_invalid_reads,
+        "illegal_revoked_reads": all_illegal_revoked_reads,
+        "revoked_historical_unrefunded": all_revoked_unrefunded,
+    }
 
     return {
         "contract": TRAJECTORY_RECEIVED_CONTEXT_CONTRACT,
@@ -1893,9 +2456,18 @@ def measure_trajectory_received_context(
         "required_materials_truncated": required_materials_truncated,
         "revocation_refunds_historical_cost": False,
         "preselected_zero_overhead": preselected_zero_overhead,
+        "selector_zero_overhead": selector_zero_overhead,
+        "index_zero_overhead": index_zero_overhead,
+        "has_open_l3": has_open_l3,
+        "has_open_ref_owners": has_open_ref_owners,
         "preselected_zero_overhead_extrapolatable": False,
         "selection_regime": selection_regime,
         "regime_tags": regime_tags,
+        "rendered_estimate": rendered_estimate,
+        "received_evidence": received_evidence,
+        "delivery_acceptance": delivery_acceptance,
+        "main_overhead": main_overhead,
+        "task_equivalence_basis": task_equivalence_basis,
         "complete": complete,
         "comparable": complete,
         "missing_required_materials": all_missing_required,
@@ -1926,11 +2498,13 @@ def compare_trajectory_received_context(
     *,
     task_id: str,
 ) -> dict[str, Any]:
-    """Compare before/after o200k_base trajectories on the same task with completeness and non-extrapolation gates.
+    """Compare before/after o200k_base trajectories on the same task with equivalence, completeness, and non-extrapolation gates.
 
-    Missing, unresolved, unread, or truncated materials can never produce a valid
-    cost-savings claim, and preselected zero selector/index overhead can never be
-    extrapolated to open selections.
+    Missing, unresolved, unread, late, rejected, non-equivalent, or truncated
+    materials can never produce a valid cost-savings claim, and full or partial
+    preselected zero selector/index overhead can never be extrapolated to open
+    selections. Main coordination overhead is reported separately so shifting
+    cost onto Main is never counted as savings.
     """
     if not isinstance(task_id, str) or not task_id.strip():
         raise ValueError("same-task comparison requires a non-empty task_id")
@@ -1961,14 +2535,70 @@ def compare_trajectory_received_context(
             rejection_reasons.append(f"{label}-invalid-reads")
         if entry.get("illegal_revoked_reads"):
             rejection_reasons.append(f"{label}-illegal-revoked-reads")
+        da = entry.get("delivery_acceptance")
+        if isinstance(da, dict) and da.get("status") == "rejected":
+            rejection_reasons.append(f"{label}-delivery-acceptance-rejected")
+            da_errs = set(da.get("errors") or [])
+            if da_errs & {
+                "ignored-requested-deliverable",
+                "incomplete-requested-deliverable",
+                "missing-requested-review",
+                "missing-final-version-review",
+                "stale-review-verdict",
+            }:
+                rejection_reasons.append(f"{label}-missing-deliverable-or-review")
+            if da_errs & {"missing-required-reference-read", "backfill-read-after-completion"}:
+                rejection_reasons.append(f"{label}-unread-or-late-required-reference")
         if not entry.get("complete") and not any(
             reason.startswith(f"{label}-") for reason in rejection_reasons
         ):
             rejection_reasons.append(f"{label}-incomplete")
 
+    # Enforce same-task equivalence on scope, deliverables, proof surface, and required knowledge
+    # (never equating by case_id alone; allows valid comparisons across distinct case_ids on the same task).
+    before_basis = before.get("task_equivalence_basis")
+    after_basis = after.get("task_equivalence_basis")
+    if isinstance(before_basis, dict) and isinstance(after_basis, dict):
+        scope_keys = (
+            "primary_skills",
+            "profiles",
+            "modes",
+            "effective_write_scope",
+            "effective_needed_sources",
+            "effective_deliverables",
+            "review_requested",
+            "analysis_requested",
+        )
+        if any(before_basis.get(k) != after_basis.get(k) for k in scope_keys):
+            rejection_reasons.append("task-scope-or-deliverable-mismatch")
+        if before_basis.get("proof_surface") != after_basis.get("proof_surface"):
+            rejection_reasons.append("proof-surface-mismatch")
+        if (
+            before_basis.get("final_active_layer3") != after_basis.get("final_active_layer3")
+            or before_basis.get("final_active_references") != after_basis.get("final_active_references")
+        ):
+            rejection_reasons.append("knowledge-scope-mismatch")
+
     cross_regime = before.get("selection_regime") != after.get("selection_regime")
     before_zero_overhead = bool(before.get("preselected_zero_overhead"))
     after_zero_overhead = bool(after.get("preselected_zero_overhead"))
+    before_sel_zero = bool(
+        before.get("selector_zero_overhead", before_zero_overhead)
+    )
+    after_sel_zero = bool(
+        after.get("selector_zero_overhead", after_zero_overhead)
+    )
+    before_idx_zero = bool(
+        before.get("index_zero_overhead", before_zero_overhead)
+    )
+    after_idx_zero = bool(
+        after.get("index_zero_overhead", after_zero_overhead)
+    )
+    before_has_l3_discovery = bool(before.get("has_open_l3", not before_sel_zero))
+    after_has_l3_discovery = bool(after.get("has_open_l3", not after_sel_zero))
+    before_has_idx_discovery = bool(before.get("has_open_ref_owners", not before_idx_zero))
+    after_has_idx_discovery = bool(after.get("has_open_ref_owners", not after_idx_zero))
+
     before_has_discovery = (not before_zero_overhead) or (
         before.get("selection_regime") == "open"
     )
@@ -1978,11 +2608,23 @@ def compare_trajectory_received_context(
     extrapolation_risk = (
         (before_has_discovery and after_zero_overhead)
         or (after_has_discovery and before_zero_overhead)
+        or (before_has_l3_discovery and after_sel_zero)
+        or (after_has_l3_discovery and before_sel_zero)
+        or (before_has_idx_discovery and after_idx_zero)
+        or (after_has_idx_discovery and before_idx_zero)
     )
     if extrapolation_risk:
         rejection_reasons.append(
             "preselected-zero-overhead-cannot-extrapolate-to-open"
         )
+
+    before_main_tokens = int(
+        (before.get("main_overhead") or {}).get("full_coordination_tokens") or 0
+    )
+    after_main_tokens = int(
+        (after.get("main_overhead") or {}).get("full_coordination_tokens") or 0
+    )
+    main_overhead_delta = after_main_tokens - before_main_tokens
 
     raw_token_delta = int(after["total_tokens"]) - int(before["total_tokens"])
     comparable = not rejection_reasons
@@ -2019,6 +2661,10 @@ def compare_trajectory_received_context(
         "validated_savings_tokens": (
             max(0, -raw_token_delta) if comparable else None
         ),
+        "before_main_overhead_tokens": before_main_tokens,
+        "after_main_overhead_tokens": after_main_tokens,
+        "main_overhead_delta_tokens": main_overhead_delta,
+        "net_including_main_delta_tokens": raw_token_delta + main_overhead_delta,
         "bucket_deltas": bucket_deltas if comparable else None,
         "supplemental_bucket_deltas": supp_bucket_deltas if comparable else None,
     }
@@ -3202,6 +3848,181 @@ def _direct_budget_assumption_prior_results(
     return assumptions or None
 
 
+class _AdmissibleCandidate(Mapping[str, Any]):
+    """Compact read-only Mapping for canonical admissible composition candidates.
+
+    Replaces a 21-key dict + per-candidate lists across ~4M candidates with a
+    slotted record sharing interned tuples, cutting peak RSS ~4-5x while
+    preserving the exact Mapping and deepcopy contract.
+    """
+
+    __slots__ = (
+        "_component_score",
+        "_component_upper_bound",
+        "_render_signature",
+        "_host",
+        "_runtime",
+        "_profile",
+        "_selection_owner",
+        "_professional_skill",
+        "_selected_layer3",
+        "_selected_layer3_references",
+        "_selected_reference_union",
+        "_stage",
+        "_stage_loaded_references",
+        "_stage_carried_predecessors",
+        "_stage_required_output_receipts",
+        "_carrier_validated",
+        "_foundation",
+        "_domain",
+        "_components",
+    )
+
+    _KEYS = (
+        "component_score",
+        "component_upper_bound",
+        "render_signature",
+        "host",
+        "runtime",
+        "profile",
+        "selection_owner",
+        "professional_skill",
+        "selected_layer3",
+        "selected_layer3_references",
+        "selected_reference_union",
+        "loaded_reference_union",
+        "stage",
+        "stage_loaded_references",
+        "stage_carried_predecessors",
+        "stage_required_output_receipts",
+        "carrier_validated",
+        "foundation",
+        "domain",
+        "loaded_paths",
+        "components",
+    )
+
+    def __init__(
+        self,
+        *,
+        component_score: int,
+        component_upper_bound: int,
+        render_signature: tuple[tuple[str, str], ...],
+        host: str,
+        runtime: str,
+        profile: str,
+        selection_owner: str,
+        professional_skill: str,
+        selected_layer3: tuple[str, ...],
+        selected_layer3_references: tuple[str, ...],
+        selected_reference_union: tuple[tuple[str, str], ...],
+        stage: Any,
+        stage_loaded_references: tuple[tuple[str, str], ...],
+        stage_carried_predecessors: tuple[tuple[str, str], ...],
+        stage_required_output_receipts: tuple[tuple[tuple[str, str], tuple[str, ...]], ...],
+        carrier_validated: bool,
+        foundation: tuple[str, ...],
+        domain: tuple[str, ...],
+        components: tuple[dict[str, Any], ...],
+    ) -> None:
+        self._component_score = component_score
+        self._component_upper_bound = component_upper_bound
+        self._render_signature = render_signature
+        self._host = host
+        self._runtime = runtime
+        self._profile = profile
+        self._selection_owner = selection_owner
+        self._professional_skill = professional_skill
+        self._selected_layer3 = selected_layer3
+        self._selected_layer3_references = selected_layer3_references
+        self._selected_reference_union = selected_reference_union
+        self._stage = stage
+        self._stage_loaded_references = stage_loaded_references
+        self._stage_carried_predecessors = stage_carried_predecessors
+        self._stage_required_output_receipts = stage_required_output_receipts
+        self._carrier_validated = carrier_validated
+        self._foundation = foundation
+        self._domain = domain
+        self._components = components
+
+    def __getitem__(self, key: str) -> Any:
+        if key == "component_score":
+            return self._component_score
+        if key == "component_upper_bound":
+            return self._component_upper_bound
+        if key == "render_signature":
+            return self._render_signature
+        if key == "host":
+            return self._host
+        if key == "runtime":
+            return self._runtime
+        if key == "profile":
+            return self._profile
+        if key == "selection_owner":
+            return self._selection_owner
+        if key == "professional_skill":
+            return self._professional_skill
+        if key == "selected_layer3":
+            return list(self._selected_layer3)
+        if key == "selected_layer3_references":
+            return list(self._selected_layer3_references)
+        if key == "selected_reference_union" or key == "loaded_reference_union":
+            return self._selected_reference_union
+        if key == "stage":
+            return self._stage
+        if key == "stage_loaded_references":
+            return self._stage_loaded_references
+        if key == "stage_carried_predecessors":
+            return self._stage_carried_predecessors
+        if key == "stage_required_output_receipts":
+            return [
+                {"reference": list(ref), "required_outputs": list(outs)}
+                for ref, outs in self._stage_required_output_receipts
+            ]
+        if key == "carrier_validated":
+            return self._carrier_validated
+        if key == "foundation":
+            return list(self._foundation)
+        if key == "domain":
+            return list(self._domain)
+        if key == "loaded_paths":
+            return [component["path"] for component in self._components]
+        if key == "components":
+            return list(self._components)
+        raise KeyError(key)
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._KEYS)
+
+    def __len__(self) -> int:
+        return len(self._KEYS)
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> _AdmissibleCandidate:
+        copied = _AdmissibleCandidate(
+            component_score=self._component_score,
+            component_upper_bound=self._component_upper_bound,
+            render_signature=self._render_signature,
+            host=self._host,
+            runtime=self._runtime,
+            profile=self._profile,
+            selection_owner=self._selection_owner,
+            professional_skill=self._professional_skill,
+            selected_layer3=self._selected_layer3,
+            selected_layer3_references=self._selected_layer3_references,
+            selected_reference_union=self._selected_reference_union,
+            stage=self._stage,
+            stage_loaded_references=self._stage_loaded_references,
+            stage_carried_predecessors=self._stage_carried_predecessors,
+            stage_required_output_receipts=self._stage_required_output_receipts,
+            carrier_validated=self._carrier_validated,
+            foundation=self._foundation,
+            domain=self._domain,
+            components=copy.deepcopy(self._components, memo),
+        )
+        memo[id(self)] = copied
+        return copied
+
+
 def _evaluate_admissible_context_compositions(
     *,
     cases: list[tuple[str, dict[str, Any]]],
@@ -3346,8 +4167,33 @@ def _evaluate_admissible_context_compositions(
     }
     canonical_candidates: dict[
         str,
-        dict[tuple[Any, ...], dict[str, Any]],
+        dict[tuple[Any, ...], Mapping[str, Any]],
     ] = {budget_class: {} for budget_class in ADMISSIBLE_BUDGET_CLASSES}
+    components_by_signature: dict[
+        tuple[tuple[str, str], ...], tuple[dict[str, Any], ...]
+    ] = {}
+    intern_str_tuples: dict[tuple[str, ...], tuple[str, ...]] = {}
+    intern_receipt_tuples: dict[
+        tuple[tuple[tuple[str, str], tuple[str, ...]], ...],
+        tuple[tuple[tuple[str, str], tuple[str, ...]], ...],
+    ] = {}
+
+    def _intern_strs(values: Any) -> tuple[str, ...]:
+        t = tuple(values)
+        return intern_str_tuples.setdefault(t, t)
+
+    def _intern_receipts(
+        receipts: list[dict[str, Any]],
+    ) -> tuple[tuple[tuple[str, str], tuple[str, ...]], ...]:
+        t = tuple(
+            (
+                (str(r["reference"][0]), str(r["reference"][1])),
+                _intern_strs(r["required_outputs"]),
+            )
+            for r in receipts
+        )
+        return intern_receipt_tuples.setdefault(t, t)
+
     receipt_replay_count = 0
     surface_count = 0
 
@@ -3765,20 +4611,13 @@ def _evaluate_admissible_context_compositions(
                                         ),
                                         file_component("primary_skill", primary_path),
                                     ]
-                                    loaded_paths: list[str] = [
-                                        component["path"] for component in components
-                                    ]
                                     for reference, component in (
                                         professional_component_rows.items()
                                     ):
                                         if reference not in loaded_references:
                                             continue
                                         components.append(component)
-                                        loaded_paths.append(component["path"])
                                     components.extend(layer3_components)
-                                    loaded_paths.extend(
-                                        item["path"] for item in layer3_components
-                                    )
                                     loaded_nested_logical_ids: list[str] = []
                                     for reference, (
                                         logical_id,
@@ -3787,10 +4626,8 @@ def _evaluate_admissible_context_compositions(
                                         if reference not in loaded_references:
                                             continue
                                         components.append(component)
-                                        loaded_paths.append(component["path"])
                                         loaded_nested_logical_ids.append(logical_id)
                                     components.append(capsule)
-                                    loaded_paths.append(capsule["path"])
                                     expected_stage_components = (
                                         2
                                         + len(layer3_components)
@@ -3818,6 +4655,9 @@ def _evaluate_admissible_context_compositions(
                                         component["tokens"]
                                         for component in components
                                     )
+                                    component_upper_bound = _component_upper_bound(
+                                        components
+                                    )
                                     ordered_loaded = tuple(sorted(loaded_references))
                                     ordered_carried = tuple(sorted(carried_predecessors))
                                     equivalence_key = (
@@ -3836,37 +4676,6 @@ def _evaluate_admissible_context_compositions(
                                         signature_part(component["kind"], component["sha256"])
                                         for component in components
                                     )
-                                    candidate = {
-                                        "component_score": component_score,
-                                        "component_upper_bound": _component_upper_bound(
-                                            components
-                                        ),
-                                        "render_signature": render_signature,
-                                        "host": host,
-                                        "runtime": runtime_name,
-                                        "profile": profile,
-                                        "selection_owner": owner,
-                                        "professional_skill": professional,
-                                        "selected_layer3": selected,
-                                        "selected_layer3_references": sorted(
-                                            loaded_nested_logical_ids
-                                        ),
-                                        "selected_reference_union": ordered_union,
-                                        "loaded_reference_union": ordered_union,
-                                        "stage": stage["stage"],
-                                        "stage_loaded_references": ordered_loaded,
-                                        "stage_carried_predecessors": ordered_carried,
-                                        "stage_required_output_receipts": stage[
-                                            "required_output_receipts"
-                                        ],
-                                        "carrier_validated": staged_plan[
-                                            "carrier_validated"
-                                        ],
-                                        "foundation": foundations,
-                                        "domain": domains,
-                                        "loaded_paths": loaded_paths,
-                                        "components": components,
-                                    }
                                     loaded_reference_count = len(loaded_references)
                                     inventory[
                                         "maximum_loaded_reference_count"
@@ -3885,7 +4694,7 @@ def _evaluate_admissible_context_compositions(
                                     ].get(equivalence_key)
                                     candidate_rank = (
                                         component_score,
-                                        candidate["component_upper_bound"],
+                                        component_upper_bound,
                                         render_signature,
                                     )
                                     current_rank = (
@@ -3901,9 +4710,38 @@ def _evaluate_admissible_context_compositions(
                                         current_rank is None
                                         or candidate_rank > current_rank
                                     ):
+                                        shared_components = components_by_signature.setdefault(
+                                            render_signature, tuple(components)
+                                        )
                                         canonical_candidates[budget_class][
                                             equivalence_key
-                                        ] = candidate
+                                        ] = _AdmissibleCandidate(
+                                            component_score=component_score,
+                                            component_upper_bound=component_upper_bound,
+                                            render_signature=render_signature,
+                                            host=host,
+                                            runtime=runtime_name,
+                                            profile=profile,
+                                            selection_owner=owner,
+                                            professional_skill=professional,
+                                            selected_layer3=_intern_strs(selected),
+                                            selected_layer3_references=_intern_strs(
+                                                sorted(loaded_nested_logical_ids)
+                                            ),
+                                            selected_reference_union=ordered_union,
+                                            stage=stage["stage"],
+                                            stage_loaded_references=ordered_loaded,
+                                            stage_carried_predecessors=ordered_carried,
+                                            stage_required_output_receipts=_intern_receipts(
+                                                stage["required_output_receipts"]
+                                            ),
+                                            carrier_validated=bool(
+                                                staged_plan["carrier_validated"]
+                                            ),
+                                            foundation=_intern_strs(foundations),
+                                            domain=_intern_strs(domains),
+                                            components=shared_components,
+                                        )
                                     inventory[
                                         "upper_bound_dominated_count"
                                     ] += int(current is not None)
@@ -3991,6 +4829,12 @@ def _evaluate_admissible_context_compositions(
     inventory["canonical_representative_count"] = sum(
         len(candidates) for candidates in canonical_candidates.values()
     )
+    canonical_candidates.clear()
+    components_by_signature.clear()
+    intern_str_tuples.clear()
+    intern_receipt_tuples.clear()
+    exact_measurement_cache.clear()
+    gc.collect()
     inventory["coverage_mapping_count"] = inventory[
         "candidate_composition_count"
     ]
@@ -4670,12 +5514,19 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                     {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control.md", "from_package": True, "current": True},
                     {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency.md", "from_package": True, "current": True},
                     {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/failure-diagnosis.json", "from_package": True, "current": True},
+                    {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "from_package": True, "current": True},
                     {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/concurrency-control.json", "from_package": True, "current": True},
+                    {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control/references/evidence-patterns.md", "from_package": True, "current": True},
                     {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/transaction-consistency.json", "from_package": True, "current": True},
+                    {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "from_package": True, "current": True},
                 ],
             },
         ),
     ]
+    main_overhead_by_host = {
+        host: _measure_main_coordination_overhead(host, RUNTIME_NAME)
+        for host in HOST_PROMPT_ROOTS
+    }
     trajectory_received_context: dict[str, Any] = {
         "contract": TRAJECTORY_RECEIVED_CONTEXT_CONTRACT,
         "tokenizer": "o200k_base",
@@ -4686,52 +5537,90 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
         "revocation_refunds_historical_cost": False,
         "preselected_zero_overhead_extrapolatable": False,
         "hosts_covered": list(HOST_PROMPT_ROOTS),
+        "main_overhead_by_host": main_overhead_by_host,
         "covered_regimes": [],
         "limitations": list(TRAJECTORY_COST_LIMITATIONS),
         "scenarios": {},
+        "by_host": {
+            host: {
+                "main_overhead": main_overhead_by_host[host],
+                "scenarios": {},
+            }
+            for host in HOST_PROMPT_ROOTS
+        },
         "same_task_comparisons": {},
     }
     for scenario_key, target_case_id in trajectory_focus_cases:
         target_case = cases_by_id.get(target_case_id)
         if target_case is None:
             continue
-        try:
-            measured_traj = measure_trajectory_received_context(
-                target_case,
-                host="codex",
-                runtime_name=RUNTIME_NAME,
-                runtime_manifest=runtime_manifest,
-            )
-            trajectory_received_context["scenarios"][scenario_key] = measured_traj
-            if (
-                measured_traj["required_materials_truncated"]
-                or measured_traj["invalid_reads"]
-                or measured_traj["illegal_revoked_reads"]
-            ):
-                errors.append(
-                    f"trajectory received context {target_case_id}: truncated, invalid, or revoked material read detected"
+        for host in HOST_PROMPT_ROOTS:
+            try:
+                measured_traj = measure_trajectory_received_context(
+                    target_case,
+                    host=host,
+                    runtime_name=RUNTIME_NAME,
+                    runtime_manifest=runtime_manifest,
                 )
-        except ValueError as exc:
-            errors.append(
-                f"trajectory received context {target_case_id}: {exc}"
-            )
+                if host == "codex":
+                    trajectory_received_context["scenarios"][scenario_key] = measured_traj
+                trajectory_received_context["by_host"][host]["scenarios"][scenario_key] = {
+                    "case_id": measured_traj["case_id"],
+                    "total_tokens": measured_traj["total_tokens"],
+                    "sum_component_tokens": measured_traj["sum_component_tokens"],
+                    "dispatch_only_tokens": measured_traj["dispatch_only_tokens"],
+                    "supplemental_delta_tokens": measured_traj["supplemental_delta_tokens"],
+                    "buckets": dict(measured_traj["buckets"]),
+                    "supplemental_buckets": dict(measured_traj["supplemental_buckets"]),
+                    "complete": measured_traj["complete"],
+                    "comparable": measured_traj["comparable"],
+                    "delivery_acceptance_status": measured_traj["delivery_acceptance"]["status"],
+                    "selection_regime": measured_traj["selection_regime"],
+                }
+                if (
+                    measured_traj["required_materials_truncated"]
+                    or measured_traj["invalid_reads"]
+                    or measured_traj["illegal_revoked_reads"]
+                ):
+                    errors.append(
+                        f"trajectory received context {target_case_id} ({host}): truncated, invalid, or revoked material read detected"
+                    )
+            except ValueError as exc:
+                errors.append(
+                    f"trajectory received context {target_case_id} ({host}): {exc}"
+                )
     for witness_key, witness_case in open_selection_witnesses:
-        try:
-            measured_witness = measure_trajectory_received_context(
-                witness_case,
-                host="codex",
-                runtime_name=RUNTIME_NAME,
-                runtime_manifest=runtime_manifest,
-            )
-            trajectory_received_context["scenarios"][witness_key] = measured_witness
-            if not measured_witness["complete"]:
-                errors.append(
-                    f"trajectory open-selection witness {witness_key} is incomplete"
+        for host in HOST_PROMPT_ROOTS:
+            try:
+                measured_witness = measure_trajectory_received_context(
+                    witness_case,
+                    host=host,
+                    runtime_name=RUNTIME_NAME,
+                    runtime_manifest=runtime_manifest,
                 )
-        except ValueError as exc:
-            errors.append(
-                f"trajectory open-selection witness {witness_key}: {exc}"
-            )
+                if host == "codex":
+                    trajectory_received_context["scenarios"][witness_key] = measured_witness
+                trajectory_received_context["by_host"][host]["scenarios"][witness_key] = {
+                    "case_id": measured_witness["case_id"],
+                    "total_tokens": measured_witness["total_tokens"],
+                    "sum_component_tokens": measured_witness["sum_component_tokens"],
+                    "dispatch_only_tokens": measured_witness["dispatch_only_tokens"],
+                    "supplemental_delta_tokens": measured_witness["supplemental_delta_tokens"],
+                    "buckets": dict(measured_witness["buckets"]),
+                    "supplemental_buckets": dict(measured_witness["supplemental_buckets"]),
+                    "complete": measured_witness["complete"],
+                    "comparable": measured_witness["comparable"],
+                    "delivery_acceptance_status": measured_witness["delivery_acceptance"]["status"],
+                    "selection_regime": measured_witness["selection_regime"],
+                }
+                if not measured_witness["complete"]:
+                    errors.append(
+                        f"trajectory open-selection witness {witness_key} ({host}) is incomplete"
+                    )
+            except ValueError as exc:
+                errors.append(
+                    f"trajectory open-selection witness {witness_key} ({host}): {exc}"
+                )
     scenarios_map = trajectory_received_context["scenarios"]
     trajectory_received_context["required_materials_truncated"] = any(
         bool(item.get("required_materials_truncated"))
@@ -4745,6 +5634,40 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
             if tag in {"exact", "open", "no_change", "fresh_context"}
         }
     )
+    if (
+        "same_worker_supplemental_revoke" in scenarios_map
+        and "same-worker-midtask-references-and-revoke-preserve" in cases_by_id
+    ):
+        dup_witness = copy.deepcopy(
+            cases_by_id["same-worker-midtask-references-and-revoke-preserve"]
+        )
+        dup_witness["id"] = "same-worker-midtask-references-and-revoke-preserve-with-dup"
+        dup_witness["steps"].insert(
+            4,
+            {
+                "action": "read",
+                "agent_id": "worker",
+                "path": "references/reliability-output-and-gates.md",
+                "current": True,
+                "from_package": True,
+            },
+        )
+        try:
+            dup_meas = measure_trajectory_received_context(
+                dup_witness,
+                host="codex",
+                runtime_name=RUNTIME_NAME,
+                runtime_manifest=runtime_manifest,
+            )
+            trajectory_received_context["same_task_comparisons"][
+                "same_worker_duplicate_read_elimination"
+            ] = compare_trajectory_received_context(
+                dup_meas,
+                scenarios_map["same_worker_supplemental_revoke"],
+                task_id="same-worker-midtask-references-and-revoke-preserve",
+            )
+        except ValueError:
+            pass
     if (
         "diagnosis_concurrency_tx_entry_known" in scenarios_map
         and "diagnosis_concurrency_tx_midtask_notify" in scenarios_map

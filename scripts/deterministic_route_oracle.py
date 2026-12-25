@@ -7381,13 +7381,17 @@ _TASK_CLAUSE_BOUNDARY_RE = re.compile(r";|[.!?](?=\s|$)")
 _TASK_ACTION_PREFIX_RE = re.compile(
     r"(?:\b(?:can|could|do\s+not|must(?:\s+not)?|need\s+to|needs\s+to|"
     r"never|not\s+to|please|should(?:\s+not)?|to|will(?:\s+not)?|"
-    r"then|next|otherwise|or\s+else|also|finally|instead|directly)|^else)\s*$"
+    r"then|next|otherwise|or\s+else|also|finally|instead|directly|only|just|simply)|^else)\s*$"
 )
 _TEST_VALIDATION_TASK_OBJECT_SIGNALS = (
     "regression test",
     "regression tests",
     "new test",
     "new tests",
+    "independent test",
+    "independent tests",
+    "separate test",
+    "separate tests",
     "unit test",
     "unit tests",
     "integration test",
@@ -7418,11 +7422,12 @@ _TEST_VALIDATION_TASK_OBJECT_SIGNALS = (
     "current proof",
 )
 _BARE_TEST_DIRECT_OBJECT_RE = re.compile(
-    r"^(?:(?:the|a|an|some|more|additional|extra|focused|targeted|dedicated|new)\s+)*"
+    r"^(?:(?:the|a|an|some|more|additional|extra|focused|targeted|dedicated|new|"
+    r"independent|standalone|separate|regression|unit|integration|contract|e2e|timeout)\s+)*"
     r"(?:tests\b|test(?=\s*(?:$|for\b|to\b|that\b|which\b|covering\b|verifying\b|proving\b|of\b|in\b|against\b|on\b)))"
 )
 _TEST_STRATEGY_OBJECT_RE = re.compile(
-    r"\b(?:test(?:ing)?|validation)\s+strateg(?:y|ies)\b|测试策略|验证策略"
+    r"\b(?:test(?:ing)?|validation)\s+strateg(?:y|ies)\b|测试策略|验证策略|测试方案|验证方案"
 )
 _TEST_STRATEGY_PLAN_VERB_EN_RE = re.compile(
     r"\b(?:plan|define|draft|formulate|outline|propose|specify|select|choose|"
@@ -7433,10 +7438,10 @@ _TEST_STRATEGY_PLAN_VERB_EN_RE = re.compile(
     r"|\b(?:write|add|create|make|build)(?=\s+(?:(?:a|an|the|one|our|my)\s+)?(?:[a-z0-9_-]+\s+){0,4}(?:test(?:ing)?|validation)\s+strateg)"
 )
 _TEST_STRATEGY_PLAN_VERB_ZH_RE = re.compile(
-    r"(?:(?<!怎么)(?<!如何)(?<!的)制定(?!的|过程|原因)|(?<!的)设计(?!思路|原理|背景|结构|文档)|规划|梳理|确定|拟定|给出|定一下|"
+    r"(?:(?<!怎么)(?<!如何)(?<!的)制定(?!的|过程|原因)|(?<!的)设计(?!思路|原理|背景|结构|文档)|规划|梳理|确定|拟定|给出|定一下|创建|建立|编制|起草|撰写|"
     r"(?:给我|输出|提供)(?!\s*(?:解释|说明|介绍|讲|分析|看看|查|看|评估|评审|审查))|"
     r"出(?:一份|一个|一下)|写(?:一份|一个|一下)|做(?:一份|一个|一下)|"
-    r"(?:只要|只需要|仅需要)(?=[^，。；！？.;!?解释说明介绍讲看了解确认检查分析评审审查评估]{0,12}(?:测试策略|验证策略)))"
+    r"(?:只要|只需要|仅需要)(?=[^，。；！？.;!?解释说明介绍讲看了解确认检查分析评审审查评估]{0,12}(?:测试策略|验证策略|测试方案|验证方案)))"
 )
 _TEST_STRATEGY_IMPL_OR_RUN_EN_RE = re.compile(
     r"\b(?:fix|repair|implement|modify|edit|update|change|patch|refactor|run|execute|re-?run|rerun)\b"
@@ -7470,16 +7475,25 @@ def _strip_negated_test_clauses(text: str) -> str:
         return re.sub(
             r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|never|not\s+to)"
             r"(?!\s+(?:only|just)\b)\s+[^,.;!?，。；！？]+"
-            r"(?:,(?!\s*(?:and|but|then|next|instead|otherwise|however|just|only|please|also|if|when|unless)\b)\s*[^,.;!?，。；！？]+){0,3}"
-            r",\s*or(?!\s+(?:else|otherwise)\b)\s+[^,.;!?，。；！？]+",
+            r"(?:,(?!\s*(?:and|but|then|next|instead|otherwise|however|just|only|please|also|if|when|unless)\b)\s*(?:nor\s+)?[^,.;!?，。；！？]+){0,3}"
+            r",\s*(?:or|nor|and)(?!\s+(?:else|otherwise|then)\b)\s+[^,.;!?，。；！？]+",
             " ",
             clause,
         )
 
-    parts = re.split(r"([.;!?，。；！？])", text)
+    parts = re.split(r"([.;!?。；！？])", text)
     cleaned = "".join(
         _strip_en_negated_or_list(part) if idx % 2 == 0 else part
         for idx, part in enumerate(parts)
+    )
+    # Pass 1a-zh: Chinese negated comma-list ("不要实现，运行测试，或审查改动。")
+    cleaned = re.sub(
+        r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用)"
+        r"[^,，.;!?。；！？]+"
+        r"(?:[,，]\s*(?!(?:只|仅|请|改为|改成|而是|但是|但|不过|然后|接着|随后|再|另外))[^,，.;!?。；！？]+){0,3}"
+        r"[,，]\s*(?:或(?:者)?|以及|及)\s*[^,，.;!?。；！？]+",
+        " ",
+        cleaned,
     )
     # Pass 1b: "without" negated gerund lists only when every coordinated item is a gerund (-ing).
     cleaned = re.sub(
@@ -7546,7 +7560,7 @@ def _is_test_validation_task_object(value: str) -> bool:
     # implemented; "tests with fixtures" still has tests as its direct object.
     value = re.sub(r"^with\s+no\b[^.;!?]{0,80}?\bbehaviou?r\b", "", value).strip()
     direct_object = re.split(
-        r"\bwith\b|,\s*(?:and\s+)?(?:add|write|create|run|execute|perform|review|verify)\b",
+        r"\bwith\b|\band\s+include\b|,\s*(?:and\s+)?(?:add|write|create|run|execute|perform|review|verify)\b",
         value,
         maxsplit=1,
     )[0]
@@ -7860,8 +7874,29 @@ def _parse_normalized_task_request(
             previous = action_records[-1]
             between_start = previous["verb_end"]
             between = value[between_start:verb_start]
-            coordinator = _TASK_COORDINATOR_SUFFIX_RE.search(between)
-            if coordinator is not None:
+            contrast_after_neg = (
+                re.search(
+                    r",\s*(?P<prefix>just|only|simply|instead|please)\s*$",
+                    between,
+                )
+                if previous["polarity"] == EFFECT_UNCHANGED
+                else None
+            )
+            coordinator = (
+                None
+                if contrast_after_neg is not None
+                else _TASK_COORDINATOR_SUFFIX_RE.search(between)
+            )
+            if contrast_after_neg is not None:
+                role = "direct"
+                prefix_kind = "directive"
+                polarity = EFFECT_CHANGED
+                prefix_start = between_start + contrast_after_neg.start("prefix")
+                prefix_span = _task_span(
+                    prefix_start,
+                    between_start + contrast_after_neg.end("prefix"),
+                )
+            elif coordinator is not None:
                 coordinator_text = coordinator.group("coordinator")
                 coordinator_start = (
                     between_start + coordinator.start("coordinator")
@@ -9022,7 +9057,7 @@ def _test_actions_support_production_change(task: _TaskActionParse) -> bool:
     for action in test_actions:
         text = task.normalized_text[slice(*objects[action.action_id].span.normalized)]
         proof = re.fullmatch(
-            r"(?:(?:a|the|required|necessary|accompanying|new|focused|targeted)\s+)*"
+            r"(?:(?:a|an|the|its|their|this|that|required|necessary|accompanying|companion|matching|supporting|new|focused|targeted)\s+)*"
             r"(?:(?:(?:regression|unit|integration)\s+)?tests?|test proof)"
             r"(?P<referent>\s+for (?:this|the) (?:fix|change|repair))?",
             text,
@@ -9082,7 +9117,7 @@ _ZH_DESCRIPTIVE_OR_REPORTED_CLAUSE_RE = re.compile(
 )
 _ZH_POSITIVE_IMPL_VERB_RE = re.compile(
     r"(?:(?:修复|修改|改造|更新|调整|优化|重构|实现(?!代码))(?!了)|修一下|修掉|修好|改一下"
-    r"|(?:再|然后|接着|随后|就|直接|顺便|并|去|来)\s*(?:修|改)(?!了))"
+    r"|(?:只|仅|再|然后|接着|随后|就|直接|顺便|并|去|来)\s*(?:修|改)(?!了))"
 )
 _ZH_NOMINAL_OR_QUERY_IMPL_RE = re.compile(
     r"(?:(?:的|包含|涉及|关于|针对|这次|本次|此次|当前|现有|已有|上述|这个|(?<!应)该|一个|一份)"
@@ -9121,16 +9156,21 @@ def _has_positive_zh_implementation_action(text: str) -> bool:
     zh_pos = _strip_negated_test_clauses(text)
     zh_pos_actions = _TEST_STRATEGY_NOMINAL_ZH_RE.sub(" ", zh_pos)
     for clause in _ZH_CLAUSE_SPLIT_RE.split(zh_pos_actions):
-        stripped = clause.strip()
-        if (
-            not stripped
-            or _ZH_REVIEW_OR_READ_CLAUSE_PREFIX_RE.search(stripped)
-            or _ZH_DESCRIPTIVE_OR_REPORTED_CLAUSE_RE.search(stripped)
-        ):
-            continue
-        stripped_no_nominal = _ZH_NOMINAL_OR_QUERY_IMPL_RE.sub(" ", stripped)
-        if _ZH_POSITIVE_IMPL_VERB_RE.search(stripped_no_nominal):
-            return True
+        sub_clauses = re.split(
+            r"(?=(?:然后|接着|随后|再)(?:修复|修改|实现|改造|更新|调整|重构|修|改))",
+            clause,
+        )
+        for part in sub_clauses:
+            stripped = part.strip()
+            if (
+                not stripped
+                or _ZH_REVIEW_OR_READ_CLAUSE_PREFIX_RE.search(stripped)
+                or _ZH_DESCRIPTIVE_OR_REPORTED_CLAUSE_RE.search(stripped)
+            ):
+                continue
+            stripped_no_nominal = _ZH_NOMINAL_OR_QUERY_IMPL_RE.sub(" ", stripped)
+            if _ZH_POSITIVE_IMPL_VERB_RE.search(stripped_no_nominal):
+                return True
     return False
 
 
@@ -9919,28 +9959,49 @@ def _classify_professional_families(
     testing_subject = any(item.role == "test-object"
                           and item.parent_action_id in changed_action_ids
                           for item in parsed.task_actions.objects)
+    cleaned_run_value = _strip_negated_test_clauses(value)
+    has_run_only_boundary = bool(
+        re.search(
+            r"\b(?:only|just|without\s+(?:changing|editing|modifying|implementing|reviewing)|"
+            r"(?:do\s+not|don't|dont)\s+(?:edit|modify|change|implement|review)|"
+            r"no\s+(?:code\s+)?(?:edits?|changes?|review))\b",
+            value,
+        )
+    )
+    has_explicit_test_run_cmd = bool(
+        re.search(
+            r"\b(?:run|execute|re-?run|rerun)\s+(?:only\s+)?(?:(?:the|our|my|this|these|all)\s+)?"
+            r"(?:existing|current)\s+(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suites?|checks?)\b",
+            cleaned_run_value,
+        )
+    ) or bool(
+        re.search(
+            r"(?:运行|执行|重跑|跑(?:一下|一遍)?)\s*(?:tests?/[^\s，。；！？,.;!?]+|test_[a-z0-9_.-]+\.[a-z0-9]+|[a-z0-9_.-]+_(?:test|spec)\.[a-z0-9]+)",
+            cleaned_run_value,
+        )
+    ) or (
+        has_run_only_boundary
+        and bool(
+            re.search(
+                r"\b(?:(?:only|just)\s+)?(?:run|execute|re-?run|rerun)\s+(?:only\s+)?"
+                r"(?:(?:(?:the|our|my|this|these|all)\s+)?(?:[a-z0-9_./-]+\s+){0,4}(?:tests?|test\s+suites?|checks?)\b"
+                r"|[^\s,.;!?]*(?:tests?/[^\s,.;!?]+|test_[a-z0-9_.-]+\.[a-z0-9]+|[a-z0-9_.-]+_(?:test|spec)\.[a-z0-9]+))",
+                cleaned_run_value,
+            )
+        )
+    )
     existing_tests_run_only = (
         not action
         and not action_intent["analysis"]
         and not action_intent["preparation"]
         and not review_only
         and not documentation_only
-        and bool(
-            re.search(
-                r"\b(?:run|execute|re-?run|rerun)\s+(?:only\s+)?(?:(?:the|our|my|this|these|all)\s+)?"
-                r"(?:existing|current)\s+(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suites?|checks?)\b",
-                value,
-            )
-        )
+        and has_explicit_test_run_cmd
         and not bool(
             re.search(
                 r"\b(?:fix|implement|refactor|modify|edit|add|write|create)\b"
                 r"(?![^.;!?]{0,40}\b(?:not|no|without)\b)",
-                re.sub(
-                    r"\b(?:without|do\s+not|don't|never|no)\b[^.;!?]*",
-                    " ",
-                    value,
-                ),
+                cleaned_run_value,
             )
         )
     )
@@ -10461,6 +10522,26 @@ def _active_knowledge_scopes(text: str) -> tuple[str, ...]:
                 suffix = _normalize_effect_scope(clause[match.end():])
                 if _scope_is_unchanged(suffix):
                     clause = clause[:match.start()]
+            # When a sentence starts with "without <exclusion>, <positive imperative>",
+            # split off the positive tail after the comma so "Without adding an
+            # independent test, fix the backend bug" preserves the active task scope
+            # while mid-sentence "Analyze X without changing A, change B" stays intact.
+            if (
+                qualifier == "without"
+                and statement.lstrip().startswith("without ")
+                and "," in clause
+            ):
+                head_part, tail_part = clause.split(",", 1)
+                tail_norm = _normalize_effect_scope(tail_part)
+                if (
+                    tail_norm
+                    and _task_action_intent(tail_norm)["implementation"]
+                    and not _scope_is_unchanged(tail_norm)
+                ):
+                    for _scope_id, scope in _bounded_effect_scopes(tail_norm):
+                        if not _scope_is_unchanged(scope):
+                            active.append(scope)
+                    clause = head_part
             value = _normalize_effect_scope(clause)
             if qualifier == "without":
                 value = "without " + value
@@ -15477,16 +15558,31 @@ def _route_impl(
         zh_test_strategy_only = _explicit_test_strategy_analysis_intent(
             text, review_requested=review_intent["requested"]
         )
+        zh_has_noedit_or_only = bool(
+            re.search(
+                r"(?:只|仅|不要(?:修改|改|编辑|实现|审查|评审)|不改(?:代码|实现|文件)|无需修改|不审查|不评审)",
+                text,
+            )
+        )
         zh_run_only_existing_tests = bool(
             re.search(
                 r"(?:(?:只|仅)\s*(?:运行|执行|跑|重跑)|(?:重跑|跑|重新运行|重新执行|运行|执行)(?:一下)?)"
                 r"\s*(?:已有|现有|当前)(?:的)?[^，。；！？.;!?]{0,18}(?:测试|单测|回归|测试用例|套件)",
                 zh_pos,
             )
+            or (
+                zh_has_noedit_or_only
+                and re.search(
+                    r"(?:(?:只|仅)\s*)?(?:运行|执行|跑|重跑)(?:一下)?"
+                    r"\s*(?:[^\s，。；！？;!?]*(?:tests?/[^\s，。；！？;!?]+|test_[a-z0-9_.-]+\.[a-z0-9]+)"
+                    r"|[^，。；！？.;!?]{0,18}(?:测试(?!策略|覆盖|充分|新鲜)|单测|回归测试|测试用例|测试套件))",
+                    zh_pos,
+                )
+            )
         ) and not zh_impl_verb and not zh_test_strategy_only
         zh_write_standalone_tests = bool(
             re.search(
-                r"(?:补写|编写|新增|添加|补充|写(?:一下|上|一些)?)"
+                r"(?:补写|编写|新增|添加|补充|补(?:一个|一项|上|些)?|写(?:一下|上|一些)?)"
                 r"\s*(?:新的?|独立(?:的)?|单独(?:的)?)?[^，。；！？.;!?]{0,14}"
                 r"(?:测试(?!策略)|单测|回归测试|单元测试|集成测试|契约测试|端到端测试|测试用例|测试套件)",
                 zh_pos,
@@ -17634,7 +17730,7 @@ def _route_impl(
             )
             or bool(
                 re.search(
-                    r"(?:诊断|排查|分析(?:一下)?(?:为什么|为何))[^，。；！？.;!?]{0,36}(?:根因|原因|异常|失败|竞态|死锁|冲突|破坏|故障|bug|锁|事务)",
+                    r"(?:诊断|排查|分析(?:一下)?(?:为什么|为何))(?:[^，。；！？;!?]|\.(?=\w)){0,48}(?:根因|原因|异常|失败|竞态|死锁|冲突|破坏|故障|bug|锁|事务)",
                     text,
                 )
             )

@@ -4638,6 +4638,143 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 self.assertEqual("engineering-change-analysis", actual["primary_skill"], prompt)
                 self.assertIsNone(actual["review_skill"], prompt)
 
+    def test_dynamic_routing_bilingual_paraphrase_matrix(self) -> None:
+        """Section 2 bilingual paraphrase controls for action, object, condition, and negation scope."""
+        cases = (
+            # Test strategy -> quality-test-gate analysis-agent
+            (
+                "en-strategy-exact",
+                "Create a test strategy only. Do not implement, run tests, or review a change.",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-strategy-exact",
+                "仅制定测试策略，不要实现、运行测试或做审查。",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-strategy-plan",
+                "设计一份测试方案，不写代码也不跑测试。",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            # Standalone test writing or run-only -> quality-test-gate task-agent
+            (
+                "en-run-only-exact",
+                "Run the retry tests only, do not review the changes.",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-run-only-exact",
+                "只运行重试测试，不做代码审查。",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-run-path",
+                "跑一下 tests/test_retry.py。",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-add-independent-test",
+                "另请新增一项独立的超时回归测试。",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "en-add-independent-test-path",
+                "Also add a new independent test in tests/test_retry.py.",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-add-independent-test-path",
+                "在 tests/test_retry.py 补一个独立的超时回归测试。",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            # Coverage / sufficiency / freshness judgment -> quality-test-gate review-agent
+            (
+                "en-coverage-review",
+                "Review whether the retry test coverage is sufficient.",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-coverage-review",
+                "单独评估当前测试覆盖是否充分以及是否过期。",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            (
+                "en-sufficiency-freshness-review",
+                "Review test sufficiency and freshness only.",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            # Check coverage then fix backend -> backend-change-builder task-agent
+            (
+                "en-check-then-fix-backend",
+                "First check test coverage, then fix the backend service retry timeout handling.",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            (
+                "zh-check-then-fix-backend",
+                "先检查测试覆盖，再修复后端服务的超时重试逻辑。",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            # Forbidding independent test does NOT cancel backend fix
+            (
+                "en-fix-no-independent-test",
+                "Fix the backend service timeout retry handling; do not add an independent test.",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-no-independent-test",
+                "修复后端服务超时重试逻辑，不要新增独立测试。",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            # Companion regression stays with implementation task
+            (
+                "en-fix-companion-regression",
+                "Fix the backend service timeout retry handling and update its companion regression test.",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-companion-regression",
+                "修复后端服务超时重试逻辑并顺带补一个附带回归测试。",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            # Review PR diff containing tests -> ai-code-review-refactor review-agent
+            (
+                "en-review-pr-diff-with-tests",
+                "Review this PR diff including the new tests.",
+                "review-agent",
+                "ai-code-review-refactor",
+            ),
+            (
+                "zh-review-pr-diff-with-tests",
+                "审查这个包含测试改动的 PR diff。",
+                "review-agent",
+                "ai-code-review-refactor",
+            ),
+        )
+        for label, prompt, exp_profile, exp_primary in cases:
+            with self.subTest(bilingual=label):
+                actual = _route(prompt, task_id=f"dyn-bi-{label}")
+                self.assertEqual(exp_profile, actual["profile"], prompt)
+                self.assertEqual(exp_primary, actual["primary_skill"], prompt)
+
 
 if __name__ == "__main__":
     unittest.main()

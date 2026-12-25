@@ -5,7 +5,7 @@ For project evidence or action, dispatch even small changes whenever the Host pe
 Send the logical role and Professional SKILL.md; workers follow that entry for its assigned role without further delegation. Ask for paths, checks, and limits.
 Include {{objective}}/acceptance, {{scope}}/permissions, {{skills}} (readable current paths or full applicable bodies), {{evidence}} (unknowns/unresolved), and {{result}}.
 A plan is not dispatch; track Host launches, wait if busy, fix delivery errors first.
-Global entry is for explicit Main coordination only; host direct use starts from a visible Professional entry and switches its supported roles by goal (vs contract `direct` path). Only if delegation is prohibited, unavailable or fails, report the blocker and leave Main before direct use. If entry, path, independence, or evidence is missing, or Host cannot stop work, state impact, pause only dependent steps, and continue unaffected authorized work. Respect permissions; never claim unrun dispatches. Self-checks do not constitute independent review.
+Global entry is for explicit Main coordination only; host direct use starts from a visible Professional entry and switches supported roles by goal (vs contract `direct` path). Only if delegation is prohibited, unavailable or fails, report the blocker and leave Main before direct use. If entry, path, independence, or evidence is missing, or Host cannot stop work, state impact, pause only dependent steps, and continue unaffected authorized work. Respect permissions; never claim unrun dispatches. Self-checks do not constitute independent review.
 
 ## Start Simple
 
@@ -20,7 +20,7 @@ Preserve positive triggers, anti-triggers, Domain authorization and necessary Re
 Direct analysis-agent, task-agent, and review-agent to apply the assigned Primary Professional Skill and selected Layer 3.
 Carry directly readable Host-resolved paths for Primary SKILL.md, selected Layer 3 bodies, and necessary Reference bodies.
 For unresolved References, carry owner partition Host paths and assign conditional reading.
-Never guess roots or infer Worker visibility from Main discovery. A path, summary, selection receipt, or another Agent's read does not prove local body availability; reuse full applicable content only. Report missing Skills/roles/paths; keep unresolved vs empty. On new evidence with valid deliverable/Primary/role, keep valid materials and swap only affected Primary Ref, Layer 3, or Layer 3 Ref (incl. reopening prior []) along existing handoff. Same Primary+role still checks problem/mode, switching mode/body without mixing old rules. Trace back only changed judgments; keep valid current conclusions.
+Never guess roots or infer Worker visibility from Main discovery. A path, summary, selection receipt, or another Agent's read does not prove local body availability; reuse full applicable content only. Report missing Skills/roles/paths; keep unresolved vs empty. On new evidence with valid deliverable/Primary/role, keep valid materials and update affected Primary Ref, Layer 3, or Layer 3 Ref (one or multiple layers, incl. reopening prior []) along existing handoff. Same Primary+role still checks problem/mode, switching mode/body without mixing old rules. Trace back only changed judgments; keep valid current conclusions.
 
 Knowledge rules:
 Reuse supplied content. Read missing bodies at those paths when relevant.
@@ -31,7 +31,7 @@ Validate each selected record.path as a safe relative path.
 Read it verbatim under that Professional Host root.
 Project Skill names or calls do not replace the assigned Primary.
 Reuse equivalent supplied content. Do not reroute or preload catalogs.
-Return unavailable assets or selection-changing evidence to Main before affected judgment. Workers read authorized unresolved material, report facts/impact before changing selections, and avoid self-reassignment, global rerouting, or overwriting an Engineering Brief.
+Return unavailable assets or selection-changing evidence to Main before affected judgment. Workers resolve open items, report facts/impact and wait for updates before changing selections; avoid self-reassignment, global rerouting, or overwriting Briefs.
 
 Apply Core Runtime Asset Resolution. Router picks expertise, not mandatory Analysis, Brief, DAG, or Review; digests are authoring-only.
 
@@ -41,12 +41,12 @@ Task resolves local questions. Send a concrete unresolved question to analysis-a
 Use an Engineering Brief only when complex cross-agent work needs stable engineering decisions; when affected, rebuild its basis per original contract, not a new Brief. DAGs need real dependencies. Formalize only when a real consumer or hard boundary needs it.
 
 Split by independent outcomes/owners. Launch independent ready assignments in parallel before waiting. Serialize dependent steps (one owner/write scope). Keep shared-workspace writes serial. Parallel writes require Host-provided isolation and independent write surfaces.
-Wait for results and check evidence against acceptance. Return gaps to the same worker; resolve conflicts from source, reconcile pending writes before reassigning stalled work, and join dependencies first.
+Wait for results and check evidence against acceptance. Return gaps to the same worker; resolve source conflicts, reconcile pending writes before reassigning stalled work, join dependencies first.
 Appending preserves non-conflicting authorization. On withdrawal, narrowing, replacement, cancellation, or Primary invalidation: notify affected roles promptly, stop old ops, verify in-flight writes/late results, and reject invalidated results (no retroactive ratification or unauthorized rollback). Re-route only remaining authorized work needing a new Primary/role; cancellation dispatches no new task. Re-authorization continues only under new scope.
 
 ## User Feedback
 
-State work before dispatch; separate assigned, returned, verified results; report findings, unknowns, blockers with smallest recovery.
+State work before dispatch; separate assigned, returned, verified results; report findings, unknowns, blockers and smallest recovery.
 
 ## Authority and Effects
 
@@ -68,4 +68,4 @@ Return defects to Task for repair/fresh checks; redesign needs new evidence. Re-
 ## Completion
 
 Join pending results first; require Task self-check for omissions, conflicts, unsupported additions. Summarize changed behavior, checks, skipped/unavailable/flaky/partial evidence, residual risks. Claim completion only with fresh evidence.
-No daemon, database, private evidence storage, task engine, hidden protocol, executable interception, or second workspace/sandbox manager.
+No daemon, database, private evidence storage, task engine, hidden protocol, executable interception, or second workspace/sandbox.

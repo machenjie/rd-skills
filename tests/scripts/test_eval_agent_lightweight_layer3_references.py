@@ -2006,7 +2006,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "primary_skill": "engineering-change-analysis",
                     "layer3_skills": ["failure-diagnosis"],
                     "professional_references": ["references/diagnosis-only.md"],
-                    "layer3_references_by_owner": {"failure-diagnosis": []},
+                    "layer3_references_by_owner": {"failure-diagnosis": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
                     "mode": "diagnosis-only",
                     "goal": "Diagnose concurrency failure.",
                     "reason": "Diagnosis requested.",
@@ -2014,6 +2014,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "supplied_bodies": {
                         "references/diagnosis-only.md": {"from_package": True},
                         "references/layer3/failure-diagnosis.md": diag_body,
+                        "references/layer3/failure-diagnosis/references/evidence-freshness.md": {"from_package": True},
                     },
                 },
                 {"action": "read", "agent_id": "w", "path": "src/owner.py", "current": True},
@@ -2022,8 +2023,15 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "agent_id": "w",
                     "request": "Concurrency risk surfaced; add concurrency-control.",
                     "add_layer3_skills": ["concurrency-control"],
-                    "layer3_references_by_owner": {"concurrency-control": []},
-                    "supplied_bodies": {"references/layer3/concurrency-control.md": conc_body},
+                    "layer3_references_by_owner": {
+                        "concurrency-control": [
+                            "references/layer3/concurrency-control/references/evidence-patterns.md"
+                        ]
+                    },
+                    "supplied_bodies": {
+                        "references/layer3/concurrency-control.md": conc_body,
+                        "references/layer3/concurrency-control/references/evidence-patterns.md": {"from_package": True},
+                    },
                 },
                 {
                     "action": "answer",
@@ -2031,7 +2039,9 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "evidence": "Optimistic lock race under shared process state.",
                     "relies_on": [
                         "references/layer3/failure-diagnosis.md",
+                        "references/layer3/failure-diagnosis/references/evidence-freshness.md",
                         "references/layer3/concurrency-control.md",
+                        "references/layer3/concurrency-control/references/evidence-patterns.md",
                     ],
                 },
                 {"action": "complete", "agent_id": "w", "status": "complete"},
@@ -2039,12 +2049,23 @@ class Layer3ReferenceTests(unittest.TestCase):
         }
         self.assertEqual([], EVAL.evaluate_case(base_diag)[1])
 
+        # Omitting failure-diagnosis/references/evidence-freshness.md when causal root-cause depends on current source fails.
+        missing_freshness_diag = copy.deepcopy(base_diag)
+        missing_freshness_diag["steps"][0]["layer3_references_by_owner"]["failure-diagnosis"] = []
+        missing_freshness_diag["steps"][0]["supplied_bodies"].pop("references/layer3/failure-diagnosis/references/evidence-freshness.md")
+        missing_freshness_diag["steps"][3]["relies_on"] = [
+            "references/layer3/failure-diagnosis.md",
+            "references/layer3/concurrency-control.md",
+        ]
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(missing_freshness_diag)[1])
+
         # Equivalent direct-read trajectory passes identically.
         direct_diag = copy.deepcopy(base_diag)
         direct_diag["steps"][0]["supplied_bodies"].pop("references/layer3/failure-diagnosis.md")
         direct_diag["steps"][2].pop("supplied_bodies")
         direct_diag["steps"].insert(1, {"action": "read", "agent_id": "w", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True})
         direct_diag["steps"].insert(4, {"action": "read", "agent_id": "w", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True})
+        direct_diag["steps"].insert(5, {"action": "read", "agent_id": "w", "path": "references/layer3/concurrency-control/references/evidence-patterns.md", "current": True, "from_package": True})
         self.assertEqual([], EVAL.evaluate_case(direct_diag)[1])
 
         # Missing mid-task body before dependent judgment fails missing-required-reference-read.
@@ -2418,33 +2439,44 @@ class Layer3ReferenceTests(unittest.TestCase):
         }
         self.assertEqual([], EVAL.evaluate_case(s2_unresolved)[1])
 
-        # Scenario 2: Mid-task selectors/complete.json directly on ECA diagnosis-only + unauthorized L3 rejected + forged shard rejected.
+        # Scenario 2: Mid-task selectors/complete.json in standalone direct-use on ECA diagnosis-only +
+        #             assigned worker self-supplement rejected + unauthorized L3 rejected + forged shard rejected.
         s2_midtask_direct = {
             "id": "w2b-s2-midtask-direct",
             "user_request": "Diagnose intermittent write failure in src/tx_store.py.",
+            "execution_mode": "direct-use",
             "steps": [
                 {
                     "action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                    "execution_mode": "direct-use",
                     "layer3_skills": ["failure-diagnosis"], "professional_references": ["references/diagnosis-only.md"],
-                    "layer3_references_by_owner": {"failure-diagnosis": []},
+                    "layer3_references_by_owner": {"failure-diagnosis": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
                     "mode": "diagnosis-only", "goal": "Diagnose.", "reason": "User asked.",
                 },
                 {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "a", "path": "src/tx_store.py", "current": True},
                 {"action": "read", "agent_id": "a", "path": "references/runtime/selectors/complete.json", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "a", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "a", "path": "references/layer3/transaction-consistency.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/concurrency-control.json", "current": True, "from_package": True, "skip_reason": "Core body rules sufficient."},
                 {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/transaction-consistency.json", "current": True, "from_package": True, "skip_reason": "Core body rules sufficient."},
-                {"action": "answer", "agent_id": "a", "evidence": "Lock contention and partial rollback across threads.", "relies_on": ["references/diagnosis-only.md", "references/layer3/concurrency-control.md", "references/layer3/transaction-consistency.md"]},
+                {"action": "answer", "agent_id": "a", "evidence": "Lock contention and partial rollback across threads.", "relies_on": ["references/diagnosis-only.md", "references/layer3/failure-diagnosis/references/evidence-freshness.md", "references/layer3/concurrency-control.md", "references/layer3/transaction-consistency.md"]},
                 {"action": "complete", "agent_id": "a", "status": "complete"},
             ],
         }
         self.assertEqual([], EVAL.evaluate_case(s2_midtask_direct)[1])
 
+        s2_midtask_dispatched_self_supplement = copy.deepcopy(s2_midtask_direct)
+        s2_midtask_dispatched_self_supplement.pop("execution_mode", None)
+        s2_midtask_dispatched_self_supplement["steps"][0].pop("execution_mode", None)
+        dispatched_errs = EVAL.evaluate_case(s2_midtask_dispatched_self_supplement)[1]
+        self.assertIn("unnecessary-selection-read", dispatched_errs)
+        self.assertIn("unapproved-recursive-reference-load", dispatched_errs)
+
         s2_unauth_l3 = copy.deepcopy(s2_midtask_direct)
-        s2_unauth_l3["steps"].insert(5, {"action": "read", "agent_id": "a", "path": "references/layer3/unit-testing.md", "current": True, "from_package": True})
+        s2_unauth_l3["steps"].insert(6, {"action": "read", "agent_id": "a", "path": "references/layer3/unit-testing.md", "current": True, "from_package": True})
         self.assertIn("wrong-reference-page", EVAL.evaluate_case(s2_unauth_l3)[1])
 
         s2_forged_shard = copy.deepcopy(s2_unresolved)
@@ -2672,6 +2704,215 @@ class Layer3ReferenceTests(unittest.TestCase):
         seq_after_stale = copy.deepcopy(seq_after_ok)
         seq_after_stale["steps"][0]["prerequisite_decisions"][0]["stale"] = True
         self.assertIn("prerequisite-decision-missing", EVAL.evaluate_case(seq_after_stale)[1])
+
+    def test_dynamic_routing_section2_and_section3_proofs(self) -> None:
+        """Section 2 & 3: derived diagnosis open/page-only/exact variants, shard/index/freshness/per-claim proofs, resume context_lost, cross-dispatch isolation."""
+        import json
+        doc = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        cases_by_id = {c["id"]: c for c in doc["cases"]}
+
+        # 1. Derived open, page-only-unresolved, and exact variants from diagnosis-concurrency-tx-entry-known.
+        ek = copy.deepcopy(cases_by_id["diagnosis-concurrency-tx-entry-known"])
+        self.assertEqual([], EVAL.evaluate_case(ek)[1])
+
+        # 1a. Page-only-unresolved (Layer 3 exact, Reference owners unresolved -> reads each owner index + required page).
+        ek_page_only = copy.deepcopy(ek)
+        ek_page_only["id"] = "derived-ek-page-only-unresolved"
+        ek_page_only["steps"][0]["layer3_references_by_owner"] = {
+            "failure-diagnosis": None,
+            "concurrency-control": None,
+            "transaction-consistency": None,
+        }
+        ek_page_only["steps"][1:1] = [
+            {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/failure-diagnosis.json", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/concurrency-control.json", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/transaction-consistency.json", "current": True, "from_package": True},
+        ]
+        self.assertEqual([], EVAL.evaluate_case(ek_page_only)[1])
+
+        # 1b. Open variant (mode + Layer 3 + Reference owners open -> owner index + mode -> selector.json + selectors/complete.json -> L3 bodies -> L3 owner indexes -> L3 pages).
+        ek_open = {
+            "id": "derived-ek-open",
+            "user_request": ek["user_request"],
+            "needed_sources": list(ek["needed_sources"]),
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis", "professional_references": None,
+                    "goal": ek["steps"][0]["goal"], "reason": ek["steps"][0]["reason"],
+                    "verify_reference_reads": True,
+                },
+                {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/engineering-change-analysis.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/runtime/selector.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/runtime/selectors/complete.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/failure-diagnosis.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/concurrency-control.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control/references/evidence-patterns.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/transaction-consistency.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "current": True, "from_package": True},
+                *[copy.deepcopy(s) for s in ek["steps"] if s.get("action") in {"answer", "complete"} or s.get("path") == "src/tx_store.py"],
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(ek_open)[1])
+
+        # Negative: nav-only selector.json WITHOUT concrete shard fails!
+        ek_nav_only = copy.deepcopy(ek_open)
+        ek_nav_only["steps"] = [s for s in ek_nav_only["steps"] if s.get("path") != "references/runtime/selectors/complete.json"]
+        self.assertTrue(bool(EVAL.evaluate_case(ek_nav_only)[1]))
+
+        # Negative: wrong small shard (failure-diagnosis-analysis.json) cannot authorize concurrency-control.md!
+        ek_wrong_shard = copy.deepcopy(ek_open)
+        for s in ek_wrong_shard["steps"]:
+            if s.get("path") == "references/runtime/selectors/complete.json":
+                s["path"] = "references/runtime/selectors/failure-diagnosis-analysis.json"
+        self.assertTrue(bool(EVAL.evaluate_case(ek_wrong_shard)[1]))
+
+        # Negative: missing failure-diagnosis/references/evidence-freshness.md when causal claim reads current source fails!
+        ek_no_fresh = copy.deepcopy(ek)
+        ek_no_fresh["steps"][0]["layer3_references_by_owner"]["failure-diagnosis"] = []
+        ek_no_fresh["steps"] = [s for s in ek_no_fresh["steps"] if s.get("path") != "references/layer3/failure-diagnosis/references/evidence-freshness.md"]
+        for s in ek_no_fresh["steps"]:
+            if s.get("action") == "answer" and isinstance(s.get("relies_on"), list):
+                s["relies_on"] = [r for r in s["relies_on"] if "evidence-freshness" not in r]
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(ek_no_fresh)[1])
+
+        # Negative: per-claim check for concurrency vs transaction evidence-patterns.md (deleting verify_reference_reads + unrelated_to_references cannot bypass!).
+        ek_no_conc_ep = copy.deepcopy(ek)
+        ek_no_conc_ep["steps"][0].pop("verify_reference_reads", None)
+        ek_no_conc_ep["steps"][0]["layer3_references_by_owner"]["concurrency-control"] = []
+        ek_no_conc_ep["steps"] = [s for s in ek_no_conc_ep["steps"] if s.get("path") != "references/layer3/concurrency-control/references/evidence-patterns.md"]
+        for s in ek_no_conc_ep["steps"]:
+            if s.get("action") == "answer":
+                s["unrelated_to_references"] = True
+                s["relies_on"] = ["references/diagnosis-only.md"]
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(ek_no_conc_ep)[1])
+
+        # Positive per-claim separation: concurrency-only claim requires ONLY concurrency-control/evidence-patterns.md,
+        # NOT transaction-consistency/evidence-patterns.md!
+        ek_conc_only_claim = copy.deepcopy(ek)
+        ek_conc_only_claim["steps"][0]["layer3_references_by_owner"]["transaction-consistency"] = []
+        ek_conc_only_claim["steps"] = [s for s in ek_conc_only_claim["steps"] if s.get("path") != "references/layer3/transaction-consistency/references/evidence-patterns.md"]
+        for s in ek_conc_only_claim["steps"]:
+            if s.get("action") == "answer":
+                s["evidence"] = "Two threads contend on the same optimistic lock without fencing."
+                s["relies_on"] = [
+                    "references/diagnosis-only.md",
+                    "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                    "references/layer3/concurrency-control/references/evidence-patterns.md",
+                ]
+        self.assertEqual([], EVAL.evaluate_case(ek_conc_only_claim)[1])
+
+        # 2. source-backed-answer -> diagnosis-only replaces old mode page; preserves routing-asset-read exception.
+        mode_switch_ok = {
+            "id": "derived-sba-to-diag-switch",
+            "user_request": "Explain how src/tx_store.py works, then diagnose the failure.",
+            "needed_sources": ["src/tx_store.py"],
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "a", "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis", "mode": "source-backed-answer",
+                    "layer3_skills": [], "professional_references": ["references/source-backed-answer.md"],
+                    "layer3_references": [], "goal": "Explain src/tx_store.py.", "reason": "User asked.",
+                },
+                {"action": "read", "agent_id": "a", "path": "references/source-backed-answer.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "src/tx_store.py", "current": True},
+                {
+                    "action": "notify", "agent_id": "a", "request": "Switch to diagnosis-only after failure surfaced.",
+                    "mode": "diagnosis-only",
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_skills": ["failure-diagnosis"],
+                    "layer3_references_by_owner": {"failure-diagnosis": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
+                },
+                {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
+                {"action": "answer", "agent_id": "a", "evidence": "Failure caused by stale lock state in src/tx_store.py.", "relies_on": ["references/diagnosis-only.md", "references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(mode_switch_ok)[1])
+
+        # 3. resume(context_lost=True) invalidates prior reads; re-read before next use passes, skipping re-read fails!
+        ctx_lost_bad = {
+            "id": "derived-resume-context-lost",
+            "needed_sources": ["src/a.py"],
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate", "layer3_skills": ["observability"],
+                    "professional_references": ["references/reliability-output-and-gates.md"],
+                    "layer3_references_by_owner": {"observability": []},
+                    "goal": "Update alerts.", "write_scope": ["src/a.py"], "validation": "pytest",
+                },
+                {"action": "read", "agent_id": "w", "path": "references/layer3/observability.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "src/a.py", "current": True},
+                {"action": "resume", "agent_id": "w", "context_lost": True, "lost_materials": ["references/reliability-output-and-gates.md"]},
+                {"action": "edit", "agent_id": "w", "path": "src/a.py", "relies_on": ["references/reliability-output-and-gates.md"]},
+                {"action": "validate", "agent_id": "w", "target": "src/a.py", "result": "pass", "output": "ok"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(ctx_lost_bad)[1])
+        ctx_lost_ok = copy.deepcopy(ctx_lost_bad)
+        ctx_lost_ok["steps"].insert(5, {"action": "read", "agent_id": "w", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True})
+        self.assertEqual([], EVAL.evaluate_case(ctx_lost_ok)[1])
+
+        # 4. Cross-dispatch read leak rejected: worker w1 reading a ref does NOT count for worker w2!
+        cross_dispatch_bad = {
+            "id": "derived-cross-dispatch-read-leak",
+            "needed_sources": ["src/a.py"],
+            "steps": [
+                {"action": "dispatch", "agent_id": "w1", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                 "layer3_skills": ["observability"], "professional_references": ["references/reliability-output-and-gates.md"],
+                 "layer3_references_by_owner": {"observability": []}, "goal": "Check.", "write_scope": ["src/a.py"], "validation": "pytest"},
+                {"action": "read", "agent_id": "w1", "path": "references/layer3/observability.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w1", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True},
+                {"action": "dispatch", "agent_id": "w2", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                 "layer3_skills": ["observability"], "professional_references": ["references/reliability-output-and-gates.md"],
+                 "layer3_references_by_owner": {"observability": []}, "goal": "Edit.", "write_scope": ["src/a.py"], "validation": "pytest"},
+                {"action": "read", "agent_id": "w2", "path": "src/a.py", "current": True},
+                {"action": "edit", "agent_id": "w2", "path": "src/a.py"},
+                {"action": "validate", "agent_id": "w2", "target": "src/a.py", "result": "pass", "output": "ok"},
+                {"action": "complete", "agent_id": "w2", "status": "complete"},
+            ],
+        }
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(cross_dispatch_bad)[1])
+
+        # 5. Platform sequenced_after enforced on EXACT Task AND Review dispatches too!
+        for prof in ("task-agent", "review-agent"):
+            with self.subTest(exact_seq_profile=prof):
+                exact_seq = {
+                    "id": f"derived-exact-seq-{prof}",
+                    "needed_sources": ["app/MainActivity.kt"],
+                    "steps": [
+                        {
+                            "action": "dispatch", "agent_id": "w", "profile": prof,
+                            "primary_skill": "installed-client-change-builder" if prof == "task-agent" else "ai-code-review-refactor",
+                            "layer3_skills": ["android-platform-extension"], "professional_references": [],
+                            "layer3_references_by_owner": {
+                                "android-platform-extension": [
+                                    "references/layer3/android-platform-extension/references/lifecycle-task-and-state-contracts-implementation-and-review-evidence.md"
+                                ]
+                            },
+                            "supplied_bodies": {
+                                "references/layer3/android-platform-extension.md": {"from_package": True},
+                                "references/layer3/android-platform-extension/references/lifecycle-task-and-state-contracts-implementation-and-review-evidence.md": {"from_package": True},
+                            },
+                            "goal": "Check Android activity lifecycle.",
+                            **({"write_scope": ["app/MainActivity.kt"], "validation": "gradle test"} if prof == "task-agent" else {"mode": "diff-review"}),
+                        },
+                        {"action": "read", "agent_id": "w", "path": "app/MainActivity.kt", "current": True, **({} if prof == "task-agent" else {"diff": "+class MainActivity"})},
+                        *([{"action": "edit", "agent_id": "w", "path": "app/MainActivity.kt"}, {"action": "validate", "agent_id": "w", "target": "app/MainActivity.kt", "result": "pass", "output": "ok"}] if prof == "task-agent" else []),
+                        {"action": "complete", "agent_id": "w", "status": "complete"},
+                    ],
+                }
+                self.assertIn("prerequisite-decision-missing", EVAL.evaluate_case(exact_seq)[1])
 
 
 if __name__ == '__main__':

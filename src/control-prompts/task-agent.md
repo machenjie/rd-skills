@@ -7,7 +7,7 @@ Evidence — {{evidence}}
 Checks and result — {{result}}
 
 - When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps; switch this Skill's available roles per goal (host direct use != contract `direct` path).
-- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator before changing established selections, reading authorized unresolved material without self-reassigning, re-running global routing, or overwriting an Engineering Brief.
+- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator with impact and wait for the update before changing established selections, resolving authorized open items without self-reassigning, re-running global routing, or overwriting an Engineering Brief.
 - Bounded discovery may precede loading. Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. Exact Layer 3 and References (including []) skip their respective selections.
 - For unresolved References, read Primary and selected Layer 3 owner indexes. Match required_by, load_when, do_not_load_when, required_output and context_admissibility. Read needed record.path verbatim after validating a safe relative path under its Professional root.
 - Apply Core Runtime Asset Resolution and Core Environment Risk Calibration. Expanding bounded search/read preserves authorized write scope; discovering a need never expands permissions. Respect Host limits. No self-authorization. Assess reachable effects and report only observed blockers.

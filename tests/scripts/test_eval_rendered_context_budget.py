@@ -22,6 +22,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "eval-rendered-context-budget.py"
 TEST_TIMEOUT_CLASS = "source-validation"
+FULL_TEST_RESOURCE_CLASS = "heavy-tokenizer"
 
 
 def _load_module():
@@ -475,12 +476,20 @@ class RenderedContextBudgetTests(unittest.TestCase):
     def _assert_reference_bodies(self, step, components):
         # Assert the fixture's exact paths per owner, not just a combined count.
         root = Path(next(item["path"] for item in components if item["kind"] == "primary_skill")).parent
-        for field, kinds in (
-            ("professional_references", {"targeted_reference", "mode_reference"}),
-            ("layer3_references", {"layer3_reference"}),
+        expected_l3_refs = step.get("layer3_references")
+        if expected_l3_refs is None and isinstance(step.get("layer3_references_by_owner"), dict):
+            expected_l3_refs = [
+                p
+                for refs in step["layer3_references_by_owner"].values()
+                if isinstance(refs, list)
+                for p in refs
+            ]
+        for expected_refs, kinds in (
+            (step.get("professional_references") or [], {"targeted_reference", "mode_reference"}),
+            (expected_l3_refs or [], {"layer3_reference"}),
         ):
             self.assertCountEqual(
-                step.get(field) or [],
+                expected_refs,
                 [Path(item["path"]).relative_to(root).as_posix()
                  for item in components if item["kind"] in kinds],
             )
@@ -8500,6 +8509,13 @@ class RenderedContextBudgetTests(unittest.TestCase):
             {
                 "action": "read",
                 "agent_id": "a",
+                "path": "references/runtime/selectors/failure-diagnosis-analysis.json",
+                "current": True,
+                "from_package": True,
+            },
+            {
+                "action": "read",
+                "agent_id": "a",
                 "path": "references/layer3/failure-diagnosis.md",
                 "current": True,
                 "from_package": True,
@@ -8748,12 +8764,14 @@ class RenderedContextBudgetTests(unittest.TestCase):
         m_direct = EVAL.measure_trajectory_received_context(
             {
                 "id": "r2-2c-p1-3-direct",
+                "execution_mode": "direct-use",
                 "steps": [
                     {
                         "action": "dispatch",
                         "agent_id": "a",
                         "profile": "analysis-agent",
                         "primary_skill": "engineering-change-analysis",
+                        "execution_mode": "direct-use",
                         "mode": "diagnosis-only",
                         "layer3_skills": ["failure-diagnosis"],
                         "professional_references": ["references/diagnosis-only.md"],
@@ -8955,6 +8973,149 @@ class RenderedContextBudgetTests(unittest.TestCase):
         )
         self.assertTrue(m_reopen_positive["complete"])
         self.assertEqual([], m_reopen_positive["invalid_reads"])
+
+    def test_section5_three_plane_equivalence_and_four_host_budget_gates(self) -> None:
+        """Section 5: 3-plane separation, delivery acceptance reuse, equivalence/partial-preselect/nav-only/truncation/dedup gates, and 4-host + separate Main overhead."""
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        cases_by_id = {row["id"]: row for row in document["cases"]}
+
+        # 1. Pure routing/metric sample stays measurable with delivery_acceptance.status == 'not-applicable' (does not flag implicit SKILL.md/role prompts).
+        pure_routing = {
+            "id": "sec5-pure-routing",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate", "layer3_skills": ["observability"],
+                    "professional_references": [], "layer3_references_by_owner": {"observability": []},
+                    "goal": "Measure routing context.", "write_scope": ["src/a.py"], "validation": "pytest",
+                }
+            ],
+        }
+        m_pure = EVAL.measure_trajectory_received_context(pure_routing)
+        self.assertEqual("not-applicable", m_pure["delivery_acceptance"]["status"])
+        self.assertFalse(m_pure["delivery_acceptance"]["applicable"])
+        self.assertTrue(m_pure["received_evidence"]["complete"])
+        self.assertTrue(m_pure["complete"])
+        self.assertGreater(m_pure["rendered_estimate"]["total_tokens"], 0)
+        self.assertTrue(m_pure["main_overhead"]["counted_separately_from_worker_savings"])
+        self.assertGreater(m_pure["main_overhead"]["full_coordination_tokens"], 0)
+
+        # 2. Trajectory with delivery flow evaluates delivery_acceptance and blocks savings when appended work or freshness page is missed!
+        ek = copy.deepcopy(cases_by_id["diagnosis-concurrency-tx-entry-known"])
+        m_ek = EVAL.measure_trajectory_received_context(ek)
+        self.assertEqual("accepted", m_ek["delivery_acceptance"]["status"])
+        self.assertTrue(m_ek["complete"])
+
+        # Missing failure-diagnosis/references/evidence-freshness.md rejected -> CANNOT claim savings vs m_ek!
+        ek_no_fresh = copy.deepcopy(ek)
+        ek_no_fresh["id"] = "sec5-ek-no-freshness"
+        ek_no_fresh["steps"][0]["layer3_references_by_owner"]["failure-diagnosis"] = []
+        ek_no_fresh["steps"] = [s for s in ek_no_fresh["steps"] if s.get("path") != "references/layer3/failure-diagnosis/references/evidence-freshness.md"]
+        for s in ek_no_fresh["steps"]:
+            if s.get("action") == "answer":
+                s["relies_on"] = [r for r in s.get("relies_on", []) if "evidence-freshness" not in r]
+        m_no_fresh = EVAL.measure_trajectory_received_context(ek_no_fresh)
+        self.assertEqual("rejected", m_no_fresh["delivery_acceptance"]["status"])
+        self.assertFalse(m_no_fresh["complete"])
+        cmp_fresh = EVAL.compare_trajectory_received_context(m_ek, m_no_fresh, task_id="diagnosis-concurrency-tx")
+        self.assertFalse(cmp_fresh["comparable"])
+        self.assertFalse(cmp_fresh["savings_claim_allowed"])
+        self.assertIsNone(cmp_fresh["validated_savings_tokens"])
+        self.assertIn("after-delivery-acceptance-rejected", cmp_fresh["rejection_reasons"])
+
+        # 3. Unrelated tasks given the SAME task_id (and even same case_id!) MUST fail task-scope-or-deliverable-mismatch.
+        m_dm = EVAL.measure_trajectory_received_context(cases_by_id["data-migration"])
+        m_rr = EVAL.measure_trajectory_received_context(cases_by_id["release-rollback"])
+        cmp_unrel = EVAL.compare_trajectory_received_context(m_dm, m_rr, task_id="same-fake-id")
+        self.assertFalse(cmp_unrel["comparable"])
+        self.assertFalse(cmp_unrel["savings_claim_allowed"])
+        self.assertIn("task-scope-or-deliverable-mismatch", cmp_unrel["rejection_reasons"])
+
+        # 4. Partial preselected zero-overhead extrapolation (exact L3 selector=0 + 1 open index>0 vs open L3 + open indexes) MUST fail!
+        dm_open_both = {
+            "id": "sec5-dm-open-both",
+            "steps": [
+                {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "data-middleware-change-builder",
+                 "mode": "implementation", "goal": "Migrate.", "write_scope": ["src/owner.py"], "validation": "pytest", "professional_references": []},
+                {"action": "read", "agent_id": "w", "path": "references/runtime/selector.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/transaction-consistency.md", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/runtime/reference-records/transaction-consistency.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "from_package": True, "current": True},
+            ],
+        }
+        dm_partial_preselect = {
+            "id": "sec5-dm-partial-preselect",
+            "steps": [
+                {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "data-middleware-change-builder",
+                 "mode": "implementation", "goal": "Migrate.", "write_scope": ["src/owner.py"], "validation": "pytest",
+                 "layer3_skills": ["transaction-consistency"], "professional_references": [],
+                 "layer3_references_by_owner": {"transaction-consistency": None}},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/transaction-consistency.md", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/runtime/reference-records/transaction-consistency.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "from_package": True, "current": True},
+            ],
+        }
+        m_open_both = EVAL.measure_trajectory_received_context(dm_open_both)
+        m_partial_pre = EVAL.measure_trajectory_received_context(dm_partial_preselect)
+        self.assertTrue(m_open_both["complete"])
+        self.assertTrue(m_partial_pre["complete"])
+        self.assertTrue(m_partial_pre["selector_zero_overhead"])
+        self.assertFalse(m_partial_pre["index_zero_overhead"])
+        cmp_partial_pre = EVAL.compare_trajectory_received_context(m_open_both, m_partial_pre, task_id="dm-partial")
+        self.assertFalse(cmp_partial_pre["comparable"])
+        self.assertIn("preselected-zero-overhead-cannot-extrapolate-to-open", cmp_partial_pre["rejection_reasons"])
+
+        # 5. Nav-only selector.json without concrete shard, wrong shard, explicit truncated=True, from_package_path mismatch,
+        #    and resume(context_lost=True) invalidation are caught directly by received_evidence!
+        eca_nav_only = {
+            "id": "sec5-nav-only",
+            "steps": [
+                {"action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "goal": "Diagnose."},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/engineering-change-analysis.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/selector.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+            ],
+        }
+        m_nav = EVAL.measure_trajectory_received_context(eca_nav_only)
+        self.assertFalse(m_nav["complete"])
+        self.assertTrue(any(r["reason"] == "nav-only-selector-insufficient" for r in m_nav["invalid_reads"]))
+
+        eca_wrong_shard = copy.deepcopy(eca_nav_only)
+        eca_wrong_shard["steps"].insert(4, {"action": "read", "agent_id": "a", "path": "references/runtime/selectors/failure-diagnosis-analysis.json", "current": True, "from_package": True})
+        eca_wrong_shard["steps"].append({"action": "read", "agent_id": "a", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True})
+        m_wshard = EVAL.measure_trajectory_received_context(eca_wrong_shard)
+        self.assertFalse(m_wshard["complete"])
+        self.assertTrue(any(r["reason"] == "wrong-selector-shard-or-unlisted-layer3" for r in m_wshard["invalid_reads"]))
+
+        trunc_flag = {
+            "id": "sec5-truncated-flag",
+            "steps": [
+                {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                 "layer3_skills": ["observability"], "professional_references": ["references/reliability-output-and-gates.md"],
+                 "layer3_references_by_owner": {"observability": []}, "goal": "Alerts.", "write_scope": ["src/a.py"], "validation": "pytest"},
+                {"action": "read", "agent_id": "w", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True, "truncated": True},
+            ],
+        }
+        m_tflag = EVAL.measure_trajectory_received_context(trunc_flag)
+        self.assertFalse(m_tflag["complete"])
+        self.assertTrue(m_tflag["required_materials_truncated"])
+
+        # 6. Legitimate positive saving across DISTINCT case_ids: eliminating a duplicate read yields validated_savings_tokens > 0!
+        t1 = copy.deepcopy(cases_by_id["same-worker-midtask-references-and-revoke-preserve"])
+        t1_dup = copy.deepcopy(t1)
+        t1_dup["id"] = "same-worker-with-duplicate-read"
+        t1_dup["steps"].insert(4, {"action": "read", "agent_id": "worker", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True})
+        for host in EVAL.HOST_PROMPT_ROOTS:
+            with self.subTest(dedup_host=host):
+                m_before = EVAL.measure_trajectory_received_context(t1_dup, host=host)
+                m_after = EVAL.measure_trajectory_received_context(t1, host=host)
+                cmp_dedup = EVAL.compare_trajectory_received_context(m_before, m_after, task_id="same-worker-dedup")
+                self.assertTrue(cmp_dedup["comparable"])
+                self.assertTrue(cmp_dedup["savings_claim_allowed"])
+                self.assertGreater(cmp_dedup["validated_savings_tokens"], 0)
+                self.assertEqual(m_before["buckets"]["duplicates"], cmp_dedup["validated_savings_tokens"])
+                self.assertEqual(0, cmp_dedup["main_overhead_delta_tokens"])
 
 
 if __name__ == "__main__":

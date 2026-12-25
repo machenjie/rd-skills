@@ -3441,6 +3441,136 @@ class HandoffProjectionAndIntentTests(unittest.TestCase):
             FCC.render_notify_handoff_text({"host_write_scope": None}),
         )
 
+    def test_dynamic_routing_handoff_and_review_withdrawal_contracts(self) -> None:
+        """Section 1 & 2 handoff edge cases: write_scope=[], host_write_scope, cancel, review mode switch, NL withdrawal."""
+        VALIDATION = self._load_validation()
+        import fixture_capsule_contract as FCC
+
+        # write_scope=[] conflicts with write_targets at dispatch.
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.resolve_fixture_capsule_contract({
+                "profile": "task-agent",
+                "primary_skill": "backend-change-builder",
+                "layer3_skills": [],
+                "professional_references": [],
+                "layer3_references": [],
+                "mode": "implementation",
+                "goal": "Fix.",
+                "write_scope": [],
+                "write_targets": ["src/a.py"],
+                "validation": "pytest",
+            })
+
+        # Explicit layer3_references=None conflicts with settled grouped layer3_references_by_owner.
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.resolve_fixture_capsule_contract({
+                "profile": "task-agent",
+                "primary_skill": "data-middleware-change-builder",
+                "layer3_skills": ["release-rollback"],
+                "professional_references": [],
+                "layer3_references": None,
+                "layer3_references_by_owner": {"release-rollback": []},
+                "mode": "implementation",
+                "goal": "Fix.",
+                "write_scope": ["src/a.py"],
+                "validation": "pytest",
+            })
+
+        # host_write_scope validation + persistence across notify; cancel rejects write_scope=None/write_targets/host_write_scope.
+        base_task_step = {
+            "profile": "task-agent",
+            "primary_skill": "backend-change-builder",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "mode": "implementation",
+            "goal": "Fix.",
+            "write_scope": ["src/a.py"],
+            "host_write_scope": ["src/a.py"],
+            "validation": "pytest",
+        }
+        resolved, _ = FCC.resolve_fixture_capsule_contract(base_task_step)
+        state = FCC.initial_handoff_state(base_task_step, resolved)
+        self.assertEqual(["src/a.py"], state["host_write_scope"])
+        for bad_cancel in (
+            {"cancelled": True, "write_scope": None},
+            {"cancelled": True, "write_targets": ["src/a.py"]},
+            {"cancelled": True, "host_write_scope": ["src/a.py"]},
+        ):
+            with self.subTest(bad_cancel=bad_cancel), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.apply_notify_handoff_update(state, bad_cancel)
+
+        # revoke_write_scope records revoked paths even when write_scope is None/glob.
+        none_ws_state = copy.deepcopy(state)
+        none_ws_state["write_scope"] = None
+        upd_rev = FCC.apply_notify_handoff_update(none_ws_state, {"revoke_write_scope": ["src/secret.py"]})
+        self.assertIn("src/secret.py", upd_rev["state"]["revoked_write_scope"])
+
+        # ai-code-review-refactor diff-review <-> snapshot-audit switch via notify is rejected.
+        rev_step = {
+            "profile": "review-agent",
+            "primary_skill": "ai-code-review-refactor",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "mode": "diff-review",
+            "goal": "Review diff.",
+        }
+        rev_res, _ = FCC.resolve_fixture_capsule_contract(rev_step)
+        rev_state = FCC.initial_handoff_state(rev_step, rev_res)
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.apply_notify_handoff_update(
+                rev_state,
+                {"mode": "snapshot-audit", "professional_references": ["references/snapshot-audit.md"]},
+            )
+
+        # Re-adding a previously revoked Layer 3 skill clears its child references from revoked_items.
+        obs_step = {
+            "profile": "task-agent",
+            "primary_skill": "reliability-observability-gate",
+            "layer3_skills": ["degradation-circuit-breaking"],
+            "professional_references": [],
+            "layer3_references_by_owner": {
+                "degradation-circuit-breaking": [
+                    "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md"
+                ]
+            },
+            "goal": "Update retries.",
+            "write_scope": ["src/a.py"],
+            "validation": "pytest",
+        }
+        obs_res, _ = FCC.resolve_fixture_capsule_contract(obs_step)
+        obs_state = FCC.initial_handoff_state(obs_step, obs_res)
+        u1 = FCC.apply_notify_handoff_update(obs_state, {"revoke_layer3_skills": ["degradation-circuit-breaking"]})
+        u2 = FCC.apply_notify_handoff_update(
+            u1["state"],
+            {
+                "add_layer3_skills": ["degradation-circuit-breaking"],
+                "layer3_references_by_owner": {
+                    "degradation-circuit-breaking": [
+                        "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md"
+                    ]
+                },
+            },
+        )
+        self.assertNotIn(
+            "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md",
+            u2["state"]["revoked_items"],
+        )
+
+        # NL review withdrawal and bare PR diff intent.
+        for withdraw in (
+            "The final independent review is no longer needed.",
+            "不再需要最终独立审查。",
+        ):
+            with self.subTest(withdraw=withdraw):
+                ri = VALIDATION.review_request_intent(withdraw)
+                self.assertFalse(ri["requested"])
+                self.assertTrue(ri["retracted"])
+        pr_diff_ri = VALIDATION.review_request_intent("Review this PR diff including the tests.")
+        self.assertTrue(pr_diff_ri["requested"])
+        self.assertTrue(pr_diff_ri["diff_requested"])
+
 
 if __name__ == "__main__":
     unittest.main()

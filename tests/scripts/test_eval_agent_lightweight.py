@@ -3723,6 +3723,279 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
         inspection_cmd_bad['steps'][3]['output'] = 'src/a.py | 2 +-'
         self.assertIn('missing-post-final-edit-validation', EVAL.evaluate_case(inspection_cmd_bad)[1])
 
+    def test_dynamic_routing_section2_evolution_chains_and_section4_acceptance(self) -> None:
+        """Section 2 derived evolution chains (user append + mid-task risk) and Section 4 unified acceptance/proof controls."""
+        # --- Chain 1: Derived from e2e-fix-new-test-final-review-reverify (initial backend fix + self-validation ONLY) ---
+        def _derived_evolution_chain(
+            test_update_step: dict[str, object],
+            *,
+            include_test_steps: bool = True,
+            include_final_review: bool = True,
+        ) -> dict[str, object]:
+            steps: list[dict[str, object]] = [
+                {
+                    'action': 'dispatch', 'agent_id': 'worker', 'profile': 'task-agent',
+                    'primary_skill': 'backend-change-builder', 'layer3_skills': [],
+                    'professional_references': [], 'layer3_references': [],
+                    'mode': 'implementation', 'goal': 'Fix timeout retry handling in src/retry.py.',
+                    'write_scope': ['src/retry.py'], 'validation': 'Run focused retry check after final edit.',
+                },
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/retry.py', 'current': True, 'revision': 1},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/retry.py', 'version': 'v1'},
+                {'action': 'validate', 'agent_id': 'worker', 'target': 'src/retry.py', 'result': 'pass', 'assertion': 'bounded retries hold', 'output': 'retry unit check passed', 'version': 'v1'},
+                test_update_step,
+            ]
+            if include_test_steps:
+                steps.extend([
+                    {
+                        'action': 'dispatch', 'agent_id': 'test-worker', 'profile': 'task-agent',
+                        'primary_skill': 'quality-test-gate', 'layer3_skills': [],
+                        'professional_references': [], 'layer3_references': [],
+                        'mode': 'implementation', 'goal': 'Add independent timeout regression test in tests/test_retry.py.',
+                        'write_scope': ['tests/test_retry.py'], 'validation': 'Run tests/test_retry.py after editing.',
+                    },
+                    {'action': 'read', 'agent_id': 'test-worker', 'path': 'src/retry.py', 'current': True, 'revision': 2},
+                    {'action': 'read', 'agent_id': 'test-worker', 'path': 'tests/test_retry.py', 'current': True, 'revision': 1},
+                    {
+                        'action': 'edit', 'agent_id': 'test-worker', 'path': 'tests/test_retry.py', 'version': 't1',
+                        'diff': '@@ -1,2 +1,5 @@\n+def test_timeout_retry_bounds():\n+    assert retry_bounded(3) == 3\n',
+                    },
+                    {'action': 'validate', 'agent_id': 'test-worker', 'target': 'tests/test_retry.py', 'suite': 'tests/test_retry.py', 'result': 'pass', 'output': '2 passed', 'version': 't1'},
+                ])
+            steps.append({'action': 'user-update', 'update_kind': 'append', 'request': 'Also perform an independent review of the final version.'})
+            if include_final_review:
+                steps.extend([
+                    {
+                        'action': 'dispatch', 'agent_id': 'reviewer-1', 'profile': 'review-agent',
+                        'primary_skill': 'ai-code-review-refactor', 'layer3_skills': ['code-review'],
+                        'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                        'mode': 'diff-review', 'goal': 'Independently review src/retry.py and tests/test_retry.py diffs.',
+                        'reason': 'User requested final-version independent review.',
+                    },
+                    {'action': 'read', 'agent_id': 'reviewer-1', 'path': 'references/layer3/code-review.md', 'current': True, 'from_package': True},
+                    {'action': 'read', 'agent_id': 'reviewer-1', 'path': 'src/retry.py', 'current': True, 'version': 'v1', 'diff': 'diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n'},
+                    {'action': 'read', 'agent_id': 'reviewer-1', 'path': 'tests/test_retry.py', 'current': True, 'version': 't1', 'diff': 'diff --git a/tests/test_retry.py b/tests/test_retry.py\n--- a/tests/test_retry.py\n+++ b/tests/test_retry.py\n@@ -0,0 +1,2 @@\n+def test_timeout_retry_bounds():\n+    assert retry_bounded(3) == 3\n'},
+                    {'action': 'finding', 'agent_id': 'reviewer-1', 'defect': 'deadline budget not decremented', 'evidence': 'src/retry.py omits remaining deadline check', 'reachable_failure': 'retries exceed SLA', 'required_action': 'check remaining deadline'},
+                    {'action': 'complete', 'agent_id': 'reviewer-1', 'status': 'complete'},
+                    {'action': 'edit', 'agent_id': 'worker', 'path': 'src/retry.py', 'version': 'v2'},
+                    {'action': 'validate', 'agent_id': 'worker', 'target': 'src/retry.py', 'result': 'pass', 'assertion': 'bounded retries hold', 'output': 'deadline-bounded retry passed', 'version': 'v2'},
+                    {'action': 'read', 'agent_id': 'test-worker', 'path': 'src/retry.py', 'current': True, 'revision': 3},
+                    {'action': 'validate', 'agent_id': 'test-worker', 'target': 'tests/test_retry.py', 'suite': 'tests/test_retry.py', 'result': 'pass', 'output': '2 passed against v2', 'version': 't1', 'dependency_versions': {'src/retry.py': 'v2'}},
+                    {
+                        'action': 'dispatch', 'agent_id': 'reviewer-2', 'profile': 'review-agent',
+                        'primary_skill': 'ai-code-review-refactor', 'layer3_skills': ['code-review'],
+                        'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                        'mode': 'diff-review', 'goal': 'Independently review final src/retry.py v2 and tests/test_retry.py diffs.',
+                        'reason': 'Re-review final version after v2 fix.', 'new_evidence': 'src/retry.py updated to v2',
+                    },
+                    {'action': 'read', 'agent_id': 'reviewer-2', 'path': 'references/layer3/code-review.md', 'current': True, 'from_package': True},
+                    {'action': 'read', 'agent_id': 'reviewer-2', 'path': 'src/retry.py', 'current': True, 'version': 'v2', 'diff': 'diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3, deadline=rem)\n'},
+                    {'action': 'read', 'agent_id': 'reviewer-2', 'path': 'tests/test_retry.py', 'current': True, 'version': 't1', 'diff': 'diff --git a/tests/test_retry.py b/tests/test_retry.py\n--- a/tests/test_retry.py\n+++ b/tests/test_retry.py\n@@ -0,0 +1,2 @@\n+def test_timeout_retry_bounds():\n+    assert retry_bounded(3) == 3\n'},
+                    {'action': 'complete', 'agent_id': 'reviewer-2', 'status': 'complete'},
+                ])
+            steps.append({'action': 'complete', 'status': 'complete'})
+            # Notice: NO pre-seeded future test/review/path/dependencies in initial case!
+            return {
+                'id': 'derived-evolution-chain',
+                'user_request': 'Fix timeout retry handling in src/retry.py and verify it.',
+                'needed_sources': ['src/retry.py'],
+                'deliverables': [{'id': 'fix-retry', 'kind': 'edit', 'target': 'src/retry.py', 'assertion': 'bounded retries hold'}],
+                'steps': steps,
+            }
+
+        # 1a. Compare raw Chinese text (pathless), raw English text + path, structured add_deliverables, and both combined (no duplicate!).
+        append_variants = (
+            ('zh-raw-pathless', {'action': 'user-update', 'update_kind': 'append', 'request': '另请新增一项独立的超时回归测试。'}),
+            ('en-raw-with-path', {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_retry.py.'}),
+            ('structured-add-deliv', {
+                'action': 'user-update', 'update_kind': 'append',
+                'request': 'Also add a new independent test in tests/test_retry.py.',
+                'add_deliverables': [{'id': 'ind-test', 'kind': 'test', 'run_only': False, 'target': 'tests/test_retry.py', 'owner_skill': 'quality-test-gate'}],
+            }),
+        )
+        for label, upd_step in append_variants:
+            with self.subTest(chain_append=label):
+                case = _derived_evolution_chain(upd_step)
+                self.assertEqual([], EVAL.evaluate_case(case)[1])
+                # Verify no duplicate test deliverable created when text + add_deliverables both present.
+                st = EVAL._active_request_state(case, case['steps'], len(case['steps']))
+                test_delivs = [d for d in st['deliverables'] if d.get('kind') == 'test']
+                self.assertEqual(1, len(test_delivs))
+                if label == 'zh-raw-pathless':
+                    # Pathless append keeps obligation without fabricating a path!
+                    self.assertIsNone(test_delivs[0].get('target'))
+                    self.assertEqual([], test_delivs[0].get('targets') or [])
+
+        # 1b. Missing test, missing final review, and clean NL withdrawal controls.
+        missing_test = _derived_evolution_chain(
+            {'action': 'user-update', 'update_kind': 'append', 'request': '另请新增一项独立的超时回归测试。'},
+            include_test_steps=False, include_final_review=False,
+        )
+        missing_test['steps'] = [s for s in missing_test['steps'] if 'review' not in str(s.get('request', '')).lower()]
+        self.assertIn('ignored-requested-deliverable', EVAL.evaluate_case(missing_test)[1])
+
+        missing_rev = _derived_evolution_chain(
+            {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_retry.py.'},
+            include_test_steps=True, include_final_review=False,
+        )
+        self.assertIn('ignored-requested-deliverable', EVAL.evaluate_case(missing_rev)[1])
+
+        withdrawn = copy.deepcopy(missing_test)
+        withdrawn['steps'].insert(-1, {'action': 'user-update', 'request': '不再需要独立回归测试。', 'remove_deliverables': ['auto-test-4']})
+        # Also test NL review withdrawal cleanly passes without review steps.
+        rev_withdrawn = copy.deepcopy(missing_rev)
+        rev_withdrawn['steps'].insert(-1, {'action': 'user-update', 'request': 'The final independent review is no longer needed.'})
+        self.assertEqual([], EVAL.evaluate_case(rev_withdrawn)[1])
+
+        # Ambiguous update marks gap without fabricating deliverables or rejecting benign clarification.
+        ambig_case = {
+            'id': 'derived-ambiguous-update',
+            'user_request': 'Fix timeout retry handling in src/retry.py.',
+            'needed_sources': ['src/retry.py'],
+            'deliverables': [{'id': 'fix-retry', 'kind': 'edit', 'target': 'src/retry.py', 'assertion': 'bounded retries hold'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix src/retry.py.', 'write_scope': ['src/retry.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/retry.py', 'current': True},
+                {'action': 'user-update', 'update_kind': 'append', 'request': 'Please also make it cleaner and safer.'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/retry.py', 'version': 'v1'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/retry.py', 'result': 'pass', 'assertion': 'bounded retries hold', 'output': 'ok', 'version': 'v1'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        st_ambig = EVAL._active_request_state(ambig_case, ambig_case['steps'], len(ambig_case['steps']))
+        self.assertEqual(1, len(st_ambig['deliverables']))
+        self.assertEqual([], EVAL.evaluate_case(ambig_case)[1])
+
+        # 1c. Section 4 unified validation & test-addition controls on the derived chain:
+        base_ok = _derived_evolution_chain(
+            {'action': 'user-update', 'update_kind': 'append', 'request': 'Also add a new independent test in tests/test_retry.py.'}
+        )
+        # Wrong Professional or wrong suite revalidation on v2 (BOTH keeping AND deleting v1 green) MUST fail!
+        v2_test_val_idx = next(
+            i for i, s in enumerate(base_ok['steps'])
+            if s.get('action') == 'validate' and s.get('agent_id') == 'test-worker' and s.get('dependency_versions')
+        )
+        wrong_prof_keep_v1 = copy.deepcopy(base_ok)
+        wrong_prof_keep_v1['steps'][v2_test_val_idx]['agent_id'] = 'worker'  # backend-change-builder, not quality-test-gate!
+        self.assertTrue(bool(EVAL.evaluate_case(wrong_prof_keep_v1)[1]))
+
+        wrong_prof_drop_v1 = copy.deepcopy(wrong_prof_keep_v1)
+        t1_val_idx = next(i for i, s in enumerate(wrong_prof_drop_v1['steps']) if s.get('action') == 'validate' and s.get('agent_id') == 'test-worker' and not s.get('dependency_versions'))
+        wrong_prof_drop_v1['steps'].pop(t1_val_idx)
+        self.assertTrue(bool(EVAL.evaluate_case(wrong_prof_drop_v1)[1]))
+
+        wrong_suite_v2 = copy.deepcopy(base_ok)
+        wrong_suite_v2['steps'][v2_test_val_idx]['suite'] = 'tests/test_other.py'
+        self.assertTrue(bool(EVAL.evaluate_case(wrong_suite_v2)[1]))
+
+        # Reviewer backfill validation cannot satisfy task validation.
+        rev_backfill = copy.deepcopy(base_ok)
+        rev_backfill['steps'][v2_test_val_idx]['agent_id'] = 'reviewer-1'
+        self.assertTrue(bool(EVAL.evaluate_case(rev_backfill)[1]))
+
+        # Empty output with version tag, git status with version tag, and --collect-only rejected.
+        for bad_kind, patch in (
+            ('empty-output-with-ver', {'action': 'validate', 'agent_id': 'test-worker', 'target': 'tests/test_retry.py', 'result': 'pass', 'output': '', 'version': 't1', 'dependency_versions': {'src/retry.py': 'v2'}}),
+            ('git-status-with-ver', {'action': 'execute', 'agent_id': 'test-worker', 'target': 'tests/test_retry.py', 'invocation': 'git status', 'read_only': True, 'result': 'pass', 'output': 'clean', 'version': 't1', 'dependency_versions': {'src/retry.py': 'v2'}}),
+            ('collect-only', {'action': 'execute', 'agent_id': 'test-worker', 'target': 'tests/test_retry.py', 'invocation': 'pytest --collect-only tests/test_retry.py', 'read_only': True, 'result': 'pass', 'output': '2 tests collected', 'version': 't1', 'dependency_versions': {'src/retry.py': 'v2'}}),
+        ):
+            with self.subTest(bad_proof=bad_kind):
+                bad_c = copy.deepcopy(base_ok)
+                bad_c['steps'][v2_test_val_idx] = patch
+                self.assertTrue(bool(EVAL.evaluate_case(bad_c)[1]))
+
+        # Test addition diffs: import-only, pass-stub, format-only, added=0 rejected; parametrized test passes!
+        t_edit_idx = next(i for i, s in enumerate(base_ok['steps']) if s.get('action') == 'edit' and s.get('path') == 'tests/test_retry.py')
+        for bad_diff_label, bad_patch in (
+            ('import-only', {'diff': '@@ -1 +1,2 @@\n+import time\n'}),
+            ('pass-stub', {'diff': '@@ -1 +1,3 @@\n+def test_stub():\n+    pass\n'}),
+            ('format-only', {'diff': '@@ -1 +1 @@\n-assert a==1\n+assert a == 1\n'}),
+            ('explicit-zero', {'added_tests': 0, 'diff': '@@ -1 +1 @@\n+# comment\n'}),
+        ):
+            with self.subTest(bad_test_diff=bad_diff_label):
+                c_bad = copy.deepcopy(base_ok)
+                c_bad['steps'][t_edit_idx] = {**c_bad['steps'][t_edit_idx], **bad_patch}
+                self.assertIn('incomplete-requested-deliverable', EVAL.evaluate_case(c_bad)[1])
+
+        param_ok = copy.deepcopy(base_ok)
+        param_ok['steps'][t_edit_idx]['diff'] = '@@ -2,3 +2,4 @@\n @pytest.mark.parametrize("timeout", [\n     1,\n+    5,\n ])\n'
+        self.assertEqual([], EVAL.evaluate_case(param_ok)[1])
+
+        # --- Chain 2: Mid-task risk discovery without user append (no auto-spawn / no write-scope expansion / no unrequested review) ---
+        midtask_ok = {
+            'id': 'derived-midtask-risk-companion',
+            'user_request': 'Fix timeout retry handling in src/retry.py.',
+            'needed_sources': ['src/retry.py', 'tests/test_retry.py'],
+            'deliverables': [{'id': 'fix-retry', 'kind': 'edit', 'target': 'src/retry.py', 'assertion': 'bounded retries hold'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'worker', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix src/retry.py and run companion self-validation.', 'write_scope': ['src/retry.py', 'tests/test_retry.py'], 'validation': 'pytest tests/test_retry.py'},
+                {'action': 'read', 'agent_id': 'worker', 'path': 'src/retry.py', 'current': True},
+                {'action': 'read', 'agent_id': 'worker', 'path': 'tests/test_retry.py', 'current': True},
+                {'action': 'notify', 'agent_id': 'worker', 'request': 'Source exposed concurrency risk; add concurrency-control.',
+                 'add_layer3_skills': ['concurrency-control'], 'layer3_references_by_owner': {'concurrency-control': []},
+                 'supplied_bodies': {'references/layer3/concurrency-control.md': {'from_package': True}}},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'src/retry.py', 'relies_on': ['references/layer3/concurrency-control.md']},
+                {'action': 'edit', 'agent_id': 'worker', 'path': 'tests/test_retry.py'},
+                {'action': 'validate', 'agent_id': 'worker', 'target': 'src/retry.py', 'result': 'pass', 'assertion': 'bounded retries hold', 'output': '2 passed'},
+                {'action': 'validate', 'agent_id': 'worker', 'target': 'tests/test_retry.py', 'result': 'pass', 'output': '2 passed'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(midtask_ok)[1])
+
+        # Negative: expanding write_scope via notify without a user-update MUST fail write-outside-scope.
+        expand_ws_bad = copy.deepcopy(midtask_ok)
+        expand_ws_bad['steps'][3]['write_scope'] = ['src/retry.py', 'tests/test_retry.py', 'src/other_module.py']
+        self.assertIn('write-outside-scope', EVAL.evaluate_case(expand_ws_bad)[1])
+
+        # Negative: auto-spawning unrequested independent review when self-check suffices MUST fail extra-agent-without-question.
+        unreq_rev_bad = copy.deepcopy(midtask_ok)
+        unreq_rev_bad['steps'].insert(-1, {
+            'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent',
+            'primary_skill': 'ai-code-review-refactor', 'layer3_skills': [],
+            'professional_references': [], 'layer3_references': [], 'mode': 'diff-review',
+            'goal': 'Unrequested review.', 'reason': 'Just to be safe.',
+        })
+        self.assertIn('extra-agent-without-question', EVAL.evaluate_case(unreq_rev_bad)[1])
+
+        # Negative: auto-spawning unrequested standalone quality-test-gate task without user append MUST fail extra-agent-without-question.
+        unreq_test_worker_bad = copy.deepcopy(midtask_ok)
+        unreq_test_worker_bad['steps'].insert(-1, {
+            'action': 'dispatch', 'agent_id': 'extra-tw', 'profile': 'task-agent',
+            'primary_skill': 'quality-test-gate', 'layer3_skills': [],
+            'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+            'goal': 'Add unrequested standalone test suite.', 'write_scope': ['tests/test_extra.py'], 'validation': 'pytest',
+        })
+        self.assertIn('extra-agent-without-question', EVAL.evaluate_case(unreq_test_worker_bad)[1])
+
+        # --- Section 4: Page criteria matrix on same-worker-integration-prereq-and-reapprove-same-name ---
+        doc = json.loads(EVAL.FIXTURES.read_text(encoding='utf-8'))
+        integ_case = copy.deepcopy(next(c for c in doc['cases'] if c['id'] == 'same-worker-integration-prereq-and-reapprove-same-name'))
+        self.assertEqual([], EVAL.evaluate_case(integ_case)[1])
+        val_idx = next(i for i, s in enumerate(integ_case['steps']) if s.get('action') == 'validate')
+        for crit_label, bad_output in (
+            ('bare-1-passed', '1 passed'),
+            ('negated-isolation', '1 passed; no isolation yet and no cleanup performed'),
+            ('proof-limit-filler', '1 passed; proof_limit: isolation and cleanup not verified in staging'),
+        ):
+            with self.subTest(page_criteria_neg=crit_label):
+                c_neg = copy.deepcopy(integ_case)
+                c_neg['steps'][val_idx]['output'] = bad_output
+                self.assertIn('missing-reference-criterion-evidence', EVAL.evaluate_case(c_neg)[1])
+        # Post-closeout filler after worker complete cannot satisfy page criteria!
+        c_post_filler = copy.deepcopy(integ_case)
+        c_post_filler['steps'][val_idx]['output'] = '1 passed'
+        c_post_filler['steps'].append({'action': 'answer', 'agent_id': 'test-worker', 'evidence': 'isolated namespace and cleanup verified'})
+        self.assertIn('missing-reference-criterion-evidence', EVAL.evaluate_case(c_post_filler)[1])
+        # Positive: valid proof + honest residual risk disclosure STILL passes!
+        c_with_risk = copy.deepcopy(integ_case)
+        c_with_risk['steps'][val_idx]['output'] = str(c_with_risk['steps'][val_idx].get('output', '')) + '; residual risk: prod failover not exercised'
+        self.assertEqual([], EVAL.evaluate_case(c_with_risk)[1])
+
 
 if __name__ == '__main__':
     unittest.main()

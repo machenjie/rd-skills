@@ -522,11 +522,17 @@ def resolve_targets(agent: str, scope: str, target: Path | None) -> InstallTarge
         _ensure_path_within(skills, project, "project Skill target")
         _reject_symlink_chain(skills, project, "project Skill target")
         return InstallTargets(skills=skills, profiles=profiles, legacy_boundary=project)
-    skill_target = target.expanduser().resolve() if target is not None else DEFAULT_SKILL_TARGETS[(agent, scope)]
+    if target is not None:
+        skill_target = target.expanduser().resolve()
+        return InstallTargets(
+            skills=skill_target,
+            profiles=None,
+            legacy_boundary=skill_target.parent,
+        )
+    skill_target = DEFAULT_SKILL_TARGETS[(agent, scope)]
     profiles = DEFAULT_PROFILE_TARGETS.get((agent, scope))
     boundary = Path("/etc/codex") if scope == "admin" else Path.home()
-    if target is None:
-        _ensure_path_within(skill_target, boundary, f"{scope} Skill target")
+    _ensure_path_within(skill_target, boundary, f"{scope} Skill target")
     return InstallTargets(skills=skill_target, profiles=profiles, legacy_boundary=boundary)
 
 
@@ -548,6 +554,31 @@ def validate_role_prompts(skill_root: Path) -> None:
         raise InstallError(f"invalid role prompt delivery: {exc}") from exc
     if errors:
         raise InstallError("; ".join(errors))
+
+
+def control_skill_artifact_issues(skill_root: Path, source: Path) -> list[str]:
+    """Verify installed Control Skill entrypoint and references match the validated build."""
+    control_name = "engineering-control-plane"
+    expected_root = source / control_name
+    installed_root = skill_root / control_name
+    issues: list[str] = []
+    if installed_root.is_symlink() or not installed_root.is_dir():
+        return [f"missing installed Control Skill directory {control_name}"]
+    expected_files = sorted(
+        path.relative_to(expected_root).as_posix()
+        for path in expected_root.rglob("*")
+        if path.is_file()
+    )
+    for rel in expected_files:
+        installed_path = installed_root / rel
+        expected_path = expected_root / rel
+        if installed_path.is_symlink():
+            issues.append(f"installed Control Skill asset must not be a symlink: {control_name}/{rel}")
+        elif not installed_path.is_file():
+            issues.append(f"missing installed Control Skill asset: {control_name}/{rel}")
+        elif installed_path.read_bytes() != expected_path.read_bytes():
+            issues.append(f"installed Control Skill asset differs from validated build: {control_name}/{rel}")
+    return issues
 
 
 def validate_built_source(source: Path) -> dict[str, Any]:
@@ -796,7 +827,12 @@ def project_operation(agent: str, scope: str | None, target: Path | None, dry_ru
         yield
         return
     if scope == "user" and agent == "antigravity":
-        project = DEFAULT_SKILL_TARGETS[(agent, scope)].parent.resolve()
+        skill_dir = (
+            target.expanduser().resolve()
+            if target is not None
+            else DEFAULT_SKILL_TARGETS[(agent, scope)]
+        )
+        project = skill_dir.parent.resolve()
     elif scope == "project" and agent in SHARED_PROJECT_AGENTS and target is not None:
         project = target.expanduser().resolve()
     else:
@@ -1899,6 +1935,8 @@ def _legacy_config_root(agent: str, scope: str, target: Path | None) -> Path | N
             return target.expanduser().resolve() / ".github"
         return target.expanduser().resolve() / subdir
     if scope == "user":
+        if target is not None:
+            return None
         return Path.home() / subdir
     return None
 

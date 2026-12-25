@@ -2601,6 +2601,154 @@ class ContextAdmissibilityTests(unittest.TestCase):
                     ),
                 )
 
+    def test_section4_chinese_undecided_and_mutually_exclusive_enum_conflicts(self) -> None:
+        """Section 4: Chinese undecided phrases rejected; mutually exclusive enums conflict; valid supersedes/synonyms/disjoint/false/0 preserved."""
+        # Chinese undecided phrases rejected.
+        for phrase in (
+            "隔离方案还没定",
+            "目前还没有作出决定",
+            "尚未决定是否启用",
+            "待确定回滚策略",
+        ):
+            with self.subTest(zh_undecided=phrase):
+                self.assertEqual(
+                    "explicit-unresolved",
+                    VALIDATION.prerequisite_record_rejection_reason({"decision": phrase}),
+                )
+
+        # Mutually exclusive semantic enums conflict on same scope & field/ID (including hyphenated KV and without explicit decision_id).
+        for left, right in (
+            ("visibility: public", "visibility: private"),
+            ("access_mode: read-only", "access_mode: read-write"),
+            ("delivery: sync", "delivery: async"),
+            ("policy: allow", "policy: deny"),
+            ("public", "private"),
+            ("read-only", "read-write"),
+        ):
+            with self.subTest(conflict=(left, right)):
+                self.assertTrue(
+                    VALIDATION.prerequisite_values_conflict(
+                        left, right, left_decision_id="d1", right_decision_id="d1"
+                    )
+                )
+        # Same-field KV conflict detected even when decision_id is omitted.
+        self.assertTrue(
+            VALIDATION.prerequisite_values_conflict(
+                "access-mode: read-only", "access-mode: read-write"
+            )
+        )
+
+        # Valid synonyms, false/0 preservation, disjoint scopes, and supersedes/replaces do NOT conflict.
+        self.assertFalse(
+            VALIDATION.prerequisite_values_conflict(
+                "access-mode: readonly", "access-mode: read-only",
+                left_decision_id="d1", right_decision_id="d1",
+            )
+        )
+        self.assertIsNone(
+            VALIDATION.prerequisite_record_rejection_reason({"decision": False})
+        )
+        self.assertIsNone(
+            VALIDATION.prerequisite_record_rejection_reason({"decision": 0})
+        )
+        self.assertIsNone(
+            VALIDATION.prerequisite_record_rejection_reason(
+                {"decision": "visibility: public", "scope": "module-a"},
+                required_scope="module-a",
+            )
+        )
+        self.assertEqual(
+            "wrong-scope",
+            VALIDATION.prerequisite_record_rejection_reason(
+                {"decision": "visibility: private", "scope": "module-b"},
+                required_scope="module-a",
+            ),
+        )
+        # Disjoint scopes in staged plan do NOT conflict; same scope + same field DOES conflict;
+        # supersedes resolves conflict cleanly.
+        authority = self._authority()
+        ref_pair = (
+            "android-platform-extension",
+            "references/lifecycle-task-and-state-contracts-implementation-and-review-evidence.md",
+        )
+        prereq_ref = (
+            "android-platform-extension",
+            "references/lifecycle-task-and-state-contracts.md",
+        )
+        carrier_fields = authority["carrier_fields"]["task-agent"]["engineering-brief"]
+
+        def _mk_prior(decision_id: str, scope: str, decision: str, **extra):
+            rec = {
+                "source_kind": "explicit-requirement",
+                "source": "requirements/android.md",
+                "task_id": "task-sec4",
+                "is_change_under_review": False,
+                "current": True,
+                "review_fresh": True,
+                "reference": prereq_ref,
+                "required_output": "decision-record",
+                "output": decision,
+                "decision_id": decision_id,
+                "coverage_scope": scope,
+            }
+            rec.update(extra)
+            return rec
+
+        disjoint_plan = VALIDATION.reference_context_staged_plan(
+            authority,
+            references=[ref_pair],
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            path="direct",
+            available_carrier_fields=[],
+            receipt_replayed=False,
+            brief_current=False,
+            review_fresh=True,
+            task_id="task-sec4",
+            target_scope="module-a",
+            prior_results=[
+                _mk_prior("d1", "module-a", "visibility: public"),
+                _mk_prior("d1", "module-b", "visibility: private"),
+            ],
+        )
+        self.assertTrue(disjoint_plan["reachable"], disjoint_plan.get("failure_id"))
+        conflict_plan = VALIDATION.reference_context_staged_plan(
+            authority,
+            references=[ref_pair],
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            path="direct",
+            available_carrier_fields=[],
+            receipt_replayed=False,
+            brief_current=False,
+            review_fresh=True,
+            task_id="task-sec4",
+            target_scope="module-a",
+            prior_results=[
+                _mk_prior("d1", "module-a", "visibility: public"),
+                _mk_prior("d1", "module-a", "visibility: private"),
+            ],
+        )
+        self.assertFalse(conflict_plan["reachable"])
+        superseded_plan = VALIDATION.reference_context_staged_plan(
+            authority,
+            references=[ref_pair],
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            path="direct",
+            available_carrier_fields=[],
+            receipt_replayed=False,
+            brief_current=False,
+            review_fresh=True,
+            task_id="task-sec4",
+            target_scope="module-a",
+            prior_results=[
+                _mk_prior("d1", "module-a", "visibility: public"),
+                _mk_prior("d2", "module-a", "visibility: private", supersedes="d1"),
+            ],
+        )
+        self.assertTrue(superseded_plan["reachable"], superseded_plan.get("failure_id"))
+
 
 if __name__ == "__main__":
     unittest.main()

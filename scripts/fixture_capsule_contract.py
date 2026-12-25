@@ -778,6 +778,8 @@ def resolve_fixture_capsule_contract(
             professional_references=step.get("professional_references"),
             layer3_references=step.get("layer3_references"),
             layer3_references_by_owner=step.get("layer3_references_by_owner"),
+            has_layer3_references="layer3_references" in step,
+            has_layer3_references_by_owner="layer3_references_by_owner" in step,
             mode=step.get("mode"),
             purpose=step.get("purpose"),
             goal=step.get("goal"),
@@ -785,6 +787,8 @@ def resolve_fixture_capsule_contract(
             require_asset_paths_for_routing_read=True,
             has_write_scope="write_scope" in step,
             write_scope=step.get("write_scope"),
+            has_host_write_scope="host_write_scope" in step,
+            host_write_scope=step.get("host_write_scope"),
             has_write_targets="write_targets" in step,
             write_targets=step.get("write_targets"),
             has_validation="validation" in step,
@@ -1057,6 +1061,13 @@ def initial_handoff_state(
             if resolved.get("write_scope") is not None
             else None
         ),
+        "has_host_write_scope": "host_write_scope" in dispatch_step and dispatch_step.get("host_write_scope") is not None,
+        "host_write_scope": (
+            list(resolved["host_write_scope"])
+            if resolved.get("host_write_scope") is not None
+            else None
+        ),
+        "revoked_write_scope": [],
         "writes_forbidden": bool(resolved.get("writes_forbidden", False)),
         "has_write_targets": "write_targets" in dispatch_step and dispatch_step.get("write_targets") is not None,
         "write_targets": (
@@ -1118,6 +1129,12 @@ def apply_notify_handoff_update(
             if isinstance(current_state.get("write_scope"), list)
             else None
         ),
+        "host_write_scope": (
+            list(current_state["host_write_scope"])
+            if isinstance(current_state.get("host_write_scope"), list)
+            else None
+        ),
+        "revoked_write_scope": list(current_state.get("revoked_write_scope") or []),
         "write_targets": (
             list(current_state["write_targets"])
             if isinstance(current_state.get("write_targets"), list)
@@ -1240,13 +1257,18 @@ def apply_notify_handoff_update(
 
     _validate_safe_write_paths(rev_ws, "revoke_write_scope")
     _validate_safe_write_paths(reauth_ws, "reauthorize_write_scope")
-    if "host_write_scope" in notify_step and notify_step["host_write_scope"] is not None:
+    if "host_write_scope" in notify_step:
         raw_hws = notify_step["host_write_scope"]
-        if not isinstance(raw_hws, list):
-            raise FixtureCapsuleError(
-                "notify host_write_scope must be null or a list of safe relative paths"
-            )
-        _validate_safe_write_paths(raw_hws, "host_write_scope")
+        if raw_hws is not None:
+            if profile in {"analysis-agent", "review-agent"}:
+                raise FixtureCapsuleError(f"{profile} assignment must not carry host_write_scope")
+            if not isinstance(raw_hws, list):
+                raise FixtureCapsuleError(
+                    "notify host_write_scope must be null or a list of safe relative paths"
+                )
+            _validate_safe_write_paths(raw_hws, "host_write_scope")
+        state["has_host_write_scope"] = raw_hws is not None
+        state["host_write_scope"] = list(raw_hws) if isinstance(raw_hws, list) else None
 
     authority = professional_routing_authority()
     rows = _source_rows()
@@ -1327,19 +1349,28 @@ def apply_notify_handoff_update(
         or notify_step.get("update_kind") == "cancel"
     )
     if cancelled:
-        if reauth_ws or (
-            "write_scope" in notify_step and notify_step["write_scope"] != []
+        if (
+            reauth_ws
+            or ("write_scope" in notify_step and notify_step["write_scope"] != [])
+            or ("write_targets" in notify_step and bool(notify_step["write_targets"]))
+            or ("host_write_scope" in notify_step and bool(notify_step["host_write_scope"]))
         ):
             raise FixtureCapsuleError(
-                "contradictory notify cancel with non-empty or reopened write_scope"
+                "contradictory notify cancel with non-empty or reopened write authorization"
             )
         state["cancelled"] = True
         if profile == "task-agent":
             state["has_write_scope"] = True
             state["write_scope"] = []
             state["writes_forbidden"] = True
+            state["has_write_targets"] = False
+            state["write_targets"] = None
 
     if "write_scope" in notify_step:
+        if state.get("cancelled") and not cancelled and notify_step["write_scope"] is None:
+            raise FixtureCapsuleError(
+                "cancelled worker cannot reopen write_scope to null without explicit reauthorization"
+            )
         state["has_write_scope"] = notify_step["write_scope"] is not None
         state["write_scope"] = notify_step["write_scope"]
         if (
@@ -1348,19 +1379,31 @@ def apply_notify_handoff_update(
             and notify_step["write_scope"]
         ):
             state["cancelled"] = False
+            state["revoked_write_scope"] = [
+                p for p in state["revoked_write_scope"] if p not in set(notify_step["write_scope"])
+            ]
     else:
         if rev_ws:
             if profile in {"analysis-agent", "review-agent"}:
                 raise FixtureCapsuleError(f"{profile} assignment must not carry revoke_write_scope")
-            current_ws = list(state["write_scope"] or [])
-            state["has_write_scope"] = True
-            state["write_scope"] = [p for p in current_ws if p not in set(rev_ws)]
+            state["revoked_write_scope"] = list(
+                dict.fromkeys([*state["revoked_write_scope"], *rev_ws])
+            )
+            if state["write_scope"] is not None:
+                current_ws = list(state["write_scope"])
+                state["has_write_scope"] = True
+                state["write_scope"] = [p for p in current_ws if p not in set(rev_ws)]
+                state["writes_forbidden"] = len(state["write_scope"]) == 0
         if reauth_ws:
             if profile in {"analysis-agent", "review-agent"}:
                 raise FixtureCapsuleError(f"{profile} assignment must not carry reauthorize_write_scope")
             current_ws = list(state["write_scope"] or [])
             state["has_write_scope"] = True
             state["write_scope"] = list(dict.fromkeys([*current_ws, *reauth_ws]))
+            state["writes_forbidden"] = len(state["write_scope"]) == 0
+            state["revoked_write_scope"] = [
+                p for p in state["revoked_write_scope"] if p not in set(reauth_ws)
+            ]
             state["cancelled"] = False
     if "write_targets" in notify_step:
         state["has_write_targets"] = notify_step["write_targets"] is not None
@@ -1370,7 +1413,15 @@ def apply_notify_handoff_update(
     if mode_changed:
         if state["is_routing_asset_read"]:
             raise FixtureCapsuleError("routing-asset-read cannot switch into a business mode")
-        state["mode"] = notify_step.get("mode")
+        new_mode = notify_step.get("mode")
+        if (
+            primary == "ai-code-review-refactor"
+            and {prev_mode, new_mode} == {"diff-review", "snapshot-audit"}
+        ):
+            raise FixtureCapsuleError(
+                "switching ai-code-review-refactor between diff-review and snapshot-audit requires rebuilding handoff"
+            )
+        state["mode"] = new_mode
         state["mode_unresolved"] = state["mode"] is None
 
     revoked_l3: list[str] = []
@@ -1461,6 +1512,9 @@ def apply_notify_handoff_update(
                     l3_by_owner[sk] = None
                     state["revoked_items"].discard(sk)
                     state["revoked_items"].discard(f"references/layer3/{sk}.md")
+                    child_prefix = f"references/layer3/{sk}/references/"
+                    for item_r in [it for it in state["revoked_items"] if it.startswith(child_prefix)]:
+                        state["revoked_items"].discard(item_r)
         else:
             raise FixtureCapsuleError("layer3_skills must be null or a list")
 
@@ -1474,6 +1528,9 @@ def apply_notify_handoff_update(
             l3_by_owner[sk] = None
         state["revoked_items"].discard(sk)
         state["revoked_items"].discard(f"references/layer3/{sk}.md")
+        child_prefix = f"references/layer3/{sk}/references/"
+        for item_r in [it for it in state["revoked_items"] if it.startswith(child_prefix)]:
+            state["revoked_items"].discard(item_r)
 
     # 3. Primary References replacement or incremental addition
     if "professional_references" in notify_step:
@@ -1633,6 +1690,8 @@ def apply_notify_handoff_update(
         effective_step["validation"] = state["validation"]
     if state.get("has_write_scope"):
         effective_step["write_scope"] = state["write_scope"]
+    if state.get("has_host_write_scope"):
+        effective_step["host_write_scope"] = state["host_write_scope"]
     if state.get("has_write_targets"):
         effective_step["write_targets"] = state["write_targets"]
 
@@ -1715,6 +1774,7 @@ def apply_notify_handoff_update(
         effective_step, resolved_eff, professional_root=host_root
     )
     next_state["revoked_items"] = set(state["revoked_items"])
+    next_state["revoked_write_scope"] = list(state["revoked_write_scope"])
     next_state["cancelled"] = bool(state["cancelled"])
 
     reopened_owners = [

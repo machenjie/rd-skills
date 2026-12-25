@@ -2630,6 +2630,41 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(self.helper.InstallError, "CRC"):
                 self.helper._validate_openai_bundle(corrupt)
 
+    def test_doctor_detects_control_reference_drift_and_user_target_stays_isolated(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            project = root / "proj"
+            project.mkdir()
+            skills, _ = self._install_current_project(project)
+            router = skills / "engineering-control-plane/references/professional-skill-router.md"
+            self.assertTrue(router.is_file())
+            saved = router.read_bytes()
+            router.unlink()
+            try:
+                out = io.StringIO()
+                with (
+                    mock.patch.object(
+                        sys,
+                        "argv",
+                        ["doctor.py", "--agent", "codex", "--scope", "project", "--target", str(project)],
+                    ),
+                    redirect_stdout(out),
+                    redirect_stderr(io.StringIO()),
+                ):
+                    rc = self.doctor_cli.main()
+                self.assertEqual(1, rc)
+                self.assertIn("professional-skill-router.md", out.getvalue())
+            finally:
+                router.write_bytes(saved)
+
+            # Explicit --scope user --target isolates profiles & legacy config away from real $HOME.
+            custom_user = root / "custom-user-skills"
+            for agent in ("codex", "claude", "copilot", "antigravity", "cline"):
+                targets = self.helper.resolve_targets(agent, "user", custom_user)
+                self.assertEqual(custom_user.resolve(), targets.skills)
+                self.assertIsNone(targets.profiles)
+                self.assertIsNone(self.helper._legacy_config_root(agent, "user", custom_user))
+
 
 if __name__ == "__main__":
     unittest.main()

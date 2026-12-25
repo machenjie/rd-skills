@@ -5890,8 +5890,20 @@ PREREQUISITE_UNRESOLVED_TEXT_EXACT = frozenset(
         "未决",
         "明确未决",
         "暂未决定",
+        "还没定",
+        "还没定下来",
+        "还没敲定",
+        "还没拍板",
+        "还没有定",
+        "没有作出决定",
+        "没有做出决定",
+        "未作出决定",
+        "未做出决定",
+        "还在讨论",
+        "仍在讨论",
         "待确认",
         "待讨论",
+        "待拍板",
         "暂无结论",
         "尚未确定",
         "尚未决定",
@@ -5907,12 +5919,17 @@ PREREQUISITE_UNRESOLVED_TEXT_EXACT = frozenset(
         "已撤销",
         "已过期",
         "已取代",
+        "hasn t been decided",
+        "not finalized",
+        "still under discussion",
     }
 )
 PREREQUISITE_UNRESOLVED_TEXT_RE = re.compile(
-    r"(?:\b(?:still\s+(?:unresolved|tbd|undecided|pending|open)|"
+    r"(?:\b(?:still\s+(?:unresolved|tbd|undecided|pending|open|under\s+discussion)|"
     r"remains?\s+(?:unresolved|open|unsettled|pending|undecided|unaddressed)|"
-    r"not\s+(?:yet\s+)?(?:decided|settled|resolved|confirmed|proven|proved|verified|"
+    r"is\s+unsettled|"
+    r"has(?:n['’]?t|\s+not)\s+been\s+(?:decided|settled|resolved|finalized|confirmed|determined)|"
+    r"not\s+(?:yet\s+)?(?:decided|settled|resolved|finalized|confirmed|proven|proved|verified|"
     r"defined|established|isolated|cleaned\s+up|owned)|"
     r"(?:decision|approval|prerequisite|evidence|proof|owner|sign[- ]?off|answer)\s+"
     r"(?:is\s+|remains?\s+)?not\s+(?:yet\s+)?available\b|"
@@ -5932,14 +5949,17 @@ PREREQUISITE_UNRESOLVED_TEXT_RE = re.compile(
     r"open\s+question|to\s+be\s+(?:decided|determined)|"
     r"unresolved\s+(?:decision|question|issue)|"
     r"tbd|undecided)\b"
-    r"|明确未决|(?:尚未|仍未|暂未)(?:确定|决定|解决|敲定|定案|确认|验证|证明)|"
-    r"待(?:确定|决定|确认|讨论|敲定)|未(?:决|敲定)(?:问题|事项|方案)?|"
+    r"|明确未决|(?:尚未|仍未|暂未|还未|还没(?:有)?)(?:确定|决定|解决|敲定|定下来|定案|拍板|确认|验证|证明)|"
+    r"(?:还没(?:有)?|还未)定(?=$|[,，.;!?。；！？\s]|下来|案)|"
+    r"(?:还在|仍在)讨论|"
+    r"待(?:确定|决定|确认|讨论|敲定|拍板)|未(?:决|敲定)(?:问题|事项|方案)?|"
     r"等待(?:[^,，.;!?。；！？]{0,12}?(?:确认|批准|审批|签字|决定|结论|答复|回复|评审|讨论|拍板|敲定|通知|定案|方案|团队|负责人|架构|安全|产品|用户|dba|sign[- ]?off|approval|owner|review)|$|[,，.;!?。；！？])|"
     r"(?:延后|推迟)(?:至|到)?(?:下个?版本|后续|稍后|以后|下周|下期)?(?:确认|决定|讨论|敲定|评审|处理|再定)|"
     r"(?:决定|决策|方案|结论|审批|评审)(?:已)?(?:延后|推迟)|"
     r"(?:^|[,，.;!?。；！？]\s*)(?:延后|推迟)(?:$|[,，.;!?。；！？])|"
     r"稍后(?:确认|决定|敲定)|证明限制|"
     r"无法(?:证明|确认|验证|确定|解决|隔离|清理)|"
+    r"(?:没有|未)(?:作出|做出)(?:决定|结论|定论|拍板)|"
     r"没有(?:归属|隔离|清理|结论|决定|证明)|"
     r"(?:归属|隔离|清理|方案|结论|决定|决策|前提|边界|权限|范围|证据|证明|评审|责任|负责人|规则|契约|策略|结果|状态)?(?:仍|尚|暂)?未(?:证明|验证|隔离|清理|解决|确定|落实|确认)(?:$|[,，.;!?。；！？]|的?(?:前提|结论|决定|方案|问题|事项|边界|归属|隔离|清理|证据|证明|审批))|"
     r"(?:决定|决策|结论|方案|审批|批准|授权|前提|证据|证明|评审|简报|计划|提案|申请|该项|此项|当前结论)(?:已|已经)(?:被)?(?:拒绝|驳回|撤销|过期|取代)|"
@@ -6018,11 +6038,63 @@ _PREREQUISITE_POLARITY_MAP: dict[str, tuple[str, bool]] = {
     "撤销": ("polarity", False),
     "驳回": ("polarity", False),
     "否决": ("polarity", False),
+    # Mutually exclusive semantic enum pairs (normalized to canonical member per orthogonal domain).
+    "public": ("enum:visibility", "public"),
+    "公开": ("enum:visibility", "public"),
+    "private": ("enum:visibility", "private"),
+    "私有": ("enum:visibility", "private"),
+    "read-only": ("enum:access", "read-only"),
+    "readonly": ("enum:access", "read-only"),
+    "ro": ("enum:access", "read-only"),
+    "只读": ("enum:access", "read-only"),
+    "read-write": ("enum:access", "read-write"),
+    "readwrite": ("enum:access", "read-write"),
+    "rw": ("enum:access", "read-write"),
+    "读写": ("enum:access", "read-write"),
+    "sync": ("enum:sync", "sync"),
+    "synchronous": ("enum:sync", "sync"),
+    "同步": ("enum:sync", "sync"),
+    "async": ("enum:sync", "async"),
+    "asynchronous": ("enum:sync", "async"),
+    "异步": ("enum:sync", "async"),
+    "strict": ("enum:strictness", "strict"),
+    "严格": ("enum:strictness", "strict"),
+    "permissive": ("enum:strictness", "permissive"),
+    "lenient": ("enum:strictness", "permissive"),
+    "宽松": ("enum:strictness", "permissive"),
+    "required": ("enum:requirement", "required"),
+    "mandatory": ("enum:requirement", "required"),
+    "必需": ("enum:requirement", "required"),
+    "必填": ("enum:requirement", "required"),
+    "optional": ("enum:requirement", "optional"),
+    "可选": ("enum:requirement", "optional"),
+    "blocking": ("enum:blocking", "blocking"),
+    "阻塞": ("enum:blocking", "blocking"),
+    "non-blocking": ("enum:blocking", "non-blocking"),
+    "nonblocking": ("enum:blocking", "non-blocking"),
+    "非阻塞": ("enum:blocking", "non-blocking"),
+    "mutable": ("enum:mutability", "mutable"),
+    "可变": ("enum:mutability", "mutable"),
+    "immutable": ("enum:mutability", "immutable"),
+    "不可变": ("enum:mutability", "immutable"),
+    "stateful": ("enum:statefulness", "stateful"),
+    "有状态": ("enum:statefulness", "stateful"),
+    "stateless": ("enum:statefulness", "stateless"),
+    "无状态": ("enum:statefulness", "stateless"),
+    "internal": ("enum:exposure", "internal"),
+    "内部": ("enum:exposure", "internal"),
+    "external": ("enum:exposure", "external"),
+    "外部": ("enum:exposure", "external"),
+    "fail-open": ("enum:failmode", "fail-open"),
+    "failopen": ("enum:failmode", "fail-open"),
+    "fail-closed": ("enum:failmode", "fail-closed"),
+    "failclosed": ("enum:failmode", "fail-closed"),
 }
 _PREREQUISITE_KV_RE = re.compile(
     r"(?<![a-z0-9_.-])([a-z][a-z0-9_.-]{0,31})\s*[:=]\s*"
     r"([+-]?\d+(?:[.,]\d+)?%?(?:ms|s|sec|secs|seconds?|m|min|mins|minutes?|h|hr|hrs|hours?|d|days?|b|kb|mb|gb|tb|px|dp|sp|pt|hz|khz|mhz|rps|qps)?|"
-    r"[a-z]+|允许|准许|授权|同意|批准|接受|拒绝|禁止|撤销|驳回|否决|启用|开启|打开|禁用|关闭|停用|是|否)"
+    r"[a-z]+(?:-[a-z]+)*|允许|准许|授权|同意|批准|接受|拒绝|禁止|撤销|驳回|否决|启用|开启|打开|禁用|关闭|停用|是|否|"
+    r"公开|私有|只读|读写|同步|异步|严格|宽松|必需|必填|可选|阻塞|非阻塞|可变|不可变|有状态|无状态|内部|外部)"
     r"(?![a-z0-9_.-])"
 )
 _PREREQUISITE_WORD_NUM_RE = re.compile(
@@ -6303,6 +6375,38 @@ def _canonical_prerequisite_value(value: object) -> object:
     return value
 
 
+def _value_fully_represented_by_scalars(
+    value: object,
+    scalars: dict[tuple[str, ...], tuple[str, object]],
+    path: tuple[str, ...] = (),
+) -> bool:
+    """Return True iff every leaf in value was parsed into typed scalars with no extra prose."""
+    if isinstance(value, (bool, int, float)):
+        return path in scalars
+    if isinstance(value, str):
+        stripped = unicodedata.normalize("NFKC", value).strip().casefold().replace("\u2212", "-")
+        if not stripped:
+            return False
+        if _parse_prerequisite_scalar_token(stripped) is not None:
+            return path in scalars
+        remainder = _PREREQUISITE_CMP_RE.sub(" ", stripped)
+        remainder = _PREREQUISITE_KV_RE.sub(" ", remainder)
+        remainder = re.sub(r"[\s,;]+", "", remainder)
+        return not remainder and any(k[: len(path)] == path for k in scalars)
+    if isinstance(value, dict):
+        items = [(k, v) for k, v in value.items() if k not in _PREREQUISITE_META_KEYS]
+        return bool(items) and all(
+            _value_fully_represented_by_scalars(v, scalars, (*path, str(k)))
+            for k, v in items
+        )
+    if isinstance(value, list):
+        return bool(value) and all(
+            _value_fully_represented_by_scalars(v, scalars, (*path, f"[{idx}]"))
+            for idx, v in enumerate(value)
+        )
+    return False
+
+
 def prerequisite_values_conflict(
     left: object,
     right: object,
@@ -6327,6 +6431,14 @@ def prerequisite_values_conflict(
         return True
     if left_id is not None and right_id is not None:
         return left_id != right_id
+    if (
+        left_scalars
+        and right_scalars
+        and left_scalars == right_scalars
+        and _value_fully_represented_by_scalars(left, left_scalars)
+        and _value_fully_represented_by_scalars(right, right_scalars)
+    ):
+        return False
     left_canon = (
         canonical_prerequisite_text(left)
         if isinstance(left, str)
@@ -6971,8 +7083,19 @@ def reference_context_staged_plan(
             return satisfied, conflicted, used_modes, edge_reject_details
         identities_by_edge: dict[
             tuple[tuple[str, str], str],
-            list[tuple[str | None, str, dict[tuple[str, ...], tuple[str, object]]]],
+            list[tuple[str | None, object, frozenset[str], str | None]],
         ] = {}
+        accepted_candidates: list[
+            tuple[
+                tuple[tuple[str, str], str],
+                dict[str, Any],
+                str | None,
+                object,
+                frozenset[str],
+                str,
+            ]
+        ] = []
+        superseded_ids_by_edge: dict[tuple[tuple[str, str], str], set[str]] = {}
         for item in items:
             if not isinstance(item, dict):
                 continue
@@ -7062,28 +7185,45 @@ def reference_context_staged_plan(
                 edge_reject_details.setdefault(edge_key, set()).add("empty-output")
                 continue
             cand_id, cand_out = _canonical_decision_identity(item, raw_output)
-            cand_scalars = _extract_prerequisite_typed_scalars(raw_output)
             if not cand_out and cand_id is None:
                 edge_reject_details.setdefault(edge_key, set()).add("empty-output")
                 continue
+            for sup_key in ("supersedes", "replaces"):
+                sup_raw = item.get(sup_key)
+                if isinstance(sup_raw, str) and sup_raw.strip():
+                    superseded_ids_by_edge.setdefault(edge_key, set()).add(
+                        canonical_prerequisite_text(sup_raw)
+                    )
+                elif isinstance(sup_raw, list):
+                    for s_val in sup_raw:
+                        if isinstance(s_val, str) and s_val.strip():
+                            superseded_ids_by_edge.setdefault(edge_key, set()).add(
+                                canonical_prerequisite_text(s_val)
+                            )
+            accepted_candidates.append(
+                (edge_key, item, cand_id, raw_output, frozenset(item_scope), source_kind)
+            )
+        for edge_key, item, cand_id, raw_output, item_scope, source_kind in accepted_candidates:
+            superseded_ids = superseded_ids_by_edge.get(edge_key, set())
+            if cand_id is not None and cand_id in superseded_ids:
+                continue
             prior_identities = identities_by_edge.setdefault(edge_key, [])
             is_conflict = False
-            for existing_id, existing_out, existing_scalars in prior_identities:
-                if cand_id is not None and existing_id is not None:
-                    if cand_id != existing_id or _structured_scalars_conflict(
-                        cand_scalars, existing_scalars
-                    ):
-                        is_conflict = True
-                        break
-                elif cand_out != existing_out or _structured_scalars_conflict(
-                    cand_scalars, existing_scalars
+            for existing_id, existing_raw, existing_scope, _ in prior_identities:
+                if not (item_scope & existing_scope):
+                    continue
+                if prerequisite_values_conflict(
+                    raw_output,
+                    existing_raw,
+                    left_decision_id=cand_id,
+                    right_decision_id=existing_id,
                 ):
                     is_conflict = True
                     break
             if is_conflict:
                 conflicted.add(edge_key)
                 continue
-            prior_identities.append((cand_id, cand_out, cand_scalars))
+            prior_identities.append((cand_id, raw_output, item_scope, None))
             satisfied.setdefault(edge_key, []).append(item)
             used_modes.add(
                 "delegated-analysis" if source_kind == "delegated-analysis" else "direct"
@@ -11127,6 +11267,8 @@ def resolve_handoff_reference_contract(
     professional_references: object,
     layer3_references: object,
     layer3_references_by_owner: object = None,
+    has_layer3_references: bool = False,
+    has_layer3_references_by_owner: bool = False,
     mode: object = None,
     purpose: object = None,
     goal: object = None,
@@ -11134,6 +11276,8 @@ def resolve_handoff_reference_contract(
     require_asset_paths_for_routing_read: bool = False,
     has_write_scope: bool = False,
     write_scope: object = None,
+    has_host_write_scope: bool = False,
+    host_write_scope: object = None,
     has_write_targets: bool = False,
     write_targets: object = None,
     has_validation: bool = False,
@@ -11161,12 +11305,17 @@ def resolve_handoff_reference_contract(
             context_authority = loaded_ctx
 
     validated_write_scope: list[str] | None = None
+    validated_host_write_scope: list[str] | None = None
     validated_write_targets: list[str] | None = None
     writes_forbidden = profile in {"analysis-agent", "review-agent"}
     if profile in {"analysis-agent", "review-agent"}:
         if (has_write_scope and write_scope is not None) or write_scope:
             raise ValidationProblem(
                 f"{profile} assignment must not carry write_scope"
+            )
+        if (has_host_write_scope and host_write_scope is not None) or host_write_scope:
+            raise ValidationProblem(
+                f"{profile} assignment must not carry host_write_scope"
             )
         if (has_write_targets and write_targets is not None) or write_targets:
             raise ValidationProblem(
@@ -11213,10 +11362,22 @@ def resolve_handoff_reference_contract(
             validated_write_scope = _validate_scope_entries(write_scope, "write_scope")
             if validated_write_scope == []:
                 writes_forbidden = True
+        if has_host_write_scope and host_write_scope is not None:
+            validated_host_write_scope = _validate_scope_entries(
+                host_write_scope, "host_write_scope"
+            )
+        elif not has_host_write_scope and host_write_scope is not None:
+            validated_host_write_scope = _validate_scope_entries(
+                host_write_scope, "host_write_scope"
+            )
         if has_write_targets and write_targets is not None:
             validated_write_targets = _validate_scope_entries(write_targets, "write_targets")
         elif not has_write_targets and write_targets is not None:
             validated_write_targets = _validate_scope_entries(write_targets, "write_targets")
+        if writes_forbidden and validated_write_targets:
+            raise ValidationProblem(
+                "write_scope=[] forbids writes and conflicts with non-empty write_targets"
+            )
 
     authorized_set = set(authorized_layer3)
     layer3_unresolved = layer3_skills is None
@@ -11239,6 +11400,15 @@ def resolve_handoff_reference_contract(
         ):
             raise ValidationProblem(
                 "Layer 3 selection is not authorized for this Profile"
+            )
+        if any(
+            name in rows_by_name
+            and isinstance(rows_by_name[name].get("used_by"), list)
+            and primary_skill not in rows_by_name[name]["used_by"]
+            for name in layer3_skills
+        ):
+            raise ValidationProblem(
+                "Domain Layer 3 selection lacks reciprocal Primary authorization"
             )
         selected_layer3 = list(layer3_skills)
         layer3_state = "specified" if selected_layer3 else "empty"
@@ -11470,6 +11640,18 @@ def resolve_handoff_reference_contract(
             else:
                 mode_unresolved = True
 
+    if has_layer3_references and has_layer3_references_by_owner:
+        if layer3_references is None and isinstance(layer3_references_by_owner, dict):
+            if any(v is not None for v in layer3_references_by_owner.values()):
+                raise ValidationProblem(
+                    "layer3_references=null contradicts settled entries in layer3_references_by_owner"
+                )
+        elif layer3_references is not None and layer3_references_by_owner is None:
+            if layer3_references != [] or selected_layer3:
+                raise ValidationProblem(
+                    "layer3_references_by_owner=null contradicts exact layer3_references"
+                )
+
     flat_l3_canonical: list[tuple[str, str, str]] = []
     flat_l3_by_owner: dict[str, list[tuple[str, str, str]]] = {}
     if layer3_references is not None:
@@ -11684,6 +11866,7 @@ def resolve_handoff_reference_contract(
             else []
         ),
         "write_scope": validated_write_scope,
+        "host_write_scope": validated_host_write_scope,
         "writes_forbidden": writes_forbidden,
         "write_targets": validated_write_targets,
         "unresolved_reference_owners": unresolved_reference_owners,
@@ -12995,9 +13178,10 @@ LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE = (
     "after safe relative-path validation. Deliver each needed body with its directly readable Host path."
 )
 LAYER3_SELECTOR_AI_DECISION_ENVELOPE_GUIDANCE = (
-    "For ordinary diagnosis, use the small slice (selectors/failure-diagnosis-analysis.json); "
-    "when an additional local mechanism is already known at entry or discovered later, "
-    "apply selectors/complete.json directly without leaving diagnosis-only. "
+    "When Layer 3 selection is unresolved: for ordinary diagnosis, use the small slice "
+    "(references/runtime/selectors/failure-diagnosis-analysis.json); when an additional local "
+    "mechanism is already known or reopened on new evidence, apply "
+    "references/runtime/selectors/complete.json directly without leaving diagnosis-only. "
 ) + LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE
 LAYER3_SELECTOR_AI_GUIDANCE = (
     "Use only the current role's Layer 3 needed for the task. Each when group "
@@ -16243,7 +16427,7 @@ _REVIEW_NEGATOR_EN_RE = re.compile(
     r"cannot|can't|without|never|no|not\s+to|skip|avoid)\b"
 )
 _REVIEW_NEGATOR_ZH_RE = re.compile(
-    r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
+    r"(?:不要|无需(?:再)?|不再需要|不需要|不再要求|不再做|不用再做?|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
 )
 _REVIEW_NON_ACTION_NOUNS_EN = (
     r"boundaries|boundary|evidence|documentation|docs|handbook|guide|"
@@ -16255,7 +16439,7 @@ _REVIEW_NON_ACTION_NOUNS_EN = (
     r"flags?|keys?|tables?|rows?"
 )
 _REVIEW_WITHDRAW_EN_RE = re.compile(
-    r"\b(?:withdraw(?:ing|n|s)?|drop(?:ping|ped|s)?|retract(?:ing|ed|s)?|"
+    r"(?:\b(?:withdraw(?:ing|n|s)?|drop(?:ping|ped|s)?|retract(?:ing|ed|s)?|"
     r"cancel(?:ling|led|ing|ed|s)?|call\s+off|remove(?:d|s)?)\s+"
     r"(?:(?:the|this|that|any|our|my|an?|all|your)\s+)?"
     r"((?:(?!(?:and|but|then|instead|or|for|while|before|after)\b)[a-z0-9_-]+\s+){0,5})"
@@ -16263,13 +16447,23 @@ _REVIEW_WITHDRAW_EN_RE = re.compile(
     rf"(?!\s*(?:{_REVIEW_NON_ACTION_NOUNS_EN})\b)"
     r"(?:\s+(?:requirement|request|step|gate|task|check))?\b"
     r"(?:\s+(?:of|for|on)\s+((?:(?!\b(?:and|but|then|instead|so)\b)[^,.;!?]){1,48}))?"
+    r"|(?:(?:the|this|that|any|our|my|an?|all|your)\s+)?"
+    r"((?:(?!(?:and|but|then|instead|or|for|while|before|after)\b)[a-z0-9_-]+\s+){0,5})"
+    r"(?:review(?:ing)?|audit(?:ing)?|snapshot[- ]audit)"
+    rf"(?!\s*(?:{_REVIEW_NON_ACTION_NOUNS_EN})\b)"
+    r"(?:\s+(?:requirement|request|step|gate|task|check))?\s+"
+    r"(?:is|are)\s+no\s+longer\s+(?:needed|required|requested|necessary)\b)"
 )
 _REVIEW_WITHDRAW_ZH_RE = re.compile(
-    r"(?:撤回|撤销|取消|放弃|去掉)"
+    r"(?:(?:撤回|撤销|取消|放弃|去掉|不再需要|不再要求|无需再|不再做|不用再做?)"
     r"(?:对)?((?:(?!(?:并且|并|然后|再|但是|但|不过|改为|改成|而是))[a-z0-9_\u4e00-\u9fff\s-]){0,16}?)"
     r"(?:评审|审查|审核|复审|审阅|审计|\b(?:review(?:ing)?|audit(?:ing)?|snapshot[- ]audit)\b)"
     r"(?!边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告|日志|完整性|追踪|留痕|存储)"
     r"(?:要求|请求|步骤|环节|任务)?"
+    r"|((?:(?!(?:并且|并|然后|再|但是|但|不过|改为|改成|而是))[a-z0-9_\u4e00-\u9fff\s-]){0,16}?)"
+    r"(?:评审|审查|审核|复审|审阅|审计|\b(?:review(?:ing)?|audit(?:ing)?|snapshot[- ]audit)\b)"
+    r"(?!边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告|日志|完整性|追踪|留痕|存储)"
+    r"(?:要求|请求|步骤|环节|任务)?\s*(?:已|已经)?(?:不再需要|不再要求|不需要了|不用了|取消了))"
 )
 _REVIEW_WITHDRAW_NEG_PREFIX_EN_RE = re.compile(
     r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|will\s+not|"
@@ -16303,9 +16497,11 @@ _REVIEW_VERB_EN_RE = re.compile(
     r"(?:test\s+coverage|proof\s+coverage|test\s+proof|test\s+evidence|verification\s+(?:proof|coverage|evidence|freshness)|"
     r"coverage\s+(?:gaps?|quality|sufficiency|adequacy|and\s+freshness)|freshness\s+and\s+coverage|"
     r"validation\s+(?:proof|coverage|freshness|sufficiency|evidence)|"
-    r"test\s+(?:sufficiency|adequacy|freshness)|tests?\s+cover(?:s|ing)?|"
+    r"test\s+(?:sufficiency|adequacy|freshness)|"
+    r"(?:coverage|sufficiency|adequacy|freshness)(?:\s+and\s+(?:coverage|sufficiency|adequacy|freshness))?\s+of\s+[^,.;!?]{0,48}\b(?:tests?|test\s+suites?|test\s+evidence|validation|verification|proof)|"
+    r"tests?\s+(?:(?:sufficiently|adequately|fully|properly|truly|actually|still)\s+)?cover(?:s|ing)?|"
     r"(?:test|validation|verification)\s+(?:run|result|execution|suite)[^,.;!?]{0,24}\bproves?)\b"
-    r"|\bcheck\s+(?:if|whether)\s+[^,.;!?]{0,56}\b(?:test\s+coverage|test\s+evidence|tests?\s+cover(?:s|ing)?)\b[^.;!?]{0,40}\b(?:only|without\s+(?:writing|editing|modifying|changing))\b"
+    r"|\bcheck\s+(?:if|whether)\s+[^,.;!?]{0,56}\b(?:test\s+coverage|test\s+evidence|tests?\s+(?:(?:sufficiently|adequately|fully|properly|truly|actually|still)\s+)?cover(?:s|ing)?)\b[^.;!?]{0,40}\b(?:only|without\s+(?:writing|editing|modifying|changing))\b"
     r"|\bsnapshot[- ]audit\b"
     r"|(?:请|只|仅|单独|独立|先|帮我|帮忙|做(?:一次)?|进行(?:一次)?)\s*(?:(?:独立|单独|最终|终版|代码)\s*)?(?:review(?:ing)?|audit(?:ing)?|snapshot[- ]audit)\b"
 )
@@ -16349,18 +16545,20 @@ _REVIEW_PR_FEEDBACK_RE = re.compile(
 )
 _REVIEW_EXPLICIT_DIFF_RE = re.compile(
     r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|final\s+diff|git\s+diff|code\s+diff|diff\s+review|"
+    r"(?:pr|mr|pull\s+request|merge\s+request)\s+diff|"
     r"changed\s+files?|(?:this|the|that|current|actual|final)\s+(?:pr|mr|pull\s+request|merge\s+request|patch)|"
     r"(?:pr|mr)\s*#?\d+)\b"
-    r"|(?:当前|这个|这份|本次|这次|此次|该|实际|此|本)(?:[^,，.;!?。；！？]{0,24}的)?\s*(?:diff|pr|mr|pull\s*request|merge\s*request|补丁)"
+    r"|(?:当前|这个|这份|本次|这次|此次|该|实际|此|本|包含[^,，.;!?。；！？]{0,16}的|含[^,，.;!?。；！？]{0,16}的|带有[^,，.;!?。；！？]{0,16}的)\s*(?:diff|pr|mr|pull\s*request|merge\s*request|补丁)\b"
     r"|(?:代码|补丁|最终|终版)\s*diff\b"
     r"|(?:代码)?差异"
     r"|(?:代码(?:改动|变更)|(?:本次|这次|此次|当前|这个|该|此)\s*(?:代码)?(?:改动|变更))(?!的\s*(?:测试|单测|回归|验证|覆盖|证明))"
 )
 _REVIEW_DIFF_POSITIVE_RE = re.compile(
     r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|final\s+diff|git\s+diff|code\s+diff|diff\s+review|"
+    r"(?:pr|mr|pull\s+request|merge\s+request)\s+diff|"
     r"changed\s+files?|(?:this|the|that|current|actual|final)\s+(?:pr|mr|pull\s+request|merge\s+request|patch)|"
     r"(?:pr|mr)\s*#?\d+)\b"
-    r"|(?:当前|这个|这份|本次|这次|此次|该|实际|此|本)(?:[^,，.;!?。；！？]{0,24}的)?\s*(?:diff|pr|mr|pull\s*request|merge\s*request|补丁)"
+    r"|(?:当前|这个|这份|本次|这次|此次|该|实际|此|本|包含[^,，.;!?。；！？]{0,16}的|含[^,，.;!?。；！？]{0,16}的|带有[^,，.;!?。；！？]{0,16}的)\s*(?:diff|pr|mr|pull\s*request|merge\s*request|补丁)\b"
     r"|(?:代码|补丁|最终|终版)\s*diff\b"
     r"|(?:代码)?(?:差异|改动|变更)"
 )
@@ -16403,7 +16601,8 @@ _REVIEW_ARCH_RE = re.compile(
 _REVIEW_QUALITY_RE = re.compile(
     r"\b(?:test\s+strategy|proof\s+coverage|validation\s+proof|coverage\s+verdict|"
     r"test\s+coverage|test\s+proof(?:\s+and\s+(?:test\s+)?coverage)?|"
-    r"test\s+evidence|tests?\s+cover(?:s|ing)?|"
+    r"test\s+evidence|tests?\s+(?:(?:sufficiently|adequately|fully|properly|truly|actually|still)\s+)?cover(?:s|ing)?|"
+    r"(?:coverage|sufficiency|adequacy|freshness)(?:\s+and\s+(?:coverage|sufficiency|adequacy|freshness))?\s+of\s+[^,.;!?]{0,48}\b(?:tests?|test\s+suites?|test\s+evidence|validation|verification|proof)|"
     r"verification\s+(?:proof|coverage|evidence|adequacy|sufficiency|freshness)|"
     r"test\s+(?:sufficiency|adequacy|freshness)|"
     r"coverage\s+(?:gaps?|quality|adequacy|sufficiency|and\s+freshness)|"
@@ -16542,12 +16741,23 @@ _REVIEW_CLAUSE_NEG_EN_RE = re.compile(
     rf"(?!\s*(?:{_REVIEW_NON_ACTION_NOUNS_EN})\b)\b(.*)"
 )
 _REVIEW_CLAUSE_NEG_ZH_RE = re.compile(
-    r"(?:(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
+    r"(?:(?:不要|无需(?:再)?|不再需要|不需要|不再要求|不再做|不用再做?|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
     r"(?:做|进行)?([^,，.;!?。；！？]{0,16}?)\s*"
     r"(?:评审|审查|审核|复审|审阅|审计|审(?!批)|\b(?:review(?:ing)?|audit(?:ing)?|snapshot[- ]audit)\b)"
     r"(?!边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告|日志|完整性|追踪|留痕|存储)(.*)"
     r"|不(?:做|进行)?()(?:\s*)(?:评审|审查|审核|复审|审阅|审计|审(?!批)|\b(?:review(?:ing)?|audit(?:ing)?|snapshot[- ]audit)\b)"
     r"(?!边界|文档|记录|标准|手册|证据|流程|清单|结论|意见|报告|日志|完整性|追踪|留痕|存储)(.*))"
+)
+_REVIEW_LIST_NEG_START_RE = re.compile(
+    r"^(?:do\s+not|don't|dont|must\s+not|should\s+not|will\s+not|cannot|can't|never|not\s+to|without|skip|avoid)\b"
+    r"|^(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去)"
+)
+_REVIEW_LIST_NEG_BREAK_RE = re.compile(
+    r"^(?:only|just|please|kindly|instead|also|then|next|finally|otherwise|however|but|still|keep)\b"
+    r"|^(?:只|仅|请|改为|改成|而是|而|然后|再|最后|另外|同时|保留)"
+)
+_REVIEW_LIST_NEG_JOIN_RE = re.compile(
+    r"^(?:or|nor|and)\b|^(?:或(?:者)?|以及|及|和)"
 )
 _REVIEW_INSPECT_DIFF_RE = re.compile(
     r"\binspect\s+(?:the|this)\s+(?:current|actual)\s+diff\b"
@@ -16628,12 +16838,45 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
         clause_has_readonly_en = bool(_REVIEW_CLAUSE_READONLY_EN_RE.search(clause)) or prompt_has_noedit_en
         clause_has_readonly_zh = prompt_has_noedit_zh
         # Check sub-clauses split by commas when evaluating local negation/withdrawal.
+        # Preserve clause-level leading negation across coordinated comma lists
+        # ("Do not implement, run tests, or review a change.", "不要实现，运行测试，或审查改动。").
         subclauses = [
             part.strip()
             for part in _REVIEW_SUBCLAUSE_SPLIT_RE.split(clause)
             if part.strip()
         ]
-        for sub in subclauses:
+        clause_neg_list_active = False
+        for sub_idx, sub in enumerate(subclauses):
+            if clause_neg_list_active:
+                if _REVIEW_LIST_NEG_BREAK_RE.search(sub):
+                    clause_neg_list_active = False
+                elif _REVIEW_LIST_NEG_JOIN_RE.search(sub):
+                    stripped_join = _REVIEW_LIST_NEG_JOIN_RE.sub("", sub).strip(_REVIEW_OBJ_PUNCT)
+                    if not stripped_join:
+                        continue
+                    # Coordinated continuation under leading clause negator stays negated.
+                    if _REVIEW_VERB_EN_RE.search(stripped_join) or _REVIEW_VERB_ZH_RE.search(stripped_join):
+                        negated_object_kinds.append(
+                            _classify_negated_review_object(stripped_join)
+                        )
+                        continue
+                    continue
+                elif (
+                    sub_idx + 1 < len(subclauses)
+                    and _REVIEW_LIST_NEG_JOIN_RE.search(subclauses[sub_idx + 1])
+                ):
+                    # Middle item in a negated comma list ("Do not A, B, or C").
+                    if _REVIEW_VERB_EN_RE.search(sub) or _REVIEW_VERB_ZH_RE.search(sub):
+                        negated_object_kinds.append(
+                            _classify_negated_review_object(sub)
+                        )
+                    continue
+                else:
+                    clause_neg_list_active = False
+            if _REVIEW_LIST_NEG_START_RE.search(sub) and not re.search(
+                r"\b(?:only|just)\b", sub[:24]
+            ):
+                clause_neg_list_active = True
             # Explicit review withdrawal ("drop/withdraw/cancel/retract the review", "撤回/取消评审").
             # Guard against leading negators ("do not drop", "不要撤回") by stripping the negated
             # withdrawal phrase without marking retracted or negated.
@@ -16651,7 +16894,7 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                             sub[: neg_pref.start()] + " " + sub[wd_match.end() :]
                         ).strip(_REVIEW_OBJ_PUNCT)
                         continue
-                    wd_mid = (wd_match.group(1) or "").strip(_REVIEW_OBJ_PUNCT)
+                    wd_mid = (wd_match.group(1) or wd_match.group(3) or "").strip(_REVIEW_OBJ_PUNCT)
                     wd_tail = (wd_match.group(2) or "").strip(_REVIEW_OBJ_PUNCT)
                 else:
                     assert wd_zh is not None
@@ -16663,7 +16906,7 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                             sub[: neg_pref.start()] + " " + sub[wd_match.end() :]
                         ).strip(_REVIEW_OBJ_PUNCT)
                         continue
-                    wd_mid = (wd_match.group(1) or "").strip(_REVIEW_OBJ_PUNCT)
+                    wd_mid = (wd_match.group(1) or wd_match.group(2) or "").strip(_REVIEW_OBJ_PUNCT)
                     wd_tail = ""
                 retracted_object_kinds.append(
                     _classify_negated_review_object(wd_tail if wd_tail else wd_mid)
