@@ -57,7 +57,7 @@ Keywords justify no safety machinery; check trust boundaries, authority changes,
 
 Task checks owners, tests, consumers, language, reuse, deps, contracts, state, concurrency, tx, money, integrations, migrations, recovery; add structure only for current requirements or repository evidence.
 After the final material edit, require fresh validation by Task under current acceptance (normal, invalid, boundary, forbidden, regression). Companion regression stays with original Task via its package first (no same-name Layer 3 if sufficient; pause only dependent steps on gaps). Independent tests use quality-test-gate (Analysis=strategy, Task=write/run, Review=coverage/freshness); production edits stay with original Primary with non-conflicting writes.
-For defects Task verifies causes, scans similar patterns, proves failure if safe (setup/syntax errors prove no fix), and reassesses evidence after a failed same-path retry despite renaming.
+For defects Task verifies causes, scans similar patterns, proves failure if safe (setup/syntax errors prove no fix), and reassesses current evidence after two same-path failures despite renaming.
 
 ## Review and Repair
 
