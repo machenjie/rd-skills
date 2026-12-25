@@ -4324,6 +4324,320 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 actual = _route(prompt, task_id=f"p2-5-{label}")
                 self.assertNotEqual("quality-test-gate", actual["primary_skill"], prompt)
 
+    def test_wave2a_bilingual_same_object_paraphrases_conditionals_negation_and_impl_review(
+        self,
+    ) -> None:
+        """Wave 2A: unified review intent, bilingual test-strategy paraphrases, sequential/conditional
+        check-then-fix, read-only coverage/freshness no-hijack, cross-clause negation, and impl+review."""
+        import deterministic_route_oracle as ORACLE
+        import validation_utils as VALIDATION
+
+        # Oracle delegates directly to Wave 1 unified validation_utils.review_request_intent.
+        self.assertIs(ORACLE._review_request_intent, VALIDATION.review_request_intent)
+        self.assertFalse(
+            ORACLE._has_positive_non_test_implementation_action("resume the pr diff review.")
+        )
+
+        # 1. Test strategy paraphrases (ZH/EN/mixed) + nominal 4+ word EN / ZH bug-fix + 3-way negation.
+        strategy_cases = (
+            ("zh-geiwo-refund", "给我一份退款测试策略，不写代码"),
+            ("zh-shuchu-refund", "输出一份退款测试策略，不写测试也不跑测试"),
+            ("zh-tigong-refund", "提供退款模块的测试策略方案，先不要写代码"),
+            ("zh-chuyifen-retry", "出一份超时重试的验证策略，不动代码"),
+            ("zh-xieyifen-refund", "写一份退款测试策略，不写测试代码"),
+            ("zh-zuoyifen-refund", "帮我做一份退款测试策略，不改代码不跑测试"),
+            ("zh-bangwo-chuyifen", "帮我出一份退款流程的测试策略，不要改代码也不要跑测试。"),
+            ("zh-zhiyao-doc", "只要退款的测试策略文档，不写代码。"),
+            ("zh-neg-first", "不要写代码，给我一份退款测试策略。"),
+            ("zh-norun-first", "不写测试、不跑测试，只要一份退款测试策略。"),
+            ("en-give-me", "Give me a test strategy for refunds without writing code."),
+            ("en-give-refund", "Give me a refund test strategy without writing code."),
+            ("en-provide", "Provide a testing strategy for timeout retries; do not write or run tests."),
+            ("en-prepare", "Prepare a test strategy for refunds; do not write or run tests."),
+            ("en-write-refund", "Write a refund test strategy without writing test code."),
+            ("en-3way-neg-or", "Plan a test strategy for the backend service; do not edit code, write tests, or run tests."),
+            ("en-give-3way-neg-or", "Give me a refund test strategy; do not edit code, write tests, or run tests."),
+            ("en-without-gerund-3way-neg", "Give me a refund test strategy; without editing code, writing tests, or running tests."),
+            ("en-nominal-4mod", "Plan a test strategy for the server-side timeout retry bug fix; do not fix code or write tests."),
+            ("zh-nominal-bugfix", "为服务端超时重试 bug 修复制定测试策略，不要改代码也不要写测试。"),
+            ("mixed-strategy", "给退款模块做一个 test strategy，不要写代码也不要跑测试。"),
+        )
+        for label, prompt in strategy_cases:
+            with self.subTest(strategy=label):
+                actual = _route(prompt, task_id=f"w2a-strat-{label}")
+                self.assertEqual("analysis-agent", actual["profile"], prompt)
+                self.assertEqual("quality-test-gate", actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+                self.assertIn("test-strategy", actual["layer3_skills"], prompt)
+
+        # Explain-only strategy & test questions MUST NOT route to quality-test-gate (Analysis OR Task).
+        explain_only_cases = (
+            ("zh-explain-design-idea", "只解释一下现有退款测试策略的设计思路，不做评审也不修改。"),
+            ("zh-explain-how-made", "只解释一下这份退款测试策略是怎么制定的，不做评审也不修改。"),
+            ("zh-zhiyao-explain", "只要解释一下退款测试策略，不改代码也不评审。"),
+            ("zh-geiwo-explain", "给我解释一下退款测试策略，不改代码也不评审。"),
+            ("zh-geiwo-yifen-explain", "给我一份现有测试策略的说明，不要改代码。"),
+            ("zh-tigong-analysis-explain", "提供一下现有测试策略的分析说明，不要改代码。"),
+            ("en-share-how-works", "Share how our refund test strategy works without editing or reviewing."),
+            ("en-give-explanation", "Give me an explanation of how our refund test strategy works without editing or reviewing."),
+            ("en-provide-overview", "Provide an overview of our refund test strategy without editing or reviewing."),
+            ("en-explain-strategy-design", "Explain our current test strategy design without editing or reviewing."),
+            ("en-explain-strategy-why", "Explain why our test strategy design failed in CI without editing or reviewing."),
+            ("en-explain-how-works", "Explain how the refund test strategy works without editing or reviewing anything."),
+            ("zh-explain-test-no-hijack", "只解释一下这个测试为什么存在，不要改代码也不要跑测试。"),
+            ("zh-explain-val-no-hijack", "只说明一下现有验证逻辑，不要跑测试也不改代码。"),
+            ("zh-look-test-no-hijack", "只看这个测试代码是如何 mock 超时的，不要运行也不要改代码。"),
+        )
+        for label, prompt in explain_only_cases:
+            with self.subTest(explain_only=label):
+                actual = _route(prompt, task_id=f"w2a-explain-{label}")
+                self.assertEqual("analysis-agent", actual["profile"], prompt)
+                self.assertEqual("engineering-change-analysis", actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+
+        # Strategy + positive write/run tests (including after negated constraint / if-clause) -> quality-test-gate Task.
+        for label, prompt in (
+            ("en-strat-and-write", "Plan a test strategy for the backend service and write unit tests."),
+            ("zh-strat-and-write", "给我一份退款测试策略并补写退款单元测试。"),
+            ("p0-1-without-add-or-run", "Give me a refund test strategy; without editing production code, add unit tests, or run regression tests."),
+            ("p0-1-if-no-tests-write-or-run", "Give me a refund test strategy; if no tests exist, write unit tests, or run regression tests."),
+            ("p0-1-if-do-not-write-or-run", "Give me a refund test strategy; if you do not edit production code, write unit tests, or run regression tests."),
+            ("p0-1-do-not-and-write-or-run", "Give me a refund test strategy; do not edit production code, and write unit tests, or run regression tests."),
+            ("p0-1-do-not-or-else-write", "Give me a refund test strategy; do not edit code, or else write unit tests."),
+        ):
+            with self.subTest(strat_write=label):
+                actual = _route(prompt, task_id=f"w2a-sw-{label}")
+                self.assertEqual("task-agent", actual["profile"], prompt)
+                self.assertEqual("quality-test-gate", actual["primary_skill"], prompt)
+
+        # 2. Sequential & conditional check-then-fix keeps backend-change-builder Task (EN/ZH/mixed).
+        check_then_fix_cases = (
+            ("en-and-then-fix", "Check whether existing tests cover timeout retries and then fix the server-side retry bug."),
+            ("en-comma-then-fix", "Check if existing tests cover timeout retries, then fix the server-side retry bug."),
+            ("en-first-next-fix", "First check whether existing tests cover timeout retries; next fix the server-side retry bug."),
+            ("en-then-patch", "Check whether existing tests cover timeout retries, then patch the backend retry handler."),
+            ("en-and-also-fix", "Check whether existing tests cover timeout retries and also fix the server-side retry bug."),
+            ("en-cond-otherwise", "If existing tests already cover timeout retries, do not add tests; otherwise fix the server-side retry bug."),
+            ("en-cond-if-not", "Check whether existing tests cover timeout retries; if not, fix the server-side retry bug."),
+            ("en-cond-instead", "If existing tests do not cover timeout retries, fix the server-side retry bug instead of only writing tests."),
+            ("en-strat-then-fix", "Give me a refund test strategy and then fix the server-side refund bug."),
+            ("en-fix-and-strat", "Fix the backend service bug and design a test strategy."),
+            ("zh-check-then-fix", "检查现有测试是否覆盖超时重试，然后修复服务端重试 bug。"),
+            ("zh-zaixiu", "先确认已有单测是否覆盖超时重试，再修服务端重试缺陷。"),
+            ("zh-ranhouxiu", "检查现有测试有没有覆盖超时重试，然后修服务端重试 bug。"),
+            ("zh-zaigai", "先确认已有测试是否覆盖超时重试，再改服务端重试逻辑。"),
+            ("zh-cond-jiuxiu", "检查现有测试是否覆盖超时重试，如果不够就修服务端重试 bug。"),
+            ("zh-neg-api-then-fix", "不要修改公共 API，直接修复服务端超时重试 bug。"),
+            ("mixed-check-then-fix", "Check whether existing tests cover timeout retries，然后修一下服务端重试 bug。"),
+        )
+        for label, prompt in check_then_fix_cases:
+            with self.subTest(check_then_fix=label):
+                actual = _route(prompt, task_id=f"w2a-ctf-{label}")
+                self.assertEqual("task-agent", actual["profile"], prompt)
+                self.assertEqual("backend-change-builder", actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+
+        # 3. Judging only coverage/freshness -> Review (quality-test-gate) honoring no-run, never Task.
+        coverage_review_cases = (
+            ("zh-judge-no-run", "只判断当前退款测试的覆盖率和验证新鲜度是否足够，不要跑测试也不要改代码。"),
+            ("zh-judge-fresh-only", "只判断当前验证证据新鲜度，不运行测试也不改代码。"),
+            ("zh-eval-run-proves", "只评估这次测试运行结果是否足以证明超时重试修复，不要重跑测试。"),
+            ("zh-hecha-norun", "核查现有测试是否覆盖超时重试；不跑测试，不改代码。"),
+            ("zh-precondition-hecha", "在不跑测试、不改代码的前提下，核查现有测试是否覆盖了超时重试。"),
+            ("zh-neg-code-pos-judge", "不要评审实现代码，只判断现有单测是否覆盖超时重试，不运行测试。"),
+            ("en-judge-no-run", "Judge whether the current refund tests have adequate coverage and freshness; do not run tests or edit files."),
+            ("en-judge-fresh-only", "Judge only whether the current test proof is fresh enough without running tests."),
+            ("en-review-run-proves", "Review only whether the new test run proves the timeout retry fix; do not rerun tests."),
+            ("en-norun-judge-proves", "Do not run the tests; only judge whether the current test evidence proves the timeout retry fix."),
+            ("en-neg-diff-pos-cov", "Do not review this PR diff; evaluate whether current tests cover timeout retries."),
+        )
+        for label, prompt in coverage_review_cases:
+            with self.subTest(coverage_review=label):
+                actual = _route(prompt, task_id=f"w2a-cov-{label}")
+                self.assertEqual("review-agent", actual["profile"], prompt)
+                self.assertEqual("quality-test-gate", actual["primary_skill"], prompt)
+                self.assertEqual("quality-test-gate", actual["review_skill"], prompt)
+
+        # 4. Code diff / snapshot review including tests & cross-clause negation stay ai-code-review-refactor.
+        code_review_cases = (
+            ("en-neg-eval-pos-diff", "Do not evaluate test coverage; review the PR code diff for correctness."),
+            ("en-neg-assess-pos-diff", "Do not assess test coverage; please review this PR diff."),
+            ("zh-neg-eval-pos-diff", "不要评估测试覆盖率，请评审这次代码 diff。"),
+            ("zh-neg-only-cov-pos-diff", "不要只做测试覆盖评估，请评审这份包含单测的后端代码 diff。"),
+            ("zh-diff-with-tests-mod", "审查这份包含服务端修复和新增测试的 diff。"),
+            ("en-diff-includes-tests", "Review this code diff including the new unit tests for timeout retries."),
+            ("en-pr-diff-parens", "Review this PR diff (server retry fix + new unit tests); do not edit code."),
+            ("en-diff-fix-and-tests", "Review the current diff for a bug fix and check whether tests cover the retry edge case."),
+            ("en-diff-that-fixes", "Review the PR code diff that fixes timeout retries."),
+            ("zh-pr-with-tests", "请独立 review 这个包含实现代码和单测改动的 PR。"),
+            ("zh-snap-with-tests", "对当前代码快照做一次有界审查，同时确认单元测试是否覆盖异常分支，不要修改。"),
+            ("zh-snap-check-need-fix", "对现有后端代码快照做一次独立评审，看是否需要修复超时重试问题。"),
+            ("en-pr-contains-fix-tests", "Review this PR diff containing the server fix and new tests."),
+            # Round 3 (#38 R2-P0-1 & R2-P0-2): non-impl EN verbs, infinitives, and ZH past-tense/descriptive PR reviews.
+            ("r3-en-review-analyze", "Review this PR diff and analyze concurrency risks."),
+            ("r3-en-prepare-review", "Prepare an independent review of this PR diff."),
+            ("r3-en-review-select", "Review this PR diff and select the highest-risk defects."),
+            ("r3-en-resume-and-review", "Resume and review the PR diff."),
+            ("r3-zh-pr-fixed-bug", "对这个 PR 做独立评审，它修复了服务端超时重试 bug。"),
+            ("r3-zh-pr-modified-retry", "请审核这个 PR，主要修改了支付回调重试逻辑，不要改代码。"),
+            ("r3-zh-change-updated-tests", "评审这次代码改动，该改动修改了重试逻辑并更新了单测。"),
+            ("r3-zh-snapshot-refactored", "审查当前代码快照，其中重构了订单状态机并优化了超时逻辑。"),
+        )
+        for label, prompt in code_review_cases:
+            with self.subTest(code_review=label):
+                actual = _route(prompt, task_id=f"w2a-rev-{label}")
+                self.assertEqual("review-agent", actual["profile"], prompt)
+                self.assertEqual("ai-code-review-refactor", actual["primary_skill"], prompt)
+                self.assertEqual("ai-code-review-refactor", actual["review_skill"], prompt)
+
+        # Round 3 (#38 R2-P0-1 & R2-P0-2): non-diff pure reviews with non-impl verbs, infinitives, or reported ZH edits.
+        non_diff_review_cases = (
+            (
+                "r3-en-arch-analyze",
+                "Review the architecture artifact and analyze module boundary tradeoffs.",
+                "architecture-impact-reviewer",
+            ),
+            (
+                "r3-en-brief-infinitive",
+                "Review this Engineering Brief to implement the new checkout flow.",
+                "engineering-artifact-review",
+            ),
+            (
+                "r3-zh-doc-describes-edit",
+                "对这份迁移文档做准确性和一致性评审，文档里描述了如何修改和更新数据库表结构。",
+                "change-documentation-gate",
+            ),
+        )
+        for label, prompt, exp_skill in non_diff_review_cases:
+            with self.subTest(non_diff_review=label):
+                actual = _route(prompt, task_id=f"w2a-ndrev-{label}")
+                self.assertEqual("review-agent", actual["profile"], prompt)
+                self.assertEqual(exp_skill, actual["primary_skill"], prompt)
+                self.assertEqual(exp_skill, actual["review_skill"], prompt)
+
+        # 5. Multi-deliverable impl + final/retracted review selects implementation owner Task cleanly
+        # via general ownership rules (both final version and final diff; ZERO retry special-casing).
+        impl_plus_review_cases = (
+            (
+                "e2e-comma-reg-review-version",
+                "Fix the server-side timeout retry bug, add a regression test, and perform an independent review of the final version.",
+                "backend-change-builder",
+            ),
+            (
+                "e2e-comma-reg-review-diff",
+                "Fix the server-side timeout retry bug, add a regression test, and perform an independent review of the final diff.",
+                "backend-change-builder",
+            ),
+            (
+                "en-backend-refund-final-diff",
+                "Fix refund calculation in the backend service (src/refund.py), add new independent tests in tests/test_refund.py, and perform an independent review of the final diff.",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-and-final-review",
+                "修复服务端超时重试 bug，最后再做一次独立评审。",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-and-final-diff-review",
+                "修复服务端超时重试 bug，最后对最终 diff 做一次独立评审。",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-test-and-review",
+                "修复服务端超时重试 bug，并补写独立单测，最后做一次独立评审。",
+                "backend-change-builder",
+            ),
+            (
+                "en-fix-withdraw-review",
+                "Fix the server-side timeout retry bug; withdraw the independent review requirement.",
+                "backend-change-builder",
+            ),
+            (
+                "en-backend-drop-review",
+                "Fix timeout retry handling in the backend service (src/retry.py); drop the review requirement.",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-withdraw-review",
+                "修复服务端超时重试 bug，撤回独立评审要求。",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-cancel-review",
+                "修复服务端超时重试 bug，取消独立评审要求。",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-forbid-review",
+                "不要做独立评审，只修复服务端超时重试 bug。",
+                "backend-change-builder",
+            ),
+            (
+                "en-fe-and-final-review",
+                "Fix the frontend component button spacing in an AI chat page, and perform an independent review of the final version.",
+                "frontend-change-builder",
+            ),
+            (
+                "en-fe-and-final-diff-review",
+                "Fix the frontend component button spacing in an AI chat page, and perform an independent review of the final diff.",
+                "frontend-change-builder",
+            ),
+            (
+                "zh-fe-and-final-diff-review",
+                "修复前端页面组件的按钮间距异常，最后对最终 diff 做一次独立评审。",
+                "frontend-change-builder",
+            ),
+            (
+                "zh-ext-and-final-review",
+                "修复浏览器扩展后台生命周期异常，最后做一次独立评审。",
+                "installed-client-change-builder",
+            ),
+        )
+        for label, prompt, exp_prim in impl_plus_review_cases:
+            with self.subTest(impl_plus_review=label):
+                actual = _route(prompt, task_id=f"w2a-ir-{label}")
+                self.assertEqual("task-agent", actual["profile"], prompt)
+                self.assertEqual(exp_prim, actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+
+        # 6. No retry special-casing: unqualified src/*.py paths (retry & refund parity, version & diff)
+        # and CLI/SDK/K8s/CI/npm prompts keep repository-first analysis-agent / engineering-change-analysis
+        # (never misrouted to backend-change-builder or hijacked to review-agent).
+        repo_first_parity_cases = (
+            ("p0-2-fp-cli", "Fix timeout retry handling in the CLI tool and add a regression test."),
+            ("p0-2-fp-sdk", "Fix timeout retry handling in the Python SDK client and add a regression test."),
+            ("p0-2-fp-k8s", "Update timeout retry backoff in the Kubernetes ingress deployment."),
+            ("p0-2-fp-ci", "Fix timeout retries in the GitHub Actions CI build script."),
+            ("p0-2-fp-npm", "Fix timeout retry handling in our public npm library package."),
+            (
+                "p0-2-parity-src-retry-version",
+                "Fix timeout retry handling in src/retry.py, add new independent tests in tests/test_retry.py, and perform an independent review of the final version.",
+            ),
+            (
+                "p0-2-parity-src-refund-version",
+                "Fix refund calculation in src/refund.py, add new independent tests in tests/test_refund.py, and perform an independent review of the final version.",
+            ),
+            (
+                "p0-2-parity-src-retry-diff",
+                "Fix timeout retry handling in src/retry.py, add new independent tests in tests/test_retry.py, and perform an independent review of the final diff.",
+            ),
+            (
+                "p0-2-parity-src-refund-diff",
+                "Fix refund calculation in src/refund.py, add new independent tests in tests/test_refund.py, and perform an independent review of the final diff.",
+            ),
+            (
+                "p0-2-parity-src-retry-drop-review",
+                "Fix timeout retry handling in src/retry.py; drop the review requirement.",
+            ),
+        )
+        for label, prompt in repo_first_parity_cases:
+            with self.subTest(repo_first_parity=label):
+                actual = _route(prompt, task_id=f"w2a-rf-{label}")
+                self.assertEqual("analysis-agent", actual["profile"], prompt)
+                self.assertEqual("engineering-change-analysis", actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,7 +5,7 @@ For project evidence or action, dispatch even small changes whenever the Host pe
 Send the logical role and Professional SKILL.md; workers follow that entry for its assigned role without further delegation. Ask for paths, checks, and limits.
 Include {{objective}}/acceptance, {{scope}}/permissions, {{skills}} (readable current paths or full applicable bodies), {{evidence}} (unknowns/unresolved), and {{result}}.
 A plan is not dispatch; track Host launches, wait if busy, fix delivery errors first.
-Global entry is for explicit Main coordination only; host direct use starts from a visible Professional entry and switches roles by goal (vs contract `direct` path). Only if delegation is prohibited, unavailable or fails, report the blocker and leave Main before direct use. If entry, path, independence, or evidence is missing, or Host cannot stop work, state impact, pause only dependent steps, and continue unaffected authorized work. Respect permissions; never claim unrun dispatches. Self-checks do not constitute independent review.
+Global entry is for explicit Main coordination only; host direct use starts from a visible Professional entry and switches its supported roles by goal (vs contract `direct` path). Only if delegation is prohibited, unavailable or fails, report the blocker and leave Main before direct use. If entry, path, independence, or evidence is missing, or Host cannot stop work, state impact, pause only dependent steps, and continue unaffected authorized work. Respect permissions; never claim unrun dispatches. Self-checks do not constitute independent review.
 
 ## Start Simple
 
@@ -20,7 +20,7 @@ Preserve positive triggers, anti-triggers, Domain authorization and necessary Re
 Direct analysis-agent, task-agent, and review-agent to apply the assigned Primary Professional Skill and selected Layer 3.
 Carry directly readable Host-resolved paths for Primary SKILL.md, selected Layer 3 bodies, and necessary Reference bodies.
 For unresolved References, carry owner partition Host paths and assign conditional reading.
-Never guess roots or infer Worker visibility from Main discovery. A path, summary, selection receipt, or another Agent's read does not prove local body availability; reuse full applicable content only. Report missing Skills/paths; keep unresolved vs empty. On new evidence with valid deliverable/Primary/role, keep valid materials and swap only affected Primary Ref, Layer 3, or Layer 3 Ref (incl. reopening prior []) along existing handoff. Same Primary+role still checks problem/mode, switching mode/body without mixing old rules. Trace back only changed judgments; keep valid current conclusions.
+Never guess roots or infer Worker visibility from Main discovery. A path, summary, selection receipt, or another Agent's read does not prove local body availability; reuse full applicable content only. Report missing Skills/roles/paths; keep unresolved vs empty. On new evidence with valid deliverable/Primary/role, keep valid materials and swap only affected Primary Ref, Layer 3, or Layer 3 Ref (incl. reopening prior []) along existing handoff. Same Primary+role still checks problem/mode, switching mode/body without mixing old rules. Trace back only changed judgments; keep valid current conclusions.
 
 Knowledge rules:
 Reuse supplied content. Read missing bodies at those paths when relevant.

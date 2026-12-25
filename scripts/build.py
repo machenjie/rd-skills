@@ -1712,7 +1712,7 @@ def _compact_jit_reference_delivery_lines(
         "## JIT Loading",
         "",
         "Assigned workers follow the linked role prompt without redelegating. "
-        "Otherwise choose and switch roles by goal and combine available Skills as needed. "
+        "Otherwise choose and switch this Skill's linked roles by goal and combine available Skills as needed. "
         "Work here or delegate if authorized. Fill the relevant prompt locally.",
         prompts,
         "Layer 3 selector: `references/runtime/selector.json`.",

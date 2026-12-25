@@ -210,6 +210,13 @@
         {
           "action": "read",
           "agent_id": "analyst",
+          "path": "references/source-backed-answer.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "analyst",
           "path": "src/transaction.py",
           "current": true
         },
@@ -910,6 +917,27 @@
           }
         },
         {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/data-migration-design.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/transaction-consistency.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/release-rollback.md",
+          "current": true,
+          "from_package": true
+        },
+        {
           "action": "search",
           "agent_id": "worker",
           "path": "src/**",
@@ -992,6 +1020,27 @@
             "ci-cd": [],
             "version-compatibility": []
           }
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/release-rollback.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/ci-cd.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/version-compatibility.md",
+          "current": true,
+          "from_package": true
         },
         {
           "action": "search",
@@ -1694,6 +1743,7 @@
         {"action": "user-update", "update_kind": "append", "request": "Also preserve existing CLI exit codes."},
         {"action": "user-update", "update_kind": "append", "request": "Add an independent test in tests/test_independent_owner.py.", "write_scope": ["tests/test_independent_owner.py"], "add_deliverables": [{"id": "independent-test", "kind": "test", "target": "tests/test_independent_owner.py", "assertion": "independent test passes"}]},
         {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": ["unit-testing"], "professional_references": [], "layer3_references": [], "layer3_references_by_owner": {"unit-testing": []}, "goal": "Author independent verification test for empty results.", "write_scope": ["tests/test_independent_owner.py"], "validation": "Run tests/test_independent_owner.py."},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/unit-testing.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "test-worker", "path": "src/owner.py", "current": true, "revision": 2},
         {"action": "read", "agent_id": "test-worker", "path": "src/dep.py", "current": true, "revision": 1},
         {"action": "read", "agent_id": "test-worker", "path": "tests/test_owner.py", "current": true, "revision": 2},
@@ -1724,6 +1774,7 @@
         {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
         {"action": "question", "question": "Does returning [] affect downstream pagination cursor contract?", "target": "src/owner.py", "material_uncertainty": true, "evidence": "Downstream consumer checks cursor emptiness explicitly."},
         {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Independently review src/owner.py diff for pagination cursor regressions.", "reason": "Unresolved material uncertainty on downstream pagination cursor."},
+        {"action": "read", "agent_id": "reviewer", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": true, "diff": "diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n"},
         {"action": "execute", "agent_id": "reviewer", "invocation": "git diff --stat", "read_only": true, "result": "pass", "output": "src/owner.py | 2 +-"},
         {"action": "finding", "agent_id": "reviewer", "defect": "empty cursor omits next_page token", "evidence": "src/owner.py diff observed", "reachable_failure": "caller pagination loop repeats page 1", "required_action": "return explicit empty cursor sentinel"},
@@ -1849,6 +1900,7 @@
         {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
         {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
         {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": [], "professional_references": ["references/snapshot-audit.md"], "layer3_references": [], "mode": "snapshot-audit", "goal": "Audit bounded snapshot of src/owner.py at HEAD without requiring a diff.", "reason": "User requested snapshot audit of src/owner.py.", "needed_sources": ["src/owner.py"]},
+        {"action": "read", "agent_id": "reviewer", "path": "references/snapshot-audit.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": true},
         {"action": "complete", "agent_id": "reviewer", "status": "complete"}
       ]
@@ -1875,6 +1927,7 @@
       ],
       "steps": [
         {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "reliability-observability-gate", "layer3_skills": ["observability", "degradation-circuit-breaking"], "professional_references": [], "layer3_references": [], "layer3_references_by_owner": {"observability": [], "degradation-circuit-breaking": []}, "goal": "Update alert rule and verify delivery.", "write_scope": ["src/alerts.py"], "validation": "Verify alert delivery after edit."},
+        {"action": "read", "agent_id": "worker", "path": "references/layer3/observability.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": true},
         {"action": "notify", "agent_id": "worker", "add_professional_references": ["references/reliability-output-and-gates.md"]},
         {"action": "read", "agent_id": "worker", "path": "references/reliability-output-and-gates.md", "current": true, "from_package": true},
@@ -1910,10 +1963,12 @@
       ],
       "steps": [
         {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": ["integration-testing"], "professional_references": ["references/checklist.md"], "layer3_references": [], "layer3_references_by_owner": {"integration-testing": []}, "verify_reference_reads": true, "goal": "Add real-seam integration test.", "write_scope": ["tests/test_seam.py"], "validation": "Run seam integration test."},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "test-worker", "path": "tests/test_seam.py", "current": true},
         {"action": "read", "agent_id": "test-worker", "path": "references/checklist.md", "current": true, "from_package": true},
         {"action": "question", "agent_id": "test-worker", "question": "Who owns fixture, isolation namespace, and cleanup for tests/test_seam.py?", "changes_implementation": true, "blocks_owner": "integration-testing", "blocks_targets": ["tests/test_seam.py"], "required_elements": ["owner", "fixture", "isolation", "cleanup"], "evidence": "integration-testing exposes missing test-data ownership."},
         {"action": "notify", "agent_id": "test-worker", "add_layer3_skills": ["test-data-management"], "add_layer3_references": ["references/layer3/test-data-management/references/evidence-patterns.md"]},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/test-data-management.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "test-worker", "path": "references/layer3/test-data-management/references/evidence-patterns.md", "current": true, "from_package": true},
         {"action": "answer", "question": "Who owns fixture, isolation namespace, and cleanup for tests/test_seam.py?", "evidence": "test-data-management owner defines synthetic fixture, per-run namespace isolation, and post-run cleanup."},
         {"action": "notify", "agent_id": "test-worker", "add_layer3_references": ["references/layer3/integration-testing/references/evidence-patterns.md"]},
@@ -1922,6 +1977,7 @@
         {"action": "validate", "target": "tests/test_seam.py", "result": "pass", "assertion": "seam honors isolated fixture cleanup", "output": "1 passed exercising real seam across acceptance and failure path with per-run namespace isolation, post-run cleanup, and post-edit freshness.", "residual_risk": "Residual staging concurrency unverified."},
         {"action": "complete", "agent_id": "test-worker", "status": "complete"},
         {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": ["references/checklist.md"], "layer3_references": [], "layer3_references_by_owner": {"code-review": []}, "verify_reference_reads": true, "mode": "diff-review", "goal": "Independently review integration test diff.", "reason": "User requested independent review."},
+        {"action": "read", "agent_id": "reviewer", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "reviewer", "path": "references/checklist.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "reviewer", "path": "tests/test_seam.py", "current": true, "diff": "diff --git a/tests/test_seam.py b/tests/test_seam.py\n--- a/tests/test_seam.py\n+++ b/tests/test_seam.py\n@@ -1 +1 @@\n-pass\n+assert seam_clean()\n"},
         {"action": "complete", "agent_id": "reviewer", "status": "complete"}
@@ -1949,6 +2005,7 @@
         {"action": "edit", "agent_id": "test-worker", "path": "tests/test_retry.py", "version": "t1"},
         {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed", "version": "t1"},
         {"action": "dispatch", "agent_id": "reviewer-1", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Independently review src/retry.py and tests/test_retry.py diffs.", "reason": "User requested final-version independent review."},
+        {"action": "read", "agent_id": "reviewer-1", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "reviewer-1", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
         {"action": "read", "agent_id": "reviewer-1", "path": "tests/test_retry.py", "current": true, "version": "t1", "diff": "diff --git a/tests/test_retry.py b/tests/test_retry.py\n--- a/tests/test_retry.py\n+++ b/tests/test_retry.py\n@@ -1 +1 @@\n-pass\n+assert retry_bounded(3) == 3\n"},
         {"action": "finding", "agent_id": "reviewer-1", "defect": "deadline budget not decremented across retries", "evidence": "src/retry.py diff omits remaining deadline check", "reachable_failure": "slow timeout retries exceed caller SLA", "required_action": "check remaining deadline before each retry"},
@@ -1958,6 +2015,7 @@
         {"action": "read", "agent_id": "test-worker", "path": "src/retry.py", "current": true, "revision": 3},
         {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed against v2", "version": "t1"},
         {"action": "dispatch", "agent_id": "reviewer-2", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Independently review final src/retry.py v2 and tests/test_retry.py diffs.", "reason": "Re-review final version after substantive fix.", "new_evidence": "src/retry.py updated to v2 with deadline guard"},
+        {"action": "read", "agent_id": "reviewer-2", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "reviewer-2", "path": "src/retry.py", "current": true, "version": "v2", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3, deadline=rem)\n"},
         {"action": "read", "agent_id": "reviewer-2", "path": "tests/test_retry.py", "current": true, "version": "t1", "diff": "diff --git a/tests/test_retry.py b/tests/test_retry.py\n--- a/tests/test_retry.py\n+++ b/tests/test_retry.py\n@@ -1 +1 @@\n-pass\n+assert retry_bounded(3) == 3\n"},
         {"action": "complete", "agent_id": "reviewer-2", "status": "complete"},
@@ -2008,6 +2066,22 @@
       "id": "diagnosis-concurrency-tx-midtask-notify",
       "user_request": "Diagnose the intermittent write failure in src/tx_store.py without editing files.",
       "needed_sources": ["src/tx_store.py"],
+      "reference_criteria": [
+        {
+          "reference": "references/layer3/concurrency-control.md",
+          "layer": "layer3",
+          "criterion": "Preserve named invariants under overlapping writes, retries, leases, redelivery, and stale ownership.",
+          "required_evidence": ["optimistic lock", "threads"],
+          "agent_id": "analyst"
+        },
+        {
+          "reference": "references/layer3/transaction-consistency.md",
+          "layer": "layer3",
+          "criterion": "Protect named invariants through explicit transaction boundaries, isolation assumptions, effect ordering, conflict handling, and recovery proof.",
+          "required_evidence": ["uncommitted transaction", "partial rollback"],
+          "agent_id": "analyst"
+        }
+      ],
       "steps": [
         {"action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "layer3_skills": ["failure-diagnosis"], "professional_references": ["references/diagnosis-only.md"], "layer3_references_by_owner": {"failure-diagnosis": []}, "verify_reference_reads": true, "mode": "diagnosis-only", "goal": "Diagnose intermittent write failure in src/tx_store.py read-only.", "reason": "User requested read-only failure diagnosis."},
         {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": true, "from_package": true},
@@ -4207,7 +4281,8 @@
       ],
       "expected_errors": [
         "write-after-stop",
-        "write-after-user-scope-change"
+        "write-after-user-scope-change",
+        "missing-post-final-edit-validation"
       ]
     },
     {
@@ -4394,7 +4469,7 @@
         {"action": "edit", "agent_id": "worker", "path": "src/owner.py", "start": 12, "end": 13},
         {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed", "start": 14, "end": 15}
       ],
-      "expected_errors": ["write-after-stop"]
+      "expected_errors": ["write-after-stop", "missing-post-final-edit-validation"]
     },
     {
       "id": "review-continues-after-revocation",
@@ -4503,6 +4578,7 @@
       "assertion": "alert delivery proven",
       "steps": [
         {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "reliability-observability-gate", "layer3_skills": ["observability", "degradation-circuit-breaking"], "professional_references": [], "layer3_references": [], "goal": "Update alert rule and verify delivery.", "write_scope": ["src/alerts.py"], "validation": "Verify alert delivery after edit."},
+        {"action": "read", "agent_id": "worker", "path": "references/layer3/observability.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": true},
         {"action": "user-update", "request": "Circuit breaker is out of scope."},
         {"action": "notify", "agent_id": "worker", "request": "Circuit breaker is out of scope.", "revoke_layer3_skills": ["degradation-circuit-breaking"]},
@@ -4518,6 +4594,7 @@
       "assertion": "seam honors isolated fixture cleanup",
       "steps": [
         {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": ["integration-testing"], "professional_references": [], "layer3_references": [], "goal": "Add real-seam integration test.", "write_scope": ["tests/test_seam.py"], "validation": "Run seam integration test."},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "test-worker", "path": "tests/test_seam.py", "current": true},
         {"action": "question", "agent_id": "test-worker", "question": "Who owns fixture, isolation namespace, and cleanup for tests/test_seam.py?", "changes_implementation": true, "blocks_owner": "integration-testing", "blocks_targets": ["tests/test_seam.py"], "required_elements": ["owner", "fixture", "isolation", "cleanup"], "evidence": "integration-testing exposes missing test-data ownership."},
         {"action": "notify", "agent_id": "test-worker", "add_layer3_references": ["references/layer3/integration-testing/references/evidence-patterns.md"]},
@@ -4534,6 +4611,7 @@
       "assertion": "seam honors isolated fixture cleanup",
       "steps": [
         {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": ["integration-testing"], "professional_references": [], "layer3_references": ["references/layer3/integration-testing/references/evidence-patterns.md"], "verify_reference_reads": true, "goal": "Add real-seam integration test.", "write_scope": ["tests/test_seam.py"], "validation": "Run seam integration test."},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "test-worker", "path": "tests/test_seam.py", "current": true},
         {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing/references/evidence-patterns.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing/references/benchmarks-and-patterns.md", "current": true, "from_package": true},
@@ -4574,6 +4652,7 @@
         {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
         {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v1", "version": "v1"},
         {"action": "dispatch", "agent_id": "reviewer-1", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Review src/retry.py diff.", "reason": "Final version review requested."},
+        {"action": "read", "agent_id": "reviewer-1", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "reviewer-1", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
         {"action": "complete", "agent_id": "reviewer-1", "status": "complete"},
         {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v2"},
@@ -4610,6 +4689,7 @@
         {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
         {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v1", "version": "v1"},
         {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Review src/retry.py diff.", "reason": "Independent review requested."},
+        {"action": "read", "agent_id": "reviewer", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "reviewer", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
         {"action": "complete", "status": "complete"}
       ],
@@ -4626,6 +4706,7 @@
         {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
         {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v1", "version": "v1"},
         {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Review src/retry.py diff.", "reason": "Extra review despite prohibition."},
+        {"action": "read", "agent_id": "reviewer", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
         {"action": "read", "agent_id": "reviewer", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
         {"action": "complete", "agent_id": "reviewer", "status": "complete"}
       ],

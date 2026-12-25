@@ -2872,6 +2872,575 @@ class HandoffProjectionAndIntentTests(unittest.TestCase):
         self.assertTrue(ok_empty_pair["reference_selection_complete"])
         self.assertEqual([], ok_empty_pair["layer3_references"])
 
+    def test_wave1_grouped_flat_parity_write_scope_routing_read_supplied_and_notify(
+        self,
+    ) -> None:
+        VALIDATION = self._load_validation()
+        import fixture_capsule_contract as FCC
+
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="wave1 handoff parity",
+        )
+        selectors, partitions = VALIDATION.layer3_selector_normalized_control_projections(authority)
+        owner = "data-middleware-change-builder"
+        selected_l3 = ["data-migration-design", "transaction-consistency", "release-rollback"]
+        tc_ref = "references/layer3/transaction-consistency/references/evidence-patterns.md"
+        rr_ref = "references/layer3/release-rollback/references/evidence-patterns.md"
+        dm_base = selectors[f"{owner}.json"]
+        all_dm_partitions = {
+            name: partitions[f"{owner}/{name}.json"]
+            for name in [owner, *selected_l3]
+        }
+
+        # 1. Grouped vs flat all-unresolved exact parity in BOTH projection & expander.
+        flat_unres = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            exact_professional_references=None,
+            exact_layer3_references=None,
+        )
+        for grouped_unres_in in (
+            {name: None for name in selected_l3},
+            {},
+        ):
+            with self.subTest(grouped_unres=grouped_unres_in):
+                map_unres = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=owner,
+                    profile="task-agent",
+                    selection_owner="main-control-agent",
+                    exact_layer3=selected_l3,
+                    exact_professional_references=None,
+                    exact_layer3_references=grouped_unres_in,
+                )
+                self.assertEqual(flat_unres, map_unres)
+                self.assertIsNone(map_unres["exact_references"])
+                exp_unres = VALIDATION.layer3_selector_expand_runtime_projection(
+                    dm_base,
+                    all_dm_partitions,
+                    profile="task-agent",
+                    selection_owner="main-control-agent",
+                    exact_layer3=selected_l3,
+                    selected_layer3=selected_l3,
+                    exact_professional_references=None,
+                    exact_layer3_references=grouped_unres_in,
+                )
+                self.assertEqual(flat_unres, exp_unres)
+
+        # 2. write_scope=[] explicitly forbids writes vs omitted write_scope; malformed rejected.
+        res_empty_ws, rend_empty_ws = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": "backend-change-builder",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "goal": "Read-only inspection.",
+            "write_scope": [],
+        })
+        res_omit_ws, rend_omit_ws = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": "backend-change-builder",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "goal": "Read-only inspection.",
+        })
+        self.assertTrue(res_empty_ws["writes_forbidden"])
+        self.assertEqual([], res_empty_ws["write_scope"])
+        self.assertIn("Write scope: [] (writes forbidden)", rend_empty_ws)
+        self.assertFalse(res_omit_ws["writes_forbidden"])
+        self.assertIsNone(res_omit_ws["write_scope"])
+        self.assertNotIn("Write scope", rend_omit_ws)
+        self.assertNotEqual(rend_empty_ws, rend_omit_ws)
+        for bad_field, bad_val in (
+            ("write_scope", "src/owner.py"),
+            ("write_scope", ["../escape.py"]),
+            ("write_scope", ["/abs/path.py"]),
+            ("write_scope", ["src//owner.py"]),
+            ("write_targets", "src/owner.py"),
+            ("constraints", "no edits"),
+        ):
+            with self.subTest(bad_field=bad_field, bad_val=bad_val), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "task-agent",
+                    "primary_skill": "backend-change-builder",
+                    "layer3_skills": [],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "goal": "Fix owner.",
+                    bad_field: bad_val,
+                })
+
+        # 3. routing-asset-read: safe relative asset_paths, omitted prof_refs never emits business partition, renders asset_paths.
+        rar_omit_prof, rar_rend = FCC.resolve_fixture_capsule_contract({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "purpose": "routing-asset-read",
+            "asset_paths": ["references/professional-skill-router.md"],
+            "layer3_skills": [],
+            "layer3_references": [],
+            "goal": "Return routing asset text.",
+        })
+        self.assertTrue(rar_omit_prof["is_routing_asset_read"])
+        self.assertEqual([], rar_omit_prof["unresolved_reference_owners"])
+        self.assertEqual([], rar_omit_prof["professional_references"])
+        self.assertTrue(rar_omit_prof["reference_selection_complete"])
+        self.assertIn("Routing assets:\n- references/professional-skill-router.md", rar_rend)
+        self.assertNotIn("engineering-change-analysis.json", rar_rend)
+        for bad_asset in (
+            ["./references/professional-skill-router.md"],
+            ["references//professional-skill-router.md"],
+            ["references/./professional-skill-router.md"],
+            ["../src/a.md"],
+            ["/etc/passwd"],
+        ):
+            with self.subTest(bad_asset=bad_asset), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "purpose": "routing-asset-read",
+                    "asset_paths": bad_asset,
+                    "layer3_skills": [],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "goal": "Return routing asset text.",
+                })
+
+        # 4. supplied_bodies validation on initial dispatch (valid SKILL.md + own role + ref vs wrong role/root/skill/summary).
+        ok_supplied, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "mode": "diagnosis-only",
+            "layer3_skills": ["failure-diagnosis"],
+            "professional_references": ["references/diagnosis-only.md"],
+            "layer3_references_by_owner": {"failure-diagnosis": []},
+            "goal": "Diagnose failure.",
+            "supplied_bodies": {
+                "SKILL.md": {"from_package": True},
+                "references/analysis-agent.md": {"from_package": True},
+                "references/diagnosis-only.md": {"from_package": True},
+                "references/layer3/failure-diagnosis.md": {"from_package": True},
+            },
+        })
+        self.assertEqual(
+            {
+                "SKILL.md",
+                "references/analysis-agent.md",
+                "references/diagnosis-only.md",
+                "references/layer3/failure-diagnosis.md",
+            },
+            set(ok_supplied["supplied_bodies"]),
+        )
+        for bad_label, bad_sb in (
+            ("wrong-role-prompt", {"references/task-agent.md": {"from_package": True}}),
+            ("wrong-professional-root", {"/rd-skills-fixture/skills/backend-change-builder/references/checklist.md": {"from_package": True}}),
+            ("cross-skill-from-package", {"references/diagnosis-only.md": {"from_package_skill": "quality-test-gate", "from_package_path": "references/checklist.md"}}),
+            ("summary-only", {"references/diagnosis-only.md": "Summary: short excerpt"}),
+            ("unapproved-ref", {"references/checklist.md": {"from_package": True}}),
+        ):
+            with self.subTest(bad_supplied=bad_label), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "diagnosis-only",
+                    "layer3_skills": ["failure-diagnosis"],
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_references_by_owner": {"failure-diagnosis": []},
+                    "goal": "Diagnose failure.",
+                    "supplied_bodies": bad_sb,
+                })
+
+        # 5. Shared notify contract helpers: reopen only release-rollback, new owner never inherits [],
+        #    mode switch, permission narrowing, fictional/conflicting rejection.
+        dm_dispatch = {
+            "profile": "task-agent",
+            "primary_skill": owner,
+            "layer3_skills": selected_l3,
+            "professional_references": [],
+            "layer3_references_by_owner": {
+                "data-migration-design": [],
+                "transaction-consistency": [tc_ref],
+                "release-rollback": [],
+            },
+            "goal": "Preserve migration compatibility.",
+            "write_scope": ["src/owner.py"],
+            "validation": "pytest",
+        }
+        dm_state = FCC.initial_handoff_state(dm_dispatch)
+        reopen_rr = FCC.apply_notify_handoff_update(
+            dm_state,
+            {"layer3_references_by_owner": {"release-rollback": None}},
+        )
+        self.assertEqual(["release-rollback"], reopen_rr["reopened_owners"])
+        self.assertEqual(["release-rollback"], reopen_rr["resolved"]["unresolved_reference_owners"])
+        self.assertEqual("empty", reopen_rr["resolved"]["layer3_owner_states"]["data-migration-design"])
+        self.assertEqual([tc_ref], reopen_rr["resolved"]["layer3_references"])
+
+        # Add new Layer 3 owner when prior set was []: new owner MUST become unresolved, never inherit [].
+        empty_dm_state = FCC.initial_handoff_state({
+            **dm_dispatch,
+            "layer3_skills": ["data-migration-design"],
+            "layer3_references_by_owner": {"data-migration-design": []},
+        })
+        added_owner = FCC.apply_notify_handoff_update(
+            empty_dm_state,
+            {"add_layer3_skills": ["release-rollback"]},
+        )
+        self.assertEqual(["release-rollback"], added_owner["added_layer3"])
+        self.assertEqual(["release-rollback"], added_owner["reopened_owners"])
+        self.assertEqual("empty", added_owner["resolved"]["layer3_owner_states"]["data-migration-design"])
+        self.assertEqual("unresolved", added_owner["resolved"]["layer3_owner_states"]["release-rollback"])
+
+        # Permission narrowing renders non-empty handoff text & updates writes_forbidden.
+        narrowed = FCC.apply_notify_handoff_update(dm_state, {"write_scope": []})
+        self.assertTrue(narrowed["resolved"]["writes_forbidden"])
+        self.assertIn("Write scope: [] (writes forbidden)", narrowed["rendered_notify"])
+
+        # ECA source-backed-answer -> diagnosis-only clean replace vs mismatched rejection.
+        eca_state = FCC.initial_handoff_state({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "mode": "source-backed-answer",
+            "layer3_skills": [],
+            "professional_references": ["references/source-backed-answer.md"],
+            "layer3_references": [],
+            "goal": "Explain retry owner.",
+        })
+        switched = FCC.apply_notify_handoff_update(
+            eca_state,
+            {
+                "mode": "diagnosis-only",
+                "professional_references": ["references/diagnosis-only.md"],
+                "add_layer3_skills": ["failure-diagnosis"],
+                "layer3_references_by_owner": {
+                    "failure-diagnosis": [
+                        "references/layer3/failure-diagnosis/references/evidence-freshness.md"
+                    ]
+                },
+                "supplied_bodies": {
+                    "references/diagnosis-only.md": {"from_package": True},
+                    "references/layer3/failure-diagnosis.md": {"from_package": True},
+                },
+            },
+        )
+        self.assertEqual("diagnosis-only", switched["resolved"]["mode"])
+        self.assertIn("references/source-backed-answer.md", switched["removed_references"])
+        self.assertIn("references/diagnosis-only.md", switched["supplied_bodies"])
+
+        # Reject fictional paths, ECA mode mismatch, and contradictory flat/grouped notify updates.
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.apply_notify_handoff_update(eca_state, {"mode": "diagnosis-only"})
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.apply_notify_handoff_update(
+                dm_state,
+                {"layer3_references": ["references/layer3/release-rollback/references/fictional.md"]},
+            )
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.apply_notify_handoff_update(
+                dm_state,
+                {"layer3_references": [], "layer3_references_by_owner": {"release-rollback": [rr_ref]}},
+            )
+
+    def test_wave1_unified_review_request_intent_withdrawal_quality_and_negation(
+        self,
+    ) -> None:
+        VALIDATION = self._load_validation()
+
+        # Review withdrawal: retracted=True, requested=False (never inverted to requested=True).
+        for wd_prompt, exp_neg in (
+            ("Drop the review requirement and finish after adding the new test.", False),
+            ("Withdraw the independent review requirement.", False),
+            ("Cancel the independent review.", False),
+            ("撤回独立评审要求，补完测试即可。", False),
+            ("取消评审要求，不需要做 review 了。", True),
+        ):
+            with self.subTest(withdrawal=wd_prompt):
+                res = VALIDATION.review_request_intent(wd_prompt)
+                self.assertFalse(res["requested"], res)
+                self.assertTrue(res["retracted"], res)
+                self.assertEqual(exp_neg, res["negated"], res)
+
+        # Positive cases merged from oracle + #7 P0 fixes.
+        for prompt, exp_target, exp_diff in (
+            ("最后对终版做一次独立 review。", "none", False),
+            ("Also require a final independent review.", "none", False),
+            ("Require a final independent review of the final diff.", "diff", True),
+            ("Do not evaluate test coverage; review the PR code diff for correctness.", "diff", True),
+            ("Do not assess test coverage; please review this PR diff.", "diff", True),
+            ("Judge whether the current refund tests have adequate coverage and freshness; do not run tests or edit files.", "quality", False),
+            ("Judge only whether the current test proof is fresh enough without running tests.", "quality", False),
+            ("Review only whether the new test run proves the timeout retry fix; do not rerun tests.", "quality", False),
+            ("只判断当前退款测试的覆盖率和验证新鲜度是否足够，不要跑测试也不要改代码。", "quality", False),
+            ("只判断当前验证证据新鲜度，不运行测试也不改代码。", "quality", False),
+            ("只评估这次测试运行结果是否足以证明超时重试修复，不要重跑测试。", "quality", False),
+            ("核查现有测试是否覆盖超时重试；不跑测试，不改代码。", "quality", False),
+            ("在不跑测试、不改代码的前提下，核查现有测试是否覆盖了超时重试。", "quality", False),
+            ("审查这份包含服务端修复和新增测试的 diff。", "diff", True),
+            ("Cancel code edits; review this PR diff.", "diff", True),
+            ("Drop column legacy_flag in migration and review the migration for rollback risk.", "migration", False),
+            ("Drop the migration docs review; review this PR diff instead.", "diff", True),
+        ):
+            with self.subTest(positive=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertTrue(res["requested"], res)
+                self.assertFalse(res["retracted"], res)
+                self.assertFalse(res["negated"], res)
+                self.assertEqual(exp_target, res["target"], res)
+                self.assertEqual(exp_diff, res["diff_requested"], res)
+
+        # Negative controls: explain-only & mixed implementation requests must NOT become review.
+        for neg_prompt in (
+            "只解释一下这个测试为什么存在，不要改代码也不要跑测试。",
+            "只说明一下现有验证逻辑，不要跑测试也不改代码。",
+            "Check whether existing tests cover timeout retries and then fix the server-side retry bug.",
+            "检查现有测试有没有覆盖超时重试，然后修服务端重试 bug。",
+        ):
+            with self.subTest(control=neg_prompt):
+                res = VALIDATION.review_request_intent(neg_prompt)
+                self.assertFalse(res["requested"], res)
+
+    def test_round2_review_intent_negation_withdrawal_zh_object_and_require_guards(
+        self,
+    ) -> None:
+        VALIDATION = self._load_validation()
+
+        # P0-3(a): Negated quality verb must NOT leak into positive_subclauses.
+        for prompt, exp_target in (
+            ("Do not judge test freshness; review the architecture artifact.", "architecture"),
+            ("Do not evaluate test coverage; review the Engineering Brief.", "engineering-artifact"),
+            ("不要评估测试覆盖率，评审这份工程简报。", "engineering-artifact"),
+            ("不要做测试覆盖评估，评审这份工程简报。", "engineering-artifact"),
+        ):
+            with self.subTest(p0_3a=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertTrue(res["requested"], res)
+                self.assertFalse(res["negated"], res)
+                self.assertFalse(res["retracted"], res)
+                self.assertEqual(exp_target, res["target"], res)
+
+        # P0-3(b): Withdrawal guards for non-review nouns & leading negators.
+        for prompt, exp_req, exp_target in (
+            ("Remove audit logging from the service and review the PR diff.", True, "diff"),
+            ("Drop the review comments from the file and review the PR diff.", True, "diff"),
+            ("去掉审计日志并审查这次代码改动。", True, "diff"),
+            ("不要撤回独立评审要求，请评审这份 diff。", True, "diff"),
+            ("Do not drop the independent review requirement.", False, "none"),
+            ("Do not drop the independent review requirement and review the PR diff.", True, "diff"),
+            ("Update the docs without dropping the review requirement.", False, "none"),
+            ("Do not edit review comments; review the PR diff.", True, "diff"),
+            ("Remove the review button from the UI and review the PR diff.", True, "diff"),
+            ("Remove the review field from the response payload and review the PR diff.", True, "diff"),
+            ("Do not remove the review button from the UI; review the PR diff.", True, "diff"),
+        ):
+            with self.subTest(p0_3b=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertEqual(exp_req, res["requested"], res)
+                self.assertFalse(res["retracted"], res)
+                self.assertFalse(res["negated"], res)
+                self.assertEqual(exp_target, res["target"], res)
+
+        # P1-1: ZH object-before-评估 quality review & negation.
+        for prompt, exp_req, exp_neg, exp_target in (
+            ("只做测试覆盖评估，不跑测试也不改代码。", True, False, "quality"),
+            ("只做验证新鲜度评估，不要跑测试也不改代码。", True, False, "quality"),
+            ("不要做测试覆盖评估。", False, True, "none"),
+            ("不做测试覆盖评估。", False, True, "none"),
+            ("做一个退款测试方案，不改代码。", False, False, "none"),
+            ("做一个测试覆盖评估报告。", False, False, "none"),
+            ("做一次测试覆盖评估，然后修复服务端重试 bug。", False, False, "none"),
+        ):
+            with self.subTest(p1_1=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertEqual(exp_req, res["requested"], res)
+                self.assertEqual(exp_neg, res["negated"], res)
+                self.assertFalse(res["retracted"], res)
+                self.assertEqual(exp_target, res["target"], res)
+
+        # P1-7: Interrogative / explain-only `require ... review` must NOT request review.
+        for prompt, exp_req in (
+            ("Does this change require a review?", False),
+            ("Does this change require an independent review?", False),
+            ("Do we require a review?", False),
+            ("Explain which changes require a review.", False),
+            ("Explain when we require a review.", False),
+            ("Also require a final independent review.", True),
+            ("Require a final independent review of the final diff.", True),
+            ("Fix the bug, add a test, and require a final independent review.", True),
+        ):
+            with self.subTest(p1_7=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertEqual(exp_req, res["requested"], res)
+
+    def test_round2_notify_disjoint_ws_cancel_supplied_bodies_revoke_validation_and_host_ws(
+        self,
+    ) -> None:
+        import fixture_capsule_contract as FCC
+
+        dm_state = FCC.initial_handoff_state({
+            "profile": "task-agent",
+            "primary_skill": "data-middleware-change-builder",
+            "layer3_skills": ["release-rollback"],
+            "professional_references": [],
+            "layer3_references_by_owner": {"release-rollback": []},
+            "goal": "Update.",
+            "write_scope": ["src/a.py", "src/b.py"],
+            "validation": "pytest",
+        })
+
+        # P1-4: Disjoint revoke_write_scope + reauthorize_write_scope both apply.
+        disj = FCC.apply_notify_handoff_update(
+            dm_state,
+            {"revoke_write_scope": ["src/a.py"], "reauthorize_write_scope": ["src/c.py"]},
+        )
+        self.assertEqual(["src/b.py", "src/c.py"], disj["resolved"]["write_scope"])
+        self.assertFalse(disj["resolved"]["writes_forbidden"])
+
+        # P1-4: Contradictory cancel=True + non-empty write_scope / reauthorize rejected.
+        for bad_cancel in (
+            {"cancel": True, "write_scope": ["src/a.py"]},
+            {"cancel": True, "write_scope": None},
+            {"cancel": True, "reauthorize_write_scope": ["src/c.py"]},
+        ):
+            with self.subTest(bad_cancel=bad_cancel), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.apply_notify_handoff_update(dm_state, bad_cancel)
+        ok_cancel = FCC.apply_notify_handoff_update(dm_state, {"cancel": True, "write_scope": []})
+        self.assertTrue(ok_cancel["cancelled"])
+        self.assertTrue(ok_cancel["resolved"]["writes_forbidden"])
+
+        # Round 3 P2: Subsequent full-replace non-empty write_scope without cancel resets cancelled=False,
+        # while empty [] preserves cancelled=True.
+        still_cancelled = FCC.apply_notify_handoff_update(ok_cancel["state"], {"write_scope": []})
+        self.assertTrue(still_cancelled["cancelled"])
+        self.assertTrue(still_cancelled["resolved"]["writes_forbidden"])
+        reopened_after_cancel = FCC.apply_notify_handoff_update(
+            ok_cancel["state"], {"write_scope": ["src/c.py"]}
+        )
+        self.assertFalse(reopened_after_cancel["cancelled"])
+        self.assertFalse(reopened_after_cancel["resolved"]["writes_forbidden"])
+        self.assertEqual(["src/c.py"], reopened_after_cancel["resolved"]["write_scope"])
+
+        # P1-5: supplied_bodies content+from_package_skill, empty strings, and context_bodies fallback.
+        eca_base = {
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "mode": "diagnosis-only",
+            "layer3_skills": [],
+            "professional_references": ["references/diagnosis-only.md"],
+            "layer3_references": [],
+            "goal": "Diagnose.",
+        }
+        for label, extra in (
+            (
+                "partial-content-with-from-package-skill",
+                {
+                    "supplied_bodies": {
+                        "references/diagnosis-only.md": {
+                            "from_package_skill": "engineering-change-analysis",
+                            "content": "Summary: truncated excerpt",
+                        }
+                    }
+                },
+            ),
+            (
+                "empty-from-package-skill-and-path",
+                {
+                    "supplied_bodies": {
+                        "references/diagnosis-only.md": {
+                            "from_package_skill": "",
+                            "from_package_path": "",
+                        }
+                    }
+                },
+            ),
+            (
+                "empty-supplied-with-invalid-context-bodies",
+                {
+                    "supplied_bodies": {},
+                    "context_bodies": {
+                        "references/diagnosis-only.md": "Summary: truncated excerpt"
+                    },
+                },
+            ),
+            (
+                "from-package-false-with-skill",
+                {
+                    "supplied_bodies": {
+                        "references/diagnosis-only.md": {
+                            "from_package_skill": "engineering-change-analysis",
+                            "from_package": False,
+                        }
+                    }
+                },
+            ),
+        ):
+            with self.subTest(p1_5=label), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({**eca_base, **extra})
+
+        # P2-2: Unsafe revoke_write_scope / host_write_scope & fictional revoke entries rejected.
+        for label, bad_notify in (
+            ("escape-revoke-ws", {"revoke_write_scope": ["../escape.py"]}),
+            ("abs-reauth-ws", {"reauthorize_write_scope": ["/abs/path.py"]}),
+            ("escape-host-ws", {"host_write_scope": ["../escape.py"]}),
+            ("fictional-revoke-l3", {"revoke_layer3_skills": ["fictional-layer3"]}),
+            ("unauthorized-revoke-l3", {"revoke_layer3_skills": ["ios-navigation"]}),
+            (
+                "fictional-revoke-l3-ref",
+                {"revoke_layer3_references": ["references/layer3/release-rollback/references/fictional.md"]},
+            ),
+            ("fictional-revoke-prof-ref", {"revoke_professional_references": ["references/fictional.md"]}),
+        ):
+            with self.subTest(p2_2_notify=label), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.apply_notify_handoff_update(dm_state, bad_notify)
+
+        # P2-2: Foreign Primary-exclusive modes rejected; implementation mode preserved.
+        for prim, prof, bad_mode in (
+            ("backend-change-builder", "task-agent", "diagnosis-only"),
+            ("backend-change-builder", "task-agent", "source-backed-answer"),
+            ("data-middleware-change-builder", "task-agent", "technical-investigation"),
+            ("quality-test-gate", "review-agent", "diff-review"),
+            ("quality-test-gate", "review-agent", "snapshot-audit"),
+        ):
+            with self.subTest(p2_2_mode=(prim, bad_mode)), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": prof,
+                    "primary_skill": prim,
+                    "mode": bad_mode,
+                    "layer3_skills": [],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "goal": "Work.",
+                })
+        ok_impl, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": "backend-change-builder",
+            "mode": "implementation",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "goal": "Fix.",
+        })
+        self.assertEqual("implementation", ok_impl["mode"])
+
+        # 2C-P2-1: render_notify_handoff_text renders host_write_scope (non-empty, [], None).
+        self.assertIn(
+            "Host write scope: src/a.py, src/b.py",
+            FCC.render_notify_handoff_text({"host_write_scope": ["src/a.py", "src/b.py"]}),
+        )
+        self.assertIn(
+            "Host write scope: [] (writes forbidden)",
+            FCC.render_notify_handoff_text({"host_write_scope": []}),
+        )
+        self.assertIn(
+            "Host write scope: unresolved",
+            FCC.render_notify_handoff_text({"host_write_scope": None}),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

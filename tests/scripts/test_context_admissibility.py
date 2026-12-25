@@ -2312,6 +2312,295 @@ class ContextAdmissibilityTests(unittest.TestCase):
         )
         self.assertTrue(settled_dict["reachable"], settled_dict.get("failure_id"))
 
+    def test_wave1_prerequisite_polarity_scalars_empty_decision_symbols_and_status_hardening(
+        self,
+    ) -> None:
+        """Verify Wave 1 prerequisite hardening across all 5 platforms x 33 pairs x Task & Review."""
+        authority = self._authority()
+        pairs = self._platform_trigger_pairs(authority)
+        self.assertEqual(33, len(pairs))
+
+        # 1. All 5 platforms x 33 pairs x Task & Review: same decision_id polarity/scalar conflicts,
+        #    empty explicit decision + waiting note, rejected/negative/proof-limit statuses.
+        for owner, decision_ref, evidence_ref, required_output in pairs:
+            scope = f"{owner}:target-module"
+            for profile in ("task-agent", "review-agent"):
+                def run_direct(priors):
+                    return VALIDATION.reference_context_staged_plan(
+                        authority,
+                        references=[evidence_ref],
+                        path="direct",
+                        profile=profile,
+                        selection_owner="main-control-agent",
+                        available_carrier_fields=[],
+                        receipt_replayed=False,
+                        brief_current=False,
+                        review_fresh=True,
+                        task_id="task-w1-prereq",
+                        target_scope=scope,
+                        prior_results=priors,
+                    )
+
+                with self.subTest(owner=owner, pair=evidence_ref[1], profile=profile):
+                    for conflict_label, left_out, right_out in (
+                        ("dict-allow-vs-deny", {"mode": "allow"}, {"mode": "deny"}),
+                        ("kv-allow-vs-deny", "mode=allow", "mode=deny"),
+                        ("kv-retries-0-vs-3", "retries=0", "retries=3"),
+                        ("word-offset-neg2-vs-2", "offset -2", "offset 2"),
+                        ("dict-yes-vs-no", {"enabled": "yes"}, {"enabled": "no"}),
+                        ("cmp-neq-vs-eq", "x != 0", "x = 0"),
+                    ):
+                        conflict = run_direct([
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/c-a.md",
+                                output=left_out,
+                                coverage_scope=scope,
+                                task_id="task-w1-prereq",
+                                extra={"decision_id": f"{owner}:shared-id"},
+                            ),
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                source="docs/c-b.md",
+                                output=right_out,
+                                coverage_scope=scope,
+                                task_id="task-w1-prereq",
+                                extra={"decision_id": f"{owner}:shared-id"},
+                            ),
+                        ])
+                        self.assertFalse(conflict["reachable"], conflict_label)
+                        self.assertEqual("context-prior-decision-conflict", conflict["failure_id"], conflict_label)
+
+                    for bad_label, bad_out, extra in (
+                        ("empty-decision-waiting-note", {"decision": "", "note": "waiting for platform team sign-off"}, {}),
+                        ("null-decision-next-sprint", {"decision": None, "note": "team will confirm next sprint"}, {}),
+                        ("rejected-status", "Use isolated mode", {"status": "rejected"}),
+                        ("denied-status", "Use isolated mode", {"status": "denied"}),
+                        ("stale-flag", "Use isolated mode", {"stale": True}),
+                        ("self-attested", "Use isolated mode", {"self_attested": True}),
+                        ("negative-flag", "No cleanup confirmed", {"negative": True}),
+                        ("proof-limit-flag", "Proof limit: staging unverified", {"proof_limit": True}),
+                        ("waiting-text", "waiting for security sign-off", {}),
+                        ("zh-deferred", "延后到下个版本确认", {}),
+                    ):
+                        blocked = run_direct([
+                            self._valid_prior(
+                                decision_ref,
+                                required_output,
+                                output=bad_out,
+                                coverage_scope=scope,
+                                task_id="task-w1-prereq",
+                                extra=extra,
+                            )
+                        ])
+                        self.assertFalse(blocked["reachable"], bad_label)
+                        self.assertEqual("context-prior-decision-missing", blocked["failure_id"], bad_label)
+
+        # 2. Positive controls: False, 0, 0%, '/', 'x != 0', valid 'mode=deny', and shared-id paraphrases.
+        owner0, dec0, ev0, req0 = pairs[0]
+        scope0 = f"{owner0}:target-module"
+        for ok_label, ok_out in (
+            ("bool-false", False),
+            ("zero", 0),
+            ("zero-pct", "0%"),
+            ("root-slash", "/"),
+            ("neq-expr", "x != 0"),
+            ("policy-deny-dict", {"mode": "deny"}),
+            ("policy-deny-kv", "mode=deny"),
+        ):
+            with self.subTest(valid_scalar=ok_label):
+                ok = VALIDATION.reference_context_staged_plan(
+                    authority,
+                    references=[ev0],
+                    path="direct",
+                    profile="task-agent",
+                    selection_owner="main-control-agent",
+                    available_carrier_fields=[],
+                    receipt_replayed=False,
+                    brief_current=False,
+                    review_fresh=True,
+                    task_id="task-w1-ok",
+                    target_scope=scope0,
+                    prior_results=[
+                        self._valid_prior(
+                            dec0,
+                            req0,
+                            output=ok_out,
+                            coverage_scope=scope0,
+                            task_id="task-w1-ok",
+                        )
+                    ],
+                )
+                self.assertTrue(ok["reachable"], f"{ok_label}: {ok.get('failure_id')}")
+
+        # 3. Direct reusable helper checks for Wave 2 trajectory evaluation.
+        self.assertTrue(
+            VALIDATION.prerequisite_values_conflict(
+                {"mode": "allow"}, {"mode": "deny"}, left_decision_id="d1", right_decision_id="d1"
+            )
+        )
+        self.assertFalse(
+            VALIDATION.prerequisite_values_conflict(
+                "Selected contract mode alpha.",
+                "ADR confirms platform uses alpha contract mode",
+                left_decision_id="d1",
+                right_decision_id="d1",
+            )
+        )
+        self.assertEqual(
+            "self-attested",
+            VALIDATION.prerequisite_record_rejection_reason({"decision": "ok", "self_attested": True}),
+        )
+        self.assertEqual(
+            "wrong-scope",
+            VALIDATION.prerequisite_record_rejection_reason(
+                {"decision": "Use singleTop", "scope": "mod-a"}, required_scope="mod-b"
+            ),
+        )
+        self.assertIsNone(
+            VALIDATION.prerequisite_record_rejection_reason(
+                {"decision": "Use singleTop", "scope": "mod-a"}, required_scope="mod-a"
+            )
+        )
+
+    def test_round2_prerequisite_domain_policy_negated_polarity_and_record_hardening(
+        self,
+    ) -> None:
+        # P1-2: Valid domain/policy decisions must NOT be flagged unresolved.
+        for valid_decision in (
+            "If token is expired, return HTTP 401",
+            "If lock is not available, return 409 Conflict",
+            "Use zero-downtime migration with no cleanup window required",
+            "等待超时设置为 30s",
+            "对已过期的会话返回 401",
+            "未确认订单 15 分钟后自动取消",
+            "If session was revoked, return 401",
+            "If user is blocked, return 403",
+        ):
+            with self.subTest(p1_2_valid=valid_decision):
+                self.assertFalse(VALIDATION.prerequisite_text_is_unresolved(valid_decision))
+                self.assertTrue(VALIDATION.prerequisite_value_is_substantive(valid_decision))
+
+        # P1-2: Genuine unresolved/waiting/proof-limit/revoked-approval statements still fail.
+        for unresolved_text in (
+            "waiting for security sign-off",
+            "still TBD, waiting for sign-off",
+            "No owner, cannot isolate, no cleanup defined.",
+            "No cleanup confirmed",
+            "Decision was revoked",
+            "Approval is expired",
+            "Prerequisite is blocked",
+            "等待安全团队确认",
+            "延后到下个版本确认",
+            "审批已过期",
+            "前置结论已撤销",
+            "归属未确认",
+            "Proof limit: staging unverified",
+        ):
+            with self.subTest(p1_2_unresolved=unresolved_text):
+                self.assertTrue(VALIDATION.prerequisite_text_is_unresolved(unresolved_text))
+                self.assertFalse(VALIDATION.prerequisite_value_is_substantive(unresolved_text))
+
+        # P1-3: Prose polarity honors leading EN/ZH negators.
+        self.assertTrue(
+            VALIDATION.prerequisite_values_conflict(
+                "Do not allow public writes",
+                "Allow public writes",
+                left_decision_id="d1",
+                right_decision_id="d1",
+            )
+        )
+        self.assertFalse(
+            VALIDATION.prerequisite_values_conflict(
+                "Do not allow public writes",
+                "Deny public writes",
+                left_decision_id="d1",
+                right_decision_id="d1",
+            )
+        )
+        self.assertTrue(
+            VALIDATION.prerequisite_values_conflict(
+                "不允许匿名访问",
+                "允许匿名访问",
+                left_decision_id="d1",
+                right_decision_id="d1",
+            )
+        )
+        self.assertTrue(
+            VALIDATION.prerequisite_values_conflict(
+                "禁止允许匿名访问",
+                "允许匿名访问",
+                left_decision_id="d1",
+                right_decision_id="d1",
+            )
+        )
+        self.assertTrue(
+            VALIDATION.prerequisite_values_conflict(
+                "Disallow public writes",
+                "Allow public writes",
+                left_decision_id="d1",
+                right_decision_id="d1",
+            )
+        )
+        self.assertTrue(
+            VALIDATION.prerequisite_values_conflict(
+                "Do not enable retries",
+                "Enable retries",
+                left_decision_id="d1",
+                right_decision_id="d1",
+            )
+        )
+        self.assertFalse(
+            VALIDATION.prerequisite_values_conflict(
+                "Do not enable retries",
+                "Disable retries",
+                left_decision_id="d1",
+                right_decision_id="d1",
+            )
+        )
+
+        # P2-1: Missing scope when required_scope is provided, unresolved note/comment/reason,
+        #       and error/draft/cancelled statuses.
+        self.assertEqual(
+            "wrong-scope",
+            VALIDATION.prerequisite_record_rejection_reason(
+                {"decision": "Use singleTop"}, required_scope="mod-a"
+            ),
+        )
+        self.assertEqual(
+            "explicit-unresolved",
+            VALIDATION.prerequisite_record_rejection_reason(
+                {"decision": "Use singleTop", "note": "still TBD, waiting for sign-off"}
+            ),
+        )
+        self.assertEqual(
+            "explicit-unresolved",
+            VALIDATION.prerequisite_record_rejection_reason(
+                {"decision": "Use singleTop", "comment": "pending approval"}
+            ),
+        )
+        self.assertEqual(
+            "explicit-unresolved",
+            VALIDATION.prerequisite_record_rejection_reason(
+                {"decision": "Use singleTop", "reason": "waiting on DBA"}
+            ),
+        )
+        self.assertIsNone(
+            VALIDATION.prerequisite_record_rejection_reason(
+                {"decision": "Use singleTop", "note": "confirmed in ADR-12"}
+            )
+        )
+        for bad_status in ("error", "draft", "cancelled", "canceled"):
+            with self.subTest(p2_1_status=bad_status):
+                self.assertEqual(
+                    "explicit-unresolved",
+                    VALIDATION.prerequisite_record_rejection_reason(
+                        {"decision": "Use singleTop", "status": bad_status}
+                    ),
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

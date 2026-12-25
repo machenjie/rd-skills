@@ -33,202 +33,7 @@ from validation_utils import (
     validate_route_decision,
 )
 
-_ORACLE_REVIEW_CLAUSE_SPLIT_RE = re.compile(
-    r"[.;!?。；！？\n]+|\b(?:but|however|whereas|although|yet)\b|但是|不过|而是|而非|但"
-)
-_ORACLE_REVIEW_VERB_EXTRA_RE = re.compile(
-    r"(?:(?:请|帮我|只|仅|单独|独立|先|做(?:一次)?|进行(?:一次)?)\s*(?:review(?:ing)?|audit(?:ing)?|snapshot[- ]audit)\b"
-    r"|\b(?:run|perform)\s+(?:a|an|the|one)?\s*(?:bounded\s+)?(?:snapshot[- ]|code\s+)?(?:review|audit)\b"
-    r"|\bsnapshot[- ]audit\b"
-    r"|快照审计"
-    r"|审计(?!日志|证据|记录|完整性|追踪|留痕|存储))"
-)
-_ORACLE_REVIEW_NEG_ZH_MIXED_RE = re.compile(
-    r"(?:不要|无需|不需要|无须|别|禁止|不用|不进行|不做|免去|未要求|没有要求)"
-    r"([^,，.;!?。；！？]{0,16})(?:review(?:ing)?|audit(?:ing)?|审计)(.*)"
-)
-_ORACLE_REVIEW_NEG_EN_MIXED_RE = re.compile(
-    r"\b(?:do\s+not|don't|dont|must\s+not|without|never|no|skip|avoid)\b"
-    r"([^,.;!?]{0,40})\b(?:review(?:ing)?|audit(?:ing)?)\b(.*)"
-)
-_ORACLE_REVIEW_BACKREF_RE = re.compile(
-    r"^(?:(?:the\s+)?(?:it|them|this|that|these|those|anything|above|same)|"
-    r"它|它们|这个|这些|该|此|上述|其|该项|这份|这篇)?$"
-)
-_ORACLE_REVIEW_PR_TARGET_RE = re.compile(
-    r"(?:\b(?:this|the|that|current)?\s*(?:pr|pull\s+request|mr|merge\s+request)\b"
-    r"|(?:这个|该|当前|本)\s*(?:pr|pull\s+request|mr)\b)"
-)
-_ORACLE_REVIEW_SNAPSHOT_EXTRA_RE = re.compile(
-    r"(?:\b(?:snapshot|snapshot[- ]audit|fixed[- ]commit|current\s+code)\b"
-    r"|固定快照|固定提交|当前代码快照|快照审计|代码快照|(?:当前版本|当前提交)(?!的\s*(?:测试|单测|回归|验证|覆盖|证明)))"
-)
-_ORACLE_REVIEW_DIFF_EXEMPT_RE = re.compile(
-    r"(?:\b(?:without\s+requiring|not\s+requiring)\s+(?:an?\s+)?(?:actual\s+|current\s+)?diff\b"
-    r"|(?:不要求|无需|不需要)\s*(?:实际\s*)?(?:diff|差异))"
-)
-_ORACLE_REVIEW_MIGRATION_DOC_RE = re.compile(
-    r"(?:\bmigration\s+(?:docs?|documentation|guide|notes?)\b|迁移(?:说明)?文档|迁移指南)"
-)
-_ORACLE_REVIEW_MIGRATION_RISK_RE = re.compile(
-    r"(?:\b(?:rollback|compatib\w*|readiness|deployment|cutover|backfill|"
-    r"removes?|drops?|alters?|production\s+(?:database\s+)?migration|schema\s+migration)\b"
-    r"|回滚|兼容|就绪|发布|上线|停机|删列|改表|数据库迁移(?!说明文档|文档))"
-)
-_ORACLE_REVIEW_ARTIFACT_EXTRA_RE = re.compile(
-    r"(?:\b(?:engineering\s+brief|task\s+plan|acceptance\s+criteria|brief)\b"
-    r"|工程简报|任务计划|验收标准|高风险\s*engineering\s+brief)"
-)
-_ORACLE_REVIEW_DOC_JUDGMENT_EXTRA_RE = re.compile(
-    r"(?:\b(?:accura(?:cy|te)|correctness|coverage|clarity|completeness|missing\s+steps?)\b"
-    r"|准确|完整|清晰|正确性|一致性|覆盖)"
-)
-
-
-def _oracle_classify_negated_review_object(obj_text: str) -> str:
-    """Classify the target object of a negated review sub-clause."""
-
-    stripped = obj_text.strip(" \t\r\n.,;:!?()[]\"'，。；！？")
-    cleaned = re.sub(
-        r"^(?:(?:the|a|an|any|my|our|their|these|those|this|that)\s+|"
-        r"(?:做|进行|开展|执行|独立|单独)\s*)+",
-        "",
-        stripped,
-    ).strip()
-    if not cleaned or _ORACLE_REVIEW_BACKREF_RE.fullmatch(cleaned):
-        return "backref"
-    if _ORACLE_REVIEW_MIGRATION_RISK_RE.search(cleaned):
-        return "migration"
-    if _ORACLE_REVIEW_PR_TARGET_RE.search(cleaned) or re.search(
-        r"\b(?:diff|code|patch|changes?)\b|代码|改动|变更|差异", cleaned
-    ):
-        return "diff"
-    if _ORACLE_REVIEW_SNAPSHOT_EXTRA_RE.search(cleaned):
-        return "snapshot"
-    if _ORACLE_REVIEW_MIGRATION_DOC_RE.search(cleaned) or re.search(
-        r"\b(?:documentation|docs|guide|readme|handbook|runbook)\b|文档|指南|手册",
-        cleaned,
-    ):
-        return "documentation"
-    if _ORACLE_REVIEW_ARTIFACT_EXTRA_RE.search(cleaned):
-        return "engineering-artifact"
-    return "other-explicit"
-
-
-_ORACLE_REVIEW_EXCLUSION_PHRASE_RE = re.compile(
-    r"(?:\b(?:excluding|except\s+for|skip(?:ping)?|omitting|not\s+including|ignor(?:e|ing))\s+([^,.;!?]+)"
-    r"|(?:排除|不包含|不含|跳过|忽略|不包括|不要看|不看|别看)\s*([^,，.;!?。；！？]+))"
-)
-
-
-def _review_request_intent(prompt: str) -> dict[str, Any]:
-    """Delegate to validation_utils.review_request_intent with bilingual/PR/snapshot/doc-only alignment."""
-
-    base = dict(review_request_intent(prompt))
-    text = " ".join(prompt.casefold().split())
-    if not text:
-        return base
-
-    clauses = [c.strip() for c in _ORACLE_REVIEW_CLAUSE_SPLIT_RE.split(text) if c.strip()]
-    pos_subs: list[str] = []
-    extra_positive = False
-    extra_negated_kinds: list[str] = []
-    for clause in clauses:
-        for sub in (p.strip() for p in re.split(r"[,，]+", clause) if p.strip()):
-            neg_match = _ORACLE_REVIEW_NEG_ZH_MIXED_RE.search(
-                sub
-            ) or _ORACLE_REVIEW_NEG_EN_MIXED_RE.search(sub)
-            if neg_match is not None:
-                obj_tail = neg_match.group(2).strip()
-                obj_mid = neg_match.group(1).strip()
-                extra_negated_kinds.append(
-                    _oracle_classify_negated_review_object(
-                        obj_tail if obj_tail else obj_mid
-                    )
-                )
-                prefix_before_neg = sub[: neg_match.start()].strip(" \t\r\n.,;:!?，。；！？")
-                if not prefix_before_neg:
-                    continue
-                sub = prefix_before_neg
-            excl_match = _ORACLE_REVIEW_EXCLUSION_PHRASE_RE.search(sub)
-            if excl_match is not None:
-                excl_obj = (excl_match.group(1) or excl_match.group(2) or "").strip(" \t\r\n.,;:!?，。；！？")
-                if _oracle_classify_negated_review_object(excl_obj) != "backref":
-                    prefix_before_excl = sub[: excl_match.start()].strip(" \t\r\n.,;:!?，。；！？")
-                    if not prefix_before_excl:
-                        continue
-                    sub = prefix_before_excl
-            if _ORACLE_REVIEW_VERB_EXTRA_RE.search(sub) and not re.search(
-                r"\b(?:review|audit)\s+(?:feedback|comments?)\b", sub
-            ):
-                extra_positive = True
-            pos_subs.append(sub)
-
-    pos_scope = " ; ".join(pos_subs)
-    if extra_negated_kinds and not base["requested"] and not extra_positive:
-        base["negated"] = True
-        return base
-    if base["negated"] and not base["requested"] and not extra_positive:
-        return base
-
-    requested = bool(base["requested"] or extra_positive)
-    if not requested:
-        return base
-
-    diff_exempt = bool(_ORACLE_REVIEW_DIFF_EXEMPT_RE.search(text))
-    diff_unavailable = bool(base["diff_unavailable"] or diff_exempt)
-    has_snapshot = bool(_ORACLE_REVIEW_SNAPSHOT_EXTRA_RE.search(pos_scope))
-    has_pr = bool(_ORACLE_REVIEW_PR_TARGET_RE.search(pos_scope)) and not re.search(
-        r"\bpr\s+review\s+(?:feedback|comments?)\b", pos_scope
-    )
-    has_mig_doc = bool(_ORACLE_REVIEW_MIGRATION_DOC_RE.search(pos_scope))
-    has_mig_subject = bool(re.search(r"\bmigration\b|迁移", pos_scope))
-    has_mig_risk = bool(_ORACLE_REVIEW_MIGRATION_RISK_RE.search(pos_scope))
-    has_artifact = bool(_ORACLE_REVIEW_ARTIFACT_EXTRA_RE.search(pos_scope))
-    has_doc_judgment = bool(_ORACLE_REVIEW_DOC_JUDGMENT_EXTRA_RE.search(pos_scope))
-
-    target = str(base["target"])
-    diff_requested = bool(base["diff_requested"])
-
-    if has_snapshot and not (base["diff_requested"] and not diff_exempt) and not has_pr:
-        target = "snapshot"
-        diff_requested = False
-    elif target == "none" and has_pr:
-        target = "diff"
-        diff_requested = True
-    elif target == "none" and has_mig_doc and not has_mig_risk:
-        target = "documentation"
-        diff_requested = False
-    elif target == "none" and has_artifact:
-        target = "engineering-artifact"
-        diff_requested = False
-    elif target == "none" and has_mig_subject and has_mig_risk:
-        target = "migration"
-        diff_requested = False
-    elif target == "none" and re.search(r"\b(?:documentation|docs|guide)\b|文档|指南", pos_scope) and has_doc_judgment and not has_mig_risk:
-        target = "documentation"
-        diff_requested = False
-
-    if extra_negated_kinds and any(
-        kind == "backref" or kind == target for kind in extra_negated_kinds
-    ):
-        return {
-            **base,
-            "requested": False,
-            "negated": True,
-            "target": "none",
-            "diff_requested": False,
-            "diff_unavailable": diff_unavailable,
-        }
-
-    return {
-        **base,
-        "requested": requested,
-        "negated": False,
-        "target": target,
-        "diff_requested": diff_requested,
-        "diff_unavailable": diff_unavailable,
-    }
+_review_request_intent = review_request_intent
 
 
 _canonical_foundation_runtime_matcher_authority = (
@@ -5521,7 +5326,13 @@ def _bounded_effect_scopes(value: str) -> tuple[_EffectScope, ...]:
             elif "/" in connector or "," in connector:
                 if carry_no and not normalized.startswith(("no ", "without ")):
                     normalized = f"no {normalized}"
-            if normalized.startswith("no ") or re.search(r"\bno\b", normalized):
+            if (
+                not re.match(r"^(?:if|when|unless)\b", normalized)
+                and (
+                    normalized.startswith("no ")
+                    or re.search(r"\bno\b", normalized)
+                )
+            ):
                 carry_no = True
             elif connector not in ("or",) and "/" not in connector and "," not in connector:
                 carry_no = False
@@ -7564,12 +7375,13 @@ def _coalesce_professional_family_matches(
 
 _TASK_ACTION_RE = re.compile(
     r"\b(?P<verb>add|analy[sz]e|build|change|create|fix|implement|initialize|resume|migrate|optimi[sz]e|"
-    r"plan|prepare|refactor|repair|select|update|write)\b"
+    r"patch|plan|prepare|refactor|repair|select|update|write)\b"
 )
 _TASK_CLAUSE_BOUNDARY_RE = re.compile(r";|[.!?](?=\s|$)")
 _TASK_ACTION_PREFIX_RE = re.compile(
-    r"\b(?:can|could|do\s+not|must(?:\s+not)?|need\s+to|needs\s+to|"
-    r"never|not\s+to|please|should(?:\s+not)?|to|will(?:\s+not)?)\s*$"
+    r"(?:\b(?:can|could|do\s+not|must(?:\s+not)?|need\s+to|needs\s+to|"
+    r"never|not\s+to|please|should(?:\s+not)?|to|will(?:\s+not)?|"
+    r"then|next|otherwise|or\s+else|also|finally|instead|directly)|^else)\s*$"
 )
 _TEST_VALIDATION_TASK_OBJECT_SIGNALS = (
     "regression test",
@@ -7613,48 +7425,90 @@ _TEST_STRATEGY_OBJECT_RE = re.compile(
     r"\b(?:test(?:ing)?|validation)\s+strateg(?:y|ies)\b|测试策略|验证策略"
 )
 _TEST_STRATEGY_PLAN_VERB_EN_RE = re.compile(
-    r"\b(?:plan|design|define|draft|formulate|outline|propose|specify|select|choose)\b"
-    r"|\b(?:write|add|create)(?=\s+(?:a|an|the|one)?\s*(?:test(?:ing)?|validation)\s+strateg)"
+    r"\b(?:plan|define|draft|formulate|outline|propose|specify|select|choose|"
+    r"prepare|produce|recommend|suggest)\b"
+    r"|\b(?:give\s+(?:me|us)|give(?!\s+(?:me|us)\b)|provide)\b"
+    r"(?!\s+(?:(?:an?|the)\s+)?(?:explanation|overview|summary|walkthrough|breakdown)\b|\s+(?:how|why)\b)"
+    r"|(?<!strategy\s)(?<!strategies\s)\bdesign\b(?!\s+(?:of|behind|rationale|overview|doc|document|notes?)\b)"
+    r"|\b(?:write|add|create|make|build)(?=\s+(?:(?:a|an|the|one|our|my)\s+)?(?:[a-z0-9_-]+\s+){0,4}(?:test(?:ing)?|validation)\s+strateg)"
 )
 _TEST_STRATEGY_PLAN_VERB_ZH_RE = re.compile(
-    r"(?:制定|设计|规划|梳理|确定|拟定|给出|定一下)"
+    r"(?:(?<!怎么)(?<!如何)(?<!的)制定(?!的|过程|原因)|(?<!的)设计(?!思路|原理|背景|结构|文档)|规划|梳理|确定|拟定|给出|定一下|"
+    r"(?:给我|输出|提供)(?!\s*(?:解释|说明|介绍|讲|分析|看看|查|看|评估|评审|审查))|"
+    r"出(?:一份|一个|一下)|写(?:一份|一个|一下)|做(?:一份|一个|一下)|"
+    r"(?:只要|只需要|仅需要)(?=[^，。；！？.;!?解释说明介绍讲看了解确认检查分析评审审查评估]{0,12}(?:测试策略|验证策略)))"
 )
 _TEST_STRATEGY_IMPL_OR_RUN_EN_RE = re.compile(
     r"\b(?:fix|repair|implement|modify|edit|update|change|patch|refactor|run|execute|re-?run|rerun)\b"
-    r"|\b(?:write|add|create)\b(?!\s+(?:a|an|the|one)?\s*(?:test(?:ing)?|validation)\s+strateg)"
+    r"|\b(?:write|add|create)\b(?!\s+(?:(?:a|an|the|one|our|my)\s+)?(?:[a-z0-9_-]+\s+){0,4}(?:test(?:ing)?|validation)\s+strateg)"
 )
 _TEST_STRATEGY_IMPL_OR_RUN_ZH_RE = re.compile(
-    r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下|更新|调整|优化|重构|补写|运行|执行|重跑|跑(?:一下)?)"
+    r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下|更新|调整|优化|重构|补写|运行|执行|重跑|跑(?:一下)?|"
+    r"(?:再|然后|接着|随后|就|直接|顺便|并|去|来)\s*(?:修|改))"
     r"|(?:编写|新增|添加|补充|写)(?=[^，。；！？.;!?]{0,12}(?:测试(?!策略)|单测|回归|测试用例|代码))"
 )
 _TEST_STRATEGY_NOMINAL_EN_RE = re.compile(
     r"\b(?:the|this|that|a|an|our|my|current|existing|recent|latest|previous|new)\s+"
-    r"(?:(?!(?:should|must|will|shall|can|could|would|may|might|to|need|needs|also|then|and|or|do|does|did|cannot|can't|won't|don't|doesn't)\b)[a-z0-9_-]+\s+){0,3}"
+    r"(?:(?!(?:should|must|will|shall|can|could|would|may|might|to|need|needs|also|then|and|or|do|does|did|cannot|can't|won't|don't|doesn't)\b)[a-z0-9_-]+\s+){0,6}"
     r"(?:fix|patch|change|update|edit|run|refactor)\b"
     r"(?=$|\s*[,.;:!?()\[\]]|\s+(?:for|of|in|on|to|with|without|from|at|by|under|against|across|before|after|during|when|if|whether|that|which|and|or|but|only|yet|already|still|is|are|was|were|has|have|had|does|do|can|could|should|will|would|may|might|risks?|behaviou?rs?|branch(?:es)?|cases?|paths?|edges?|boundar(?:y|ies)|scenarios?|scopes?|regressions?|coverage|evidence|proof|freshness|adequacy|sufficiency|quality|tests?|suites?|checks?)\b)"
 )
 _TEST_STRATEGY_NOMINAL_ZH_RE = re.compile(
     r"(?:(?:本次|此次|这次|当前|现有|已有|上述|这个|新的|旧的|原有的|原来的|(?<!应)该|(?<![因为就由对于以如])此)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
-    r"|(?<!重新)(?<!应该)(?<!必须)(?<!需要)(?<!然后)(?<!再)(?<!并)(?:修复|实现|修改|改动|更新|调整|优化|重构)的)"
+    r"|(?<!重新)(?<!应该)(?<!必须)(?<!需要)(?<!然后)(?<!再)(?<!并)(?:修复|实现|修改|改动|更新|调整|优化|重构)的"
+    r"|(?<!重新)(?<!应该)(?<!必须)(?<!需要)(?<!然后)(?<!再)(?<!并)(?<!就)(?<!直接)(?<!顺便)(?:bug\s*|缺陷|问题)(?:修复|修改|改动)(?=\s*(?:制定|设计|规划|梳理|确定|拟定|给出|提供|输出|做|写|测试策略|验证策略|$|[，,.;!?。；！？])))"
 )
 
 
 def _strip_negated_test_clauses(text: str) -> str:
     """Strip clause-local negated action fragments before positive test-intent checks."""
+    # Pass 1a: Imperative/modal negated disjunction lists (e.g. "do not edit code, write tests, or run tests"),
+    # scoped to one sentence/semicolon clause and never spanning out of an if/when/unless condition.
+    def _strip_en_negated_or_list(clause: str) -> str:
+        if re.search(r"\b(?:if|when|unless)\b", clause):
+            return clause
+        return re.sub(
+            r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|never|not\s+to)"
+            r"(?!\s+(?:only|just)\b)\s+[^,.;!?，。；！？]+"
+            r"(?:,(?!\s*(?:and|but|then|next|instead|otherwise|however|just|only|please|also|if|when|unless)\b)\s*[^,.;!?，。；！？]+){0,3}"
+            r",\s*or(?!\s+(?:else|otherwise)\b)\s+[^,.;!?，。；！？]+",
+            " ",
+            clause,
+        )
+
+    parts = re.split(r"([.;!?，。；！？])", text)
+    cleaned = "".join(
+        _strip_en_negated_or_list(part) if idx % 2 == 0 else part
+        for idx, part in enumerate(parts)
+    )
+    # Pass 1b: "without" negated gerund lists only when every coordinated item is a gerund (-ing).
+    cleaned = re.sub(
+        r"\bwithout\s+[a-z]+ing\b[^,.;!?，。；！？]*"
+        r"(?:,\s*[a-z]+ing\b[^,.;!?，。；！？]*){0,3}"
+        r",\s*or\s+[a-z]+ing\b[^,.;!?，。；！？]*",
+        " ",
+        cleaned,
+    )
     cleaned = re.sub(
         r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b"
-        r"(?:(?![,.;!?，。；！？]|\b(?:and\s+then|then|but|however)\b|\band\s+(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun)\b).)*",
+        r"(?:(?![,.;!?，。；！？]|\b(?:and\s+then|then|but|however|otherwise)\b|\band\s+(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun)\b).)*",
         " ",
-        text,
+        cleaned,
     )
     cleaned = re.sub(
         r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|"
-        r"不(?:写|编写|新增|添加|补充|运行|执行|跑|重跑|改|修改|修复|实现|更新|调整|优化|重构))"
+        r"不(?:写|编写|新增|添加|补充|运行|执行|跑|重跑|动|改|修改|修|修复|实现|更新|调整|优化|重构))"
         r"(?:(?![,，.;!?。；！？]|然后|接着|随后|再|并且|并(?:修复|修|实现|修改|改造|改|更新|调整|优化|重构|补写|编写|新增|添加|补充|写|运行|执行|重跑|跑)).)*",
         " ",
         cleaned,
     )
     return cleaned
+
+
+_TEST_STRATEGY_EXPLAIN_NOUN_ZH_RE = re.compile(
+    r"(?:测试策略|验证策略)(?:的(?:分析)?(?:说明|解释|介绍|分析|概述|概要|背景|原理|思路|解读|总结)"
+    r"|(?:分析)?(?:说明|解释|介绍|概述|概要|背景|原理|思路|解读|总结))"
+)
 
 
 def _explicit_test_strategy_analysis_intent(
@@ -7669,6 +7523,8 @@ def _explicit_test_strategy_analysis_intent(
         return False
     positive = _strip_negated_test_clauses(text)
     if not _TEST_STRATEGY_OBJECT_RE.search(positive):
+        return False
+    if _TEST_STRATEGY_EXPLAIN_NOUN_ZH_RE.search(positive):
         return False
     has_plan_verb = bool(
         _TEST_STRATEGY_PLAN_VERB_EN_RE.search(positive)
@@ -7689,7 +7545,11 @@ def _is_test_validation_task_object(value: str) -> bool:
     # A proof requirement introduced by "with" does not own the object being
     # implemented; "tests with fixtures" still has tests as its direct object.
     value = re.sub(r"^with\s+no\b[^.;!?]{0,80}?\bbehaviou?r\b", "", value).strip()
-    direct_object = re.split(r"\bwith\b", value, maxsplit=1)[0]
+    direct_object = re.split(
+        r"\bwith\b|,\s*(?:and\s+)?(?:add|write|create|run|execute|perform|review|verify)\b",
+        value,
+        maxsplit=1,
+    )[0]
     if _TEST_STRATEGY_OBJECT_RE.search(direct_object):
         return False
     if _BARE_TEST_DIRECT_OBJECT_RE.match(direct_object.strip()):
@@ -7972,6 +7832,18 @@ def _parse_normalized_task_request(
                     prefix_kind = "negative"
                 elif prefix_text == "to":
                     prefix_kind = "infinitive"
+                elif prefix_text in {
+                    "then",
+                    "next",
+                    "otherwise",
+                    "or else",
+                    "else",
+                    "also",
+                    "finally",
+                    "instead",
+                    "directly",
+                }:
+                    prefix_kind = "directive"
                 else:
                     prefix_kind = "modal"
             elif leading_coordinator is not None:
@@ -9129,8 +9001,18 @@ def _test_actions_support_production_change(task: _TaskActionParse) -> bool:
     changed = [action for action in task.actions
                if action.role in {"direct", "coordinated"}
                and action.polarity == EFFECT_CHANGED]
-    if (not changed or changed[0].action_id not in objects
-            or objects[changed[0].action_id].role == "test-object"):
+    if (
+        not changed
+        or changed[0].action_id not in objects
+        or objects[changed[0].action_id].role == "test-object"
+        or (
+            changed[0].verb == "plan"
+            and _TEST_STRATEGY_OBJECT_RE.search(
+                task.normalized_text[slice(*objects[changed[0].action_id].span.normalized)]
+            )
+            is not None
+        )
+    ):
         return False
     test_actions = [action for action in changed
                     if objects.get(action.action_id) is not None
@@ -9183,6 +9065,116 @@ def _semantic_duplicate_retry_side_effect(text: str) -> bool:
             text,
         )
     )
+
+
+_ZH_CLAUSE_SPLIT_RE = re.compile(r"[,，;；。!！?？\n]+")
+_ZH_REVIEW_OR_READ_CLAUSE_PREFIX_RE = re.compile(
+    r"^(?:请|只|仅|先|帮我|帮忙|再|然后|最后|顺便|并|并且|同时)?\s*"
+    r"(?:做(?:一次|个|一下)?\s*)?"
+    r"(?:独立|有界|单独)?\s*"
+    r"(?:评审|审查|审核|复核|核查|评估|判断|查看|检查|只看|看看|看(?:是否|一下)|解释|说明|确认|了解|\breview\b|\baudit\b)"
+)
+_ZH_DESCRIPTIVE_OR_REPORTED_CLAUSE_RE = re.compile(
+    r"^(?:它|其中|主要|里面|这里|"
+    r"(?:这个|这次|这份|(?<!应)该)\s*(?:pr|diff|patch|改动|变更|提交|快照|文档|模块|版本)|"
+    r"(?:文档|代码|改动|变更|提交|快照|内容)(?:里|中))"
+    r"|(?:描述|介绍|记录|写明|说明|解释|列出|展示|涵盖|提到|阐述)(?:了)?(?:如何|怎么|怎样)?"
+)
+_ZH_POSITIVE_IMPL_VERB_RE = re.compile(
+    r"(?:(?:修复|修改|改造|更新|调整|优化|重构|实现(?!代码))(?!了)|修一下|修掉|修好|改一下"
+    r"|(?:再|然后|接着|随后|就|直接|顺便|并|去|来)\s*(?:修|改)(?!了))"
+)
+_ZH_NOMINAL_OR_QUERY_IMPL_RE = re.compile(
+    r"(?:(?:的|包含|涉及|关于|针对|这次|本次|此次|当前|现有|已有|上述|这个|(?<!应)该|一个|一份)"
+    r"[^，。；！？.;!?]{0,8}|是否(?:需要|应该|要))\s*(?:修复|修改|改动|更新|调整|优化|重构|实现)"
+)
+_POSITIVE_IMPL_ACTION_VERBS = frozenset(
+    {
+        "add",
+        "build",
+        "change",
+        "create",
+        "fix",
+        "implement",
+        "initialize",
+        "migrate",
+        "optimize",
+        "optimise",
+        "patch",
+        "refactor",
+        "repair",
+        "update",
+        "write",
+    }
+)
+_NON_IMPL_REVIEW_OUTPUT_OBJECT_RE = re.compile(
+    r"^(?:(?:a|an|the|some|brief|short|concise|detailed|review)\s+)*"
+    r"(?:comments?|notes?|summary|summaries|feedback|findings?|report|review)\b"
+)
+
+
+def _has_positive_zh_implementation_action(text: str) -> bool:
+    """Return True when Chinese text contains a positive imperative implementation clause."""
+
+    if not re.search(r"[\u4e00-\u9fff]", text):
+        return False
+    zh_pos = _strip_negated_test_clauses(text)
+    zh_pos_actions = _TEST_STRATEGY_NOMINAL_ZH_RE.sub(" ", zh_pos)
+    for clause in _ZH_CLAUSE_SPLIT_RE.split(zh_pos_actions):
+        stripped = clause.strip()
+        if (
+            not stripped
+            or _ZH_REVIEW_OR_READ_CLAUSE_PREFIX_RE.search(stripped)
+            or _ZH_DESCRIPTIVE_OR_REPORTED_CLAUSE_RE.search(stripped)
+        ):
+            continue
+        stripped_no_nominal = _ZH_NOMINAL_OR_QUERY_IMPL_RE.sub(" ", stripped)
+        if _ZH_POSITIVE_IMPL_VERB_RE.search(stripped_no_nominal):
+            return True
+    return False
+
+
+def _has_positive_non_test_implementation_action(
+    text: str,
+    parsed: _ParsedTaskRequest | None = None,
+) -> bool:
+    """Return True when the prompt directs a positive non-test implementation action (EN or ZH)."""
+
+    parsed_request = (
+        _parse_normalized_task_request(text) if parsed is None else parsed
+    )
+    objects_by_action = {
+        item.parent_action_id: item
+        for item in parsed_request.task_actions.objects
+    }
+    for action in parsed_request.task_actions.actions:
+        if (
+            action.role not in {"direct", "coordinated"}
+            or action.polarity != EFFECT_CHANGED
+            or action.prefix_kind == "infinitive"
+            or action.verb not in _POSITIVE_IMPL_ACTION_VERBS
+        ):
+            continue
+        obj = objects_by_action.get(action.action_id)
+        if obj is not None and obj.role == "test-object":
+            continue
+        if action.object_span is not None and action.verb in {
+            "write",
+            "add",
+            "create",
+            "build",
+        }:
+            obj_text = parsed_request.task_actions.normalized_text[
+                slice(*action.object_span.normalized)
+            ]
+            head_obj = re.split(r"[,.;!?]|\band\b", obj_text, maxsplit=1)[0].strip()
+            if (
+                _TEST_STRATEGY_OBJECT_RE.search(head_obj)
+                or _NON_IMPL_REVIEW_OUTPUT_OBJECT_RE.search(head_obj)
+            ):
+                continue
+        return True
+    return _has_positive_zh_implementation_action(text)
 
 
 def _semantic_duplicate_retry_side_effect_zh(text: str) -> bool:
@@ -9578,7 +9570,18 @@ def _classify_professional_families(
             ):
                 projected_statement = candidate
                 projected_changed_scopes.append(candidate)
-        effect_scopes = list(_active_knowledge_scopes(projected_statement))
+        effect_scopes = [
+            scope
+            for scope in _active_knowledge_scopes(projected_statement)
+            if not (
+                "accepted" not in scope
+                and _TEST_STRATEGY_OBJECT_RE.search(scope)
+                and (
+                    (matches := _task_action_matches(scope))
+                    and all(match.group("verb") == "plan" for match in matches)
+                )
+            )
+        ]
         statement_intent = _task_action_intent(projected_statement)
         if effect_scopes and (statement_intent["implementation"] or statement_intent["preparation"]):
             effect_statements.append(" and ".join(effect_scopes))
@@ -9606,7 +9609,15 @@ def _classify_professional_families(
             "without editing anything",
         )
     )
-    review_only = _review_request_intent(value)["requested"]
+    review_intent = _review_request_intent(value)
+    has_positive_impl = _has_positive_non_test_implementation_action(
+        value, parsed
+    )
+    review_only = bool(
+        review_intent["requested"]
+        and review_intent["target"] != "none"
+        and not has_positive_impl
+    )
     results: list[dict[str, Any]] = []
 
     def add(
@@ -11262,18 +11273,20 @@ def _review_stage_evidence(
     value: str,
     *,
     has_material_risk: bool,
+    has_implementation_action: bool = False,
 ) -> list[str]:
     """Return explicit review-stage evidence for the T2C closed surfaces."""
 
     intent = _review_request_intent(value)
-    if not intent["requested"]:
+    if not intent["requested"] or has_implementation_action:
         return []
     if intent["target"] == "diff":
         return ["actual-diff-review"]
     if intent["target"] == "snapshot":
         return ["bounded-snapshot-audit"]
-    if intent["target"] == "none" and (
-        "regression test" in value or has_material_risk
+    if (
+        intent["target"] == "none"
+        and ("regression test" in value or has_material_risk)
     ):
         return [
             "review-regression-tests"
@@ -15238,9 +15251,15 @@ def _route_impl(
             review_skill=skill,
             evidence_ids=tuple(evidence),
         )
+    has_positive_impl = _has_positive_non_test_implementation_action(
+        text, parsed
+    )
+    if has_positive_impl:
+        artifact_review_request = None
     review_stage_evidence = _review_stage_evidence(
         text,
         has_material_risk=bool(material_review_risks),
+        has_implementation_action=has_positive_impl,
     )
     if preparation_evidence or review_stage_evidence:
         raw_cohort_candidates.extend(material_review_risks)
@@ -15375,12 +15394,30 @@ def _route_impl(
                 ],
             }
         )
+    review_only_intent = bool(
+        review_intent["requested"]
+        and review_intent["target"] != "none"
+        and not has_positive_impl
+    )
+    test_strategy_only = _explicit_test_strategy_analysis_intent(
+        text, review_requested=review_only_intent
+    )
+    if (
+        test_strategy_only
+        and classified_families
+        and all(
+            item.get("routing_family") == "test-validation"
+            for item in classified_families
+        )
+    ):
+        classified_families = []
     if (
         not classified_families
         and action_intent["implementation"]
         and not action_intent["implementation_ambiguous"]
         and not action_intent["preparation"]
-        and not review_intent["requested"]
+        and not review_only_intent
+        and not test_strategy_only
         and not _backend_family_anti(text, text)
         and _semantic_duplicate_retry_side_effect(text)
         and not any(
@@ -15407,18 +15444,12 @@ def _route_impl(
         )
     if (
         not classified_families
-        and not review_intent["requested"]
+        and not review_only_intent
         and not action_intent["analysis"]
         and not action_intent["preparation"]
     ):
         zh_pos = _strip_negated_test_clauses(text)
-        zh_pos_actions = _TEST_STRATEGY_NOMINAL_ZH_RE.sub(" ", zh_pos)
-        zh_impl_verb = bool(
-            re.search(r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下|更新|调整|优化|重构)", zh_pos_actions)
-        ) and not re.search(
-            r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|只做|只给)[^，。；！？.;!?]{0,12}(?:修复|修一下|修掉|实现|修改|改代码|改造|更新|调整|优化|重构)",
-            text,
-        )
+        zh_impl_verb = _has_positive_zh_implementation_action(text)
         zh_hosted_extension = bool(
             re.search(
                 r"(?:浏览器扩展|浏览器插件|(?:chrome|firefox|ide|vscode)\s*(?:扩展|插件)|小程序|"
@@ -15464,11 +15495,12 @@ def _route_impl(
         zh_standalone_test = zh_run_only_existing_tests or zh_write_standalone_tests or (
             bool(
                 re.search(
-                    r"(?:独立|单独|仅|只)\s*(?:编写|补写|新增|添加|补充|运行|执行|跑|重跑|写|做)?[^，。；！？.;!?]{0,10}"
-                    r"(?:回归测试|单元测试|集成测试|测试(?!策略)|单测|验证(?!策略))",
+                    r"(?:独立|单独|仅|只)\s*(?:编写|补写|新增|添加|补充|运行|执行|跑|重跑|写|做)[^，。；！？.;!?]{0,10}"
+                    r"(?:回归测试|单元测试|集成测试|测试(?!策略|覆盖|充分|新鲜|评估|评审|审查)|单测|验证(?!策略|覆盖|充分|新鲜|证据|证明|评估|评审|审查))",
                     zh_pos,
                 )
             )
+            and not zh_impl_verb
             and not zh_test_strategy_only
         )
         zh_subordinate_proof = bool(
@@ -16579,7 +16611,7 @@ def _route_impl(
         signal in text for signal in ("repair repeats", "contradicted", "evidence")
     )
     if (
-        review_intent["requested"]
+        review_only_intent
         and review_intent["target"] == "diff"
         and (failed_twice or contradicted_repair)
     ):
@@ -16590,7 +16622,7 @@ def _route_impl(
             stage="review",
             precedence_class="review-risk",
         )
-    if review_intent["requested"] and review_intent["target"] == "diff":
+    if review_only_intent and review_intent["target"] == "diff":
         refactoring_state = structure_states["refactoring"]
         placement_state = structure_states["owner-placement"]
         minimality_state = structure_states["minimality"]
@@ -16741,7 +16773,7 @@ def _route_impl(
         or (
             action_intent["implementation"]
             and not classified_families
-            and not review_intent["requested"]
+            and not review_only_intent
             and any(
                 _contains_signal(text, signal)
                 for signal in (
@@ -16764,11 +16796,11 @@ def _route_impl(
         )
     )
     documentation_review = (
-        review_intent["requested"]
+        review_only_intent
         and review_intent["target"] == "documentation"
     )
     if documentation_review or (
-        documentation_change and not review_intent["requested"]
+        documentation_change and not review_only_intent
     ):
         add_candidate(
             "direct",
@@ -16993,7 +17025,7 @@ def _route_impl(
             match_evidence=["multiple-dependent-tasks"],
         )
     migration_review = (
-        review_intent["requested"]
+        review_only_intent
         and review_intent["target"] == "migration"
     )
     if migration_review or any(
@@ -18138,7 +18170,7 @@ def _route_impl(
         action_intent["implementation"]
         and not action_intent["analysis"]
         and not action_intent["preparation"]
-        and not review_intent["requested"]
+        and not review_only_intent
         and not classified_families
     )
     if (
@@ -18237,7 +18269,7 @@ def _route_impl(
             stage="domain", precedence_class="domain-model",
             match_evidence=["monetary-invariant-analysis"],
         )
-    if "migration documentation" in text and not review_intent["requested"]:
+    if "migration documentation" in text and not review_only_intent:
         add_candidate(
             "direct",
             "task-agent",
@@ -18250,7 +18282,7 @@ def _route_impl(
             match_evidence=["migration-documentation"],
         )
     if (
-        review_intent["requested"]
+        review_only_intent
         and review_intent["target"] == "architecture"
     ):
         add_candidate(
@@ -18265,7 +18297,7 @@ def _route_impl(
             match_evidence=["architecture-artifact-review"],
         )
     if (
-        review_intent["requested"]
+        review_only_intent
         and review_intent["target"] == "quality"
         and not material_review_risks
     ):
@@ -18281,7 +18313,7 @@ def _route_impl(
             match_evidence=["quality-proof-coverage-review"],
         )
     if (
-        review_intent["requested"]
+        review_only_intent
         and review_intent["target"] == "engineering-artifact"
         and not review_intent["stale_or_unverified_artifact"]
         and "material architecture critical path" not in text

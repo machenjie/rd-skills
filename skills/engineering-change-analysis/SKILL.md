@@ -29,7 +29,7 @@ For `analysis-agent`, return one mode's source-backed read-only result.
 
 ## JIT Loading
 
-Assigned workers follow the linked role prompt without redelegating. Otherwise choose and switch roles by goal and combine available Skills as needed. Work here or delegate if authorized. Fill the relevant prompt locally.
+Assigned workers follow the linked role prompt without redelegating. Otherwise choose and switch this Skill's linked roles by goal and combine available Skills as needed. Work here or delegate if authorized. Fill the relevant prompt locally.
 [Analysis](references/analysis-agent.md)
 Layer 3 selector: `references/runtime/selector.json`.
 Layer 3 selection: use the selector only when unresolved.

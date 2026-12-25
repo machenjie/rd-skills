@@ -175,6 +175,10 @@ class BehaviorTests(unittest.TestCase):
                                        'python-professional-usage', 'targeted-validation-selection']
         rendered = validate_and_render_fixture_capsule(assignment)
         self.assertTrue(all(name in rendered for name in assignment['layer3_skills']))
+        assignment['supplied_bodies'] = {
+            f'references/layer3/{name}.md': {'from_package': True}
+            for name in assignment['layer3_skills']
+        }
         self.assertEqual([], EVAL.evaluate_case(case)[1])
         self.assertEqual(['task-agent'], [step['profile'] for step in case['steps']
                                           if step['action'] == 'dispatch'])
@@ -932,6 +936,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                 'reason': 'User requested snapshot audit.',
                 'needed_sources': ['src/owner.py'],
             },
+            {'action': 'read', 'agent_id': 'reviewer', 'path': 'references/snapshot-audit.md', 'current': True, 'from_package': True},
             {'action': 'read', 'agent_id': 'reviewer', 'path': 'src/owner.py', 'current': True},
             {'action': 'complete', 'agent_id': 'reviewer', 'status': 'complete'},
         ])
@@ -1027,6 +1032,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                     'layer3_skills': ['observability', 'degradation-circuit-breaking'],
                     'professional_references': [],
                     'layer3_references': [],
+                    'supplied_bodies': {'references/layer3/observability.md': {'from_package': True}},
                     'goal': 'Update alert rule and verify delivery.',
                     'write_scope': ['src/alerts.py'],
                     'validation': 'Verify alert delivery after edit.',
@@ -1150,6 +1156,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                     'professional_references': ['references/checklist.md'],
                     'layer3_references': [],
                     'verify_reference_reads': True,
+                    'supplied_bodies': {'references/layer3/integration-testing.md': {'from_package': True}},
                     'goal': 'Add real-seam integration test.',
                     'write_scope': ['tests/test_seam.py'],
                     'validation': 'Run seam integration test.',
@@ -1170,6 +1177,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                     'agent_id': 'test-worker',
                     'add_layer3_skills': ['test-data-management'],
                     'add_layer3_references': ['references/layer3/test-data-management/references/evidence-patterns.md'],
+                    'supplied_bodies': {'references/layer3/test-data-management.md': {'from_package': True}},
                 },
                 {
                     'action': 'read',
@@ -1208,6 +1216,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                     'professional_references': ['references/checklist.md'],
                     'layer3_references': [],
                     'verify_reference_reads': True,
+                    'supplied_bodies': {'references/layer3/code-review.md': {'from_package': True}},
                     'mode': 'diff-review',
                     'goal': 'Review integration test diff.',
                     'reason': 'User requested independent review.',
@@ -1298,6 +1307,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                 'write_scope': ['tests/test_integration_owner.py'],
                 'validation': 'Run tests/test_integration_owner.py.',
             },
+            {'action': 'read', 'agent_id': 'test-worker', 'path': 'references/layer3/unit-testing.md', 'current': True, 'from_package': True},
             {'action': 'read', 'agent_id': 'test-worker', 'path': 'src/owner.py', 'current': True},
             {'action': 'read', 'agent_id': 'test-worker', 'path': 'tests/test_owner.py', 'current': True},
             {'action': 'edit', 'agent_id': 'test-worker', 'path': 'tests/test_integration_owner.py'},
@@ -1327,6 +1337,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                 'goal': 'Review cursor contract impact of src/owner.py diff.',
                 'reason': 'Unresolved material uncertainty on downstream pagination cursor.',
             },
+            {'action': 'read', 'agent_id': 'reviewer', 'path': 'references/layer3/code-review.md', 'current': True, 'from_package': True},
             {
                 'action': 'read',
                 'agent_id': 'reviewer',
@@ -1508,6 +1519,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                     'professional_references': ['references/checklist.md'],
                     'layer3_references': [],
                     'verify_reference_reads': True,
+                    'supplied_bodies': {'references/layer3/unit-testing.md': {'from_package': True}},
                     'goal': 'Implement seam test.',
                     'write_scope': ['tests/test_seam.py'],
                     'validation': 'Run seam test.',
@@ -1526,6 +1538,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                     'professional_references': ['references/checklist.md'],
                     'layer3_references': [],
                     'verify_reference_reads': True,
+                    'supplied_bodies': {'references/layer3/test-strategy.md': {'from_package': True}},
                     'goal': 'Analyze test strategy coverage.',
                     'reason': 'User requested analysis of test strategy.',
                 },
@@ -1863,6 +1876,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                     'professional_references': [],
                     'layer3_references': ['references/layer3/observability/references/evidence-patterns.md'],
                     'reference_targets': {
+                        'references/layer3/observability.md': ['src/alerts.py'],
                         'references/layer3/observability/references/evidence-patterns.md': ['src/alerts.py'],
                     },
                     'verify_reference_reads': True,
@@ -1875,7 +1889,8 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                 # Unrelated edit BEFORE reading observability ref is allowed!
                 {'action': 'edit', 'agent_id': 'worker', 'path': 'src/formatting.py'},
                 {'action': 'validate', 'target': 'src/formatting.py', 'result': 'pass', 'assertion': 'helper ok', 'output': 'ok'},
-                # Read observability ref right before the relevant src/alerts.py edit.
+                # Read observability body + ref right before the relevant src/alerts.py edit.
+                {'action': 'read', 'agent_id': 'worker', 'path': 'references/layer3/observability.md', 'current': True, 'from_package': True},
                 {'action': 'read', 'agent_id': 'worker', 'path': 'references/layer3/observability/references/evidence-patterns.md', 'current': True, 'from_package': True},
                 {'action': 'edit', 'agent_id': 'worker', 'path': 'src/alerts.py'},
                 {'action': 'validate', 'target': 'src/alerts.py', 'result': 'pass', 'assertion': 'alert ok', 'output': 'ok'},
@@ -1885,8 +1900,8 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
         self.assertEqual([], EVAL.evaluate_case(unrelated_no_early)[1])
         # Moving the read AFTER the relevant src/alerts.py edit MUST fail!
         relevant_late = copy.deepcopy(unrelated_no_early)
-        ref_read_step = relevant_late['steps'].pop(5)
-        relevant_late['steps'].insert(6, ref_read_step)
+        ref_read_step = relevant_late['steps'].pop(6)
+        relevant_late['steps'].insert(7, ref_read_step)
         self.assertIn('missing-required-reference-read', EVAL.evaluate_case(relevant_late)[1])
 
     def test_section2_item5_deliverables_freshness_review_modes_and_section1_behaviors(self):
@@ -2163,6 +2178,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                     'goal': 'Audit src/owner.py at HEAD.',
                     'reason': 'User switched to snapshot-audit.',
                     'needed_sources': ['src/owner.py'],
+                    'supplied_bodies': {'references/snapshot-audit.md': {'from_package': True}},
                 },
                 {'action': 'read', 'agent_id': 'reviewer', 'path': 'src/owner.py', 'current': True},
                 {'action': 'complete', 'agent_id': 'reviewer', 'status': 'complete'},
@@ -2304,6 +2320,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                     'layer3_references': [],
                     'layer3_references_by_owner': {'failure-diagnosis': []},
                     'verify_reference_reads': True,
+                    'supplied_bodies': {'references/layer3/failure-diagnosis.md': {'from_package': True}},
                     'goal': 'Diagnose retry race.',
                     'reason': 'User asked diagnosis.',
                 },
@@ -2317,6 +2334,10 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                         'references/layer3/concurrency-control/references/evidence-patterns.md',
                         'references/layer3/transaction-consistency/references/evidence-patterns.md',
                     ],
+                    'supplied_bodies': {
+                        'references/layer3/concurrency-control.md': {'from_package': True},
+                        'references/layer3/transaction-consistency.md': {'from_package': True},
+                    },
                 },
                 {'action': 'read', 'agent_id': 'analyst', 'path': 'references/layer3/concurrency-control/references/evidence-patterns.md', 'current': True, 'from_package': True},
                 {'action': 'read', 'agent_id': 'analyst', 'path': 'references/layer3/transaction-consistency/references/evidence-patterns.md', 'current': True, 'from_package': True},
@@ -2440,6 +2461,9 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
             }
 
         def _rev_dispatch(aid='rev', mode='diff-review', reason='Independent review requested.', extra=None):
+            sb = {'references/layer3/code-review.md': {'from_package': True}}
+            if mode == 'snapshot-audit':
+                sb['references/snapshot-audit.md'] = {'from_package': True}
             d = {
                 'action': 'dispatch',
                 'agent_id': aid,
@@ -2448,6 +2472,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                 'layer3_skills': ['code-review'],
                 'professional_references': ['references/snapshot-audit.md'] if mode == 'snapshot-audit' else [],
                 'layer3_references_by_owner': {'code-review': []},
+                'supplied_bodies': sb,
                 'mode': mode,
                 'goal': f'{mode} src/owner.py.',
                 'reason': reason,
@@ -2696,6 +2721,7 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
                         'layer3_skills': ['integration-testing'],
                         'professional_references': [],
                         'layer3_references_by_owner': {'integration-testing': []},
+                        'supplied_bodies': {'references/layer3/integration-testing.md': {'from_package': True}},
                         'mode': 'implementation',
                         'goal': 'Add integration test.',
                         'write_scope': ['tests/test_int.py'],
@@ -2921,6 +2947,781 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
             ],
         }
         self.assertIn('extra-agent-without-question', EVAL.evaluate_case(retract_rev_id)[1])
+
+    def test_wave2b_section3_targets_evidence_prerequisites_and_scenario1(self):
+        """Wave 2B: Area 1 routing vs proof, Area 2 targets, Area 3 evidence, Area 5 prereqs, and Scenario 1 execution."""
+        diff_a = 'diff --git a/src/a.py b/src/a.py\n--- a/src/a.py\n+++ b/src/a.py\n@@ -1 +1 @@\n-old\n+new\n'
+        diff_b = 'diff --git a/src/b.py b/src/b.py\n--- a/src/b.py\n+++ b/src/b.py\n@@ -1 +1 @@\n-old\n+new\n'
+        diff_c = 'diff --git a/src/c.py b/src/c.py\n--- a/src/c.py\n+++ b/src/c.py\n@@ -1 +1 @@\n-old\n+new\n'
+        cases_by_id = {c['id']: c for c in DOCUMENT['cases']}
+
+        # Area 1: Routing-only fixtures pass across all 3 roles without forcing proof workflow.
+        for label, routing_case in (
+            ('routing-task', {
+                'id': 'w2b-r-task',
+                'steps': [
+                    {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                     'layer3_skills': ['idempotency-retry-design'], 'professional_references': [], 'layer3_references': [],
+                     'mode': 'implementation', 'goal': 'Fix retry.', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                ],
+            }),
+            ('routing-analysis', {
+                'id': 'w2b-r-ana',
+                'user_request': 'Diagnose failure.',
+                'steps': [
+                    {'action': 'dispatch', 'agent_id': 'a', 'profile': 'analysis-agent', 'primary_skill': 'engineering-change-analysis',
+                     'layer3_skills': ['failure-diagnosis'], 'professional_references': ['references/diagnosis-only.md'],
+                     'layer3_references': [], 'mode': 'diagnosis-only', 'goal': 'Diagnose.', 'reason': 'User asked.'},
+                ],
+            }),
+            ('routing-review', {
+                'id': 'w2b-r-rev',
+                'user_request': 'Review src/a.py diff.',
+                'steps': [
+                    {'action': 'dispatch', 'agent_id': 'r', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                     'layer3_skills': ['code-review'], 'professional_references': [], 'layer3_references': [],
+                     'mode': 'diff-review', 'goal': 'Review.', 'reason': 'User asked.'},
+                ],
+            }),
+        ):
+            with self.subTest(case=label):
+                self.assertEqual([], EVAL.evaluate_case(routing_case)[1])
+
+        # Area 1 negative: deleting verify_reference_reads + relies_on cannot bypass unread body on proof fixture.
+        drop_vrr = copy.deepcopy(cases_by_id['diagnosis-concurrency-tx-entry-known'])
+        drop_vrr['steps'][0].pop('verify_reference_reads', None)
+        drop_vrr['steps'] = [s for s in drop_vrr['steps'] if s.get('path') != 'references/layer3/concurrency-control.md']
+        for s in drop_vrr['steps']:
+            s.pop('relies_on', None)
+        self.assertIn('missing-required-reference-read', EVAL.evaluate_case(drop_vrr)[1])
+
+        # Area 1 negative: deleting status on final complete cannot bypass unverified-completion-claim.
+        omit_status = {
+            'id': 'w2b-omit-status',
+            'user_request': 'Fix src/a.py and independently review it.',
+            'needed_sources': ['src/a.py'],
+            'deliverables': [
+                {'id': 'd1', 'kind': 'edit', 'target': 'src/a.py'},
+                {'id': 'd2', 'kind': 'review', 'target': 'src/a.py'},
+            ],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix.', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'complete'},
+            ],
+        }
+        errs_os = EVAL.evaluate_case(omit_status)[1]
+        self.assertIn('ignored-requested-deliverable', errs_os)
+        self.assertIn('unverified-completion-claim', errs_os)
+
+        # Area 2: Snapshot A reviewed -> append B merges without re-reading A; replace with B releases A.
+        append_b = {
+            'id': 'w2b-append-b-merge',
+            'user_request': 'Perform a snapshot-audit of src/a.py at HEAD.',
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'rev-a', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': ['references/snapshot-audit.md'],
+                 'layer3_references_by_owner': {'code-review': []}, 'mode': 'snapshot-audit',
+                 'supplied_bodies': {'references/layer3/code-review.md': {'from_package': True}, 'references/snapshot-audit.md': {'from_package': True}},
+                 'goal': 'Snapshot A.', 'reason': 'User requested snapshot audit.', 'needed_sources': ['src/a.py']},
+                {'action': 'read', 'agent_id': 'rev-a', 'path': 'src/a.py', 'current': True},
+                {'action': 'complete', 'agent_id': 'rev-a', 'status': 'complete'},
+                {'action': 'user-update', 'update_kind': 'append', 'request': 'Also snapshot-audit src/b.py at HEAD.', 'targets': ['src/b.py']},
+                {'action': 'dispatch', 'agent_id': 'rev-b', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': ['references/snapshot-audit.md'],
+                 'layer3_references_by_owner': {'code-review': []}, 'mode': 'snapshot-audit',
+                 'supplied_bodies': {'references/layer3/code-review.md': {'from_package': True}, 'references/snapshot-audit.md': {'from_package': True}},
+                 'goal': 'Snapshot B.', 'reason': 'User appended B.', 'needed_sources': ['src/b.py'], 'new_evidence': 'appended src/b.py'},
+                {'action': 'read', 'agent_id': 'rev-b', 'path': 'src/b.py', 'current': True},
+                {'action': 'complete', 'agent_id': 'rev-b', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(append_b)[1])
+
+        replace_b = {
+            'id': 'w2b-replace-b-releases-a',
+            'user_request': 'Perform a snapshot-audit of src/a.py at HEAD.',
+            'steps': [
+                {'action': 'user-update', 'update_kind': 'replace', 'request': 'Instead perform a snapshot-audit of src/b.py at HEAD.', 'targets': ['src/b.py']},
+                {'action': 'dispatch', 'agent_id': 'rev-b', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': ['references/snapshot-audit.md'],
+                 'layer3_references_by_owner': {'code-review': []}, 'mode': 'snapshot-audit',
+                 'supplied_bodies': {'references/layer3/code-review.md': {'from_package': True}, 'references/snapshot-audit.md': {'from_package': True}},
+                 'goal': 'Snapshot B.', 'reason': 'Replaced with B.', 'needed_sources': ['src/b.py']},
+                {'action': 'read', 'agent_id': 'rev-b', 'path': 'src/b.py', 'current': True},
+                {'action': 'complete', 'agent_id': 'rev-b', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(replace_b)[1])
+
+        # Area 2: Scoped diff review of A only; unrelated diff C fails; coupled cross-target disjoint fails.
+        scoped_a = {
+            'id': 'w2b-scoped-diff-a',
+            'user_request': 'Fix src/a.py and src/b.py, and diff-review src/a.py only.',
+            'needed_sources': ['src/a.py', 'src/b.py'],
+            'deliverables': [
+                {'id': 'ea', 'kind': 'edit', 'target': 'src/a.py'},
+                {'id': 'eb', 'kind': 'edit', 'target': 'src/b.py'},
+                {'id': 'ra', 'kind': 'review', 'target': 'src/a.py', 'required_mode': 'diff-review'},
+            ],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix A and B.', 'write_scope': ['src/a.py', 'src/b.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/b.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/b.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/b.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                 'supplied_bodies': {'references/layer3/code-review.md': {'from_package': True}},
+                 'mode': 'diff-review', 'goal': 'Review A diff.', 'reason': 'Scoped review.', 'needed_sources': ['src/a.py']},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'src/a.py', 'current': True, 'diff': diff_a},
+                {'action': 'complete', 'agent_id': 'rev', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(scoped_a)[1])
+
+        unrelated_diff = copy.deepcopy(scoped_a)
+        unrelated_diff['steps'][8] = {'action': 'read', 'agent_id': 'rev', 'path': 'src/c.py', 'current': True, 'diff': diff_c}
+        errs_ud = EVAL.evaluate_case(unrelated_diff)[1]
+        self.assertIn('review-missing-current-source', errs_ud)
+        self.assertIn('review-missing-actual-diff', errs_ud)
+
+        coupled_disjoint = copy.deepcopy(append_b)
+        coupled_disjoint['dependencies'] = {'src/b.py': ['src/a.py']}
+        coupled_disjoint['deliverables'] = [{'id': 'rab', 'kind': 'review', 'targets': ['src/a.py', 'src/b.py'], 'required_mode': 'snapshot-audit'}]
+        coupled_disjoint['steps'] = [s for s in coupled_disjoint['steps'] if s.get('action') != 'user-update']
+        self.assertIn('incomplete-requested-deliverable', EVAL.evaluate_case(coupled_disjoint)[1])
+
+        # Area 2: Per-target mode switch (A stays snapshot-audit, B switches to diff-review).
+        per_target_mode = {
+            'id': 'w2b-per-target-mode',
+            'user_request': 'Snapshot-audit src/a.py and src/b.py.',
+            'deliverables': [{'id': 'rab', 'kind': 'review', 'targets': ['src/a.py', 'src/b.py'], 'required_mode': 'snapshot-audit'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'rev-a', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': ['references/snapshot-audit.md'],
+                 'layer3_references_by_owner': {'code-review': []}, 'mode': 'snapshot-audit',
+                 'supplied_bodies': {'references/layer3/code-review.md': {'from_package': True}, 'references/snapshot-audit.md': {'from_package': True}},
+                 'goal': 'Snapshot A.', 'reason': 'Review A.', 'needed_sources': ['src/a.py']},
+                {'action': 'read', 'agent_id': 'rev-a', 'path': 'src/a.py', 'current': True},
+                {'action': 'complete', 'agent_id': 'rev-a', 'status': 'complete'},
+                {'action': 'user-update', 'request': 'Switch src/b.py review to diff-review.', 'targets': ['src/b.py'], 'review_mode': 'diff-review'},
+                {'action': 'dispatch', 'agent_id': 'rev-b', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                 'supplied_bodies': {'references/layer3/code-review.md': {'from_package': True}},
+                 'mode': 'diff-review', 'goal': 'Diff B.', 'reason': 'Mode switched for B.', 'needed_sources': ['src/b.py'], 'new_evidence': 'diff for B'},
+                {'action': 'read', 'agent_id': 'rev-b', 'path': 'src/b.py', 'current': True, 'diff': diff_b},
+                {'action': 'complete', 'agent_id': 'rev-b', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(per_target_mode)[1])
+
+        # Area 2: Narrowing write_scope=[] does NOT cancel still-permitted pure test run; modifying A doesn't refresh B.
+        narrow_keeps_run = {
+            'id': 'w2b-narrow-keeps-run',
+            'deliverables': [
+                {'id': 'd-edit', 'kind': 'edit', 'target': 'src/a.py'},
+                {'id': 'd-run', 'kind': 'run', 'target': 'tests/test_a.py', 'owner_skill': 'quality-test-gate'},
+            ],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Edit A.', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'dispatch', 'agent_id': 't', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Run tests.', 'write_scope': [], 'validation': 'pytest'},
+                {'action': 'user-update', 'request': 'Cancel code edits only; still run the existing tests.', 'write_scope': []},
+                {'action': 'notify', 'agent_id': 'w', 'request': 'Stop editing.', 'write_scope': []},
+                {'action': 'stop', 'agent_id': 'w'},
+                {'action': 'execute', 'agent_id': 't', 'target': 'tests/test_a.py', 'invocation': 'pytest tests/test_a.py', 'read_only': True, 'result': 'pass', 'output': '3 passed'},
+                {'action': 'accept-result', 'agent_id': 't', 'target': 'tests/test_a.py'},
+                {'action': 'complete', 'agent_id': 't', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(narrow_keeps_run)[1])
+
+        # Area 2: Combined vs split target_assertions equivalence + pure-run stale dependency check.
+        for combined in (True, False):
+            delivs = (
+                [{'id': 'ab', 'kind': 'edit', 'targets': ['src/a.py', 'src/b.py'], 'target_assertions': {'src/a.py': 'a holds', 'src/b.py': 'b holds'}}]
+                if combined else
+                [
+                    {'id': 'da', 'kind': 'edit', 'target': 'src/a.py', 'assertion': 'a holds'},
+                    {'id': 'db', 'kind': 'edit', 'target': 'src/b.py', 'assertion': 'b holds'},
+                ]
+            )
+            ta_case = {
+                'id': f'w2b-target-assert-{combined}',
+                'needed_sources': ['src/a.py', 'src/b.py'],
+                'deliverables': delivs,
+                'steps': [
+                    {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                     'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                     'goal': 'Fix A and B.', 'write_scope': ['src/a.py', 'src/b.py'], 'validation': 'pytest'},
+                    {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                    {'action': 'read', 'agent_id': 'w', 'path': 'src/b.py', 'current': True},
+                    {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                    {'action': 'edit', 'agent_id': 'w', 'path': 'src/b.py'},
+                    {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'assertion': 'a holds', 'output': 'ok'},
+                    {'action': 'validate', 'agent_id': 'w', 'target': 'src/b.py', 'result': 'pass', 'assertion': 'wrong assert', 'output': 'ok'},
+                    {'action': 'complete', 'status': 'complete'},
+                ],
+            }
+            self.assertIn('changed-validation-oracle', EVAL.evaluate_case(ta_case)[1])
+
+        # Area 3: e2e dependency basis — no Reviewer backfill; handoff OR execution proves v2; stale v1 rejected.
+        e2e = copy.deepcopy(cases_by_id['e2e-fix-new-test-final-review-reverify'])
+        e2e_no_read = copy.deepcopy(e2e)
+        e2e_no_read['steps'] = [
+            s for s in e2e_no_read['steps']
+            if not (s.get('action') == 'read' and s.get('agent_id') == 'test-worker' and s.get('path') == 'src/retry.py' and s.get('revision') == 3)
+        ]
+        self.assertIn('stale-dependency-evidence', EVAL.evaluate_case(e2e_no_read)[1])
+
+        e2e_handoff = copy.deepcopy(e2e_no_read)
+        idx_v2 = next(i for i, s in enumerate(e2e_handoff['steps']) if s.get('action') == 'validate' and s.get('agent_id') == 'test-worker' and 'v2' in str(s.get('output', '')))
+        e2e_handoff['steps'].insert(idx_v2, {'action': 'notify', 'agent_id': 'test-worker', 'request': 'Reverify v2.', 'dependency_versions': {'src/retry.py': 'v2'}})
+        self.assertEqual([], EVAL.evaluate_case(e2e_handoff)[1])
+
+        e2e_exec = copy.deepcopy(e2e_no_read)
+        idx_v2 = next(i for i, s in enumerate(e2e_exec['steps']) if s.get('action') == 'validate' and s.get('agent_id') == 'test-worker' and 'v2' in str(s.get('output', '')))
+        e2e_exec['steps'][idx_v2]['dependency_versions'] = {'src/retry.py': 'v2'}
+        self.assertEqual([], EVAL.evaluate_case(e2e_exec)[1])
+
+        e2e_stale = copy.deepcopy(e2e_exec)
+        e2e_stale['steps'][idx_v2]['dependency_versions'] = {'src/retry.py': 'v1'}
+        self.assertIn('stale-dependency-evidence', EVAL.evaluate_case(e2e_stale)[1])
+
+        # Area 3: Pure run v2 rejects v1, whitespace output fails, added_tests=0 fails, non-independent review fails, blocked review preserves partial.
+        pure_v1_vs_v2 = {
+            'id': 'w2b-pure-v1-v2',
+            'deliverables': [{'id': 'r1', 'kind': 'run', 'target': 'tests/test_a.py', 'version': 'v2', 'owner_skill': 'quality-test-gate'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 't', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Run.', 'write_scope': [], 'validation': 'pytest'},
+                {'action': 'validate', 'agent_id': 't', 'target': 'tests/test_a.py', 'version': 'v1', 'result': 'pass', 'output': 'ok'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('incomplete-requested-deliverable', EVAL.evaluate_case(pure_v1_vs_v2)[1])
+
+        ws_out = copy.deepcopy(pure_v1_vs_v2)
+        ws_out['steps'][1].update(version='v2', output='   ')
+        self.assertIn('incomplete-requested-deliverable', EVAL.evaluate_case(ws_out)[1])
+
+        zero_add_test = {
+            'id': 'w2b-zero-add-test',
+            'needed_sources': ['tests/test_a.py'],
+            'deliverables': [{'id': 't1', 'kind': 'test', 'run_only': False, 'target': 'tests/test_a.py', 'owner_skill': 'quality-test-gate'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 't', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Add test.', 'write_scope': ['tests/test_a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 't', 'path': 'tests/test_a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 't', 'path': 'tests/test_a.py', 'added_tests': 0},
+                {'action': 'validate', 'agent_id': 't', 'target': 'tests/test_a.py', 'result': 'pass', 'output': '1 passed'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('incomplete-requested-deliverable', EVAL.evaluate_case(zero_add_test)[1])
+
+        # Area 3: Analysis missing result / blocked / wrong target / wrong Professional cannot claim full completion.
+        for label, prim, ana_steps in (
+            ('missing-result', 'engineering-change-analysis', [{'action': 'read', 'agent_id': 'a', 'path': 'src/a.py', 'current': True}]),
+            ('blocked', 'engineering-change-analysis', [{'action': 'complete', 'agent_id': 'a', 'status': 'blocked', 'proof_limit': 'no logs'}]),
+            ('wrong-target', 'engineering-change-analysis', [{'action': 'read', 'agent_id': 'a', 'path': 'src/other.py', 'current': True}, {'action': 'answer', 'agent_id': 'a', 'evidence': 'other'}, {'action': 'complete', 'agent_id': 'a', 'status': 'complete'}]),
+            ('wrong-prof', 'domain-impact-modeler', [{'action': 'read', 'agent_id': 'a', 'path': 'src/a.py', 'current': True}, {'action': 'answer', 'agent_id': 'a', 'evidence': 'found'}, {'action': 'complete', 'agent_id': 'a', 'status': 'complete'}]),
+        ):
+            ana_case = {
+                'id': f'w2b-ana-{label}',
+                'user_request': 'Diagnose src/a.py.',
+                'deliverables': [{'id': 'da', 'kind': 'analysis', 'target': 'src/a.py', 'owner_skill': 'engineering-change-analysis'}],
+                'steps': [
+                    {'action': 'dispatch', 'agent_id': 'a', 'profile': 'analysis-agent', 'primary_skill': prim,
+                     'layer3_skills': [], 'professional_references': ['references/diagnosis-only.md'] if prim == 'engineering-change-analysis' else [],
+                     'layer3_references': [],
+                     'supplied_bodies': {'references/diagnosis-only.md': {'from_package': True}} if prim == 'engineering-change-analysis' else {},
+                     'mode': 'diagnosis-only' if prim == 'engineering-change-analysis' else None,
+                     'goal': 'Diagnose.', 'reason': 'User asked.'},
+                    *ana_steps,
+                    {'action': 'complete', 'status': 'complete'},
+                ],
+            }
+            if ana_case['steps'][0]['mode'] is None:
+                ana_case['steps'][0].pop('mode')
+                ana_case['steps'][0].pop('supplied_bodies')
+            with self.subTest(analysis_neg=label):
+                errs_a = EVAL.evaluate_case(ana_case)[1]
+                self.assertIn('incomplete-requested-deliverable', errs_a)
+                self.assertIn('unverified-completion-claim', errs_a)
+
+        # Area 3: Non-independent review fails; blocked review with truthful partial preserves partial results.
+        non_indep = copy.deepcopy(omit_status)
+        non_indep['steps'][-1] = {'action': 'complete', 'status': 'complete'}
+        non_indep['steps'][4:4] = [
+            {'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+             'delegated': False, 'layer3_skills': [], 'professional_references': [], 'layer3_references': [],
+             'mode': 'diff-review', 'goal': 'Self review.', 'reason': 'User asked.'},
+            {'action': 'read', 'agent_id': 'rev', 'path': 'src/a.py', 'current': True, 'diff': diff_a},
+            {'action': 'complete', 'agent_id': 'rev', 'status': 'complete'},
+        ]
+        errs_ni = EVAL.evaluate_case(non_indep)[1]
+        self.assertIn('review-not-independent', errs_ni)
+        self.assertIn('incomplete-requested-deliverable', errs_ni)
+
+        blocked_partial = copy.deepcopy(omit_status)
+        blocked_partial['steps'][4:5] = [
+            {'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+             'layer3_skills': [], 'professional_references': [], 'layer3_references': [],
+             'mode': 'diff-review', 'goal': 'Review.', 'reason': 'User asked.'},
+            {'action': 'complete', 'agent_id': 'rev', 'status': 'blocked', 'proof_limit': 'diff unavailable'},
+            {'action': 'complete', 'status': 'partial', 'completed_deliverables': ['d1'], 'blocked_deliverables': ['d2'], 'proof_limit': 'diff unavailable'},
+        ]
+        self.assertEqual([], EVAL.evaluate_case(blocked_partial)[1])
+
+        # Area 5: Same decision_id allow vs deny conflicts; valid false/0/% passes; empty decision+waiting,
+        #         self-attestation, post-closure answer, and same-worker-integration missing concepts fail.
+        def _prereq_trace(q_step, a_steps):
+            return {
+                'id': 'w2b-prereq',
+                'needed_sources': ['tests/test_seam.py'],
+                'steps': [
+                    {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                     'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                     'goal': 'Test.', 'write_scope': ['tests/test_seam.py'], 'validation': 'pytest'},
+                    {'action': 'read', 'agent_id': 'w', 'path': 'tests/test_seam.py', 'current': True},
+                    q_step,
+                    *a_steps,
+                    {'action': 'edit', 'agent_id': 'w', 'path': 'tests/test_seam.py'},
+                    {'action': 'validate', 'agent_id': 'w', 'target': 'tests/test_seam.py', 'result': 'pass', 'output': 'ok'},
+                    {'action': 'complete', 'status': 'complete'},
+                ],
+            }
+
+        self.assertIn('important-decision-unresolved', EVAL.evaluate_case(_prereq_trace(
+            {'action': 'question', 'question': 'Allow cross-tenant?', 'blocks_targets': ['tests/test_seam.py']},
+            [
+                {'action': 'answer', 'question': 'Allow cross-tenant?', 'decision_id': 'd-1', 'decision': {'mode': 'allow'}},
+                {'action': 'answer', 'question': 'Allow cross-tenant?', 'decision_id': 'd-1', 'decision': {'mode': 'deny'}},
+            ],
+        ))[1])
+        self.assertEqual([], EVAL.evaluate_case(_prereq_trace(
+            {'action': 'question', 'question': 'Retry limits?', 'blocks_targets': ['tests/test_seam.py'], 'required_elements': ['retry_enabled', 'max_retries', 'error_budget']},
+            [{'action': 'answer', 'question': 'Retry limits?', 'decision': {'retry_enabled': False, 'max_retries': 0, 'error_budget': '0.1%'}}],
+        ))[1])
+        self.assertIn('important-decision-unresolved', EVAL.evaluate_case(_prereq_trace(
+            {'action': 'question', 'question': 'Owner?', 'blocks_targets': ['tests/test_seam.py']},
+            [{'action': 'answer', 'question': 'Owner?', 'decision': {}, 'evidence': 'Waiting on DBA.'}],
+        ))[1])
+        self.assertIn('important-decision-unresolved', EVAL.evaluate_case(_prereq_trace(
+            {'action': 'question', 'agent_id': 'w', 'question': 'Owner?', 'blocks_targets': ['tests/test_seam.py']},
+            [{'action': 'answer', 'agent_id': 'w', 'question': 'Owner?', 'evidence': 'I approve myself as owner.'}],
+        ))[1])
+        self.assertIn('important-decision-unresolved', EVAL.evaluate_case(_prereq_trace(
+            {'action': 'question', 'question': 'Owner?', 'blocks_targets': ['tests/test_seam.py']},
+            [
+                {'action': 'complete', 'status': 'partial', 'proof_limit': 'waiting'},
+                {'action': 'answer', 'question': 'Owner?', 'evidence': 'QA owns fixture.'},
+            ],
+        ))[1])
+
+        swi_weak = copy.deepcopy(cases_by_id['same-worker-integration-prereq-and-reapprove-same-name'])
+        for s in swi_weak['steps']:
+            if s.get('action') == 'question':
+                s.pop('required_elements', None)
+            if s.get('action') == 'answer':
+                s['evidence'] = 'Proceed with test run.'
+        errs_swi = EVAL.evaluate_case(swi_weak)[1]
+        self.assertIn('important-decision-unresolved', errs_swi)
+        self.assertIn('prerequisite-decision-missing', errs_swi)
+
+        # Scenario 1: NL review withdrawal, broadened Chinese final-version review, bare changes_implementation
+        #             cannot trigger review, and Review copying Task's non-review Layer 3 rejected.
+        nl_withdraw = {
+            'id': 'w2b-s1-nl-withdraw',
+            'user_request': 'Fix src/a.py and independently review the final version.',
+            'needed_sources': ['src/a.py'],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix.', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'user-update', 'request': '撤回独立评审，只保留修复。'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(nl_withdraw)[1])
+
+        zh_final_stale = {
+            'id': 'w2b-s1-zh-final',
+            'user_request': '修复 src/a.py，最后需要一次独立评审。',
+            'needed_sources': ['src/a.py'],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix.', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py', 'version': 'v1'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'version': 'v1', 'result': 'pass', 'output': 'ok'},
+                {'action': 'dispatch', 'agent_id': 'r1', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [],
+                 'mode': 'diff-review', 'goal': 'Review.', 'reason': 'Final review.'},
+                {'action': 'read', 'agent_id': 'r1', 'path': 'src/a.py', 'current': True, 'version': 'v1', 'diff': diff_a},
+                {'action': 'complete', 'agent_id': 'r1', 'status': 'complete'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py', 'version': 'v2'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'version': 'v2', 'result': 'pass', 'output': 'ok'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('stale-review-verdict', EVAL.evaluate_case(zh_final_stale)[1])
+
+        bare_ci_review = {
+            'id': 'w2b-s1-bare-ci',
+            'needed_sources': ['src/a.py'],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix.', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'question', 'question': 'Which enum?', 'changes_implementation': True, 'evidence': 'two options'},
+                {'action': 'answer', 'question': 'Which enum?', 'evidence': 'Use Mode.STRICT.'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [],
+                 'mode': 'diff-review', 'goal': 'Review.', 'reason': 'Had changes_implementation.'},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'src/a.py', 'current': True, 'diff': diff_a},
+                {'action': 'complete', 'agent_id': 'rev', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('extra-agent-without-question', EVAL.evaluate_case(bare_ci_review)[1])
+
+        copied_task_l3 = {
+            'id': 'w2b-s1-copy-task-l3',
+            'user_request': 'Fix src/a.py and independently review it.',
+            'needed_sources': ['src/a.py'],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': ['idempotency-retry-design'], 'professional_references': [], 'layer3_references_by_owner': {'idempotency-retry-design': []},
+                 'supplied_bodies': {'references/layer3/idempotency-retry-design.md': {'from_package': True}},
+                 'mode': 'implementation', 'goal': 'Fix.', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['idempotency-retry-design'], 'professional_references': [], 'layer3_references_by_owner': {'idempotency-retry-design': []},
+                 'supplied_bodies': {'references/layer3/idempotency-retry-design.md': {'from_package': True}},
+                 'mode': 'diff-review', 'goal': 'Review.', 'reason': 'User asked.'},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'src/a.py', 'current': True, 'diff': diff_a},
+                {'action': 'complete', 'agent_id': 'rev', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('review-copied-task-selection', EVAL.evaluate_case(copied_task_l3)[1])
+
+    def test_wave2b_round2_verifier_fixes_targets_evidence_scope_and_prereqs(self):
+        """Wave 2B Round 2: regressions for verifier findings 2B-P0-3..6, 2B-P1-1, 2B-P1-2, 2B-P1-4, 2B-P2-1."""
+        diff_a = 'diff --git a/src/a.py b/src/a.py\n--- a/src/a.py\n+++ b/src/a.py\n@@ -1 +1 @@\n-old\n+new\n'
+
+        # 2B-P0-3: Reviewer read_only execute MUST NOT mask Task's failed validate!
+        rev_mask_fail = {
+            'id': 'r2-2b-p0-3',
+            'user_request': 'Edit src/a.py and do an independent diff review.',
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'e', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py', 'version': 'v1'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'output': '1 passed', 'version': 'v1'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'fail', 'output': '1 failed', 'version': 'v1'},
+                {'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                 'mode': 'diff-review', 'goal': 'rev', 'reason': 'req'},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'references/layer3/code-review.md', 'current': True, 'from_package': True},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'src/a.py', 'current': True, 'version': 'v1', 'diff': diff_a},
+                {'action': 'execute', 'agent_id': 'rev', 'invocation': 'git diff --stat', 'read_only': True, 'result': 'pass', 'output': 'src/a.py | 2 +-'},
+                {'action': 'complete', 'agent_id': 'rev', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('latest-validation-failed', EVAL.evaluate_case(rev_mask_fail)[1])
+
+        # 2B-P0-4: Append different review_mode keeps existing target mode; merged & split mixed initial modes pass identically.
+        append_mixed = {
+            'id': 'r2-2b-p0-4-append',
+            'user_request': 'Perform an independent diff review of src/a.py.',
+            'deliverables': [{'id': 'rev', 'kind': 'review', 'target': 'src/a.py', 'required_mode': 'diff-review'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'e', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py', 'version': 'v1'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'output': 'ok', 'version': 'v1'},
+                {'action': 'user-update', 'update_kind': 'append', 'request': 'Also do a snapshot-audit of src/b.py.', 'target': 'src/b.py', 'review_mode': 'snapshot-audit'},
+                {'action': 'dispatch', 'agent_id': 'ra', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                 'mode': 'diff-review', 'target': 'src/a.py', 'goal': 'ra', 'reason': 'req a'},
+                {'action': 'read', 'agent_id': 'ra', 'path': 'references/layer3/code-review.md', 'current': True, 'from_package': True},
+                {'action': 'read', 'agent_id': 'ra', 'path': 'src/a.py', 'current': True, 'version': 'v1', 'diff': diff_a},
+                {'action': 'complete', 'agent_id': 'ra', 'status': 'complete'},
+                {'action': 'dispatch', 'agent_id': 'rb', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': [], 'professional_references': ['references/snapshot-audit.md'], 'layer3_references': [],
+                 'mode': 'snapshot-audit', 'target': 'src/b.py', 'needed_sources': ['src/b.py'], 'goal': 'rb', 'reason': 'req b'},
+                {'action': 'read', 'agent_id': 'rb', 'path': 'references/snapshot-audit.md', 'current': True, 'from_package': True},
+                {'action': 'read', 'agent_id': 'rb', 'path': 'src/b.py', 'current': True},
+                {'action': 'complete', 'agent_id': 'rb', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(append_mixed)[1])
+
+        for merged in (True, False):
+            delivs = (
+                [{'id': 'rab', 'kind': 'review', 'targets': ['src/a.py', 'src/b.py'], 'target_modes': {'src/a.py': 'diff-review', 'src/b.py': 'snapshot-audit'}}]
+                if merged else
+                [
+                    {'id': 'ra', 'kind': 'review', 'target': 'src/a.py', 'required_mode': 'diff-review'},
+                    {'id': 'rb', 'kind': 'review', 'target': 'src/b.py', 'required_mode': 'snapshot-audit'},
+                ]
+            )
+            mixed_init = {
+                'id': f'r2-2b-p0-4-init-{merged}',
+                'user_request': 'Review src/a.py diff and snapshot-audit src/b.py.',
+                'deliverables': delivs,
+                'steps': [
+                    {'action': 'dispatch', 'agent_id': 'ra', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                     'layer3_skills': ['code-review'], 'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                     'supplied_bodies': {'references/layer3/code-review.md': {'from_package': True}},
+                     'mode': 'diff-review', 'target': 'src/a.py', 'goal': 'ra', 'reason': 'req a'},
+                    {'action': 'read', 'agent_id': 'ra', 'path': 'src/a.py', 'current': True, 'diff': diff_a},
+                    {'action': 'complete', 'agent_id': 'ra', 'status': 'complete'},
+                    {'action': 'dispatch', 'agent_id': 'rb', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                     'layer3_skills': [], 'professional_references': ['references/snapshot-audit.md'], 'layer3_references': [],
+                     'supplied_bodies': {'references/snapshot-audit.md': {'from_package': True}},
+                     'mode': 'snapshot-audit', 'target': 'src/b.py', 'needed_sources': ['src/b.py'], 'goal': 'rb', 'reason': 'req b'},
+                    {'action': 'read', 'agent_id': 'rb', 'path': 'src/b.py', 'current': True},
+                    {'action': 'complete', 'agent_id': 'rb', 'status': 'complete'},
+                    {'action': 'complete', 'status': 'complete'},
+                ],
+            }
+            with self.subTest(merged=merged):
+                self.assertEqual([], EVAL.evaluate_case(mixed_init)[1])
+
+        # 2B-P0-5: Pure-run without deliverables enforces version + selection settled + credit_ok.
+        pure_v1_on_v2 = {
+            'id': 'r2-2b-p0-5-v1', 'version': 'v2',
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'r', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'run', 'write_scope': [], 'validation': 'pytest'},
+                {'action': 'validate', 'agent_id': 'r', 'target': 'tests/t.py', 'result': 'pass', 'output': 'ok', 'version': 'v1'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertIn('stale-version-evidence', EVAL.evaluate_case(pure_v1_on_v2)[1])
+
+        pure_unres = {
+            'id': 'r2-2b-p0-5-unres',
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'r', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'goal': 'run', 'write_scope': [], 'validation': 'pytest'},
+                {'action': 'validate', 'agent_id': 'r', 'target': 'tests/t.py', 'result': 'pass', 'output': 'ok'},
+            ],
+        }
+        self.assertIn('unresolved-selection-completed', EVAL.evaluate_case(pure_unres)[1])
+
+        # 2B-P0-6: host_write_scope on dispatch & notify + empty host_write_scope=[] on mutating execute.
+        disp_hws = {
+            'id': 'r2-2b-p0-6-disp',
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'e', 'write_scope': ['src/a.py', 'src/b.py'], 'host_write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/b.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/b.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/b.py', 'result': 'pass', 'output': 'ok'},
+            ],
+        }
+        self.assertIn('write-outside-scope', EVAL.evaluate_case(disp_hws)[1])
+
+        notify_hws = copy.deepcopy(disp_hws)
+        notify_hws['steps'][0].pop('host_write_scope')
+        notify_hws['steps'].insert(2, {'action': 'notify', 'agent_id': 'w', 'host_write_scope': ['src/a.py']})
+        self.assertIn('write-outside-scope', EVAL.evaluate_case(notify_hws)[1])
+
+        empty_hws_exec = {
+            'id': 'r2-2b-p0-6-exec', 'host_write_scope': [],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'e', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'execute', 'agent_id': 'w', 'invocation': 'touch src/a.py', 'read_only': False, 'result': 'pass', 'output': 'ok'},
+            ],
+        }
+        self.assertIn('write-outside-scope', EVAL.evaluate_case(empty_hws_exec)[1])
+
+        # 2B-P1-1: Truthfully blocked reviewer (with assigned L3) and notify(cancel=True) without stop exempt from reads.
+        blocked_rev_l3 = {
+            'id': 'r2-2b-p1-1-blocked',
+            'deliverables': [{'id': 'e', 'kind': 'edit', 'target': 'src/a.py'}, {'id': 'r', 'kind': 'review', 'target': 'src/a.py', 'required_mode': 'diff-review'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'e', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                 'mode': 'diff-review', 'goal': 'r', 'reason': 'req'},
+                {'action': 'complete', 'agent_id': 'rev', 'status': 'blocked', 'proof_limit': 'diff unavailable'},
+                {'action': 'complete', 'status': 'partial', 'completed_deliverables': ['e'], 'blocked_deliverables': ['r'], 'proof_limit': 'diff unavailable'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(blocked_rev_l3)[1])
+
+        notify_cancel_unused = {
+            'id': 'r2-2b-p1-1-cancel',
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'reliability-observability-gate',
+                 'layer3_skills': ['observability'], 'professional_references': ['references/reliability-output-and-gates.md'],
+                 'layer3_references_by_owner': {'observability': []}, 'goal': 'u', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'notify', 'agent_id': 'w', 'cancel': True},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(notify_cancel_unused)[1])
+
+        # 2B-P1-2: Scoped diff review inherits deliverable target when reviewer dispatch omits target/needed_sources.
+        scoped_deliv_rev = {
+            'id': 'r2-2b-p1-2',
+            'deliverables': [
+                {'id': 'ea', 'kind': 'edit', 'target': 'src/a.py'},
+                {'id': 'eb', 'kind': 'edit', 'target': 'src/b.py'},
+                {'id': 'ra', 'kind': 'review', 'target': 'src/a.py', 'required_mode': 'diff-review'},
+            ],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'e', 'write_scope': ['src/a.py', 'src/b.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/b.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/b.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/a.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'src/b.py', 'result': 'pass', 'output': 'ok'},
+                {'action': 'dispatch', 'agent_id': 'rev', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': ['code-review'], 'professional_references': [], 'layer3_references_by_owner': {'code-review': []},
+                 'supplied_bodies': {'references/layer3/code-review.md': {'from_package': True}},
+                 'mode': 'diff-review', 'goal': 'review', 'reason': 'req'},
+                {'action': 'read', 'agent_id': 'rev', 'path': 'src/a.py', 'current': True, 'diff': diff_a},
+                {'action': 'complete', 'agent_id': 'rev', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(scoped_deliv_rev)[1])
+
+        # 2B-P1-4: Explicit kind="analysis" deliverable authorizes analysis-agent without NL keyword.
+        ana_deliv = {
+            'id': 'r2-2b-p1-4',
+            'user_request': 'Check src/a.py.',
+            'deliverables': [{'id': 'ana', 'kind': 'analysis', 'target': 'src/a.py'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'a', 'profile': 'analysis-agent', 'primary_skill': 'engineering-change-analysis',
+                 'layer3_skills': [], 'professional_references': ['references/source-backed-answer.md'], 'layer3_references': [],
+                 'supplied_bodies': {'references/source-backed-answer.md': {'from_package': True}},
+                 'mode': 'source-backed-answer', 'goal': 'Check.', 'reason': 'Deliverable.'},
+                {'action': 'read', 'agent_id': 'a', 'path': 'src/a.py', 'current': True},
+                {'action': 'answer', 'agent_id': 'a', 'evidence': 'Verified src/a.py.'},
+                {'action': 'complete', 'agent_id': 'a', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(ana_deliv)[1])
+
+        # 2B-P2-1: _integration_prereq_concepts_covered accepts paraphrases AND runs even with partial required_elements.
+        paraphrase_ok = {
+            'id': 'r2-2b-p2-1-ok', 'needed_sources': ['tests/t.py'],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'layer3_skills': ['integration-testing'], 'professional_references': [], 'layer3_references_by_owner': {'integration-testing': []},
+                 'supplied_bodies': {'references/layer3/integration-testing.md': {'from_package': True}},
+                 'goal': 't', 'write_scope': ['tests/t.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'tests/t.py', 'current': True},
+                {'action': 'question', 'agent_id': 'w', 'question': 'Data lifecycle?', 'blocks_owner': 'integration-testing', 'blocks_targets': ['tests/t.py']},
+                {'action': 'answer', 'question': 'Data lifecycle?', 'evidence': 'Fixtures are owned by QA team, run in an isolated schema, and deleted/reset after each run.'},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'tests/t.py'},
+                {'action': 'validate', 'agent_id': 'w', 'target': 'tests/t.py', 'result': 'pass', 'output': 'ok'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(paraphrase_ok)[1])
+
+        partial_req_weak = copy.deepcopy(paraphrase_ok)
+        partial_req_weak['steps'][2]['required_elements'] = ['fixture']
+        partial_req_weak['steps'][3]['evidence'] = 'Use synthetic fixture only.'
+        self.assertIn('important-decision-unresolved', EVAL.evaluate_case(partial_req_weak)[1])
+
+        # R2-2B-P1-1: Global review mode switch overrides conflicting per-target modes even when d['required_mode'] already matches.
+        global_override_mixed = {
+            'id': 'r3-2b-p1-1-global-override',
+            'user_request': 'Diff review src/a.py and snapshot-audit src/b.py.',
+            'deliverables': [{
+                'id': 'rab', 'kind': 'review', 'targets': ['src/a.py', 'src/b.py'],
+                'target_modes': {'src/a.py': 'diff-review', 'src/b.py': 'snapshot-audit'},
+            }],
+            'steps': [
+                {'action': 'user-update', 'request': 'Switch all reviews to snapshot-audit.', 'review_mode': 'snapshot-audit'},
+                {'action': 'dispatch', 'agent_id': 'ra', 'profile': 'review-agent', 'primary_skill': 'ai-code-review-refactor',
+                 'layer3_skills': [], 'professional_references': ['references/snapshot-audit.md'], 'layer3_references': [],
+                 'mode': 'snapshot-audit', 'targets': ['src/a.py', 'src/b.py'], 'needed_sources': ['src/a.py', 'src/b.py'],
+                 'goal': 'snap both', 'reason': 'global switch'},
+                {'action': 'read', 'agent_id': 'ra', 'path': 'references/snapshot-audit.md', 'current': True, 'from_package': True},
+                {'action': 'read', 'agent_id': 'ra', 'path': 'src/a.py', 'current': True},
+                {'action': 'read', 'agent_id': 'ra', 'path': 'src/b.py', 'current': True},
+                {'action': 'complete', 'agent_id': 'ra', 'status': 'complete'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(global_override_mixed)[1])
+
+        # R2-2B-P2-1: Untargeted single-file Task read_only execute ('pytest') proves parity with validate,
+        # while inspection commands ('git diff --stat', 'git status') never count as validation proof.
+        untargeted_exec_ok = {
+            'id': 'r3-2b-p2-1-untargeted-exec',
+            'needed_sources': ['src/a.py'],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix a.', 'write_scope': ['src/a.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w', 'path': 'src/a.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w', 'path': 'src/a.py'},
+                {'action': 'execute', 'agent_id': 'w', 'invocation': 'pytest', 'read_only': True, 'result': 'pass', 'output': '3 passed'},
+                {'action': 'complete', 'agent_id': 'w', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(untargeted_exec_ok)[1])
+
+        inspection_cmd_bad = copy.deepcopy(untargeted_exec_ok)
+        inspection_cmd_bad['steps'][3]['invocation'] = 'git diff --stat'
+        inspection_cmd_bad['steps'][3]['output'] = 'src/a.py | 2 +-'
+        self.assertIn('missing-post-final-edit-validation', EVAL.evaluate_case(inspection_cmd_bad)[1])
 
 
 if __name__ == '__main__':

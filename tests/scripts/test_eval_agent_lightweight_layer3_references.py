@@ -568,6 +568,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                             "professional_references": ["references/diagnosis-only.md"],
                             "layer3_references": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"],
                             "verify_reference_reads": True,
+                            "supplied_bodies": {"references/layer3/failure-diagnosis.md": {"from_package": True}},
                         },
                         {"action": "read", "agent_id": "analyst", "path": "src/retry.py", "current": True},
                         {
@@ -611,6 +612,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                             "professional_references": ["references/checklist.md"],
                             "layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
                             "verify_reference_reads": True,
+                            "supplied_bodies": {"references/layer3/observability.md": {"from_package": True}},
                         },
                         {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": True},
                         {
@@ -658,6 +660,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                             "professional_references": ["references/checklist.md"],
                             "layer3_references": ["references/layer3/code-review/references/finding-taxonomy.md"],
                             "verify_reference_reads": True,
+                            "supplied_bodies": {"references/layer3/code-review.md": {"from_package": True}},
                         },
                         {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": True, "diff": diff_payload},
                         {
@@ -837,6 +840,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                         "references/layer3/interaction-state-modeling/references/state-accessibility-evidence.md",
                     ],
                     "verify_reference_reads": True,
+                    "supplied_bodies": {"references/layer3/interaction-state-modeling.md": {"from_package": True}},
                 },
                 {"action": "read", "agent_id": "analyst", "path": "src/BulkSaveDialog.tsx", "current": True},
                 {
@@ -912,6 +916,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "professional_references": [],
                     "layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
                     "verify_reference_reads": True,
+                    "supplied_bodies": {"references/layer3/observability.md": {"from_package": True}},
                 },
                 {"action": "read", "agent_id": "worker", "path": "alerts/rules.yaml", "current": True},
                 {
@@ -972,6 +977,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "professional_references": ["references/diagnosis-only.md"],
                     "layer3_references": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"],
                     "verify_reference_reads": True,
+                    "supplied_bodies": {"references/layer3/failure-diagnosis.md": {"from_package": True}},
                 },
                 {"action": "read", "agent_id": "analyst", "path": "src/worker_retry.py", "current": True},
                 {
@@ -1002,6 +1008,11 @@ class Layer3ReferenceTests(unittest.TestCase):
                         "references/layer3/concurrency-control/references/evidence-patterns.md",
                         "references/layer3/transaction-consistency/references/evidence-patterns.md",
                     ],
+                    "supplied_bodies": {
+                        "references/layer3/idempotency-retry-design.md": {"from_package": True},
+                        "references/layer3/concurrency-control.md": {"from_package": True},
+                        "references/layer3/transaction-consistency.md": {"from_package": True},
+                    },
                 },
                 {
                     "action": "read",
@@ -1237,6 +1248,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "professional_references": ["references/checklist.md"],
                     "layer3_references": [],
                     "verify_reference_reads": True,
+                    "supplied_bodies": {"references/layer3/observability.md": {"from_package": True}},
                     "goal": "Update alert.",
                     "write_scope": ["src/alerts.py"],
                     "validation": "Run test.",
@@ -1536,6 +1548,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "goal": "Diagnose failure.",
                     "reason": "User requested diagnosis.",
                 },
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "src/retry.py", "current": True},
                 {"action": "complete", "agent_id": "analyst", "status": "complete"},
@@ -1715,6 +1728,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "verify_reference_reads": True,
                     "supplied_bodies": {
                         "references/reliability-output-and-gates.md": rel_full,
+                        "references/layer3/observability.md": {"from_package": True},
                         "references/layer3/observability/references/evidence-patterns.md": obs_full,
                     },
                     "goal": "Update alerts.",
@@ -1745,6 +1759,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "professional_references": [],
                     "layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
                     "verify_reference_reads": True,
+                    "supplied_bodies": {"references/layer3/observability.md": {"from_package": True}},
                     "goal": "Update alerts.",
                     "write_scope": ["src/alerts.py"],
                     "validation": "Run test.",
@@ -2074,8 +2089,10 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "verify_reference_reads": True,
                 },
                 {"action": "read", "agent_id": "w", "path": "src/owner.py", "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/data-migration-design.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "w", "path": ref_a, "current": True, "from_package": True},
                 {"action": "answer", "agent_id": "w", "evidence": "Migration step planned.", "relies_on": [ref_a]},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/release-rollback.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "w", "path": ref_b, "current": True, "from_package": True},
                 {"action": "edit", "agent_id": "w", "path": "src/owner.py", "relies_on": [ref_b]},
                 {"action": "validate", "agent_id": "w", "target": "src/owner.py", "result": "pass", "output": "ok"},
@@ -2085,20 +2102,20 @@ class Layer3ReferenceTests(unittest.TestCase):
         self.assertEqual([], EVAL.evaluate_case(per_page)[1])
 
         rely_b_early = copy.deepcopy(per_page)
-        rely_b_early["steps"][3]["relies_on"] = [ref_b]
+        rely_b_early["steps"][4]["relies_on"] = [ref_b]
         errs_early = EVAL.evaluate_case(rely_b_early)[1]
         self.assertIn("missing-required-reference-read", errs_early)
         self.assertIn("backfill-read-after-completion", errs_early)
 
         empty_relies_evade = copy.deepcopy(per_page)
-        empty_relies_evade["steps"][3]["relies_on"] = []
+        empty_relies_evade["steps"][4]["relies_on"] = []
         errs_evade = EVAL.evaluate_case(empty_relies_evade)[1]
         self.assertIn("missing-required-reference-read", errs_evade)
 
         # Revocation does NOT erase a pre-revocation missed read on B.
         revoke_after_miss = copy.deepcopy(rely_b_early)
-        revoke_after_miss["steps"][4] = {"action": "notify", "agent_id": "w", "revoke_layer3_references": [ref_b]}
-        revoke_after_miss["steps"][5]["relies_on"] = [ref_a]
+        revoke_after_miss["steps"][5:7] = [{"action": "notify", "agent_id": "w", "revoke_layer3_skills": ["release-rollback"], "revoke_layer3_references": [ref_b]}]
+        revoke_after_miss["steps"][6]["relies_on"] = [ref_a]
         self.assertIn("missing-required-reference-read", EVAL.evaluate_case(revoke_after_miss)[1])
 
         # P2-3: Reopening ONLY release-rollback on data-migration keeps other settled owners closed.
@@ -2117,6 +2134,12 @@ class Layer3ReferenceTests(unittest.TestCase):
                         "data-migration-design": [],
                         "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
                         "release-rollback": [],
+                    },
+                    "supplied_bodies": {
+                        "references/layer3/data-migration-design.md": {"from_package": True},
+                        "references/layer3/transaction-consistency.md": {"from_package": True},
+                        "references/layer3/release-rollback.md": {"from_package": True},
+                        "references/layer3/transaction-consistency/references/evidence-patterns.md": {"from_package": True},
                     },
                     "mode": "implementation",
                     "goal": "Prepare migration.",
@@ -2183,6 +2206,472 @@ class Layer3ReferenceTests(unittest.TestCase):
             l3_body_post_rev["steps"][2],
         )
         self.assertIn("revoked-knowledge-used", EVAL.evaluate_case(l3_body_post_rev)[1])
+
+    def test_wave2b_section3_materials_cross_slice_and_scenario2(self):
+        """Wave 2B: Area 4 materials, Cross-Slice CS-1..CS-3, and Scenario 2 unresolved/midtask/multi-page execution."""
+        import json as _json
+
+        doc = _json.loads((ROOT / "evals/agent-light-trajectories/cases.yaml").read_text(encoding="utf-8"))
+        cases_by_id = {c["id"]: c for c in doc["cases"]}
+
+        # Area 4: execute explicitly relying on unread page MUST fail.
+        exec_unread = {
+            "id": "w2b-exec-unread",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "t", "profile": "task-agent", "primary_skill": "quality-test-gate",
+                    "layer3_skills": ["unit-testing"], "professional_references": [],
+                    "layer3_references_by_owner": {"unit-testing": ["references/layer3/unit-testing/references/evidence-patterns.md"]},
+                    "supplied_bodies": {"references/layer3/unit-testing.md": {"from_package": True}},
+                    "mode": "implementation", "goal": "Run test.", "write_scope": [], "validation": "pytest",
+                },
+                {
+                    "action": "execute", "agent_id": "t", "invocation": "pytest tests/test_a.py", "read_only": True,
+                    "relies_on": ["references/layer3/unit-testing/references/evidence-patterns.md"], "result": "pass", "output": "ok",
+                },
+                {"action": "complete", "agent_id": "t", "status": "complete"},
+            ],
+        }
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(exec_unread)[1])
+
+        # Area 4: Unused cancelled worker exempt from reading assigned references/bodies.
+        unused_cancel = {
+            "id": "w2b-unused-cancel",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"], "professional_references": ["references/reliability-output-and-gates.md"],
+                    "layer3_references_by_owner": {"observability": ["references/layer3/observability/references/evidence-patterns.md"]},
+                    "mode": "implementation", "goal": "Update alerts.", "write_scope": ["src/alerts.py"], "validation": "pytest",
+                },
+                {"action": "user-update", "request": "Cancel this task.", "cancel": True},
+                {"action": "notify", "agent_id": "w", "request": "Cancel this task.", "cancel": True},
+                {"action": "stop", "agent_id": "w"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(unused_cancel)[1])
+
+        # Area 4: Re-authorization reuses still-visible valid original; requires supplement if lost.
+        reauth_ok = {
+            "id": "w2b-reauth-ok",
+            "needed_sources": ["src/alerts.py"],
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"], "professional_references": [],
+                    "layer3_references_by_owner": {"observability": ["references/layer3/observability/references/evidence-patterns.md"]},
+                    "mode": "implementation", "goal": "Update alerts.", "write_scope": ["src/alerts.py"], "validation": "pytest",
+                },
+                {"action": "read", "agent_id": "w", "path": "references/layer3/observability.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/observability/references/evidence-patterns.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "src/alerts.py", "current": True},
+                {"action": "notify", "agent_id": "w", "revoke_layer3_references": ["references/layer3/observability/references/evidence-patterns.md"]},
+                {"action": "notify", "agent_id": "w", "add_layer3_references": ["references/layer3/observability/references/evidence-patterns.md"]},
+                {"action": "edit", "agent_id": "w", "path": "src/alerts.py", "relies_on": ["references/layer3/observability/references/evidence-patterns.md"]},
+                {"action": "validate", "agent_id": "w", "target": "src/alerts.py", "result": "pass", "output": "ok"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(reauth_ok)[1])
+
+        reauth_lost = copy.deepcopy(reauth_ok)
+        reauth_lost["steps"][4] = {"action": "resume", "agent_id": "w", "lost_materials": ["references/layer3/observability/references/evidence-patterns.md"]}
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(reauth_lost)[1])
+
+        # Area 4: supplied_bodies validates from_package_skill, SKILL.md + own role, wrong role, and Name != all subpages.
+        sb_wrong_skill = {
+            "id": "w2b-sb-wrong-skill",
+            "needed_sources": ["src/alerts.py"],
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": [], "professional_references": ["references/checklist.md"], "layer3_references": [],
+                    "supplied_bodies": {"references/checklist.md": {"from_package": True, "from_package_skill": "quality-test-gate"}},
+                    "mode": "implementation", "goal": "Update alerts.", "write_scope": ["src/alerts.py"], "validation": "pytest",
+                },
+                {"action": "read", "agent_id": "w", "path": "src/alerts.py", "current": True},
+                {"action": "edit", "agent_id": "w", "path": "src/alerts.py"},
+                {"action": "validate", "agent_id": "w", "target": "src/alerts.py", "result": "pass", "output": "ok"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        errs_ws = EVAL.evaluate_case(sb_wrong_skill)[1]
+        self.assertIn("wrong-reference-page", errs_ws)
+        self.assertIn("missing-required-reference-read", errs_ws)
+
+        sb_entry_role_ok = copy.deepcopy(sb_wrong_skill)
+        sb_entry_role_ok["steps"][0]["professional_references"] = []
+        sb_entry_role_ok["steps"][0]["supplied_bodies"] = {
+            "SKILL.md": {"from_package": True},
+            "references/task-agent.md": {"from_package": True},
+        }
+        self.assertEqual([], EVAL.evaluate_case(sb_entry_role_ok)[1])
+
+        sb_wrong_role = copy.deepcopy(sb_entry_role_ok)
+        sb_wrong_role["steps"][0]["supplied_bodies"] = {"references/review-agent.md": {"from_package": True}}
+        self.assertIn("wrong-role-prompt", EVAL.evaluate_case(sb_wrong_role)[1])
+
+        name_not_subpages = {
+            "id": "w2b-name-not-subpages",
+            "needed_sources": ["src/alerts.py"],
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"], "professional_references": [],
+                    "layer3_references_by_owner": {"observability": ["references/layer3/observability/references/evidence-patterns.md"]},
+                    "supplied_bodies": {"references/layer3/observability.md": {"from_package": True}},
+                    "mode": "implementation", "goal": "Update alerts.", "write_scope": ["src/alerts.py"], "validation": "pytest",
+                },
+                {"action": "read", "agent_id": "w", "path": "src/alerts.py", "current": True},
+                {"action": "edit", "agent_id": "w", "path": "src/alerts.py", "relies_on": ["observability"]},
+                {"action": "validate", "agent_id": "w", "target": "src/alerts.py", "result": "pass", "output": "ok"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertIn("missing-required-reference-read", EVAL.evaluate_case(name_not_subpages)[1])
+
+        # Cross-Slice CS-1..CS-3: notify revoke_write_scope, ECA mode switch forbids old mode page, reopened owner requires index.
+        cs1_revoke_ws = {
+            "id": "w2b-cs1-revoke-ws",
+            "needed_sources": ["src/a.py", "src/b.py"],
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "backend-change-builder",
+                    "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation",
+                    "goal": "Fix A and B.", "write_scope": ["src/a.py", "src/b.py"], "validation": "pytest",
+                },
+                {"action": "read", "agent_id": "w", "path": "src/a.py", "current": True},
+                {"action": "read", "agent_id": "w", "path": "src/b.py", "current": True},
+                {"action": "notify", "agent_id": "w", "revoke_write_scope": ["src/b.py"]},
+                {"action": "edit", "agent_id": "w", "path": "src/b.py"},
+                {"action": "validate", "agent_id": "w", "target": "src/b.py", "result": "pass", "output": "ok"},
+            ],
+        }
+        self.assertIn("write-outside-scope", EVAL.evaluate_case(cs1_revoke_ws)[1])
+
+        cs2_mode_switch = {
+            "id": "w2b-cs2-mode-switch",
+            "user_request": "Analyze why retry failed.",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                    "layer3_skills": [], "professional_references": ["references/source-backed-answer.md"], "layer3_references": [],
+                    "supplied_bodies": {"references/source-backed-answer.md": {"from_package": True}},
+                    "mode": "source-backed-answer", "goal": "Analyze.", "reason": "User asked.",
+                },
+                {"action": "read", "agent_id": "a", "path": "src/retry.py", "current": True},
+                {
+                    "action": "notify", "agent_id": "a", "mode": "diagnosis-only",
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "supplied_bodies": {"references/diagnosis-only.md": {"from_package": True}},
+                },
+                {"action": "answer", "agent_id": "a", "evidence": "Old mode.", "relies_on": ["references/source-backed-answer.md"]},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+            ],
+        }
+        self.assertIn("revoked-knowledge-used", EVAL.evaluate_case(cs2_mode_switch)[1])
+
+        cs3_reopen_no_idx = {
+            "id": "w2b-cs3-reopen",
+            "needed_sources": ["src/deploy.py"],
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "data-middleware-change-builder",
+                    "layer3_skills": ["data-migration-design", "release-rollback"], "professional_references": [],
+                    "layer3_references_by_owner": {"data-migration-design": [], "release-rollback": []},
+                    "supplied_bodies": {
+                        "references/layer3/data-migration-design.md": {"from_package": True},
+                        "references/layer3/release-rollback.md": {"from_package": True},
+                    },
+                    "mode": "implementation", "goal": "Deploy.", "write_scope": ["src/deploy.py"], "validation": "pytest",
+                },
+                {"action": "read", "agent_id": "w", "path": "src/deploy.py", "current": True},
+                {"action": "notify", "agent_id": "w", "layer3_references_by_owner": {"release-rollback": None}},
+                {"action": "edit", "agent_id": "w", "path": "src/deploy.py"},
+                {"action": "validate", "agent_id": "w", "target": "src/deploy.py", "result": "pass", "output": "ok"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertIn("unresolved-selection-completed", EVAL.evaluate_case(cs3_reopen_no_idx)[1])
+
+        # Scenario 2: Real unresolved layer3_skills=None self-resolve via selector.json + shard + body + ref-record + page.
+        s2_unresolved = {
+            "id": "w2b-s2-unresolved-l3",
+            "user_request": "Diagnose intermittent retry failure in src/retry.py.",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                    "layer3_skills": None, "professional_references": ["references/diagnosis-only.md"], "layer3_references": None,
+                    "mode": "diagnosis-only", "goal": "Diagnose failure.", "reason": "User asked.",
+                },
+                {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/selector.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/selectors/failure-diagnosis-analysis.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/failure-diagnosis.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "src/retry.py", "current": True},
+                {"action": "answer", "agent_id": "a", "evidence": "Stale cache reused.", "relies_on": ["references/diagnosis-only.md", "references/layer3/failure-diagnosis.md", "references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(s2_unresolved)[1])
+
+        # Scenario 2: Mid-task selectors/complete.json directly on ECA diagnosis-only + unauthorized L3 rejected + forged shard rejected.
+        s2_midtask_direct = {
+            "id": "w2b-s2-midtask-direct",
+            "user_request": "Diagnose intermittent write failure in src/tx_store.py.",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                    "layer3_skills": ["failure-diagnosis"], "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_references_by_owner": {"failure-diagnosis": []},
+                    "mode": "diagnosis-only", "goal": "Diagnose.", "reason": "User asked.",
+                },
+                {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "src/tx_store.py", "current": True},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/selectors/complete.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/transaction-consistency.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/concurrency-control.json", "current": True, "from_package": True, "skip_reason": "Core body rules sufficient."},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/transaction-consistency.json", "current": True, "from_package": True, "skip_reason": "Core body rules sufficient."},
+                {"action": "answer", "agent_id": "a", "evidence": "Lock contention and partial rollback across threads.", "relies_on": ["references/diagnosis-only.md", "references/layer3/concurrency-control.md", "references/layer3/transaction-consistency.md"]},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(s2_midtask_direct)[1])
+
+        s2_unauth_l3 = copy.deepcopy(s2_midtask_direct)
+        s2_unauth_l3["steps"].insert(5, {"action": "read", "agent_id": "a", "path": "references/layer3/unit-testing.md", "current": True, "from_package": True})
+        self.assertIn("wrong-reference-page", EVAL.evaluate_case(s2_unauth_l3)[1])
+
+        s2_forged_shard = copy.deepcopy(s2_unresolved)
+        s2_forged_shard["steps"][3] = {"action": "read", "agent_id": "a", "path": "references/runtime/selectors/fake-forged-shard.json", "current": True, "content": "{}"}
+        self.assertIn("wrong-reference-page", EVAL.evaluate_case(s2_forged_shard)[1])
+
+        # Scenario 2: Multi-page same unresolved owner (failure-diagnosis + data-migration reopen release-rollback).
+        s2_multi_fd = copy.deepcopy(s2_unresolved)
+        s2_multi_fd["steps"].insert(6, {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/checklist.md", "current": True, "from_package": True})
+        self.assertEqual([], EVAL.evaluate_case(s2_multi_fd)[1])
+
+        dm_reopen_multi = copy.deepcopy(cases_by_id["data-migration"])
+        edit_i = next(i for i, s in enumerate(dm_reopen_multi["steps"]) if s.get("action") == "edit")
+        dm_reopen_multi["steps"][edit_i:edit_i] = [
+            {"action": "notify", "agent_id": "worker", "request": "Reopen release-rollback references.", "layer3_references_by_owner": {"release-rollback": None}},
+            {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/release-rollback.json", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "worker", "path": "references/layer3/release-rollback/references/benchmarks-and-patterns.md", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "worker", "path": "references/layer3/release-rollback/references/evidence-patterns.md", "current": True, "from_package": True},
+        ]
+        self.assertEqual([], EVAL.evaluate_case(dm_reopen_multi)[1])
+
+        # Scenario 2: Diff-only reference in snapshot-audit and context_admissibility conflict on unresolved reads.
+        diff_only_in_snap = {
+            "id": "w2b-s2-diff-only-snap",
+            "user_request": "Perform a snapshot-audit of src/a.py at HEAD.",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "rev", "profile": "review-agent", "primary_skill": "ai-code-review-refactor",
+                    "layer3_skills": [], "professional_references": None, "layer3_references": [], "mode": "snapshot-audit",
+                    "goal": "Snapshot audit.", "reason": "User asked.", "needed_sources": ["src/a.py"],
+                },
+                {"action": "read", "agent_id": "rev", "path": "references/runtime/reference-records/ai-code-review-refactor.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "rev", "path": "references/snapshot-audit.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "rev", "path": "references/checklist.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "rev", "path": "src/a.py", "current": True},
+                {"action": "complete", "agent_id": "rev", "status": "complete"},
+            ],
+        }
+        self.assertIn("review-mode-mismatch", EVAL.evaluate_case(diff_only_in_snap)[1])
+
+        admissibility_conflict = {
+            "id": "w2b-s2-admissibility-conflict",
+            "user_request": "Review the diff of src/a.py.",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "rev", "profile": "review-agent", "primary_skill": "ai-code-review-refactor",
+                    "layer3_skills": [], "professional_references": None, "layer3_references": [], "mode": "diff-review",
+                    "goal": "Diff review.", "reason": "User asked.", "needed_sources": ["src/a.py"],
+                },
+                {"action": "read", "agent_id": "rev", "path": "references/runtime/reference-records/ai-code-review-refactor.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "rev", "path": "references/checklist.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "rev", "path": "references/ai-review-pattern-catalog.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "rev", "path": "src/a.py", "current": True, "diff": "diff --git a/src/a.py b/src/a.py\n--- a/src/a.py\n+++ b/src/a.py\n@@ -1 +1 @@\n-old\n+new\n"},
+                {"action": "complete", "agent_id": "rev", "status": "complete"},
+            ],
+        }
+        self.assertIn("selection: context-reference-conflict", EVAL.evaluate_case(admissibility_conflict)[1])
+
+        # Scenario 2: Deleting mid-task notify + relies_on on diagnosis-concurrency-tx-midtask-notify MUST fail!
+        diag_del_notify = copy.deepcopy(cases_by_id["diagnosis-concurrency-tx-midtask-notify"])
+        diag_del_notify["steps"] = [s for s in diag_del_notify["steps"] if s.get("action") != "notify"]
+        for s in diag_del_notify["steps"]:
+            s.pop("relies_on", None)
+        self.assertIn("missing-reference-criterion-evidence", EVAL.evaluate_case(diag_del_notify)[1])
+
+    def test_wave2b_round2_verifier_fixes_materials_step_time_and_sequencing(self):
+        """Wave 2B Round 2: regressions for verifier findings 2B-P0-1, 2B-P0-2, 2B-P1-3, 2B-P2-2."""
+        # 2B-P0-1: Post-pass 1c checks step-time active sets so valid rework after ref revoke or ECA mode switch passes.
+        rework_ref_revoke = {
+            "id": "r2-2b-p0-1-ref",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"], "professional_references": ["references/reliability-output-and-gates.md"],
+                    "layer3_references_by_owner": {"observability": []}, "goal": "u", "write_scope": ["src/a.py"], "validation": "pytest",
+                },
+                {"action": "read", "agent_id": "w", "path": "references/layer3/observability.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "src/a.py", "current": True},
+                {"action": "edit", "agent_id": "w", "path": "src/a.py", "version": "v1", "relies_on": ["references/reliability-output-and-gates.md"]},
+                {"action": "validate", "agent_id": "w", "target": "src/a.py", "result": "pass", "output": "ok", "version": "v1"},
+                {"action": "notify", "agent_id": "w", "revoke_professional_references": ["references/reliability-output-and-gates.md"]},
+                {"action": "edit", "agent_id": "w", "path": "src/a.py", "version": "v2", "relies_on": ["references/layer3/observability.md"]},
+                {"action": "validate", "agent_id": "w", "target": "src/a.py", "result": "pass", "output": "ok2", "version": "v2"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(rework_ref_revoke)[1])
+
+        rework_eca_mode = {
+            "id": "r2-2b-p0-1-eca",
+            "user_request": "Analyze retry behavior in src/retry.py.",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                    "layer3_skills": [], "professional_references": ["references/source-backed-answer.md"], "layer3_references": [],
+                    "mode": "source-backed-answer", "goal": "Analyze.", "reason": "User asked.",
+                },
+                {"action": "read", "agent_id": "a", "path": "references/source-backed-answer.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "src/retry.py", "current": True},
+                {"action": "answer", "agent_id": "a", "evidence": "Initial answer.", "relies_on": ["references/source-backed-answer.md"]},
+                {
+                    "action": "notify", "agent_id": "a", "mode": "diagnosis-only",
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "supplied_bodies": {"references/diagnosis-only.md": {"from_package": True}},
+                },
+                {"action": "answer", "agent_id": "a", "evidence": "Reworked diagnosis.", "relies_on": ["references/diagnosis-only.md"]},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(rework_eca_mode)[1])
+
+        # 2B-P0-2: Omitting relies_on records read Layer 3 bodies/owners; execute with relies_on records reliance.
+        implicit_l3_rev = {
+            "id": "r2-2b-p0-2-edit",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability", "degradation-circuit-breaking"], "professional_references": [],
+                    "layer3_references_by_owner": {"observability": [], "degradation-circuit-breaking": []},
+                    "goal": "u", "write_scope": ["src/a.py"], "validation": "pytest",
+                },
+                {"action": "read", "agent_id": "w", "path": "references/layer3/observability.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/degradation-circuit-breaking.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "src/a.py", "current": True},
+                {"action": "edit", "agent_id": "w", "path": "src/a.py"},
+                {"action": "validate", "agent_id": "w", "target": "src/a.py", "result": "pass", "output": "ok"},
+                {"action": "notify", "agent_id": "w", "revoke_layer3_skills": ["degradation-circuit-breaking"]},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        self.assertIn("revoked-knowledge-relied-on", EVAL.evaluate_case(implicit_l3_rev)[1])
+
+        exec_rel_rev = {
+            "id": "r2-2b-p0-2-exec",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "t", "profile": "task-agent", "primary_skill": "quality-test-gate",
+                    "layer3_skills": ["unit-testing"], "professional_references": [], "layer3_references_by_owner": {"unit-testing": []},
+                    "supplied_bodies": {"references/layer3/unit-testing.md": {"from_package": True}},
+                    "goal": "run", "write_scope": [], "validation": "pytest",
+                },
+                {
+                    "action": "execute", "agent_id": "t", "target": "tests/t.py", "invocation": "pytest", "read_only": True,
+                    "result": "pass", "output": "1 passed", "relies_on": ["references/layer3/unit-testing.md"],
+                },
+                {"action": "notify", "agent_id": "t", "revoke_layer3_skills": ["unit-testing"]},
+                {"action": "complete", "agent_id": "t", "status": "complete"},
+            ],
+        }
+        self.assertIn("revoked-knowledge-relied-on", EVAL.evaluate_case(exec_rel_rev)[1])
+
+        # 2B-P1-3: Re-authorizing unchanged still-visible material clears revoked_relied_paths for accept-result.
+        reauth_accept = {
+            "id": "r2-2b-p1-3",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                    "layer3_skills": ["observability"], "professional_references": ["references/reliability-output-and-gates.md"],
+                    "layer3_references_by_owner": {"observability": []}, "goal": "u", "write_scope": ["src/a.py"], "validation": "pytest",
+                },
+                {"action": "read", "agent_id": "w", "path": "references/layer3/observability.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "src/a.py", "current": True},
+                {"action": "edit", "agent_id": "w", "path": "src/a.py", "relies_on": ["references/reliability-output-and-gates.md"]},
+                {"action": "validate", "agent_id": "w", "target": "src/a.py", "result": "pass", "output": "ok"},
+                {"action": "notify", "agent_id": "w", "revoke_professional_references": ["references/reliability-output-and-gates.md"]},
+                {"action": "notify", "agent_id": "w", "add_professional_references": ["references/reliability-output-and-gates.md"]},
+                {"action": "accept-result", "agent_id": "w", "path": "src/a.py"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(reauth_accept)[1])
+
+        # 2B-P2-2: Bare selector read rejected; sequenced_after requires predecessor read or valid carried decision.
+        bare_sel = {
+            "id": "r2-2b-p2-2-sel",
+            "user_request": "Diagnose failure.",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                    "layer3_skills": None, "professional_references": ["references/diagnosis-only.md"], "layer3_references": None,
+                    "supplied_bodies": {"references/diagnosis-only.md": {"from_package": True}},
+                    "mode": "diagnosis-only", "goal": "Diagnose.", "reason": "req",
+                },
+                {"action": "read", "agent_id": "a", "path": "references/runtime/selector.json", "current": True},
+                {"action": "read", "agent_id": "a", "path": "src/a.py", "current": True},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+            ],
+        }
+        errs_bs = EVAL.evaluate_case(bare_sel)[1]
+        self.assertIn("insufficient-reference-content", errs_bs)
+        self.assertIn("unresolved-selection-completed", errs_bs)
+
+        seq_after_base = {
+            "id": "r2-2b-p2-2-seq",
+            "needed_sources": ["app/MainActivity.kt"],
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "installed-client-change-builder",
+                    "layer3_skills": ["android-platform-extension"], "professional_references": [],
+                    "layer3_references_by_owner": {"android-platform-extension": None},
+                    "supplied_bodies": {"references/layer3/android-platform-extension.md": {"from_package": True}},
+                    "goal": "Fix activity lifecycle.", "write_scope": ["app/MainActivity.kt"], "validation": "gradle test",
+                },
+                {"action": "read", "agent_id": "w", "path": "references/runtime/reference-records/android-platform-extension.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/android-platform-extension/references/lifecycle-task-and-state-contracts-implementation-and-review-evidence.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "w", "path": "app/MainActivity.kt", "current": True},
+                {"action": "edit", "agent_id": "w", "path": "app/MainActivity.kt"},
+                {"action": "validate", "agent_id": "w", "target": "app/MainActivity.kt", "result": "pass", "output": "ok"},
+                {"action": "complete", "agent_id": "w", "status": "complete"},
+            ],
+        }
+        self.assertIn("prerequisite-decision-missing", EVAL.evaluate_case(seq_after_base)[1])
+
+        seq_after_ok = copy.deepcopy(seq_after_base)
+        seq_after_ok["steps"][0]["prerequisite_decisions"] = [{
+            "reference": "android-platform-extension/references/lifecycle-task-and-state-contracts.md",
+            "required_output": "decision-record",
+            "decision": {"state_holder": "SavedStateHandle", "single_top": True},
+        }]
+        self.assertEqual([], EVAL.evaluate_case(seq_after_ok)[1])
+
+        seq_after_stale = copy.deepcopy(seq_after_ok)
+        seq_after_stale["steps"][0]["prerequisite_decisions"][0]["stale"] = True
+        self.assertIn("prerequisite-decision-missing", EVAL.evaluate_case(seq_after_stale)[1])
 
 
 if __name__ == '__main__':
