@@ -3,7 +3,7 @@
   "fixture_schema_version": 2,
   "status": "pass",
   "evidence_scope": "deterministic-fixtures",
-  "fixture_count": 44,
+  "fixture_count": 45,
   "negative_fixture_count": 61,
   "cases": [
     {
@@ -836,6 +836,25 @@
         "loaded_skill_count": 2,
         "source_read_count": 1,
         "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "project-repair-after-handoff",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 18,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 3,
+        "source_read_count": 5,
+        "source_search_count": 1,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
       },
@@ -1911,7 +1930,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 0,
-        "first_edit_step": null,
+        "first_edit_step": 2,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 1,

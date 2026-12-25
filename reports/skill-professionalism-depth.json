@@ -124,6 +124,7 @@
       "logging-error-handling",
       "low-level-systems-extension",
       "macos-platform-extension",
+      "maintain-project-guidance",
       "message-queue-design",
       "microservice-splitting",
       "minimal-correct-implementation",
@@ -567,6 +568,9 @@
         "full-evaluation"
       ],
       "macos-platform-extension": [
+        "full-evaluation"
+      ],
+      "maintain-project-guidance": [
         "full-evaluation"
       ],
       "message-queue-design": [
@@ -1085,8 +1089,8 @@
       "total_score": 100,
       "status": "pass",
       "decision_rule_count": 8,
-      "gotcha_count": 7,
-      "line_count": 89
+      "gotcha_count": 4,
+      "line_count": 79
     },
     {
       "name": "library-tool-product-builder",
@@ -1097,6 +1101,16 @@
       "decision_rule_count": 5,
       "gotcha_count": 3,
       "line_count": 66
+    },
+    {
+      "name": "maintain-project-guidance",
+      "kind": "professional",
+      "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
+      "total_score": 100,
+      "status": "pass",
+      "decision_rule_count": 13,
+      "gotcha_count": 1,
+      "line_count": 83
     },
     {
       "name": "requirement-clarification",
@@ -1146,7 +1160,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 5,
-      "line_count": 56
+      "line_count": 58
     },
     {
       "name": "non-goal-boundary-definition",
@@ -1176,7 +1190,7 @@
       "status": "pass",
       "decision_rule_count": 7,
       "gotcha_count": 4,
-      "line_count": 58
+      "line_count": 56
     },
     {
       "name": "prototype-description",
@@ -1306,7 +1320,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 5,
-      "line_count": 58
+      "line_count": 59
     },
     {
       "name": "event-driven-architecture",
@@ -1326,7 +1340,7 @@
       "status": "pass",
       "decision_rule_count": 7,
       "gotcha_count": 3,
-      "line_count": 52
+      "line_count": 54
     },
     {
       "name": "extensibility-design",
@@ -1336,7 +1350,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 56
+      "line_count": 55
     },
     {
       "name": "data-model-design",
@@ -1366,7 +1380,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 2,
-      "line_count": 58
+      "line_count": 60
     },
     {
       "name": "error-code-design",
@@ -1486,7 +1500,7 @@
       "status": "pass",
       "decision_rule_count": 7,
       "gotcha_count": 4,
-      "line_count": 53
+      "line_count": 54
     },
     {
       "name": "repository-persistence",
@@ -1566,7 +1580,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 54
+      "line_count": 57
     },
     {
       "name": "transaction-consistency",
@@ -1756,7 +1770,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 4,
-      "line_count": 57
+      "line_count": 55
     },
     {
       "name": "concurrency-control",
@@ -1855,8 +1869,8 @@
       "total_score": 100,
       "status": "pass",
       "decision_rule_count": 8,
-      "gotcha_count": 4,
-      "line_count": 72
+      "gotcha_count": 3,
+      "line_count": 67
     },
     {
       "name": "task-dag-decomposition",
@@ -1865,8 +1879,8 @@
       "total_score": 100,
       "status": "pass",
       "decision_rule_count": 8,
-      "gotcha_count": 4,
-      "line_count": 73
+      "gotcha_count": 3,
+      "line_count": 62
     },
     {
       "name": "code-review",
@@ -1916,7 +1930,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 1,
-      "line_count": 62
+      "line_count": 60
     },
     {
       "name": "technology-stack-selection",
@@ -1936,7 +1950,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 4,
-      "line_count": 55
+      "line_count": 56
     },
     {
       "name": "language-idiom-enforcement",
@@ -2086,7 +2100,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 4,
-      "line_count": 58
+      "line_count": 57
     },
     {
       "name": "i18n-timezone-money-safety",
@@ -2125,8 +2139,8 @@
       "total_score": 100,
       "status": "pass",
       "decision_rule_count": 6,
-      "gotcha_count": 5,
-      "line_count": 87
+      "gotcha_count": 3,
+      "line_count": 72
     },
     {
       "name": "code-clarity-maintainability",
@@ -2154,9 +2168,9 @@
       "path": "src/foundation/capabilities/testability-seam-design/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 8,
+      "decision_rule_count": 7,
       "gotcha_count": 3,
-      "line_count": 58
+      "line_count": 57
     },
     {
       "name": "dependency-wiring-lifecycle",
@@ -2164,9 +2178,9 @@
       "path": "src/foundation/capabilities/dependency-wiring-lifecycle/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 56
+      "line_count": 57
     },
     {
       "name": "algorithm-data-structure-selection",
@@ -2285,8 +2299,8 @@
       "total_score": 100,
       "status": "pass",
       "decision_rule_count": 8,
-      "gotcha_count": 6,
-      "line_count": 61
+      "gotcha_count": 3,
+      "line_count": 56
     },
     {
       "name": "plan-execution-consistency",
@@ -2345,8 +2359,8 @@
       "total_score": 100,
       "status": "pass",
       "decision_rule_count": 7,
-      "gotcha_count": 4,
-      "line_count": 71
+      "gotcha_count": 3,
+      "line_count": 67
     },
     {
       "name": "code-element-professionalism",
@@ -2364,9 +2378,9 @@
       "path": "src/foundation/capabilities/git-professional-usage/SKILL.md",
       "total_score": 100,
       "status": "pass",
-      "decision_rule_count": 7,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 60
+      "line_count": 61
     },
     {
       "name": "build-tool-professional-usage",
@@ -2746,7 +2760,7 @@
       "status": "pass",
       "decision_rule_count": 3,
       "gotcha_count": 1,
-      "line_count": 63
+      "line_count": 61
     },
     {
       "name": "cross-platform-client-extension",

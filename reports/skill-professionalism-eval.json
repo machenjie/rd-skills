@@ -125,6 +125,7 @@
       "logging-error-handling",
       "low-level-systems-extension",
       "macos-platform-extension",
+      "maintain-project-guidance",
       "message-queue-design",
       "microservice-splitting",
       "minimal-correct-implementation",
@@ -570,6 +571,9 @@
       "macos-platform-extension": [
         "full-evaluation"
       ],
+      "maintain-project-guidance": [
+        "full-evaluation"
+      ],
       "message-queue-design": [
         "full-evaluation"
       ],
@@ -831,10 +835,10 @@
     "Scores measure source and registry completeness, not engineering accuracy.",
     "Efficiency and adoption thresholds are not evaluated by this command."
   ],
-  "skills_checked": 204,
+  "skills_checked": 205,
   "counts_by_kind": {
     "control": 1,
-    "professional": 26,
+    "professional": 27,
     "foundation": 157,
     "domain": 20
   },
@@ -842,7 +846,7 @@
   "warning_count": 0,
   "professional_review_expertise": {
     "selector": "professional-skills.yaml role_support contains review-agent",
-    "covered_skill_count": 10,
+    "covered_skill_count": 11,
     "covered_skill_ids": [
       "high-risk-design-review",
       "engineering-artifact-review",
@@ -853,7 +857,8 @@
       "logging-design-gate",
       "delivery-release-gate",
       "ai-code-review-refactor",
-      "change-documentation-gate"
+      "change-documentation-gate",
+      "maintain-project-guidance"
     ]
   },
   "errors": [],
@@ -2579,9 +2584,9 @@
         "failure-diagnosis",
         "observability"
       ],
-      "line_count": 89,
+      "line_count": 79,
       "decision_rule_count": 8,
-      "gotcha_count": 7,
+      "gotcha_count": 4,
       "reference_count": 2,
       "routing_coverage_count": 1,
       "benchmark_coverage_count": 0
@@ -2673,6 +2678,53 @@
       "gotcha_count": 3,
       "reference_count": 1,
       "routing_coverage_count": 9,
+      "benchmark_coverage_count": 0
+    },
+    {
+      "name": "maintain-project-guidance",
+      "kind": "professional",
+      "path": "src/professional-skills/maintain-project-guidance/SKILL.md",
+      "status": "pass",
+      "authoring_score": 100,
+      "required_sections": [
+        "Role",
+        "When To Use",
+        "Do Not Use",
+        "Required Inputs",
+        "Professional Decision Rules",
+        "High-Value Gotchas",
+        "Execution Checklist",
+        "Stop / Escalation Conditions",
+        "Output Contract",
+        "Targeted References"
+      ],
+      "missing_sections": [],
+      "missing_registry_fields": [],
+      "broken_references": [],
+      "unlinked_references": [],
+      "errors": [],
+      "warnings": [],
+      "role_support": [
+        "task-agent",
+        "review-agent"
+      ],
+      "trigger_signals": [
+        "create, migrate or revise project or module agent instructions or local Skills",
+        "review effective agent guidance for quality or stale rules"
+      ],
+      "anti_trigger_signals": [
+        "following guidance during implementation",
+        "documentation examples, CI tests or ordinary coding",
+        "development of the maintenance package itself"
+      ],
+      "layer3_candidates": [
+        "repository-impact-inspection"
+      ],
+      "line_count": 83,
+      "decision_rule_count": 13,
+      "gotcha_count": 1,
+      "reference_count": 4,
+      "routing_coverage_count": 2,
       "benchmark_coverage_count": 0
     },
     {
@@ -2848,7 +2900,7 @@
         "no task-local acceptance standard definition decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 56,
+      "line_count": 58,
       "decision_rule_count": 8,
       "gotcha_count": 5,
       "reference_count": 3,
@@ -2960,7 +3012,7 @@
         "no actor goal precondition journey branch recovery authority or side-effect outcome changes"
       ],
       "layer3_candidates": [],
-      "line_count": 58,
+      "line_count": 56,
       "decision_rule_count": 7,
       "gotcha_count": 4,
       "reference_count": 1,
@@ -3444,7 +3496,7 @@
         "no task-local microservice splitting decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 58,
+      "line_count": 59,
       "decision_rule_count": 8,
       "gotcha_count": 5,
       "reference_count": 3,
@@ -3517,7 +3569,7 @@
         "no task-local architecture tradeoff analysis decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 52,
+      "line_count": 54,
       "decision_rule_count": 7,
       "gotcha_count": 3,
       "reference_count": 3,
@@ -3554,7 +3606,7 @@
         "no task-local extensibility design decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 56,
+      "line_count": 55,
       "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
@@ -3666,7 +3718,7 @@
         "no task-local dto schema design decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 58,
+      "line_count": 60,
       "decision_rule_count": 8,
       "gotcha_count": 2,
       "reference_count": 3,
@@ -4103,7 +4155,7 @@
         "work changes application orchestration storage transport or mapping without changing business rule semantics"
       ],
       "layer3_candidates": [],
-      "line_count": 53,
+      "line_count": 54,
       "decision_rule_count": 7,
       "gotcha_count": 4,
       "reference_count": 3,
@@ -4402,7 +4454,7 @@
         "SQL predicate NULL precision constraint or dialect semantics without a query-plan index or write-cost decision"
       ],
       "layer3_candidates": [],
-      "line_count": 54,
+      "line_count": 57,
       "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
@@ -5130,7 +5182,7 @@
         "no task-local profiling decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 57,
+      "line_count": 55,
       "decision_rule_count": 8,
       "gotcha_count": 4,
       "reference_count": 3,
@@ -5513,9 +5565,9 @@
         "request is to define a control owned transfer schema format or process"
       ],
       "layer3_candidates": [],
-      "line_count": 72,
+      "line_count": 67,
       "decision_rule_count": 8,
-      "gotcha_count": 4,
+      "gotcha_count": 3,
       "reference_count": 1,
       "routing_coverage_count": 0,
       "benchmark_coverage_count": 0
@@ -5550,9 +5602,9 @@
         "an authoritative graph has already been accepted"
       ],
       "layer3_candidates": [],
-      "line_count": 73,
+      "line_count": 62,
       "decision_rule_count": 8,
-      "gotcha_count": 4,
+      "gotcha_count": 3,
       "reference_count": 1,
       "routing_coverage_count": 1,
       "benchmark_coverage_count": 0
@@ -5698,10 +5750,10 @@
         "analysis-agent"
       ],
       "trigger_signals": [
-        "diagnose failures SEV incident response symptoms logs metrics regressions hypotheses root cause and postmortem actions"
+        "A failure has competing explanations or an unverified cause"
       ],
       "anti_trigger_signals": [
-        "no task-local failure diagnosis decision is required"
+        "No causal question remains"
       ],
       "layer3_candidates": [],
       "line_count": 54,
@@ -5749,7 +5801,7 @@
         "a measured bottleneck is open; use profiling"
       ],
       "layer3_candidates": [],
-      "line_count": 62,
+      "line_count": 60,
       "decision_rule_count": 8,
       "gotcha_count": 1,
       "reference_count": 1,
@@ -5829,7 +5881,7 @@
         "a framework or platform changes without changing the programming language or runtime boundary"
       ],
       "layer3_candidates": [],
-      "line_count": 55,
+      "line_count": 56,
       "decision_rule_count": 8,
       "gotcha_count": 4,
       "reference_count": 1,
@@ -6417,7 +6469,7 @@
         "no task-local file storage processing decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 58,
+      "line_count": 57,
       "decision_rule_count": 8,
       "gotcha_count": 4,
       "reference_count": 3,
@@ -6585,9 +6637,9 @@
         "no task-local skill authoring expert decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 87,
+      "line_count": 72,
       "decision_rule_count": 6,
-      "gotcha_count": 5,
+      "gotcha_count": 3,
       "reference_count": 4,
       "routing_coverage_count": 0,
       "benchmark_coverage_count": 0
@@ -6708,8 +6760,8 @@
         "fixture builder seed snapshot golden namespace sensitive-data or asynchronous data cleanup ownership is the unresolved decision"
       ],
       "layer3_candidates": [],
-      "line_count": 58,
-      "decision_rule_count": 8,
+      "line_count": 57,
+      "decision_rule_count": 7,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -6746,8 +6798,8 @@
         "no task-local dependency wiring lifecycle decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 56,
-      "decision_rule_count": 7,
+      "line_count": 57,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
@@ -6814,10 +6866,10 @@
         "analysis-agent"
       ],
       "trigger_signals": [
-        "failure meaning taxonomy retryable terminal timeout cancellation dependency partial degraded boundary translation safe representation cause preservation"
+        "Boundary decisions on error translation, retryability, cancellation or partial outcomes"
       ],
       "anti_trigger_signals": [
-        "no task-local failure contract design decision is required"
+        "Failure meaning stays unchanged"
       ],
       "layer3_candidates": [],
       "line_count": 48,
@@ -7203,9 +7255,9 @@
         "no task-local skill efficacy benchmark decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 61,
+      "line_count": 56,
       "decision_rule_count": 8,
-      "gotcha_count": 6,
+      "gotcha_count": 3,
       "reference_count": 3,
       "routing_coverage_count": 0,
       "benchmark_coverage_count": 0
@@ -7355,7 +7407,7 @@
         "repository entrypoints or existing tests have competing coverage claims"
       ],
       "anti_trigger_signals": [
-        "quality-test-gate has not defined proof strategy and observable acceptance",
+        "neither quality-test-gate nor the owning production task has defined proof strategy and observable acceptance",
         "exact commands and their acceptance and risk coverage are already established"
       ],
       "layer3_candidates": [],
@@ -7439,9 +7491,9 @@
         "context must be packaged or transferred downstream"
       ],
       "layer3_candidates": [],
-      "line_count": 71,
+      "line_count": 67,
       "decision_rule_count": 7,
-      "gotcha_count": 4,
+      "gotcha_count": 3,
       "reference_count": 1,
       "routing_coverage_count": 0,
       "benchmark_coverage_count": 0
@@ -7520,8 +7572,8 @@
         "no task-local git professional usage decision is required"
       ],
       "layer3_candidates": [],
-      "line_count": 60,
-      "decision_rule_count": 7,
+      "line_count": 61,
+      "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 4,
       "routing_coverage_count": 2,
@@ -9096,7 +9148,7 @@
         "release authorization or production mutation"
       ],
       "layer3_candidates": [],
-      "line_count": 63,
+      "line_count": 61,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 5,

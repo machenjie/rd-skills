@@ -8,7 +8,7 @@
   "baseline_comparison": "not-numerically-comparable",
   "evidence_scope": "deterministic-fixtures",
   "content_audit_summary": {
-    "skill_detector_fingerprint": "6d353f97371e720a24f7724c8363f9d30488396675b56eefe92793a5d816c221",
+    "skill_detector_fingerprint": "32b191a5396d34a089cbaf5287a26bce6793d4751746f2092df0422c533717e0",
     "audit_gate_status": {
       "selected_gate": "authoring",
       "authoring": "pass",
@@ -21,33 +21,32 @@
         "message": "semantic fixed detector contract is stale"
       }
     },
-    "content_review_density_candidates": 26,
-    "content_tighten_candidates": 7,
+    "content_review_density_candidates": 1,
+    "content_tighten_candidates": 0,
     "content_blockers": 0,
     "weak_front_loaded_skills": 0,
     "description_recommended_over_budget_count": 14,
     "description_hard_over_budget_count": 0,
     "actionable_duplicate_line_count": 10,
     "review_states": {
-      "KEEP": 41,
-      "KEEP_WITH_ADVISORY": 12,
-      "REVIEW_CONTEXT": 3,
-      "REVIEW_READABILITY": 140,
-      "TIGHTEN_BODY": 7
+      "KEEP": 67,
+      "KEEP_WITH_ADVISORY": 14,
+      "REVIEW_CONTEXT": 1,
+      "REVIEW_READABILITY": 122
     },
     "review_reasons": {
       "actionable_duplicate_content": 15,
       "ai_readability_compound_bullet": 0,
       "ai_readability_hard_fail": 0,
-      "ai_readability_review_as_complex": 147,
-      "ai_readability_tighten": 8,
+      "ai_readability_review_as_complex": 122,
+      "ai_readability_tighten": 1,
       "classification_block": 0,
-      "classification_review_density": 26,
-      "classification_tighten_body": 7,
+      "classification_review_density": 1,
+      "classification_tighten_body": 0,
       "control_boilerplate_risk": 0,
       "description_authoring_advisory": 18,
       "professional_governed_lines_over_80": 0,
-      "professional_projection_pushes_physical_lines_over_80": 2,
+      "professional_projection_pushes_physical_lines_over_80": 1,
       "split_candidate": 0,
       "weak_front_loaded_action": 0
     }
@@ -56,8 +55,8 @@
     "source": "skill-content-audit.json#ai_readability",
     "readiness_scope": "agent-facing-ai-readability",
     "schema_version": 2,
-    "source_fingerprint": "19b839debc1d7c3da2e792a454edf22a11b025d14c2718eb7985ca69ff2075ad",
-    "source_fingerprint_document_count": 1072,
+    "source_fingerprint": "f359d99f0048deb99672683aaec5a7654129bafab5a4ec962e257b66b72dfb95",
+    "source_fingerprint_document_count": 1078,
     "contract": {
       "bullet_decision_max": 1,
       "complex_target_words": 32,
@@ -66,13 +65,13 @@
       "ordinary_target_words": 24,
       "schema_version": 2
     },
-    "documents": 1072,
-    "advisory_documents": 313,
-    "review_as_complex_sentences": 690,
-    "tighten_sentences": 9,
+    "documents": 1078,
+    "advisory_documents": 215,
+    "review_as_complex_sentences": 369,
+    "tighten_sentences": 7,
     "hard_fail_sentences": 0,
     "compound_bullets": 0,
-    "advisory_sentences": 699,
+    "advisory_sentences": 376,
     "blocker_findings": 0,
     "hard_gate_ready": true,
     "by_surface": {
@@ -81,8 +80,8 @@
         "compound_bullets": 0,
         "documents": 4,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 18,
-        "tighten_sentences": 1
+        "review_as_complex_sentences": 20,
+        "tighten_sentences": 5
       },
       "control-reference": {
         "advisory_documents": 3,
@@ -90,7 +89,7 @@
         "documents": 7,
         "hard_fail_sentences": 0,
         "review_as_complex_sentences": 8,
-        "tighten_sentences": 0
+        "tighten_sentences": 1
       },
       "control-skill-body": {
         "advisory_documents": 0,
@@ -109,11 +108,11 @@
         "tighten_sentences": 0
       },
       "domain-extension-body": {
-        "advisory_documents": 1,
+        "advisory_documents": 0,
         "compound_bullets": 0,
         "documents": 20,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 1,
+        "review_as_complex_sentences": 0,
         "tighten_sentences": 0
       },
       "domain-extension-description": {
@@ -125,19 +124,19 @@
         "tighten_sentences": 0
       },
       "domain-reference": {
-        "advisory_documents": 15,
+        "advisory_documents": 12,
         "compound_bullets": 0,
         "documents": 123,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 15,
+        "review_as_complex_sentences": 11,
         "tighten_sentences": 1
       },
       "foundation-capability-body": {
-        "advisory_documents": 82,
+        "advisory_documents": 62,
         "compound_bullets": 0,
         "documents": 157,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 227,
+        "review_as_complex_sentences": 116,
         "tighten_sentences": 0
       },
       "foundation-capability-description": {
@@ -149,33 +148,33 @@
         "tighten_sentences": 0
       },
       "foundation-reference": {
-        "advisory_documents": 165,
+        "advisory_documents": 105,
         "compound_bullets": 0,
         "documents": 412,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 340,
-        "tighten_sentences": 6
+        "review_as_complex_sentences": 169,
+        "tighten_sentences": 0
       },
       "professional-reference": {
-        "advisory_documents": 39,
+        "advisory_documents": 24,
         "compound_bullets": 0,
-        "documents": 118,
+        "documents": 122,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 77,
-        "tighten_sentences": 1
+        "review_as_complex_sentences": 39,
+        "tighten_sentences": 0
       },
       "professional-skill-body": {
-        "advisory_documents": 2,
+        "advisory_documents": 3,
         "compound_bullets": 0,
-        "documents": 26,
+        "documents": 27,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 2,
+        "review_as_complex_sentences": 4,
         "tighten_sentences": 0
       },
       "professional-skill-description": {
         "advisory_documents": 1,
         "compound_bullets": 0,
-        "documents": 26,
+        "documents": 27,
         "hard_fail_sentences": 0,
         "review_as_complex_sentences": 1,
         "tighten_sentences": 0
@@ -190,11 +189,11 @@
     "decision_item_limit": 15,
     "effective_preface_schema_version": 3,
     "strict_ready_basis": "reference-strict-v4",
-    "source_fingerprint": "b39dc421b75692b8658ab740cf60c3ac318fd1357d5aacca51e540d2e313e8ad",
-    "source_fingerprint_document_count": 1050,
-    "indexed_references": 659,
-    "existing_indexed_references": 659,
-    "physical_markdown_references": 660,
+    "source_fingerprint": "77020e58d200ec2882bf3ec2967d5b4ba8946262d786daf519fd5a46ff7a0289",
+    "source_fingerprint_document_count": 1056,
+    "indexed_references": 663,
+    "existing_indexed_references": 663,
+    "physical_markdown_references": 664,
     "missing_indexed_references": 0,
     "non_template_orphan_references": 0,
     "missing_h1_references": 0,
@@ -203,14 +202,14 @@
     "template_assets": 9,
     "template_multiple_h1_references": 0,
     "unindexed_template_assets": 1,
-    "missing_reference_type_prefaces": 637,
-    "missing_load_when_prefaces": 601,
-    "missing_do_not_load_when_prefaces": 601,
-    "effective_reference_types": 659,
-    "effective_load_when": 659,
-    "effective_do_not_load_when": 659,
-    "effective_required_by": 659,
-    "effective_required_output": 659,
+    "missing_reference_type_prefaces": 641,
+    "missing_load_when_prefaces": 605,
+    "missing_do_not_load_when_prefaces": 605,
+    "effective_reference_types": 663,
+    "effective_load_when": 663,
+    "effective_do_not_load_when": 663,
+    "effective_required_by": 663,
+    "effective_required_output": 663,
     "missing_effective_reference_types": 0,
     "missing_effective_load_when": 0,
     "missing_effective_do_not_load_when": 0,
@@ -229,24 +228,24 @@
       "exact_normalized_duplicate_block",
       "templated_block_candidate"
     ],
-    "semantic_raw_candidates": 760,
-    "semantic_detector_downgraded_candidates": 657,
+    "semantic_raw_candidates": 758,
+    "semantic_detector_downgraded_candidates": 658,
     "semantic_untriaged_candidates": 0,
     "semantic_needs_confirmation_candidates": 0,
     "semantic_rewrite_candidates": 0,
-    "semantic_resolved_candidates": 103,
+    "semantic_resolved_candidates": 100,
     "semantic_unresolved_candidates": 0,
     "unconditional_absolute_p0_p1_unresolved_candidates": 0,
     "fixed_number_unresolved_candidates": 0,
     "exact_normalized_duplicate_unresolved_groups": 0,
     "templated_block_unresolved_groups": 0,
     "p2_rewrite_advisory_candidates": 0,
-    "exact_duplicate_occurrences": 3,
-    "exact_duplicate_tokens": 174,
+    "exact_duplicate_occurrences": 0,
+    "exact_duplicate_tokens": 0,
     "templated_block_occurrences": 25,
     "templated_block_tokens": 477,
-    "semantic_disposition_configured": 103,
-    "semantic_disposition_applied": 103,
+    "semantic_disposition_configured": 100,
+    "semantic_disposition_applied": 100,
     "semantic_disposition_errors": 0,
     "structural_strict_ready": true,
     "semantic_triage_complete": true,
@@ -256,13 +255,13 @@
     "source": "skill-content-audit.json#root_content",
     "readiness_scope": "agent-facing-root-content",
     "strict_ready_basis": "root-strict-v5",
-    "source_fingerprint": "7007c6fa342d83e78d48e5b5cac2bd06a2baa4fdd0033747f055b406370119f9",
-    "source_fingerprint_document_count": 412,
-    "agent_facing_root_documents": 412,
+    "source_fingerprint": "e7577bbb62c2ffdb1c63440f5753234efa8461ca29554cd814727270dbb38e34",
+    "source_fingerprint_document_count": 414,
+    "agent_facing_root_documents": 414,
     "foundation_compact_capabilities": 135,
     "foundation_complex_capabilities": 22,
-    "foundation_over_target_words": 32,
-    "foundation_compact_over_target_words": 32,
+    "foundation_over_target_words": 1,
+    "foundation_compact_over_target_words": 1,
     "foundation_complex_over_target_words": 0,
     "foundation_over_hard_words": 0,
     "foundation_compact_over_hard_words": 0,
@@ -274,11 +273,11 @@
     "foundation_long_prose_line": 0,
     "foundation_tutorial_density": 0,
     "foundation_low_decision_density": 0,
-    "content_keep": 170,
-    "content_review_density": 26,
-    "content_tighten_body": 7,
+    "content_keep": 203,
+    "content_review_density": 1,
+    "content_tighten_body": 0,
     "content_blockers": 0,
-    "professional_over_target_words": 1,
+    "professional_over_target_words": 0,
     "professional_over_hard_words": 0,
     "professional_over_target_tokens": 0,
     "professional_over_hard_tokens": 0,
@@ -296,16 +295,16 @@
       "long_root_example_candidate",
       "context_free_organization_policy_candidate"
     ],
-    "semantic_raw_candidates": 43,
+    "semantic_raw_candidates": 41,
     "semantic_untriaged_candidates": 0,
     "semantic_needs_confirmation_candidates": 0,
     "semantic_rewrite_candidates": 0,
-    "semantic_resolved_candidates": 43,
+    "semantic_resolved_candidates": 41,
     "semantic_unresolved_candidates": 0,
     "semantic_p0_p1_unresolved_candidates": 0,
     "semantic_fixed_number_unresolved_candidates": 0,
-    "semantic_disposition_configured": 43,
-    "semantic_disposition_applied": 43,
+    "semantic_disposition_configured": 41,
+    "semantic_disposition_applied": 41,
     "semantic_disposition_errors": 0,
     "structural_strict_ready": true,
     "semantic_triage_complete": true,
@@ -315,7 +314,7 @@
     "schema_version": 10,
     "reference": {
       "scope": "reference-content",
-      "source_fingerprint": "b39dc421b75692b8658ab740cf60c3ac318fd1357d5aacca51e540d2e313e8ad",
+      "source_fingerprint": "77020e58d200ec2882bf3ec2967d5b4ba8946262d786daf519fd5a46ff7a0289",
       "strict_ready_basis": "reference-strict-v4",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -323,7 +322,7 @@
     },
     "root": {
       "scope": "agent-facing-root-content",
-      "source_fingerprint": "7007c6fa342d83e78d48e5b5cac2bd06a2baa4fdd0033747f055b406370119f9",
+      "source_fingerprint": "e7577bbb62c2ffdb1c63440f5753234efa8461ca29554cd814727270dbb38e34",
       "strict_ready_basis": "root-strict-v5",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -343,7 +342,7 @@
         "attestation_status": "panel-majority-stale",
         "attestation_source": "config/professionalism-release-review.yaml#readability_review_attestation",
         "attestation_schema_version": 5,
-        "attestation_config_fingerprint": "98ed45fbfe0b03aa707f174b6d63aa1d9717269ef099d0e28b897687495d74db",
+        "attestation_config_fingerprint": "1c4dffbd8ba702ddea40f154a8019957f32ceab636a7ba3825580d3c36f20952",
         "source_fingerprints": {
           "actionability_detector_contract": null,
           "readability_detector_contract": null,
@@ -352,7 +351,7 @@
         "current_source_fingerprints": {
           "actionability_detector_contract": "22966f0ba1ebcd8146ee238e0c2bc79c03a064efd56dcfff8c7eb89d82f9a105",
           "readability_detector_contract": "f224da76c77a25ed73086603711647c0d728bbab7669870224a7031f3a6cca4f",
-          "readability_target_manifest": "0125e87e5c24dab7cc5520ae064702ad8f094f254e3b4d5f63ff307b65312b8a"
+          "readability_target_manifest": "b92f1393888f6a556f9a170b3d5cf4b9c9e87d45bddd16d0f14cee5089508608"
         },
         "attested_by": null,
         "attested_on": null,
@@ -369,9 +368,9 @@
         "readability_dispositions": [],
         "actionability_dispositions": [],
         "panel_artifact_schema_version": null,
-        "required_density_disposition_count": 33,
+        "required_density_disposition_count": 1,
         "applied_density_disposition_count": 0,
-        "required_readability_disposition_count": 313,
+        "required_readability_disposition_count": 215,
         "applied_readability_disposition_count": 0,
         "required_actionability_disposition_count": 0,
         "applied_actionability_disposition_count": 0,
@@ -394,14 +393,14 @@
         "attestation_status": "panel-majority-stale",
         "attestation_source": "config/professionalism-release-review.yaml#professional_completeness_review_attestation",
         "attestation_schema_version": 5,
-        "attestation_config_fingerprint": "98ed45fbfe0b03aa707f174b6d63aa1d9717269ef099d0e28b897687495d74db",
+        "attestation_config_fingerprint": "1c4dffbd8ba702ddea40f154a8019957f32ceab636a7ba3825580d3c36f20952",
         "source_fingerprints": {},
         "current_source_fingerprints": {},
         "attested_by": null,
         "attested_on": null,
         "evidence": [],
         "limitations": [
-          "A canonical compact attestation is current only when strict target-local validation accepts all 203 non-Control Skill packages with zero professional corrections or unresolved professional disagreements.",
+          "A canonical compact attestation is current only when strict target-local validation accepts all 204 non-Control Skill packages with zero professional corrections or unresolved professional disagreements.",
           "Reviewer declarations are static. They do not prove identity, qualifications, or experience.",
           "Static panel evidence does not prove real-host Profile startup, wall-clock performance, provider behavior, production accuracy, or installed user experience.",
           "Canonical byte proxies do not prove actual token use, reviewer effort, or latency.",
@@ -436,7 +435,7 @@
         },
         "review_cost_current": false,
         "review_cost": null,
-        "required_target_count": 203,
+        "required_target_count": 204,
         "fresh_target_count": 0,
         "carried_forward_target_count": 0,
         "applied_target_count": 0,
@@ -468,7 +467,7 @@
     "required_skill_count": 10,
     "pass_count": 10,
     "fail_count": 0,
-    "not_required_count": 194,
+    "not_required_count": 195,
     "failing_skills": [],
     "status": "pass"
   },
@@ -484,32 +483,32 @@
     "status": "pass",
     "unchanged": {
       "fresh_target_count": 0,
-      "carried_forward_target_count": 203,
+      "carried_forward_target_count": 204,
       "input_ratio_ppm": 0
     },
     "routing_neutral_isolated_material_binding_sensitivity": {
-      "case_count": 203,
-      "full_rereview_deduplicated_capsule_input_bytes_proxy": 134305551,
+      "case_count": 204,
+      "full_rereview_deduplicated_capsule_input_bytes_proxy": 135447795,
       "fresh_target_count": {
-        "min": 3,
-        "sum": 2713,
-        "mean_milli": 13364,
-        "p95": 27,
+        "min": 2,
+        "sum": 2721,
+        "mean_milli": 13338,
+        "p95": 28,
         "max": 50
       },
       "input_ratio_ppm": {
-        "min": 36680,
-        "sum": 25349734,
-        "mean": 124875,
-        "p95": 213528,
-        "max": 332018
+        "min": 27952,
+        "sum": 25225912,
+        "mean": 123656,
+        "p95": 213055,
+        "max": 329882
       },
       "named_isolated_case": {
         "skill_id": "acceptance-criteria-builder",
         "fresh_target_count": 4,
-        "carried_forward_target_count": 199,
-        "canonical_capsule_input_bytes_proxy": 6753189,
-        "input_ratio_ppm": 50282
+        "carried_forward_target_count": 200,
+        "canonical_capsule_input_bytes_proxy": 6770016,
+        "input_ratio_ppm": 49982
       }
     },
     "representative_routing_adjacency_mutation": {
@@ -517,14 +516,14 @@
       "fresh_target_ids": [
         "acceptance-criteria-builder"
       ],
-      "carried_forward_target_count": 202,
+      "carried_forward_target_count": 203,
       "reason_codes": [
         "review-unit-binding-changed"
       ],
       "cost_threshold_applied": false
     },
     "review_contract_change": {
-      "fresh_target_count": 203,
+      "fresh_target_count": 204,
       "carried_forward_target_count": 0,
       "input_ratio_ppm": 1000000
     },
@@ -564,7 +563,7 @@
     {
       "category": "professional-completeness-review-release-gate",
       "target": "config/professionalism-release-review.yaml#professional_completeness_review_attestation",
-      "message": "formal release requires a checked-in schema-3 Professional Completeness round with exact package carry-forward, current review contract, plan, bindings, provenance, chain head, and review-cost evidence; every fresh Skill needs two qualified domain reviewers and one architecture reviewer, and all 203 effective packages need source evidence, no required corrections, and no unresolved domain-critical disagreement; status=panel-majority-stale; applied_target_count=0; evidence_contract_satisfied=False; correction_count=None; unresolved_professional_disagreement_count=None; professional_review_cost_fixture_status=pass",
+      "message": "formal release requires a checked-in schema-3 Professional Completeness round with exact package carry-forward, current review contract, plan, bindings, provenance, chain head, and review-cost evidence; every fresh Skill needs two qualified domain reviewers and one architecture reviewer, and all 204 effective packages need source evidence, no required corrections, and no unresolved domain-critical disagreement; status=panel-majority-stale; applied_target_count=0; evidence_contract_satisfied=False; correction_count=None; unresolved_professional_disagreement_count=None; professional_review_cost_fixture_status=pass",
       "severity": "error"
     }
   ],
@@ -572,31 +571,31 @@
     {
       "category": "content-efficiency-advisory",
       "target": "skill-content-audit.json",
-      "message": "actionable_duplicate_line_count=10, content_review_density_candidates=26, content_tighten_candidates=7, description_recommended_over_budget_count=14",
+      "message": "actionable_duplicate_line_count=10, content_review_density_candidates=1, description_recommended_over_budget_count=14",
       "severity": "warning"
     },
     {
       "category": "skill-review-state-advisory",
       "target": "skill-content-audit.json",
-      "message": "KEEP_WITH_ADVISORY=12, REVIEW_CONTEXT=3, REVIEW_READABILITY=140, TIGHTEN_BODY=7",
+      "message": "KEEP_WITH_ADVISORY=14, REVIEW_CONTEXT=1, REVIEW_READABILITY=122",
       "severity": "warning"
     },
     {
       "category": "root-content-efficiency-advisory",
       "target": "skill-content-audit.json#root_content",
-      "message": "foundation_over_target_words=32, professional_over_target_words=1, content_review_density=26, content_tighten_body=7",
+      "message": "foundation_over_target_words=1, content_review_density=1",
       "severity": "warning"
     },
     {
       "category": "ai-readability-advisory",
       "target": "skill-content-audit.json#ai_readability",
-      "message": "advisory_documents=313; review_as_complex_sentences=690; tighten_sentences=9",
+      "message": "advisory_documents=215; review_as_complex_sentences=369; tighten_sentences=7",
       "severity": "warning"
     }
   ],
   "summary": {
-    "skills_checked": 204,
-    "professional_skills_checked": 26,
+    "skills_checked": 205,
+    "professional_skills_checked": 27,
     "benchmark_cases_checked": 46,
     "benchmark_comparisons_passed": 46,
     "promoted_samples_checked": 2,
