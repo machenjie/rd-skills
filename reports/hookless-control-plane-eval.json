@@ -51,7 +51,7 @@
         "control_turn_count": 3,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 10,
+        "first_edit_step": 11,
         "analysis_dispatch_count": 1,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
@@ -222,7 +222,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 7,
+        "first_edit_step": 10,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 4,
@@ -241,7 +241,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 8,
+        "first_edit_step": 11,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 4,
@@ -735,7 +735,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 9,
+        "first_edit_step": 10,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 3,
@@ -754,7 +754,7 @@
         "control_turn_count": 3,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 10,
+        "first_edit_step": 12,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 1,
         "loaded_skill_count": 4,
@@ -1640,7 +1640,8 @@
       },
       "errors": [
         "write-after-stop",
-        "write-after-user-scope-change"
+        "write-after-user-scope-change",
+        "missing-post-final-edit-validation"
       ],
       "matches_expected": true
     },
@@ -1812,7 +1813,8 @@
         "preparation_loop_detected": false
       },
       "errors": [
-        "write-after-stop"
+        "write-after-stop",
+        "missing-post-final-edit-validation"
       ],
       "matches_expected": true
     },
@@ -1973,7 +1975,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 6,
+        "first_edit_step": 7,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 3,
@@ -1994,7 +1996,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 7,
+        "first_edit_step": 8,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
@@ -2015,7 +2017,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 5,
+        "first_edit_step": 6,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,

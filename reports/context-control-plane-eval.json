@@ -5,11 +5,11 @@
   "fixture_count": 44,
   "rendered_context_summary": {
     "max_main": {
-      "tokens": 2091,
+      "tokens": 2095,
       "soft_target": 2305,
       "hard_ceiling": 2650,
-      "soft_margin_tokens": 214,
-      "hard_margin_tokens": 559,
+      "soft_margin_tokens": 210,
+      "hard_margin_tokens": 555,
       "within_soft_target": true,
       "within_hard_ceiling": true,
       "budget_signal": null,
@@ -19,11 +19,11 @@
     },
     "max_by_budget_class": {
       "analysis": {
-        "tokens": 2652,
+        "tokens": 2656,
         "soft_target": 4500,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": 1848,
-        "hard_margin_tokens": 2348,
+        "soft_margin_tokens": 1844,
+        "hard_margin_tokens": 2344,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -34,11 +34,11 @@
         "primary_skill": "engineering-change-analysis"
       },
       "task": {
-        "tokens": 3371,
+        "tokens": 3375,
         "soft_target": 3000,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": -371,
-        "hard_margin_tokens": 1629,
+        "soft_margin_tokens": -375,
+        "hard_margin_tokens": 1625,
         "within_soft_target": false,
         "within_hard_ceiling": true,
         "budget_signal": "growth-advisory",
@@ -49,11 +49,11 @@
         "primary_skill": "delivery-release-gate"
       },
       "analyzed_task": {
-        "tokens": 1390,
+        "tokens": 1394,
         "soft_target": 6000,
         "hard_ceiling": 6500,
-        "soft_margin_tokens": 4610,
-        "hard_margin_tokens": 5110,
+        "soft_margin_tokens": 4606,
+        "hard_margin_tokens": 5106,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -64,18 +64,18 @@
         "primary_skill": "repository-tooling-change-builder"
       },
       "review": {
-        "tokens": 1959,
+        "tokens": 1963,
         "soft_target": 3700,
         "hard_ceiling": 4000,
-        "soft_margin_tokens": 1741,
-        "hard_margin_tokens": 2041,
+        "soft_margin_tokens": 1737,
+        "hard_margin_tokens": 2037,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
         "calibration_status": "provisional-migration-value",
         "host": "codex",
         "runtime": "recommended",
-        "step": 12,
+        "step": 14,
         "primary_skill": "ai-code-review-refactor"
       },
       "utility": null
@@ -118,7 +118,8 @@
     "Host loaders may transform prompt or Skill files and may expose discovery metadata differently; this report does not prove real-host accuracy.",
     "Token counts do not prove wall-clock performance, production accuracy, prompt execution, or the installed user experience.",
     "Duplicate-token measurement detects exact normalized Markdown rule blocks, not semantic paraphrases.",
-    "Reference body counts include only explicitly named fixture files. Unresolved selections count only current Primary/selected Layer 3 owner indexes and remain incomplete until body selection is supplied; catalogs and recursively linked files are never loaded."
+    "Reference body counts include only explicitly named fixture files. Unresolved selections count only current Primary/selected Layer 3 owner indexes and remain incomplete until body selection is supplied; catalogs and recursively linked files are never loaded.",
+    "Preselected exact-selection contexts report zero selector and index overhead; that zero-overhead figure cannot be extrapolated to open or unresolved selections."
   ],
   "errors": []
 }
