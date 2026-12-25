@@ -524,7 +524,12 @@ class RenderedContextBudgetTests(unittest.TestCase):
         steps.append(missing)
         absent = copy.deepcopy(missing)
         absent.pop("layer3_skills")
-        steps.extend([absent, dict(original, layer3_skills=None, layer3_references=[],
+        # Exact layer3_references=[] while layer3_skills is unresolved is a selection conflict.
+        with self.assertRaises(EVAL.FixtureCapsuleError):
+            EVAL.validate_and_render_fixture_capsule(
+                dict(original, layer3_skills=None, layer3_references=[], professional_references=named[0])
+            )
+        steps.extend([absent, dict(original, layer3_skills=None, layer3_references=None,
                                    professional_references=named[0]),
                       dict(missing, layer3_skills=[])])
         case['steps'] = steps
