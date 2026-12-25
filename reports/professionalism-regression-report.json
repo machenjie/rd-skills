@@ -8,7 +8,7 @@
   "baseline_comparison": "not-numerically-comparable",
   "evidence_scope": "deterministic-fixtures",
   "content_audit_summary": {
-    "skill_detector_fingerprint": "08a69c605f4781f83527ea0e77e0ed93877b358e6763145ec7ddfa45939d2f6b",
+    "skill_detector_fingerprint": "06047dc1d94f7c421c8351b28522543c22d89c2d5023ac9b2a6ded78fe29ed83",
     "audit_gate_status": {
       "selected_gate": "authoring",
       "authoring": "pass",
@@ -55,7 +55,7 @@
     "source": "skill-content-audit.json#ai_readability",
     "readiness_scope": "agent-facing-ai-readability",
     "schema_version": 2,
-    "source_fingerprint": "22ccab0e8b04470167bb3ceac260c03f2caac0e1722c91ac3797061765f27f75",
+    "source_fingerprint": "d0eceedfe169408d5b454cee547404cc9f0501b43eac694de1e18edd8e7039a9",
     "source_fingerprint_document_count": 1078,
     "contract": {
       "bullet_decision_max": 1,
@@ -67,11 +67,11 @@
     },
     "documents": 1078,
     "advisory_documents": 215,
-    "review_as_complex_sentences": 369,
+    "review_as_complex_sentences": 365,
     "tighten_sentences": 7,
     "hard_fail_sentences": 0,
     "compound_bullets": 0,
-    "advisory_sentences": 376,
+    "advisory_sentences": 372,
     "blocker_findings": 0,
     "hard_gate_ready": true,
     "by_surface": {
@@ -88,7 +88,7 @@
         "compound_bullets": 0,
         "documents": 7,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 8,
+        "review_as_complex_sentences": 4,
         "tighten_sentences": 1
       },
       "control-skill-body": {
@@ -189,7 +189,7 @@
     "decision_item_limit": 15,
     "effective_preface_schema_version": 3,
     "strict_ready_basis": "reference-strict-v4",
-    "source_fingerprint": "1922f52b76956cf1b2bc823af66dd699d7be4c9e0fa4aee3edbed9ebdb701634",
+    "source_fingerprint": "a51f8d357b113e4f209662661e052431de4d6e17a3bf89fc6b1b5896872ee108",
     "source_fingerprint_document_count": 1056,
     "indexed_references": 663,
     "existing_indexed_references": 663,
@@ -255,7 +255,7 @@
     "source": "skill-content-audit.json#root_content",
     "readiness_scope": "agent-facing-root-content",
     "strict_ready_basis": "root-strict-v5",
-    "source_fingerprint": "660b1d291a27f13c4a4d23a7fdf8e4419b32a7f57667e3404b5b1757ebbce85f",
+    "source_fingerprint": "88525c955a07cc1cd6b144a578747d771d1fa71ede73e39adfcc62841579615c",
     "source_fingerprint_document_count": 414,
     "agent_facing_root_documents": 414,
     "foundation_compact_capabilities": 135,
@@ -314,7 +314,7 @@
     "schema_version": 10,
     "reference": {
       "scope": "reference-content",
-      "source_fingerprint": "1922f52b76956cf1b2bc823af66dd699d7be4c9e0fa4aee3edbed9ebdb701634",
+      "source_fingerprint": "a51f8d357b113e4f209662661e052431de4d6e17a3bf89fc6b1b5896872ee108",
       "strict_ready_basis": "reference-strict-v4",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -322,7 +322,7 @@
     },
     "root": {
       "scope": "agent-facing-root-content",
-      "source_fingerprint": "660b1d291a27f13c4a4d23a7fdf8e4419b32a7f57667e3404b5b1757ebbce85f",
+      "source_fingerprint": "88525c955a07cc1cd6b144a578747d771d1fa71ede73e39adfcc62841579615c",
       "strict_ready_basis": "root-strict-v5",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -351,7 +351,7 @@
         "current_source_fingerprints": {
           "actionability_detector_contract": "22966f0ba1ebcd8146ee238e0c2bc79c03a064efd56dcfff8c7eb89d82f9a105",
           "readability_detector_contract": "f224da76c77a25ed73086603711647c0d728bbab7669870224a7031f3a6cca4f",
-          "readability_target_manifest": "e489a4c091eb2ef1d1de22abd03714890a80e5b5d0654281187a605756698856"
+          "readability_target_manifest": "3be45d6e8df7aadfa8f2bdefef84b8ccf5791178378edea24df1214d6a432ad8"
         },
         "attested_by": null,
         "attested_on": null,
@@ -589,7 +589,7 @@
     {
       "category": "ai-readability-advisory",
       "target": "skill-content-audit.json#ai_readability",
-      "message": "advisory_documents=215; review_as_complex_sentences=369; tighten_sentences=7",
+      "message": "advisory_documents=215; review_as_complex_sentences=365; tighten_sentences=7",
       "severity": "warning"
     }
   ],
