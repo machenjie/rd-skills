@@ -12259,6 +12259,12 @@ def layer3_selector_runtime_projection(
                         "runtime selector signals must contain concrete "
                         "positive and nearest-negative evidence"
                     )
+                item_groups = (
+                    [list(dict.fromkeys([*item_positive, *selector_signals]))]
+                    if selectable == ["consumer-impact-analysis", "failure-contract-design"]
+                    and selector_signals == ["external-integration"]
+                    else [item_positive]
+                )
                 selectors.append(
                     {
                         "selector_id": (
@@ -12268,7 +12274,7 @@ def layer3_selector_runtime_projection(
                         ),
                         "selector_kind": "foundation",
                         "selectable_layer3": [item],
-                        "positive_signal_groups": [item_positive],
+                        "positive_signal_groups": item_groups,
                         "nearest_negative_signals": item_negative,
                     }
                 )
@@ -12368,18 +12374,6 @@ def layer3_selector_runtime_projection(
             if not filtered:
                 filtered = list(positive)
             groups = [[signal] for signal in filtered]
-        # The external integration route supports either member independently.
-        # An unchanged error contract must not veto a changed payload consumer.
-        if selectable == ["consumer-impact-analysis", "failure-contract-design"]:
-            for item in selectable:
-                selectors.append({
-                    "selector_id": f"{record['selector_id']}:{item}",
-                    "selector_kind": "foundation",
-                    "selectable_layer3": [item],
-                    "positive_signal_groups": groups,
-                    "nearest_negative_signals": list(signal_authority[item]["nearest_negative_signals"]),
-                })
-            continue
         selectors.append(
             {
                 "selector_id": record["selector_id"],

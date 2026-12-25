@@ -964,8 +964,8 @@ class SelectorJitDomainParityTests(unittest.TestCase):
                 "consumer impact analysis API SDK schema event public export generated client mobile web backend consumer compatibility migration deprecation telemetry rollout rollback unknown consumer risk",
                 "no task-local consumer impact analysis decision is required",
                 "failure-contract-design",
-                "failure meaning taxonomy retryable terminal timeout cancellation dependency partial degraded boundary translation safe representation cause preservation",
-                "no task-local failure contract design decision is required",
+                "Boundary decisions on error translation, retryability, cancellation or partial outcomes",
+                "Failure meaning stays unchanged",
                 "design-system-rules",
             ),
             (
@@ -1137,8 +1137,8 @@ class SelectorJitDomainParityTests(unittest.TestCase):
         f_reg_neg = "no accepted defect incident review finding or equivalent recurrence mechanism exists"
         f_cons = "consumer impact analysis API SDK schema event public export generated client mobile web backend consumer compatibility migration deprecation telemetry rollout rollback unknown consumer risk"
         f_cons_neg = "no task-local consumer impact analysis decision is required"
-        f_fail = "failure meaning taxonomy retryable terminal timeout cancellation dependency partial degraded boundary translation safe representation cause preservation"
-        f_fail_neg = "no task-local failure contract design decision is required"
+        f_fail = "Boundary decisions on error translation, retryability, cancellation or partial outcomes"
+        f_fail_neg = "Failure meaning stays unchanged"
 
         # (case_id, independent_facts, neg_control_facts, expected_rule_selected, expected_open_candidates, neg_expected_rule_selected)
         audited_15_cases = (
@@ -1360,7 +1360,7 @@ class SelectorJitDomainParityTests(unittest.TestCase):
             VALIDATION.layer3_selector_normalized_control_projections(authority)
         )
         # Preserve inventory counts
-        self.assertEqual(26, len(PROFESSIONAL["professional_skills"]))
+        self.assertEqual(27, len(PROFESSIONAL["professional_skills"]))
         self.assertEqual(157, len(FOUNDATION["foundation_skills"]))
         self.assertEqual(20, len(DOMAIN["domain_skills"]))
         self.assertEqual(80, len(authority["selectors"]))
@@ -1369,7 +1369,7 @@ class SelectorJitDomainParityTests(unittest.TestCase):
             len({x for r in authority["selectors"] for x in r["selectable_layer3"]}),
         )
         self.assertEqual(
-            446, sum(len(r["owner_bindings"]) for r in authority["selectors"])
+            465, sum(len(r["owner_bindings"]) for r in authority["selectors"])
         )
 
         # Audit all 40 legal (professional, profile) start combinations
@@ -1422,7 +1422,7 @@ class SelectorJitDomainParityTests(unittest.TestCase):
                     self.assertEqual(set(proj["authorized_layer3"]), covered | addl)
                     open_candidates_by_combo[(pname, role)] = addl
                     rule_covered_by_combo[(pname, role)] = covered
-        self.assertEqual(40, len(combos))
+        self.assertEqual(42, len(combos))
 
         # High-risk start combinations: verify authorized open candidates stay
         # reachable without forcing hard rules, and key ruled skills stay ruled.
@@ -1808,10 +1808,7 @@ class SelectorJitDomainParityTests(unittest.TestCase):
                 selection_owner="main-control-agent",
                 exact_layer3=None,
             )
-            fd_fact = (
-                "diagnose failures SEV incident response symptoms logs metrics "
-                "regressions hypotheses root cause and postmortem actions"
-            )
+            fd_fact = "A failure has competing explanations or an unverified cause"
             small = VALIDATION.layer3_selector_runtime_selection_receipt(
                 eca_proj, evidence_signals=[fd_fact], build_identity=build
             )
