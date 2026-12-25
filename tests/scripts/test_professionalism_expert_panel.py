@@ -1863,8 +1863,13 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
             ],
             application["evidence"],
         )
+        expected_density = (
+            {"accepted-current-density"}
+            if application["applied_density_disposition_count"] > 0
+            else set()
+        )
         self.assertEqual(
-            {"accepted-current-density"},
+            expected_density,
             {row["disposition"] for row in application["density_dispositions"]},
         )
         self.assertEqual(

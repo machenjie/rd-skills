@@ -10,7 +10,7 @@ Use this reference when a contract change needs proof stronger than a local code
 - **Deprecation or deletion:** prove telemetry/caller search, sunset date, replacement path, owner acknowledgement, cleanup issue, and validated recovery or the explicitly accepted irreversible result after deletion.
 
 ## Evidence Rules
-- For executable or report-backed contract claims, record the validator, artifact, status, freshness, and exact claim; for manual review or owner evidence, record the procedure, result, scope, and proof limits.
+- For executable or report-backed contract claims, record the validator, artifact, status, freshness, and exact claim. Manual review or owner evidence records the procedure, result, scope, and proof limits.
 - Every evidence item also states what it does not prove: unknown consumers, mobile/client lag, production data skew, version skew during rollout, or rollback under live traffic.
 - Prefer existing OpenAPI/Protobuf/GraphQL generators, contract tests, migration validators, and repository consumer searches before adding new support machinery.
-- Do not close a breaking change on schema diff alone; pair it with consumer readiness, versioning or EMC plan, and evidence for the accepted recovery or irreversible outcome.
+- Do not close a breaking change on schema diff alone. Closure also includes consumer readiness, versioning or EMC plan, and evidence for the accepted recovery or irreversible outcome.

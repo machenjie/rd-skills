@@ -37,7 +37,7 @@ Use this map when ownership, conventions or source freshness could change the de
 2. Graph/test edges feed `targeted-validation-selection` and `quality-test-gate`.
 3. Generated artifact edges feed source-vs-dist and build/install validation.
 4. Locate unknown local owners with bounded current-source read/search; stale graph evidence does not prevent this fallback.
-5. Stop discovery when current source establishes the source of truth, candidate owner, and change surface; remaining impact, placement, and implementation decisions belong to their existing owners.
+5. Stop discovery when current source establishes the source of truth, candidate owner, and change surface. Remaining impact, placement, and implementation decisions belong to their existing owners.
 6. Deepen analysis only for a concrete unresolved question that can change implementation, such as competing owners or a contradicted shared invariant.
 7. Keep small locator corrections and directly resolvable questions within implementation.
 8. Task and Review consume their assigned expertise without rerouting or loading a catalog.

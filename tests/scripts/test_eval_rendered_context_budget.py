@@ -103,7 +103,7 @@ def _build_runtime_subject(subject: Path) -> None:
         AGENT_SKILL_ROOTS=tuple(rebased(path) for path in BUILD.AGENT_SKILL_ROOTS),
     ):
         result = BUILD.build_profile(BUILD.RUNTIME_PROFILE)
-    if result["top_level_count"] != 27 or {p.stem for p in (subject / "dist/universal/skills/recommended/engineering-control-plane/references").glob("*-agent.md")} != {"main-control-agent"}:
+    if result["top_level_count"] != 28 or {p.stem for p in (subject / "dist/universal/skills/recommended/engineering-control-plane/references").glob("*-agent.md")} != {"main-control-agent"}:
         raise AssertionError(f"temporary Runtime build is incomplete: {result}")
 
 
@@ -522,6 +522,11 @@ class RenderedContextBudgetTests(unittest.TestCase):
         missing = copy.deepcopy(original)
         missing.pop('professional_references'); missing.pop('layer3_references')
         steps.append(missing)
+        absent = copy.deepcopy(missing)
+        absent.pop("layer3_skills")
+        steps.extend([absent, dict(original, layer3_skills=None, layer3_references=[],
+                                   professional_references=named[0]),
+                      dict(missing, layer3_skills=[])])
         case['steps'] = steps
         with tempfile.TemporaryDirectory() as temporary:
             fixture = Path(temporary) / 'references.json'
@@ -541,14 +546,14 @@ class RenderedContextBudgetTests(unittest.TestCase):
             l3_refs = step.get('layer3_references')
             by_owner = step.get('layer3_references_by_owner')
             if by_owner is not None:
-                for owner in step['layer3_skills']:
+                for owner in step.get('layer3_skills') or []:
                     if owner not in by_owner or by_owner[owner] is None:
                         expected_owners.append(owner)
             elif l3_refs is None:
-                expected_owners.extend(step['layer3_skills'])
+                expected_owners.extend(step.get('layer3_skills') or [])
             elif l3_refs:
                 covered = {Path(p).parts[2] for p in l3_refs}
-                expected_owners.extend(owner for owner in step['layer3_skills'] if owner not in covered)
+                expected_owners.extend(owner for owner in (step.get('layer3_skills') or []) if owner not in covered)
             components = [catalog[component_id] for component_id in measurement['component_ids']]
             indexes = [item for item in components if item['kind'] == 'reference_index']
             self.assertEqual(expected_owners, measurement['unresolved_reference_owners'])
@@ -556,10 +561,19 @@ class RenderedContextBudgetTests(unittest.TestCase):
             self.assertTrue(all(item['tokens'] > 0 for item in indexes))
             self.assertEqual(step.get('professional_references'), measurement['professional_references'])
             self.assertEqual(step.get('layer3_references'), measurement['layer3_references'])
-            self.assertEqual(not expected_owners, measurement['reference_selection_complete'])
+            unresolved = step.get('layer3_skills') is None
+            selectors = [item for item in components if item['kind'] == 'layer3_selector']
+            self.assertEqual(step.get('layer3_skills'), measurement['layer3_skills'])
+            self.assertEqual(int(unresolved), len(selectors))
+            if unresolved:
+                self.assertGreater(selectors[0]['tokens'], 0)
+                self.assertTrue(selectors[0]['path'].endswith('/references/runtime/selector.json'))
+                self.assertNotIn("Layer 3 exact: []", validate_and_render_fixture_capsule(step))
+            self.assertEqual(not unresolved and not expected_owners, measurement['reference_selection_complete'])
             self._assert_reference_bodies(step, components)
         self.assertEqual('fail', report['status'])
         self.assertTrue(any('Reference body selection remains unresolved' in error for error in report['errors']))
+        self.assertTrue(any('Layer 3 selection remains unresolved' in error for error in report['errors']))
 
     def test_worker_context_preserves_assigned_knowledge_and_consumption_rules(self) -> None:
         captures = []
@@ -6934,7 +6948,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 self.assertEqual(sum(c["tokens"] for c in comps), m["sum_component_tokens"])
                 self.assertGreater(m["total_tokens"], 0)
             handoff_ml = EVAL.validate_and_render_fixture_capsule(missing_layer)
-            self.assertIn("Layer 3 unresolved: use selector", handoff_ml)
+            self.assertIn("Layer 3 unresolved: read", handoff_ml)
 
             # 2. Partial settled (baseline shape leaving uncovered_pair unresolved) ->
             #    uncovered owners MUST appear in unresolved_reference_owners, load owner indexes,

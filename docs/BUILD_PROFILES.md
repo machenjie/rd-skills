@@ -3,20 +3,20 @@
 rd-skills has one Runtime build. This filename is retained for link
 compatibility; it does not define a selectable Profile dimension.
 
-The source inventory is 1 Control, 26 Professional, 157 Foundation, and 20
-Domain Skills: 204 total and 203 non-Control. The Runtime exposes 27 top-level
-Skills: 1 Control and 26 Professional. Foundation and Domain Skills never enter
+The source inventory is 1 Control, 27 Professional, 157 Foundation, and 20
+Domain Skills: 205 total and 204 non-Control. The Runtime exposes 28 top-level
+Skills: 1 Control and 27 Professional. Foundation and Domain Skills never enter
 Host top-level discovery.
 
 | Runtime surface | Count | Delivery |
 | --- | ---: | --- |
 | Control | 1 | top-level Skill |
-| Professional | 26 | top-level Skill and Primary Route owner |
+| Professional | 27 | top-level Skill and Primary Route owner |
 | Product Foundation | 148 | capability modifiers compiled behind Professional selectors |
 | Domain | 20 | `modifier-only` Layer 3 items compiled behind Professional selectors |
 | Authoring/internal Foundation | 9 | source and routing-validation inventory only |
 
-The resulting Runtime delivery is 27/168/9
+The resulting Runtime delivery is 28/168/9
 top-level/targeted/routing-only entries. The source Layer 3 catalog contains
 177 entries. Nothing is deleted to reduce Host-visible Skill count: all 157
 Foundation and 20 Domain sources remain governed and validated.
@@ -69,7 +69,7 @@ Reference is opened only by its explicit logical path. Compiled references do
 not change top-level Skill counts, and generated indexes are validation aids,
 not catalogs to preload.
 
-The Reference inventory contains 659 registry-indexed Markdown files and 660
+The Reference inventory contains 663 registry-indexed Markdown files and 664
 physical Markdown files. Exactly 1 physical Reference is unindexed: the
 Foundation authoring template Reference.
 
@@ -97,15 +97,15 @@ rollback remain delivery-gate decisions.
 
 ## Role Prompts And Skills CLI Distribution
 
-The four source templates in `src/control-prompts/` produce 41 role prompt
-files across the 27 published packages. The control Skill contains only
+The four source templates in `src/control-prompts/` produce 43 role prompt
+files across the 28 published packages. The control Skill contains only
 `references/main-control-agent.md` as a role prompt, alongside the global
 router and other coordination resources. Main sends the role and the
 target Professional SKILL.md. The worker loads the matching local prompt.
 
 The build selects worker prompts from `role_support` in
-`src/registry/professional-skills.yaml`. The 26 Professional packages include
-40 worker templates in total, comprising 15 Analysis, 15 Task, and 10 Review
+`src/registry/professional-skills.yaml`. The 27 Professional packages include
+42 worker templates in total, comprising 15 Analysis, 16 Task, and 11 Review
 copies. They live in each package's own `references/` directory. These
 files require no host-specific registration.
 Tools, delegation, and isolation depend on the host.
@@ -113,7 +113,7 @@ See [Subagent model](SUBAGENT_MODEL.md).
 
 The top-level `skills/` directory is the tracked distribution for
 `npx skills add machenjie/rd-skills`. Generate the standard build first,
-then synchronize only the 27 Skill directories from
+then synchronize only the 28 Skill directories from
 `dist/universal/skills/recommended/`. Each package includes its own `SKILL.md`
 and supporting files. Never populate this directory from `src/`.
 
@@ -125,7 +125,7 @@ npx skills add . --list
 ```
 
 Keep the generated changes with their source edits. The CLI listing should
-show one Control and 26 Professional Skills. A source template, Foundation,
+show one Control and 27 Professional Skills. A source template, Foundation,
 or Domain name in that list indicates a discovery regression.
 
 ## Growth Rule

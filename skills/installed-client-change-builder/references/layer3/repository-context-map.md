@@ -4,29 +4,29 @@
 
 ## Decision Boundary
 
-Discover the minimum pre-plan repository context that identifies source of truth, candidate owner, change surface, conventions, generated boundaries, and remaining unknowns. Bounded impact proof remains outside this phase.
+Discover minimum pre-plan context: source of truth, candidate owner, change surface, conventions, generated boundaries, and unknowns. Impact proof stays out of scope.
 
 ## High-Value Rules
 
-- Follow applicable project rules into the affected system, module, component and task. Verify ownership through current build targets, deployment and behavior.
-- Resolve each module's implementation language, version, platform and conventions separately. A directory, extension or sibling module cannot establish them.
-- Preserve source identity and freshness for reused facts. Recheck critical inputs and refresh affected decisions when contents, environment or consumers change.
-- Use bounded searches and direct reads until enough evidence supports the decision. A supplied exact path, symbol or owner prioritizes the first read but cannot establish ownership.
-- For a stale graph, missing edge or graph/source mismatch, refresh the graph or explicitly fall back to direct source inspection.
-- End discovery when current source confirms the relevant owning or change role. Once a candidate owner and change surface are known, hand consumer, test, contract, configuration, documentation, and generated-impact proof to `repository-impact-inspection`.
-- Mark unknown ownership or uninspected boundaries as `FACT`, `INFERENCE`, `ASSUMPTION`, or `OPEN QUESTION` with a next investigation owner; unknown is not safe.
-- Separate authoring sources from generated and installed artifacts. Do not treat the context map as completion evidence.
+- Follow applicable project rules for the affected module; verify ownership via build targets, deployment, and live behavior.
+- Resolve each module's language, version, platform, and conventions separately rather than inferring from sibling modules.
+- Preserve source identity and freshness for reused facts; recheck critical inputs when files, environment, or consumers change.
+- Use bounded searches and direct reads until evidence confirms ownership; supplied paths prioritize reads but prove nothing alone.
+- Refresh stale graphs or fall back explicitly to direct source reads when edges are missing or contradict source.
+- Stop discovery once source confirms candidate owner and change surface, handing impact proof to `repository-impact-inspection`.
+- Label unverified boundaries as `FACT`, `INFERENCE`, `ASSUMPTION`, or `OPEN QUESTION` with a next investigation owner.
+- Separate authoring sources from generated and installed artifacts by tracing the actual generator and build authority.
 
 ## Anti-Patterns
 
-- Treating generated outputs as authoritative simply because they are affected.
-- Copying local practice before resolving conflicts with live contracts. Old summaries can locate evidence but cannot settle those conflicts.
+- Treating generated outputs as authoritative merely because they are affected, or treating this map as completion proof.
+- Copying local practice before resolving live contract conflicts; old summaries locate files but cannot settle conflicts.
 
 ## Stop Conditions
 
-- Return through Main to `architecture-impact-reviewer` only when the authoring source, generator, generation authority, or module dependency remains unknown after a bounded generated-artifact trace, or current source reveals a material contradiction.
-- Escalate to `quality-test-gate` when changed-code-to-test mapping is unclear or affected-test selection may miss dependents.
-- Return through Main to `security-privacy-gate` only when source evidence identifies a reachable trust or authority boundary, sensitive-data flow, or privacy lifecycle consequence whose unresolved control decision needs specialist judgment.
-- Return through Main to `delivery-release-gate` when the mapped surface requires an unresolved release, production-exposure, migration-readiness, rollback, or recovery decision. Keep local build, install, and packaging ownership, implementation, and validation with the current owner when no release decision is required.
-- Block planning when the runtime source of truth cannot be found.
+- Return through Main to `architecture-impact-reviewer` if source, generator, or module dependency stays unknown or contradicted after bounded tracing.
+- Escalate to `quality-test-gate` when code-to-test mapping is unclear or affected-test selection risks missing dependents.
+- Return through Main to `security-privacy-gate` if source reveals an unresolved trust boundary, sensitive-data flow, or privacy risk.
+- Return through Main to `delivery-release-gate` for unresolved release, exposure, migration, or rollback decisions; retain local build/install ownership otherwise.
+- Block planning when the runtime source of truth cannot be located.
 

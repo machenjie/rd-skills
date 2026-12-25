@@ -35,7 +35,7 @@ and release authority.
 
 ## Stop Conditions
 
-Stop when the requested review lacks its bounded surface, required authority, consequential semantics, or supporting evidence. For a concrete unresolved security, privacy, money, destructive-data, compatibility, concurrency, or production question, return the specialist need to Main; the risk label alone is not a stop condition.
+Stop when the requested review lacks its bounded surface, required authority, consequential semantics, or supporting evidence. For a concrete unresolved security, privacy, money, destructive-data, compatibility, concurrency, or production question, route the specialist need to Main. The risk label alone is not a stop condition.
 
 ## Output Contract
 

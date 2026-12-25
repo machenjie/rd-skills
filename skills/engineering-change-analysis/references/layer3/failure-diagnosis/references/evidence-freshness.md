@@ -1,12 +1,12 @@
 # Diagnostic Evidence Freshness
 
-Use this reference when a diagnosis depends on repository inspection, prior task evidence, generated reports, prior command output, validation freshness, or observable action sequence. Bind each item to the claim and event window it can support. Historical incident evidence can establish cause when its source, event time, affected version, and configuration are known; current-state and repair claims require current supporting evidence.
+Use this reference when a diagnosis depends on repository inspection, prior task evidence, generated reports, prior command output, validation freshness, or observable action sequence. Bind each item to the claim and event window it can support. Historical incident evidence can establish cause when its source, event time, affected version, and configuration are known. Current-state and repair claims require current supporting evidence.
 
 ## Freshness Decision
 
 - **Current evidence:** matches the source, configuration, and event window of the claim. For current-state or repair claims, use evidence after the final relevant material change; for historical cause, inspect the incident version and contemporaneous records.
 - **Selector-only evidence:** useful for choosing files, hypotheses, or commands, but not enough to prove cause or closure without current confirmation.
-- **Stale evidence:** no longer matches the state or event window asserted by the claim. A later rollout or mitigation does not invalidate correctly bound evidence of the earlier failure; it does invalidate unsupported reuse as proof of the repaired current state.
+- **Stale evidence:** no longer matches the state or event window asserted by the claim. A later rollout or mitigation does not invalidate correctly bound evidence of the earlier failure. It does invalidate unsupported reuse as proof of the repaired current state.
 - **Rejected evidence:** conflicts with stronger evidence for the same claim and event window; preserve the contradiction and record why that claim was rejected. Different historical and current states are not themselves a contradiction.
 
 ## Current Evidence And Freshness

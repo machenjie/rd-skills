@@ -1,7 +1,7 @@
 # Data Side-Effect Flow Tracing Checklist
 
 - Name the changed flow entry point, trust boundary, validation boundary, policy decision, mutation command, and terminal state.
-- For the current changed entry point, inventory reachable side effects across persistence, cache, event/queue, search/index, external IO, file/storage IO, time/random/env read, logging, metrics, tracing, timer, lock, process signal, retry, and compensation.
+- For the changed entry point, inventory reachable side effects across persistence, cache, queues, search, external IO, and storage. Time/env reads, telemetry, timers, locks, signals, retries, and compensation also count.
 - For each side effect, record owner boundary, caller, callee, order, durable/transient status, duplicate behavior, failure behavior, observability, and validation status.
 - Confirm pure decisions, mappers, getters, validators, serializers, schema converters, policies, and domain objects do not hide external mutation or IO unless local framework convention is explicit and tested.
 - State transaction boundary, commit point, outbox or publish-after-commit decision, rollback behavior, and consumer visibility.

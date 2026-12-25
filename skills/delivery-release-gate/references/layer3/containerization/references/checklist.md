@@ -6,5 +6,5 @@
 - Derive user, group, capability, device, namespace, ownership, writable-path, root-filesystem, and bounded-exception policy with an accountable owner from actual runtime behavior.
 - Define the container-side process and health contract for PID 1, signals, child processes where present, drain, termination, exit codes, and each health state consumed by the target platform.
 - Resolve mutable bases, package indexes, downloads, and toolchains under current update and provenance policy; verify ABI and runtime compatibility after relevant changes.
-- Produce vulnerability, SBOM, signing, or provenance evidence when changed risk or release policy requires it, and tie that evidence to the image digest it describes.
+- Produce vulnerability, SBOM, signing, or provenance evidence when changed risk or policy requires it. Bind that evidence to the exact image digest.
 - Validate each changed claim against the built image with applicable inspection, smoke, writable-path, health, termination, scan, artifact-to-deploy, proof-limit, and rollback-artifact evidence.

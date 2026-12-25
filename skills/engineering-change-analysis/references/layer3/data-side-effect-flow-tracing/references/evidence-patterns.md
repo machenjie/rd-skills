@@ -17,7 +17,7 @@ Use this reference when side-effect flow closure depends on validation freshness
 
 ## Current Evidence And Freshness
 
-- Treat repository inspection, prior task evidence, prior incidents, generated clients, decorators, ORM hooks, validation output, and telemetry as selectors until current source, tests, configs, and owner evidence confirm them.
+- Treat repository inspection, prior task evidence, prior incidents, generated clients, decorators, ORM hooks, validation output, and telemetry as selectors. They remain selectors until current source, tests, configs, and owner evidence confirm them.
 - Accept a prior flow-safety claim only while current callers, wrappers, transaction owner, cache users, topics, adapters, and validation still match. Examples include "flow is safe", "event is post-commit", "mapper is pure", "retry is idempotent", and "cache is invalidated".
 - Mark flow evidence stale after edits to call order, transaction scope, cache key, event topic, adapter boundary, retry wrapper, compensation, observability fields, generated clients, tests, or build outputs.
 - For reachable side-effect edges changed in the traced flow, map the effect and ordering claims to fresh evidence and state proof limits. Add hidden-effect or same-pattern scans, validation commands, prior-claim decisions, tool-output artifacts, and residual risks when the selected inputs and flow risk trigger them.

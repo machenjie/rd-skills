@@ -8,12 +8,12 @@ This project uses a simple release history format with an `Unreleased` section u
 
 ### Developer coverage expansion
 
-- Expanded the source inventory to 1 Control, 26 Professional, 157 Foundation,
-  and 20 Domain Skills. Runtime delivery is 27/168/9 top-level/targeted/routing-only.
+- Expanded the source inventory to 1 Control, 27 Professional, 157 Foundation,
+  and 20 Domain Skills. Runtime delivery is 28/168/9 top-level/targeted/routing-only.
 - Added library and tool product ownership. Extended workspace, technical investigation,
   snapshot audit, language, framework, numerical, AI, and domain decision methods.
-- Current routing has 324 canonical entries and 62 capability entries.
-  Its 530 admissions are 110 Professional, 348 Foundation, and 72 Domain.
+- Current routing has 326 canonical entries and 62 capability entries.
+  Its 534 admissions are 114 Professional, 348 Foundation, and 72 Domain.
   The projection covers 148 unique Foundation Skills in the 177-entry Layer 3 catalog.
 - Added nine executable benchmark cases with passing and faulty controls.
   These bounded assertions do not prove live framework or production behavior.
@@ -27,11 +27,15 @@ This project uses a simple release history format with an `Unreleased` section u
 
 ### Added
 
+- Added `maintain-project-guidance` for scoped agent instructions and project
+  Skills. The Python upgrader recognizes the preceding 27-Skill inventory
+  containing `library-tool-product-builder` separately from the older one.
+
 - Added the authoritative `main-control-agent` prompt with implementation-first
   dispatch, bounded discovery, fresh targeted validation, and Analysis or
   independent Review when requested or justified by current evidence.
 - Added direct installation with `npx skills add machenjie/rd-skills`. The
-  repository includes 27 generated Skill packages for the Skills CLI.
+  repository includes 28 generated Skill packages for the Skills CLI.
 - Moved coordination, analysis, implementation, and review instructions into
   portable role prompts. Each Professional Skill includes its supported
   templates and can run alone or in combination with other visible Skills.

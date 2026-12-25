@@ -662,8 +662,8 @@ Bound the example decision to its named invariant and current source evidence.
         )
         self.assertEqual(
             [
-                "`quality-test-gate` has not defined proof strategy and observable "
-                "acceptance;",
+                "neither `quality-test-gate` nor the owning production task has "
+                "defined proof strategy and observable acceptance;",
                 "exact commands and their acceptance and risk coverage are already "
                 "established.",
             ],
@@ -671,8 +671,8 @@ Bound the example decision to its named invariant and current source evidence.
         )
         self.assertEqual(
             [
-                "quality-test-gate has not defined proof strategy and observable "
-                "acceptance",
+                "neither quality-test-gate nor the owning production task has "
+                "defined proof strategy and observable acceptance",
                 "exact commands and their acceptance and risk coverage are already "
                 "established",
             ],

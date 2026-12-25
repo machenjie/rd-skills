@@ -4,7 +4,7 @@ Use this evidence-pattern Reference only for the named state-evidence-freshness-
 
 ## Evidence Contract
 
-- Treat repository inspection, prior task evidence, bug reports, generated context, stories, and old tests as selectors until current source, backend signals, stories, and fresh validation confirm them.
+- Treat repository inspection, prior evidence, bug reports, generated context, stories, and old tests as selectors until current source, backend signals, and validation confirm them.
 - Mark evidence stale after changes to API mapping, state ownership, disabled conditions, optimistic updates, timeouts, ARIA, stories, tests, reports, or generated artifacts.
 - Bind each handoff claim to its current command, test, story, or owner review.
 - Record missing evidence as not-run residual risk.

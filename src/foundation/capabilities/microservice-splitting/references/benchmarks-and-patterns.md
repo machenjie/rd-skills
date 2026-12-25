@@ -6,7 +6,7 @@ Use this reference when `microservice-splitting` needs deeper split-force calibr
 - **Strangler / branch by abstraction / consumer contracts:** phase behind routing or internal seams and prove mixed-version compatibility before traffic and releases move.
 - **Outbox/inbox and Saga:** preserve event identity and the selected protocol's duplicate, failure, and recovery behavior.
 - **Compensation and reconciliation:** require these mechanisms when the selected recovery protocol uses them.
-- **SRE:** for an independently deployed runtime, derive ownership, service levels, alerts, dashboard/runbook, capacity, cost, and security artifacts from its actual failure modes and operating policy; omit untriggered artifacts with rationale.
+- **SRE:** for an independent runtime, derive ownership, SLOs, alerts, runbooks, capacity, cost, and security artifacts from failure modes and policy. Omit untriggered artifacts with rationale.
 ## Split Force Calibration
 | Force or readiness condition | Supporting evidence | Reject the claimed benefit or defer an unsafe split when |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Use this reference when `microservice-splitting` needs deeper split-force calibr
 | Merge or recombine | Independence never materialized or cost exceeds isolation value | Deployment coupling evidence, remaining split benefits, owner agreement, migration/rollback plan |
 
 ## Distributed Consistency Patterns
-- Keep a workflow in-process when required atomicity or recovery cannot be established across the actual participants; missing compensation alone does not reject a supported atomic protocol.
+- Keep a workflow in-process when required atomicity or recovery cannot be established across the actual participants. Missing compensation alone does not reject a supported atomic protocol.
 - Choose Saga orchestration for one visible command owner, or choreography only with mature event ownership and observable replay/ordering.
 - Use the accepted publication/consumption protocol.
 - Select outbox and inbox/dedup where their durable coupling is required.

@@ -16,8 +16,8 @@ Load this reference when current graph evidence leaves multiple abuse-path, impa
 
 ## Control Selection Guardrails
 
-- Select a control after naming the reachable edge and protected outcome; the same threat label can require different placement or no additional mechanism in different systems.
-- Trace control failure, degraded or unavailable authority, partial rollout, alternate entry points, retries, caches, generated artifacts, operator paths, and downstream copies when they can bypass or weaken the selected edge.
+- Select a control after naming the reachable edge and protected outcome. The same threat label can require different placement or no additional mechanism in different systems.
+- Trace control failure, degraded or unavailable authority, and alternate entry points when they can bypass or weaken the selected edge. Partial rollout, retries, caches, generated artifacts, operator paths, and downstream copies also apply.
 - Route authenticated-subject authority and handoff to authentication-authorization. authentication-security owns credential/session/token lifecycle depth, and permission-boundary-modeling owns permission-matrix depth. input-validation or web-security owns hostile-input sink depth. secret-configuration-security owns secret lifecycle depth when the corresponding path is triggered.
 
 ## Proof Limits

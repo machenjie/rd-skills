@@ -13,5 +13,5 @@
 - Identify any deliberate layer exception, owner, expiry/review trigger, and containment test.
 - Confirm core behavior can be unit tested without infrastructure.
 - Add dependency checks when the repository supports them.
-- Map every changed entry point, use case, domain rule, repository interface, adapter, transaction boundary, exception mapping, dependency rule, and enforcement check to validation evidence or residual risk.
+- Map changed entry points, use cases, domain rules, repository interfaces, adapters, transaction boundaries, error mappings, dependency rules, and checks to evidence or residual risk.
 - Define handoff boundaries to module-boundary, service orchestration, domain invariant, repository/persistence, transaction consistency, architecture style, and quality/test owners.

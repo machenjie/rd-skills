@@ -44,7 +44,7 @@ Protect cache correctness, scope isolation, freshness, failure behavior, and sou
 
 ## Stop Conditions
 
-- Escalate permissions, financial state, pricing, inventory, compliance/audit data, multi-tenant edge caching, write-behind, cross-region caches, or origin-overload risk when stale tolerance, scope, durability, or recovery ownership is unclear.
+- Escalate sensitive, financial, multi-tenant edge, write-behind, cross-region, or origin-overload caches when stale tolerance, scope, durability, or recovery ownership is unclear.
 
 ## Output Contract
 

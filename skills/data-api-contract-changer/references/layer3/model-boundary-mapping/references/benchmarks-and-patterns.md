@@ -1,6 +1,6 @@
 # Model Boundary Mapping Benchmarks And Patterns
 
-Load for a named choice among model separation, mapping placement, semantic preservation, generated ownership, or leakage controls; skip when one owned mapper already preserves the boundary.
+Load for a named choice among model separation, mapping placement, semantic preservation, generated ownership, or leakage controls. This reference is skipped when one owned mapper already preserves the boundary.
 
 ## Boundary Choice Matrix
 

@@ -3509,7 +3509,7 @@ BIGDATA_CONSUMER_OLD_RULE = (
     "**Prove consumer compatibility**: verify every active consumer can read the deployed schema transition."
 )
 BIGDATA_CONSUMER_NEW_RULE = (
-    "**Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition, with inventory gaps recorded as a blocking proof limit."
+    "**Prove consumer compatibility**: verify that active consumers in the current source-backed inventory can read the deployed schema transition. Inventory gaps remain a blocking proof limit."
 )
 BIGDATA_REFERENCE_SPECS = {
     "consumer-and-schema-contracts.md": {

@@ -54,6 +54,48 @@ HISTORICAL_RUNTIME_27_PROFESSIONAL_SKILLS = frozenset(
 )
 
 
+# Installed identity captured from the project installer at fdfcc488.
+# The older runtime-27 instead contained routing-quality-review.
+PRE_GUIDANCE_PROFESSIONALS = frozenset({
+    "acceptance-criteria-builder",
+    "ai-code-review-refactor",
+    "architecture-impact-reviewer",
+    "backend-change-builder",
+    "change-documentation-gate",
+    "change-intake-compiler",
+    "data-api-contract-changer",
+    "data-middleware-change-builder",
+    "delivery-release-gate",
+    "domain-impact-modeler",
+    "engineering-artifact-review",
+    "engineering-change-analysis",
+    "experience-impact-modeler",
+    "frontend-change-builder",
+    "high-risk-design-review",
+    "incident-response-coordinator",
+    "installed-client-change-builder",
+    "integration-change-builder",
+    "library-tool-product-builder",
+    "logging-design-gate",
+    "platform-infrastructure-change-builder",
+    "quality-test-gate",
+    "reliability-observability-gate",
+    "repository-tooling-change-builder",
+    "security-privacy-gate",
+    "task-dag-planner",
+})
+PRE_GUIDANCE_INVENTORY = {
+    "architecture": "hookless-control-plane-v1",
+    "compiled_layer3_format": "ai-consumption-v1",
+    "profile": "recommended",
+    "installed_control_skills": ["engineering-control-plane"],
+    "installed_professional_skills": sorted(PRE_GUIDANCE_PROFESSIONALS),
+    "installed_foundation_skills": [],
+    "installed_domain_skills": [],
+    "installed_skills": sorted(PRE_GUIDANCE_PROFESSIONALS | {"engineering-control-plane"}),
+}
+
+
 def load_install_helper():
     name = "changeforge_install_safety_tests"
     spec = importlib.util.spec_from_file_location(
@@ -793,6 +835,91 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(self.helper.InstallError, "historical Runtime inventory bridge is stale for the domain Registry"):
                 self.helper._historical_runtime_27_skill_inventories(current)
 
+    def test_pre_guidance_upgrade_preserves_project_and_ownership(self) -> None:
+        """Replay frozen receipt fields, including the two-owner upgrade path."""
+        for host in ("codex", "antigravity", "claude", "cline", "copilot", "shared"):
+            with self.subTest(host=host), tempfile.TemporaryDirectory() as raw:
+                project = Path(raw) / "project"
+                shared = host == "shared"
+                agent = "codex" if shared else host
+                targets = self.helper.resolve_targets(agent, "project", project)
+                skills = targets.skills
+                skills.mkdir(parents=True)
+                instructions = project / "AGENTS.md"
+                instructions.write_text("handwritten")
+                personal = skills / "local" / "SKILL.md"
+                personal.parent.mkdir()
+                personal.write_text("project workflow")
+                # Minimal old payload. The installer takes ownership from the receipt.
+                for name in PRE_GUIDANCE_INVENTORY["installed_skills"]:
+                    (skills / name).mkdir()
+                    (skills / name / "SKILL.md").write_text("old")
+                old = dict(PRE_GUIDANCE_INVENTORY, agent=agent, scope="project",
+                           target_path=str(skills))
+                result = self.helper.classify_installed_manifest(
+                    old, agent=agent, scope="project", targets=targets,
+                )
+                self.assertTrue(result.migration_required)
+                self.assertEqual("runtime-coverage-27", result.inventory_generation)
+                for field in ("installed_foundation_skills", "installed_domain_skills"):
+                    incomplete = old.copy()
+                    del incomplete[field]
+                    with self.assertRaises(self.helper.InstallError):
+                        self.helper.classify_installed_manifest(
+                            incomplete, agent=agent, scope="project", targets=targets,
+                        )
+                for field in ("installed_skills", "installed_professional_skills"):
+                    forged = dict(old, **{field: ["foreign", *old[field][1:]]})
+                    with self.assertRaises(self.helper.InstallError):
+                        self.helper.classify_installed_manifest(
+                            forged, agent=agent, scope="project", targets=targets,
+                        )
+                if shared:
+                    # Shared owners must agree on the same build. Project the
+                    # old identities needed by project_owners, not a full build.
+                    digest = "27d4b6bd2bbccb6f336040fa75939103576021d302204c4c3cba5cbae87e8460"
+                    old.update(
+                        source_version="0.1.0",
+                        core_model={"sha256": "ac393966d98dd53634b84353bd11c26b17edd4a5a4a2e3bc2786d66ce367d439"},
+                        authoritative_build_inputs={"sha256": digest},
+                        runtime_asset_bindings={
+                            name: {"authoritative_build_inputs_sha256": digest}
+                            for name in PRE_GUIDANCE_PROFESSIONALS
+                        },
+                    )
+                    peer = dict(old, agent="antigravity", source_version="incompatible")
+                    old = {"architecture": self.helper.SHARED_PROJECT_MANIFEST,
+                           "owners": {"codex": old, "antigravity": peer}}
+                    with self.assertRaisesRegex(self.helper.InstallError, "disagree on source_version"):
+                        self.helper.project_owners(old, agent, "project", project)
+                    peer["source_version"] = "0.1.0"
+                receipt = skills / self.helper.MANIFEST_NAME
+                receipt.write_text(json.dumps(old))
+                options = ["--all-owners"] if shared else []
+                package = skills / "maintain-project-guidance"
+                package.mkdir()
+                (package / "SKILL.md").write_text("name collision")
+                before = self._tree_snapshot(project)
+                self.assertIn("unmanaged conflicts", self._run_lifecycle_cli(
+                    "upgrade", agent, Path(raw), *options, succeeds=False,
+                ))
+                self.assertEqual(before, self._tree_snapshot(project))
+                package.rename(skills / "relocated")
+                self._run_lifecycle_cli("upgrade", agent, Path(raw), *options)
+                self.assertTrue((package / "references/task-agent.md").is_file())
+                if shared:
+                    self._run_lifecycle_cli("uninstall", "agy", Path(raw))
+                    self.assertTrue((package / "SKILL.md").is_file())
+                current = json.loads(receipt.read_text())
+                self.assertEqual(set(PRE_GUIDANCE_INVENTORY["installed_skills"]) | {package.name},
+                                 set(current["installed_skills"]))
+                self._run_lifecycle_cli("uninstall", agent, Path(raw))
+                self.assertFalse(package.exists())
+                self.assertFalse(receipt.exists())
+                self.assertEqual("handwritten", instructions.read_text())
+                self.assertEqual("project workflow", personal.read_text())
+                self.assertEqual("name collision", (skills / "relocated/SKILL.md").read_text())
+
     def test_phase2_recommended_is_exact_historical_generation(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             project = Path(raw) / "project"
@@ -1483,7 +1610,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 self.assertEqual(1, self.install_cli.main())
             self.assertEqual(before, self._tree_snapshot(project))
 
-    def test_cline_runtime_manifest_has_26_skills_and_no_agent_profiles(self) -> None:
+    def test_cline_runtime_manifest_has_current_skills_and_no_agent_profiles(self) -> None:
         with tempfile.TemporaryDirectory() as raw:
             project = Path(raw) / "project"
             with (

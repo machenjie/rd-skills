@@ -4,7 +4,7 @@
 
 **Do not load when:** no runtime/resource tradeoff is material, or the accepted task already fixes the mechanism from current system evidence.
 
-Derive thresholds from the current repository baseline, representative workload, user/business objective, platform policy, and measured evidence; framework defaults, formulas, and candidate mechanisms are not answers by themselves.
+Derive thresholds from the current repository baseline, representative workload, user/business objective, platform policy, and measured evidence. Framework defaults, formulas, and candidate mechanisms are not answers by themselves.
 
 ## Decision Questions
 

@@ -557,15 +557,15 @@ Own one bounded decision.
                     manifest_path.read_text(encoding="utf-8")
                 )
                 self.assertEqual("recommended", result["profile"])
-                self.assertEqual(27, result["top_level_count"])
+                self.assertEqual(28, result["top_level_count"])
                 self.assertEqual("recommended", manifest["profile"])
                 self.assertEqual(
                     "changeforge.authoritative_build_inputs",
                     manifest["authoritative_build_inputs"]["kind"],
                 )
-                self.assertEqual(27, len(manifest["top_level_skills"]))
+                self.assertEqual(28, len(manifest["top_level_skills"]))
                 self.assertEqual(1, len(manifest["control_skills"]))
-                self.assertEqual(26, len(manifest["professional_skills"]))
+                self.assertEqual(27, len(manifest["professional_skills"]))
                 self.assertEqual(157, len(manifest["foundation_skills"]))
                 self.assertEqual(20, len(manifest["domain_skills"]))
                 source_names = {
@@ -744,7 +744,7 @@ Own one bounded decision.
                     self.assertEqual(b"preserve", sentinel.read_bytes())
                 runtime = dist / "universal/skills/recommended"
                 self.assertEqual(
-                    27,
+                    28,
                     len(
                         [
                             path

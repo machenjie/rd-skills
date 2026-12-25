@@ -869,10 +869,11 @@ def resolve_fixture_capsule_contract(
         lines.extend(
             [
                 "",
-                "Layer 3 unresolved: use selector",
-                f"- {host_root / 'references/runtime/selector.json'}",
+                f"Layer 3 unresolved: read {host_root / 'references/runtime/selector.json'}",
             ]
         )
+        if step.get("layer3_references") is None and not isinstance(step.get("layer3_references_by_owner"), dict):
+            lines.append("Read each newly selected owner's Reference partition after selection.")
     else:
         lines.extend(["", "Layer 3 exact:" + ("" if layer3 else " []")])
         lines.extend(f"- {host_root / 'references/layer3' / (name + '.md')}" for name in layer3)
@@ -884,6 +885,10 @@ def resolve_fixture_capsule_contract(
     if partially_unresolved_l3:
         for owner in partially_unresolved_l3:
             lines.append(f"still unresolved: read {owner} reference index")
+    if step.get("professional_references") == [] and (unresolved_owners or layer3_unresolved):
+        lines.append("Primary References exact: []; skip Primary Reference selection.")
+    if step.get("layer3_references") == [] and step.get("professional_references") is None:
+        lines.append("Layer 3 References exact: []; skip Layer 3 Reference selection.")
     if unresolved_owners:
         scope_note = (
             "Layer 3 remains unresolved."
@@ -894,11 +899,25 @@ def resolve_fixture_capsule_contract(
         lines.append("Read these owner partitions directly for Reference loading rules:")
         lines.extend(f"- {host_root / 'references/runtime/reference-records' / (owner + '.json')}" for owner in unresolved_owners)
         lines.append("Match required_by, load_when, do_not_load_when and required_output; honor any context_admissibility relationships. Read each needed record.path verbatim under the Primary Professional Host root after safe relative-path validation. No catalog preload or inferred roots.")
-    elif layer3_unresolved:
-        lines.append("References unresolved: resolve Layer 3 first, then read selected owner partitions.")
-    else:
+    elif not layer3_unresolved or (step.get("layer3_references") is not None or isinstance(step.get("layer3_references_by_owner"), dict)):
         lines.append("References exact: " + ("as listed above" if prof_refs or l3_refs else "[]") + "; skip Reference selection.")
+    else:
+        lines.append("References unresolved: resolve Layer 3 first, then read selected owner partitions.")
     return resolved, "\n".join(lines).rstrip() + "\n"
+
+
+def unresolved_reference_owners(step: dict[str, Any]) -> list[str]:
+    """Only known owners with unresolved Reference selections need partitions."""
+    owners = [step["primary_skill"]] if step.get("professional_references") is None else []
+    selected_l3 = step.get("layer3_skills") or []
+    by_owner = step.get("layer3_references_by_owner")
+    if isinstance(by_owner, dict):
+        for owner in selected_l3:
+            if owner not in by_owner or by_owner[owner] is None:
+                owners.append(owner)
+    elif step.get("layer3_references") is None:
+        owners.extend(selected_l3)
+    return owners
 
 
 def validate_and_render_fixture_capsule(

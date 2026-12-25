@@ -67,6 +67,7 @@ from fixture_capsule_contract import (
     resolve_fixture_capsule_contract,
     resolve_step_professional_root,
     runtime_layer3_reference_path,
+    unresolved_reference_owners,
     validate_and_render_fixture_capsule,
 )
 ROOT = Path(__file__).resolve().parents[1]
@@ -935,7 +936,7 @@ def _runtime_reference_partition(
         / "references/runtime/reference-records"
         / f"{owner}.json"
     )
-    if partition_path.is_symlink() or not partition_path.is_file():
+    if _uses_symlink(partition_path, professional_root) or not partition_path.is_file():
         raise ValueError(
             f"{primary}: Runtime Reference partition for {owner!r} is missing or symlinked"
         )
@@ -1081,6 +1082,8 @@ def _layer3_reference_registry_errors(
             f"{case_id}: dispatch step {index} layer3_references_by_owner must be a mapping"
         ]
     selected = step.get("layer3_skills")
+    if selected is None and not raw:
+        return []
     if not isinstance(selected, list):
         return [f"{case_id}: dispatch step {index} layer3_skills must be a list"]
     all_raw_paths: list[object] = list(raw or [])
@@ -5217,7 +5220,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
             )
             for host in HOST_PROMPT_ROOTS:
                 profile_path = _profile_path(host, primary, role)
-                if not profile_path.is_file():
+                if _uses_symlink(profile_path, HOST_PROMPT_ROOTS[host]) or not profile_path.is_file():
                     errors.append(f"missing role prompt {_relative(profile_path)}")
                     continue
                 for runtime_name in (RUNTIME_NAME,):
@@ -5231,7 +5234,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                     manifest = runtime_manifest
                     if primary:
                         primary_path = DIST_SKILLS / runtime_name / primary / "SKILL.md"
-                        if not primary_path.is_file():
+                        if _uses_symlink(primary_path, DIST_SKILLS / runtime_name) or not primary_path.is_file():
                             errors.append(f"missing primary Skill {_relative(primary_path)}")
                             continue
                         components.append(_file_component("primary_skill", primary_path))
@@ -5241,7 +5244,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                                 / "references/runtime/selector.json"
                             )
                             if (
-                                selector_path.is_symlink()
+                                _uses_symlink(selector_path, primary_path.parent)
                                 or not selector_path.is_file()
                             ):
                                 errors.append(
@@ -5304,7 +5307,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                         if reference_failed:
                             continue
                         layer3_failed = False
-                        for name in layer3:
+                        for name in layer3 or []:
                             try:
                                 layer3_path = _layer3_path(
                                     runtime_name, primary, str(name), manifest
@@ -5313,7 +5316,7 @@ def evaluate(mode: str = "conformance") -> dict[str, Any]:
                                 errors.append(f"{case_id}: dispatch step {index}: {exc}")
                                 layer3_failed = True
                                 break
-                            if not layer3_path.is_file():
+                            if _uses_symlink(layer3_path, DIST_SKILLS / runtime_name) or not layer3_path.is_file():
                                 errors.append(
                                     f"{case_id}: dispatch step {index} missing Layer 3 artifact "
                                     f"{_relative(layer3_path)}"

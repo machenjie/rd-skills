@@ -23,7 +23,7 @@ Load when purpose, placement, level, fields, redaction, correlation, or signal c
 - Give governed actions and security outcomes an accepted audit/security owner; a diagnostic log cannot become the protected record or business ledger.
 - Bind business, process, config, migration and readiness signals to their owning outcome boundary.
 - Pending outcome proof, keep intermediate success provisional.
-- Place entry identity at entry, application outcome in its owner, dependency detail in its adapter and job state in its worker; pure domain code returns facts.
+- Place entry identity at entry, application outcome in its owner, dependency detail in its adapter, and job state in its worker. Pure domain code returns facts.
 - Choose severity from final consequence and policy; allowlist fields, transform classified data and keep raw URLs, bodies, credentials, identity/free text out of labels.
 - Task proves changed emission with final-edit tests/capture; Review returns verdict/scope. Neither proves production sinks, redaction, sampling, retention, access, cardinality or audit immutability.
 

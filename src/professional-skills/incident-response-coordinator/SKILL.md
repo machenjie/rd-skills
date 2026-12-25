@@ -31,45 +31,35 @@ Use `analysis-agent` to coordinate evidence, options, workstreams, and the share
 
 ## Professional Decision Rules
 
-1. Assign an incident identifier and record scope, impact, onset, status, and policy-based severity. Mark uncertain values provisional.
-2. Name the commander, technical lead, mitigation operator, communications lead, scribe, and authority owner. One person may hold several roles only when every responsibility remains explicit.
-3. Keep timestamped evidence, freshness, hypotheses, actions, decisions, outcomes, and checkpoints in the shared incident log.
-4. Give each concurrent workstream one owner, action scope, dependency set, authority boundary, and reporting cadence.
-5. Keep technical diagnosis and signal interpretation with their existing capability owners.
-6. Keep mitigation proposed until a named authorized operator accepts it. Record impact, blast radius, reversibility, stop conditions, validation, and unknown outcomes.
-7. Publish communications from one verified source of truth. Separate confirmed facts, uncertainty, user impact, sensitive detail, and the next update time.
-8. Close only after recovery is verified, active changes are reconciled, temporary controls have owners, and the closure or handoff record is complete.
+1. Assign an incident ID and record scope, impact, onset, status, and policy-based severity, marking uncertain values provisional.
+2. Name commander, technical lead, mitigation operator, communications lead, scribe, and authority owner; combined roles keep explicit responsibility.
+3. Maintain timestamped evidence, freshness, hypotheses, actions, decisions, outcomes, and checkpoints in one shared incident log.
+4. Give each concurrent workstream one owner, scope, dependency set, authority boundary, and reporting cadence.
+5. Keep causal diagnosis, observability signal interpretation, and release/rollback approval with their specialist owners; consume their evidence in the log.
+6. Keep mitigations proposed until a named authorized operator accepts them, recording impact, blast radius, reversibility, stop conditions, validation, and unknown outcomes.
+7. Publish communications from one verified source separating confirmed facts, uncertainty, user impact, sensitive detail, and next update time.
+8. Close after recovery is verified, active changes reconciled, temporary controls assigned owners, and closure or handoff records completed.
 
 ## High-Value Gotchas
 
-- Role ambiguity leaves decisions or actions without an accountable owner.
-- Parallel unlogged changes corrupt diagnosis and recovery evidence.
-- A stale timeline makes obsolete facts appear current.
-- Unsafe mitigation is mistaken for authorized execution.
-- Communications divergence creates conflicting internal and external status.
-- Premature closure hides unresolved impact or temporary controls.
-- Handoff loss drops authority, context, actions, or verification obligations.
+- Role ambiguity leaves decisions or mitigations without an accountable owner.
+- Parallel unlogged changes or stale timelines corrupt diagnosis and recovery evidence.
+- Unsafe mitigation is mistaken for authorized execution, or communications diverge externally.
+- Premature closure or lossy handoff drops authority, temporary controls, or verification obligations.
 
 ## Execution Checklist
 
 1. Bound the incident and establish command, severity, authority, roles, and cadence.
-2. Open the shared record and divide active work into owned workstreams.
-3. Coordinate evidence, hypotheses, and mitigation proposals without operating the system.
-4. Synchronize decisions, communications, recovery signals, and unresolved risk.
-5. End coordination with explicit closure evidence or a live commander handoff.
-
-## Companion Boundary
-
-- Causal investigation and recurrence proof belong to diagnosis capability; coordination records their evidence and owner.
-- Signal selection, freshness, and interpretation belong to observability capability; coordination consumes the resulting evidence.
-- Rollback mechanics may inform a mitigation option, but release or rollback approval remains outside this Skill's authority.
+2. Open the shared log and assign active workstreams with clear authority boundaries.
+3. Synchronize evidence, hypotheses, mitigation proposals, communications, and recovery signals without operating production.
+4. Close with verified recovery evidence or an explicit live commander handoff.
 
 ## Stop / Escalation Conditions
 
-- Stop when no commander, authority owner, or action owner can be named.
-- Stop when a proposed action is destructive, irreversible, or unsafe without an authorized operator and a recovery path.
+- Stop when no commander, authority owner, or action owner is named.
+- Stop when a proposed action is destructive, irreversible, or unsafe without an authorized operator and recovery path.
 - Return bounded workstream ownership when execution spans multiple tasks; `analysis-agent` does not dispatch or perform those tasks.
-- Escalate any live mutation, deployment, release, rollback approval, or privileged action to the responsible operator and governing workflow.
+- Escalate live mutation, deployment, release, rollback approval, or privileged actions to the responsible operator and workflow.
 
 ## Output Contract
 

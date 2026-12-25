@@ -69,12 +69,12 @@ class ExportMarketplaceIndexTests(unittest.TestCase):
 
     def test_index_shape_and_layer_counts(self) -> None:
         payload = self.payload
-        self.assertEqual(len(payload["items"]), 204)
+        self.assertEqual(len(payload["items"]), 205)
         self.assertEqual(
             Counter(item["type"] for item in payload["items"]),
             {
                 "control_skill": 1,
-                "professional_skill": 26,
+                "professional_skill": 27,
                 "foundation_skill": 157,
                 "domain_skill": 20,
             },
@@ -109,11 +109,11 @@ class ExportMarketplaceIndexTests(unittest.TestCase):
             item["profile_delivery"]["mode"]
             for item in self.payload["items"]
         )
-        self.assertEqual(top_level, 27)
+        self.assertEqual(top_level, 28)
         self.assertEqual(
             modes,
             {
-                "top_level_skill": 27,
+                "top_level_skill": 28,
                 "targeted_reference": 168,
                 "routing_index_only": 9,
             },
@@ -127,7 +127,7 @@ class ExportMarketplaceIndexTests(unittest.TestCase):
         ]
         self.assertEqual(
             Counter(item["type"] for item in top_level),
-            {"control_skill": 1, "professional_skill": 26},
+            {"control_skill": 1, "professional_skill": 27},
         )
         self.assertTrue(
             all(

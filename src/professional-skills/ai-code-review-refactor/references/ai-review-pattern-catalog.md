@@ -1,6 +1,6 @@
 # AI Review Pattern Catalog
 
-Load this reference when concrete examples are needed to calibrate hallucinated APIs, silent failure, over-abstraction, helper bags, side-effect pollution, mock-only tests, feature-flag debt, dependency pollution, or other recurring AI-generated failure modes.
+Load this reference when concrete examples are needed to calibrate hallucinated APIs, silent failure, over-abstraction, helper bags, or side-effect pollution. It also covers mock-only tests, feature-flag debt, dependency pollution, and other recurring AI-generated failure modes.
 A summary is not the diff.
 
 Treat patterns as leads. Confirm the governing contract and affected paths before reporting a finding.

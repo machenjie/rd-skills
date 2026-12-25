@@ -1,6 +1,6 @@
 # Refactoring Decision Checklist
 
-- **Choose reviewable reversible steps.** Preserve a valid build and evidence boundary after each logical move, and separate renames, moves, extraction, rewiring, and deletion when combining them would hide causality.
+- **Choose reviewable reversible steps.** Preserve a valid build and evidence boundary after each move. Separate renames, moves, extraction, rewiring, and deletion when combining hides causality.
 
 Load this checklist for a structural transformation whose behavior-preservation evidence or review sequence is material. Do not load it for a trivial rename/formatting-only edit already covered by local validation.
 

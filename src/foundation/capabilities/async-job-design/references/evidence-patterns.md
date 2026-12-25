@@ -5,8 +5,8 @@ Use this reference when async job closure depends on repository inspection, prio
 ## Evidence Freshness Rules
 
 - Treat repository inspection, prior task evidence, runbooks, dashboards, old incidents, generated reports, and prior validation as selectors until current source confirms the job topology.
-- Mark evidence stale after changes to enqueue sites, payload schema, idempotency store, worker, scheduler or broker configuration, status model, retry policy, DLQ handling, runbook, dashboard, fixtures, generated reports, or validator commands.
-- Accept a prior "job is safe" claim only when the current enqueue path, worker handler, status store, idempotency key, observability signal, and validation command still match.
+- Mark evidence stale after edits to enqueue sites, schemas, idempotency stores, workers, or broker config. Status, retry, DLQ, runbook, dashboard, fixture, report, or validator changes also stale it.
+- Accept a prior "job is safe" claim only when current implementation and verification still match. That covers the enqueue path, worker handler, status store, idempotency key, observability signal, and validation command.
 - Re-run affected checks after final material edits or state the not-run limit, owner, and residual risk.
 
 ## Async Claim-To-Evidence Map

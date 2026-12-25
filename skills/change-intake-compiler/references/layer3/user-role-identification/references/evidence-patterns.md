@@ -17,9 +17,9 @@ Use this reference when role-inventory closure depends on current source evidenc
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, role inventories, generated summaries, incidents, support notes, and execution output as selectors. Confirmation comes from current source, docs, tests, registries, policy files, or owner-controlled artifacts.
-- Accept a prior "role exists", "support can access", "service account is scoped", "webhook is trusted", or "tenant boundary is enforced" claim only when current paths and fresh validation still match.
+- Accept prior "role exists", "support can access", or "service account is scoped" claims only when current paths and fresh validation still match. The same condition covers "webhook is trusted" and "tenant boundary is enforced" claims.
 - Mark evidence stale after edits to role policy, route/job/webhook entry points, tenant scoping, support tooling, service accounts, integration contracts, generated clients, fixtures, reports, or validation commands.
-- Record inspected and skipped boundaries: actor source, policy file, API route, UI route, job, webhook, service account, IdP/provider, support tool, audit event, test path, report artifact, and production-only control.
+- Record inspected and skipped boundaries across actor sources, policies, API/UI routes, jobs, webhooks, and service accounts. IdP providers, support tools, audit events, tests, reports, and production controls also belong.
 - For each final actor-confidence claim, cite a current source path, command, report, test, policy or documentation section, or owner review. An unsupported claim remains unverified with named residual risk.
 
 - For connector, telemetry, production policy, IdP, IAM, or support-tool reads, treat them as external or secret-sensitive. Require owner-approved bounded credentials for those reads.

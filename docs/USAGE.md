@@ -58,6 +58,10 @@ and scope, then loads its local guidance. Main follows up on missing checks
 and summarizes the results. If delegation is blocked it explains why before
 switching to direct work. The examples below use that option.
 
+For [project-specific rules and procedures](OPERATING_MODEL.md#working-with-a-project),
+use the Host's existing Instructions. Point to a local contract or check
+when it applies. Both direct and coordinated use can reuse that guidance.
+
 ## Describe the task
 
 A useful request can be as short as:
@@ -121,6 +125,40 @@ Do not touch production data.
 
 Compatibility, data recovery, and deployment order may need deeper Analysis or
 an independent judgment. The request does not authorize production execution.
+
+### Maintain project agent guidance
+
+Use `maintain-project-guidance` when the deliverable is project-owned agent
+instructions or a local Skill. It runs alone with its own Task and Review
+prompts. To try an unpublished checkout, copy the complete generated
+`skills/maintain-project-guidance/` into an empty, supported discovery
+directory in a disposable project. For a file reader, start at that package's
+`SKILL.md`. Keep the resulting project guidance outside the installed package.
+
+```text
+$maintain-project-guidance
+
+Migrate our project agent instructions for the Accounts modules. Edit only
+project-owned guidance. Use the signed decision and current generator as
+evidence. Preserve unrelated team notes. Leave unresolved proposals inactive.
+```
+
+For example, suppose only A accepts v1 during a migration and both clients
+accept v2. Keep the shared generation command in one workflow, scope the
+temporary exception to A and identify what ends it. A README correction
+should skip generation. A maintainer can also ask for a read-only audit.
+
+```text
+Audit our project Skills against the changed generator and approved cutover.
+Report obsolete steps, missing evidence and unaffected consumers. Do not edit.
+```
+
+Ordinary requests such as “Add a field to both views and sync clients” stay
+with the implementation owner. The executor needs the applicable project
+guidance, without the maintainer or its conversation. On text-only surfaces
+the caller supplies current scoped text and any required tool results.
+Maintenance grants no ongoing authority. The caller chooses whether and when
+to repeat an audit.
 
 ### Review only
 

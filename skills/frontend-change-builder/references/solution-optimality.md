@@ -11,5 +11,5 @@ Derive thresholds from the repository baseline, a representative device, network
 1. Which user journey and device/network profile is affected, and what current field/lab baseline or product objective defines acceptable rendering and interaction behavior?
 2. Does the choice change main-thread work, rendering breadth, async race/cancellation behavior, retained listeners/subscriptions/timers, or memory across navigation?
 3. How does it change request count, waterfall/fan-out, payload growth, caching/staleness, asset delivery, or offline behavior at the actual route and data scale?
-4. Which local state, existing component, platform API, caching layer, worker, memoization, or split point is the smallest evidence-backed option, and what measured constraint rejects the alternative?
-5. If bundle, experience, network, and maintainability costs require a broader cross-resource or system tradeoff decision, record that evaluation as unresolved scope with its evidence need and decision owner; do not expand this frontend boundary automatically.
+4. Which local state, component, platform API, cache, worker, memoization, or split point is the smallest evidence-backed option? What measured constraint rejects the alternative?
+5. If bundle, experience, network, and maintainability costs require a cross-resource or system tradeoff, record that evaluation as unresolved scope with its evidence need and decision owner. Do not expand this frontend boundary automatically.

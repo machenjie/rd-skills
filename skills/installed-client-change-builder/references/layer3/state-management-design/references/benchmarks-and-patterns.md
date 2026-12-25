@@ -10,7 +10,7 @@ Load this reference when client state authority, cache lifetime, session reset, 
 4. **Cache key:** derive response-varying resource, identity, query, projection, and locale dimensions from the response function, with cross-scope and query-shape collision tests.
 5. **Freshness:** tie stale/retention/revalidation behavior to domain volatility and user-decision risk; a library default is not evidence.
 6. **Invalidation:** name mutations, events, route actions, admin changes, deletes, visibility changes, and dependency recovery that invalidate each cached view.
-7. **Auth reset:** on logout, 401/session failure, user or tenant switch, and role change, revoke privileged rendering and clear/revalidate protected memory, cache, storage, subscriptions, and cross-tab state as applicable.
+7. **Auth reset:** on logout, 401/session failure, user/tenant switch, or role change, revoke privileged rendering. Clear or revalidate protected memory, caches, storage, subscriptions, and cross-tab state.
 8. **Local versus global:** keep state at the lowest owner; broaden it only for current cross-owner consumers and name reset, subscription, performance, and test contracts.
 9. **Derived state:** recompute through selectors/memoization from authoritative inputs; persist a derivative only with an explicit cost, invalidation, and reconciliation need.
 10. **Form draft:** define submit, cancel, navigation, validation failure, conflict, logout, and resume behavior while separating editable draft from server truth.
@@ -18,7 +18,7 @@ Load this reference when client state authority, cache lifetime, session reset, 
 12. **Optimistic mutation:** retain the prior-state or operation evidence needed by the selected recovery strategy. Prevent duplicate intent. Reconcile server truth. Roll back, forward-reconcile, or expose partial/unknown outcomes with a safe user recovery path.
 13. **Concurrency:** define stale response, overlapping mutation, version/etag, reorder, cross-tab, and subscription race behavior; last-write-wins is a decision requiring consequence evidence.
 14. **Current convention:** inspect existing query, store, authentication, and persistence helpers before introducing another owner or reset path, with accepted and rejected reuse recorded.
-15. **Routes and proof:** send API cancellation/error mapping to `frontend-api-integration`, UI states to `interaction-state-modeling`, forms to `form-validation-design`, identity authority to `authentication-authorization`, sensitive persistence to `security-privacy-gate`, and executable cache/reset/race proof to `frontend-testing`.
+15. **Routes and proof:** send API cancellation/error mapping to `frontend-api-integration`, UI states to `interaction-state-modeling`, and forms to `form-validation-design`. Identity authority stays with `authentication-authorization`, sensitive persistence with `security-privacy-gate`, and executable cache/reset/race proof with `frontend-testing`.
 
 ## Proof Limits
 

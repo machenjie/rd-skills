@@ -21,54 +21,39 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use to audit or chan
 
 ## Skill Role
 
-Keep rd-skills source Skills and registries aligned with role prompt
-projections, the unique Runtime build identity, Marketplace output, routing,
-and validators. When an authoring contract changes, evaluate the affected
-prompts and fixtures for synchronized updates. Do not add runtime control
-machinery.
+Keep rd-skills source Skills and registries aligned with role prompts, the single Runtime build identity, Marketplace output, routing, and validators without adding runtime control machinery.
 
 ## Inputs
 
-- requested behavior and affected Skill layer
-- adjacent Skills, four registry entries, routing fixtures, four role prompt
-  artifacts, and the unique Runtime build identity
-- current validation and generated-output boundaries
+- requested behavior, affected Skill layer, and adjacent Skills
+- four registry entries, routing fixtures, four role prompts, and current validation/output boundaries
 
 ## High-Value Rules
 
-- Define root `SKILL.md` ownership around routing, decisions, escalation, output, and targeted Reference links.
-- References hold only decision-changing depth; every reference needs a loading signal.
-- Frontmatter contains only `name` and a precise trigger/boundary `description`.
-- Keep one primary Professional Skill per task and load Layer 3 only for named risks.
-- Edit authoring source and regenerate without treating `dist/` as source truth.
-- For a trigger, boundary, output, delivery, or validator behavior change, add
-  missing deterministic evidence or reuse evidence that catches the regression.
+- Define root `SKILL.md` ownership around routing, decisions, escalation, output, and targeted Reference links rather than tutorial prose.
+- Place conditional decision-changing depth in targeted References only when explicit load/skip signals apply, keeping frontmatter limited to `name` and precise `description`.
+- Keep one primary Professional Skill per task and load Layer 3 modifiers only for named task-local risks.
+- Edit authoring source and regenerate outputs so generated files and install layouts trace back to source, rejecting `dist/` as source truth.
+- Synchronize affected registries, role prompts, and deterministic routing/behavior fixtures whenever an authoring contract or validator changes.
+- Run Development Affected selectors on committed changes before merge, and Full Regression on final material trees before release decisions.
 
 ## Anti-Patterns
 
-- More headings or keywords do not make a Skill more professional.
-- Reject broad Skill descriptions because they cause over-routing.
-- Reject vague anti-triggers because they cause catalog loading.
-- Copied rules create contradictory owners and inflate context.
-- Generated files and installation layouts must trace back to authoring source.
+- Adding headings or keywords instead of decision-changing rules.
+- Using broad Skill descriptions that cause over-routing, or vague anti-triggers that cause catalog loading.
+- Copying rules across layers, creating conflicting owners and context bloat.
 
 ## Execution Checklist
 
-1. Identify the layer, owner, adjacent conflicts, and reuse option.
-2. Define trigger, anti-trigger, required inputs, stop conditions, and output.
-3. Keep the root concise and move only conditional depth to targeted references.
-4. Update the Registry only when its contract changes; add or repair a
-   routing/behavior fixture only when current evidence misses the changed behavior.
-5. Run both Development Affected selectors on the clean change commit.
-6. Run the declared Full Regression on the final material tree before integration handoff or release-candidate decision.
+1. Identify layer, owner, adjacent conflicts, and reuse options before adding structure.
+2. Synchronize source Skills, registries, prompts, and deterministic regression fixtures for contract changes.
+3. Run Development Affected selectors on clean commits and Full Regression before release handoffs.
 
 ## Stop Conditions
 
-- Stop new structure when an existing Skill or reference owns the decision.
-- Escalate public role prompt, Runtime delivery, installation, security, or
-  Marketplace compatibility changes.
-- Reject any user-specific corpus behavior, source installation, hidden delivery,
-  interception, persistent task state, or unsupported efficacy claim.
+- Stop new structure when an existing Skill or Reference already owns the decision.
+- Escalate public role prompt, Runtime delivery, installation, security, or Marketplace compatibility changes.
+- Reject user-specific corpus ingestion, source installation, hidden delivery, interception, persistent task state, or unsupported efficacy claims.
 
 ## Output Contract
 

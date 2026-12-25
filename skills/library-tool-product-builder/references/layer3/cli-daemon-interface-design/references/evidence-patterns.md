@@ -18,7 +18,7 @@ Use this reference when closure depends on repository inspection, prior task evi
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, generated help, docs, prior command output, and observable action sequence as selectors until current source and tests confirm them.
-- Accept prior "flag exists", "output schema stable", "daemon reload safe", "consumer list complete", or "validation passed" claims only when current commands, docs, tests, generated help, scripts, and validators still match.
+- Accept these prior claims only when current commands, docs, tests, generated help, scripts, and validators still match. Covered claims are "flag exists", "output schema stable", "daemon reload safe", "consumer list complete", and "validation passed".
 - Reject or downgrade memory that lacks date, owner, command scope, output artifact, validation command, consumer boundary, or residual-risk owner.
 - Mark evidence stale after edits to command code, help/docs, config defaults, output schemas, exit codes, signal handlers, service units, examples, generated reports, or validation mappings.
 - Link each final CLI, TUI, or daemon confidence claim to current source, generated help, command output, validator output, owner approval, or an explicit not-run risk. One artifact may support related claims only when its scope does so.

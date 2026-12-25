@@ -75,7 +75,7 @@ class HooklessEvaluationTests(unittest.TestCase):
             {
                 "schema_version": 6,
                 "status": "pass",
-                "negative_case_count": 99,
+                "negative_case_count": 101,
                 "domain_family_case_count": 66,
                 "domain_anti_case_count": 33,
                 "domain_transition_case_count": 20,
@@ -246,7 +246,7 @@ class HooklessEvaluationTests(unittest.TestCase):
         expected = {
             "schema_version": 6,
             "status": "pass",
-            "negative_case_count": 99,
+            "negative_case_count": 101,
         }
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw)
@@ -372,12 +372,12 @@ class HooklessEvaluationTests(unittest.TestCase):
             "reports/skill-professionalism-eval.json",
             {
                 "evaluation_kind": "static-authoring-structure",
-                "skills_checked": 204,
+                "skills_checked": 205,
                 "error_count": 0,
             },
         )
         self.assertEqual("static-authoring-structure", report["evaluation_kind"])
-        self.assertEqual(204, report["skills_checked"])
+        self.assertEqual(205, report["skills_checked"])
         self.assertEqual(0, report["error_count"])
 
 

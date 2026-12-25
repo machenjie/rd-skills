@@ -36,7 +36,7 @@ Reconcile the visible plan with actual changed files, behavior, commands, valida
 
 ## Stop Conditions
 
-- Block closure when changed paths are unexplained, evidence for affected behavior predates its final material edit, a changed path lacks type-appropriate inspection or validation, or required independent judgment remains unresolved.
+- Reject closure when changed paths are unexplained or when evidence for affected behavior predates its final material edit. A changed path lacking type-appropriate inspection or validation, or unresolved required independent judgment, also blocks closure.
 - Escalate intentional behavior or scope changes not covered by acceptance.
 
 ## Output Contract

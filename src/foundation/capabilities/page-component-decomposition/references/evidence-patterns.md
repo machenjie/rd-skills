@@ -19,13 +19,13 @@ Use this reference when closure depends on repository inspection, prior task evi
 
 - Treat repository inspection, prior task evidence, prior stories, old screenshots, generated components, and observable action sequence as discovery inputs until current source confirms them.
 - Accept prior reuse or ownership claims only while current component source, consumers, stories, tests, and design-system files still match. Examples include "this pattern is reusable", "this story covers it", "this provider is required", and "this component is design-system-owned".
-- Mark evidence stale after edits to component APIs, hooks, routes, providers, state stores, query keys, fixtures, stories, snapshots, accessibility behavior, validation commands, or build outputs.
+- Mark evidence stale after edits to component APIs, hooks, routes, providers, state stores, or query keys. Fixture, story, snapshot, accessibility, validator, or build edits also stale it.
 - Record inspected and skipped surfaces: route/page files, components, hooks, stores, providers, stories, tests, design-system components, API fixtures, generated artifacts, browser screenshots, and accessibility reports.
-- For each page, component, state-owner, side-effect, permission, extraction, or test-boundary claim made in the final handoff, name its current source or validation artifact, owner review, or explicit not-run residual risk.
+- For each handoff claim about pages, components, state owners, side effects, permissions, extractions, or test boundaries, cite proof. Name source, validation, owner review, or residual risk.
 
 ## Tool Permission Boundary
 
-- When the task refreshes a snapshot, story, fixture, or generated client, record the source-of-truth input, generated owner, reviewed visual or contract diff, and applicable rollback path; disclose any unavailable proof.
+- When refreshing a snapshot, story, fixture, or generated client, record source input, owner, reviewed diff, and rollback path. Disclose any unavailable proof.
 - Browser-cloud captures, session replay, analytics, and customer screenshots require permission, tenant/user redaction, a retention limit, and a device or viewport coverage limit.
 
 ## Handoff Evidence Shape

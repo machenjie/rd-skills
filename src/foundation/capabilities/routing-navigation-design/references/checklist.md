@@ -9,4 +9,4 @@
 - Define browser back, refresh, and external-link behavior.
 - Include safe landing pages for removed or inaccessible resources.
 - Check that route errors do not leak sensitive resource details.
-- Run current route-level proof for the affected permission, not-found, stale-link, or recovery behavior; add tests only where the selected checks miss a material reachable branch.
+- Run current route-level proof for affected permission, not-found, stale-link, or recovery behavior. Add tests where selected checks miss a material reachable branch.

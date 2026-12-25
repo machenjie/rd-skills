@@ -18,7 +18,7 @@ Load this reference when `experience-impact-modeler` needs deeper experience pro
 - **Screen reader behavior**: For changed content or interaction semantics, record the applicable accessible-name, role, description, live-region, announcement-timing, and hidden or decorative-content obligations. If the change creates a plausible semantic or operability risk in an adjacent dimension that is skipped, record why.
 - **Visual perception**: For changed visual content or interactions, record the applicable perceivability and operability obligations among contrast, non-color status, target size, text resize, reduced motion, and layout shift. If the change creates a plausible user risk in an adjacent dimension that is skipped, record why.
 - **Input preservation**: Preserve affected user input only while it remains authorized, current, and safe to recover. Otherwise, record the concrete reason and recovery alternative.
-- **Recovery path**: For an affected error classified recoverable, provide the recovery action allowed by product and security semantics—retry, cancel, edit, contact, undo, request access, or another owned path. For an unrecoverable state, provide a safe exit and terminal reason.
+- **Recovery path**: For an affected error classified recoverable, provide the recovery action allowed by product and security semantics. Options include retry, cancel, edit, contact, undo, request access, or another owned path. For an unrecoverable state, provide a safe exit and terminal reason.
 
 ## Analytics And Experiment Coupling
 
@@ -31,10 +31,10 @@ Load this reference when `experience-impact-modeler` needs deeper experience pro
 ## Current Evidence And Freshness
 
 - **repository inspection**: inspect existing route ownership, component boundaries, design-system primitives, content utilities, event taxonomy, permission wrappers, and shared state helpers before proposing placement.
-- **Prior task evidence**: check current requirements, prior decisions, acceptance criteria, regression history, and known UX constraints; mark a prior claim stale when it predates the final product or code change.
-- **Observable action sequence**: compare the proposed experience model with the latest diffs, test results, review comments, and validation runs; rerun or downgrade evidence when material files changed after validation.
-- **Conflict handling**: when repository inspection, prior task evidence, and the latest diff disagree, prefer current source and fresh validation, then record the stale artifact and recommended next step owner.
-- **Efficiency rule**: reuse existing repository patterns before adding new structure; add a new component, event, or dependency only when the existing repository cannot satisfy the required behavior.
+- **Prior task evidence**: check current requirements, prior decisions, acceptance criteria, regressions, and UX constraints. Mark a prior claim stale when it predates the latest product or code change.
+- **Observable action sequence**: compare the experience model with latest diffs, test results, review comments, and validation runs. Rerun or downgrade evidence when material files changed after validation.
+- **Conflict handling**: when inspection, prior evidence, and latest diffs disagree, prefer current source and fresh validation. Record the stale artifact and recommended next-step owner.
+- **Efficiency rule**: reuse existing repository patterns before adding new structure. A new component, event, or dependency is added only when the existing repository cannot satisfy the required behavior.
 
 ## Validation Evidence Patterns
 

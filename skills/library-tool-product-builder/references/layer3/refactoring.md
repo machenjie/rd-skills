@@ -9,7 +9,7 @@ Consume the fixed destination from `implementation-structure-design` or `module-
 ## High-Value Rules
 
 - **Separate structural and intentional behavior change.** Keep changed semantics, bug fixes, contract migration, and cleanup policy independently visible with their own authority and proof.
-- **Preserve dependency and ownership direction.** Check imports, initialization, lifecycle, visibility, generated boundaries, side-effect order, and state ownership so a cleaner file shape does not create a broader architectural dependency.
+- **Preserve dependency and ownership direction.** Verify imports, initialization, lifecycle, visibility, generated boundaries, side-effect order, and state ownership. A cleaner file shape cannot create a broader architectural dependency.
 - Use the behavior-evidence, checklist, and split/merge References for characterization, reversible sequencing, accepted deletion, and before/after proof.
 
 ## Anti-Patterns

@@ -31,8 +31,8 @@ class GenerateMarketplaceCatalogTests(unittest.TestCase):
         cls.rendered = cls.module.render_catalog(cls.payload)
 
     def test_catalog_is_derived_from_v3_exported_indexes(self) -> None:
-        self.assertEqual(len(self.payload["index"]["items"]), 204)
-        self.assertEqual(len(self.payload["items"]), 204)
+        self.assertEqual(len(self.payload["index"]["items"]), 205)
+        self.assertEqual(len(self.payload["items"]), 205)
         source_names = {
             path.parent.name
             for relative in (
@@ -68,7 +68,7 @@ class GenerateMarketplaceCatalogTests(unittest.TestCase):
             "## Browse By Runtime Delivery",
         ):
             self.assertIn(section, self.rendered)
-        self.assertIn("| `recommended` | 27 | 168 | 9 |", self.rendered)
+        self.assertIn("| `recommended` | 28 | 168 | 9 |", self.rendered)
         self.assertNotIn("| `full` |", self.rendered)
         self.assertNotIn("| `dev` |", self.rendered)
         self.assertIn("### `engineering-control-plane`", self.rendered)

@@ -24,8 +24,8 @@ Trace data authority and side effects through validation, mapping, decisions, st
 - **Start from authoritative input and intended effect.** Name source, identity, tenant or subject binding, canonical value, business decision, expected durable state, and externally observable outcomes.
 - **Trace every reachable mutation boundary.** Follow direct and indirect writes through mappers, callbacks, lifecycle hooks, repositories, generated code, cache, events, files, network calls, logs, metrics, and cleanup.
 - **Record order and consistency.** Identify transaction boundaries, commit points, publication, acknowledgement, cache invalidation, external effects, and which combinations can partially succeed.
-- **Bind repeat behavior to logical identity.** Define duplicate requests, retries, replay, concurrent writers, late results, and whether each side effect is idempotent, deduplicated, compensated, reconciled, or prohibited.
-- **Preserve unknown outcomes.** Treat timeout, cancellation, crash, and lost acknowledgement as unresolved when commit status is not proven, and locate the authority that can reconcile before repeat action.
+- **Bind repeat behavior to logical identity.** Define duplicates, retries, replay, races, and late results, marking each effect idempotent, deduplicated, compensated, reconciled, or prohibited.
+- **Preserve unknown outcomes.** Treat timeout, cancellation, crash, and lost acknowledgement as unresolved until proven, locating the reconciling authority before repeating work.
 - **Include negative and cleanup effects.** Trace denied and failed paths, resource release, rollback, compensating actions, tombstones, deletion, and observation so failure cannot leave hidden durable state.
 - Trace reachable source and configuration paths, then verify persisted state and emitted effects with focused tests or fault injection. Assign a residual owner to each external path that remains unverified.
 

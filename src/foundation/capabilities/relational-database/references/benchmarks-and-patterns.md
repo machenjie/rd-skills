@@ -24,4 +24,4 @@ Load this reference when relational storage fit, constraint authority, replica v
 
 ## Evidence Limits
 
-Current DDL, ORM mappings, query plans, fixtures, and deterministic concurrency tests can prove inspected definitions and selected interleavings. They do not prove production plan stability, lock duration, contention, replica lag, restore behavior, or undiscovered writers; mark those limits and name the owner or validation needed.
+Current DDL, ORM mappings, query plans, fixtures, and deterministic concurrency tests can prove inspected definitions and selected interleavings. They do not prove production plan stability, lock duration, contention, replica lag, restore behavior, or undiscovered writers. Mark those limits and name the owner or validation needed.

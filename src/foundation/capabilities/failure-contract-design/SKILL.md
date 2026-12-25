@@ -9,11 +9,11 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use when retryable, 
 
 **Use when**
 
-- failure meaning taxonomy retryable terminal timeout cancellation dependency partial degraded boundary translation safe representation cause preservation
+- Boundary decisions on error translation, retryability, cancellation or partial outcomes
 
 **Do not use when**
 
-- no task-local failure contract design decision is required
+- Failure meaning stays unchanged
 
 ## Skill Role
 

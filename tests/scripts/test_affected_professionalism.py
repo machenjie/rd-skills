@@ -696,9 +696,9 @@ class AffectedProfessionalismTests(unittest.TestCase):
             for path in (ROOT / relative).glob("*/SKILL.md")
             if not path.parent.name.startswith("_")
         }
-        self.assertEqual(203, len(source_names))
-        self.assertEqual(203, len(selected_entries))
-        self.assertEqual(203, len(execution_scope["fresh_package_ids"]))
+        self.assertEqual(204, len(source_names))
+        self.assertEqual(204, len(selected_entries))
+        self.assertEqual(204, len(execution_scope["fresh_package_ids"]))
         self.assertEqual(source_names, {entry["name"] for _kind, entry in selected_entries})
         self.assertEqual(source_names, set(execution_scope["fresh_package_ids"]))
         self.assertEqual([], execution_scope["carried_package_ids"])

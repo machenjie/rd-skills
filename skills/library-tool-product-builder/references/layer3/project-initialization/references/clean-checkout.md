@@ -5,7 +5,7 @@ Load this reference when initialization closure depends on proving that bootstra
 ## Evidence Record
 
 - Identify source revision, supported platform or container, toolchain file, package manager, lockfiles, workspace roots, and generated-artifact starting state.
-- Run the documented bootstrap path in a fresh clone or declared clean environment with command, exit status, produced files, external services, and network or credential requirements recorded.
+- Run the documented bootstrap in a fresh clone or declared clean environment. Command, exit status, produced files, external services, and network or credential needs are recorded.
 - Run the task-relevant build, test, lint, format-check, generated-drift, dependency, secret, and documentation checks after the final scaffold change.
 - Verify required config fails clearly when absent and examples contain non-secret placeholders.
 - Name cache, global tool, home-directory, platform, private-registry, provider, and production assumptions that the clean environment did not exercise.

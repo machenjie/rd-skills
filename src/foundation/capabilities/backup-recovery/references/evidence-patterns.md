@@ -1,6 +1,6 @@
 # Backup Recovery Evidence Patterns
 
-Use this evidence map for a named recovery claim whose artifact, objective, dependency, validation, freshness, permission, or proof limit remains open; it is not a second backup catalog.
+Use this evidence map when a recovery claim's artifact, objective, dependency, validation, freshness, permission, or proof limit remains open. It is not a second backup catalog.
 
 ## Recovery-To-Validation Map
 

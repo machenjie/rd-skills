@@ -1,6 +1,6 @@
 # Routing Navigation Evidence Patterns
 
-Use this reference when route closure depends on proving current route behavior, backend-authorization limits, generated-link/template freshness, public URL migration safety, prior source or task evidence freshness, or route-change-to-validation mapping. Keep `SKILL.md` for route selection and output shape; load this file only for concrete evidence closure.
+Use this reference when route closure depends on proving current route behavior, backend-authorization limits, or generated-link/template freshness. It also covers route-change-to-validation mapping, public URL migration safety, and prior source or task evidence freshness. Keep `SKILL.md` for route selection and output shape; load this file only for concrete evidence closure.
 
 ## Claim To Evidence Map
 

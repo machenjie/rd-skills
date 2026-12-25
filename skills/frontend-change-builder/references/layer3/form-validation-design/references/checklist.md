@@ -2,9 +2,9 @@
 
 - Select mode: basic field contract, async validation, side-effecting submit, error mapping, multi-step/bulk, or security-sensitive form.
 - Inspect current form, backend schema/handler, API error contract, tests, stories, repository inspection, prior task evidence, and validation freshness.
-- Record current source/diff/validation assumptions only when current source and validation confirm them.
-- For changed form rules, separate presentation or interaction feedback from correctness, security, and business rules; for the latter, name the backend schema, handler, or policy authority and the direct-bypass or denied-case proof.
-- Keep consequential policy at its backend schema or trusted enforcement authority, so frontend validation exposes only disclosure-safe constraints or responses and neither duplicates nor replaces backend correctness, authorization, security, or business-rule enforcement.
+- Treat prior source, diff, or validation assumptions as confirmed facts once current source and validation verify them; otherwise record them as unverified residual risk.
+- For changed form rules, separate UX feedback from correctness, security, and business rules. For authoritative rules, name the backend schema, handler, or policy owner plus bypass or denied-case proof.
+- Keep authoritative policy enforcement at the backend schema or trusted server boundary. Frontend validation may mirror disclosure-safe UX hints from that schema without diverging or replacing server-side authorization and correctness checks.
 - Define validation timing for change, blur, submit, async check, and server response.
 - Cancel or ignore stale async validation results.
 - Prevent duplicate submits and define idempotency where side effects are possible.

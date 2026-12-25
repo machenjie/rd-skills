@@ -19,7 +19,7 @@ Use this reference when cache closure depends on current source, prior claims, v
 ## Current Evidence And Freshness
 
 - Treat repository inspection, previous skill runs, issue history, runbooks, dashboards, and old validation reports as selectors for inspection, not proof.
-- Accept a prior cache claim only when the key schema, TTL, invalidation path, permission model, serialization version, topology, and validation command still match the current source.
+- Accept a prior cache claim only when key schema, TTL, invalidation path, and permission model still match current source. That match also covers serialization version, topology, and validation command.
 - Mark evidence stale after material edits to cache keys, value schema, TTL, invalidation events, permission filters, edge rules, deployment topology, fixtures, validators, or build/install outputs.
 - Record the current inspected paths and skipped paths. A focused cache validation can close a local skill edit, but it does not certify production Redis, CDN, or telemetry behavior.
 - Map each triggered claim to current source or existing artifacts and, when a permitted check ran, its result. Otherwise record `planned`/`not_run`, reason, owner, and residual risk.

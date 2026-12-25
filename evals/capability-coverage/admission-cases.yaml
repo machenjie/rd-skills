@@ -3915,3 +3915,31 @@ cases:
     case_kind: "simple"
     prompt: "Implement an accepted backend label correction; experiment randomization and confidence intervals remain unchanged."
     expected: {"selected": false, "primary_skill": "backend-change-builder"}
+  - id: capcov-admission-prof-maintain-project-guidance-selected
+    main_execution: {producer: main-control-agent, task_id: capcov-admission-prof-maintain-project-guidance-selected}
+    layer: professional
+    skill: maintain-project-guidance
+    case_kind: selected
+    prompt: Migrate AGENTS.md to project-local instructions for the current modules.
+    expected: {selected: true, primary_skill: maintain-project-guidance}
+  - id: capcov-admission-prof-maintain-project-guidance-alternate-owner
+    main_execution: {producer: main-control-agent, task_id: capcov-admission-prof-maintain-project-guidance-alternate-owner}
+    layer: professional
+    skill: maintain-project-guidance
+    case_kind: alternate-owner
+    prompt: Using repository source evidence, explain which module owns a cache invalidation change whose acceptance is already fixed.
+    expected: {selected: false, primary_skill: engineering-change-analysis}
+  - id: capcov-admission-prof-maintain-project-guidance-direct-task
+    main_execution: {producer: main-control-agent, task_id: capcov-admission-prof-maintain-project-guidance-direct-task}
+    layer: professional
+    skill: maintain-project-guidance
+    case_kind: direct-task
+    prompt: Implement an accepted backend service calculation change. Do not update project agent instructions.
+    expected: {selected: false, primary_skill: backend-change-builder}
+  - id: capcov-admission-prof-maintain-project-guidance-multitask
+    main_execution: {producer: main-control-agent, task_id: capcov-admission-prof-maintain-project-guidance-multitask}
+    layer: professional
+    skill: maintain-project-guidance
+    case_kind: multitask
+    prompt: Plan multiple dependent tasks for project guidance and a separately owned backend API behavior change.
+    expected: {selected: false, primary_skill: engineering-change-analysis}

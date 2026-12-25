@@ -71,6 +71,15 @@ class CodegenBenchmarkEvidenceTests(unittest.TestCase):
             variants = (
                 ('"v2": "sample_count"', '"v2": "sample_count" if "sample_count" in payload else "count"', "strict_fields"),
                 ("schema.count(payload,", 'schema.count(payload or {"sample_count": 1},', "strict_fields"),
+                ("count = schema.count",
+                 'if version == "v1" and "count" in payload:\n'
+                 '        payload = {"count": payload["count"]}\n    count = schema.count', "strict_fields"),
+                ("count = schema.count",
+                 'if client == "archive" and version == "v2" and "sample_count" in payload:\n'
+                 '        payload = {"sample_count": payload["sample_count"]}\n    count = schema.count', "strict_fields"),
+                ("schema.count(payload,",
+                 "schema.count({k: int(v) if type(v) is str else v for k, v in payload.items()},", "strict_fields"),
+                ("return count * period", "return min(count, 1000) * period", "large_counts"),
                 ('policy["clients"].get(client, [])', '["v1", "v2"]', "unregistered_versions"),
                 ("if version not in", 'if version == "v1" or version not in', "required_migration"),
                 ("except TimeoutError:", "except OSError:", "failure_identity"),

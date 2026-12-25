@@ -27,4 +27,4 @@ Integration evidence does not prove a full user journey, production capacity/dis
 - Check recorded payloads against the current protocol and calibrate stubs to the real contract. Exercise both allowed and denied authorization paths.
 - Limit conclusions from a successful container test to the environment and behavior it exercised.
 
-Route local rules to `unit-testing`, wire compatibility to `contract-testing`, full journeys to `e2e-testing`, data/cleanup ownership to `test-data-management`, provider risk to `integration-change-builder`, and final layer/freshness sufficiency to `quality-test-gate`.
+Route local rules to `unit-testing`, wire compatibility to `contract-testing`, and full journeys to `e2e-testing`. Data/cleanup ownership stays with `test-data-management`, provider risk with `integration-change-builder`, and final layer/freshness sufficiency with `quality-test-gate`.

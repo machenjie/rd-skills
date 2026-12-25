@@ -97,6 +97,8 @@ AUTHORING_PRIMARY_ROWS = (
     ('active multi-responder incident command mitigation coordination communications or handoff', 'analysis-agent', 'incident-response-coordinator', 'reliability-observability-gate'),
     ('logging implementation', 'task-agent', 'logging-design-gate', 'logging-design-gate'),
     ('explicit release rollout or rollback plan analysis', 'analysis-agent', 'delivery-release-gate', 'delivery-release-gate'),
+    ('create migrate or maintain project agent instructions or project Skills', 'task-agent', 'maintain-project-guidance', 'maintain-project-guidance'),
+    ('audit project agent instructions or project Skills', 'review-agent', 'maintain-project-guidance', 'maintain-project-guidance'),
     ('documentation implementation', 'task-agent', 'change-documentation-gate', 'change-documentation-gate'),
     ('bounded fixed-commit or current-code snapshot audit', 'review-agent', 'ai-code-review-refactor', 'ai-code-review-refactor'),
     ('explicit independent architecture artifact review', 'review-agent', 'architecture-impact-reviewer', 'architecture-impact-reviewer'),
@@ -109,8 +111,8 @@ AUTHORING_PRIMARY_ROWS = (
     ('explicit independent logging design or redaction review', 'review-agent', 'logging-design-gate', 'logging-design-gate'),
     ('explicit independent release rollout migration or rollback review', 'review-agent', 'delivery-release-gate', 'delivery-release-gate'),
     ('explicit independent documentation accuracy or coverage review', 'review-agent', 'change-documentation-gate', 'change-documentation-gate'),
-    ('explicit ordinary Engineering Brief Task Plan or acceptance artifact review', 'review-agent', 'engineering-artifact-review', 'engineering-artifact-review'),
-    ('explicit high-risk Engineering Brief review for critical path architecture boundary material risk or multiple downstream tasks', 'review-agent', 'high-risk-design-review', 'high-risk-design-review'),
+    ('ordinary Engineering Brief, Task Plan, acceptance, or contract artifact review', 'review-agent', 'engineering-artifact-review', 'engineering-artifact-review'),
+    ('high-risk Engineering Brief review for critical path, architecture boundary, material risk, or multi-task design', 'review-agent', 'high-risk-design-review', 'high-risk-design-review'),
 )
 
 DOMAIN_ROUTER_ROW_GROUPS = (

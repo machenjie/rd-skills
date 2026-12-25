@@ -4033,7 +4033,7 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 "oracle_required_l3": ["failure-diagnosis"],
                 "oracle_forbidden": {"backend-change-builder", "distributed-workflow-consistency", "repository-context-map"},
                 "local_signals": [
-                    "diagnose failures SEV incident response symptoms logs metrics regressions hypotheses root cause and postmortem actions",
+                    "A failure has competing explanations or an unverified cause",
                     "local concurrent write failure race lock or optimistic conflict",
                     "local transaction rollback or atomic multi-step write failure boundary",
                 ],

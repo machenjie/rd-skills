@@ -90,6 +90,7 @@ CANONICAL_CANDIDATE_RULE_IDS = frozenset(
         "privacy-or-token-security",
         "production-release-decision",
         "production-rollout-fallback",
+        "project-guidance-maintenance",
         "public-api-analysis",
         "public-contract-implementation",
         "quality-proof-coverage-review",

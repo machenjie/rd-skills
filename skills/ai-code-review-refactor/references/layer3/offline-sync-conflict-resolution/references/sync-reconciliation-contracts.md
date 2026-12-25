@@ -15,6 +15,14 @@ Use only when authority, reconnect, conditional-write, incremental-sync, or resu
 | Incremental | Use atomic application or a proved crash-safe apply/progress protocol; preserve required visibility, durability, replay, expiry/reset, and no-skip/no-resurrection semantics. |
 | Transfer | Bind upload identity, processed offset, length, completeness, current limits, expiry, cancellation; reject invalid appends. |
 
+## Verification Methods
+
+- Mid-page crash replay: interrupt local apply mid-page, restart, and verify checkpoint stays behind unapplied items without skips or resurrections.
+- Timeout-after-commit reconciliation: force post-commit transport timeout, reconnect, and verify status query or duplicate suppression prevents a second business effect.
+- Expired cursor and tombstone horizon reset: advance server past client cursor or tombstone window, and verify full resync replaces incremental apply.
+- Skewed-clock conflict resolution: submit conflicting edits with skewed device clocks, and verify authoritative version policy wins instead of device timestamps.
+- Invalid resumable-upload append: send mismatched offset, length, or expired upload identity, and verify rejection without corrupting committed bytes.
+
 ## Evidence And Proof Limits
 
 Android defines offline strategy/conflict. HTTP idempotency/conditions omit business identity/merge policy. Google/Microsoft expose deletion, duplicates, cursor expiry, and checkpoints. IETF draft 12 defines upload identity, processed offset, completeness, and limits but can change. Provider contracts cannot prove repeat-safe effects, comparable clocks, or cursor-complete writes.
@@ -23,7 +31,7 @@ Sources: [Android](https://developer.android.com/topic/architecture/data-layer/o
 
 ## Required Record
 
-Return authority, pending schema, retry/unknown result, optimism/conflict, cursor/deletion transaction, transfer identity, recovery, versions, and proof limits.
+Return authority, pending schema, retry/unknown result, optimism/conflict, cursor/deletion transaction, transfer identity, recovery, user resolution, versions, evidence, and proof limits.
 
 ## Anti-Patterns
 

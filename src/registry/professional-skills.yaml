@@ -1363,3 +1363,46 @@ professional_skills:
         required_output: ["decision-record", "validation-plan", "proof-limit"]
     layer3_candidates: ["project-initialization", "git-professional-usage", "build-tool-professional-usage", "package-dependency-management", "refactoring", "sdk-library-contract-design", "cli-daemon-interface-design", "filesystem-process-safety", "failure-diagnosis", "regression-testing", "contract-testing", "version-compatibility", "data-format-contract-usage", "python-professional-usage", "typescript-professional-usage", "nodejs-runtime-professional-usage", "go-professional-usage", "java-jvm-professional-usage", "kotlin-professional-usage", "csharp-dotnet-professional-usage", "swift-professional-usage", "rust-professional-usage", "cpp-professional-usage", "numerical-correctness", "php-professional-usage", "ruby-professional-usage", "dart-professional-usage", "beam-professional-usage", "r-professional-usage", "julia-professional-usage", "realtime-media-extension", "game-simulation-extension", "graphics-compute-extension", "scientific-computing-extension", "ai-product-extension", "repository-context-map", "repository-impact-inspection", "language-idiom-enforcement", "minimal-correct-implementation", "code-clarity-maintainability", "code-element-professionalism", "language-runtime-selection", "failure-contract-design"]
     task_routable: true
+  - name: maintain-project-guidance
+    routing_mode: evidence-only
+    required_expertise_tags: ["foundation-engineering-workflow", "foundation-quality-testing", "foundation-repository-intelligence", "specialty-migration-compatibility"]
+    path: "src/professional-skills/maintain-project-guidance"
+    role_support: ["task-agent", "review-agent"]
+    trigger_signals: ["create, migrate or revise project or module agent instructions or local Skills", "review effective agent guidance for quality or stale rules"]
+    anti_trigger_signals: ["following guidance during implementation", "documentation examples, CI tests or ordinary coding", "development of the maintenance package itself"]
+    required_inputs: ["goal, exclusions, acceptance, protected behavior and known consumers"]
+    required_inputs_by_role:
+      task-agent: ["project sources and write scope"]
+      review-agent: ["bounded guidance and current evidence"]
+    output_contract: ["material changes or justified preservation", "evidence, affected checks and residual gaps", "findings by scope, consequences, correction and proof limits"]
+    output_contract_by_role:
+      task-agent: ["material changes or justified preservation", "evidence, affected checks and residual gaps"]
+      review-agent: ["findings by scope, consequences, correction and proof limits"]
+    escalation_signals: ["conflicting authorities", "unknown effective ownership, permission or critical evidence"]
+    reference_index:
+      - path: "references/instruction-decisions.md"
+        type: targeted
+        load_when: "Create, migrate, substantively revise or review project instructions for quality, including ambiguity or duplication under an unchanged contract"
+        do_not_load_when: "No project instructions are in scope, a typo changes no behavior or current evidence settles every affected judgment"
+        required_by: ["task-agent", "review-agent"]
+        required_output: ["decision-record", "residual-risk"]
+      - path: "references/workflow-decisions.md"
+        type: targeted
+        load_when: "Create, migrate, substantively revise or review a local Skill or workflow for quality, including rationale or when to switch under an unchanged contract"
+        do_not_load_when: "No workflow is in scope, a typo changes no behavior or current evidence settles every affected judgment"
+        required_by: ["task-agent", "review-agent"]
+        required_output: ["selected-approach", "validation-plan", "proof-limit"]
+      - path: "references/entry-and-evidence.md"
+        type: evidence-pattern
+        load_when: "Inventory, coverage, scope changes, entry choice, host delivery, cost or executor behavior need verification"
+        do_not_load_when: "Coverage and delivery are established with no selection, cost or evidence question remaining"
+        required_by: ["task-agent", "review-agent"]
+        required_output: ["evidence-record", "proof-limit", "residual-risk"]
+      - path: "references/change-and-recovery.md"
+        type: targeted
+        load_when: "Evidence reuse, impact, expiry, migration, write safety, repeatability or observed failures need investigation"
+        do_not_load_when: "No lifecycle or recovery issue remains after checking current evidence"
+        required_by: ["task-agent", "review-agent"]
+        required_output: ["decision-record", "validation-plan", "proof-limit"]
+    layer3_candidates: ["repository-impact-inspection"]
+    task_routable: true

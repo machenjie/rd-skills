@@ -1,10 +1,10 @@
 # Concurrency Control Checklist
 
 - Map each shared resource to actors, invariant, current source path, transaction or queue boundary, and overlapping execution scenario.
-- Choose the narrowest control from atomic statements, optimistic versions, constraints, compare-and-swap, scoped locks, queue partitioning, outcome storage, leases, or fencing based on the actual invariant and platform guarantees.
+- Choose the narrowest control from atomic statements, optimistic versions, constraints, CAS, scoped locks, partitioning, leases, or fencing. Selection follows the actual invariant and platform guarantees.
 - Record rejected mechanisms and why they were too broad, too weak, too slow, or owned by another capability.
-- For each actor that can encounter a concurrency conflict, define the applicable detection and caller-visible terminal outcome; specify retry/backoff or timeout behavior when that actor can retry or wait.
-- When equivalent submissions or workers can overlap, select a control from the actual overlap window, business identity, in-flight behavior, winning-effect authority, loser outcome, result reuse, effect semantics, and storage guarantees.
+- For each actor facing a concurrency conflict, define detection and caller-visible terminal outcomes. Specify retry, backoff, or timeout behavior when that actor can retry or wait.
+- When equivalent submissions or workers can overlap, select a control from the actual overlap window and business identity. The choice also depends on in-flight behavior, winning-effect authority, loser outcome, result reuse, effect semantics, and storage guarantees.
 - For lock-based coordination, inspect hold times, blocking I/O, contended resources and cleanup after partial acquisition. If actors can hold one lock while waiting on another, trace the acquisition order for a possible cycle.
 - When cancellation, timeout, or lease expiry ends ownership, stop renewal. Verify current ownership before release. Fence later side effects from the expired owner.
 - Define cleanup when renewal, cancellation, and completion race.

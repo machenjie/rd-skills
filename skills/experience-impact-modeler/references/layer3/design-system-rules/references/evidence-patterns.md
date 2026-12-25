@@ -1,6 +1,6 @@
 # Design System Evidence Patterns
 
-Use this reference when design-system closure requires repository or prior-task evidence, execution output, validation freshness, tool permission boundaries, visual, accessibility, or responsive proof limits, or final handoff readiness. Keep it as an evidence map, not a second component tutorial.
+Use this reference when design-system closure needs repository/prior evidence, execution output, validation freshness, or tool-permission boundaries. Visual, accessibility, responsive proof limits, and handoff readiness also apply. Keep it as an evidence map, not a second component tutorial.
 
 ## Design-System-To-Validation Map
 
@@ -18,7 +18,7 @@ Use this reference when design-system closure requires repository or prior-task 
 ## Current Evidence And Freshness
 
 - Treat repository inspection, prior task evidence, previous design reviews, generated UI, old screenshots, Storybook links, and prior validation reports as discovery inputs until current source confirms them.
-- Accept a previous "use this component", "variant is supported", "token exists", "accessible", or "responsive" claim only when current component source, stories, tokens, tests, and validation artifacts still match it.
+- Prior "use this component", "variant is supported", "token exists", "accessible", or "responsive" claims stay unverified. Acceptance holds only when current component source, stories, tokens, tests, and validation artifacts still match them.
 - Mark evidence stale after edits to component APIs, stories, tokens, theming, layout breakpoints, accessibility behavior, fixtures, validators, routing rules, build outputs, or installation outputs.
 - Record inspected and skipped surfaces: components, consumers, stories, design tokens, theme files, tests, docs, generated artifacts, browser screenshots, accessibility reports, and release/build outputs.
 - For each final design-system claim about an inspected changed surface, cite a current command, validator, screenshot, story, report, or review artifact. An unsupported claim remains not run with named residual risk.

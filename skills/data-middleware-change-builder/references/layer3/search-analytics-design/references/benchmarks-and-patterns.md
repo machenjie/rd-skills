@@ -21,7 +21,7 @@ Name whether each index/table/model is authoritative, derived, or mixed. Mixed a
 - Do not rely on periodic full rebuild when prohibited data may remain discoverable.
 - Relevance changes use a current query set with graded/expected outcomes and before/after tradeoffs. Click signals are biased leads unless position, segment, freshness, and product objective are accounted for.
 - Analytical metrics name grain, entity/time identity, dedupe key, dimensions/measures, timezone/currency, late-arrival correction, source reconciliation, freshness timestamp, and decision owner.
-- Analyzer, mapping, schema, or metric-semantic changes define a versioned build/backfill and controlled alias/view transition when in-place mixing would be unsafe. For model/embedding changes, `ai-product-extension` selects and evaluates the lineage and supplies lifecycle acceptance; search validates corpus, permissions, freshness, fallback, and retrieval integration across the transition. Actual build/backfill, cutover, and deployment execution remains with `data-migration-design` and `delivery-release-gate`.
+- Analyzer, mapping, schema, or metric-semantic changes define a versioned build/backfill and controlled alias/view transition when in-place mixing would be unsafe. For model/embedding changes, `ai-product-extension` selects lineage and supplies lifecycle acceptance. Search validates corpus, permissions, freshness, fallback, and retrieval integration across transitions. Actual build/backfill, cutover, and deployment execution remains with `data-migration-design` and `delivery-release-gate`.
 
 ## Rebuild, Evidence, And Limits
 

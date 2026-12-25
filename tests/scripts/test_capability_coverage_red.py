@@ -4589,7 +4589,7 @@ class CapabilityCoverageRedTests(unittest.TestCase):
         case_id = "capcov-mobile-remove-source-inventory"
         registry_contract = {
             "control-skills.yaml": ("control_skills", 1),
-            "professional-skills.yaml": ("professional_skills", 26),
+            "professional-skills.yaml": ("professional_skills", 27),
             "foundation-skills.yaml": ("foundation_skills", 157),
             "domain-skills.yaml": ("domain_skills", 20),
         }
@@ -4616,10 +4616,10 @@ class CapabilityCoverageRedTests(unittest.TestCase):
         }
         total = sum(layer_counts.values())
         non_control = total - layer_counts.get("control_skills", 0)
-        if (total, non_control) != (204, 203):
+        if (total, non_control) != (205, 204):
             errors.append(
                 f"[{case_id}] expected source_inventory="
-                "204-total/203-non-control; "
+                "205-total/204-non-control; "
                 f"actual={total}-total/{non_control}-non-control"
             )
 
@@ -4664,7 +4664,7 @@ class CapabilityCoverageRedTests(unittest.TestCase):
                 f"actual={len(layer3_catalog)}"
             )
 
-        expected_top_level = 27
+        expected_top_level = 28
         if VALIDATION_CONTRACTS.EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT != expected_top_level:
             errors.append(
                 f"[{case_id}] expected runtime_top_level_count={expected_top_level}; "
@@ -4672,7 +4672,7 @@ class CapabilityCoverageRedTests(unittest.TestCase):
                 f"{VALIDATION_CONTRACTS.EXPECTED_RUNTIME_TOP_LEVEL_SKILL_COUNT}"
             )
         expected_delivery = {
-            "top_level_skill": 27,
+            "top_level_skill": 28,
             "targeted_reference": 168,
             "routing_index_only": 9,
         }
@@ -5639,7 +5639,8 @@ class CapabilityCoverageRedTests(unittest.TestCase):
             for candidate in row.get("layer3_candidates", [])
             if candidate in domain_names
         }
-        self.assertEqual(25, len(professional_names))
+        self.assertEqual(26, len(professional_names))
+        self.assertIn("maintain-project-guidance", professional_names)
         self.assertEqual(87, len(foundation_names))
         self.assertEqual(20, len(domain_names))
 
@@ -5778,13 +5779,13 @@ class CapabilityCoverageRedTests(unittest.TestCase):
             for layer in ("professional", "foundation", "domain")
         }
         if expected_counts != {
-            "professional": 110,
+            "professional": 114,
             "foundation": 348,
             "domain": 72,
         }:
             errors.append(
                 f"[{case_id}] expected obligation_counts="
-                "{'professional': 110, 'foundation': 348, 'domain': 72}; "
+                "{'professional': 114, 'foundation': 348, 'domain': 72}; "
                 f"actual={expected_counts!r}"
             )
         fixture = load_yaml_file(
@@ -5831,15 +5832,15 @@ class CapabilityCoverageRedTests(unittest.TestCase):
                 and skill in special_foundations
             ),
         }
-        if len(fixture_rows) != 530 or len(actual_combinations) != 530:
+        if len(fixture_rows) != 534 or len(actual_combinations) != 534:
             errors.append(
-                f"[{case_id}] expected current_fixture_rows=530 unique; "
+                f"[{case_id}] expected current_fixture_rows=534 unique; "
                 f"actual rows={len(fixture_rows)} "
                 f"unique={len(actual_combinations)}"
             )
-        if len(expected_combinations) != 530:
+        if len(expected_combinations) != 534:
             errors.append(
-                f"[{case_id}] expected obligation_target=530; "
+                f"[{case_id}] expected obligation_target=534; "
                 f"actual={len(expected_combinations)}"
             )
         if len(missing_obligations) != 0:
@@ -5900,8 +5901,8 @@ class CapabilityCoverageRedTests(unittest.TestCase):
             CAPABILITY_COVERAGE.EXPECTED_ADMISSION_COMBINATIONS
             - actual_combinations
         )
-        self.assertEqual(530, len(fixture_rows))
-        self.assertEqual(530, len(actual_combinations))
+        self.assertEqual(534, len(fixture_rows))
+        self.assertEqual(534, len(actual_combinations))
         self.assertEqual(set(), actual_combinations - (
             CAPABILITY_COVERAGE.EXPECTED_ADMISSION_COMBINATIONS
         ))
@@ -6177,8 +6178,8 @@ class CapabilityCoverageRedTests(unittest.TestCase):
             CAPABILITY_COVERAGE.EXPECTED_ADMISSION_COMBINATIONS
             - actual_combinations
         )
-        self.assertEqual(530, len(fixture_rows))
-        self.assertEqual(530, len(actual_combinations))
+        self.assertEqual(534, len(fixture_rows))
+        self.assertEqual(534, len(actual_combinations))
         self.assertEqual(
             set(),
             actual_combinations
@@ -6499,8 +6500,8 @@ class CapabilityCoverageRedTests(unittest.TestCase):
         }
         self.assertEqual(PHASE2_F03_FOUNDATION_TRIPLES, actual_f03)
         self.assertEqual(28, len(actual_f03))
-        self.assertEqual(530, len(fixture_rows))
-        self.assertEqual(530, len(actual_combinations))
+        self.assertEqual(534, len(fixture_rows))
+        self.assertEqual(534, len(actual_combinations))
 
         predecessor = fixture_rows[:PHASE2_F03_PREDECESSOR_ROW_COUNT]
         predecessor_bytes = json.dumps(
@@ -6808,8 +6809,8 @@ class CapabilityCoverageRedTests(unittest.TestCase):
         }
         self.assertEqual(PHASE2_F04_FOUNDATION_TRIPLES, actual_f04)
         self.assertEqual(44, len(actual_f04))
-        self.assertEqual(530, len(fixture_rows))
-        self.assertEqual(530, len(actual_combinations))
+        self.assertEqual(534, len(fixture_rows))
+        self.assertEqual(534, len(actual_combinations))
 
         predecessor = fixture_rows[:PHASE2_F04_PREDECESSOR_ROW_COUNT]
         predecessor_bytes = json.dumps(
@@ -6859,7 +6860,7 @@ class CapabilityCoverageRedTests(unittest.TestCase):
         )
         self.assertEqual(
             {
-                "professional": 110,
+                "professional": 114,
                 "special": 16,
                 "other-ordinary": 132,
                 "language": 24,
@@ -7114,8 +7115,8 @@ class CapabilityCoverageRedTests(unittest.TestCase):
             for triple in actual_combinations
             if triple in PHASE2_A_FOUNDATION_TRIPLES
         }
-        self.assertEqual(530, len(fixture_rows))
-        self.assertEqual(530, len(actual_combinations))
+        self.assertEqual(534, len(fixture_rows))
+        self.assertEqual(534, len(actual_combinations))
         self.assertEqual(PHASE2_A_FOUNDATION_TRIPLES, actual_a)
         self.assertEqual(104, len(actual_a))
         self.assertEqual(
@@ -7124,7 +7125,7 @@ class CapabilityCoverageRedTests(unittest.TestCase):
         )
         self.assertEqual(
             {
-                "professional": 110,
+                "professional": 114,
                 "foundation": 348,
                 "domain": 72,
             },

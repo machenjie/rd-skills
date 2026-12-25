@@ -295,7 +295,7 @@ class ProfessionalRegistryRoutingContractTests(unittest.TestCase):
         self.assertEqual(5, data["schema_version"])
         self.assertEqual(EXPECTED_POLICY, data["automatic_routing_policy"])
         rows = data["professional_skills"]
-        self.assertEqual(26, len(rows))
+        self.assertEqual(27, len(rows))
         self.assertEqual(
             {
                 path.parent.name
@@ -305,7 +305,7 @@ class ProfessionalRegistryRoutingContractTests(unittest.TestCase):
         )
         modes = [row.get("routing_mode") for row in rows]
         self.assertEqual(10, modes.count("automatic"))
-        self.assertEqual(16, modes.count("evidence-only"))
+        self.assertEqual(17, modes.count("evidence-only"))
         self.assertEqual(0, modes.count("not-automatic"))
         automatic = {
             row["name"]: row["routing_family"]
@@ -1722,15 +1722,15 @@ class ImplementationFamilyClassifierTests(unittest.TestCase):
                 "[canonical-fixture] Wave1A fixture-count drift; "
                 f"expected=30; actual={len(wave1a_rows)}"
             )
-        if len(document["cases"]) != 324:
+        if len(document["cases"]) != 326:
             mismatches.append(
                 "[canonical-fixture] total case-count drift; "
-                f"expected=324; actual={len(document['cases'])}"
+                f"expected=326; actual={len(document['cases'])}"
             )
         predecessor_rows = [
             row for row in document["cases"]
             if not str(row.get("id", "")).startswith(
-                ("wave1a-", "daily-", "expansion-")
+                ("wave1a-", "daily-", "expansion-", "maintain-project-guidance-")
             )
         ]
         if len(predecessor_rows) != 219:
@@ -2666,7 +2666,7 @@ class ImplementationFamilyClassifierTests(unittest.TestCase):
         self.assertIn("reachable", proved_trigger)
 
         document = load_yaml_file(ROOT / "evals" / "routing" / "cases.yaml")
-        self.assertEqual(324, len(document["cases"]))
+        self.assertEqual(326, len(document["cases"]))
         fixtures = {row["id"]: row for row in document["cases"]}
         for case_id, locked in LOCKED_ROUTING_FIXTURES.items():
             with self.subTest(fixture=case_id):

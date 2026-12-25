@@ -3,7 +3,7 @@
 - Start from source-of-truth, candidate-owner, and change-surface evidence supplied by `repository-context-map` or equivalent direct inspection; return to discovery only for facts still unknown.
 - Read the candidate owner and its adjacent implementation and tests without choosing or rejecting a placement.
 - Search callers, imports, schema or configuration keys, docs, and generated markers.
-- Classify an exact locator from a user, AI, Brief, Review, log, or search result only after a direct current-source read; precision alone does not prove ownership.
+- Classify an exact locator from a user, AI, Brief, Review, log, or search result only after a direct current-source read. Precision alone does not prove ownership.
 - Label each path as owner, consumer, test, configuration, documentation, generated
   output, or unknown.
 - Confirm the generated-source boundary before proposing edits.

@@ -11,14 +11,14 @@ Start this loop when a claimed behavior change lacks deterministic coverage;
 reuse current evidence when it already catches the regression.
 
 1. **Expose the behavior gap.** Reuse a current failing case or negative control
-   when it already proves the gap; otherwise add the smallest case that fails
-   for the intended reason.
+   when it already proves the gap. Otherwise, the smallest case failing for the
+   intended reason is added.
 2. **Change the skill.** Make the smallest skill or reference edit that should
    move the behavior.
 3. **Prove the change.** Re-run the same case and show the behavior now passes.
    The before and after are the evidence; the prose change alone is not.
-4. **Name the rationalizations.** Write down the excuses an agent will use to
-   skip the rule, and make the rule and its eval reject each one.
+4. **Name the rationalizations.** List the excuses an agent would use to skip
+   the rule. Make the rule and its eval reject each one.
 
 For a brand-new capability with no prior behavior, add the expected-behavior
 case plus a negative control for its anti-trigger or failure boundary. Do not

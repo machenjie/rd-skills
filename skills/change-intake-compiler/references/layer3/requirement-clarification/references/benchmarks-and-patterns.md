@@ -17,7 +17,7 @@ The consequence determines blocking status; the category alone does not. Reposit
 
 ## Partial Proceed Boundary
 
-Use a partial-proceed slice when it is reversible, independently testable, and independent of the blocking answer; keep it outside public contracts, schema/data mutation, authority expansion, release activation, and speculative future artifacts. Record the executable scope, deferred boundary, a not-present check, follow-up owner, and trigger. If isolation is unproven, block and return the missing decision instead of manufacturing a “safe default.”
+Use a partial-proceed slice when it is reversible, independently testable, and independent of the blocking answer. It stays outside public contracts, schema/data mutation, authority expansion, release activation, and speculative future artifacts. Record the executable scope, deferred boundary, a not-present check, follow-up owner, and trigger. If isolation is unproven, block and return the missing decision instead of manufacturing a “safe default.”
 
 Treat an unknown as an engineering assumption only when repository convention supports a reversible, testable choice outside product, security, or legal authority. Otherwise, classify it as blocking or non-blocking with an accountable owner. A stakeholder assumption records source, scope, date, and required verification. It is not a fact.
 

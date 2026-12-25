@@ -9,7 +9,7 @@ Define the smallest scenario set that exposes material behavior, boundary states
 ## High-Value Rules
 
 - **Start from changed behavior and consequence.** Name actor or trigger, pre-state, action, expected state or effect, and why a deviation matters before expanding scenarios.
-- **Partition by distinct decision or failure mechanism.** Add a scenario when it changes authority, invariant, state transition, side effect, recovery, consumer, or observable oracle; avoid generic category completion.
+- **Partition by distinct decision or failure mechanism.** Define scenarios changing authority, invariant, state transition, side effect, recovery, consumer, or observable oracle. Generic category completion is avoided.
 - **Cover material boundary states.** Include missing, empty, minimum or maximum, duplicate, stale, conflicting, partial, denied, and unsupported conditions only where the affected contract distinguishes them.
 - **Model time and concurrency where reachable.** Expose timeout, cancellation, replay, reordering, simultaneous action, late result, retry exhaustion, and mixed-version behavior that can change the terminal state.
 - **Include abuse at changed trust boundaries.** Map untrusted input, identity or tenant confusion, resource amplification, disclosure, and bypass paths.
