@@ -54,7 +54,7 @@
       "soft_target_applied_to_exit": false,
       "hard_ceiling_applied_to_exit": true,
       "selection_count": 4086859,
-      "selection_identity_sha256": "a0cbabcec855c926954f66ec5ae57c402a389837eb85935d4f4d3b1cd62233e8",
+      "selection_identity_sha256": "1ff0f494b55d2b5ce5a5209c3ab1b4e6fc8ac54595275b9b0b95a55966369d95",
       "identity_excludes_budget_fields": [
         "soft_target",
         "hard_ceiling"
@@ -453,28 +453,28 @@
       "id": "component-0001",
       "kind": "control_prompt",
       "path": "dist/antigravity/project/.agents/skills/recommended/engineering-control-plane/references/main-control-agent.md",
-      "sha256": "e45de698f2c9c876b18c99c1847c213da536564d3110bf6c830b1240603c9d4d",
+      "sha256": "a3b2675fd32ae240014eea217c045725d186e4dabdf490f40d019ff498fcc7a9",
       "tokens": 1718
     },
     {
       "id": "component-0002",
       "kind": "control_prompt",
       "path": "dist/claude/project/.claude/skills/recommended/engineering-control-plane/references/main-control-agent.md",
-      "sha256": "e45de698f2c9c876b18c99c1847c213da536564d3110bf6c830b1240603c9d4d",
+      "sha256": "a3b2675fd32ae240014eea217c045725d186e4dabdf490f40d019ff498fcc7a9",
       "tokens": 1718
     },
     {
       "id": "component-0003",
       "kind": "control_prompt",
       "path": "dist/codex/project/.agents/skills/recommended/engineering-control-plane/references/main-control-agent.md",
-      "sha256": "e45de698f2c9c876b18c99c1847c213da536564d3110bf6c830b1240603c9d4d",
+      "sha256": "a3b2675fd32ae240014eea217c045725d186e4dabdf490f40d019ff498fcc7a9",
       "tokens": 1718
     },
     {
       "id": "component-0004",
       "kind": "control_prompt",
       "path": "dist/copilot/project/.github/skills/recommended/engineering-control-plane/references/main-control-agent.md",
-      "sha256": "e45de698f2c9c876b18c99c1847c213da536564d3110bf6c830b1240603c9d4d",
+      "sha256": "a3b2675fd32ae240014eea217c045725d186e4dabdf490f40d019ff498fcc7a9",
       "tokens": 1718
     },
     {
@@ -13384,13 +13384,13 @@
           "tokenizer": "o200k_base",
           "measurement_kind": "deterministic-rendered-estimate",
           "is_live_host_usage": false,
-          "total_tokens": 10704,
-          "sum_component_tokens": 10699,
+          "total_tokens": 10712,
+          "sum_component_tokens": 10707,
           "dispatch_only_tokens": 2375,
-          "supplemental_delta_tokens": 8329,
+          "supplemental_delta_tokens": 8337,
           "buckets": {
             "entry": 1493,
-            "selector": 4699,
+            "selector": 4707,
             "index": 1394,
             "body": 2935,
             "handoff": 178,
@@ -13492,13 +13492,13 @@
         "dispatch_count": 1,
         "same_worker_notify_count": 0,
         "supplemental_body_read_count": 0,
-        "total_tokens": 10704,
-        "sum_component_tokens": 10699,
+        "total_tokens": 10712,
+        "sum_component_tokens": 10707,
         "dispatch_only_tokens": 2375,
-        "supplemental_delta_tokens": 8329,
+        "supplemental_delta_tokens": 8337,
         "buckets": {
           "entry": 1493,
-          "selector": 4699,
+          "selector": 4707,
           "index": 1394,
           "body": 2935,
           "handoff": 178,
@@ -13522,15 +13522,15 @@
             "dispatch_step": 0,
             "profile": "analysis-agent",
             "primary_skill": "engineering-change-analysis",
-            "total_tokens": 10704,
-            "sum_component_tokens": 10699,
+            "total_tokens": 10712,
+            "sum_component_tokens": 10707,
             "dispatch_tokens": 2375,
             "supplemental_body_tokens": 0,
             "supplemental_handoff_tokens": 0,
             "notify_count": 0,
             "buckets": {
               "entry": 1493,
-              "selector": 4699,
+              "selector": 4707,
               "index": 1394,
               "body": 2935,
               "handoff": 178,
@@ -13826,13 +13826,13 @@
           },
           "diagnosis_concurrency_tx_open_selection": {
             "case_id": "diagnosis-concurrency-tx-open-selection",
-            "total_tokens": 10704,
-            "sum_component_tokens": 10699,
+            "total_tokens": 10712,
+            "sum_component_tokens": 10707,
             "dispatch_only_tokens": 2375,
-            "supplemental_delta_tokens": 8329,
+            "supplemental_delta_tokens": 8337,
             "buckets": {
               "entry": 1493,
-              "selector": 4699,
+              "selector": 4707,
               "index": 1394,
               "body": 2935,
               "handoff": 178,
@@ -14113,13 +14113,13 @@
           },
           "diagnosis_concurrency_tx_open_selection": {
             "case_id": "diagnosis-concurrency-tx-open-selection",
-            "total_tokens": 10704,
-            "sum_component_tokens": 10699,
+            "total_tokens": 10712,
+            "sum_component_tokens": 10707,
             "dispatch_only_tokens": 2375,
-            "supplemental_delta_tokens": 8329,
+            "supplemental_delta_tokens": 8337,
             "buckets": {
               "entry": 1493,
-              "selector": 4699,
+              "selector": 4707,
               "index": 1394,
               "body": 2935,
               "handoff": 178,
@@ -14400,13 +14400,13 @@
           },
           "diagnosis_concurrency_tx_open_selection": {
             "case_id": "diagnosis-concurrency-tx-open-selection",
-            "total_tokens": 10704,
-            "sum_component_tokens": 10699,
+            "total_tokens": 10712,
+            "sum_component_tokens": 10707,
             "dispatch_only_tokens": 2375,
-            "supplemental_delta_tokens": 8329,
+            "supplemental_delta_tokens": 8337,
             "buckets": {
               "entry": 1493,
-              "selector": 4699,
+              "selector": 4707,
               "index": 1394,
               "body": 2935,
               "handoff": 178,
@@ -14687,13 +14687,13 @@
           },
           "diagnosis_concurrency_tx_open_selection": {
             "case_id": "diagnosis-concurrency-tx-open-selection",
-            "total_tokens": 10704,
-            "sum_component_tokens": 10699,
+            "total_tokens": 10712,
+            "sum_component_tokens": 10707,
             "dispatch_only_tokens": 2375,
-            "supplemental_delta_tokens": 8329,
+            "supplemental_delta_tokens": 8337,
             "buckets": {
               "entry": 1493,
-              "selector": 4699,
+              "selector": 4707,
               "index": 1394,
               "body": 2935,
               "handoff": 178,
@@ -14823,15 +14823,15 @@
           "proof-surface-mismatch",
           "preselected-zero-overhead-cannot-extrapolate-to-open"
         ],
-        "before_total_tokens": 10704,
+        "before_total_tokens": 10712,
         "after_total_tokens": 4674,
-        "raw_token_delta": -6030,
+        "raw_token_delta": -6038,
         "validated_token_delta": null,
         "validated_savings_tokens": null,
         "before_main_overhead_tokens": 6280,
         "after_main_overhead_tokens": 6280,
         "main_overhead_delta_tokens": 0,
-        "net_including_main_delta_tokens": -6030,
+        "net_including_main_delta_tokens": -6038,
         "bucket_deltas": null,
         "supplemental_bucket_deltas": null
       },
@@ -24912,10 +24912,10 @@
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "ce71cf60c479c2128b84d81684baf07cadccf6c4bb9bf2f23fe91e1598e496d7"
+          "sha256": "e09024322135fc3a212be068d68c4589c47d087d5396e22508a3c4c49523e09a"
         },
         "selector_authority_sha256": "c0a4155b85724a81fb1542142ef012dc81bd452cb28654207f416d1c34b4cd5d",
-        "control_projection_sha256": "37971f8b1a0b3d32ec8e1dd3fcd59b4dc64d6b31e76bd115ad8f82db7329e376",
+        "control_projection_sha256": "aff6248e38652d8c87544c3211b49296de5813675aee99012a36b9cf84d0df0d",
         "render_component_inventory": {
           "count": 1735,
           "mapping_sha256": "bf88457157eb24ea45fe1d60d4d5e6c8aac3a61a8a64c188c1a34782ce3fe8e5"
@@ -24929,9 +24929,9 @@
         "build_consumers": [],
         "checked_path_fingerprints": {
           "scripts/build.py": "da91cd3a27795ae6cbdaa47c38fcef9a2d588009d293444fbcd027819ddb90d5",
-          "scripts/validation_utils.py": "2462c67006ff5382dbbcd97f3c62eb3060d78fc8b6eac73e6b63a70421d665d2",
-          "src/control-prompts/main-control-agent.md": "e45de698f2c9c876b18c99c1847c213da536564d3110bf6c830b1240603c9d4d",
-          "src/control-skills/engineering-control-plane/references/professional-skill-router.md": "29af16e20c5163d8f6bac5050a44bcc8a63d079a47c474c35d639c3444c50739"
+          "scripts/validation_utils.py": "2362b5a7afd8c764114c9962b411d8e04ec4314eae14086996e17976dc05964d",
+          "src/control-prompts/main-control-agent.md": "a3b2675fd32ae240014eea217c045725d186e4dabdf490f40d019ff498fcc7a9",
+          "src/control-skills/engineering-control-plane/references/professional-skill-router.md": "5b646e581a0749a5c408034718e48c43df9f833a0c5eef7ddcfcdefbb259f809"
         }
       },
       "completeness": {
