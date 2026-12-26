@@ -43,5 +43,5 @@ Define owned error translation/outcome and diagnostic event/correlation/redactio
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
 | [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | log schema correlation redaction or error mapping choices remain unresolved | existing logging policy selects fields levels and client contract | task-agent, review-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | change affects error taxonomy correlation redaction audit or retry context | no logging sink or client-error behavior changes | task-agent, review-agent | checklist-result, residual-risk |
+| [checklist](references/checklist.md) | decision-checklist | change affects error taxonomy correlation redaction audit or retry context | no error taxonomy, correlation, redaction, audit, retry context, logging sink, or client-error behavior changes | task-agent, review-agent | checklist-result, residual-risk |
 | [evidence patterns](references/evidence-patterns.md) | evidence-pattern | redaction correlation audit or error-mapping claims need fresh proof | current fixtures and captured outputs prove each logging claim | task-agent, review-agent | evidence-record, proof-limit, residual-risk |

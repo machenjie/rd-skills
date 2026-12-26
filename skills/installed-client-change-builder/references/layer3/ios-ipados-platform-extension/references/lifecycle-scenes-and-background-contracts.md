@@ -1,7 +1,8 @@
 # Lifecycle, Scenes, and Background Contracts
 
 Load this Reference only when iOS/iPadOS app or scene lifecycle, restoration,
-multiple scenes, or background execution changes.
+multiple scenes, or background execution changes or is under explicit read-only
+assessment.
 
 Official Apple Developer pages below were accessed on 2026-07-24.
 

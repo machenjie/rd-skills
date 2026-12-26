@@ -19,4 +19,3 @@ Own client interruption, artifact, environment, oracle, and cleanup decisions; e
 ## Stop Conditions
 
 Stop without the matrix, artifact, OS control, or cleanup authority. Record skipped hardware, versions, accessibility, and destructive-install states as limits.
-

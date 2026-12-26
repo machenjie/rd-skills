@@ -70,7 +70,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
 
         contract = authority.load_authoring_router_contract(ROOT)
         text = (ROOT / authority.ROUTER_PATH).read_text()
-        self.assertEqual((42, 26, 82), (len(contract["primary_rows"]), len(contract["domain_rows"]), contract["line_limit"]))
+        self.assertEqual((52, 26, 92), (len(contract["primary_rows"]), len(contract["domain_rows"]), contract["line_limit"]))
         self.assertEqual([], authority.authoring_router_markdown_errors(text, contract))
         first_row = "| " + " | ".join(contract["primary_rows"][0]) + " |"
         domain_row = "| " + " | ".join(contract["domain_rows"][0]) + " |"
@@ -86,7 +86,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         for name, changed in variants.items():
             with self.subTest(name=name):
                 self.assertTrue(authority.authoring_router_markdown_errors(changed, contract))
-                self.assertEqual(82, authority.load_authoring_router_contract(ROOT)["line_limit"])
+                self.assertEqual(92, authority.load_authoring_router_contract(ROOT)["line_limit"])
         for groups in (
             authority.DOMAIN_ROUTER_ROW_GROUPS[1:],
             authority.DOMAIN_ROUTER_ROW_GROUPS + authority.DOMAIN_ROUTER_ROW_GROUPS[:1],
@@ -116,7 +116,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
             .replace("## Domain Modifiers", "-->\n## Domain Modifiers", 1)
             .replace("\n\n| Active mechanism", "\n| Active mechanism", 1)
         )
-        self.assertEqual(82, len(hidden_primary.splitlines()))
+        self.assertEqual(92, len(hidden_primary.splitlines()))
         hidden_domain = text.replace("| Active mechanism |", "<!--\n| Active mechanism |", 1)
         raw_container = "<div hidden>\n\n" + text.replace("\n\n", "\n", 1)
         variants = {
@@ -135,6 +135,29 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
             "# Professional Skill Router", "# Professional Skill Router <!-- authoring note -->", 1
         )
         self.assertEqual([], authority.authoring_router_markdown_errors(harmless_comment, contract))
+
+    def test_handwritten_professional_indexes_cover_every_non_index_reference(self) -> None:
+        from validation_utils import load_yaml_file
+
+        registry = load_yaml_file(ROOT / "src/registry/professional-skills.yaml")
+        checked = 0
+        for row in registry["professional_skills"]:
+            idx_path = ROOT / row["path"] / "references/index.md"
+            if not idx_path.is_file():
+                continue
+            checked += 1
+            idx_text = idx_path.read_text(encoding="utf-8")
+            for ref in row.get("reference_index", []):
+                if ref.get("type") == "index":
+                    continue
+                rel = ref["path"]
+                base = Path(rel).name
+                with self.subTest(skill=row["name"], reference=rel):
+                    self.assertTrue(
+                        rel in idx_text or base in idx_text,
+                        f"{row['name']}/references/index.md omits {rel}",
+                    )
+        self.assertEqual(19, checked)
 
     def test_router_markdown_dependencies_are_pinned_and_fail_closed(self) -> None:
         import routing_scenarios as authority
@@ -724,7 +747,7 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         # (including guidance creation and review), and registry parser.
         baseline = contract["value"]
         self.assertEqual(
-            "967f1eee4cb724e0adf8a27defb97c381d14ae6b718ce41305591da1d65e7730",
+            "b7030b40908b2758b734ba91f0c1adbd51fb19ada8e5519418952145020a312c",
             baseline,
         )
         source_reader = self.module._detector_repository_source_text

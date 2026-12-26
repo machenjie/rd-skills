@@ -2329,6 +2329,129 @@ class CapabilityCoverageRedTests(unittest.TestCase):
             tenant_boundary,
         )
 
+        # V1/V2 parameterized independent-fact review paraphrases, Chinese, snapshot, and missing-diff routes.
+        review_cases = (
+            (
+                "usage-review-only",
+                "Review only. Do not edit files. Inspect the current diff and every changed file for correctness, compatibility, security, and missing regression coverage. Return blocking findings first with file and line evidence, then list what you could not verify.",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis", "task-agent"},
+            ),
+            (
+                "review-current-diff",
+                "Review the current diff for correctness and security.",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "review-this-diff",
+                "Review this diff for regressions.",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "zh-review-current-diff",
+                "请评审当前 diff 的正确性与兼容性。",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "zh-audit-diff",
+                "请审查这个 diff 是否有安全问题。",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "migration-doc-review",
+                "Review only the migration document for compatibility and rollback risks.",
+                {"review-agent"},
+                {"delivery-release-gate"},
+                {"task-agent", "engineering-change-analysis"},
+            ),
+            (
+                "supplied-migration-drop-column",
+                "Review a supplied migration that removes a column immediately.",
+                {"review-agent"},
+                {"delivery-release-gate"},
+                {"task-agent", "engineering-change-analysis"},
+            ),
+            (
+                "migration-guide-doc-accuracy",
+                "Review the migration guide for accuracy against the code.",
+                {"review-agent"},
+                {"change-documentation-gate"},
+                {"task-agent", "engineering-change-analysis"},
+            ),
+            (
+                "task-plan-only-en",
+                "Review only the Task Plan for missing dependencies.",
+                {"review-agent"},
+                {"engineering-artifact-review"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "task-plan-only-zh",
+                "请只评审这份 Task Plan 的依赖关系。",
+                {"review-agent"},
+                {"engineering-artifact-review"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "snapshot-no-diff",
+                "Audit a fixed commit of the parser module snapshot; no diff exists.",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "snapshot-please-prefix",
+                "Please audit the parser module at a fixed commit snapshot.",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "diff-inaccessible-stays-diff-review",
+                "Review the actual diff for correctness; the diff is inaccessible.",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "diff-not-provided-stays-diff-review",
+                "Review the diff for regressions. The diff has not been provided.",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "diff-review-with-different-negated-object-en",
+                "Review the actual diff; do not review unrelated generated files.",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+            (
+                "diff-review-with-different-negated-object-zh",
+                "请评审当前 diff，不要评审文档。",
+                {"review-agent"},
+                {"ai-code-review-refactor"},
+                {"engineering-change-analysis"},
+            ),
+        )
+        for label, prompt, required_profiles, allowed_primaries, forbidden_tokens in review_cases:
+            with self.subTest(review_paraphrase=label):
+                routed = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertIn(routed["profile"], required_profiles)
+                self.assertIn(routed["primary_skill"], allowed_primaries)
+                self.assertNotIn(routed["profile"], forbidden_tokens)
+                self.assertNotIn(routed["primary_skill"], forbidden_tokens)
+
     def test_capability_matrix_is_required_and_covers_the_declared_space(self) -> None:
         case_id = "capcov-matrix-required"
         matrix_path = ROOT / "evals" / "capability-coverage" / "matrix.yaml"

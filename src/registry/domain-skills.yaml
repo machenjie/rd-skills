@@ -443,7 +443,7 @@ domain_skills:
     path: "src/domain-extensions/android-platform-extension"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["Android", "platform accessibility behavior"]
-    boundary_signals: ["application lifecycle", "accessibility behavior"]
+    boundary_signals: ["application lifecycle", "accessibility behavior", "keystore", "exported component permission"]
     anti_trigger_signals: ["Web PWA backend infrastructure non-Android Kotlin-only or framework-only work without a confirmed Android target", "store rollout signing authorization or release approval"]
     required_inputs: ["confirmed Android target, API/SDK range, variant, lifecycle/component owner, manifest/permission, storage/package/device evidence, and, when accessibility changes, representation/input/scaling delta and required accessibility evidence"]
     output_contract: ["Android decision with platform owner, API/SDK/form-factor scope, normal/failure behavior, accessibility delta when applicable, artifact/device validation, proof limits, and residual risk"]
@@ -452,30 +452,30 @@ domain_skills:
       - path: "references/lifecycle-task-and-state-contracts.md"
         type: targeted
         load_when: "Activity process task back-stack configuration-change or saved-state behavior affects the decision"
-        do_not_load_when: "the change cannot alter Android lifecycle task navigation restoration or state ownership"
+        do_not_load_when: "no Android lifecycle task navigation restoration or state ownership changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/lifecycle-task-and-state-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Android lifecycle task and state decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Android lifecycle task and state decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no lifecycle task or state implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
       - path: "references/components-permissions-and-background-contracts.md"
         type: targeted
         load_when: "Intent deep-link exported-component permission foreground-service persistent-work or notification behavior affects the decision"
-        do_not_load_when: "the change has no Android entry authority permission background execution or notification effect"
+        do_not_load_when: "no Android entry authority permission background execution or notification behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["boundary-decision"]
       - path: "references/storage-and-keystore-contracts.md"
         type: targeted
         load_when: "local storage backup account scope encryption or Android Keystore behavior affects the decision"
-        do_not_load_when: "no Android-local data key backup migration logout or recovery behavior can change"
+        do_not_load_when: "no Android-local data key backup migration logout or recovery behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/storage-and-keystore-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Android storage and key decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Android storage and key decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no storage or key implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -487,7 +487,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/compatibility-packaging-and-performance-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Android compatibility artifact and performance decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Android compatibility artifact and performance decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no compatibility packaging or performance implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -499,7 +499,7 @@ domain_skills:
         required_output: ["selected-approach"]
       - path: "references/jetpack-compose-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Jetpack Compose approach requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Jetpack Compose approach from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no Compose implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -511,7 +511,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/accessibility-representation-input-and-scaling-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Android accessibility decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Android accessibility decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no Android accessibility implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -523,13 +523,13 @@ domain_skills:
         required_output: ["boundary-decision"]
       - path: "references/special-form-factor-boundaries-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Android special form-factor boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Android special form-factor boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no special form-factor implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
       - path: "references/components-permissions-and-background-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Android component permission and background boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Android component permission and background boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no component permission or background implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -662,7 +662,7 @@ domain_skills:
     path: "src/domain-extensions/cloud-platform-extension"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["cloud control plane"]
-    boundary_signals: ["account authority"]
+    boundary_signals: ["account authority", "service quota", "multi-region failover"]
     anti_trigger_signals: ["unknown cloud scope provider-name-only local Kubernetes or generic backend work without cloud control-plane dependency", "release authorization or production mutation"]
     required_inputs: ["confirmed provider account environment region plane resource owner identity network capacity key and source authority"]
     output_contract: ["selected Professional owner cloud boundary authority and resource owners normal and failure behavior live-state evidence validation proof limits and residual risk"]
@@ -742,7 +742,7 @@ domain_skills:
     path: "src/domain-extensions/ios-ipados-platform-extension"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["iOS/iPadOS"]
-    boundary_signals: ["application lifecycle"]
+    boundary_signals: ["application lifecycle", "keychain", "voiceover", "entitlement", "background session"]
     anti_trigger_signals: ["Web PWA backend infrastructure non-Apple-mobile Swift-only or framework-only work without a confirmed iOS/iPadOS target", "store rollout signing authorization or release approval"]
     required_inputs: ["confirmed iOS/iPadOS target OS SDK form factor lifecycle entitlement data artifact signing and device evidence"]
     output_contract: ["iOS/iPadOS decision platform owner target scope normal and failure behavior artifact and device validation proof limits and residual risk"]
@@ -751,36 +751,36 @@ domain_skills:
       - path: "references/lifecycle-scenes-and-background-contracts.md"
         type: targeted
         load_when: "app or scene lifecycle multiple-scene restoration BackgroundTasks or background expiration affects the decision"
-        do_not_load_when: "no iOS/iPadOS lifecycle scene restoration or background-execution behavior can change"
+        do_not_load_when: "no iOS/iPadOS lifecycle scene restoration or background-execution behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/lifecycle-scenes-and-background-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted lifecycle and background decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior lifecycle and background decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no lifecycle or background implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
       - path: "references/entry-capabilities-and-entitlements-contracts.md"
         type: targeted
         load_when: "URL scheme Universal Link push capability entitlement App ID or provisioning behavior affects the decision"
-        do_not_load_when: "no external entry capability entitlement identity or provisioning behavior changes"
+        do_not_load_when: "no external entry capability entitlement identity or provisioning behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["boundary-decision"]
       - path: "references/entry-capabilities-and-entitlements-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted entry and entitlement boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior entry and entitlement boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no entry capability or entitlement implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
       - path: "references/data-keychain-and-extension-contracts.md"
         type: targeted
         load_when: "Keychain Data Protection app group shared container or app-extension data behavior affects the decision"
-        do_not_load_when: "no local secret protected file shared-container or extension boundary changes"
+        do_not_load_when: "no local secret protected file shared-container or extension boundary changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/data-keychain-and-extension-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted data key and extension decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior data key and extension decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no data key or extension implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -792,7 +792,7 @@ domain_skills:
         required_output: ["selected-approach"]
       - path: "references/ui-form-factor-and-accessibility-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted UI form-factor and accessibility approach requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior UI form-factor and accessibility approach from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no UI form-factor or accessibility implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -804,7 +804,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/compatibility-signing-and-distribution-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted compatibility artifact and channel decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior compatibility artifact and channel decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no compatibility signing or distribution implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -816,7 +816,7 @@ domain_skills:
         required_output: ["boundary-decision"]
       - path: "references/special-platform-boundaries-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted special-platform boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior special-platform boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no watchOS tvOS or visionOS implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -932,8 +932,8 @@ domain_skills:
     path: "src/domain-extensions/linux-desktop-platform-extension"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
     trigger_signals: ["Linux graphical desktop"]
-    boundary_signals: ["desktop session"]
-    anti_trigger_signals: ["Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target", "distribution rollout authorization or independent review"]
+    boundary_signals: ["desktop session", "portal permission", "keyring"]
+    anti_trigger_signals: ["Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target", "distribution rollout authorization or release approval"]
     required_inputs: ["confirmed Linux desktop distribution environment display session toolkit identity integration package and accessibility evidence"]
     output_contract: ["Linux desktop decision Professional owner distribution session toolkit package scope normal and failure behavior artifact validation proof limits and residual risk"]
     escalation_signals: ["target distribution session toolkit package identity update source or environment evidence is unknown"]
@@ -941,36 +941,36 @@ domain_skills:
       - path: "references/display-session-and-toolkit-contracts.md"
         type: targeted
         load_when: "X11 Wayland Xwayland compositor window focus coordinate clipboard input or toolkit behavior affects the decision"
-        do_not_load_when: "no Linux display-session compositor window input or toolkit behavior changes"
+        do_not_load_when: "no Linux display-session compositor window input or toolkit behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["boundary-decision"]
       - path: "references/display-session-and-toolkit-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Linux display-session and toolkit boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Linux display-session and toolkit boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no display-session or toolkit implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
       - path: "references/dbus-portal-and-session-integration-contracts.md"
         type: targeted
         load_when: "D-Bus name object interface desktop portal consent request or graphical-session integration affects the decision"
-        do_not_load_when: "no Linux D-Bus portal consent or session integration changes"
+        do_not_load_when: "no Linux D-Bus portal consent or session integration changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/dbus-portal-and-session-integration-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Linux D-Bus portal and session decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Linux D-Bus portal and session decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no D-Bus portal or session implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
       - path: "references/desktop-entry-mime-and-keyring-contracts.md"
         type: targeted
         load_when: "desktop entry application ID MIME association activation or keyring behavior affects the decision"
-        do_not_load_when: "no Linux launcher association identity activation or secret-store behavior changes"
+        do_not_load_when: "no Linux launcher association identity activation or secret-store behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["boundary-decision"]
       - path: "references/desktop-entry-mime-and-keyring-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Linux desktop identity MIME and keyring boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Linux desktop identity MIME and keyring boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no desktop identity MIME or keyring implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -982,7 +982,7 @@ domain_skills:
         required_output: ["selected-approach"]
       - path: "references/packaging-installation-and-update-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Linux package approach requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Linux package approach from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no Linux package implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -994,7 +994,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/desktop-environment-input-and-localization-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Linux environment input and localization decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Linux environment input and localization decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no environment input or localization implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1006,7 +1006,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/accessibility-platform-deltas-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Linux accessibility delta requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Linux accessibility delta from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no Linux accessibility implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1018,7 +1018,7 @@ domain_skills:
         required_output: ["routing-decision", "boundary-decision"]
       - path: "references/server-and-system-boundaries-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Linux server or system owner boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Linux server or system owner boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no accepted server or system boundary implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1165,7 +1165,7 @@ domain_skills:
         required_output: ["selected-approach"]
       - path: "references/framework-lifecycle-window-and-document-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted framework lifecycle window and document approach requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior framework lifecycle window and document approach from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no framework lifecycle window or document implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1177,7 +1177,7 @@ domain_skills:
         required_output: ["boundary-decision"]
       - path: "references/file-sandbox-and-entitlement-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted file sandbox and entitlement boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior file sandbox and entitlement boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no file sandbox or entitlement implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1189,7 +1189,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/keychain-xpc-and-helper-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted keychain XPC and helper decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior keychain XPC and helper decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no keychain XPC or helper implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1201,7 +1201,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/signing-notarization-and-distribution-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted signing notarization and distribution decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior signing notarization and distribution decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no signing notarization or distribution implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1213,7 +1213,7 @@ domain_skills:
         required_output: ["boundary-decision"]
       - path: "references/architecture-and-update-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted architecture and update boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior architecture and update boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no architecture or update implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1225,7 +1225,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/accessibility-platform-deltas-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted macOS accessibility decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior macOS accessibility decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no macOS accessibility implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1355,7 +1355,7 @@ domain_skills:
         required_output: ["selected-approach"]
       - path: "references/framework-lifecycle-and-activation-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Windows framework and lifecycle approach requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Windows framework and lifecycle approach from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no framework lifecycle or activation implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1367,7 +1367,7 @@ domain_skills:
         required_output: ["boundary-decision"]
       - path: "references/identity-packaging-and-installation-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Windows identity and installation boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Windows identity and installation boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no Windows identity packaging or installation implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1379,7 +1379,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/os-integration-and-registration-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Windows registration decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Windows registration decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no Windows registration implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1391,7 +1391,7 @@ domain_skills:
         required_output: ["routing-decision", "failure-decision"]
       - path: "references/service-background-and-notification-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Windows service background and notification owner boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Windows service background and notification owner boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no accepted service background or notification implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1403,7 +1403,7 @@ domain_skills:
         required_output: ["boundary-decision"]
       - path: "references/security-ipc-and-loading-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Windows security IPC and loading boundary requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Windows security IPC and loading boundary from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no Windows security IPC or loading implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1415,7 +1415,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/architecture-signing-and-distribution-contracts-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Windows architecture and distribution decision requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Windows architecture and distribution decision from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no Windows architecture signing or distribution implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
@@ -1427,7 +1427,7 @@ domain_skills:
         required_output: ["decision-record"]
       - path: "references/dpi-and-accessibility-deltas-implementation-and-review-evidence.md"
         type: evidence-pattern
-        load_when: "the accepted Windows DPI and accessibility delta requires implementation or review evidence"
+        load_when: "triggered with a current verifiable prior Windows DPI and accessibility delta from Brief, requirement, contract, or settled code and tests outside the reviewed change needs implementation or review proof"
         do_not_load_when: "no Windows DPI or accessibility implementation or review claim is being closed"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "validation-plan"]

@@ -21,4 +21,3 @@ This focused Layer 3 Domain Skill modifies installed-client decisions for `analy
 ## Stop / Escalation Conditions
 
 Stop on unresolved target, owner, bridge, platform delta, artifact, or per-target evidence; inspect source before one bounded question.
-

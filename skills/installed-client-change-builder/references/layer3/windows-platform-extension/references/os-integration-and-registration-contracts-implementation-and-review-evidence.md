@@ -1,7 +1,7 @@
 # OS Integration and Registration Implementation and Review Evidence
 
-Load this Reference only after the accepted Windows registration decision
-requires implementation or review evidence.
+Load this Reference only when triggered and a current verifiable prior Windows registration decision
+requires implementation or review evidence. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 

@@ -1,6 +1,6 @@
 ---
 name: nosql-database
-description: "`task-agent`: use when document, key-value, wide-column, or graph storage changes access, partitioning, consistency, or evolution; skip vendor-only mentions and unchanged storage."
+description: "`analysis-agent`/`task-agent`: use when document, key-value, wide-column, or graph storage changes access, partitioning, consistency, or evolution; skip vendor-only mentions and unchanged storage."
 ---
 
 # nosql-database
@@ -49,6 +49,6 @@ Stop when unknown store guarantees, writer authority, partition distribution, cr
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Access consistency partition denormalization or evolution forces leave multiple viable designs | Named workload invariants and deployed-store guarantees select one bounded design | task-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | Change affects access paths keys partitions consistency copies versions retention quotas or repair | No NoSQL access invariant or stored-shape contract changes | task-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Distribution staleness evolution retention or repair claims need current evidence | Current workload telemetry schemas configuration and tests prove each bounded claim | task-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Access consistency partition denormalization or evolution forces leave multiple viable designs | Named workload invariants and deployed-store guarantees select one bounded design | task-agent, analysis-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | Change affects access paths keys partitions consistency copies versions retention quotas or repair | No NoSQL access invariant or stored-shape contract changes | task-agent, analysis-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Distribution staleness evolution retention or repair claims need current evidence | Current workload telemetry schemas configuration and tests prove each bounded claim | task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |

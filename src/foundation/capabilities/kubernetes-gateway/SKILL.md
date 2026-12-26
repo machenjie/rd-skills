@@ -1,6 +1,6 @@
 ---
 name: kubernetes-gateway
-description: "`task-agent`/`review-agent`: use when a Kubernetes workload, route, identity, health, capacity, or rollout boundary changes; skip image-only, pipeline-only, and non-cluster work."
+description: "`analysis-agent`/`task-agent`/`review-agent`: use when a Kubernetes workload, route, identity, health, capacity, or rollout boundary changes; skip image-only, pipeline-only, and non-cluster work."
 ---
 
 # kubernetes-gateway
@@ -49,6 +49,6 @@ Define Kubernetes desired and effective runtime boundaries for workload lifecycl
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Workload lifecycle health capacity identity traffic or rollout mechanisms remain open | Current cluster policy controller behavior and workload consequence select one bounded design | task-agent, review-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | A cluster change crosses workload state health capacity identity traffic exposure or recovery boundaries | No Kubernetes desired or effective runtime boundary changes | task-agent, review-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Rendered intent workload identity traffic capacity rollout or live-authority claims need fresh proof | No cluster-runtime or effective-state claim awaits validation | task-agent, review-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Workload lifecycle health capacity identity traffic or rollout mechanisms remain open | Current cluster policy controller behavior and workload consequence select one bounded design | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | A cluster change crosses workload state health capacity identity traffic exposure or recovery boundaries | No Kubernetes desired or effective runtime boundary changes | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Rendered intent workload identity traffic capacity rollout or live-authority claims need fresh proof | No cluster-runtime or effective-state claim awaits validation | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |

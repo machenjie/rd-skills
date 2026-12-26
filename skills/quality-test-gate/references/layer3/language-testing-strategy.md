@@ -28,4 +28,3 @@ Define test-runner and runtime execution semantics: discovery, scheduling, deadl
 
 - Route portfolios to `test-strategy` and cases to `unit-testing`, `integration-testing`, `contract-testing`, `e2e-testing`, or `frontend-testing`.
 - Route runner packages to `package-dependency-management`, CI cache keys to `build-tool-professional-usage`, and final sufficiency to `quality-test-gate`.
-

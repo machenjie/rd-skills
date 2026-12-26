@@ -1,6 +1,6 @@
 ---
 name: routing-navigation-design
-description: "`analysis-agent`/`task-agent`: use when routes, guards, redirects, deep links, breadcrumbs, back behavior, stale links, or recovery change; skip when navigation is unaffected."
+description: "`task-agent`: use when routes, guards, redirects, deep links, breadcrumbs, back behavior, stale links, or recovery change; skip when navigation is unaffected."
 ---
 
 # routing-navigation-design
@@ -47,6 +47,6 @@ Escalate when canonical route ownership is unknown, return targets or deep links
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | URL redirect history or compatibility behavior has competing choices | established route contract determines direct-entry and navigation behavior | task-agent, analysis-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | route changes guards redirects deep links parameters or recovery states | no route guard URL or navigation behavior changes | task-agent, analysis-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | guard redirect deep-link or public-link claims need fresh proof | current route tests and consumer inventory prove each claim | task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | URL redirect history or compatibility behavior has competing choices | established route contract determines direct-entry and navigation behavior | task-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | route changes guards redirects deep links parameters or recovery states | no route guard URL or navigation behavior changes | task-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | guard redirect deep-link or public-link claims need fresh proof | current route tests and consumer inventory prove each claim | task-agent | evidence-record, proof-limit, residual-risk |

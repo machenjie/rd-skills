@@ -19,4 +19,3 @@ Own typed, observable, reversible configuration; prevent invariant bypass.
 ## Stop Conditions
 
 - Stop on invariant bypass or unsafe rollout/recovery.
-

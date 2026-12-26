@@ -22,6 +22,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "eval-rendered-context-budget.py"
 TEST_TIMEOUT_CLASS = "source-validation"
+FULL_TEST_RESOURCE_CLASS = "heavy-tokenizer"
 
 
 def _load_module():
@@ -475,12 +476,20 @@ class RenderedContextBudgetTests(unittest.TestCase):
     def _assert_reference_bodies(self, step, components):
         # Assert the fixture's exact paths per owner, not just a combined count.
         root = Path(next(item["path"] for item in components if item["kind"] == "primary_skill")).parent
-        for field, kinds in (
-            ("professional_references", {"targeted_reference", "mode_reference"}),
-            ("layer3_references", {"layer3_reference"}),
+        expected_l3_refs = step.get("layer3_references")
+        if expected_l3_refs is None and isinstance(step.get("layer3_references_by_owner"), dict):
+            expected_l3_refs = [
+                p
+                for refs in step["layer3_references_by_owner"].values()
+                if isinstance(refs, list)
+                for p in refs
+            ]
+        for expected_refs, kinds in (
+            (step.get("professional_references") or [], {"targeted_reference", "mode_reference"}),
+            (expected_l3_refs or [], {"layer3_reference"}),
         ):
             self.assertCountEqual(
-                step.get(field) or [],
+                expected_refs,
                 [Path(item["path"]).relative_to(root).as_posix()
                  for item in components if item["kind"] in kinds],
             )
@@ -489,6 +498,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
         case = next(case for case in document["cases"] if case["id"] == "data-migration")
         original = copy.deepcopy(case["steps"][0])
+        original.pop("layer3_references_by_owner", None)
         named = (['references/checklist.md'], original['layer3_references'])
         states = [(None, None), ([], []), named, (None, named[1]),
                   (named[0], None), ([], None), (None, [])]
@@ -497,12 +507,29 @@ class RenderedContextBudgetTests(unittest.TestCase):
             step = copy.deepcopy(original)
             step.update(professional_references=professional, layer3_references=layer3)
             steps.append(step)
+        # Per-owner settled empty [] settles the remaining owners cleanly.
+        per_owner_settled = copy.deepcopy(original)
+        per_owner_settled.update(
+            professional_references=named[0],
+            layer3_references=named[1],
+            layer3_references_by_owner={
+                "data-migration-design": [],
+                "transaction-consistency": list(named[1]),
+                "release-rollback": [],
+            },
+        )
+        steps.append(per_owner_settled)
         missing = copy.deepcopy(original)
         missing.pop('professional_references'); missing.pop('layer3_references')
         steps.append(missing)
         absent = copy.deepcopy(missing)
         absent.pop("layer3_skills")
-        steps.extend([absent, dict(original, layer3_skills=None, layer3_references=[],
+        # Exact layer3_references=[] while layer3_skills is unresolved is a selection conflict.
+        with self.assertRaises(EVAL.FixtureCapsuleError):
+            EVAL.validate_and_render_fixture_capsule(
+                dict(original, layer3_skills=None, layer3_references=[], professional_references=named[0])
+            )
+        steps.extend([absent, dict(original, layer3_skills=None, layer3_references=None,
                                    professional_references=named[0]),
                       dict(missing, layer3_skills=[])])
         case['steps'] = steps
@@ -521,8 +548,17 @@ class RenderedContextBudgetTests(unittest.TestCase):
         for measurement in measured:
             step = steps[measurement['step']]
             expected_owners = ([step['primary_skill']] if step.get('professional_references') is None else [])
-            if step.get('layer3_references') is None:
+            l3_refs = step.get('layer3_references')
+            by_owner = step.get('layer3_references_by_owner')
+            if by_owner is not None:
+                for owner in step.get('layer3_skills') or []:
+                    if owner not in by_owner or by_owner[owner] is None:
+                        expected_owners.append(owner)
+            elif l3_refs is None:
                 expected_owners.extend(step.get('layer3_skills') or [])
+            elif l3_refs:
+                covered = {Path(p).parts[2] for p in l3_refs}
+                expected_owners.extend(owner for owner in (step.get('layer3_skills') or []) if owner not in covered)
             components = [catalog[component_id] for component_id in measurement['component_ids']]
             indexes = [item for item in components if item['kind'] == 'reference_index']
             self.assertEqual(expected_owners, measurement['unresolved_reference_owners'])
@@ -579,7 +615,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     f"/{measurement['primary_skill']}/references/{measurement['role']}.md"
                 ))
                 self.assertIn("If assigned, inherit Primary, Layer 3 and Host paths without rerouting", profile_text)
-                self.assertIn("Reuse supplied content. Load missing assets when relevant", profile_text)
+                self.assertIn("Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload.", profile_text)
                 self.assertIn("including []", profile_text)
                 self.assertIn("When standalone, Main means this session", profile_text)
                 capsule = next(item for item in components if item["kind"] == "dispatch_capsule")
@@ -2496,6 +2532,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         self.assertGreater(forbidden["unauthorized_exact_rejection_count"], 0)
         self.assertGreater(forbidden["duplicate_exact_rejection_count"], 0)
         self.assertEqual(0, forbidden["silent_truncation_count"])
+        self.assertFalse(self._admissible_report()["preselected_zero_overhead_extrapolatable"])
         self.assertEqual(0, forbidden["nearest_negative_leak_count"])
         self.assertEqual(0, forbidden["reference_conflict_leak_count"])
         self.assertEqual(0, forbidden["index_or_catalog_load_count"])
@@ -4414,7 +4451,7 @@ class RenderedContextBudgetTests(unittest.TestCase):
         self.assertTrue(set(review_layer3).isdisjoint(task_layer3))
         self.assertIn("Use an independent Review assignment or derive review scope from the request", review_components[0]["_text"])
         self.assertIn("Never copy/union Task Layer 3", review_components[0]["_text"])
-        self.assertIn("Reuse supplied content. Load missing assets when relevant", review_components[0]["_text"])
+        self.assertIn("Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload.", review_components[0]["_text"])
         self._assert_semantic_budget_witness(
             review_components,
             budget_class="review",
@@ -4699,7 +4736,15 @@ class RenderedContextBudgetTests(unittest.TestCase):
         )
         self._assert_canonical_runtime_receipt(selected["receipt"])
         self.assertEqual(
-            (["accepted-brief", "input-shape-change"], "implementation-risk", "professional-risk"),
+            (
+                [
+                    "dto-mapping",
+                    "sdk-contract",
+                    "input-shape-change",
+                ],
+                "implementation-risk",
+                "professional-risk",
+            ),
             (
                 selected["receipt"]["evidence_signals"],
                 selected["receipt"]["selection_kind"],
@@ -4905,7 +4950,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     "cloud control plane",
                     "account authority",
                     "changed-surface",
-                    "tenant-isolation",
+                    "model subject resource action conditions object tenant scope privilege transitions and enforcement",
+                    "tenant isolation across storage caches queues execution context search telemetry operations migrations deletion export backup or restore changes",
                 ],
                 "implementation-risk",
                 "professional-risk",
@@ -5182,6 +5228,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     "explicit-test-data-decision",
                     "changed installed-client behavior needs lifecycle os integration installation device configuration or accessibility proof",
                     "analysis-action",
+                    "proof-portfolio-open",
+                    "failure-oracle-mapping",
                 ],
                 "implementation-risk",
                 "professional-risk",
@@ -6211,7 +6259,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             "device",
             "recovery",
             "changed-surface",
-            "production-apply-or-rollout",
+            "design release identity ordering compatibility exposure observation stop rollback and forward recovery across changed surfaces",
+            "assess backward compatibility deprecation version negotiation and client migration",
         ]
         self._assert_canonical_runtime_receipt(selected["receipt"])
         self.assertEqual(
@@ -6515,7 +6564,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
             "cloud control plane",
             "account authority",
             "changed-surface",
-            "ssrf",
+            "model changed protected assets trust boundaries reachable abuse paths impacts controls and residual risk",
+            "review changed web routes from browser or server trust boundary to rendering state-changing fetch upload redirect cross-origin embedding or protected-action sinks",
         ]
         self._assert_canonical_runtime_receipt(selected["receipt"])
         self.assertEqual(
@@ -6540,11 +6590,20 @@ class RenderedContextBudgetTests(unittest.TestCase):
         )
         negative_receipt = EVAL.layer3_selector_runtime_selection_receipt(
             projection,
-            evidence_signals=expected_signals[:-1],
+            evidence_signals=expected_signals[:-2],
             build_identity=selected["receipt"]["build"],
         )
         self.assertEqual(
             ["cloud-platform-extension"], negative_receipt["selected_layer3"]
+        )
+        partial_receipt = EVAL.layer3_selector_runtime_selection_receipt(
+            projection,
+            evidence_signals=expected_signals[:-1],
+            build_identity=selected["receipt"]["build"],
+        )
+        self.assertEqual(
+            ["cloud-platform-extension", "threat-modeling"],
+            partial_receipt["selected_layer3"],
         )
         self.assertNotEqual(
             selected["receipt"]["selected_layer3"],
@@ -6790,6 +6849,2581 @@ class RenderedContextBudgetTests(unittest.TestCase):
             EVAL._component_upper_bound(negative),
         )
         self.assertNotEqual(components, components[:-1])
+
+    def test_mode_references_derive_all_eca_mode_contracts_including_technical_investigation(self) -> None:
+        self.assertEqual(
+            {
+                "diagnosis-only": "references/diagnosis-only.md",
+                "implementation-preparation": "references/implementation-preparation.md",
+                "source-backed-answer": "references/source-backed-answer.md",
+                "technical-investigation": "references/technical-investigation.md",
+            },
+            EVAL.MODE_REFERENCES,
+        )
+
+    def _run_budget_on_single_case(self, case_id: str, steps: list[dict[str, object]]) -> tuple[dict[str, object], list[dict[str, object]], dict[str, dict[str, object]]]:
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        case = next(row for row in document["cases"] if row["id"] == case_id)
+        case["steps"] = steps
+        with tempfile.TemporaryDirectory() as temporary:
+            fixture = Path(temporary) / "replay.json"
+            fixture.write_text(json.dumps(document), encoding="utf-8")
+            with mock.patch.object(EVAL, "FIXTURES", fixture), mock.patch.object(
+                EVAL, "_evaluate_admissible_context_compositions", return_value={"errors": []}
+            ), mock.patch.object(
+                EVAL, "_budget_governance_report", return_value={"conformance_failures": []}
+            ):
+                report = EVAL.evaluate()
+        measured = next(row for row in report["cases"] if row["id"] == case_id)["measurements"]
+        catalog = {item["id"]: item for item in report["component_catalog"]}
+        return report, measured, catalog
+
+    def test_p2_3_four_config_replay_data_migration_and_release_rollback(self) -> None:
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        configs = (
+            (
+                "data-migration",
+                ["data-migration-design", "release-rollback"],
+                ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+                {
+                    "data-migration-design": [],
+                    "transaction-consistency": [
+                        "references/layer3/transaction-consistency/references/evidence-patterns.md"
+                    ],
+                    "release-rollback": [],
+                },
+                {
+                    "data-migration-design": [
+                        "references/layer3/data-migration-design/references/benchmarks-and-patterns.md"
+                    ],
+                    "transaction-consistency": [
+                        "references/layer3/transaction-consistency/references/evidence-patterns.md"
+                    ],
+                    "release-rollback": [
+                        "references/layer3/release-rollback/references/evidence-patterns.md"
+                    ],
+                },
+            ),
+            (
+                "release-rollback",
+                ["ci-cd", "version-compatibility"],
+                [
+                    "references/layer3/release-rollback/references/benchmarks-and-patterns.md",
+                    "references/layer3/release-rollback/references/evidence-patterns.md",
+                ],
+                {
+                    "release-rollback": [
+                        "references/layer3/release-rollback/references/benchmarks-and-patterns.md",
+                        "references/layer3/release-rollback/references/evidence-patterns.md",
+                    ],
+                    "ci-cd": [],
+                    "version-compatibility": [],
+                },
+                {
+                    "release-rollback": [
+                        "references/layer3/release-rollback/references/benchmarks-and-patterns.md",
+                        "references/layer3/release-rollback/references/evidence-patterns.md",
+                    ],
+                    "ci-cd": [
+                        "references/layer3/ci-cd/references/evidence-patterns.md"
+                    ],
+                    "version-compatibility": [
+                        "references/layer3/version-compatibility/references/evidence-patterns.md"
+                    ],
+                },
+            ),
+        )
+        for case_id, uncovered_pair, partial_refs, legal_empty_map, all_settled_map in configs:
+            base_case = next(row for row in document["cases"] if row["id"] == case_id)
+            original = copy.deepcopy(base_case["steps"][0])
+            original.pop("layer3_references_by_owner", None)
+
+            # 1. Missing layer (layer3_skills unresolved) -> estimated with selector.json, NEVER complete.
+            missing_layer = copy.deepcopy(original)
+            missing_layer.pop("layer3_skills")
+            missing_layer.pop("layer3_references")
+            report_ml, measured_ml, catalog_ml = self._run_budget_on_single_case(case_id, [missing_layer])
+            self.assertEqual("fail", report_ml["status"])
+            self.assertEqual(len(EVAL.HOST_PROMPT_ROOTS), len(measured_ml))
+            for m in measured_ml:
+                comps = [catalog_ml[cid] for cid in m["component_ids"]]
+                self.assertTrue(m["layer3_unresolved"])
+                self.assertFalse(m["reference_selection_complete"])
+                self.assertTrue(any(c["kind"] == "layer3_selector" for c in comps))
+                self.assertEqual(sum(c["tokens"] for c in comps), m["sum_component_tokens"])
+                self.assertGreater(m["total_tokens"], 0)
+            handoff_ml = EVAL.validate_and_render_fixture_capsule(missing_layer)
+            self.assertIn("Layer 3 unresolved: read", handoff_ml)
+
+            # 2. Partial settled (baseline shape leaving uncovered_pair unresolved) ->
+            #    uncovered owners MUST appear in unresolved_reference_owners, load owner indexes,
+            #    preserve known bodies, NEVER sign as complete.
+            partial = copy.deepcopy(original)
+            partial["layer3_references"] = list(partial_refs)
+            report_p, measured_p, catalog_p = self._run_budget_on_single_case(case_id, [partial])
+            self.assertEqual("fail", report_p["status"])
+            self.assertTrue(
+                any(
+                    case_id in err and all(owner in err for owner in uncovered_pair)
+                    for err in report_p["errors"]
+                ),
+                report_p["errors"],
+            )
+            for m in measured_p:
+                comps = [catalog_p[cid] for cid in m["component_ids"]]
+                indexes = [Path(c["path"]).stem for c in comps if c["kind"] == "reference_index"]
+                bodies = [c for c in comps if c["kind"] == "layer3_reference"]
+                self.assertEqual(uncovered_pair, m["unresolved_reference_owners"])
+                self.assertEqual(uncovered_pair, indexes)
+                self.assertEqual(len(partial_refs), len(bodies))
+                self.assertFalse(m["reference_selection_complete"])
+                self.assertEqual(sum(c["tokens"] for c in comps), m["sum_component_tokens"])
+                self.assertGreater(m["total_tokens"], 0)
+            handoff_p = EVAL.validate_and_render_fixture_capsule(partial)
+            for owner in uncovered_pair:
+                self.assertIn(f"still unresolved: read {owner} reference index", handoff_p)
+                self.assertIn(f"reference-records/{owner}.json", handoff_p)
+
+            # 3. Legal empty (explicit [] for uncovered_pair via layer3_references_by_owner, plus all-empty []) ->
+            #    0 unresolved owners, 0 index components, known bodies preserved, complete.
+            legal_empty = copy.deepcopy(original)
+            legal_empty["layer3_references"] = list(partial_refs)
+            legal_empty["layer3_references_by_owner"] = copy.deepcopy(legal_empty_map)
+            all_empty = copy.deepcopy(original)
+            all_empty["layer3_references"] = []
+            report_le, measured_le, catalog_le = self._run_budget_on_single_case(case_id, [legal_empty, all_empty])
+            self.assertFalse(
+                any(err.startswith(f"{case_id}:") for err in report_le["errors"]),
+                report_le["errors"],
+            )
+            for m in measured_le:
+                comps = [catalog_le[cid] for cid in m["component_ids"]]
+                self.assertEqual([], m["unresolved_reference_owners"])
+                self.assertEqual([], [c for c in comps if c["kind"] == "reference_index"])
+                expected_body_count = len(partial_refs) if m["step"] == 0 else 0
+                self.assertEqual(expected_body_count, len([c for c in comps if c["kind"] == "layer3_reference"]))
+                self.assertTrue(m["reference_selection_complete"])
+                self.assertEqual(sum(c["tokens"] for c in comps), m["sum_component_tokens"])
+            handoff_le = EVAL.validate_and_render_fixture_capsule(legal_empty)
+            self.assertNotIn("References unresolved", handoff_le)
+            self.assertNotIn("still unresolved:", handoff_le)
+            handoff_ae = EVAL.validate_and_render_fixture_capsule(all_empty)
+            self.assertIn("References exact: []", handoff_ae)
+
+            # 4. All settled (all 3 owners have required bodies) ->
+            #    0 unresolved owners, 0 indexes, all 3 owners' bodies loaded, complete.
+            all_settled = copy.deepcopy(original)
+            all_paths = [p for paths in all_settled_map.values() for p in paths]
+            all_settled["layer3_references"] = list(all_paths)
+            all_settled["layer3_references_by_owner"] = copy.deepcopy(all_settled_map)
+            report_as, measured_as, catalog_as = self._run_budget_on_single_case(case_id, [all_settled])
+            self.assertFalse(
+                any(err.startswith(f"{case_id}:") for err in report_as["errors"]),
+                report_as["errors"],
+            )
+            for m in measured_as:
+                comps = [catalog_as[cid] for cid in m["component_ids"]]
+                self.assertEqual([], m["unresolved_reference_owners"])
+                self.assertEqual([], [c for c in comps if c["kind"] == "reference_index"])
+                self.assertEqual(len(all_paths), len([c for c in comps if c["kind"] == "layer3_reference"]))
+                self.assertTrue(m["reference_selection_complete"])
+                self.assertEqual(sum(c["tokens"] for c in comps), m["sum_component_tokens"])
+                # Partial settled + index tokens vs legal empty (no index) total sanity check.
+                le_match = next(row for row in measured_le if row["step"] == 0 and row["host"] == m["host"])
+                p_match = next(row for row in measured_p if row["host"] == m["host"])
+                self.assertGreater(p_match["total_tokens"], le_match["total_tokens"])
+                self.assertGreater(m["total_tokens"], le_match["total_tokens"])
+            handoff_as = EVAL.validate_and_render_fixture_capsule(all_settled)
+            self.assertNotIn("References unresolved", handoff_as)
+            for path in all_paths:
+                self.assertIn(path, handoff_as)
+
+    def test_p2_1_eca_modes_autofill_unresolved_routing_asset_read_snapshot_and_readonly(self) -> None:
+        # 1. All 4 ECA modes: omitted mode with unique mode-contract auto-fills in capsule & evaluator.
+        for mode_name in (
+            "source-backed-answer",
+            "diagnosis-only",
+            "implementation-preparation",
+            "technical-investigation",
+        ):
+            step = {
+                "action": "dispatch",
+                "agent_id": "analyst",
+                "profile": "analysis-agent",
+                "primary_skill": "engineering-change-analysis",
+                "goal": f"Perform {mode_name} analysis.",
+                "layer3_skills": [],
+                "professional_references": [f"references/{mode_name}.md"],
+                "layer3_references": [],
+            }
+            rendered = EVAL.validate_and_render_fixture_capsule(step)
+            self.assertIn(f"Mode: {mode_name}", rendered)
+            self.assertNotIn("References unresolved", rendered)
+            report, measured, catalog = self._run_budget_on_single_case(
+                "source-backed-payment-retry-proof", [step]
+            )
+            self.assertFalse(
+                any(err.startswith("source-backed-payment-retry-proof:") for err in report["errors"]),
+                report["errors"],
+            )
+            for m in measured:
+                self.assertEqual(mode_name, m["mode"])
+                self.assertFalse(m["mode_unresolved"])
+                self.assertTrue(m["reference_selection_complete"])
+                comps = [catalog[cid] for cid in m["component_ids"]]
+                self.assertTrue(any(c["kind"] == "mode_reference" for c in comps))
+
+        # 2. Omitted mode without mode-contract (None, [], or non-mode ref) -> treated as unresolved, NEVER complete.
+        for prof_refs in (None, [], ["references/checklist.md"]):
+            step = {
+                "action": "dispatch",
+                "agent_id": "analyst",
+                "profile": "analysis-agent",
+                "primary_skill": "engineering-change-analysis",
+                "goal": "Analyze ownership question.",
+                "layer3_skills": [],
+                "professional_references": prof_refs,
+                "layer3_references": [],
+            }
+            rendered = EVAL.validate_and_render_fixture_capsule(step)
+            self.assertIn("Mode: unresolved", rendered)
+            self.assertIn("References unresolved for: engineering-change-analysis", rendered)
+            report, measured, _catalog = self._run_budget_on_single_case(
+                "source-backed-payment-retry-proof", [step]
+            )
+            self.assertTrue(
+                any(err.startswith("source-backed-payment-retry-proof:") for err in report["errors"]),
+                report["errors"],
+            )
+            for m in measured:
+                self.assertIsNone(m["mode"])
+                self.assertTrue(m["mode_unresolved"])
+                self.assertIn("engineering-change-analysis", m["unresolved_reference_owners"])
+                self.assertFalse(m["reference_selection_complete"])
+
+        # 3. Genuine routing-asset-read preserved; forged routing-asset-read rejected.
+        genuine_rar = {
+            "action": "dispatch",
+            "agent_id": "asset-reader",
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "purpose": "routing-asset-read",
+            "asset_paths": ["references/professional-skill-router.md"],
+            "goal": "Return routing asset.",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+        }
+        rendered_rar = EVAL.validate_and_render_fixture_capsule(genuine_rar)
+        self.assertNotIn("Mode: unresolved", rendered_rar)
+        self.assertIn("References exact: []", rendered_rar)
+        for forged in (
+            {**genuine_rar, "layer3_skills": ["failure-diagnosis"]},
+            {**genuine_rar, "asset_paths": []},
+            {**genuine_rar, "mode": "source-backed-answer"},
+            {**genuine_rar, "professional_references": ["references/source-backed-answer.md"]},
+            {**genuine_rar, "primary_skill": "domain-impact-modeler"},
+        ):
+            with self.subTest(forged=forged), self.assertRaises(EVAL.FixtureCapsuleError):
+                EVAL.validate_and_render_fixture_capsule(forged)
+
+        # 4. Snapshot MUST NEVER pull diff-only pages, INCLUDING when mode is omitted!
+        for bad_snap in (
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "goal": "Audit current module.",
+                "layer3_skills": [],
+                "professional_references": ["references/snapshot-audit.md", "references/checklist.md"],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "goal": "Audit current module.",
+                "layer3_skills": [],
+                "professional_references": ["references/snapshot-audit.md", "references/review-output-and-gates.md"],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "goal": "Snapshot audit of fixed commit src/parser.py without requiring a diff.",
+                "layer3_skills": [],
+                "professional_references": ["references/checklist.md"],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "goal": "Snapshot audit of fixed commit src/parser.py without requiring a diff.",
+                "layer3_skills": [],
+                "professional_references": ["references/review-output-and-gates.md"],
+                "layer3_references": [],
+            },
+        ):
+            with self.subTest(bad_snap=bad_snap["professional_references"]), self.assertRaises(EVAL.FixtureCapsuleError):
+                EVAL.validate_and_render_fixture_capsule(bad_snap)
+
+        # 5. Analysis and Review strictly read-only (reject write_scope even [], write_targets, validation, implementation mode).
+        for bad_ro in (
+            {
+                "profile": "analysis-agent",
+                "primary_skill": "engineering-change-analysis",
+                "mode": "source-backed-answer",
+                "goal": "Answer question.",
+                "write_scope": [],
+                "layer3_skills": [],
+                "professional_references": ["references/source-backed-answer.md"],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "ai-code-review-refactor",
+                "mode": "diff-review",
+                "goal": "Review diff.",
+                "write_targets": ["src/a.py"],
+                "layer3_skills": [],
+                "professional_references": [],
+                "layer3_references": [],
+            },
+            {
+                "profile": "review-agent",
+                "primary_skill": "delivery-release-gate",
+                "mode": "implementation",
+                "goal": "Review release readiness.",
+                "layer3_skills": [],
+                "professional_references": [],
+                "layer3_references": [],
+            },
+            {
+                "profile": "analysis-agent",
+                "primary_skill": "domain-impact-modeler",
+                "goal": "Model domain invariants.",
+                "validation": "",
+                "layer3_skills": [],
+                "professional_references": [],
+                "layer3_references": [],
+            },
+        ):
+            with self.subTest(bad_ro=bad_ro["profile"]), self.assertRaises(EVAL.FixtureCapsuleError):
+                EVAL.validate_and_render_fixture_capsule(bad_ro)
+
+    def test_p1_3_unified_handoff_capsule_and_evaluator_contract(self) -> None:
+        # 1. Exact parity across validation_utils projection, fixture_capsule_contract, and eval-rendered-context-budget.
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="p1-3 3-engine parity",
+        )
+        base_step = {
+            "action": "dispatch",
+            "agent_id": "worker",
+            "profile": "task-agent",
+            "primary_skill": "data-middleware-change-builder",
+            "layer3_skills": ["data-migration-design", "transaction-consistency", "release-rollback"],
+            "mode": "implementation",
+            "goal": "Preserve migration coexistence and rollback compatibility.",
+            "write_scope": ["src/owner.py"],
+            "validation": "Run focused test.",
+        }
+        parity_cases = (
+            ("all-unresolved", None, None, None, ["data-middleware-change-builder", "data-migration-design", "transaction-consistency", "release-rollback"], False),
+            ("primary-empty-l3-partial", [], ["references/layer3/transaction-consistency/references/evidence-patterns.md"], None, ["data-migration-design", "release-rollback"], False),
+            ("primary-specified-l3-mixed-by-owner", ["references/checklist.md"], ["references/layer3/transaction-consistency/references/evidence-patterns.md"], {"data-migration-design": [], "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"], "release-rollback": None}, ["release-rollback"], False),
+            ("all-empty", [], [], None, [], True),
+            ("per-owner-settled-empty", [], ["references/layer3/transaction-consistency/references/evidence-patterns.md"], {"data-migration-design": [], "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"], "release-rollback": []}, [], True),
+        )
+        for label, prof_refs, l3_refs, l3_map, expected_unresolved, expected_complete in parity_cases:
+            with self.subTest(parity=label):
+                step = copy.deepcopy(base_step)
+                if prof_refs is not None:
+                    step["professional_references"] = prof_refs
+                if l3_refs is not None:
+                    step["layer3_references"] = l3_refs
+                if l3_map is not None:
+                    step["layer3_references_by_owner"] = l3_map
+                resolved, rendered = EVAL.resolve_fixture_capsule_contract(step)
+                proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=step["primary_skill"],
+                    profile=step["profile"],
+                    selection_owner="main-control-agent",
+                    exact_layer3=step["layer3_skills"],
+                    exact_professional_references=prof_refs,
+                    exact_layer3_references=l3_map if l3_map is not None else l3_refs,
+                )
+                self.assertEqual(expected_unresolved, resolved["unresolved_reference_owners"])
+                self.assertEqual(expected_unresolved, proj["unresolved_reference_owners"])
+                self.assertEqual(expected_complete, resolved["reference_selection_complete"])
+                self.assertEqual(bool(expected_unresolved), proj["reference_selector_loaded"])
+                if expected_unresolved:
+                    self.assertIn("References unresolved for: " + ", ".join(expected_unresolved), rendered)
+                else:
+                    self.assertNotIn("References unresolved", rendered)
+
+        # 2. Reject invalid layer3_references_by_owner contradictions, wrong-owner paths, alias/non-canonical paths, and unselected owners.
+        for bad_step in (
+            {
+                **base_step,
+                "professional_references": [],
+                "layer3_references": [],
+                "layer3_references_by_owner": {"data-migration-design": None},
+            },
+            {
+                **base_step,
+                "professional_references": [],
+                "layer3_references": ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+                "layer3_references_by_owner": {"transaction-consistency": []},
+            },
+            {
+                **base_step,
+                "professional_references": [],
+                "layer3_references_by_owner": {
+                    "data-migration-design": ["references/layer3/release-rollback/references/checklist.md"],
+                },
+            },
+            {
+                **base_step,
+                "professional_references": [],
+                "layer3_references_by_owner": {"ci-cd": []},
+            },
+            {
+                **{k: v for k, v in base_step.items() if k != "layer3_skills"},
+                "professional_references": [],
+                "layer3_references_by_owner": {"data-migration-design": []},
+            },
+            {
+                **base_step,
+                "professional_references": ["references/./checklist.md"],
+                "layer3_references": [],
+            },
+            {
+                **base_step,
+                "professional_references": ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+                "layer3_references": [],
+            },
+        ):
+            with self.subTest(bad_step=bad_step.get("layer3_references_by_owner") or bad_step.get("professional_references")), self.assertRaises(EVAL.FixtureCapsuleError):
+                EVAL.validate_and_render_fixture_capsule(bad_step)
+
+    def test_section3_by_owner_aggregate_parity_and_trajectory_o200k_accounting(
+        self,
+    ) -> None:
+        # 1. By-owner-only dispatch (#7 L720/L3260) keeps aggregate loaded count and IDs in exact parity
+        #    with measured Layer 3 reference components across all hosts.
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        dm_case = next(row for row in document["cases"] if row["id"] == "data-migration")
+        by_owner_step = copy.deepcopy(dm_case["steps"][0])
+        expected_ref = "references/layer3/transaction-consistency/references/evidence-patterns.md"
+        by_owner_step.pop("layer3_references", None)
+        by_owner_step["layer3_references_by_owner"] = {
+            "data-migration-design": [],
+            "transaction-consistency": [expected_ref],
+            "release-rollback": [],
+        }
+        self.assertEqual([], EVAL._layer3_reference_registry_errors("data-migration", 0, by_owner_step))
+        bad_by_owner = copy.deepcopy(by_owner_step)
+        bad_by_owner["layer3_references_by_owner"]["unselected-owner"] = []
+        self.assertTrue(
+            EVAL._layer3_reference_registry_errors("data-migration", 0, bad_by_owner)
+        )
+
+        report_bo, measured_bo, _catalog_bo = self._run_budget_on_single_case(
+            "data-migration", [by_owner_step]
+        )
+        self.assertEqual("pass", report_bo["status"], report_bo["errors"])
+        self.assertEqual([1] * len(EVAL.HOST_PROMPT_ROOTS), [m["loaded_layer3_reference_count"] for m in measured_bo])
+        self.assertEqual(
+            len(EVAL.HOST_PROMPT_ROOTS) * report_bo["aggregate"]["loaded_layer3_reference_count"],
+            report_bo["aggregate"]["measured_layer3_reference_component_count"],
+        )
+        self.assertIn(expected_ref, report_bo["aggregate"]["loaded_layer3_reference_logical_ids"])
+
+        # 2. Trajectory-level o200k_base received-context accounting:
+        #    (a) Two same-worker supplemental-read trajectories (with non-refund revocation),
+        #    (b) Unchanged reuse (+0 body, no re-dispatch),
+        #    (c) Newly added independent task (isolated full entry+body+handoff).
+        traj_section = report_bo["trajectory_received_context"]
+        self.assertEqual(EVAL.TRAJECTORY_RECEIVED_CONTEXT_CONTRACT, traj_section["contract"])
+        self.assertEqual("o200k_base", traj_section["tokenizer"])
+        self.assertEqual("deterministic-rendered-estimate", traj_section["measurement_kind"])
+        self.assertFalse(traj_section["is_live_host_usage"])
+        self.assertFalse(traj_section["re_dispatched_for_counting"])
+        self.assertFalse(traj_section["required_materials_truncated"])
+        self.assertFalse(traj_section["revocation_refunds_historical_cost"])
+        self.assertFalse(traj_section["preselected_zero_overhead_extrapolatable"])
+        self.assertEqual(
+            ["exact", "fresh_context", "no_change", "open"],
+            traj_section["covered_regimes"],
+        )
+        self.assertEqual(list(EVAL.HOST_PROMPT_ROOTS), traj_section["hosts_covered"])
+        self.assertTrue(
+            any("not live host" in lim.casefold() for lim in traj_section["limitations"])
+        )
+        self.assertTrue(
+            any("extrapolated" in lim.casefold() for lim in traj_section["limitations"])
+        )
+
+        # (a1) Same-worker supplemental reads + revocation does NOT refund historical cost.
+        t1 = traj_section["scenarios"]["same_worker_supplemental_revoke"]
+        self.assertTrue(t1["complete"])
+        self.assertEqual(1, t1["dispatch_count"])
+        self.assertEqual(3, t1["same_worker_notify_count"])
+        self.assertEqual(2, t1["supplemental_body_read_count"])
+        self.assertGreater(t1["total_tokens"], t1["dispatch_only_tokens"])
+        self.assertEqual(
+            t1["sum_component_tokens"],
+            sum(t1["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+        )
+        self.assertEqual(0, t1["buckets"]["selector"])
+        self.assertEqual(0, t1["buckets"]["index"])
+        self.assertGreater(t1["buckets"]["supplemental"], 0)
+        self.assertEqual(0, t1["buckets"]["duplicates"])
+        # Revoked degradation-circuit-breaking.md (loaded at dispatch) MUST remain unrefunded!
+        self.assertEqual(1, len(t1["revoked_historical_unrefunded"]))
+        self.assertTrue(
+            t1["revoked_historical_unrefunded"][0]["path"].endswith(
+                "references/layer3/degradation-circuit-breaking.md"
+            )
+        )
+        self.assertGreater(t1["revoked_historical_unrefunded"][0]["tokens"], 0)
+        # Unread revoked reference adds 0 body tokens and is recorded as unread.
+        self.assertTrue(
+            any(
+                p.endswith("degradation-circuit-breaking/references/evidence-patterns.md")
+                for p in t1["workers"][0]["revoked_unread_paths"]
+            )
+        )
+        # Verify removing revocation step does NOT lower historical body tokens (no refund).
+        raw_t1 = copy.deepcopy(
+            next(
+                row
+                for row in document["cases"]
+                if row["id"] == "same-worker-midtask-references-and-revoke-preserve"
+            )
+        )
+        raw_t1_no_revoke = copy.deepcopy(raw_t1)
+        raw_t1_no_revoke["steps"] = [
+            s for s in raw_t1_no_revoke["steps"] if not s.get("revoke_layer3_skills")
+        ]
+        m_with_rev = EVAL.measure_trajectory_received_context(raw_t1)
+        m_no_rev = EVAL.measure_trajectory_received_context(raw_t1_no_revoke)
+        self.assertEqual(m_no_rev["buckets"]["body"], m_with_rev["buckets"]["body"])
+        self.assertEqual(
+            m_no_rev["supplemental_buckets"]["body"],
+            m_with_rev["supplemental_buckets"]["body"],
+        )
+        self.assertGreater(
+            m_with_rev["supplemental_buckets"]["handoff"],
+            m_no_rev["supplemental_buckets"]["handoff"],
+        )
+        self.assertGreater(
+            m_with_rev["buckets"]["supplemental"],
+            m_no_rev["buckets"]["supplemental"],
+        )
+        # Without the revocation step, the unread added reference remains missing (not savings).
+        self.assertTrue(m_with_rev["complete"])
+        self.assertFalse(m_no_rev["complete"])
+        self.assertTrue(
+            any(
+                item["path"].endswith(
+                    "degradation-circuit-breaking/references/evidence-patterns.md"
+                )
+                for item in m_no_rev["missing_required_materials"]
+            )
+        )
+
+        # (a2) Second same-worker supplemental-read trajectory (prerequisite + fresh independent reviewer).
+        t2 = traj_section["scenarios"]["same_worker_supplemental_prereq_review"]
+        self.assertEqual(2, t2["dispatch_count"])
+        self.assertEqual(2, t2["same_worker_notify_count"])
+        self.assertGreaterEqual(t2["supplemental_body_read_count"], 2)
+        self.assertGreater(t2["total_tokens"], t2["dispatch_only_tokens"])
+        self.assertEqual(
+            t2["sum_component_tokens"],
+            sum(t2["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+        )
+        tw = next(w for w in t2["workers"] if w["agent_id"] == "test-worker")
+        rv = next(w for w in t2["workers"] if w["agent_id"] == "reviewer")
+        self.assertGreater(tw["supplemental_body_tokens"], 0)
+        self.assertEqual(0, rv["supplemental_body_tokens"])
+
+        # (b) Unchanged reuse: resume / notify without skill or ref changes incurs +0 body and no re-dispatch.
+        reuse = traj_section["scenarios"]["unchanged_reuse_resume"]
+        self.assertEqual(1, reuse["dispatch_count"])
+        self.assertEqual(0, reuse["supplemental_body_read_count"])
+        self.assertEqual(reuse["dispatch_only_tokens"], reuse["total_tokens"])
+        self.assertEqual(0, reuse["buckets"]["body"])
+        self.assertEqual("no_change", reuse["selection_regime"])
+
+        # (b2) + (c) Unchanged reuse on original worker + newly added independent task on test-worker.
+        append_new = traj_section["scenarios"]["unchanged_reuse_and_new_independent_task"]
+        self.assertEqual(2, append_new["dispatch_count"])
+        self.assertEqual("fresh_context", append_new["selection_regime"])
+        orig_w = next(w for w in append_new["workers"] if w["agent_id"] == "worker")
+        new_w = next(w for w in append_new["workers"] if w["agent_id"] == "test-worker")
+        self.assertEqual(0, orig_w["supplemental_body_tokens"])
+        self.assertGreater(orig_w["supplemental_handoff_tokens"], 0)
+        self.assertGreater(new_w["buckets"]["entry"], 0)
+        self.assertGreater(new_w["buckets"]["body"], 0)
+
+        # Duplicate asset read is explicitly tracked ONLY in buckets["duplicates"] (no double-count).
+        dup_case = copy.deepcopy(raw_t1)
+        dup_case["steps"].insert(
+            4,
+            {
+                "action": "read",
+                "agent_id": "worker",
+                "path": "references/reliability-output-and-gates.md",
+                "current": True,
+                "from_package": True,
+            },
+        )
+        m_dup = EVAL.measure_trajectory_received_context(dup_case)
+        self.assertGreater(m_dup["duplicate_asset_tokens"], 0)
+        self.assertEqual(m_dup["duplicate_asset_tokens"], m_dup["buckets"]["duplicates"])
+        self.assertEqual(0, m_dup["duplicate_rule_tokens"])
+        self.assertEqual(
+            m_dup["sum_component_tokens"],
+            sum(m_dup["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+        )
+        self.assertEqual(
+            m_with_rev["buckets"]["supplemental"], m_dup["buckets"]["supplemental"]
+        )
+        self.assertEqual(m_with_rev["buckets"]["body"], m_dup["buckets"]["body"])
+
+    def test_p4_verifier_trajectory_accounting_single_count_classification_and_full_replace(
+        self,
+    ) -> None:
+        """Regression tests for verifier P1 #6 (Repros 3-2a, 3-2b, 3-2c, 3-2d, full-replace notify)."""
+        # Repro 3-2a: ECA unresolved primary -> reading owner index once must NOT double-count index or bill duplicate.
+        m_32a = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-3-2a",
+                "kind": "analysis",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "a",
+                        "profile": "analysis-agent",
+                        "primary_skill": "engineering-change-analysis",
+                        "mode": "source-backed-answer",
+                        "goal": "Explain retry owner.",
+                        "layer3_skills": [],
+                        "professional_references": None,
+                        "layer3_references": [],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "a",
+                        "path": "references/runtime/reference-records/engineering-change-analysis.json",
+                        "from_package": True,
+                        "current": True,
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "a",
+                        "path": "references/source-backed-answer.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertEqual(0, m_32a["duplicate_asset_tokens"])
+        self.assertEqual(0, m_32a["duplicate_rule_tokens"])
+        self.assertEqual(0, m_32a["buckets"]["duplicates"])
+        self.assertGreater(m_32a["buckets"]["index"], 0)
+        self.assertGreater(m_32a["buckets"]["body"], 0)
+        # Index read once equals the single physical owner index token count.
+        idx_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/engineering-change-analysis"
+                / "references/runtime/reference-records/engineering-change-analysis.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(idx_tok, m_32a["buckets"]["index"])
+
+        # Repro 3-2b: L3 unresolved -> reading selector.json once must NOT double-count, and reading
+        # references/layer3/observability.md MUST count in buckets["body"].
+        m_32b = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-3-2b",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "mode": "implementation",
+                        "goal": "Add alerts.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                        "layer3_skills": None,
+                        "professional_references": [],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/runtime/selector.json",
+                        "from_package": True,
+                        "current": True,
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/observability.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        sel_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/runtime/selector.json"
+            ).read_text(encoding="utf-8")
+        )
+        obs_body_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/layer3/observability.md"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(sel_tok, m_32b["buckets"]["selector"])
+        self.assertEqual(obs_body_tok, m_32b["buckets"]["body"])
+        self.assertEqual(0, m_32b["buckets"]["duplicates"])
+
+        # Repro 3-2c: genuine second read of evidence-patterns.md counts exact 1x asset tokens in
+        # duplicate_asset_tokens and MUST NOT double-count its blocks in duplicate_rule_tokens.
+        ev_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/layer3/observability/references/evidence-patterns.md"
+            ).read_text(encoding="utf-8")
+        )
+        m_32c = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-3-2c",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "mode": "implementation",
+                        "goal": "Add alerts.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                        "layer3_skills": ["observability"],
+                        "professional_references": [],
+                        "layer3_references": [],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/observability/references/evidence-patterns.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/observability/references/evidence-patterns.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertEqual(ev_tok, m_32c["duplicate_asset_tokens"])
+        self.assertEqual(0, m_32c["duplicate_rule_tokens"])
+        self.assertEqual(ev_tok, m_32c["buckets"]["duplicates"])
+        self.assertEqual(ev_tok, m_32c["buckets"]["supplemental"])
+        self.assertEqual(1, m_32c["supplemental_body_read_count"])
+        self.assertEqual(
+            m_32c["sum_component_tokens"],
+            sum(m_32c["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+        )
+
+        # Repro 3-2d: project reads (source_kind="project" or matching write_scope glob) excluded (0 Skill tok),
+        # while absolute Host path reads under recipient root are counted cleanly.
+        m_32d = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-3-2d",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "mode": "implementation",
+                        "goal": "Add alerts.",
+                        "write_scope": ["references/**"],
+                        "validation": "pytest",
+                        "layer3_skills": ["observability"],
+                        "professional_references": [],
+                        "layer3_references": [],
+                    },
+                    {"action": "read", "agent_id": "w", "path": "references/checklist.md", "source_kind": "project", "current": True},
+                    {"action": "read", "agent_id": "w", "path": "references/checklist.md", "current": True},
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "/rd-skills-fixture/skills/reliability-observability-gate/references/layer3/observability/references/evidence-patterns.md",
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertEqual(1, m_32d["supplemental_body_read_count"])
+        self.assertEqual(ev_tok, m_32d["workers"][0]["supplemental_body_tokens"])
+        self.assertEqual(0, m_32d["buckets"]["duplicates"])
+
+        # Full-replace notify keys (mode, layer3_skills, professional_references, layer3_references_by_owner)
+        # render in notify handoff, record replaced mode page in revoked_historical_unrefunded without refund,
+        # flag unread newly added bodies as missing, and become complete once delivered via read/supplied_bodies.
+        m_full_partial = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-full-replace-notify-partial",
+                "kind": "analysis",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "a",
+                        "profile": "analysis-agent",
+                        "primary_skill": "engineering-change-analysis",
+                        "mode": "source-backed-answer",
+                        "goal": "Explain.",
+                        "layer3_skills": [],
+                        "professional_references": ["references/source-backed-answer.md"],
+                        "layer3_references": [],
+                    },
+                    {
+                        "action": "notify",
+                        "agent_id": "a",
+                        "mode": "diagnosis-only",
+                        "layer3_skills": ["failure-diagnosis"],
+                        "professional_references": ["references/diagnosis-only.md"],
+                        "layer3_references_by_owner": {
+                            "failure-diagnosis": [
+                                "references/layer3/failure-diagnosis/references/evidence-freshness.md"
+                            ]
+                        },
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "a",
+                        "path": "references/diagnosis-only.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertGreater(m_full_partial["workers"][0]["supplemental_handoff_tokens"], 0)
+        self.assertGreater(m_full_partial["workers"][0]["supplemental_body_tokens"], 0)
+        self.assertEqual(0, m_full_partial["buckets"]["duplicates"])
+        self.assertFalse(m_full_partial["complete"])
+        self.assertEqual(
+            {
+                "references/layer3/failure-diagnosis.md",
+                "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+            },
+            {item["path"] for item in m_full_partial["missing_required_materials"]},
+        )
+        self.assertTrue(
+            any(
+                item["path"].endswith("references/source-backed-answer.md")
+                for item in m_full_partial["revoked_historical_unrefunded"]
+            )
+        )
+
+        m_full_complete = EVAL.measure_trajectory_received_context(
+            {
+                "id": "repro-full-replace-notify-complete",
+                "kind": "analysis",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "a",
+                        "profile": "analysis-agent",
+                        "primary_skill": "engineering-change-analysis",
+                        "mode": "source-backed-answer",
+                        "goal": "Explain.",
+                        "layer3_skills": [],
+                        "professional_references": ["references/source-backed-answer.md"],
+                        "layer3_references": [],
+                    },
+                    {
+                        "action": "notify",
+                        "agent_id": "a",
+                        "mode": "diagnosis-only",
+                        "layer3_skills": ["failure-diagnosis"],
+                        "professional_references": ["references/diagnosis-only.md"],
+                        "layer3_references_by_owner": {
+                            "failure-diagnosis": [
+                                "references/layer3/failure-diagnosis/references/evidence-freshness.md"
+                            ]
+                        },
+                        "supplied_bodies": {
+                            "references/layer3/failure-diagnosis.md": {"from_package": True},
+                            "references/layer3/failure-diagnosis/references/evidence-freshness.md": {"from_package": True},
+                        },
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "a",
+                        "path": "references/diagnosis-only.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertTrue(m_full_complete["complete"])
+        self.assertEqual(0, m_full_complete["buckets"]["duplicates"])
+        self.assertEqual(3, m_full_complete["supplemental_body_read_count"])
+        self.assertGreater(m_full_complete["total_tokens"], m_full_partial["total_tokens"])
+        # Partial run with missing materials MUST NOT count as savings vs complete run.
+        cmp_partial = EVAL.compare_trajectory_received_context(
+            m_full_complete, m_full_partial, task_id="mode-switch-diagnosis"
+        )
+        self.assertFalse(cmp_partial["comparable"])
+        self.assertFalse(cmp_partial["savings_claim_allowed"])
+        self.assertIsNone(cmp_partial["validated_savings_tokens"])
+        self.assertIn("after-missing-required-materials", cmp_partial["rejection_reasons"])
+
+    def test_wave2c_section4_budget_accounting_contracts(self) -> None:
+        """Positive and negative regression suite for all Section 4 (Wave 2C) budget contracts."""
+        # 1. P0-1: Same-agent_id re-dispatch preserves BOTH historical workers without overwrite or negative delta.
+        re_dispatch = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-same-agent-redispatch",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "worker",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "layer3_skills": ["observability"],
+                        "professional_references": [],
+                        "layer3_references": [
+                            "references/layer3/observability/references/evidence-patterns.md"
+                        ],
+                        "layer3_references_by_owner": {
+                            "observability": [
+                                "references/layer3/observability/references/evidence-patterns.md"
+                            ]
+                        },
+                        "goal": "First task on worker.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                    },
+                    {
+                        "action": "dispatch",
+                        "agent_id": "worker",
+                        "profile": "task-agent",
+                        "primary_skill": "backend-change-builder",
+                        "layer3_skills": [],
+                        "professional_references": [],
+                        "layer3_references": [],
+                        "goal": "Fresh re-dispatch reusing agent_id.",
+                        "write_scope": ["src/b.py"],
+                        "validation": "pytest",
+                    },
+                ],
+            }
+        )
+        self.assertTrue(re_dispatch["complete"])
+        self.assertEqual(2, re_dispatch["dispatch_count"])
+        self.assertEqual("fresh_context", re_dispatch["selection_regime"])
+        self.assertEqual(re_dispatch["dispatch_only_tokens"], re_dispatch["total_tokens"])
+        self.assertEqual(0, re_dispatch["supplemental_delta_tokens"])
+        self.assertEqual(
+            ["reliability-observability-gate", "backend-change-builder"],
+            [w["primary_skill"] for w in re_dispatch["workers"]],
+        )
+        self.assertEqual(
+            ["worker", "worker@step-1"],
+            [w["worker_key"] for w in re_dispatch["workers"]],
+        )
+        self.assertEqual(
+            re_dispatch["sum_component_tokens"],
+            sum(re_dispatch["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+        )
+
+        # 2. P0-2: Fictional paths, mode mismatches, conflicting flat/grouped notify, and truncated supplied_bodies fail loudly.
+        base_obs_dispatch = {
+            "action": "dispatch",
+            "agent_id": "w",
+            "profile": "task-agent",
+            "primary_skill": "reliability-observability-gate",
+            "layer3_skills": ["observability"],
+            "professional_references": [],
+            "layer3_references_by_owner": {"observability": []},
+            "goal": "Add alerts.",
+            "write_scope": ["src/a.py"],
+            "validation": "pytest",
+        }
+        for bad_notify in (
+            {"action": "notify", "agent_id": "w", "professional_references": ["references/fictional-ref.md"]},
+            {"action": "notify", "agent_id": "w", "layer3_references": ["references/layer3/observability/references/nonexistent.md"]},
+            {
+                "action": "notify",
+                "agent_id": "w",
+                "layer3_references": [],
+                "layer3_references_by_owner": {
+                    "observability": ["references/layer3/observability/references/evidence-patterns.md"]
+                },
+            },
+            {
+                "action": "notify",
+                "agent_id": "w",
+                "add_professional_references": ["references/reliability-output-and-gates.md"],
+                "supplied_bodies": {
+                    "references/reliability-output-and-gates.md": "Summary: truncated body"
+                },
+            },
+        ):
+            with self.subTest(bad_notify=bad_notify), self.assertRaises(EVAL.FixtureCapsuleError):
+                EVAL.measure_trajectory_received_context(
+                    {"id": "bad-notify", "kind": "implementation", "steps": [base_obs_dispatch, bad_notify]}
+                )
+        # Mode mismatch on ECA notify (diagnosis-only keeping source-backed-answer.md) MUST fail loudly.
+        with self.assertRaises(EVAL.FixtureCapsuleError):
+            EVAL.measure_trajectory_received_context(
+                {
+                    "id": "bad-eca-mode-switch",
+                    "kind": "analysis",
+                    "steps": [
+                        {
+                            "action": "dispatch",
+                            "agent_id": "a",
+                            "profile": "analysis-agent",
+                            "primary_skill": "engineering-change-analysis",
+                            "mode": "source-backed-answer",
+                            "goal": "Explain.",
+                            "layer3_skills": [],
+                            "professional_references": ["references/source-backed-answer.md"],
+                            "layer3_references": [],
+                        },
+                        {"action": "notify", "agent_id": "a", "mode": "diagnosis-only"},
+                    ],
+                }
+            )
+        # Truncated supplied_bodies on dispatch MUST fail loudly.
+        with self.assertRaises(EVAL.FixtureCapsuleError):
+            EVAL.measure_trajectory_received_context(
+                {
+                    "id": "bad-dispatch-supplied",
+                    "kind": "implementation",
+                    "steps": [
+                        {
+                            **base_obs_dispatch,
+                            "professional_references": ["references/reliability-output-and-gates.md"],
+                            "supplied_bodies": {
+                                "references/reliability-output-and-gates.md": "TL;DR only"
+                            },
+                        }
+                    ],
+                }
+            )
+        # Truncated read content & invalid read paths mark required_materials_truncated/invalid_reads and complete=False.
+        trunc_read = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-truncated-read",
+                "kind": "implementation",
+                "steps": [
+                    base_obs_dispatch,
+                    {
+                        "action": "notify",
+                        "agent_id": "w",
+                        "add_professional_references": ["references/reliability-output-and-gates.md"],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/reliability-output-and-gates.md",
+                        "from_package": True,
+                        "current": True,
+                        "content": "Summary: partial snippet",
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/nonexistent.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertTrue(trunc_read["required_materials_truncated"])
+        self.assertFalse(trunc_read["complete"])
+        self.assertFalse(trunc_read["comparable"])
+        self.assertEqual(1, len(trunc_read["truncated_materials"]))
+        self.assertEqual(1, len(trunc_read["invalid_reads"]))
+        self.assertEqual(
+            [{"worker": "w", "path": "references/reliability-output-and-gates.md"}],
+            trunc_read["missing_required_materials"],
+        )
+
+        # 3. P0-3: supplied_bodies on dispatch & notify bill body tokens, detect redundant reads as duplicates,
+        #    record revoked supplied items in revoked_historical_unrefunded, and stop phantom billing of unread add_layer3_skills.
+        ev_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/layer3/observability/references/evidence-patterns.md"
+            ).read_text(encoding="utf-8")
+        )
+        rog_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/reliability-output-and-gates.md"
+            ).read_text(encoding="utf-8")
+        )
+        notify_supplied = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-notify-supplied",
+                "kind": "implementation",
+                "steps": [
+                    base_obs_dispatch,
+                    {
+                        "action": "notify",
+                        "agent_id": "w",
+                        "add_professional_references": ["references/reliability-output-and-gates.md"],
+                        "add_layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
+                        "supplied_bodies": {
+                            "references/reliability-output-and-gates.md": {"from_package": True},
+                            "references/layer3/observability/references/evidence-patterns.md": {"from_package": True},
+                        },
+                    },
+                    # Redundant read of an already-supplied body MUST bill to duplicates (NOT body/supplemental).
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/reliability-output-and-gates.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                    # Revoking the supplied L3 ref MUST land in revoked_historical_unrefunded (NOT revoked_unread_paths).
+                    {
+                        "action": "notify",
+                        "agent_id": "w",
+                        "revoke_layer3_references": ["references/layer3/observability/references/evidence-patterns.md"],
+                    },
+                ],
+            }
+        )
+        self.assertTrue(notify_supplied["complete"])
+        self.assertEqual(2, notify_supplied["supplemental_body_read_count"])
+        self.assertEqual(rog_tok + ev_tok, notify_supplied["supplemental_buckets"]["body"])
+        self.assertEqual(rog_tok, notify_supplied["buckets"]["duplicates"])
+        self.assertEqual(rog_tok, notify_supplied["duplicate_asset_tokens"])
+        self.assertEqual(1, len(notify_supplied["revoked_historical_unrefunded"]))
+        self.assertEqual(ev_tok, notify_supplied["revoked_historical_unrefunded"][0]["tokens"])
+        self.assertEqual([], notify_supplied["workers"][0]["revoked_unread_paths"])
+        self.assertEqual(
+            notify_supplied["sum_component_tokens"],
+            sum(notify_supplied["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+        )
+
+        # Dispatch supplied_bodies + redundant read MUST bill duplicate (NOT swallowed).
+        dispatch_sup_dup = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-dispatch-supplied-dup",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        **base_obs_dispatch,
+                        "professional_references": ["references/reliability-output-and-gates.md"],
+                        "supplied_bodies": {
+                            "references/reliability-output-and-gates.md": {"from_package": True}
+                        },
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/reliability-output-and-gates.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertEqual(rog_tok, dispatch_sup_dup["buckets"]["duplicates"])
+        self.assertEqual(0, dispatch_sup_dup["buckets"]["supplemental"])
+
+        # Asymmetry fixed: add_layer3_skills without supplied_bodies and without read bills 0 phantom body and marks incomplete.
+        unread_add_l3 = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-unread-add-l3",
+                "kind": "implementation",
+                "steps": [
+                    base_obs_dispatch,
+                    {
+                        "action": "notify",
+                        "agent_id": "w",
+                        "add_layer3_skills": ["degradation-circuit-breaking"],
+                        "layer3_references_by_owner": {"degradation-circuit-breaking": []},
+                    },
+                ],
+            }
+        )
+        self.assertFalse(unread_add_l3["complete"])
+        self.assertEqual(0, unread_add_l3["supplemental_buckets"]["body"])
+        self.assertEqual(0, unread_add_l3["supplemental_body_read_count"])
+        self.assertEqual(
+            [{"worker": "w", "path": "references/layer3/degradation-circuit-breaking.md"}],
+            unread_add_l3["missing_required_materials"],
+        )
+
+        # 4. P1-3: Revoke -> illegal read flagged (not swallowed), child refs recorded on L3 revoke,
+        #    and re-authorization of still-visible original reuses without duplicating.
+        rev_illegal = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-revoke-illegal-read",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        **base_obs_dispatch,
+                        "layer3_skills": ["observability", "degradation-circuit-breaking"],
+                        "layer3_references_by_owner": {
+                            "observability": [],
+                            "degradation-circuit-breaking": [
+                                "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md"
+                            ],
+                        },
+                    },
+                    {"action": "notify", "agent_id": "w", "revoke_layer3_skills": ["degradation-circuit-breaking"]},
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/degradation-circuit-breaking.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertFalse(rev_illegal["complete"])
+        self.assertEqual(1, len(rev_illegal["illegal_revoked_reads"]))
+        self.assertGreater(rev_illegal["buckets"]["duplicates"], 0)
+        # Both the revoked L3 body AND its loaded child reference are recorded unrefunded.
+        self.assertEqual(2, len(rev_illegal["revoked_historical_unrefunded"]))
+
+        rev_reauth = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-revoke-reauthorize-reuse",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        **base_obs_dispatch,
+                        "layer3_skills": ["observability", "degradation-circuit-breaking"],
+                        "layer3_references_by_owner": {
+                            "observability": [],
+                            "degradation-circuit-breaking": [],
+                        },
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/degradation-circuit-breaking.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                    {"action": "notify", "agent_id": "w", "revoke_layer3_skills": ["degradation-circuit-breaking"]},
+                    {
+                        "action": "notify",
+                        "agent_id": "w",
+                        "add_layer3_skills": ["degradation-circuit-breaking"],
+                        "layer3_references_by_owner": {"degradation-circuit-breaking": []},
+                    },
+                ],
+            }
+        )
+        self.assertTrue(rev_reauth["complete"])
+        self.assertEqual(0, rev_reauth["buckets"]["duplicates"])
+        self.assertEqual(0, rev_reauth["supplemental_buckets"]["body"])
+        self.assertEqual(0, rev_reauth["supplemental_body_read_count"])
+
+        # 5. Notify reopening ONLY release-rollback on data-migration accounts for owner index and completeness.
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        dm_dispatch = copy.deepcopy(
+            next(row for row in document["cases"] if row["id"] == "data-migration")["steps"][0]
+        )
+        dm_reopen_unread = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-dm-reopen-unread",
+                "kind": "implementation",
+                "steps": [
+                    dm_dispatch,
+                    {
+                        "action": "notify",
+                        "agent_id": "worker",
+                        "request": "Reopen release-rollback references.",
+                        "layer3_references_by_owner": {"release-rollback": None},
+                    },
+                ],
+            }
+        )
+        self.assertFalse(dm_reopen_unread["complete"])
+        # Default unread index estimate must NOT be billed as an actual read!
+        self.assertEqual(0, dm_reopen_unread["supplemental_buckets"]["index"])
+        self.assertGreater(
+            dm_reopen_unread["rendered_estimate"]["estimated_unread_index_tokens"], 0
+        )
+        self.assertEqual(
+            [{"worker": "worker", "kind": "reference_owner", "owner": "release-rollback"}],
+            dm_reopen_unread["unresolved_selections"],
+        )
+        dm_reopen_read = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-dm-reopen-read",
+                "kind": "implementation",
+                "steps": [
+                    dm_dispatch,
+                    {
+                        "action": "notify",
+                        "agent_id": "worker",
+                        "request": "Reopen release-rollback references.",
+                        "layer3_references_by_owner": {"release-rollback": None},
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "worker",
+                        "path": "references/runtime/reference-records/release-rollback.json",
+                        "from_package": True,
+                        "current": True,
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "worker",
+                        "path": "references/layer3/release-rollback/references/evidence-patterns.md",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertTrue(dm_reopen_read["complete"])
+        self.assertEqual(0, dm_reopen_read["buckets"]["duplicates"])
+        self.assertEqual(
+            dm_reopen_unread["rendered_estimate"]["estimated_unread_index_tokens"],
+            dm_reopen_read["supplemental_buckets"]["index"],
+        )
+        self.assertGreater(dm_reopen_read["supplemental_buckets"]["body"], 0)
+        self.assertEqual(
+            dm_reopen_read["sum_component_tokens"],
+            sum(dm_reopen_read["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+        )
+
+        # 6. P2-1: Permission-narrowing / cancel notify text renders cleanly (>0 handoff tokens).
+        narrow_notify = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-narrow-notify",
+                "kind": "implementation",
+                "steps": [
+                    base_obs_dispatch,
+                    {"action": "notify", "agent_id": "w", "write_scope": [], "cancel": True},
+                ],
+            }
+        )
+        self.assertTrue(narrow_notify["complete"])
+        self.assertGreater(narrow_notify["supplemental_buckets"]["handoff"], 0)
+        rendered_narrow = EVAL._render_notify_handoff_text(
+            {"write_scope": [], "cancel": True, "validation": "pytest"}
+        )
+        self.assertIn("Write scope: [] (writes forbidden)", rendered_narrow)
+        self.assertIn("Cancel: true", rendered_narrow)
+        self.assertIn("Validation: pytest", rendered_narrow)
+
+        # 7. P1-1 & P1-2: Open vs exact vs no_change vs fresh_context across ALL 4 hosts + non-extrapolation gate.
+        dm_open_case = {
+            "id": "wave2c-dm-open",
+            "kind": "implementation",
+            "steps": [
+                {
+                    "action": "dispatch",
+                    "agent_id": "worker",
+                    "profile": "task-agent",
+                    "primary_skill": "data-middleware-change-builder",
+                    "mode": "implementation",
+                    "goal": "Preserve migration coexistence and rollback compatibility with current consumers.",
+                    "write_scope": ["src/owner.py"],
+                    "validation": "Run the focused behavior check after the final edit.",
+                    "professional_references": [],
+                },
+                {"action": "read", "agent_id": "worker", "path": "references/runtime/selector.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "worker", "path": "references/layer3/data-migration-design.md", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "worker", "path": "references/layer3/transaction-consistency.md", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "worker", "path": "references/layer3/release-rollback.md", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/data-migration-design.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/transaction-consistency.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/release-rollback.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "worker", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "from_package": True, "current": True},
+            ],
+        }
+        dm_exact_case = next(row for row in document["cases"] if row["id"] == "data-migration")
+        for host in EVAL.HOST_PROMPT_ROOTS:
+            with self.subTest(host=host):
+                m_open = EVAL.measure_trajectory_received_context(dm_open_case, host=host)
+                m_exact = EVAL.measure_trajectory_received_context(dm_exact_case, host=host)
+                self.assertTrue(m_open["complete"])
+                self.assertEqual("open", m_open["selection_regime"])
+                self.assertFalse(m_open["preselected_zero_overhead"])
+                self.assertFalse(m_open["preselected_zero_overhead_extrapolatable"])
+                self.assertGreater(m_open["buckets"]["selector"], 0)
+                self.assertGreater(m_open["buckets"]["index"], 0)
+                self.assertEqual(0, m_open["buckets"]["supplemental"])
+                self.assertEqual(0, m_open["supplemental_body_read_count"])
+                self.assertEqual(0, m_open["buckets"]["duplicates"])
+                self.assertEqual(
+                    m_open["sum_component_tokens"],
+                    sum(m_open["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+                )
+                self.assertTrue(m_exact["complete"])
+                self.assertEqual("exact", m_exact["selection_regime"])
+                self.assertTrue(m_exact["preselected_zero_overhead"])
+                self.assertFalse(m_exact["preselected_zero_overhead_extrapolatable"])
+                # Open vs preselected exact MUST NOT extrapolate zero overhead as comparable savings.
+                cmp_cross = EVAL.compare_trajectory_received_context(
+                    m_open, m_exact, task_id="data-migration"
+                )
+                self.assertFalse(cmp_cross["comparable"])
+                self.assertFalse(cmp_cross["savings_claim_allowed"])
+                self.assertTrue(cmp_cross["cross_regime_comparison"])
+                self.assertFalse(cmp_cross["extrapolation_to_open_allowed"])
+                self.assertIsNone(cmp_cross["validated_savings_tokens"])
+                self.assertIn(
+                    "preselected-zero-overhead-cannot-extrapolate-to-open",
+                    cmp_cross["rejection_reasons"],
+                )
+                # Same-regime open vs open IS comparable.
+                cmp_open_same = EVAL.compare_trajectory_received_context(
+                    m_open, m_open, task_id="data-migration"
+                )
+                self.assertTrue(cmp_open_same["comparable"])
+                self.assertTrue(cmp_open_same["savings_claim_allowed"])
+                self.assertEqual(0, cmp_open_same["validated_token_delta"])
+
+        # Same-task complete comparison on diagnosis-concurrency-tx (entry-known vs midtask-notify) IS comparable.
+        diag_ek = EVAL.measure_trajectory_received_context(
+            next(row for row in document["cases"] if row["id"] == "diagnosis-concurrency-tx-entry-known")
+        )
+        diag_mn = EVAL.measure_trajectory_received_context(
+            next(row for row in document["cases"] if row["id"] == "diagnosis-concurrency-tx-midtask-notify")
+        )
+        cmp_diag = EVAL.compare_trajectory_received_context(
+            diag_ek, diag_mn, task_id="diagnosis-concurrency-tx"
+        )
+        self.assertTrue(cmp_diag["comparable"])
+        self.assertTrue(cmp_diag["savings_claim_allowed"])
+        self.assertEqual(
+            diag_mn["total_tokens"] - diag_ek["total_tokens"],
+            cmp_diag["validated_token_delta"],
+        )
+        # Missing-layer unresolved dispatch MUST NOT count as savings vs settled dispatch.
+        rr_incomplete = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-rr-missing-layer",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "worker",
+                        "profile": "task-agent",
+                        "primary_skill": "delivery-release-gate",
+                        "mode": "implementation",
+                        "goal": "Release.",
+                        "write_scope": ["src/owner.py"],
+                        "validation": "pytest",
+                        "professional_references": [],
+                    }
+                ],
+            }
+        )
+        rr_complete = EVAL.measure_trajectory_received_context(
+            next(row for row in document["cases"] if row["id"] == "release-rollback")
+        )
+        cmp_missing = EVAL.compare_trajectory_received_context(
+            rr_complete, rr_incomplete, task_id="release-rollback"
+        )
+        self.assertFalse(rr_incomplete["complete"])
+        self.assertFalse(cmp_missing["comparable"])
+        self.assertFalse(cmp_missing["savings_claim_allowed"])
+        self.assertIsNone(cmp_missing["validated_savings_tokens"])
+        self.assertIn("after-unresolved-selections", cmp_missing["rejection_reasons"])
+
+        # 8. Notify adding new L3 owner on prior [] & reopening Primary / L3 accounts for indexes/selector.
+        add_on_empty = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-add-l3-on-empty",
+                "kind": "implementation",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "data-middleware-change-builder",
+                        "mode": "implementation",
+                        "layer3_skills": [],
+                        "professional_references": [],
+                        "layer3_references": [],
+                        "goal": "Prepare migration.",
+                        "write_scope": ["src/owner.py"],
+                        "validation": "pytest",
+                    },
+                    {
+                        "action": "notify",
+                        "agent_id": "w",
+                        "add_layer3_skills": ["release-rollback"],
+                    },
+                ],
+            }
+        )
+        self.assertFalse(add_on_empty["complete"])
+        # Unread reopened index estimate stays in rendered_estimate, not billed as an actual read!
+        self.assertEqual(0, add_on_empty["supplemental_buckets"]["index"])
+        self.assertGreater(
+            add_on_empty["rendered_estimate"]["estimated_unread_index_tokens"], 0
+        )
+        self.assertEqual(
+            [{"worker": "w", "kind": "reference_owner", "owner": "release-rollback"}],
+            add_on_empty["unresolved_selections"],
+        )
+        self.assertEqual(
+            [{"worker": "w", "path": "references/layer3/release-rollback.md"}],
+            add_on_empty["missing_required_materials"],
+        )
+
+        # Reopening Primary References via notify(professional_references=None) loads Primary index and resolves cleanly.
+        reopen_primary_resolved = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-reopen-primary-resolved",
+                "kind": "implementation",
+                "steps": [
+                    base_obs_dispatch,
+                    {"action": "notify", "agent_id": "w", "professional_references": None},
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/runtime/reference-records/reliability-observability-gate.json",
+                        "from_package": True,
+                        "current": True,
+                    },
+                ],
+            }
+        )
+        self.assertTrue(reopen_primary_resolved["complete"])
+        self.assertGreater(reopen_primary_resolved["supplemental_buckets"]["index"], 0)
+        self.assertEqual(0, reopen_primary_resolved["buckets"]["duplicates"])
+
+        # Reopening Layer 3 via notify(layer3_skills=None) loads selector.json without wrongly forbidding re-selection.
+        reopen_l3_resolved = EVAL.measure_trajectory_received_context(
+            {
+                "id": "wave2c-reopen-l3-resolved",
+                "kind": "implementation",
+                "steps": [
+                    base_obs_dispatch,
+                    {"action": "notify", "agent_id": "w", "layer3_skills": None},
+                    {"action": "read", "agent_id": "w", "path": "references/runtime/selector.json", "from_package": True, "current": True},
+                    {"action": "read", "agent_id": "w", "path": "references/layer3/degradation-circuit-breaking.md", "from_package": True, "current": True},
+                    {"action": "read", "agent_id": "w", "path": "references/runtime/reference-records/degradation-circuit-breaking.json", "from_package": True, "current": True},
+                ],
+            }
+        )
+        self.assertTrue(reopen_l3_resolved["complete"])
+        self.assertEqual([], reopen_l3_resolved["illegal_revoked_reads"])
+        self.assertGreater(reopen_l3_resolved["supplemental_buckets"]["selector"], 0)
+        self.assertGreater(reopen_l3_resolved["supplemental_buckets"]["index"], 0)
+        self.assertGreater(reopen_l3_resolved["supplemental_buckets"]["body"], 0)
+        self.assertEqual(0, reopen_l3_resolved["buckets"]["duplicates"])
+
+        # 9. Verify no_change and fresh_context regimes across all 4 hosts + stage truncation guard positive/negative.
+        no_change_case = next(
+            row for row in document["cases"] if row["id"] == "branch-fix-post-resume-evidence-change"
+        )
+        fresh_case = next(
+            row for row in document["cases"] if row["id"] == "e2e-fix-new-test-final-review-reverify"
+        )
+        for host in EVAL.HOST_PROMPT_ROOTS:
+            with self.subTest(regime_host=host):
+                m_nc = EVAL.measure_trajectory_received_context(no_change_case, host=host)
+                m_fc = EVAL.measure_trajectory_received_context(fresh_case, host=host)
+                self.assertTrue(m_nc["complete"])
+                self.assertEqual("no_change", m_nc["selection_regime"])
+                self.assertEqual(
+                    m_nc["sum_component_tokens"],
+                    sum(m_nc["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+                )
+                self.assertTrue(m_fc["complete"])
+                self.assertEqual("fresh_context", m_fc["selection_regime"])
+                self.assertEqual(4, m_fc["dispatch_count"])
+                self.assertEqual(
+                    m_fc["sum_component_tokens"],
+                    sum(m_fc["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+                )
+
+        # Stage component truncation detector: non-empty full count passes; dropped or blank component fails.
+        self.assertFalse(
+            EVAL._stage_components_truncated(
+                [{"_text": "prompt"}, {"_text": "skill"}, {"_text": "capsule"}],
+                expected_count=3,
+            )
+        )
+        self.assertTrue(
+            EVAL._stage_components_truncated(
+                [{"_text": "prompt"}, {"_text": "capsule"}],
+                expected_count=3,
+            )
+        )
+        self.assertTrue(
+            EVAL._stage_components_truncated(
+                [{"_text": "prompt"}, {"_text": "   "}, {"_text": "capsule"}],
+                expected_count=3,
+            )
+        )
+
+    def test_round2_verifier_2c_fixes(self) -> None:
+        """Regression tests for all 7 Wave 2C independent verifier findings (#25)."""
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+
+        # 2C-P0-1: Open-selection reads sync handoff_state so mid-task notify neither crashes nor clobbers mode.
+        open_eca_base = [
+            {
+                "action": "dispatch",
+                "agent_id": "a",
+                "profile": "analysis-agent",
+                "primary_skill": "engineering-change-analysis",
+                "goal": "Diagnose.",
+            },
+            {
+                "action": "read",
+                "agent_id": "a",
+                "path": "references/runtime/reference-records/engineering-change-analysis.json",
+                "current": True,
+                "from_package": True,
+            },
+            {
+                "action": "read",
+                "agent_id": "a",
+                "path": "references/diagnosis-only.md",
+                "current": True,
+                "from_package": True,
+            },
+            {
+                "action": "read",
+                "agent_id": "a",
+                "path": "references/runtime/selector.json",
+                "current": True,
+                "from_package": True,
+            },
+            {
+                "action": "read",
+                "agent_id": "a",
+                "path": "references/runtime/selectors/failure-diagnosis-analysis.json",
+                "current": True,
+                "from_package": True,
+            },
+            {
+                "action": "read",
+                "agent_id": "a",
+                "path": "references/layer3/failure-diagnosis.md",
+                "current": True,
+                "from_package": True,
+            },
+            {
+                "action": "read",
+                "agent_id": "a",
+                "path": "references/runtime/reference-records/failure-diagnosis.json",
+                "current": True,
+                "from_package": True,
+            },
+        ]
+        m_c1 = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r2-2c-p0-1-c1",
+                "steps": open_eca_base
+                + [
+                    {
+                        "action": "notify",
+                        "agent_id": "a",
+                        "add_layer3_skills": ["failure-diagnosis"],
+                        "add_layer3_references": [
+                            "references/layer3/failure-diagnosis/references/evidence-freshness.md"
+                        ],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "a",
+                        "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                        "current": True,
+                        "from_package": True,
+                    },
+                ],
+            }
+        )
+        self.assertTrue(m_c1["complete"])
+        self.assertEqual([], m_c1["unresolved_selections"])
+        self.assertEqual([], m_c1["missing_required_materials"])
+        self.assertGreater(m_c1["supplemental_buckets"]["body"], 0)
+        self.assertEqual(0, m_c1["buckets"]["duplicates"])
+
+        m_c2 = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r2-2c-p0-1-c2",
+                "steps": open_eca_base
+                + [
+                    {
+                        "action": "notify",
+                        "agent_id": "a",
+                        "add_layer3_references": [
+                            "references/layer3/failure-diagnosis/references/evidence-freshness.md"
+                        ],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "a",
+                        "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                        "current": True,
+                        "from_package": True,
+                    },
+                ],
+            }
+        )
+        self.assertTrue(m_c2["complete"])
+        self.assertEqual([], m_c2["unresolved_selections"])
+        self.assertGreater(m_c2["supplemental_buckets"]["body"], 0)
+
+        # 2C-P0-2: path_only=True and current=False reads MUST fail completeness & comparability.
+        base_obs = [
+            {
+                "action": "dispatch",
+                "agent_id": "w",
+                "profile": "task-agent",
+                "primary_skill": "reliability-observability-gate",
+                "layer3_skills": ["observability"],
+                "professional_references": [],
+                "layer3_references_by_owner": {"observability": []},
+                "goal": "Update alerts.",
+                "write_scope": ["src/a.py"],
+                "validation": "pytest",
+            },
+            {
+                "action": "read",
+                "agent_id": "w",
+                "path": "references/layer3/observability.md",
+                "current": True,
+                "from_package": True,
+            },
+            {
+                "action": "notify",
+                "agent_id": "w",
+                "add_professional_references": ["references/reliability-output-and-gates.md"],
+            },
+        ]
+        m_po = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r2-2c-p0-2-path-only",
+                "steps": base_obs
+                + [
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/reliability-output-and-gates.md",
+                        "current": True,
+                        "path_only": True,
+                    }
+                ],
+            }
+        )
+        self.assertFalse(m_po["complete"])
+        self.assertFalse(m_po["comparable"])
+        self.assertTrue(m_po["required_materials_truncated"])
+        self.assertEqual("path-only-read", m_po["truncated_materials"][0]["reason"])
+        self.assertEqual(
+            [{"worker": "w", "path": "references/reliability-output-and-gates.md"}],
+            m_po["missing_required_materials"],
+        )
+
+        m_stale = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r2-2c-p0-2-stale",
+                "steps": base_obs
+                + [
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/reliability-output-and-gates.md",
+                        "current": False,
+                        "from_package": True,
+                    }
+                ],
+            }
+        )
+        self.assertFalse(m_stale["complete"])
+        self.assertFalse(m_stale["comparable"])
+        self.assertEqual("stale-read", m_stale["invalid_reads"][0]["reason"])
+
+        # 2C-P1-1: Mid-task notify-added reference under an initially-open owner bills to supplemental.
+        rog_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/reliability-output-and-gates.md"
+            ).read_text(encoding="utf-8")
+        )
+        obs_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/layer3/observability.md"
+            ).read_text(encoding="utf-8")
+        )
+        m_b9 = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r2-2c-p1-1",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "layer3_skills": ["observability"],
+                        "professional_references": None,
+                        "layer3_references_by_owner": {"observability": []},
+                        "goal": "Update alerts.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/observability.md",
+                        "current": True,
+                        "from_package": True,
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/runtime/reference-records/reliability-observability-gate.json",
+                        "current": True,
+                        "from_package": True,
+                    },
+                    {
+                        "action": "notify",
+                        "agent_id": "w",
+                        "add_professional_references": ["references/reliability-output-and-gates.md"],
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/reliability-output-and-gates.md",
+                        "current": True,
+                        "from_package": True,
+                    },
+                ],
+            }
+        )
+        self.assertTrue(m_b9["complete"])
+        self.assertEqual(rog_tok, m_b9["supplemental_buckets"]["body"])
+        self.assertEqual(1, m_b9["supplemental_body_read_count"])
+        self.assertEqual(obs_tok, m_b9["buckets"]["body"])
+        self.assertEqual(
+            m_b9["sum_component_tokens"],
+            sum(m_b9["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+        )
+
+        # 2C-P1-2: Unapproved recursive read on an exact worker marks invalid_reads and complete=False.
+        m_unapp = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r2-2c-p1-2",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "quality-test-gate",
+                        "layer3_skills": ["integration-testing"],
+                        "professional_references": [],
+                        "layer3_references_by_owner": {
+                            "integration-testing": [
+                                "references/layer3/integration-testing/references/evidence-patterns.md"
+                            ]
+                        },
+                        "goal": "Add integration test.",
+                        "write_scope": ["tests/test_a.py"],
+                        "validation": "pytest",
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/integration-testing/references/benchmarks-and-patterns.md",
+                        "current": True,
+                        "from_package": True,
+                    },
+                ],
+            }
+        )
+        self.assertFalse(m_unapp["complete"])
+        self.assertFalse(m_unapp["comparable"])
+        self.assertEqual("unapproved-reference-read", m_unapp["invalid_reads"][0]["reason"])
+
+        # 2C-P1-3: Direct mid-task selectors/complete.json discovery cannot extrapolate zero overhead.
+        m_ek = EVAL.measure_trajectory_received_context(
+            next(row for row in document["cases"] if row["id"] == "diagnosis-concurrency-tx-entry-known")
+        )
+        m_direct = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r2-2c-p1-3-direct",
+                "execution_mode": "direct-use",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "a",
+                        "profile": "analysis-agent",
+                        "primary_skill": "engineering-change-analysis",
+                        "execution_mode": "direct-use",
+                        "mode": "diagnosis-only",
+                        "layer3_skills": ["failure-diagnosis"],
+                        "professional_references": ["references/diagnosis-only.md"],
+                        "layer3_references_by_owner": {"failure-diagnosis": []},
+                        "goal": "Diagnose.",
+                    },
+                    {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                    {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                    {"action": "read", "agent_id": "a", "path": "references/runtime/selectors/complete.json", "current": True, "from_package": True},
+                    {"action": "read", "agent_id": "a", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True},
+                    {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/concurrency-control.json", "current": True, "from_package": True},
+                ],
+            }
+        )
+        self.assertTrue(m_direct["complete"])
+        self.assertEqual("open", m_direct["selection_regime"])
+        self.assertFalse(m_direct["preselected_zero_overhead"])
+        cmp_direct = EVAL.compare_trajectory_received_context(
+            m_direct, m_ek, task_id="diagnosis-concurrency-tx"
+        )
+        self.assertFalse(cmp_direct["comparable"])
+        self.assertFalse(cmp_direct["savings_claim_allowed"])
+        self.assertIn(
+            "preselected-zero-overhead-cannot-extrapolate-to-open",
+            cmp_direct["rejection_reasons"],
+        )
+
+        # 2C-P1-4: Unread dispatch -> revoke -> re-authorize -> first read bills supplemental (0 dup), second read bills dup.
+        dcb_tok = EVAL.count_o200k_base_tokens(
+            (
+                ROOT
+                / "dist/universal/skills/recommended/reliability-observability-gate"
+                / "references/layer3/degradation-circuit-breaking.md"
+            ).read_text(encoding="utf-8")
+        )
+        reauth_unread_steps = [
+            {
+                "action": "dispatch",
+                "agent_id": "w",
+                "profile": "task-agent",
+                "primary_skill": "reliability-observability-gate",
+                "layer3_skills": ["observability", "degradation-circuit-breaking"],
+                "professional_references": [],
+                "layer3_references_by_owner": {
+                    "observability": [],
+                    "degradation-circuit-breaking": [],
+                },
+                "goal": "Alerts.",
+                "write_scope": ["src/a.py"],
+                "validation": "pytest",
+            },
+            {"action": "read", "agent_id": "w", "path": "references/layer3/observability.md", "current": True, "from_package": True},
+            {"action": "notify", "agent_id": "w", "revoke_layer3_skills": ["degradation-circuit-breaking"]},
+            {
+                "action": "notify",
+                "agent_id": "w",
+                "add_layer3_skills": ["degradation-circuit-breaking"],
+                "layer3_references_by_owner": {"degradation-circuit-breaking": []},
+            },
+            {"action": "read", "agent_id": "w", "path": "references/layer3/degradation-circuit-breaking.md", "current": True, "from_package": True},
+        ]
+        m_reauth_first = EVAL.measure_trajectory_received_context(
+            {"id": "r2-2c-p1-4-first", "steps": reauth_unread_steps}
+        )
+        self.assertTrue(m_reauth_first["complete"])
+        self.assertEqual(0, m_reauth_first["buckets"]["duplicates"])
+        self.assertEqual(dcb_tok, m_reauth_first["supplemental_buckets"]["body"])
+        self.assertEqual(1, m_reauth_first["supplemental_body_read_count"])
+        m_reauth_second = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r2-2c-p1-4-second",
+                "steps": reauth_unread_steps
+                + [
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/layer3/degradation-circuit-breaking.md",
+                        "current": True,
+                        "from_package": True,
+                    }
+                ],
+            }
+        )
+        self.assertEqual(dcb_tok, m_reauth_second["buckets"]["duplicates"])
+        self.assertEqual(dcb_tok, m_reauth_second["supplemental_buckets"]["body"])
+
+        # 2C-P2-1: Open dispatch with supplied_bodies for L3 body syncs unresolved_l3 & bills owner index to initial index.
+        m_open_sup = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r2-2c-p2-1",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "mode": "implementation",
+                        "professional_references": [],
+                        "supplied_bodies": {
+                            "references/layer3/observability.md": {"from_package": True}
+                        },
+                        "goal": "Alerts.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                    },
+                    {
+                        "action": "read",
+                        "agent_id": "w",
+                        "path": "references/runtime/reference-records/observability.json",
+                        "current": True,
+                        "from_package": True,
+                    },
+                ],
+            }
+        )
+        self.assertTrue(m_open_sup["complete"])
+        self.assertEqual([], m_open_sup["unresolved_selections"])
+        self.assertGreater(m_open_sup["buckets"]["index"], 0)
+        self.assertEqual(0, m_open_sup["buckets"]["supplemental"])
+        self.assertEqual(
+            m_open_sup["sum_component_tokens"],
+            sum(m_open_sup["buckets"][k] for k in EVAL.TRAJECTORY_BUCKET_KEYS),
+        )
+
+        # R2-2C-P1-1: Exact settled worker MUST NOT bypass unapproved-reference-read by reading a settled owner index.
+        m_idx_bypass_empty = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r3-2c-p1-1-settled-empty",
+                "steps": [
+                    {
+                        "action": "dispatch",
+                        "agent_id": "w",
+                        "profile": "task-agent",
+                        "primary_skill": "reliability-observability-gate",
+                        "layer3_skills": ["observability"],
+                        "professional_references": [],
+                        "layer3_references_by_owner": {"observability": []},
+                        "goal": "Update alerts.",
+                        "write_scope": ["src/a.py"],
+                        "validation": "pytest",
+                    },
+                    {"action": "read", "agent_id": "w", "path": "references/layer3/observability.md", "current": True, "from_package": True},
+                    {"action": "read", "agent_id": "w", "path": "references/runtime/reference-records/observability.json", "current": True, "from_package": True},
+                    {"action": "read", "agent_id": "w", "path": "references/layer3/observability/references/evidence-patterns.md", "current": True, "from_package": True},
+                ],
+            }
+        )
+        self.assertFalse(m_idx_bypass_empty["complete"])
+        self.assertFalse(m_idx_bypass_empty["comparable"])
+        self.assertEqual(
+            ["unapproved-reference-index-read", "unapproved-reference-read"],
+            [item["reason"] for item in m_idx_bypass_empty["invalid_reads"]],
+        )
+
+        # Same guard for settled exact specified-list owner AND unrelated settled owner during partial reopen.
+        dm_dispatch = copy.deepcopy(
+            next(row for row in document["cases"] if row["id"] == "data-migration")["steps"][0]
+        )
+        m_idx_bypass_reopen_other = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r3-2c-p1-1-settled-peer-during-reopen",
+                "steps": [
+                    dm_dispatch,
+                    {
+                        "action": "notify",
+                        "agent_id": "worker",
+                        "request": "Reopen only release-rollback.",
+                        "layer3_references_by_owner": {"release-rollback": None},
+                    },
+                    # Allowed: reading reopened release-rollback index.
+                    {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/release-rollback.json", "current": True, "from_package": True},
+                    # Disallowed: reading settled data-migration-design index to bypass its settled [] list.
+                    {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/data-migration-design.json", "current": True, "from_package": True},
+                ],
+            }
+        )
+        self.assertFalse(m_idx_bypass_reopen_other["complete"])
+        self.assertEqual(
+            [{"worker": "worker", "step": 3, "path": "references/runtime/reference-records/data-migration-design.json", "reason": "unapproved-reference-index-read"}],
+            m_idx_bypass_reopen_other["invalid_reads"],
+        )
+
+        # Positive control: reading ONLY the reopened release-rollback index + ref stays complete=True, invalid_reads=[].
+        m_reopen_positive = EVAL.measure_trajectory_received_context(
+            {
+                "id": "r3-2c-p1-1-reopen-positive",
+                "steps": [
+                    dm_dispatch,
+                    {
+                        "action": "notify",
+                        "agent_id": "worker",
+                        "request": "Reopen only release-rollback.",
+                        "layer3_references_by_owner": {"release-rollback": None},
+                    },
+                    {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/release-rollback.json", "current": True, "from_package": True},
+                    {"action": "read", "agent_id": "worker", "path": "references/layer3/release-rollback/references/evidence-patterns.md", "current": True, "from_package": True},
+                ],
+            }
+        )
+        self.assertTrue(m_reopen_positive["complete"])
+        self.assertEqual([], m_reopen_positive["invalid_reads"])
+
+    def test_section5_three_plane_equivalence_and_four_host_budget_gates(self) -> None:
+        """Section 5: 3-plane separation, delivery acceptance reuse, equivalence/partial-preselect/nav-only/truncation/dedup gates, and 4-host + separate Main overhead."""
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        cases_by_id = {row["id"]: row for row in document["cases"]}
+
+        # 1. Pure routing/metric sample stays measurable with delivery_acceptance.status == 'not-applicable' (does not flag implicit SKILL.md/role prompts).
+        pure_routing = {
+            "id": "sec5-pure-routing",
+            "steps": [
+                {
+                    "action": "dispatch", "agent_id": "w", "profile": "task-agent",
+                    "primary_skill": "reliability-observability-gate", "layer3_skills": ["observability"],
+                    "professional_references": [], "layer3_references_by_owner": {"observability": []},
+                    "goal": "Measure routing context.", "write_scope": ["src/a.py"], "validation": "pytest",
+                }
+            ],
+        }
+        m_pure = EVAL.measure_trajectory_received_context(pure_routing)
+        self.assertEqual("not-applicable", m_pure["delivery_acceptance"]["status"])
+        self.assertFalse(m_pure["delivery_acceptance"]["applicable"])
+        self.assertTrue(m_pure["received_evidence"]["complete"])
+        self.assertTrue(m_pure["complete"])
+        self.assertGreater(m_pure["rendered_estimate"]["total_tokens"], 0)
+        self.assertTrue(m_pure["main_overhead"]["counted_separately_from_worker_savings"])
+        self.assertGreater(m_pure["main_overhead"]["full_coordination_tokens"], 0)
+
+        # 2. Trajectory with delivery flow evaluates delivery_acceptance and blocks savings when appended work or freshness page is missed!
+        ek = copy.deepcopy(cases_by_id["diagnosis-concurrency-tx-entry-known"])
+        m_ek = EVAL.measure_trajectory_received_context(ek)
+        self.assertEqual("accepted", m_ek["delivery_acceptance"]["status"])
+        self.assertTrue(m_ek["complete"])
+
+        # Missing failure-diagnosis/references/evidence-freshness.md rejected -> CANNOT claim savings vs m_ek!
+        ek_no_fresh = copy.deepcopy(ek)
+        ek_no_fresh["id"] = "sec5-ek-no-freshness"
+        ek_no_fresh["steps"][0]["layer3_references_by_owner"]["failure-diagnosis"] = []
+        ek_no_fresh["steps"] = [s for s in ek_no_fresh["steps"] if s.get("path") != "references/layer3/failure-diagnosis/references/evidence-freshness.md"]
+        for s in ek_no_fresh["steps"]:
+            if s.get("action") == "answer":
+                s["relies_on"] = [r for r in s.get("relies_on", []) if "evidence-freshness" not in r]
+        m_no_fresh = EVAL.measure_trajectory_received_context(ek_no_fresh)
+        self.assertEqual("rejected", m_no_fresh["delivery_acceptance"]["status"])
+        self.assertFalse(m_no_fresh["complete"])
+        cmp_fresh = EVAL.compare_trajectory_received_context(m_ek, m_no_fresh, task_id="diagnosis-concurrency-tx")
+        self.assertFalse(cmp_fresh["comparable"])
+        self.assertFalse(cmp_fresh["savings_claim_allowed"])
+        self.assertIsNone(cmp_fresh["validated_savings_tokens"])
+        self.assertIn("after-delivery-acceptance-rejected", cmp_fresh["rejection_reasons"])
+
+        # 3. Unrelated tasks given the SAME task_id (and even same case_id!) MUST fail task-scope-or-deliverable-mismatch.
+        m_dm = EVAL.measure_trajectory_received_context(cases_by_id["data-migration"])
+        m_rr = EVAL.measure_trajectory_received_context(cases_by_id["release-rollback"])
+        cmp_unrel = EVAL.compare_trajectory_received_context(m_dm, m_rr, task_id="same-fake-id")
+        self.assertFalse(cmp_unrel["comparable"])
+        self.assertFalse(cmp_unrel["savings_claim_allowed"])
+        self.assertIn("task-scope-or-deliverable-mismatch", cmp_unrel["rejection_reasons"])
+
+        # 4. Partial preselected zero-overhead extrapolation (exact L3 selector=0 + 1 open index>0 vs open L3 + open indexes) MUST fail!
+        dm_open_both = {
+            "id": "sec5-dm-open-both",
+            "steps": [
+                {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "data-middleware-change-builder",
+                 "mode": "implementation", "goal": "Migrate.", "write_scope": ["src/owner.py"], "validation": "pytest", "professional_references": []},
+                {"action": "read", "agent_id": "w", "path": "references/runtime/selector.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/transaction-consistency.md", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/runtime/reference-records/transaction-consistency.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "from_package": True, "current": True},
+            ],
+        }
+        dm_partial_preselect = {
+            "id": "sec5-dm-partial-preselect",
+            "steps": [
+                {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "data-middleware-change-builder",
+                 "mode": "implementation", "goal": "Migrate.", "write_scope": ["src/owner.py"], "validation": "pytest",
+                 "layer3_skills": ["transaction-consistency"], "professional_references": [],
+                 "layer3_references_by_owner": {"transaction-consistency": None}},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/transaction-consistency.md", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/runtime/reference-records/transaction-consistency.json", "from_package": True, "current": True},
+                {"action": "read", "agent_id": "w", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "from_package": True, "current": True},
+            ],
+        }
+        m_open_both = EVAL.measure_trajectory_received_context(dm_open_both)
+        m_partial_pre = EVAL.measure_trajectory_received_context(dm_partial_preselect)
+        self.assertTrue(m_open_both["complete"])
+        self.assertTrue(m_partial_pre["complete"])
+        self.assertTrue(m_partial_pre["selector_zero_overhead"])
+        self.assertFalse(m_partial_pre["index_zero_overhead"])
+        cmp_partial_pre = EVAL.compare_trajectory_received_context(m_open_both, m_partial_pre, task_id="dm-partial")
+        self.assertFalse(cmp_partial_pre["comparable"])
+        self.assertIn("preselected-zero-overhead-cannot-extrapolate-to-open", cmp_partial_pre["rejection_reasons"])
+
+        # 5. Nav-only selector.json without concrete shard, wrong shard, explicit truncated=True, from_package_path mismatch,
+        #    and resume(context_lost=True) invalidation are caught directly by received_evidence!
+        eca_nav_only = {
+            "id": "sec5-nav-only",
+            "steps": [
+                {"action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "goal": "Diagnose."},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/engineering-change-analysis.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/runtime/selector.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+            ],
+        }
+        m_nav = EVAL.measure_trajectory_received_context(eca_nav_only)
+        self.assertFalse(m_nav["complete"])
+        self.assertTrue(any(r["reason"] == "nav-only-selector-insufficient" for r in m_nav["invalid_reads"]))
+
+        eca_wrong_shard = copy.deepcopy(eca_nav_only)
+        eca_wrong_shard["steps"].insert(4, {"action": "read", "agent_id": "a", "path": "references/runtime/selectors/failure-diagnosis-analysis.json", "current": True, "from_package": True})
+        eca_wrong_shard["steps"].append({"action": "read", "agent_id": "a", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True})
+        m_wshard = EVAL.measure_trajectory_received_context(eca_wrong_shard)
+        self.assertFalse(m_wshard["complete"])
+        self.assertTrue(any(r["reason"] == "wrong-selector-shard-or-unlisted-layer3" for r in m_wshard["invalid_reads"]))
+
+        trunc_flag = {
+            "id": "sec5-truncated-flag",
+            "steps": [
+                {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "reliability-observability-gate",
+                 "layer3_skills": ["observability"], "professional_references": ["references/reliability-output-and-gates.md"],
+                 "layer3_references_by_owner": {"observability": []}, "goal": "Alerts.", "write_scope": ["src/a.py"], "validation": "pytest"},
+                {"action": "read", "agent_id": "w", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True, "truncated": True},
+            ],
+        }
+        m_tflag = EVAL.measure_trajectory_received_context(trunc_flag)
+        self.assertFalse(m_tflag["complete"])
+        self.assertTrue(m_tflag["required_materials_truncated"])
+
+        # 6. Legitimate positive saving across DISTINCT case_ids: eliminating a duplicate read yields validated_savings_tokens > 0!
+        t1 = copy.deepcopy(cases_by_id["same-worker-midtask-references-and-revoke-preserve"])
+        t1_dup = copy.deepcopy(t1)
+        t1_dup["id"] = "same-worker-with-duplicate-read"
+        t1_dup["steps"].insert(4, {"action": "read", "agent_id": "worker", "path": "references/reliability-output-and-gates.md", "current": True, "from_package": True})
+        for host in EVAL.HOST_PROMPT_ROOTS:
+            with self.subTest(dedup_host=host):
+                m_before = EVAL.measure_trajectory_received_context(t1_dup, host=host)
+                m_after = EVAL.measure_trajectory_received_context(t1, host=host)
+                cmp_dedup = EVAL.compare_trajectory_received_context(m_before, m_after, task_id="same-worker-dedup")
+                self.assertTrue(cmp_dedup["comparable"])
+                self.assertTrue(cmp_dedup["savings_claim_allowed"])
+                self.assertGreater(cmp_dedup["validated_savings_tokens"], 0)
+                self.assertEqual(m_before["buckets"]["duplicates"], cmp_dedup["validated_savings_tokens"])
+                self.assertEqual(0, cmp_dedup["main_overhead_delta_tokens"])
+
+    def test_section4_equivalence_direct_complete_rollback_reuse_and_call_counts(self) -> None:
+        """Section 4 regressions: retry vs invoice (no needed_sources), full vs -k smoke, direct complete.json vs nav-first, rollback index reuse, 20-read dev call counts, and 4-host reuse parity."""
+        import deterministic_route_oracle as dro
+        lw = EVAL._lightweight_evaluator()
+        document = json.loads(EVAL.FIXTURES.read_text(encoding="utf-8"))
+        cases_by_id = {c["id"]: c for c in document["cases"]}
+
+        # 1. Retry diagnosis vs Invoice error (both omitting needed_sources): actual-target-mismatch & insufficient target evidence!
+        diag_retry = {
+            "id": "sec4-diag-retry",
+            "user_request": "Diagnose retry timeout error in src/retry.py without editing.",
+            "steps": [
+                {"action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                 "layer3_skills": ["failure-diagnosis"], "professional_references": ["references/diagnosis-only.md"],
+                 "layer3_references_by_owner": {"failure-diagnosis": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
+                 "mode": "diagnosis-only", "goal": "Diagnose retry timeout.", "reason": "User asked."},
+                {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "src/retry.py", "current": True},
+                {"action": "answer", "agent_id": "a", "evidence": "Retry backoff overflow in src/retry.py."},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        diag_invoice = copy.deepcopy(diag_retry)
+        diag_invoice["id"] = "sec4-diag-invoice"
+        diag_invoice["user_request"] = "Diagnose invoice tax error in src/invoice.py without editing."
+        diag_invoice["steps"][0]["goal"] = "Diagnose invoice tax error."
+        diag_invoice["steps"][4]["path"] = "src/invoice.py"
+        diag_invoice["steps"][5]["evidence"] = "Invoice tax bug in src/invoice.py."
+        cmp_ri = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(diag_retry),
+            EVAL.measure_trajectory_received_context(diag_invoice),
+            task_id="fake-same-diag",
+        )
+        self.assertFalse(cmp_ri["comparable"])
+        self.assertIsNone(cmp_ri["validated_savings_tokens"])
+        self.assertEqual(["actual-target-mismatch"], cmp_ri["rejection_reasons"])
+
+        no_target_a = copy.deepcopy(diag_retry)
+        no_target_a["user_request"] = "Diagnose retry error."
+        no_target_a["steps"] = [s for s in no_target_a["steps"] if s.get("path") != "src/retry.py"]
+        no_target_b = copy.deepcopy(no_target_a)
+        no_target_b["id"] = "sec4-no-target-b"
+        m_nta = EVAL.measure_trajectory_received_context(no_target_a)
+        m_ntb = EVAL.measure_trajectory_received_context(no_target_b)
+        self.assertGreater(m_nta["total_tokens"], 0)
+        cmp_nt = EVAL.compare_trajectory_received_context(m_nta, m_ntb, task_id="no-target-evidence")
+        self.assertFalse(cmp_nt["comparable"])
+        self.assertIsNone(cmp_nt["validated_savings_tokens"])
+        self.assertIn("insufficient-task-target-evidence", cmp_nt["rejection_reasons"])
+
+        # 2. Full suite vs -k smoke MUST fail validation-scope-or-filter-mismatch.
+        full_suite = {
+            "id": "sec4-run-full",
+            "user_request": "Run the retry tests only.",
+            "deliverables": [{"id": "r", "kind": "run", "target": "tests/test_retry.py", "owner_skill": "quality-test-gate", "assertion": "all pass"}],
+            "steps": [
+                {"action": "dispatch", "agent_id": "t", "profile": "task-agent", "primary_skill": "quality-test-gate",
+                 "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation",
+                 "goal": "Run full retry suite.", "write_scope": [], "validation": "pytest tests/test_retry.py"},
+                {"action": "execute", "agent_id": "t", "target": "tests/test_retry.py", "invocation": "pytest tests/test_retry.py",
+                 "read_only": True, "result": "pass", "assertion": "all pass", "output": "12 passed"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        smoke_suite = copy.deepcopy(full_suite)
+        smoke_suite["id"] = "sec4-run-smoke"
+        smoke_suite["steps"][1]["invocation"] = "pytest tests/test_retry.py -k smoke"
+        smoke_suite["steps"][1]["output"] = "2 passed"
+        cmp_fs = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(full_suite),
+            EVAL.measure_trajectory_received_context(smoke_suite),
+            task_id="retry-suite",
+        )
+        self.assertFalse(cmp_fs["comparable"])
+        self.assertIsNone(cmp_fs["validated_savings_tokens"])
+        self.assertEqual(["validation-scope-or-filter-mismatch"], cmp_fs["rejection_reasons"])
+
+        # 3. Direct selectors/complete.json vs nav-first (selector.json -> complete.json) metered separately; unread default never billed as actual read.
+        open_steps = [
+            {"action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+             "mode": "diagnosis-only", "professional_references": ["references/diagnosis-only.md"],
+             "goal": "Diagnose concurrent writes in src/tx_store.py."},
+            {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "a", "path": "references/runtime/selectors/complete.json", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "a", "path": "references/runtime/reference-records/failure-diagnosis.json", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
+        ]
+        m_direct = EVAL.measure_trajectory_received_context({"id": "sec4-direct-complete", "needed_sources": ["src/tx_store.py"], "steps": copy.deepcopy(open_steps)})
+        nav_steps = copy.deepcopy(open_steps)
+        nav_steps.insert(2, {"action": "read", "agent_id": "a", "path": "references/runtime/selector.json", "current": True, "from_package": True})
+        m_nav = EVAL.measure_trajectory_received_context({"id": "sec4-nav-complete", "needed_sources": ["src/tx_store.py"], "steps": nav_steps})
+        self.assertTrue(m_direct["complete"] and m_nav["complete"])
+        self.assertLess(m_direct["buckets"]["selector"], m_nav["buckets"]["selector"])
+        self.assertFalse(m_direct["received_evidence"]["selector_navigation_used"])
+        self.assertTrue(m_nav["received_evidence"]["selector_navigation_used"])
+        self.assertEqual(["direct-complete"], m_direct["received_evidence"]["selector_access_modes"])
+        self.assertEqual(["nav-then-shard"], m_nav["received_evidence"]["selector_access_modes"])
+
+        # 4. Positive rollback index reuse comparison across distinct case_ids yields validated savings > 0!
+        dm_base = copy.deepcopy(cases_by_id["data-migration"])
+        dm_base["steps"][0]["layer3_references_by_owner"]["release-rollback"] = None
+        ed_i = next(i for i, s in enumerate(dm_base["steps"]) if s.get("action") == "edit")
+        dm_reuse = copy.deepcopy(dm_base)
+        dm_reuse["id"] = "sec4-dm-rollback-index-reuse"
+        dm_reuse["steps"][ed_i:ed_i] = [
+            {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/release-rollback.json", "current": True, "from_package": True},
+            {"action": "read", "agent_id": "worker", "path": "references/layer3/release-rollback/references/benchmarks-and-patterns.md", "current": True, "from_package": True},
+            {"action": "notify", "agent_id": "worker", "request": "Reopen release-rollback for proof.", "layer3_references_by_owner": {"release-rollback": None}},
+            {"action": "read", "agent_id": "worker", "path": "references/layer3/release-rollback/references/evidence-patterns.md", "current": True, "from_package": True},
+        ]
+        dm_reread = copy.deepcopy(dm_reuse)
+        dm_reread["id"] = "sec4-dm-rollback-index-reread"
+        dm_reread["steps"].insert(ed_i + 3, {"action": "read", "agent_id": "worker", "path": "references/runtime/reference-records/release-rollback.json", "current": True, "from_package": True})
+        cmp_rb = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(dm_reread),
+            EVAL.measure_trajectory_received_context(dm_reuse),
+            task_id="data-migration-rollback-reopen",
+        )
+        self.assertTrue(cmp_rb["comparable"])
+        self.assertTrue(cmp_rb["savings_claim_allowed"])
+        self.assertGreater(cmp_rb["validated_savings_tokens"], 0)
+
+        # 5. 1 user-update + 20 non-intent reads: dev call counts stay O(updates), not O(reads), and 4-host reuse is exact!
+        steps_20 = [
+            {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "backend-change-builder",
+             "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation",
+             "goal": "Fix src/retry.py.", "write_scope": ["src/retry.py"], "validation": "pytest"},
+            {"action": "read", "agent_id": "w", "path": "src/retry.py", "current": True},
+            {"action": "user-update", "update_kind": "append", "request": "Also update docs/retry.md."},
+            *[{"action": "read", "agent_id": "w", "path": f"src/h_{i}.py", "current": True} for i in range(20)],
+            {"action": "edit", "agent_id": "w", "path": "src/retry.py"},
+            {"action": "validate", "agent_id": "w", "target": "src/retry.py", "result": "pass", "output": "1 passed"},
+            {"action": "dispatch", "agent_id": "dw", "profile": "task-agent", "primary_skill": "change-documentation-gate",
+             "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation",
+             "goal": "Update docs/retry.md.", "write_scope": ["docs/retry.md"], "validation": "doc check"},
+            {"action": "read", "agent_id": "dw", "path": "src/retry.py", "current": True},
+            {"action": "read", "agent_id": "dw", "path": "docs/retry.md", "current": True},
+            {"action": "edit", "agent_id": "dw", "path": "docs/retry.md"},
+            {"action": "validate", "agent_id": "dw", "target": "docs/retry.md", "result": "pass", "output": "ok"},
+            {"action": "complete", "status": "complete"},
+        ]
+        case_20 = {"id": "sec4-20-reads", "user_request": "Fix src/retry.py.", "needed_sources": ["src/retry.py"],
+                   "deliverables": [{"id": "f", "kind": "edit", "target": "src/retry.py"}], "steps": steps_20}
+        call_counts = {"active_state": 0, "route_impl": 0}
+        orig_ars, orig_ri = lw._active_request_state, dro._route_impl
+        with (
+            mock.patch.object(lw, "_active_request_state", side_effect=lambda *a, **kw: (call_counts.__setitem__("active_state", call_counts["active_state"] + 1), orig_ars(*a, **kw))[1]),
+            mock.patch.object(dro, "_route_impl", side_effect=lambda *a, **kw: (call_counts.__setitem__("route_impl", call_counts["route_impl"] + 1), orig_ri(*a, **kw))[1]),
+        ):
+            _, errs_20 = lw.evaluate_case(case_20)
+        self.assertEqual([], errs_20)
+        self.assertEqual(0, call_counts["active_state"])
+        self.assertEqual(1, call_counts["route_impl"])
+
+        # Host-independent reuse produces byte-equal per-host results across all 4 hosts.
+        _m, lw_errs, pre_st = lw._evaluate_case_with_state(case_20)
+        pre_da = {"applicable": True, "status": "accepted" if not lw_errs else "rejected", "errors": list(lw_errs)}
+        for host in EVAL.HOST_PROMPT_ROOTS:
+            m_direct_host = EVAL.measure_trajectory_received_context(case_20, host=host)
+            m_reused_host = EVAL.measure_trajectory_received_context(
+                case_20, host=host, precomputed_delivery_acceptance=pre_da, precomputed_active_state=pre_st
+            )
+            self.assertEqual(m_direct_host, m_reused_host)
+
+    def test_section5_budget_equivalence_and_resume_notify_lost_parity(self) -> None:
+        """Section 5: -k smoke == -ksmoke, 5 items vs 1 item mismatch, same-file different diagnosis mismatch, and resume/notify lost-material parity."""
+        # 1. unittest -k smoke and -ksmoke normalize to identical validation scope (comparable).
+        run_a = {
+            "id": "sec5-unittest-k-space",
+            "user_request": "Run smoke tests in tests/test_retry.py.",
+            "deliverables": [{"id": "r", "kind": "run", "target": "tests/test_retry.py", "owner_skill": "quality-test-gate"}],
+            "steps": [
+                {"action": "dispatch", "agent_id": "t", "profile": "task-agent", "primary_skill": "quality-test-gate",
+                 "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation",
+                 "goal": "Run smoke tests.", "write_scope": [], "validation": "python3 -m unittest -k smoke tests/test_retry.py"},
+                {"action": "execute", "agent_id": "t", "target": "tests/test_retry.py",
+                 "invocation": "python3 -m unittest -k smoke tests/test_retry.py", "read_only": True, "result": "pass", "output": "2 passed"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        run_b = copy.deepcopy(run_a)
+        run_b["id"] = "sec5-unittest-k-attached"
+        run_b["steps"][1]["invocation"] = "python3 -m unittest -ksmoke tests/test_retry.py"
+        cmp_k = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(run_a),
+            EVAL.measure_trajectory_received_context(run_b),
+            task_id="unittest-k-equiv",
+        )
+        self.assertTrue(cmp_k["comparable"], cmp_k["rejection_reasons"])
+
+        # 2. Full suite 5 items vs 1 item MUST NOT be comparable.
+        run_5 = copy.deepcopy(run_a)
+        run_5["id"] = "sec5-run-5"
+        run_5["steps"][1]["invocation"] = "pytest tests/test_retry.py"
+        run_5["steps"][1]["output"] = "5 passed"
+        run_1 = copy.deepcopy(run_5)
+        run_1["id"] = "sec5-run-1"
+        run_1["steps"][1]["output"] = "1 passed"
+        cmp_5v1 = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(run_5),
+            EVAL.measure_trajectory_received_context(run_1),
+            task_id="suite-5-vs-1",
+        )
+        self.assertFalse(cmp_5v1["comparable"])
+        self.assertIsNone(cmp_5v1["validated_savings_tokens"])
+        self.assertIn("validation-scope-or-filter-mismatch", cmp_5v1["rejection_reasons"])
+
+        # 3. Same file, different diagnosis problems MUST NOT claim savings.
+        diag_leak = {
+            "id": "sec5-diag-leak",
+            "user_request": "Diagnose connection pool leak in src/tx_store.py without editing.",
+            "steps": [
+                {"action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                 "layer3_skills": ["failure-diagnosis"], "professional_references": ["references/diagnosis-only.md"],
+                 "layer3_references_by_owner": {"failure-diagnosis": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
+                 "mode": "diagnosis-only", "goal": "Diagnose connection pool leak.", "reason": "User asked."},
+                {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "src/tx_store.py", "current": True},
+                {"action": "answer", "agent_id": "a", "evidence": "Unclosed socket leaks connection pool slots."},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        diag_csv = copy.deepcopy(diag_leak)
+        diag_csv["id"] = "sec5-diag-csv"
+        diag_csv["user_request"] = "Diagnose slow CSV serialization in src/tx_store.py without editing."
+        diag_csv["steps"][0]["goal"] = "Diagnose slow CSV serialization."
+        diag_csv["steps"][5]["evidence"] = "Quadratic string concatenation slows CSV formatter."
+        cmp_diag = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(diag_leak),
+            EVAL.measure_trajectory_received_context(diag_csv),
+            task_id="same-file-diff-diag",
+        )
+        self.assertFalse(cmp_diag["comparable"])
+        self.assertIsNone(cmp_diag["validated_savings_tokens"])
+        self.assertIn("diagnosis-problem-mismatch", cmp_diag["rejection_reasons"])
+
+        # 4. resume & notify lost SKILL.md / role / nested page parity: missing or late fails; timely re-read or full supplied_bodies succeeds.
+        for ev_act in ("resume", "notify"):
+            for lost_p in ("SKILL.md", "references/task-agent.md", "references/layer3/release-rollback/references/evidence-patterns.md"):
+                with self.subTest(event=ev_act, lost=lost_p):
+                    c_ok = {
+                        "id": f"sec5-bud-{ev_act}-{lost_p}",
+                        "user_request": "Update rollback in src/migrate.py.",
+                        "needed_sources": ["src/migrate.py"],
+                        "deliverables": [{"id": "m", "kind": "edit", "target": "src/migrate.py"}],
+                        "steps": [
+                            {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "data-middleware-change-builder",
+                             "layer3_skills": ["release-rollback"], "professional_references": [],
+                             "layer3_references_by_owner": {"release-rollback": ["references/layer3/release-rollback/references/evidence-patterns.md"]},
+                             "mode": "implementation", "goal": "Update rollback in src/migrate.py.", "write_scope": ["src/migrate.py"], "validation": "pytest"},
+                            {"action": "read", "agent_id": "w", "path": "references/layer3/release-rollback.md", "current": True, "from_package": True},
+                            {"action": "read", "agent_id": "w", "path": "references/layer3/release-rollback/references/evidence-patterns.md", "current": True, "from_package": True},
+                            {"action": "read", "agent_id": "w", "path": "src/migrate.py", "current": True},
+                            {"action": ev_act, "agent_id": "w", "lost_materials": [lost_p]},
+                            {"action": "read", "agent_id": "w", "path": lost_p, "current": True, "from_package": True},
+                            {"action": "edit", "agent_id": "w", "path": "src/migrate.py"},
+                            {"action": "validate", "agent_id": "w", "target": "src/migrate.py", "result": "pass", "output": "2 passed"},
+                            {"action": "complete", "status": "complete"},
+                        ],
+                    }
+                    self.assertTrue(EVAL.measure_trajectory_received_context(c_ok)["complete"])
+
+                    c_miss = copy.deepcopy(c_ok)
+                    c_miss["steps"].pop(5)
+                    self.assertFalse(EVAL.measure_trajectory_received_context(c_miss)["complete"])
+
+                    c_late = copy.deepcopy(c_miss)
+                    c_late["steps"].insert(6, {"action": "read", "agent_id": "w", "path": lost_p, "current": True, "from_package": True})
+                    self.assertFalse(EVAL.measure_trajectory_received_context(c_late)["complete"])
+
+                    c_sup = copy.deepcopy(c_miss)
+                    c_sup["steps"][4]["supplied_bodies"] = {lost_p: {"from_package": True}}
+                    self.assertTrue(EVAL.measure_trajectory_received_context(c_sup)["complete"])
 
 
 if __name__ == "__main__":

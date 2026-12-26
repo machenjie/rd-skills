@@ -31,4 +31,3 @@ Escalate saturation or failover to `reliability-observability-gate`.
 Route application/dependency fallback, bulkhead, circuit, recovery, and local deadlines outside a gateway chain to `degradation-circuit-breaking`.
 Escalate DNS, certificate, ingress, or load-balancer rollout to `delivery-release-gate`.
 Escalate protocol behavior that changes the client contract to `api-contract-design`.
-

@@ -29,4 +29,3 @@ Protect C/C++ resource and object lifetimes, undefined-behavior boundaries, exce
 - Route language, package, build, test, and performance decisions to their specialist owners.
 - Route synchronization protocols to `concurrency-control`.
 - Route kernel, driver, allocator, interrupt, lock-free, hardware, or deep ABI/FFI design to `low-level-systems-extension`.
-

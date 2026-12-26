@@ -2,14 +2,14 @@
   "schema_version": 2,
   "status": "pass",
   "evidence_scope": "deterministic-fixtures",
-  "fixture_count": 31,
+  "fixture_count": 45,
   "rendered_context_summary": {
     "max_main": {
-      "tokens": 2029,
+      "tokens": 2093,
       "soft_target": 2305,
       "hard_ceiling": 2650,
-      "soft_margin_tokens": 276,
-      "hard_margin_tokens": 621,
+      "soft_margin_tokens": 212,
+      "hard_margin_tokens": 557,
       "within_soft_target": true,
       "within_hard_ceiling": true,
       "budget_signal": null,
@@ -19,14 +19,14 @@
     },
     "max_by_budget_class": {
       "analysis": {
-        "tokens": 2418,
+        "tokens": 4761,
         "soft_target": 4500,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": 2082,
-        "hard_margin_tokens": 2582,
-        "within_soft_target": true,
+        "soft_margin_tokens": -261,
+        "hard_margin_tokens": 239,
+        "within_soft_target": false,
         "within_hard_ceiling": true,
-        "budget_signal": null,
+        "budget_signal": "growth-advisory",
         "calibration_status": "provisional-migration-value",
         "host": "codex",
         "runtime": "recommended",
@@ -34,11 +34,11 @@
         "primary_skill": "engineering-change-analysis"
       },
       "task": {
-        "tokens": 3561,
+        "tokens": 3858,
         "soft_target": 3000,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": -561,
-        "hard_margin_tokens": 1439,
+        "soft_margin_tokens": -858,
+        "hard_margin_tokens": 1142,
         "within_soft_target": false,
         "within_hard_ceiling": true,
         "budget_signal": "growth-advisory",
@@ -49,11 +49,11 @@
         "primary_skill": "delivery-release-gate"
       },
       "analyzed_task": {
-        "tokens": 1570,
+        "tokens": 1875,
         "soft_target": 6000,
         "hard_ceiling": 6500,
-        "soft_margin_tokens": 4430,
-        "hard_margin_tokens": 4930,
+        "soft_margin_tokens": 4125,
+        "hard_margin_tokens": 4625,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -64,28 +64,30 @@
         "primary_skill": "repository-tooling-change-builder"
       },
       "review": {
-        "tokens": 1474,
+        "tokens": 2196,
         "soft_target": 3700,
         "hard_ceiling": 4000,
-        "soft_margin_tokens": 2226,
-        "hard_margin_tokens": 2526,
+        "soft_margin_tokens": 1504,
+        "hard_margin_tokens": 1804,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
         "calibration_status": "provisional-migration-value",
         "host": "codex",
         "runtime": "recommended",
-        "step": 7,
+        "step": 14,
         "primary_skill": "ai-code-review-refactor"
       },
       "utility": null
     },
     "max_duplicate_rule_token_ratio": 0.0,
     "duplicate_rule_token_ratio_margin": 0.03,
-    "max_discovery_metadata_tokens": 1349,
-    "loaded_layer3_reference_count": 5,
-    "measured_layer3_reference_component_count": 20,
+    "max_discovery_metadata_tokens": 1329,
+    "loaded_layer3_reference_count": 9,
+    "measured_layer3_reference_component_count": 36,
     "loaded_layer3_reference_logical_ids": [
+      "references/layer3/concurrency-control/references/evidence-patterns.md",
+      "references/layer3/failure-diagnosis/references/evidence-freshness.md",
       "references/layer3/payment-trading-extension/references/duplicate-financial-effect-control.md",
       "references/layer3/release-rollback/references/benchmarks-and-patterns.md",
       "references/layer3/release-rollback/references/evidence-patterns.md",
@@ -96,28 +98,30 @@
   },
   "structural_proxies": {
     "subagent_count": {
-      "max": 2
+      "max": 4
     },
     "control_turn_count": {
-      "max": 3
+      "max": 5
     },
     "duplicate_read_count": {
       "max": 0
     },
     "verification_action_count": {
-      "max": 2
+      "max": 4
     }
   },
   "limitations": [
     "Deterministic traces test authored behavior and structural counts, not live Agent dispatch or wall-clock performance.",
     "Fixture tool outcomes are simulated; they do not prove Host startup, sandbox enforcement, real-host accuracy, production behavior, or installed user experience.",
+    "Free-text prerequisite answers are checked only for explicit unresolved markers, negative evidence, and keyword-only echoes; semantic correctness of free text is unverified.",
     "Assignment paths use the fixed simulated Host installation /rd-skills-fixture/skills; each Professional-relative asset is read and validated from the actual subject dist/universal/skills/recommended tree. Counts do not measure a real Host's path lengths or dispatch bytes.",
     "Counts cover deterministic rendered rd-skills instructions and canonical Capsules rendered from versioned checked-in fixture data, not a host-observed model request.",
     "Counts exclude host system prompts, tool schemas, user conversation history, repository reads, diffs, command output, and other dynamic evidence.",
     "Host loaders may transform prompt or Skill files and may expose discovery metadata differently; this report does not prove real-host accuracy.",
     "Token counts do not prove wall-clock performance, production accuracy, prompt execution, or the installed user experience.",
     "Duplicate-token measurement detects exact normalized Markdown rule blocks, not semantic paraphrases.",
-    "Reference body counts include only explicitly named fixture files. Unresolved selections count only current Primary/selected Layer 3 owner indexes and remain incomplete until body selection is supplied; catalogs and recursively linked files are never loaded."
+    "Reference body counts include only explicitly named fixture files. Unresolved selections count only current Primary/selected Layer 3 owner indexes and remain incomplete until body selection is supplied; catalogs and recursively linked files are never loaded.",
+    "Preselected exact-selection contexts report zero selector and index overhead; that zero-overhead figure cannot be extrapolated to open or unresolved selections."
   ],
   "errors": []
 }

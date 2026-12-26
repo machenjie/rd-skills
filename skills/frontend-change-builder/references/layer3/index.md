@@ -9,6 +9,7 @@ Discovery and build checks only. Open assigned files directly. Do not preload th
 - [frontend-testing](frontend-testing.md)
 - [form-validation-design](form-validation-design.md)
 - [interaction-state-modeling](interaction-state-modeling.md)
+- [design-system-rules](design-system-rules.md)
 - [typescript-professional-usage](typescript-professional-usage.md)
 - [frontend-api-integration](frontend-api-integration.md)
 - [routing-navigation-design](routing-navigation-design.md)

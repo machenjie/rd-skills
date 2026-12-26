@@ -24,4 +24,3 @@ affected pipelines and consumers.
 
 - Stop when consumer inventory, replay identity, data classification, or a production data invariant is unknown.
 - Escalate irreversible backfills, regulated-data exposure, unbounded cost, and incompatible consumer transitions.
-

@@ -20,4 +20,3 @@ Own release identity, exposure, recovery, irreversible boundaries, and proof lim
 
 - Stop on stale compatibility or unknown identity, authority, irreversibility, external reversal, partial recovery, or validation.
 - Return compatibility and release authority to their owners.
-

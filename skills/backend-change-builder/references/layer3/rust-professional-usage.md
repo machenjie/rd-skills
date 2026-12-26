@@ -29,4 +29,3 @@ Protect Rust ownership and lifetimes, unsafe contracts, panic and cancellation b
 - Route language, package, build, test, performance, and public compatibility decisions to their specialist owners.
 - Route atomics and synchronization protocols to `concurrency-control`.
 - Route ABI, operating-system, allocator, interrupt, or hardware invariants to `low-level-systems-extension`.
-

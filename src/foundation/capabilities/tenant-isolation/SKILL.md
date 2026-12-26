@@ -9,12 +9,13 @@ description: "Use for cross-layer tenant isolation. Skip policy-only and SaaS-pr
 
 **Use when**
 
-- A tenant boundary crosses data, compute, async, derived, operational, or lifecycle surfaces.
+- A tenant boundary crosses data, compute, async, derived, operational, or lifecycle surfaces, or cross-tenant negative evidence is missing on affected surfaces even when the boundary is unchanged.
 - Shared resources need cross-layer proof.
 
 **Do not use when**
 
 - Route policy-only changes to `permission-boundary-modeling`.
+- Skip when no tenant boundary changes and current cross-tenant negative evidence already covers affected surfaces.
 - For a subscription, entitlement, usage, or seat decision, use the `saas-product-extension` modifier under the selected Professional. Keep the cross-tenant isolation decision here when both boundaries change.
 
 ## Skill Role
@@ -51,6 +52,6 @@ Select cross-layer tenant isolation from trusted context; permission policy rema
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [data storage cache and search isolation](references/data-storage-cache-and-search-isolation.md) | targeted | Database key query cache object or search-index isolation remains unresolved | No stored cached object or indexed tenant boundary changes | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, residual-risk |
-| [async queue and execution context isolation](references/async-queue-and-execution-context-isolation.md) | targeted | Tenant provenance crosses messages jobs callbacks workers retries replays or shared compute | No asynchronous or compute-context tenant boundary changes | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, proof-limit |
-| [operations telemetry and lifecycle isolation](references/operations-telemetry-and-lifecycle-isolation.md) | targeted | Admin support telemetry migration backfill export deletion restore or control-plane paths change | No privileged operational or tenant lifecycle data path changes | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, residual-risk |
+| [data storage cache and search isolation](references/data-storage-cache-and-search-isolation.md) | targeted | Database key query cache object or search-index isolation or cross-tenant negative evidence remains unresolved | No stored cached object or indexed tenant boundary changes and current negative evidence covers affected surfaces | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, residual-risk |
+| [async queue and execution context isolation](references/async-queue-and-execution-context-isolation.md) | targeted | Tenant provenance crosses messages jobs callbacks workers retries replays or shared compute or cross-tenant negative evidence remains unresolved | No asynchronous or compute-context tenant boundary changes and current negative evidence covers affected surfaces | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, proof-limit |
+| [operations telemetry and lifecycle isolation](references/operations-telemetry-and-lifecycle-isolation.md) | targeted | Admin support telemetry migration backfill export deletion restore or control-plane paths change or cross-tenant negative evidence remains unresolved | No privileged operational or tenant lifecycle data path changes and current negative evidence covers affected surfaces | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, residual-risk |

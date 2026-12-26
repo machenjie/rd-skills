@@ -1,6 +1,6 @@
 ---
 name: engineering-change-analysis
-description: "Use the `analysis-agent` role for implementation preparation, diagnosis, source-backed answers, or technical investigation. Skip already-decided implementation and questions fully answered by supplied facts."
+description: "Use `analysis-agent` for diagnosis, source-backed answers, technical investigation, or prep when key questions still change implementation. Skip decided edits and post-Brief narrow specialist artifacts."
 ---
 
 # engineering-change-analysis
@@ -33,8 +33,13 @@ For `analysis-agent`, return one mode's source-backed read-only result.
 
 ## Professional Decision Rules
 
-- Load only the selected mode and active named References without preloading the index or switching modes.
-- The selected reference supplies source proof, decisions, validation, and proof limits; do not create a formal contract without a real consumer.
+- Select one analysis mode with its mode-contract body and active named References per ordinary analysis question. Switching modes (e.g., `source-backed-answer` to `diagnosis-only`) replaces the mode body cleanly without mixing old mode requirements.
+- For ordinary `diagnosis-only` when selection is open, use the bounded diagnosis slice (`failure-diagnosis`), or apply `references/runtime/selectors/complete.json` directly when an additional local mechanism is already known at entry.
+- When local concurrency, transaction, or similar mechanism risk emerges during diagnosis, supplement knowledge directly via `references/runtime/selectors/complete.json` in direct use while remaining read-only in `diagnosis-only`. If assigned, report concise facts, impact, and items to update and wait for an update before changing established selections.
+- Preserve the read-only routing-asset-read exception without a mode contract.
+- Skip the Reference index when exact References are assigned.
+- Read only the relevant owner partition when References are unresolved.
+- The selected reference supplies source proof, decisions, validation, and proof limits without creating a formal contract without a real consumer.
 
 ## High-Value Gotchas
 
@@ -68,5 +73,5 @@ For `analysis-agent`, return one mode's source-backed read-only result.
 | [index](references/index.md) | index | competing engineering change analysis references require dependency, conflict, or output-fragment selection | the engineering change analysis root or a task-named reference already resolves selection | analysis-agent | reference-selection |
 | [solution optimality](references/solution-optimality.md) | targeted | Performance/resource blast radius may include CPU, memory, network, disk, lock contention, throughput, or latency | No performance-sensitive path or resource tradeoff is material | analysis-agent | selected-approach, residual-risk |
 | [source backed answer](references/source-backed-answer.md) | mode-contract | engineering change analysis selects source-backed-answer | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |
-| [technical investigation](references/technical-investigation.md) | mode-contract | Technical investigation needs external facts version compatibility or option comparison | Implementation is already decided or the question is answered by supplied facts | analysis-agent | mode-result, proof-limit |
+| [technical investigation](references/technical-investigation.md) | mode-contract | engineering change analysis selects technical-investigation | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |
 | [feasibility experiment design](references/feasibility-experiment-design.md) | targeted | A technical uncertainty needs a falsifiable bounded experiment | Existing evidence resolves the question without an experiment | analysis-agent | decision-record, validation-plan, proof-limit |

@@ -19,4 +19,3 @@ Own secret exposure, lifecycle, redaction, and recovery.
 ## Stop Conditions
 
 - Stop on leaks, unknown consumers, broad decryption, unsafe rotation, unredacted sinks, unrecoverable keys, or uninspected production paths.
-

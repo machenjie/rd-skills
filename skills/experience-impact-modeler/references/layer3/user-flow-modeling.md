@@ -29,4 +29,3 @@ Model ordered journeys through actor goal, preconditions, reachable entries, bra
 - Accept evidence-backed non-applicability for disclosure authority, downstream consumers, and side effects.
 - Treat missing journey validation as blocking only when it can alter branch, recovery, or re-entry behavior; avoid assumption-driven selection.
 - Route actor, scenario, information, routing, view-state, authorization, idempotency, effects, acceptance, and proof decisions to specialist owners.
-

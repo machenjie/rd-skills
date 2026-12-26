@@ -21,4 +21,3 @@ Define cross-service recovery contracts without replacing participant or transpo
 - Stop on ambiguous identity, missing durable state, unknown effect authority, unsafe compensation, or unowned stuck work.
 - Stop repair without authorization, audit, convergence checks, and repeat safety.
 - Route atomicity, retry, schema, provider guarantees, and engine implementation to their owners.
-

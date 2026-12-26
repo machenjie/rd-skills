@@ -20,4 +20,4 @@ Checks that establish normal, invalid, boundary, forbidden, and regression behav
 
 ## Unresolved Issues
 
-Concrete questions that could change implementation, their evidence, and affected scope. Preserve settled decisions and investigate again only when new evidence invalidates them. Decompose only for real dependencies or independently useful work; no mandatory DAG or Review Boundary.
+Concrete questions that could change implementation, their evidence, and affected scope. Preserve settled decisions and investigate again only when new evidence invalidates them. When affected, rebuild only the relevant basis per the original contract instead of creating a new Brief by default, and have workers report impact rather than overwriting it. Decompose only for real dependencies or independently useful work; no mandatory DAG or Review Boundary.

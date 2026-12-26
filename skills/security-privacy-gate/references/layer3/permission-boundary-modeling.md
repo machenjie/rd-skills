@@ -20,4 +20,3 @@ Own permission authority, scope, enforcement, collection, bulk, denial, delegati
 ## Stop Conditions
 
 - Stop on untrusted authority, unreachable enforcement, ambiguous scope, unsafe collection or bulk behavior, unbounded delegation, incompatible denial, or unowned paths.
-

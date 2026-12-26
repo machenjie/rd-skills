@@ -1,6 +1,6 @@
 ---
 name: form-validation-design
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when form fields, validation, async checks, submit states, or recovery change; skip when form behavior is unaffected."
+description: "`task-agent`: use when form fields, validation, async checks, submit states, or recovery change; skip when form behavior is unaffected."
 ---
 
 # form-validation-design
@@ -48,6 +48,6 @@ Escalate when field or business authority is unknown, submission can duplicate c
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Validation authority, async timing, duplicate submission, or recovery remains open | A copy-only edit leaves form behavior unchanged | task-agent, analysis-agent, review-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | Form changes business rules, session protection, errors, or partial failure | No field, submit, or recovery behavior changes | task-agent, analysis-agent, review-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Form claims need fresh backend, race, and duplicate-submit proof | No authority or submission-safety claim awaits validation | task-agent, analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Validation authority, async timing, duplicate submission, or recovery remains open | A copy-only edit leaves form behavior unchanged | task-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | Form changes business rules, session protection, errors, or partial failure | No form field, business-rule, session-protection, error, submit, or recovery behavior changes | task-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Form claims need fresh backend, race, and duplicate-submit proof | No authority or submission-safety claim awaits validation | task-agent | evidence-record, proof-limit, residual-risk |

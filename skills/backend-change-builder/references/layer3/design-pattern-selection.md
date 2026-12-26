@@ -20,4 +20,3 @@ Select one relationship for an accepted variation, lifecycle, protocol, concurre
 ## Stop Conditions
 
 - Consume accepted structure; hand relationship placement/movement and specialist proof to their owners.
-

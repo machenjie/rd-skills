@@ -21,4 +21,3 @@ Define the security delta, attacker capability, reachable source-to-effect path,
 ## Stop Conditions
 
 Escalate when the changed graph or protected outcome is unclear, a high-impact path has unknown reachability, the chosen control cannot intercept the effect, or bypass behavior is unowned. Also escalate when validation cannot exercise the abuse path, monitoring cannot observe a material residual path, or the remaining consequence lacks accountable acceptance or release ownership.
-

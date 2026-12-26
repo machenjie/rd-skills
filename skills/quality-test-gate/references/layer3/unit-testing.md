@@ -26,4 +26,3 @@ Prove local observable behavior through deterministic seams, faithful doubles, s
 ## Stop Conditions
 
 Escalate unclear behavior or invariants, unrepresentable causal failures, unowned seams, or unfaithful doubles. Escalate cleanup that can contaminate other evidence or claims requiring real integration outside unit scope.
-

@@ -25,4 +25,3 @@ Define stable external error identity, classification, safe detail, retry and re
 ## Stop Conditions
 
 Escalate when condition authority is ambiguous, error detail can leak protected state, retry can duplicate consequential effects, or consumers depend on unstable text. Also escalate when transport and domain meanings conflict, or unknown-code fallback cannot remain safe.
-

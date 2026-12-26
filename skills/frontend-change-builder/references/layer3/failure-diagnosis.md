@@ -26,4 +26,3 @@ Bound symptoms, calibrate hypotheses, establish reproduction or equivalent causa
 ## Stop Conditions
 
 Escalate financial, safety, security, privacy, regulatory, destructive-data, conflicting-evidence, or harmful-observation consequences under current incident policy. Also escalate unavailable production evidence, unresolved authority, or risk without an accountable owner.
-

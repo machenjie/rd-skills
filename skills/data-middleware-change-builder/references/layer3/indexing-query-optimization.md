@@ -29,4 +29,3 @@ Define beneficiary-query identity, plan evidence, distribution, index choice, pa
 - Before retiring an index, confirm with the relational owner which constraints and concurrent writes rely on it.
 - Escalate when write cost threatens critical paths, online build/rollback is unsafe, pagination identity is ambiguous, or capacity claims exceed tested evidence.
 - Do not claim measured runtime improvement from estimated plans or telemetry that cannot isolate the change.
-

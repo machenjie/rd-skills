@@ -1,7 +1,7 @@
 # Identity, Packaging, and Installation Implementation and Review Evidence
 
-Load this Reference only after the accepted Windows identity and installation
-boundary requires implementation or review evidence.
+Load this Reference only when triggered and a current verifiable prior Windows identity and installation
+boundary requires implementation or review evidence. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 

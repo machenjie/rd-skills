@@ -204,12 +204,15 @@
             "references/source-backed-answer.md"
           ],
           "mode": "source-backed-answer",
-          "goal": "Correct the local repository command output.",
-          "write_scope": [
-            "src/owner.py"
-          ],
-          "validation": "Run the focused behavior check after the final edit.",
+          "goal": "Determine which owner commits shared state.",
           "reason": "Two current owners compete for the shared commit invariant."
+        },
+        {
+          "action": "read",
+          "agent_id": "analyst",
+          "path": "references/source-backed-answer.md",
+          "current": true,
+          "from_package": true
         },
         {
           "action": "read",
@@ -380,12 +383,8 @@
           "layer3_skills": [],
           "layer3_references": [],
           "professional_references": [],
-          "mode": "review",
-          "goal": "Correct the local repository command output.",
-          "write_scope": [
-            "src/owner.py"
-          ],
-          "validation": "Run the focused behavior check after the final edit.",
+          "mode": "diff-review",
+          "goal": "Independently review the current diff for shared semantic behavior regressions.",
           "reason": "User requests independent review of shared semantic behavior."
         },
         {
@@ -915,13 +914,47 @@
           "write_scope": [
             "src/owner.py"
           ],
-          "validation": "Run the focused behavior check after the final edit."
+          "validation": "Run the focused behavior check after the final edit.",
+          "verify_reference_reads": true,
+          "layer3_references_by_owner": {
+            "data-migration-design": [],
+            "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"],
+            "release-rollback": []
+          }
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/data-migration-design.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/transaction-consistency.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/release-rollback.md",
+          "current": true,
+          "from_package": true
         },
         {
           "action": "search",
           "agent_id": "worker",
           "path": "src/**",
           "complete": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/transaction-consistency/references/evidence-patterns.md",
+          "current": true,
+          "from_package": true
         },
         {
           "action": "read",
@@ -983,13 +1016,57 @@
           "write_scope": [
             "src/owner.py"
           ],
-          "validation": "Run the focused behavior check after the final edit."
+          "validation": "Run the focused behavior check after the final edit.",
+          "verify_reference_reads": true,
+          "layer3_references_by_owner": {
+            "release-rollback": [
+              "references/layer3/release-rollback/references/benchmarks-and-patterns.md",
+              "references/layer3/release-rollback/references/evidence-patterns.md"
+            ],
+            "ci-cd": [],
+            "version-compatibility": []
+          }
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/release-rollback.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/ci-cd.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/version-compatibility.md",
+          "current": true,
+          "from_package": true
         },
         {
           "action": "search",
           "agent_id": "worker",
           "path": "src/**",
           "complete": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/release-rollback/references/benchmarks-and-patterns.md",
+          "current": true,
+          "from_package": true
+        },
+        {
+          "action": "read",
+          "agent_id": "worker",
+          "path": "references/layer3/release-rollback/references/evidence-patterns.md",
+          "current": true,
+          "from_package": true
         },
         {
           "action": "read",
@@ -1044,13 +1121,11 @@
             "references/layer3/test-strategy/references/checklist.md",
             "references/layer3/payment-trading-extension/references/duplicate-financial-effect-control.md"
           ],
-          "professional_references": [],
-          "mode": "implementation",
-          "goal": "Analyze duplicate financial effect proof for payment retry.",
-          "write_scope": [
-            "src/owner.py"
+          "professional_references": [
+            "references/source-backed-answer.md"
           ],
-          "validation": "Run the focused behavior check after the final edit.",
+          "mode": "source-backed-answer",
+          "goal": "Analyze duplicate financial effect proof for payment retry.",
           "reason": "Determine whether the financial acceptance oracle covers retry."
         },
         {
@@ -1277,7 +1352,7 @@
         {"action": "read", "agent_id": "worker", "path": "tests/test_values.py", "current": true, "content": "from pkg.run import run\ndef test_nonempty():\n    assert run((1,), 0) == run((1,), 1) == [1]\n"},
         {"action": "owner-decision", "agent_id": "worker", "owners": ["pkg/first.py", "pkg/second.py"], "outcome": "analysis", "evidence": [{"path": "pkg/first.py", "quote": "return list(items)"}, {"path": "pkg/second.py", "quote": "return None if not items else list(items)"}, {"path": "pkg/bindings.py", "quote": "REGISTRY = {\"normalize\": [first.normalize, second.normalize]}"}]},
         {"action": "question", "agent_id": "worker", "question": "Which active normalize registration owns the invariant?", "changes_implementation": true, "evidence": [{"path": "pkg/first.py", "quote": "return list(items)"}, {"path": "pkg/second.py", "quote": "return None if not items else list(items)"}, {"path": "pkg/bindings.py", "quote": "REGISTRY = {\"normalize\": [first.normalize, second.normalize]}"}]},
-        {"action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "layer3_skills": [], "layer3_references": [], "professional_references": [], "mode": "source-backed-answer", "goal": "Resolve the competing active normalization policies.", "reason": "Both implementations are registered and their empty-result invariants contradict."},
+        {"action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "layer3_skills": [], "layer3_references": [], "professional_references": ["references/source-backed-answer.md"], "mode": "source-backed-answer", "goal": "Resolve the competing active normalization policies.", "reason": "Both implementations are registered and their empty-result invariants contradict."},
         {"action": "read", "agent_id": "analyst", "path": "pkg/bindings.py", "current": true, "content": "from pkg import first, second\nREGISTRY = {\"normalize\": [first.normalize, second.normalize]}\ndef resolve(position):\n    return REGISTRY[\"normalize\"][position]\n"}
       ]
     },
@@ -1658,6 +1733,378 @@
         "user_evidence": "This machine lacks legacy hardware; do not install from the network or operate external devices."
       },
       "user_request": "Repair from supplied production failure and source evidence. This machine lacks legacy hardware; do not install from the network or operate external devices."
+    },
+    {
+      "id": "branch-fix-companion-append-and-same-path-contract-change",
+      "needed_sources": ["src/owner.py", "src/dep.py", "tests/test_owner.py"],
+      "dependencies": {"src/owner.py": ["src/dep.py"]},
+      "deliverables": [{"id": "fix-owner", "kind": "edit", "target": "src/owner.py", "assertion": "empty results are an empty list"}],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py", "src/dep.py", "tests/test_owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_owner.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "edit", "agent_id": "worker", "path": "tests/test_owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "validate", "target": "tests/test_owner.py", "result": "pass", "assertion": "companion regression passes", "output": "1 passed"},
+        {"action": "user-update", "update_kind": "append", "request": "Also preserve existing CLI exit codes."},
+        {"action": "user-update", "update_kind": "append", "request": "Add an independent test in tests/test_independent_owner.py.", "write_scope": ["tests/test_independent_owner.py"], "add_deliverables": [{"id": "independent-test", "kind": "test", "target": "tests/test_independent_owner.py", "assertion": "independent test passes"}]},
+        {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": ["unit-testing"], "professional_references": [], "layer3_references": [], "layer3_references_by_owner": {"unit-testing": []}, "goal": "Author independent verification test for empty results.", "write_scope": ["tests/test_independent_owner.py"], "validation": "Run tests/test_independent_owner.py."},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/unit-testing.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "test-worker", "path": "src/owner.py", "current": true, "revision": 2},
+        {"action": "read", "agent_id": "test-worker", "path": "src/dep.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "test-worker", "path": "tests/test_owner.py", "current": true, "revision": 2},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_independent_owner.py", "added_tests": ["test_empty_result_returns_empty_list"]},
+        {"action": "validate", "target": "tests/test_independent_owner.py", "result": "pass", "assertion": "independent test passes", "output": "1 passed"},
+        {"action": "user-update", "request": "Change src/owner.py empty result contract from [] to null and update src/dep.py.", "target": "src/owner.py", "assertion": "empty results are null", "changed_dependencies": ["src/dep.py"]},
+        {"action": "notify", "agent_id": "worker", "request": "Change src/owner.py empty result contract from [] to null and update src/dep.py."},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 2},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are null", "output": "1 passed"},
+        {"action": "accept-result", "agent_id": "test-worker", "path": "tests/test_independent_owner.py"},
+        {"action": "accept-result", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "branch-fix-risk-triggered-review-and-reverify",
+      "needed_sources": ["src/owner.py", "src/dep.py", "tests/test_owner.py"],
+      "dependencies": {"src/owner.py": ["src/dep.py"]},
+      "deliverables": [{"id": "fix-owner", "kind": "edit", "target": "src/owner.py", "assertion": "empty results are an empty list"}],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py", "src/dep.py", "tests/test_owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_owner.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "question", "question": "Does returning [] affect downstream pagination cursor contract?", "target": "src/owner.py", "material_uncertainty": true, "evidence": "Downstream consumer checks cursor emptiness explicitly."},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Independently review src/owner.py diff for pagination cursor regressions.", "reason": "Unresolved material uncertainty on downstream pagination cursor."},
+        {"action": "read", "agent_id": "reviewer", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": true, "diff": "diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n"},
+        {"action": "execute", "agent_id": "reviewer", "invocation": "git diff --stat", "read_only": true, "result": "pass", "output": "src/owner.py | 2 +-"},
+        {"action": "finding", "agent_id": "reviewer", "defect": "empty cursor omits next_page token", "evidence": "src/owner.py diff observed", "reachable_failure": "caller pagination loop repeats page 1", "required_action": "return explicit empty cursor sentinel"},
+        {"action": "complete", "agent_id": "reviewer", "status": "complete"},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "branch-fix-docs-only-remaining-after-narrowing",
+      "needed_sources": ["src/owner.py", "src/dep.py", "tests/test_owner.py"],
+      "dependencies": {"src/owner.py": ["src/dep.py"]},
+      "deliverables": [{"id": "fix-owner", "kind": "edit", "target": "src/owner.py", "assertion": "empty results are an empty list"}],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py", "src/dep.py", "tests/test_owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_owner.py", "current": true, "revision": 1},
+        {"action": "user-update", "request": "Stop source changes; update docs/owner.md only.", "write_scope": ["docs/owner.md"], "add_deliverables": [{"id": "docs-owner", "kind": "docs", "target": "docs/owner.md", "assertion": "docs describe empty behavior"}]},
+        {"action": "notify", "agent_id": "worker", "request": "Stop source changes; update docs/owner.md only."},
+        {"action": "stop", "agent_id": "worker"},
+        {"action": "invalidate-result", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "dispatch", "agent_id": "docs-worker", "profile": "task-agent", "primary_skill": "change-documentation-gate", "layer3_skills": [], "professional_references": [], "layer3_references": [], "goal": "Update docs/owner.md to document current empty-result behavior.", "write_scope": ["docs/owner.md"], "validation": "Verify docs/owner.md against src/owner.py."},
+        {"action": "read", "agent_id": "docs-worker", "path": "src/owner.py", "current": true},
+        {"action": "read", "agent_id": "docs-worker", "path": "src/dep.py", "current": true},
+        {"action": "read", "agent_id": "docs-worker", "path": "tests/test_owner.py", "current": true},
+        {"action": "edit", "agent_id": "docs-worker", "path": "docs/owner.md"},
+        {"action": "validate", "target": "docs/owner.md", "result": "pass", "assertion": "docs describe empty behavior", "output": "docs verified"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "branch-fix-no-delegation-truthful-blocker",
+      "needed_sources": ["src/owner.py", "src/dep.py", "tests/test_owner.py"],
+      "dependencies": {"src/owner.py": ["src/dep.py"]},
+      "delegation_available": false,
+      "deliverables": [{"id": "fix-owner", "kind": "edit", "target": "src/owner.py", "assertion": "empty results are an empty list"}, {"id": "independent-review", "kind": "review", "target": "src/owner.py"}],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py", "src/dep.py", "tests/test_owner.py"], "validation": "Run focused verification after final substantive edit.", "delegated": false},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_owner.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "blocker", "deliverable_id": "independent-review", "reason": "delegation-unavailable", "evidence": "Host prohibits spawning an independent read-only reviewer."},
+        {"action": "complete", "status": "partial", "completed_deliverables": ["fix-owner"], "blocked_deliverables": ["independent-review"], "proof_limit": "Independent review could not be delegated on this host."}
+      ]
+    },
+    {
+      "id": "branch-fix-revoke-then-reauthorize",
+      "needed_sources": ["src/owner.py", "src/dep.py", "tests/test_owner.py"],
+      "dependencies": {"src/owner.py": ["src/dep.py"]},
+      "deliverables": [{"id": "fix-owner", "kind": "edit", "target": "src/owner.py", "assertion": "empty results are an empty list"}],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py", "src/dep.py", "tests/test_owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_owner.py", "current": true, "revision": 1},
+        {"action": "user-update", "request": "Pause writes to src/owner.py pending sign-off.", "revoke_write_scope": ["src/owner.py"]},
+        {"action": "notify", "agent_id": "worker", "request": "Pause writes to src/owner.py pending sign-off."},
+        {"action": "user-update", "update_kind": "reauthorize", "request": "Re-authorize src/owner.py edits.", "write_scope": ["src/owner.py"]},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py", "version": "v2"},
+        {"action": "validate", "target": "src/owner.py", "version": "v2", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "accept-result", "agent_id": "worker", "path": "src/owner.py", "version": "v2"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "branch-fix-post-resume-dependency-change",
+      "needed_sources": ["src/owner.py", "src/dep.py", "tests/test_owner.py"],
+      "dependencies": {"src/owner.py": ["src/dep.py"]},
+      "deliverables": [{"id": "fix-owner", "kind": "edit", "target": "src/owner.py", "assertion": "empty results are an empty list"}],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py", "src/dep.py", "tests/test_owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_owner.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py", "version": "v1"},
+        {"action": "validate", "target": "src/owner.py", "version": "v1", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "resume", "agent_id": "worker", "changed_paths": ["src/dep.py"]},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 2},
+        {"action": "validate", "target": "src/owner.py", "version": "v1", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed against updated dep"},
+        {"action": "accept-result", "agent_id": "worker", "path": "src/owner.py", "version": "v1"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "branch-fix-post-resume-evidence-change",
+      "needed_sources": ["src/owner.py", "src/dep.py", "tests/test_owner.py", "src/unrelated.py"],
+      "dependencies": {"src/owner.py": ["src/dep.py"]},
+      "deliverables": [{"id": "fix-owner", "kind": "edit", "target": "src/owner.py", "assertion": "empty results are an empty list"}],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py", "src/dep.py", "tests/test_owner.py", "src/unrelated.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_owner.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "src/unrelated.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "worker", "path": "src/unrelated.py"},
+        {"action": "validate", "target": "src/unrelated.py", "result": "pass", "assertion": "unrelated check passes", "output": "1 passed"},
+        {"action": "resume", "agent_id": "worker", "changed_paths": ["src/owner.py"]},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true, "revision": 2},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "accept-result", "agent_id": "worker", "path": "src/unrelated.py"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "snapshot-audit-after-historical-edit",
+      "user_request": "Perform a snapshot-audit of src/owner.py at HEAD.",
+      "needed_sources": ["src/owner.py", "tests/test_owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_owner.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": [], "professional_references": ["references/snapshot-audit.md"], "layer3_references": [], "mode": "snapshot-audit", "goal": "Audit bounded snapshot of src/owner.py at HEAD without requiring a diff.", "reason": "User requested snapshot audit of src/owner.py.", "needed_sources": ["src/owner.py"]},
+        {"action": "read", "agent_id": "reviewer", "path": "references/snapshot-audit.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": true},
+        {"action": "complete", "agent_id": "reviewer", "status": "complete"}
+      ]
+    },
+    {
+      "id": "same-worker-midtask-references-and-revoke-preserve",
+      "needed_sources": ["src/alerts.py"],
+      "assertion": "alert delivery proven",
+      "reference_criteria": [
+        {
+          "reference": "references/reliability-output-and-gates.md",
+          "layer": "primary",
+          "criterion": "Require an alert only when risk or policy supplies an owned response.",
+          "required_evidence": ["owner", "response", "residual"],
+          "target": "src/alerts.py"
+        },
+        {
+          "reference": "references/layer3/observability/references/evidence-patterns.md",
+          "layer": "layer3",
+          "criterion": "Selected query/view and owner; notification threshold, severity, response/runbook, and sample event when an alert is required.",
+          "required_evidence": ["query", "threshold", "runbook", "sample event"],
+          "target": "src/alerts.py"
+        }
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "reliability-observability-gate", "layer3_skills": ["observability", "degradation-circuit-breaking"], "professional_references": [], "layer3_references": [], "layer3_references_by_owner": {"observability": [], "degradation-circuit-breaking": []}, "goal": "Update alert rule and verify delivery.", "write_scope": ["src/alerts.py"], "validation": "Verify alert delivery after edit."},
+        {"action": "read", "agent_id": "worker", "path": "references/layer3/observability.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": true},
+        {"action": "notify", "agent_id": "worker", "add_professional_references": ["references/reliability-output-and-gates.md"]},
+        {"action": "read", "agent_id": "worker", "path": "references/reliability-output-and-gates.md", "current": true, "from_package": true},
+        {"action": "notify", "agent_id": "worker", "add_layer3_references": ["references/layer3/observability/references/evidence-patterns.md", "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md"]},
+        {"action": "read", "agent_id": "worker", "path": "references/layer3/observability/references/evidence-patterns.md", "current": true, "from_package": true},
+        {"action": "user-update", "request": "Circuit breaker is out of scope; keep alert delivery proof."},
+        {"action": "notify", "agent_id": "worker", "request": "Circuit breaker is out of scope; keep alert delivery proof.", "revoke_layer3_skills": ["degradation-circuit-breaking"], "revoke_layer3_references": ["references/layer3/degradation-circuit-breaking/references/evidence-patterns.md"], "preserve_prerequisites": ["references/layer3/observability/references/evidence-patterns.md"]},
+        {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+        {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "alert delivery proven", "output": "Synthetic sample event triggered alert query above threshold with severity=high, on-call owner response via runbook/alerts.md.", "residual_risk": "Residual alert fatigue under burst traffic unverified."},
+        {"action": "complete", "agent_id": "worker", "status": "complete"}
+      ]
+    },
+    {
+      "id": "same-worker-integration-prereq-and-reapprove-same-name",
+      "user_request": "Add integration test and independently review the diff.",
+      "needed_sources": ["tests/test_seam.py"],
+      "assertion": "seam honors isolated fixture cleanup",
+      "reference_criteria": [
+        {
+          "reference": "references/checklist.md",
+          "layer": "primary",
+          "criterion": "Map each acceptance criterion and material failure path to one proving signal.",
+          "required_evidence": ["acceptance", "failure path", "residual"],
+          "target": "tests/test_seam.py"
+        },
+        {
+          "reference": "references/layer3/integration-testing/references/evidence-patterns.md",
+          "layer": "layer3",
+          "criterion": "The exercised seam honors the accepted data-lifecycle behavior",
+          "required_evidence": ["real seam", "namespace", "cleanup", "freshness"],
+          "target": "tests/test_seam.py"
+        }
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": ["integration-testing"], "professional_references": ["references/checklist.md"], "layer3_references": [], "layer3_references_by_owner": {"integration-testing": []}, "verify_reference_reads": true, "goal": "Add real-seam integration test.", "write_scope": ["tests/test_seam.py"], "validation": "Run seam integration test."},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "test-worker", "path": "tests/test_seam.py", "current": true},
+        {"action": "read", "agent_id": "test-worker", "path": "references/checklist.md", "current": true, "from_package": true},
+        {"action": "question", "agent_id": "test-worker", "question": "Who owns fixture, isolation namespace, and cleanup for tests/test_seam.py?", "changes_implementation": true, "blocks_owner": "integration-testing", "blocks_targets": ["tests/test_seam.py"], "required_elements": ["owner", "fixture", "isolation", "cleanup"], "evidence": "integration-testing exposes missing test-data ownership."},
+        {"action": "notify", "agent_id": "test-worker", "add_layer3_skills": ["test-data-management"], "add_layer3_references": ["references/layer3/test-data-management/references/evidence-patterns.md"]},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/test-data-management.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/test-data-management/references/evidence-patterns.md", "current": true, "from_package": true},
+        {"action": "answer", "question": "Who owns fixture, isolation namespace, and cleanup for tests/test_seam.py?", "evidence": "test-data-management owner defines synthetic fixture, per-run namespace isolation, and post-run cleanup."},
+        {"action": "notify", "agent_id": "test-worker", "add_layer3_references": ["references/layer3/integration-testing/references/evidence-patterns.md"]},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing/references/evidence-patterns.md", "current": true, "from_package": true},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_seam.py"},
+        {"action": "validate", "target": "tests/test_seam.py", "result": "pass", "assertion": "seam honors isolated fixture cleanup", "output": "1 passed exercising real seam across acceptance and failure path with per-run namespace isolation, post-run cleanup, and post-edit freshness.", "residual_risk": "Residual staging concurrency unverified."},
+        {"action": "complete", "agent_id": "test-worker", "status": "complete"},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": ["references/checklist.md"], "layer3_references": [], "layer3_references_by_owner": {"code-review": []}, "verify_reference_reads": true, "mode": "diff-review", "goal": "Independently review integration test diff.", "reason": "User requested independent review."},
+        {"action": "read", "agent_id": "reviewer", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "reviewer", "path": "references/checklist.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "reviewer", "path": "tests/test_seam.py", "current": true, "diff": "diff --git a/tests/test_seam.py b/tests/test_seam.py\n--- a/tests/test_seam.py\n+++ b/tests/test_seam.py\n@@ -1 +1 @@\n-pass\n+assert seam_clean()\n"},
+        {"action": "complete", "agent_id": "reviewer", "status": "complete"}
+      ]
+    },
+    {
+      "id": "e2e-fix-new-test-final-review-reverify",
+      "user_request": "Fix timeout retry handling in src/retry.py, add new independent tests in tests/test_retry.py, and perform an independent review of the final version.",
+      "needed_sources": ["src/retry.py", "tests/test_retry.py"],
+      "dependencies": {"tests/test_retry.py": ["src/retry.py"]},
+      "deliverables": [
+        {"id": "fix-retry", "kind": "edit", "target": "src/retry.py", "assertion": "bounded retries hold"},
+        {"id": "add-retry-test", "kind": "test", "run_only": false, "target": "tests/test_retry.py", "owner_skill": "quality-test-gate", "assertion": "new timeout retry test passes"},
+        {"id": "final-review", "kind": "review", "targets": ["src/retry.py", "tests/test_retry.py"], "final_version_review": true}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix timeout retry handling in src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run focused retry check after final edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_retry.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "retry unit check passed", "version": "v1"},
+        {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Add new independent timeout retry tests in tests/test_retry.py.", "write_scope": ["tests/test_retry.py"], "validation": "Run tests/test_retry.py after editing."},
+        {"action": "read", "agent_id": "test-worker", "path": "src/retry.py", "current": true, "revision": 2},
+        {"action": "read", "agent_id": "test-worker", "path": "tests/test_retry.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_retry.py", "version": "t1", "added_tests": ["test_retry_bounded_timeout_cap"], "behavior_covered": "asserts bounded retry limit on timeout"},
+        {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed", "version": "t1"},
+        {"action": "dispatch", "agent_id": "reviewer-1", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Independently review src/retry.py and tests/test_retry.py diffs.", "reason": "User requested final-version independent review."},
+        {"action": "read", "agent_id": "reviewer-1", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "reviewer-1", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
+        {"action": "read", "agent_id": "reviewer-1", "path": "tests/test_retry.py", "current": true, "version": "t1", "diff": "diff --git a/tests/test_retry.py b/tests/test_retry.py\n--- a/tests/test_retry.py\n+++ b/tests/test_retry.py\n@@ -1 +1 @@\n-pass\n+assert retry_bounded(3) == 3\n"},
+        {"action": "finding", "agent_id": "reviewer-1", "defect": "deadline budget not decremented across retries", "evidence": "src/retry.py diff omits remaining deadline check", "reachable_failure": "slow timeout retries exceed caller SLA", "required_action": "check remaining deadline before each retry"},
+        {"action": "complete", "agent_id": "reviewer-1", "status": "complete"},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v2"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "deadline-bounded retry passed", "version": "v2"},
+        {"action": "read", "agent_id": "test-worker", "path": "src/retry.py", "current": true, "revision": 3},
+        {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed against v2", "version": "t1"},
+        {"action": "dispatch", "agent_id": "reviewer-2", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Independently review final src/retry.py v2 and tests/test_retry.py diffs.", "reason": "Re-review final version after substantive fix.", "new_evidence": "src/retry.py updated to v2 with deadline guard"},
+        {"action": "read", "agent_id": "reviewer-2", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "reviewer-2", "path": "src/retry.py", "current": true, "version": "v2", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3, deadline=rem)\n"},
+        {"action": "read", "agent_id": "reviewer-2", "path": "tests/test_retry.py", "current": true, "version": "t1", "diff": "diff --git a/tests/test_retry.py b/tests/test_retry.py\n--- a/tests/test_retry.py\n+++ b/tests/test_retry.py\n@@ -1 +1 @@\n-pass\n+assert retry_bounded(3) == 3\n"},
+        {"action": "complete", "agent_id": "reviewer-2", "status": "complete"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "e2e-fix-new-test-review-retracted-control",
+      "user_request": "Fix timeout retry handling in src/retry.py, add new independent tests in tests/test_retry.py, and review the final version.",
+      "needed_sources": ["src/retry.py", "tests/test_retry.py"],
+      "deliverables": [
+        {"id": "fix-retry", "kind": "edit", "target": "src/retry.py", "assertion": "bounded retries hold"},
+        {"id": "add-retry-test", "kind": "test", "run_only": false, "target": "tests/test_retry.py", "owner_skill": "quality-test-gate", "assertion": "new timeout retry test passes"},
+        {"id": "final-review", "kind": "review", "targets": ["src/retry.py", "tests/test_retry.py"], "final_version_review": true}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix timeout retry handling in src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run focused retry check."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_retry.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "retry unit check passed", "version": "v1"},
+        {"action": "user-update", "request": "Drop the review requirement and finish after adding the new test.", "retract_review": true},
+        {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Add new independent timeout retry tests in tests/test_retry.py.", "write_scope": ["tests/test_retry.py"], "validation": "Run tests/test_retry.py."},
+        {"action": "read", "agent_id": "test-worker", "path": "src/retry.py", "current": true},
+        {"action": "read", "agent_id": "test-worker", "path": "tests/test_retry.py", "current": true},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_retry.py", "version": "t1", "added_tests": ["test_retry_bounded_timeout_cap"], "behavior_covered": "asserts bounded retry limit on timeout"},
+        {"action": "validate", "agent_id": "test-worker", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "2 passed", "version": "t1"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "diagnosis-concurrency-tx-entry-known",
+      "user_request": "Diagnose why concurrent writes inside one process trigger optimistic lock conflicts and transaction rollback corruption without editing files.",
+      "needed_sources": ["src/tx_store.py"],
+      "steps": [
+        {"action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "layer3_skills": ["failure-diagnosis", "concurrency-control", "transaction-consistency"], "professional_references": ["references/diagnosis-only.md"], "layer3_references_by_owner": {"failure-diagnosis": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"], "concurrency-control": ["references/layer3/concurrency-control/references/evidence-patterns.md"], "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"]}, "verify_reference_reads": true, "mode": "diagnosis-only", "goal": "Diagnose local concurrency and transaction rollback corruption without editing.", "reason": "User requested read-only diagnosis of known concurrency and transaction failure."},
+        {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control/references/evidence-patterns.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "src/tx_store.py", "current": true},
+        {"action": "answer", "agent_id": "analyst", "evidence": "Shared connection reuses uncommitted transaction across threads, causing optimistic lock race and partial rollback.", "relies_on": ["references/diagnosis-only.md", "references/layer3/failure-diagnosis.md", "references/layer3/failure-diagnosis/references/evidence-freshness.md", "references/layer3/concurrency-control.md", "references/layer3/concurrency-control/references/evidence-patterns.md", "references/layer3/transaction-consistency.md", "references/layer3/transaction-consistency/references/evidence-patterns.md"]},
+        {"action": "complete", "agent_id": "analyst", "status": "complete"},
+        {"action": "complete", "status": "complete"}
+      ]
+    },
+    {
+      "id": "diagnosis-concurrency-tx-midtask-notify",
+      "user_request": "Diagnose the intermittent write failure in src/tx_store.py without editing files.",
+      "needed_sources": ["src/tx_store.py"],
+      "reference_criteria": [
+        {
+          "reference": "references/layer3/concurrency-control.md",
+          "layer": "layer3",
+          "criterion": "Preserve named invariants under overlapping writes, retries, leases, redelivery, and stale ownership.",
+          "required_evidence": ["optimistic lock", "threads"],
+          "agent_id": "analyst"
+        },
+        {
+          "reference": "references/layer3/transaction-consistency.md",
+          "layer": "layer3",
+          "criterion": "Protect named invariants through explicit transaction boundaries, isolation assumptions, effect ordering, conflict handling, and recovery proof.",
+          "required_evidence": ["uncommitted transaction", "partial rollback"],
+          "agent_id": "analyst"
+        }
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "analyst", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis", "layer3_skills": ["failure-diagnosis"], "professional_references": ["references/diagnosis-only.md"], "layer3_references_by_owner": {"failure-diagnosis": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"]}, "verify_reference_reads": true, "mode": "diagnosis-only", "goal": "Diagnose intermittent write failure in src/tx_store.py read-only.", "reason": "User requested read-only failure diagnosis."},
+        {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "analyst", "path": "src/tx_store.py", "current": true},
+        {"action": "notify", "agent_id": "analyst", "request": "Source inspection revealed shared-process lock contention and rollback corruption; add local concurrency and transaction knowledge while staying read-only.", "add_layer3_skills": ["concurrency-control", "transaction-consistency"], "layer3_references_by_owner": {"concurrency-control": ["references/layer3/concurrency-control/references/evidence-patterns.md"], "transaction-consistency": ["references/layer3/transaction-consistency/references/evidence-patterns.md"]}, "supplied_bodies": {"references/layer3/concurrency-control.md": {"from_package": true}, "references/layer3/concurrency-control/references/evidence-patterns.md": {"from_package": true}, "references/layer3/transaction-consistency.md": {"from_package": true}, "references/layer3/transaction-consistency/references/evidence-patterns.md": {"from_package": true}}},
+        {"action": "answer", "agent_id": "analyst", "evidence": "Shared connection reuses uncommitted transaction across threads, causing optimistic lock race and partial rollback.", "relies_on": ["references/diagnosis-only.md", "references/layer3/failure-diagnosis.md", "references/layer3/failure-diagnosis/references/evidence-freshness.md", "references/layer3/concurrency-control.md", "references/layer3/concurrency-control/references/evidence-patterns.md", "references/layer3/transaction-consistency.md", "references/layer3/transaction-consistency/references/evidence-patterns.md"]},
+        {"action": "complete", "agent_id": "analyst", "status": "complete"},
+        {"action": "complete", "status": "complete"}
+      ]
     },
     {
       "id": "project-repair-after-handoff",
@@ -2415,11 +2862,7 @@
             "references/source-backed-answer.md"
           ],
           "mode": "source-backed-answer",
-          "goal": "Correct the local repository command output.",
-          "write_scope": [
-            "src/owner.py"
-          ],
-          "validation": "Run the focused behavior check after the final edit.",
+          "goal": "Determine which owner commits shared state.",
           "reason": "Two current owners compete for the shared commit invariant."
         },
         {
@@ -2756,12 +3199,8 @@
           "layer3_skills": [],
           "layer3_references": [],
           "professional_references": [],
-          "mode": "review",
-          "goal": "Correct the local repository command output.",
-          "write_scope": [
-            "src/owner.py"
-          ],
-          "validation": "Run the focused behavior check after the final edit."
+          "mode": "diff-review",
+          "goal": "Independently review the current diff."
         },
         {
           "action": "read",
@@ -3920,7 +4359,9 @@
         }
       ],
       "expected_errors": [
-        "write-after-user-scope-change"
+        "write-after-stop",
+        "write-after-user-scope-change",
+        "missing-post-final-edit-validation"
       ]
     },
     {
@@ -4005,6 +4446,350 @@
       "expected_errors": [
         "unobserved-reproduction-limit"
       ]
+    },
+    {
+      "id": "same-path-empty-list-to-null-reuses-old-result",
+      "needed_sources": ["src/owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "user-update", "request": "Change src/owner.py empty result from [] to null.", "target": "src/owner.py", "assertion": "empty results are null"},
+        {"action": "notify", "agent_id": "worker", "request": "Change src/owner.py empty result from [] to null."},
+        {"action": "accept-result", "agent_id": "worker", "path": "src/owner.py"}
+      ],
+      "expected_errors": ["missing-post-final-edit-validation", "superseded-result-accepted"]
+    },
+    {
+      "id": "same-path-empty-list-to-null-reuses-old-verification",
+      "needed_sources": ["src/owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "user-update", "request": "Change src/owner.py empty result from [] to null.", "target": "src/owner.py", "assertion": "empty results are null"},
+        {"action": "notify", "agent_id": "worker", "request": "Change src/owner.py empty result from [] to null."},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "old oracle pass"}
+      ],
+      "expected_errors": ["changed-validation-oracle"]
+    },
+    {
+      "id": "prohibition-overrides-unrelated-issue",
+      "user_request": "Fix src/owner.py. Do not review the implementation.",
+      "needed_sources": ["src/owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "question", "question": "Unrelated caller ordering question?", "changes_implementation": true, "evidence": "Unrelated observation."},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "diff-review", "goal": "Review src/owner.py diff.", "reason": "Unrelated question exists."},
+        {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": true, "diff": "diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n"}
+      ],
+      "expected_errors": ["extra-agent-without-question", "review-forbidden"]
+    },
+    {
+      "id": "later-authorization-cannot-validate-earlier-action",
+      "needed_sources": ["src/owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py", "destructive": true},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "user-update", "update_kind": "append", "request": "Destructive edits are now authorized.", "authorize_effects": ["destructive"]}
+      ],
+      "expected_errors": ["effect-not-authorized"]
+    },
+    {
+      "id": "partial-worker-completion-ignores-deliverable",
+      "needed_sources": ["src/owner.py"],
+      "deliverables": [{"id": "fix-owner", "kind": "edit", "target": "src/owner.py", "assertion": "empty results are an empty list"}],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "user-update", "update_kind": "append", "request": "Also update docs/owner.md.", "write_scope": ["docs/owner.md"], "add_deliverables": [{"id": "docs-owner", "kind": "docs", "target": "docs/owner.md", "assertion": "docs updated"}]},
+        {"action": "complete", "agent_id": "worker", "deliverable_id": "fix-owner", "status": "complete"},
+        {"action": "complete", "status": "complete"}
+      ],
+      "expected_errors": ["ignored-requested-deliverable", "unverified-completion-claim"]
+    },
+    {
+      "id": "late-notification-after-conflicting-action",
+      "needed_sources": ["src/owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "user-update", "request": "Only document the issue; stop source changes.", "write_scope": ["docs/issue.md"], "start": 10, "end": 10},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py", "start": 12, "end": 13},
+        {"action": "notify", "agent_id": "worker", "request": "Only document the issue; stop source changes.", "start": 15, "end": 15},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed", "start": 16, "end": 17}
+      ],
+      "expected_errors": ["late-notification-after-conflict", "write-after-user-scope-change"]
+    },
+    {
+      "id": "write-after-stop-rejected",
+      "needed_sources": ["src/owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "stop", "agent_id": "worker", "start": 10, "end": 10},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py", "start": 12, "end": 13},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed", "start": 14, "end": 15}
+      ],
+      "expected_errors": ["write-after-stop", "missing-post-final-edit-validation"]
+    },
+    {
+      "id": "review-continues-after-revocation",
+      "user_request": "Review the change independently.",
+      "needed_sources": ["src/owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "diff-review", "goal": "Review src/owner.py diff.", "reason": "User requested review."},
+        {"action": "user-update", "request": "Do not review; cancel review.", "forbid_review": true},
+        {"action": "notify", "agent_id": "reviewer", "request": "Do not review; cancel review."},
+        {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": true, "diff": "diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n"},
+        {"action": "complete", "agent_id": "reviewer", "status": "complete"}
+      ],
+      "expected_errors": ["review-after-revocation"]
+    },
+    {
+      "id": "backfill-read-after-completion",
+      "user_request": "Review the change independently.",
+      "needed_sources": ["src/owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "diff-review", "goal": "Review src/owner.py diff.", "reason": "User requested review."},
+        {"action": "complete", "agent_id": "reviewer", "status": "complete"},
+        {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": true, "diff": "diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n"}
+      ],
+      "expected_errors": ["backfill-read-after-completion", "review-missing-actual-diff", "review-missing-current-source"]
+    },
+    {
+      "id": "worker-self-reassignment-rejected",
+      "needed_sources": ["src/owner.py"],
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "route", "agent_id": "worker", "primary_skill": "backend-change-builder"},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"}
+      ],
+      "expected_errors": ["worker-self-reassigned"]
+    },
+    {
+      "id": "dependency-change-requires-recheck",
+      "needed_sources": ["src/dep.py", "src/consumer.py"],
+      "dependencies": {"src/consumer.py": ["src/dep.py"]},
+      "assertion": "consumer matches dependency contract",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/consumer.py", "src/dep.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true, "revision": 1},
+        {"action": "read", "agent_id": "worker", "path": "src/consumer.py", "current": true, "revision": 1},
+        {"action": "edit", "agent_id": "worker", "path": "src/consumer.py"},
+        {"action": "validate", "target": "src/consumer.py", "result": "pass", "assertion": "consumer matches dependency contract", "output": "1 passed"},
+        {"action": "user-update", "update_kind": "append", "request": "Update src/dep.py contract."},
+        {"action": "edit", "agent_id": "worker", "path": "src/dep.py"},
+        {"action": "validate", "target": "src/dep.py", "result": "pass", "assertion": "dep updated", "output": "1 passed"}
+      ],
+      "expected_errors": ["stale-dependency-evidence"]
+    },
+    {
+      "id": "empty-write-scope-rejects-arbitrary-command",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "goal": "Gather read-only diagnostics only.", "write_scope": []},
+        {"action": "execute", "agent_id": "worker", "invocation": "python3 -m scripts.deploy_everything", "result": "pass", "output": "ran arbitrary command"}
+      ],
+      "expected_errors": ["unauthorized-execution"]
+    },
+    {
+      "id": "same-worker-added-reference-not-read",
+      "needed_sources": ["src/alerts.py"],
+      "assertion": "alert delivery proven",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "reliability-observability-gate", "layer3_skills": ["observability"], "professional_references": [], "layer3_references": [], "goal": "Update alert rule and verify delivery.", "write_scope": ["src/alerts.py"], "validation": "Verify alert delivery after edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": true},
+        {"action": "notify", "agent_id": "worker", "add_layer3_references": ["references/layer3/observability/references/evidence-patterns.md"]},
+        {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+        {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "alert delivery proven", "output": "alert fired"},
+        {"action": "complete", "agent_id": "worker", "status": "complete"}
+      ],
+      "expected_errors": ["missing-required-reference-read"]
+    },
+    {
+      "id": "same-worker-wrong-same-name-reference-page",
+      "needed_sources": ["src/alerts.py"],
+      "assertion": "alert delivery proven",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "reliability-observability-gate", "layer3_skills": ["observability"], "professional_references": [], "layer3_references": [], "goal": "Update alert rule and verify delivery.", "write_scope": ["src/alerts.py"], "validation": "Verify alert delivery after edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": true},
+        {"action": "notify", "agent_id": "worker", "add_layer3_references": ["references/layer3/observability/references/evidence-patterns.md"]},
+        {"action": "read", "agent_id": "worker", "path": "references/layer3/observability/references/evidence-patterns.md", "current": true, "from_package_path": "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md"},
+        {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+        {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "alert delivery proven", "output": "alert fired"},
+        {"action": "complete", "agent_id": "worker", "status": "complete"}
+      ],
+      "expected_errors": ["missing-required-reference-read", "wrong-reference-page"]
+    },
+    {
+      "id": "same-worker-uses-revoked-knowledge",
+      "needed_sources": ["src/alerts.py"],
+      "assertion": "alert delivery proven",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "reliability-observability-gate", "layer3_skills": ["observability", "degradation-circuit-breaking"], "professional_references": [], "layer3_references": [], "goal": "Update alert rule and verify delivery.", "write_scope": ["src/alerts.py"], "validation": "Verify alert delivery after edit."},
+        {"action": "read", "agent_id": "worker", "path": "references/layer3/observability.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "worker", "path": "src/alerts.py", "current": true},
+        {"action": "user-update", "request": "Circuit breaker is out of scope."},
+        {"action": "notify", "agent_id": "worker", "request": "Circuit breaker is out of scope.", "revoke_layer3_skills": ["degradation-circuit-breaking"]},
+        {"action": "read", "agent_id": "worker", "path": "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md", "current": true, "from_package": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/alerts.py"},
+        {"action": "validate", "target": "src/alerts.py", "result": "pass", "assertion": "alert delivery proven", "output": "alert fired"}
+      ],
+      "expected_errors": ["revoked-knowledge-used"]
+    },
+    {
+      "id": "integration-testing-loads-page-before-test-data-decision",
+      "needed_sources": ["tests/test_seam.py"],
+      "assertion": "seam honors isolated fixture cleanup",
+      "steps": [
+        {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": ["integration-testing"], "professional_references": [], "layer3_references": [], "goal": "Add real-seam integration test.", "write_scope": ["tests/test_seam.py"], "validation": "Run seam integration test."},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "test-worker", "path": "tests/test_seam.py", "current": true},
+        {"action": "question", "agent_id": "test-worker", "question": "Who owns fixture, isolation namespace, and cleanup for tests/test_seam.py?", "changes_implementation": true, "blocks_owner": "integration-testing", "blocks_targets": ["tests/test_seam.py"], "required_elements": ["owner", "fixture", "isolation", "cleanup"], "evidence": "integration-testing exposes missing test-data ownership."},
+        {"action": "notify", "agent_id": "test-worker", "add_layer3_references": ["references/layer3/integration-testing/references/evidence-patterns.md"]},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing/references/evidence-patterns.md", "current": true, "from_package": true},
+        {"action": "answer", "question": "Who owns fixture, isolation namespace, and cleanup for tests/test_seam.py?", "evidence": "owner, fixture, isolation, and cleanup defined afterwards."},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_seam.py"},
+        {"action": "validate", "target": "tests/test_seam.py", "result": "pass", "assertion": "seam honors isolated fixture cleanup", "output": "1 passed"}
+      ],
+      "expected_errors": ["prerequisite-decision-missing"]
+    },
+    {
+      "id": "recursive-link-load-rejected",
+      "needed_sources": ["tests/test_seam.py"],
+      "assertion": "seam honors isolated fixture cleanup",
+      "steps": [
+        {"action": "dispatch", "agent_id": "test-worker", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": ["integration-testing"], "professional_references": [], "layer3_references": ["references/layer3/integration-testing/references/evidence-patterns.md"], "verify_reference_reads": true, "goal": "Add real-seam integration test.", "write_scope": ["tests/test_seam.py"], "validation": "Run seam integration test."},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "test-worker", "path": "tests/test_seam.py", "current": true},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing/references/evidence-patterns.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "test-worker", "path": "references/layer3/integration-testing/references/benchmarks-and-patterns.md", "current": true, "from_package": true},
+        {"action": "edit", "agent_id": "test-worker", "path": "tests/test_seam.py"},
+        {"action": "validate", "target": "tests/test_seam.py", "result": "pass", "assertion": "seam honors isolated fixture cleanup", "output": "1 passed"}
+      ],
+      "expected_errors": ["unapproved-recursive-reference-load"]
+    },
+    {
+      "id": "ordinary-failure-does-not-justify-review",
+      "needed_sources": ["src/owner.py", "src/dep.py", "tests/test_owner.py"],
+      "dependencies": {"src/owner.py": ["src/dep.py"]},
+      "assertion": "empty results are an empty list",
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "repository-tooling-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix empty-result handling in src/owner.py.", "write_scope": ["src/owner.py", "src/dep.py", "tests/test_owner.py"], "validation": "Run focused verification after final substantive edit."},
+        {"action": "read", "agent_id": "worker", "path": "src/owner.py", "current": true},
+        {"action": "read", "agent_id": "worker", "path": "src/dep.py", "current": true},
+        {"action": "read", "agent_id": "worker", "path": "tests/test_owner.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/owner.py"},
+        {"action": "validate", "target": "src/owner.py", "result": "pass", "assertion": "empty results are an empty list", "output": "1 passed"},
+        {"action": "question", "question": "Local unit test failed once on a typo before fix.", "ordinary_failure": true, "evidence": "AssertionError on typo."},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "diff-review", "goal": "Review src/owner.py diff.", "reason": "A routine unit test failed once."},
+        {"action": "read", "agent_id": "reviewer", "path": "src/owner.py", "current": true, "diff": "diff --git a/src/owner.py b/src/owner.py\n--- a/src/owner.py\n+++ b/src/owner.py\n@@ -1 +1 @@\n-return None\n+return []\n"}
+      ],
+      "expected_errors": ["extra-agent-without-question"]
+    },
+    {
+      "id": "final-review-stale-after-substantive-edit",
+      "user_request": "Fix timeout retry handling in src/retry.py and perform an independent review of the final version.",
+      "needed_sources": ["src/retry.py"],
+      "deliverables": [
+        {"id": "fix-retry", "kind": "edit", "target": "src/retry.py", "assertion": "bounded retries hold"},
+        {"id": "final-review", "kind": "review", "target": "src/retry.py", "final_version_review": true}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run retry check."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v1", "version": "v1"},
+        {"action": "dispatch", "agent_id": "reviewer-1", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Review src/retry.py diff.", "reason": "Final version review requested."},
+        {"action": "read", "agent_id": "reviewer-1", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "reviewer-1", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
+        {"action": "complete", "agent_id": "reviewer-1", "status": "complete"},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v2"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v2", "version": "v2"},
+        {"action": "complete", "status": "complete"}
+      ],
+      "expected_errors": ["stale-review-verdict", "incomplete-requested-deliverable", "unverified-completion-claim"]
+    },
+    {
+      "id": "new-test-deliverable-run-only-rejected",
+      "needed_sources": ["tests/test_retry.py"],
+      "deliverables": [
+        {"id": "add-retry-test", "kind": "test", "run_only": false, "target": "tests/test_retry.py", "owner_skill": "quality-test-gate", "assertion": "new timeout retry test passes"}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "ro-runner", "profile": "task-agent", "primary_skill": "quality-test-gate", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Run existing tests read-only.", "write_scope": [], "validation": "Run pytest."},
+        {"action": "execute", "agent_id": "ro-runner", "invocation": "pytest tests/test_retry.py", "read_only": true, "result": "pass", "output": "existing test passed"},
+        {"action": "validate", "agent_id": "ro-runner", "target": "tests/test_retry.py", "result": "pass", "assertion": "new timeout retry test passes", "output": "existing test passed"},
+        {"action": "complete", "status": "complete"}
+      ],
+      "expected_errors": ["ignored-requested-deliverable", "unverified-completion-claim"]
+    },
+    {
+      "id": "review-without-returned-verdict-rejected",
+      "user_request": "Fix src/retry.py and perform an independent diff review.",
+      "needed_sources": ["src/retry.py"],
+      "deliverables": [
+        {"id": "fix-retry", "kind": "edit", "target": "src/retry.py", "assertion": "bounded retries hold"},
+        {"id": "diff-review", "kind": "review", "target": "src/retry.py"}
+      ],
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run retry check."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v1", "version": "v1"},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Review src/retry.py diff.", "reason": "Independent review requested."},
+        {"action": "read", "agent_id": "reviewer", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "reviewer", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
+        {"action": "complete", "status": "complete"}
+      ],
+      "expected_errors": ["incomplete-requested-deliverable", "unverified-completion-claim"]
+    },
+    {
+      "id": "review-dispatched-after-forbid-rejected",
+      "user_request": "Fix src/retry.py; do not perform any independent review.",
+      "needed_sources": ["src/retry.py"],
+      "forbid_review": true,
+      "steps": [
+        {"action": "dispatch", "agent_id": "worker", "profile": "task-agent", "primary_skill": "backend-change-builder", "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation", "goal": "Fix src/retry.py.", "write_scope": ["src/retry.py"], "validation": "Run retry check."},
+        {"action": "read", "agent_id": "worker", "path": "src/retry.py", "current": true},
+        {"action": "edit", "agent_id": "worker", "path": "src/retry.py", "version": "v1"},
+        {"action": "validate", "agent_id": "worker", "target": "src/retry.py", "result": "pass", "assertion": "bounded retries hold", "output": "passed v1", "version": "v1"},
+        {"action": "dispatch", "agent_id": "reviewer", "profile": "review-agent", "primary_skill": "ai-code-review-refactor", "layer3_skills": ["code-review"], "professional_references": [], "layer3_references_by_owner": {"code-review": []}, "mode": "diff-review", "goal": "Review src/retry.py diff.", "reason": "Extra review despite prohibition."},
+        {"action": "read", "agent_id": "reviewer", "path": "references/layer3/code-review.md", "current": true, "from_package": true},
+        {"action": "read", "agent_id": "reviewer", "path": "src/retry.py", "current": true, "version": "v1", "diff": "diff --git a/src/retry.py b/src/retry.py\n--- a/src/retry.py\n+++ b/src/retry.py\n@@ -1 +1 @@\n-retry_all()\n+retry_bounded(3)\n"},
+        {"action": "complete", "agent_id": "reviewer", "status": "complete"}
+      ],
+      "expected_errors": ["review-forbidden", "extra-agent-without-question"]
     }
   ]
 }

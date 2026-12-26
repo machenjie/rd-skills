@@ -1,6 +1,6 @@
 ---
 name: business-invariant-analysis
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when changes may alter money, permissions, tenants, or audit rules; skip presentation-only work with unchanged invariants."
+description: "`analysis-agent`: use when changes may alter money, permissions, tenants, or audit rules; skip presentation-only work with unchanged invariants."
 ---
 
 # business-invariant-analysis
@@ -68,4 +68,4 @@ Identify business invariants from current source and explicit owner evidence. Do
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [business invariant](references/business-invariant-checklist.md) | decision-checklist | domain vocabulary rule owner state transition or forbidden outcome remains unclear | the change is presentation-only with no business behavior | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |
+| [business invariant](references/business-invariant-checklist.md) | decision-checklist | domain vocabulary rule owner state transition or forbidden outcome remains unclear | the change is presentation-only with no business behavior | analysis-agent | checklist-result, residual-risk |

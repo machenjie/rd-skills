@@ -19,4 +19,3 @@ Own stack compatibility, operation, lifecycle, cost, migration, and exit.
 ## Stop Conditions
 
 - Return adjacent mechanics to their owners.
-

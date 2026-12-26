@@ -26,4 +26,3 @@ Protect PHP value semantics, class resolution, error handling, and request or pr
 ## Stop Conditions
 
 - Resolve target PHP/SAPI behavior before relying on coercion, autoloading, or request cleanup.
-

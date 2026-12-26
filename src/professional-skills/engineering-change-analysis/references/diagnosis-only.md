@@ -15,6 +15,11 @@ failure or convert the result into implementation preparation.
    hypotheses, and unavailable evidence.
 4. Use the smallest non-mutating validation that can confirm or falsify the
    cause, with freshness and proof limits stated explicitly.
+5. When selection is open, ordinary diagnosis starts from the bounded diagnosis slice (`failure-diagnosis`).
+6. When selection is open and an extra local mechanism (retry, concurrency, transaction, or platform boundary) is already known at entry, apply `references/runtime/selectors/complete.json` directly alongside diagnosis.
+7. When concurrency, transaction, or similar risk emerges during diagnosis, apply `references/runtime/selectors/complete.json` to add knowledge only in direct use and stay read-only in `diagnosis-only`. If assigned, report concise facts, impact, and items to update and wait for an update before changing established selections.
+8. When switching from another analysis mode (such as `source-backed-answer`) to
+   `diagnosis-only`, replace the mode contract and drop old mode requirements.
 
 ## Output Contract
 

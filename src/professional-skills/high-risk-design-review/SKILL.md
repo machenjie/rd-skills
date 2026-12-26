@@ -1,6 +1,6 @@
 ---
 name: high-risk-design-review
-description: "Use the `review-agent` role for a high-risk Engineering Brief when a critical path, architecture boundary, material risk, or multiple downstream tasks need deeper design evidence. Skip ordinary work without those signals."
+description: "Use `review-agent` for a high-risk Engineering Brief when a critical path, architecture boundary, material risk, or multiple downstream tasks need deeper design evidence. Skip ordinary artifacts."
 ---
 
 # High-Risk Design Review
@@ -17,8 +17,8 @@ decisions affect multiple downstream tasks. Reject phase-pipeline expansion.
 
 ## Do Not Use
 
-- ordinary fast path
-- ordinary standard path
+- ordinary single-owner change with no critical-path or boundary risk
+- routine edit without multiple downstream tasks or material recovery risk
 - As a planner, implementer, or mandatory ceremony for every change.
 
 ## Required Inputs

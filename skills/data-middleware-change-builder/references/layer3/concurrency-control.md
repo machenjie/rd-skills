@@ -19,4 +19,3 @@ Preserve named invariants under overlapping writes, retries, leases, redelivery,
 ## Stop Conditions
 
 Escalate when money, inventory, permissions, quotas, or cross-service reservations can violate an invariant, a distributed lease lacks fencing, or recovery is unproven.
-

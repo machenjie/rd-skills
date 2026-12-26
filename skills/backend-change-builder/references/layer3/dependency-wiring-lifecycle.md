@@ -26,4 +26,3 @@ Define construction authority, dependency direction, lifetime scope, context pro
 ## Stop Conditions
 
 Escalate ambiguous construction, cross-trust lifetime leaks, unowned refresh or shutdown, ordering-based cycle workarounds, or unproved test/production wiring equivalence.
-

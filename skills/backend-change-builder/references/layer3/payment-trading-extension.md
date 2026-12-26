@@ -21,4 +21,3 @@ financial state.
 ## Stop / Escalation Conditions
 
 - Stop when source of truth, custody/accounting role, reconciliation or regulatory owner, or a possible double-charge, asset-loss, imbalance, unauthorized-movement, or regulated-data consequence remains unresolved.
-

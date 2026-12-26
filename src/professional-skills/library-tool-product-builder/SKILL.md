@@ -63,4 +63,4 @@ Support `task-agent` in implementing independently distributed library and tool 
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [artifact consumer verification](references/artifact-consumer-verification.md) | targeted | A library SDK CLI or tool change needs artifact and external consumer proof | No library or tool product behavior is being changed | task-agent | decision-record, validation-plan, proof-limit |
+| [artifact consumer verification](references/artifact-consumer-verification.md) | targeted | A library SDK CLI or tool change needs artifact and external consumer proof | No library or tool product behavior, artifact, or external consumer proof is needed | task-agent | decision-record, validation-plan, proof-limit |

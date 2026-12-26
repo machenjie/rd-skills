@@ -27,4 +27,3 @@ Apply timing, playback, and media-resource constraints to clients, media workers
 
 - Stop acceptance when timebase, synchronization authority, output completeness, or the latency/drop policy is unresolved.
 - Report unavailable target playback or device evidence as a concrete proof limit.
-

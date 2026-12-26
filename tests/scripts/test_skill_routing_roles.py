@@ -2283,6 +2283,80 @@ class SkillRoutingRoleTests(unittest.TestCase):
                         expected_analysis,
                         _route(prompt, task_id=f"{self._testMethodName}:{label}"),
                     )
+
+        negated_review_prompts = (
+            ("brief-plan-do-not-review", "Explain the engineering brief and task plan; do not review them."),
+            ("brief-plan-without-reviewing", "Explain the engineering brief and task plan without reviewing them."),
+            ("zh-plan-do-not-review", "解释这个任务计划，不要评审。"),
+            ("diff-do-not-review", "Do not review the actual diff; explain why the retry handler duplicates orders."),
+            ("snapshot-explain-do-not-review", "Explain the parser module at a fixed commit snapshot. Do not review it."),
+            ("snapshot-audit-do-not-review", "Audit a fixed commit of the parser module snapshot. Do not review it."),
+        )
+        for label, prompt in negated_review_prompts:
+            with self.subTest(negated_review=label):
+                routed = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("analysis-agent", routed["profile"])
+                self.assertIsNone(routed["review_skill"])
+                self.assertNotIn(
+                    routed["primary_skill"],
+                    {"ai-code-review-refactor", "engineering-artifact-review"},
+                )
+
+        direct_role_starts = (
+            (
+                "arch-review",
+                "Review the architecture impact artifact for module boundary and dependency direction violations.",
+                "review-agent",
+                "architecture-impact-reviewer",
+            ),
+            (
+                "doc-review",
+                "Review the migration guide for accuracy and coverage against the code.",
+                "review-agent",
+                "change-documentation-gate",
+            ),
+            (
+                "quality-review",
+                "Review the test strategy and validation proof coverage for missing regression cases.",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            (
+                "reliability-analysis",
+                "Analyze reliability SLOs, capacity limits, and observability gaps for the checkout service.",
+                "analysis-agent",
+                "reliability-observability-gate",
+            ),
+            (
+                "reliability-task",
+                "Implement circuit breaker resilience and SLO telemetry for the payment worker.",
+                "task-agent",
+                "reliability-observability-gate",
+            ),
+            (
+                "delivery-analysis",
+                "Analyze the production rollout order, compatibility stop signals, and rollback plan before deployment.",
+                "analysis-agent",
+                "delivery-release-gate",
+            ),
+            (
+                "ordinary-artifact-review",
+                "Review the accepted Engineering Brief and Task Plan before implementation begins.",
+                "review-agent",
+                "engineering-artifact-review",
+            ),
+            (
+                "high-risk-brief-review",
+                "Independently review the accepted current source-backed Engineering Brief for a material architecture critical path that commits to a new web framework and managed datastore with migration, operational ownership, rollback, and exit costs.",
+                "review-agent",
+                "high-risk-design-review",
+            ),
+        )
+        for label, prompt, expected_profile, expected_primary in direct_role_starts:
+            with self.subTest(direct_role_start=label):
+                routed = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual(expected_profile, routed["profile"])
+                self.assertEqual(expected_primary, routed["primary_skill"])
             positive_prompt, expected_positive = contrast
             with self.subTest(label=label, contrast="positive"):
                 self.assertEqual(
@@ -3471,10 +3545,1306 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
                 self.assertTrue(excluded.isdisjoint(actual["layer3_skills"]))
 
+    def test_p2_4_bilingual_primary_routing_and_description_alignment(self) -> None:
+        migration_docs_only = (
+            ("mig-docs-en-only", "Review the migration documentation only."),
+            (
+                "mig-docs-en-accuracy",
+                "Review the database migration documentation only for accuracy and missing steps; do not review rollback or compatibility code.",
+            ),
+            ("mig-docs-zh-only", "仅评审迁移文档。"),
+            (
+                "mig-docs-zh-steps",
+                "只 review 这份数据库迁移说明文档，检查步骤描述是否准确。",
+            ),
+            (
+                "mig-docs-mix",
+                "请 review migration docs only，确认说明准确即可。",
+            ),
+            (
+                "mig-docs-mix-exclude-rollback",
+                "只 review 这份迁移说明文档，不要 review 回滚方案。",
+            ),
+            (
+                "mig-docs-mix-exclude-compat-rollback",
+                "请 review 这份迁移文档的准确性，不要 review 兼容性或回滚代码。",
+            ),
+        )
+        for label, prompt in migration_docs_only:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("change-documentation-gate", actual["primary_skill"])
+                self.assertEqual("change-documentation-gate", actual["review_skill"])
+                self.assertTrue(
+                    {"release-rollback", "version-compatibility", "data-migration-design"}.isdisjoint(
+                        actual["layer3_skills"]
+                    )
+                )
 
+        real_migration_reviews = (
+            (
+                "mig-real-en",
+                "Review the production database migration and rollback readiness before deployment.",
+            ),
+            (
+                "mig-real-doc-risk-en",
+                "Review only the migration document for compatibility and rollback risks.",
+            ),
+            ("mig-real-zh", "请评审生产环境数据库迁移和回滚就绪方案。"),
+            (
+                "mig-real-mix",
+                "请 review 这个 schema migration 的 compatibility 和 rollback 风险。",
+            ),
+        )
+        for label, prompt in real_migration_reviews:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("delivery-release-gate", actual["primary_skill"])
+                self.assertEqual("delivery-release-gate", actual["review_skill"])
 
+        ordinary_artifact_reviews = (
+            (
+                "brief-ord-en",
+                "Review the Engineering Brief for completeness and consistency before implementation.",
+            ),
+            ("brief-ord-acc-en", "Review this acceptance criteria and Task Plan artifact."),
+            ("brief-ord-zh", "请评审这份普通的 Engineering Brief 和任务计划。"),
+            ("brief-ord-zh-acc", "请 review 这份验收标准文档和 Task Plan。"),
+            ("brief-ord-mix", "Review 这份普通 Engineering Brief，确认没有遗漏。"),
+        )
+        for label, prompt in ordinary_artifact_reviews:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("engineering-artifact-review", actual["primary_skill"])
+                self.assertEqual("engineering-artifact-review", actual["review_skill"])
 
+        high_risk_brief_reviews = (
+            (
+                "brief-hr-en",
+                "Review the high-risk Engineering Brief covering a critical path architecture boundary across multiple downstream tasks.",
+            ),
+            (
+                "brief-hr-zh",
+                "请评审这份涉及关键路径和核心架构边界的高风险 Engineering Brief。",
+            ),
+            (
+                "brief-hr-mix",
+                "请对这份 critical-path 高风险 Engineering Brief 做深度设计评审。",
+            ),
+        )
+        for label, prompt in high_risk_brief_reviews:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("high-risk-design-review", actual["primary_skill"])
+                self.assertEqual("high-risk-design-review", actual["review_skill"])
 
+        pr_reviews = (
+            ("pr-zh-exact", "请 review 这个 PR，不要修改"),
+            ("pr-zh-code", "请 review 这个 PR，不要修改代码。"),
+            ("pr-zh-readonly", "帮我评审这个 PR 的改动，只读不要改文件。"),
+            ("pr-en", "Please review this PR without editing any files."),
+            ("pr-mix", "Review this PR 改动，不要修改文件。"),
+            ("pr-mix-exclude-docs", "请 review 这个 PR，不要 review 文档。"),
+        )
+        for label, prompt in pr_reviews:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("ai-code-review-refactor", actual["primary_skill"])
+                self.assertEqual("ai-code-review-refactor", actual["review_skill"])
+                self.assertIn("code-review", actual["layer3_skills"])
+
+        unclear_review_targets = (
+            ("unclear-zh", "请 review 一下"),
+            ("unclear-en", "Please review this."),
+            ("unclear-module-zh", "请 review 这个模块"),
+        )
+        for label, prompt in unclear_review_targets:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("analysis-agent", actual["profile"])
+                self.assertEqual("engineering-change-analysis", actual["primary_skill"])
+                self.assertIsNone(actual["review_skill"])
+
+        explain_forbid_and_zh_analysis = (
+            ("explain-forbid-en", "Explain how the payment retry module works; do not review it.", None),
+            ("explain-forbid-zh", "只解释一下这个 PR 的逻辑，不要做 review。", None),
+            ("explain-forbid-brief-zh", "解释这份 Engineering Brief 和 Task Plan，不要评审。", None),
+            ("explain-forbid-mix", "Explain this PR only, 禁止 review。", None),
+            ("pr-same-object-cancel-mix", "请 review 这个 PR，但是不要做代码 review。", None),
+            ("mig-doc-backref-cancel-mix", "请 review 这份迁移文档，不要 review 它。", None),
+            (
+                "zh-diagnosis",
+                "请分析一下为什么支付回调会重复创建订单，只做原因诊断不要改代码。",
+                "failure-diagnosis",
+            ),
+            (
+                "zh-source-answer",
+                "请结合源码分析当前权限校验流程是如何工作的，不要修改代码。",
+                "repository-context-map",
+            ),
+        )
+        for label, prompt, required_l3 in explain_forbid_and_zh_analysis:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("analysis-agent", actual["profile"])
+                self.assertEqual("engineering-change-analysis", actual["primary_skill"])
+                self.assertIsNone(actual["review_skill"])
+                if required_l3 is not None:
+                    self.assertIn(required_l3, actual["layer3_skills"])
+
+        snapshot_audits = (
+            (
+                "snapshot-en",
+                "Run a bounded snapshot audit on src/auth/session.py at the current commit without requiring a diff.",
+            ),
+            (
+                "snapshot-zh",
+                "对当前版本 src/auth/session.py 做一次有界快照审计，不要求 diff。",
+            ),
+            (
+                "snapshot-mix",
+                "对当前提交的 src/auth/session.py 做 snapshot-audit，只看指定文件，无需 diff。",
+            ),
+        )
+        for label, prompt in snapshot_audits:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("review-agent", actual["profile"])
+                self.assertEqual("ai-code-review-refactor", actual["primary_skill"])
+                self.assertEqual("ai-code-review-refactor", actual["review_skill"])
+
+        extension_fixes = (
+            (
+                "ext-en-sw",
+                "Fix the browser extension background service worker lifecycle bug when waking from idle.",
+            ),
+            (
+                "ext-en-ide",
+                "Fix IDE extension activation and host API background lifecycle handling.",
+            ),
+            ("ext-zh-browser", "修复浏览器扩展后台生命周期异常导致消息丢失的问题。"),
+            ("ext-zh-miniprogram", "修复小程序后台生命周期和宿主权限处理缺陷。"),
+            (
+                "ext-mix",
+                "修复 Chrome browser extension 的 background lifetime 和 host permission bug。",
+            ),
+        )
+        for label, prompt in extension_fixes:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("task-agent", actual["profile"])
+                self.assertEqual("installed-client-change-builder", actual["primary_skill"])
+                self.assertIn("hosted-app-extension", actual["layer3_skills"])
+
+        web_pwa_contrasts = (
+            (
+                "web-pwa-en",
+                "Fix the browser PWA service worker cache update and component loading state.",
+            ),
+            ("web-pwa-zh", "修复普通 Web 前端页面和 PWA 的加载状态显示 bug。"),
+            ("web-pwa-mix", "修复 browser PWA 页面组件加载状态，不涉及浏览器扩展。"),
+        )
+        for label, prompt in web_pwa_contrasts:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"{self._testMethodName}:{label}")
+                self.assertEqual("task-agent", actual["profile"])
+                self.assertEqual("frontend-change-builder", actual["primary_skill"])
+                self.assertNotIn("hosted-app-extension", actual["layer3_skills"])
+
+        # Visible descriptions must reflect these boundaries within governance limits.
+        from validation_utils import parse_frontmatter
+
+        desc_expectations = {
+            "change-documentation-gate": ("migration docs", "rollback"),
+            "delivery-release-gate": ("migration", "rollback", "docs-only"),
+            "engineering-artifact-review": ("Engineering Brief", "Task Plan", "high-risk"),
+            "high-risk-design-review": ("high-risk Engineering Brief", "critical path"),
+            "ai-code-review-refactor": ("PR/diff", "snapshot-audit", "no diff"),
+            "installed-client-change-builder": ("extension", "mini-program", "browser/PWA"),
+            "frontend-change-builder": ("browser/PWA", "extension"),
+        }
+        for skill_name, markers in desc_expectations.items():
+            meta, _raw, _body = parse_frontmatter(
+                ROOT / "src/professional-skills" / skill_name / "SKILL.md"
+            )
+            desc = str(meta["description"])
+            with self.subTest(description=skill_name):
+                self.assertLessEqual(len(desc.strip()), 220, f"{skill_name} description exceeds 220 chars")
+                for marker in markers:
+                    self.assertIn(marker.casefold(), desc.casefold())
+
+    def test_section3_bilingual_7_scenarios_five_layer_open_selection_contrast_matrix(
+        self,
+    ) -> None:
+        """Verify all 7 bilingual (ZH/EN) scenarios across 5 distinct layers:
+        (1) text oracle, (2) unselected local rules (selector.json & reference-records),
+        (3) open candidates (optional/not forced to hit), (4) real built entries,
+        and (5) actual consumption (required not missed, forbidden not loaded, optional justified).
+        """
+        import json
+        import validation_utils as vu
+        from fixture_capsule_contract import resolve_fixture_capsule_contract
+
+        found = vu.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml")
+        prof = vu.load_yaml_file(ROOT / "src/registry/professional-skills.yaml")
+        dom = vu.load_yaml_file(ROOT / "src/registry/domain-skills.yaml")
+        auth = vu.layer3_selector_authority(found, prof, dom)
+        build_id = "AAECAwQFBgcICQoLDA0ODw"
+
+        scenarios = (
+            {
+                "id": "1-existing-tests-run-only",
+                "prompts": {
+                    "en": (
+                        "Run the existing unit tests for the payment service and report the results without editing code or adding new tests.",
+                        "Execute the existing regression test suite only; do not write new tests or modify source files.",
+                    ),
+                    "zh": (
+                        "只运行已有的支付服务单元测试并汇报结果，不要修改代码也不要新增测试。",
+                        "仅执行现有测试套件验证当前状态，不改代码、不补写测试。",
+                    ),
+                },
+                "role": "task-agent",
+                "primary": "quality-test-gate",
+                "review_skill": None,
+                "oracle_required_l3": [],
+                "oracle_forbidden": {"backend-change-builder", "engineering-change-analysis", "regression-testing"},
+                "local_signals": [
+                    "no accepted defect incident review finding or equivalent recurrence mechanism exists",
+                    "exact commands and their acceptance and risk coverage are already established",
+                ],
+                "local_required_l3": [],
+                "local_forbidden_l3": {"regression-testing", "targeted-validation-selection", "test-strategy"},
+                "open_optional_l3": {"unit-testing", "targeted-validation-selection"},
+                "consumption_step": {
+                    "profile": "task-agent",
+                    "primary_skill": "quality-test-gate",
+                    "goal": "Run existing unit tests and report current results without edits.",
+                    "layer3_skills": [],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "write_scope": [],
+                },
+                "required_bodies": [],
+                "forbidden_bodies": ["regression-testing", "test-strategy"],
+            },
+            {
+                "id": "2-coverage-eval-only",
+                "prompts": {
+                    "en": (
+                        "Evaluate the current test coverage and proof quality of the checkout module independently; do not edit code or add tests.",
+                        "Review only the test proof and coverage gaps for the latest auth changes without writing new tests.",
+                    ),
+                    "zh": (
+                        "只评估当前结账模块的测试覆盖率和验证证据是否充分，不修改代码也不新增测试。",
+                        "仅评审这次认证改动的测试覆盖和验证充分性，不要改文件。",
+                    ),
+                },
+                "role": "review-agent",
+                "primary": "quality-test-gate",
+                "review_skill": "quality-test-gate",
+                "oracle_required_l3": [],
+                "oracle_forbidden": {"ai-code-review-refactor", "engineering-change-analysis", "code-review"},
+                "local_signals": [
+                    "one test level and command are already fixed or the task only implements tests or decides release readiness",
+                ],
+                "local_required_l3": [],
+                "local_forbidden_l3": {"test-strategy"},
+                "open_optional_l3": {"unit-testing", "regression-testing", "targeted-validation-selection"},
+                "consumption_step": {
+                    "profile": "review-agent",
+                    "primary_skill": "quality-test-gate",
+                    "goal": "Independently evaluate test coverage and freshness of current proof.",
+                    "layer3_skills": [],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": [],
+                },
+                "required_bodies": ["references/checklist.md"],
+                "forbidden_bodies": ["code-review", "snapshot-audit.md"],
+            },
+            {
+                "id": "3-diff-review-exclude-migration-guide",
+                "prompts": {
+                    "en": (
+                        "Review the code diff in this PR for correctness; do not review the migration guide.",
+                        "Review this PR diff only, excluding the migration guide and documentation changes.",
+                    ),
+                    "zh": (
+                        "请 review 这个 PR 的代码 diff，不要 review 迁移指南。",
+                        "只评审这次改动的代码 diff，排除迁移指南文档。",
+                    ),
+                },
+                "role": "review-agent",
+                "primary": "ai-code-review-refactor",
+                "review_skill": "ai-code-review-refactor",
+                "oracle_required_l3": ["code-review"],
+                "oracle_forbidden": {"change-documentation-gate", "documentation-generation", "delivery-release-gate"},
+                "local_signals": [
+                    "review code for defects regressions contracts security performance maintainability readability structure quality side effect pollution weak signatures change locality cleanup debt",
+                ],
+                "local_required_l3": ["code-review"],
+                "local_forbidden_l3": {"documentation-generation", "release-rollback"},
+                "open_optional_l3": {"regression-testing", "code-clarity-maintainability"},
+                "consumption_step": {
+                    "profile": "review-agent",
+                    "primary_skill": "ai-code-review-refactor",
+                    "mode": "diff-review",
+                    "goal": "Review PR code diff only, excluding migration guide.",
+                    "layer3_skills": ["code-review"],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": ["references/layer3/code-review/references/finding-taxonomy.md"],
+                },
+                "required_bodies": ["references/checklist.md", "references/layer3/code-review/references/finding-taxonomy.md"],
+                "forbidden_bodies": ["snapshot-audit.md", "documentation-generation"],
+            },
+            {
+                "id": "4-docs-only-review",
+                "prompts": {
+                    "en": (
+                        "Review the migration guide documentation only for accuracy and completeness; do not review rollback or code.",
+                        "Review the API reference documentation only for clarity and missing steps without reviewing implementation code.",
+                    ),
+                    "zh": (
+                        "只审这份迁移指南文档的准确性和完整性，不审代码和回滚方案。",
+                        "仅评审 API 使用文档是否准确清晰，不评审实现代码。",
+                    ),
+                },
+                "role": "review-agent",
+                "primary": "change-documentation-gate",
+                "review_skill": "change-documentation-gate",
+                "oracle_required_l3": [],
+                "oracle_forbidden": {"ai-code-review-refactor", "code-review", "delivery-release-gate", "release-rollback"},
+                "local_signals": [
+                    "review mode assesses documentation accuracy freshness or audience impact",
+                ],
+                "local_required_l3": ["documentation-generation"],
+                "local_forbidden_l3": {"code-review", "release-rollback"},
+                "open_optional_l3": {"consumer-impact-analysis", "api-contract-design"},
+                "consumption_step": {
+                    "profile": "review-agent",
+                    "primary_skill": "change-documentation-gate",
+                    "goal": "Review documentation accuracy and coverage only; exclude code and rollback.",
+                    "layer3_skills": ["documentation-generation"],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": [],
+                    "layer3_references_by_owner": {"documentation-generation": []},
+                },
+                "required_bodies": ["references/checklist.md"],
+                "forbidden_bodies": ["release-rollback", "code-review"],
+            },
+            {
+                "id": "5-backend-with-accompanying-tests",
+                "prompts": {
+                    "en": (
+                        "Fix the backend service handler bug and add accompanying unit tests.",
+                        "Fix the backend service invalid input bug and add accompanying regression tests for this fix.",
+                    ),
+                    "zh": (
+                        "修复后端服务非法输入处理 bug，并附带补充对应的回归测试。",
+                        "修复后端订单状态更新缺陷，同时给这次修复加上单元测试。",
+                    ),
+                },
+                "role": "task-agent",
+                "primary": "backend-change-builder",
+                "review_skill": None,
+                "oracle_required_l3": [],
+                "oracle_forbidden": {"quality-test-gate", "engineering-change-analysis"},
+                "local_signals": [
+                    "no accepted defect incident review finding or equivalent recurrence mechanism exists",
+                ],
+                "local_required_l3": [],
+                "local_forbidden_l3": {"quality-test-gate", "hosted-app-extension"},
+                "open_optional_l3": {"regression-testing", "python-professional-usage", "service-business-logic"},
+                "consumption_step": {
+                    "profile": "task-agent",
+                    "primary_skill": "backend-change-builder",
+                    "goal": "Fix backend handler bug and add accompanying unit tests in the same Task.",
+                    "layer3_skills": [],
+                    "professional_references": ["references/checklist.md"],
+                    "layer3_references": [],
+                    "write_scope": ["src/service.py", "tests/test_service.py"],
+                    "validation": "Run focused unit tests after final edit.",
+                },
+                "required_bodies": ["references/checklist.md"],
+                "forbidden_bodies": ["quality-test-gate", "hosted-app-extension"],
+            },
+            {
+                "id": "6-extension-background-recovery",
+                "prompts": {
+                    "en": (
+                        "Fix browser extension background recovery after service worker suspension.",
+                        "Fix the browser extension background service worker lifecycle bug when waking from idle.",
+                    ),
+                    "zh": (
+                        "修复浏览器扩展后台休眠唤醒后的状态恢复与消息重连问题。",
+                        "修复 Chrome 扩展后台进程被回收后无法恢复任务状态和监听的 bug。",
+                    ),
+                },
+                "role": "task-agent",
+                "primary": "installed-client-change-builder",
+                "review_skill": None,
+                "oracle_required_l3": ["hosted-app-extension"],
+                "oracle_forbidden": {"frontend-change-builder", "engineering-change-analysis"},
+                "local_signals": [
+                    "browser extension",
+                    "background lifetime",
+                    "changed-surface",
+                ],
+                "local_required_l3": ["hosted-app-extension"],
+                "local_forbidden_l3": {"android-platform-extension", "ios-ipados-platform-extension"},
+                "open_optional_l3": {"client-lifecycle-state-restoration", "offline-sync-conflict-resolution"},
+                "consumption_step": {
+                    "profile": "task-agent",
+                    "primary_skill": "installed-client-change-builder",
+                    "goal": "Repair browser extension background recovery after idle termination.",
+                    "layer3_skills": ["hosted-app-extension"],
+                    "professional_references": [],
+                    "layer3_references": [
+                        "references/layer3/hosted-app-extension/references/browser-extension-lifecycle-and-messaging.md"
+                    ],
+                    "write_scope": ["src/background.ts"],
+                    "validation": "Verify alarm and message recovery after worker wake.",
+                },
+                "required_bodies": [
+                    "references/layer3/hosted-app-extension/references/browser-extension-lifecycle-and-messaging.md"
+                ],
+                "forbidden_bodies": ["ide-extension-host-and-workspace.md", "mini-program-lifecycle-and-bridge.md"],
+            },
+            {
+                "id": "7-local-concurrency-tx-diagnosis",
+                "prompts": {
+                    "en": (
+                        "Diagnose the root cause of local concurrent write race and transaction rollback failure from logs, tests, and source code without editing files.",
+                        "Analyze why concurrent local database transactions deadlock and roll back unexpectedly; diagnosis only, no code edits.",
+                    ),
+                    "zh": (
+                        "诊断本地并发写入竞态和数据库事务回滚失败的根因，只做原因分析不要改代码。",
+                        "结合源码和日志排查本地并发请求下事务隔离异常的原因，暂不修改实现。",
+                    ),
+                },
+                "role": "analysis-agent",
+                "primary": "engineering-change-analysis",
+                "review_skill": None,
+                "oracle_required_l3": ["failure-diagnosis"],
+                "oracle_forbidden": {"backend-change-builder", "distributed-workflow-consistency", "repository-context-map"},
+                "local_signals": [
+                    "A failure has competing explanations or an unverified cause",
+                    "local concurrent write failure race lock or optimistic conflict",
+                    "local transaction rollback or atomic multi-step write failure boundary",
+                ],
+                "local_required_l3": ["failure-diagnosis", "concurrency-control", "transaction-consistency"],
+                "local_forbidden_l3": {"distributed-workflow-consistency"},
+                "open_optional_l3": {"idempotency-retry-design", "observability"},
+                "consumption_step": {
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "diagnosis-only",
+                    "goal": "Diagnose local concurrent write race and transaction rollback failure read-only.",
+                    "layer3_skills": ["failure-diagnosis", "concurrency-control", "transaction-consistency"],
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_references": [
+                        "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                        "references/layer3/concurrency-control/references/evidence-patterns.md",
+                        "references/layer3/transaction-consistency/references/evidence-patterns.md",
+                    ],
+                },
+                "required_bodies": [
+                    "references/diagnosis-only.md",
+                    "references/layer3/failure-diagnosis/references/evidence-freshness.md",
+                    "references/layer3/concurrency-control/references/evidence-patterns.md",
+                    "references/layer3/transaction-consistency/references/evidence-patterns.md",
+                ],
+                "forbidden_bodies": ["implementation-preparation.md", "distributed-workflow-consistency"],
+            },
+        )
+
+        for spec in scenarios:
+            with self.subTest(scenario=spec["id"]):
+                # Layer 1: Text oracle (bilingual ZH + EN)
+                for lang, prompts in spec["prompts"].items():
+                    for idx, prompt in enumerate(prompts):
+                        with self.subTest(layer="text-oracle", lang=lang, idx=idx):
+                            actual = _route(prompt, task_id=f"{spec['id']}:{lang}:{idx}")
+                            self.assertEqual(spec["role"], actual["profile"], prompt)
+                            self.assertEqual(spec["primary"], actual["primary_skill"], prompt)
+                            self.assertEqual(spec["review_skill"], actual["review_skill"], prompt)
+                            for req in spec["oracle_required_l3"]:
+                                self.assertIn(req, actual["layer3_skills"], prompt)
+                            selected_all = {
+                                actual["primary_skill"],
+                                actual["review_skill"],
+                                *actual["layer3_skills"],
+                            }
+                            self.assertTrue(
+                                spec["oracle_forbidden"].isdisjoint(selected_all),
+                                f"{prompt} selected forbidden {spec['oracle_forbidden'] & selected_all}",
+                            )
+
+                # Layer 2: Unselected local rules (selector authority & owner reference-records)
+                proj = vu.layer3_selector_runtime_projection(
+                    auth,
+                    professional_skill=spec["primary"],
+                    profile=spec["role"],
+                    selection_owner="main-control-agent",
+                    exact_layer3=None,
+                )
+                local_selected = vu.layer3_selector_runtime_selection(
+                    proj,
+                    evidence_signals=spec["local_signals"],
+                    build_identity=build_id,
+                )
+                for req in spec["local_required_l3"]:
+                    self.assertIn(req, local_selected)
+                self.assertTrue(spec["local_forbidden_l3"].isdisjoint(local_selected))
+
+                # Layer 3: Open candidates (authorized optional items exist without forcing all to hit)
+                authorized_l3 = set(proj["authorized_layer3"])
+                self.assertTrue(spec["open_optional_l3"] <= authorized_l3)
+                self.assertFalse(
+                    spec["open_optional_l3"] <= set(local_selected),
+                    f"{spec['id']}: open optional candidates should not all be forced to hit",
+                )
+
+                # Layer 4: Real built entries under skills/<primary>/ (role prompt, SKILL.md, selector, owner index)
+                pkg_root = ROOT / "skills" / spec["primary"]
+                self.assertTrue((pkg_root / "SKILL.md").is_file())
+                self.assertTrue((pkg_root / "references" / f"{spec['role']}.md").is_file())
+                self.assertTrue((pkg_root / "references/runtime/selector.json").is_file())
+                own_records_path = (
+                    pkg_root / "references/runtime/reference-records" / f"{spec['primary']}.json"
+                )
+                self.assertTrue(own_records_path.is_file())
+                own_records = json.loads(own_records_path.read_text(encoding="utf-8"))["reference_records"]
+                for record in own_records:
+                    self.assertIn("required_by", record)
+                    self.assertIn("required_output", record)
+                    self.assertIn("load_when", record)
+                    self.assertIn("do_not_load_when", record)
+
+                # Layer 5: Actual consumption (resolved handoff delivers required bodies, forbids excluded)
+                resolved, rendered = resolve_fixture_capsule_contract(spec["consumption_step"])
+                self.assertTrue(resolved["reference_selection_complete"])
+                all_delivered = [
+                    *(resolved["professional_references"] or []),
+                    *(resolved["layer3_references"] or []),
+                ]
+                for req_body in spec["required_bodies"]:
+                    self.assertIn(req_body, all_delivered)
+                    self.assertIn(req_body, rendered)
+                    self.assertTrue((pkg_root / req_body).is_file())
+                for forb_body in spec["forbidden_bodies"]:
+                    self.assertNotIn(forb_body, rendered)
+
+    def test_section3_unseen_bilingual_paraphrases_generalize_without_overfitting(
+        self,
+    ) -> None:
+        """Unseen natural ZH/EN paraphrases across all 7 open-selection scenarios."""
+        paraphrases = (
+            # Scenario 1: existing tests run-only
+            ("s1-en-rerun", "Re-run our existing integration tests for billing and report any failures without modifying code.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis", "regression-testing"}),
+            ("s1-zh-rerun", "重跑一下现有的库存服务测试，汇报失败项就行，不要动代码。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis", "regression-testing"}),
+            ("s1-zh-run-casual", "跑一下现有的订单单测，看看哪些挂了，别改代码。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis", "regression-testing"}),
+            # Scenario 2: coverage evaluation only
+            ("s2-en-assess", "Assess whether our verification proof and test coverage are sufficient for the checkout module; do not edit files.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("s2-en-check-indep", "Check independently whether the checkout module has adequate test proof and coverage gaps without modifying code.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("s2-zh-bangwo-shen", "帮我审一下认证模块目前的测试充分性和覆盖缺口，不改代码。", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("s2-zh-duli-jiancha", "独立检查一下退款流程现有的测试覆盖够不够，不要新增测试。", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            # Scenario 3: review diff excluding migration guide
+            ("s3-en-diff-patch", "Do an independent diff review of the patch; skip the migration guide documentation.", "review-agent", "ai-code-review-refactor", (), {"change-documentation-gate"}),
+            ("s3-en-perform-ignore", "Perform a diff review of this patch and ignore the migration guide.", "review-agent", "ai-code-review-refactor", (), {"change-documentation-gate"}),
+            ("s3-zh-code-diff", "只审查这个补丁的代码 diff，不包括迁移说明文档。", "review-agent", "ai-code-review-refactor", (), {"change-documentation-gate"}),
+            # Scenario 4: docs-only review
+            ("s4-en-audit-guide", "Audit the API guide for accuracy and missing steps without reviewing source code.", "review-agent", "change-documentation-gate", (), {"ai-code-review-refactor"}),
+            ("s4-en-check-runbook", "Check only the runbook documentation for accuracy and drift, omitting implementation code.", "review-agent", "change-documentation-gate", (), {"ai-code-review-refactor"}),
+            ("s4-zh-bangwo-doc", "帮我审一下这份 API 文档的准确性和完整性，不要看实现代码。", "review-agent", "change-documentation-gate", (), {"ai-code-review-refactor"}),
+            ("s4-zh-bukan-code", "只审这份运维手册文档是否与当前实现一致，不看代码改动。", "review-agent", "change-documentation-gate", (), {"ai-code-review-refactor"}),
+            # Scenario 5: backend with accompanying tests
+            ("s5-zh-xiuyixia", "修一下服务端订单处理器的边界 bug，并写上配套的回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("s5-en-webhook", "Repair the server-side payment webhook handler bug and include regression coverage for this fix.", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            # Scenario 6: extended background recovery
+            ("s6-zh-chrome-plugin", "修复 Chrome 插件在后台 worker 重启后消息通道断开无法恢复的 bug。", "task-agent", "installed-client-change-builder", ("hosted-app-extension",), {"backend-change-builder", "engineering-change-analysis"}),
+            ("s6-en-mv3-sw", "Repair the Chrome extension so it restores message listeners cleanly after the MV3 service worker wakes up.", "task-agent", "installed-client-change-builder", ("hosted-app-extension",), {"backend-change-builder", "engineering-change-analysis"}),
+            # Scenario 7: local concurrency/transaction diagnosis
+            ("s7-en-investigate", "Investigate the root cause of local lock contention and transaction rollback corruption without editing files.", "analysis-agent", "engineering-change-analysis", ("failure-diagnosis",), {"repository-context-map", "distributed-workflow-consistency"}),
+            ("s7-zh-fenxi-why", "分析一下为什么同一服务进程内并发写入会触发乐观锁冲突和事务原子性破坏，先不要修复。", "analysis-agent", "engineering-change-analysis", ("failure-diagnosis",), {"repository-context-map", "distributed-workflow-consistency"}),
+        )
+        for label, prompt, exp_role, exp_prim, req_l3, forb in paraphrases:
+            with self.subTest(paraphrase=label):
+                actual = _route(prompt, task_id=f"unseen-{label}")
+                self.assertEqual(exp_role, actual["profile"], prompt)
+                self.assertEqual(exp_prim, actual["primary_skill"], prompt)
+                for req in req_l3:
+                    self.assertIn(req, actual["layer3_skills"], prompt)
+                selected_all = {
+                    actual["primary_skill"],
+                    actual["review_skill"],
+                    *actual["layer3_skills"],
+                }
+                self.assertTrue(
+                    forb.isdisjoint(selected_all),
+                    f"{prompt} selected forbidden {forb & selected_all}",
+                )
+
+    def test_p2_5_same_object_bilingual_four_test_intents_and_mixed_controls(
+        self,
+    ) -> None:
+        """Same object (timeout retry) x 4 test intents x EN/ZH paraphrases + mixed-intent controls."""
+        matrix = (
+            # Strategy-only -> quality-test-gate / analysis-agent
+            ("strategy-zh-exact", "只制定测试策略，不写测试也不跑测试", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-zh-retry", "为支付超时重试模块制定测试策略，不要编写或运行测试。", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-zh-reordered", "超时重试模块的测试策略只需要设计好，测试不写、也不运行。", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-en-plan", "Only plan the test strategy for the timeout retry module; do not write or run tests.", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-en-design", "Design a validation strategy for timeout retries only — no test code, no test runs.", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-en-donot-comma", "Do not change production code, just plan the test strategy for timeout retries.", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-en-without-comma", "Without modifying production code, design a test strategy for timeout retries.", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-en-nochange-comma", "With no behavior change, outline the test strategy for timeout retries.", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            ("strategy-en-write", "Write a test strategy for the timeout retry module; do not write or run tests.", "analysis-agent", "quality-test-gate", ("test-strategy",), set()),
+            # Standalone write tests -> quality-test-gate / task-agent
+            ("write-en-new", "Write new tests for the timeout retry module.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("write-en-add", "Add focused integration tests for timeout retry backoff behavior.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("write-zh-add", "为超时重试模块补写测试。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("write-zh-unit", "单独为超时重试逻辑新增单元测试用例。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            # Run existing tests only -> quality-test-gate / task-agent
+            ("run-en-only", "Run the existing timeout retry tests only without modifying code.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("run-en-rerun", "Re-run current timeout retry test suites and report failures only.", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("run-zh-only", "只运行现有超时重试测试，不要改代码。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            ("run-zh-rerun", "重跑一下现有的超时重试单测，汇报结果就行。", "task-agent", "quality-test-gate", (), {"engineering-change-analysis"}),
+            # Coverage / freshness assessment -> quality-test-gate / review-agent
+            ("assess-zh-exact", "只评估现有测试是否覆盖超时重试风险", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-exact", "Review the freshness and coverage of the current test evidence only.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-retry", "Assess whether the existing tests cover the timeout retry risk; do not edit files.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-noun-fix", "Assess whether the existing tests cover the timeout retry fix; do not edit files.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-zh-noun-fix", "评估现有测试是否覆盖本次修复的超时重试风险", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-zh-noun-impl", "评估现有测试是否覆盖这个实现的边界", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-check-comma", "Check if current tests cover timeout retries, without writing tests.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-check-semi", "Check if current tests cover timeout retries; do not edit files.", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-zh-current-commit", "只评估当前提交的测试覆盖是否充分", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            ("assess-en-check-excl", "Check if current tests cover timeout retries only, without writing tests and excluding docs.", "review-agent", "quality-test-gate", (), {"change-documentation-gate", "engineering-change-analysis"}),
+            ("assess-zh-fresh", "评估当前测试证据的新鲜度和覆盖情况，只做评审，排除文档。", "review-agent", "quality-test-gate", (), {"change-documentation-gate", "engineering-change-analysis"}),
+            ("assess-zh-look", "只看现有测试证据是否新鲜、覆盖是否足够。", "review-agent", "quality-test-gate", (), {"ai-code-review-refactor", "engineering-change-analysis"}),
+            # Code diff / snapshot reviews mentioning tests keep ai-code-review-refactor
+            ("diff-zh-code-change-and-test", "请独立审查本次代码改动并确认单测是否覆盖超时分支", "review-agent", "ai-code-review-refactor", ("code-review",), {"quality-test-gate"}),
+            ("snap-en-code-and-test", "Review the current code snapshot and check if tests cover edge cases.", "review-agent", "ai-code-review-refactor", ("code-review",), {"quality-test-gate"}),
+            # Production fix/update with accompanying regression stays with original Task owner
+            ("prod-en-fix-reg", "Fix the server-side timeout retry bug and add a regression test for this fix.", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("prod-zh-fix-reg", "修复服务端超时重试缺陷并补回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("prod-zh-update-reg", "更新后端重试逻辑并补充回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            # Compound Chinese prefixes (重新/应该/为此/因此) must NOT be stripped as nominal mentions
+            ("prod-zh-reimpl-be", "重新实现后端超时重试逻辑。", "task-agent", "backend-change-builder", (), {"quality-test-gate", "engineering-change-analysis"}),
+            ("prod-zh-remod-fe", "重新修改前端页面组件的错误提示。", "task-agent", "frontend-change-builder", (), {"quality-test-gate", "engineering-change-analysis"}),
+            ("prod-zh-reimpl-ext", "重新实现浏览器扩展的后台生命周期和状态恢复逻辑。", "task-agent", "installed-client-change-builder", ("hosted-app-extension",), {"quality-test-gate", "engineering-change-analysis"}),
+            ("prod-zh-reimpl-be-reg", "重新实现后端超时重试逻辑并补充回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("prod-zh-should-fix-reg", "后端重试逻辑应该修复并补充回归测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("prod-zh-weici-impl-reg", "为此实现服务端重试逻辑并补写单元测试。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+            ("prod-zh-strategy-and-reimpl", "制定超时重试测试策略并重新实现后端重试逻辑。", "task-agent", "backend-change-builder", (), {"quality-test-gate"}),
+        )
+        for label, prompt, exp_prof, exp_prim, req_l3, forb in matrix:
+            with self.subTest(case=label):
+                actual = _route(prompt, task_id=f"p2-5-{label}")
+                self.assertEqual(exp_prof, actual["profile"], prompt)
+                self.assertEqual(exp_prim, actual["primary_skill"], prompt)
+                for l3 in req_l3:
+                    self.assertIn(l3, actual["layer3_skills"], prompt)
+                selected_all = {
+                    actual["primary_skill"],
+                    actual["review_skill"],
+                    *actual["layer3_skills"],
+                }
+                self.assertTrue(
+                    forb.isdisjoint(selected_all),
+                    f"{prompt} selected forbidden {forb & selected_all}",
+                )
+
+        # Verify snapshot vs diff review_request_intent targets explicitly.
+        import validation_utils as VALIDATION
+
+        snap_ri = VALIDATION.review_request_intent("Review the current code snapshot and check if tests cover edge cases.")
+        self.assertEqual("snapshot", snap_ri["target"])
+        self.assertFalse(snap_ri["diff_requested"])
+        diff_ri = VALIDATION.review_request_intent("请独立审查本次代码改动并确认单测是否覆盖超时分支")
+        self.assertEqual("diff", diff_ri["target"])
+        self.assertTrue(diff_ri["diff_requested"])
+        commit_qual_ri = VALIDATION.review_request_intent("只评估当前提交的测试覆盖是否充分")
+        self.assertEqual("quality", commit_qual_ri["target"])
+        self.assertTrue(commit_qual_ri["requested"])
+
+        # Mixed-intent counterexamples that DO trigger soft assessment verbs MUST be cancelled by mixed-intent guard.
+        for label, prompt, lang in (
+            ("mixed-en-assess-without-then-fix", "Assess whether current tests cover timeout retries without changing mocks and then fix the server-side retry bug.", "en"),
+            ("mixed-en-assess-and-update", "Assess whether current tests cover timeout retries and update the retry handler.", "en"),
+            ("mixed-en-assess-and-run", "Assess whether existing tests cover timeout retries and run the test suite.", "en"),
+            ("mixed-en-assess-modal-update", "Assess whether existing tests cover timeout retries, then our service must update the timeout logic.", "en"),
+            ("mixed-en-assess-plural-update", "Assess whether existing tests cover timeout retries, then our services update retry logic.", "en"),
+            ("mixed-zh-assess-then-add-test", "评估现有测试是否覆盖超时重试风险，然后添加缺失的测试用例。", "zh"),
+            ("mixed-zh-assess-then-fix", "先评估现有测试是否覆盖超时重试风险，再修复服务端重试缺陷。", "zh"),
+            ("mixed-zh-assess-then-reimpl", "评估现有测试是否覆盖超时重试风险，然后重新实现服务端重试逻辑。", "zh"),
+            ("mixed-zh-assess-should-fix", "评估现有测试是否覆盖超时重试风险，如果不够就应该修复服务端重试逻辑。", "zh"),
+            ("mixed-zh-assess-yinci-mod", "评估现有测试是否覆盖超时重试风险，因此修改服务端重试逻辑。", "zh"),
+        ):
+            with self.subTest(mixed=label):
+                norm_p = " ".join(prompt.casefold().split())
+                verb_re = VALIDATION._REVIEW_VERB_EN_RE if lang == "en" else VALIDATION._REVIEW_VERB_ZH_RE
+                self.assertTrue(bool(verb_re.search(norm_p)), f"control must exercise review verb: {prompt}")
+                ri_m = VALIDATION.review_request_intent(prompt)
+                self.assertFalse(ri_m["requested"], prompt)
+                actual = _route(prompt, task_id=f"p2-5-{label}")
+                self.assertNotEqual("review-agent", actual["profile"], prompt)
+
+        # Cross-clause `only` / `no changes` / non-review actions must NOT hijack `check if ... tests cover` to review-agent.
+        for label, prompt, exp_prof, exp_prim in (
+            ("cross-clause-diagnose-only", "Check if existing tests cover timeout retries. We only want to diagnose why retries fail in production.", "analysis-agent", "engineering-change-analysis"),
+            ("cross-clause-migrate-no-api-changes", "Check if tests cover timeout retries; migrate the retry table with no changes to the public API.", "analysis-agent", "engineering-change-analysis"),
+            ("cross-clause-strategy-only-noedit", "Check if existing tests cover timeout retries; design a test strategy only without editing code.", "analysis-agent", "quality-test-gate"),
+            ("cross-clause-delete-only", "Check if tests cover timeout retries; delete only the deprecated retry helper.", "analysis-agent", "engineering-change-analysis"),
+            ("cross-clause-deploy-only", "Check if tests cover timeout retries; deploy only the retry worker.", "analysis-agent", "engineering-change-analysis"),
+            ("cross-clause-explain-only-when", "Check if current tests cover timeout retries; explain why retries fail only when latency spikes.", "analysis-agent", "engineering-change-analysis"),
+        ):
+            with self.subTest(cross_clause=label):
+                ri_c = VALIDATION.review_request_intent(prompt)
+                self.assertFalse(ri_c["requested"], prompt)
+                actual = _route(prompt, task_id=f"p2-5-{label}")
+                self.assertEqual(exp_prof, actual["profile"], prompt)
+                self.assertEqual(exp_prim, actual["primary_skill"], prompt)
+
+        # Comma-delimited negation, modal/plural predicate, & bare 用例 non-regression controls.
+        for label, prompt in (
+            ("no-mocks-comma-then-fix", "Design a test strategy with no mocks, and then fix the server-side timeout retry bug."),
+            ("en-strategy-modal-should-fix", "Plan the test strategy for retries and this worker should fix the timeout bug."),
+            ("en-strategy-plural-patch", "Plan the test strategy for retries and our workers patch timeout handling."),
+            ("zh-readme-usage-example", "给README添加使用用例。"),
+            ("zh-doc-usage-example", "为文档补充使用用例。"),
+        ):
+            with self.subTest(non_test_gate=label):
+                actual = _route(prompt, task_id=f"p2-5-{label}")
+                self.assertNotEqual("quality-test-gate", actual["primary_skill"], prompt)
+
+    def test_wave2a_bilingual_same_object_paraphrases_conditionals_negation_and_impl_review(
+        self,
+    ) -> None:
+        """Wave 2A: unified review intent, bilingual test-strategy paraphrases, sequential/conditional
+        check-then-fix, read-only coverage/freshness no-hijack, cross-clause negation, and impl+review."""
+        import deterministic_route_oracle as ORACLE
+        import validation_utils as VALIDATION
+
+        # Oracle delegates directly to Wave 1 unified validation_utils.review_request_intent.
+        self.assertIs(ORACLE._review_request_intent, VALIDATION.review_request_intent)
+        self.assertFalse(
+            ORACLE._has_positive_non_test_implementation_action("resume the pr diff review.")
+        )
+
+        # 1. Test strategy paraphrases (ZH/EN/mixed) + nominal 4+ word EN / ZH bug-fix + 3-way negation.
+        strategy_cases = (
+            ("zh-geiwo-refund", "给我一份退款测试策略，不写代码"),
+            ("zh-shuchu-refund", "输出一份退款测试策略，不写测试也不跑测试"),
+            ("zh-tigong-refund", "提供退款模块的测试策略方案，先不要写代码"),
+            ("zh-chuyifen-retry", "出一份超时重试的验证策略，不动代码"),
+            ("zh-xieyifen-refund", "写一份退款测试策略，不写测试代码"),
+            ("zh-zuoyifen-refund", "帮我做一份退款测试策略，不改代码不跑测试"),
+            ("zh-bangwo-chuyifen", "帮我出一份退款流程的测试策略，不要改代码也不要跑测试。"),
+            ("zh-zhiyao-doc", "只要退款的测试策略文档，不写代码。"),
+            ("zh-neg-first", "不要写代码，给我一份退款测试策略。"),
+            ("zh-norun-first", "不写测试、不跑测试，只要一份退款测试策略。"),
+            ("en-give-me", "Give me a test strategy for refunds without writing code."),
+            ("en-give-refund", "Give me a refund test strategy without writing code."),
+            ("en-provide", "Provide a testing strategy for timeout retries; do not write or run tests."),
+            ("en-prepare", "Prepare a test strategy for refunds; do not write or run tests."),
+            ("en-write-refund", "Write a refund test strategy without writing test code."),
+            ("en-3way-neg-or", "Plan a test strategy for the backend service; do not edit code, write tests, or run tests."),
+            ("en-give-3way-neg-or", "Give me a refund test strategy; do not edit code, write tests, or run tests."),
+            ("en-without-gerund-3way-neg", "Give me a refund test strategy; without editing code, writing tests, or running tests."),
+            ("en-nominal-4mod", "Plan a test strategy for the server-side timeout retry bug fix; do not fix code or write tests."),
+            ("zh-nominal-bugfix", "为服务端超时重试 bug 修复制定测试策略，不要改代码也不要写测试。"),
+            ("mixed-strategy", "给退款模块做一个 test strategy，不要写代码也不要跑测试。"),
+        )
+        for label, prompt in strategy_cases:
+            with self.subTest(strategy=label):
+                actual = _route(prompt, task_id=f"w2a-strat-{label}")
+                self.assertEqual("analysis-agent", actual["profile"], prompt)
+                self.assertEqual("quality-test-gate", actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+                self.assertIn("test-strategy", actual["layer3_skills"], prompt)
+
+        # Explain-only strategy & test questions MUST NOT route to quality-test-gate (Analysis OR Task).
+        explain_only_cases = (
+            ("zh-explain-design-idea", "只解释一下现有退款测试策略的设计思路，不做评审也不修改。"),
+            ("zh-explain-how-made", "只解释一下这份退款测试策略是怎么制定的，不做评审也不修改。"),
+            ("zh-zhiyao-explain", "只要解释一下退款测试策略，不改代码也不评审。"),
+            ("zh-geiwo-explain", "给我解释一下退款测试策略，不改代码也不评审。"),
+            ("zh-geiwo-yifen-explain", "给我一份现有测试策略的说明，不要改代码。"),
+            ("zh-tigong-analysis-explain", "提供一下现有测试策略的分析说明，不要改代码。"),
+            ("en-share-how-works", "Share how our refund test strategy works without editing or reviewing."),
+            ("en-give-explanation", "Give me an explanation of how our refund test strategy works without editing or reviewing."),
+            ("en-provide-overview", "Provide an overview of our refund test strategy without editing or reviewing."),
+            ("en-explain-strategy-design", "Explain our current test strategy design without editing or reviewing."),
+            ("en-explain-strategy-why", "Explain why our test strategy design failed in CI without editing or reviewing."),
+            ("en-explain-how-works", "Explain how the refund test strategy works without editing or reviewing anything."),
+            ("zh-explain-test-no-hijack", "只解释一下这个测试为什么存在，不要改代码也不要跑测试。"),
+            ("zh-explain-val-no-hijack", "只说明一下现有验证逻辑，不要跑测试也不改代码。"),
+            ("zh-look-test-no-hijack", "只看这个测试代码是如何 mock 超时的，不要运行也不要改代码。"),
+        )
+        for label, prompt in explain_only_cases:
+            with self.subTest(explain_only=label):
+                actual = _route(prompt, task_id=f"w2a-explain-{label}")
+                self.assertEqual("analysis-agent", actual["profile"], prompt)
+                self.assertEqual("engineering-change-analysis", actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+
+        # Strategy + positive write/run tests (including after negated constraint / if-clause) -> quality-test-gate Task.
+        for label, prompt in (
+            ("en-strat-and-write", "Plan a test strategy for the backend service and write unit tests."),
+            ("zh-strat-and-write", "给我一份退款测试策略并补写退款单元测试。"),
+            ("p0-1-without-add-or-run", "Give me a refund test strategy; without editing production code, add unit tests, or run regression tests."),
+            ("p0-1-if-no-tests-write-or-run", "Give me a refund test strategy; if no tests exist, write unit tests, or run regression tests."),
+            ("p0-1-if-do-not-write-or-run", "Give me a refund test strategy; if you do not edit production code, write unit tests, or run regression tests."),
+            ("p0-1-do-not-and-write-or-run", "Give me a refund test strategy; do not edit production code, and write unit tests, or run regression tests."),
+            ("p0-1-do-not-or-else-write", "Give me a refund test strategy; do not edit code, or else write unit tests."),
+        ):
+            with self.subTest(strat_write=label):
+                actual = _route(prompt, task_id=f"w2a-sw-{label}")
+                self.assertEqual("task-agent", actual["profile"], prompt)
+                self.assertEqual("quality-test-gate", actual["primary_skill"], prompt)
+
+        # 2. Sequential & conditional check-then-fix keeps backend-change-builder Task (EN/ZH/mixed).
+        check_then_fix_cases = (
+            ("en-and-then-fix", "Check whether existing tests cover timeout retries and then fix the server-side retry bug."),
+            ("en-comma-then-fix", "Check if existing tests cover timeout retries, then fix the server-side retry bug."),
+            ("en-first-next-fix", "First check whether existing tests cover timeout retries; next fix the server-side retry bug."),
+            ("en-then-patch", "Check whether existing tests cover timeout retries, then patch the backend retry handler."),
+            ("en-and-also-fix", "Check whether existing tests cover timeout retries and also fix the server-side retry bug."),
+            ("en-cond-otherwise", "If existing tests already cover timeout retries, do not add tests; otherwise fix the server-side retry bug."),
+            ("en-cond-if-not", "Check whether existing tests cover timeout retries; if not, fix the server-side retry bug."),
+            ("en-cond-instead", "If existing tests do not cover timeout retries, fix the server-side retry bug instead of only writing tests."),
+            ("en-strat-then-fix", "Give me a refund test strategy and then fix the server-side refund bug."),
+            ("en-fix-and-strat", "Fix the backend service bug and design a test strategy."),
+            ("zh-check-then-fix", "检查现有测试是否覆盖超时重试，然后修复服务端重试 bug。"),
+            ("zh-zaixiu", "先确认已有单测是否覆盖超时重试，再修服务端重试缺陷。"),
+            ("zh-ranhouxiu", "检查现有测试有没有覆盖超时重试，然后修服务端重试 bug。"),
+            ("zh-zaigai", "先确认已有测试是否覆盖超时重试，再改服务端重试逻辑。"),
+            ("zh-cond-jiuxiu", "检查现有测试是否覆盖超时重试，如果不够就修服务端重试 bug。"),
+            ("zh-neg-api-then-fix", "不要修改公共 API，直接修复服务端超时重试 bug。"),
+            ("mixed-check-then-fix", "Check whether existing tests cover timeout retries，然后修一下服务端重试 bug。"),
+        )
+        for label, prompt in check_then_fix_cases:
+            with self.subTest(check_then_fix=label):
+                actual = _route(prompt, task_id=f"w2a-ctf-{label}")
+                self.assertEqual("task-agent", actual["profile"], prompt)
+                self.assertEqual("backend-change-builder", actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+
+        # 3. Judging only coverage/freshness -> Review (quality-test-gate) honoring no-run, never Task.
+        coverage_review_cases = (
+            ("zh-judge-no-run", "只判断当前退款测试的覆盖率和验证新鲜度是否足够，不要跑测试也不要改代码。"),
+            ("zh-judge-fresh-only", "只判断当前验证证据新鲜度，不运行测试也不改代码。"),
+            ("zh-eval-run-proves", "只评估这次测试运行结果是否足以证明超时重试修复，不要重跑测试。"),
+            ("zh-hecha-norun", "核查现有测试是否覆盖超时重试；不跑测试，不改代码。"),
+            ("zh-precondition-hecha", "在不跑测试、不改代码的前提下，核查现有测试是否覆盖了超时重试。"),
+            ("zh-neg-code-pos-judge", "不要评审实现代码，只判断现有单测是否覆盖超时重试，不运行测试。"),
+            ("en-judge-no-run", "Judge whether the current refund tests have adequate coverage and freshness; do not run tests or edit files."),
+            ("en-judge-fresh-only", "Judge only whether the current test proof is fresh enough without running tests."),
+            ("en-review-run-proves", "Review only whether the new test run proves the timeout retry fix; do not rerun tests."),
+            ("en-norun-judge-proves", "Do not run the tests; only judge whether the current test evidence proves the timeout retry fix."),
+            ("en-neg-diff-pos-cov", "Do not review this PR diff; evaluate whether current tests cover timeout retries."),
+        )
+        for label, prompt in coverage_review_cases:
+            with self.subTest(coverage_review=label):
+                actual = _route(prompt, task_id=f"w2a-cov-{label}")
+                self.assertEqual("review-agent", actual["profile"], prompt)
+                self.assertEqual("quality-test-gate", actual["primary_skill"], prompt)
+                self.assertEqual("quality-test-gate", actual["review_skill"], prompt)
+
+        # 4. Code diff / snapshot review including tests & cross-clause negation stay ai-code-review-refactor.
+        code_review_cases = (
+            ("en-neg-eval-pos-diff", "Do not evaluate test coverage; review the PR code diff for correctness."),
+            ("en-neg-assess-pos-diff", "Do not assess test coverage; please review this PR diff."),
+            ("zh-neg-eval-pos-diff", "不要评估测试覆盖率，请评审这次代码 diff。"),
+            ("zh-neg-only-cov-pos-diff", "不要只做测试覆盖评估，请评审这份包含单测的后端代码 diff。"),
+            ("zh-diff-with-tests-mod", "审查这份包含服务端修复和新增测试的 diff。"),
+            ("en-diff-includes-tests", "Review this code diff including the new unit tests for timeout retries."),
+            ("en-pr-diff-parens", "Review this PR diff (server retry fix + new unit tests); do not edit code."),
+            ("en-diff-fix-and-tests", "Review the current diff for a bug fix and check whether tests cover the retry edge case."),
+            ("en-diff-that-fixes", "Review the PR code diff that fixes timeout retries."),
+            ("zh-pr-with-tests", "请独立 review 这个包含实现代码和单测改动的 PR。"),
+            ("zh-snap-with-tests", "对当前代码快照做一次有界审查，同时确认单元测试是否覆盖异常分支，不要修改。"),
+            ("zh-snap-check-need-fix", "对现有后端代码快照做一次独立评审，看是否需要修复超时重试问题。"),
+            ("en-pr-contains-fix-tests", "Review this PR diff containing the server fix and new tests."),
+            # Round 3 (#38 R2-P0-1 & R2-P0-2): non-impl EN verbs, infinitives, and ZH past-tense/descriptive PR reviews.
+            ("r3-en-review-analyze", "Review this PR diff and analyze concurrency risks."),
+            ("r3-en-prepare-review", "Prepare an independent review of this PR diff."),
+            ("r3-en-review-select", "Review this PR diff and select the highest-risk defects."),
+            ("r3-en-resume-and-review", "Resume and review the PR diff."),
+            ("r3-zh-pr-fixed-bug", "对这个 PR 做独立评审，它修复了服务端超时重试 bug。"),
+            ("r3-zh-pr-modified-retry", "请审核这个 PR，主要修改了支付回调重试逻辑，不要改代码。"),
+            ("r3-zh-change-updated-tests", "评审这次代码改动，该改动修改了重试逻辑并更新了单测。"),
+            ("r3-zh-snapshot-refactored", "审查当前代码快照，其中重构了订单状态机并优化了超时逻辑。"),
+        )
+        for label, prompt in code_review_cases:
+            with self.subTest(code_review=label):
+                actual = _route(prompt, task_id=f"w2a-rev-{label}")
+                self.assertEqual("review-agent", actual["profile"], prompt)
+                self.assertEqual("ai-code-review-refactor", actual["primary_skill"], prompt)
+                self.assertEqual("ai-code-review-refactor", actual["review_skill"], prompt)
+
+        # Round 3 (#38 R2-P0-1 & R2-P0-2): non-diff pure reviews with non-impl verbs, infinitives, or reported ZH edits.
+        non_diff_review_cases = (
+            (
+                "r3-en-arch-analyze",
+                "Review the architecture artifact and analyze module boundary tradeoffs.",
+                "architecture-impact-reviewer",
+            ),
+            (
+                "r3-en-brief-infinitive",
+                "Review this Engineering Brief to implement the new checkout flow.",
+                "engineering-artifact-review",
+            ),
+            (
+                "r3-zh-doc-describes-edit",
+                "对这份迁移文档做准确性和一致性评审，文档里描述了如何修改和更新数据库表结构。",
+                "change-documentation-gate",
+            ),
+        )
+        for label, prompt, exp_skill in non_diff_review_cases:
+            with self.subTest(non_diff_review=label):
+                actual = _route(prompt, task_id=f"w2a-ndrev-{label}")
+                self.assertEqual("review-agent", actual["profile"], prompt)
+                self.assertEqual(exp_skill, actual["primary_skill"], prompt)
+                self.assertEqual(exp_skill, actual["review_skill"], prompt)
+
+        # 5. Multi-deliverable impl + final/retracted review selects implementation owner Task cleanly
+        # via general ownership rules (both final version and final diff; ZERO retry special-casing).
+        impl_plus_review_cases = (
+            (
+                "e2e-comma-reg-review-version",
+                "Fix the server-side timeout retry bug, add a regression test, and perform an independent review of the final version.",
+                "backend-change-builder",
+            ),
+            (
+                "e2e-comma-reg-review-diff",
+                "Fix the server-side timeout retry bug, add a regression test, and perform an independent review of the final diff.",
+                "backend-change-builder",
+            ),
+            (
+                "en-backend-refund-final-diff",
+                "Fix refund calculation in the backend service (src/refund.py), add new independent tests in tests/test_refund.py, and perform an independent review of the final diff.",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-and-final-review",
+                "修复服务端超时重试 bug，最后再做一次独立评审。",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-and-final-diff-review",
+                "修复服务端超时重试 bug，最后对最终 diff 做一次独立评审。",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-test-and-review",
+                "修复服务端超时重试 bug，并补写独立单测，最后做一次独立评审。",
+                "backend-change-builder",
+            ),
+            (
+                "en-fix-withdraw-review",
+                "Fix the server-side timeout retry bug; withdraw the independent review requirement.",
+                "backend-change-builder",
+            ),
+            (
+                "en-backend-drop-review",
+                "Fix timeout retry handling in the backend service (src/retry.py); drop the review requirement.",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-withdraw-review",
+                "修复服务端超时重试 bug，撤回独立评审要求。",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-cancel-review",
+                "修复服务端超时重试 bug，取消独立评审要求。",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-forbid-review",
+                "不要做独立评审，只修复服务端超时重试 bug。",
+                "backend-change-builder",
+            ),
+            (
+                "en-fe-and-final-review",
+                "Fix the frontend component button spacing in an AI chat page, and perform an independent review of the final version.",
+                "frontend-change-builder",
+            ),
+            (
+                "en-fe-and-final-diff-review",
+                "Fix the frontend component button spacing in an AI chat page, and perform an independent review of the final diff.",
+                "frontend-change-builder",
+            ),
+            (
+                "zh-fe-and-final-diff-review",
+                "修复前端页面组件的按钮间距异常，最后对最终 diff 做一次独立评审。",
+                "frontend-change-builder",
+            ),
+            (
+                "zh-ext-and-final-review",
+                "修复浏览器扩展后台生命周期异常，最后做一次独立评审。",
+                "installed-client-change-builder",
+            ),
+        )
+        for label, prompt, exp_prim in impl_plus_review_cases:
+            with self.subTest(impl_plus_review=label):
+                actual = _route(prompt, task_id=f"w2a-ir-{label}")
+                self.assertEqual("task-agent", actual["profile"], prompt)
+                self.assertEqual(exp_prim, actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+
+        # 6. No retry special-casing: unqualified src/*.py paths (retry & refund parity, version & diff)
+        # and CLI/SDK/K8s/CI/npm prompts keep repository-first analysis-agent / engineering-change-analysis
+        # (never misrouted to backend-change-builder or hijacked to review-agent).
+        repo_first_parity_cases = (
+            ("p0-2-fp-cli", "Fix timeout retry handling in the CLI tool and add a regression test."),
+            ("p0-2-fp-sdk", "Fix timeout retry handling in the Python SDK client and add a regression test."),
+            ("p0-2-fp-k8s", "Update timeout retry backoff in the Kubernetes ingress deployment."),
+            ("p0-2-fp-ci", "Fix timeout retries in the GitHub Actions CI build script."),
+            ("p0-2-fp-npm", "Fix timeout retry handling in our public npm library package."),
+            (
+                "p0-2-parity-src-retry-version",
+                "Fix timeout retry handling in src/retry.py, add new independent tests in tests/test_retry.py, and perform an independent review of the final version.",
+            ),
+            (
+                "p0-2-parity-src-refund-version",
+                "Fix refund calculation in src/refund.py, add new independent tests in tests/test_refund.py, and perform an independent review of the final version.",
+            ),
+            (
+                "p0-2-parity-src-retry-diff",
+                "Fix timeout retry handling in src/retry.py, add new independent tests in tests/test_retry.py, and perform an independent review of the final diff.",
+            ),
+            (
+                "p0-2-parity-src-refund-diff",
+                "Fix refund calculation in src/refund.py, add new independent tests in tests/test_refund.py, and perform an independent review of the final diff.",
+            ),
+            (
+                "p0-2-parity-src-retry-drop-review",
+                "Fix timeout retry handling in src/retry.py; drop the review requirement.",
+            ),
+        )
+        for label, prompt in repo_first_parity_cases:
+            with self.subTest(repo_first_parity=label):
+                actual = _route(prompt, task_id=f"w2a-rf-{label}")
+                self.assertEqual("analysis-agent", actual["profile"], prompt)
+                self.assertEqual("engineering-change-analysis", actual["primary_skill"], prompt)
+                self.assertIsNone(actual["review_skill"], prompt)
+
+    def test_dynamic_routing_bilingual_paraphrase_matrix(self) -> None:
+        """Section 2 bilingual paraphrase controls for action, object, condition, and negation scope."""
+        cases = (
+            # Test strategy -> quality-test-gate analysis-agent
+            (
+                "en-strategy-exact",
+                "Create a test strategy only. Do not implement, run tests, or review a change.",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-strategy-exact",
+                "仅制定测试策略，不要实现、运行测试或做审查。",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-strategy-plan",
+                "设计一份测试方案，不写代码也不跑测试。",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            # Standalone test writing or run-only -> quality-test-gate task-agent
+            (
+                "en-run-only-exact",
+                "Run the retry tests only, do not review the changes.",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-run-only-exact",
+                "只运行重试测试，不做代码审查。",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-run-path",
+                "跑一下 tests/test_retry.py。",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-add-independent-test",
+                "另请新增一项独立的超时回归测试。",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "en-add-independent-test-path",
+                "Also add a new independent test in tests/test_retry.py.",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-add-independent-test-path",
+                "在 tests/test_retry.py 补一个独立的超时回归测试。",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            # Coverage / sufficiency / freshness judgment -> quality-test-gate review-agent
+            (
+                "en-coverage-review",
+                "Review whether the retry test coverage is sufficient.",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-coverage-review",
+                "单独评估当前测试覆盖是否充分以及是否过期。",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            (
+                "en-sufficiency-freshness-review",
+                "Review test sufficiency and freshness only.",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            # Check coverage then fix backend -> backend-change-builder task-agent
+            (
+                "en-check-then-fix-backend",
+                "First check test coverage, then fix the backend service retry timeout handling.",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            (
+                "zh-check-then-fix-backend",
+                "先检查测试覆盖，再修复后端服务的超时重试逻辑。",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            # Forbidding independent test does NOT cancel backend fix
+            (
+                "en-fix-no-independent-test",
+                "Fix the backend service timeout retry handling; do not add an independent test.",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-no-independent-test",
+                "修复后端服务超时重试逻辑，不要新增独立测试。",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            # Companion regression stays with implementation task
+            (
+                "en-fix-companion-regression",
+                "Fix the backend service timeout retry handling and update its companion regression test.",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            (
+                "zh-fix-companion-regression",
+                "修复后端服务超时重试逻辑并顺带补一个附带回归测试。",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            # Review PR diff containing tests -> ai-code-review-refactor review-agent
+            (
+                "en-review-pr-diff-with-tests",
+                "Review this PR diff including the new tests.",
+                "review-agent",
+                "ai-code-review-refactor",
+            ),
+            (
+                "zh-review-pr-diff-with-tests",
+                "审查这个包含测试改动的 PR diff。",
+                "review-agent",
+                "ai-code-review-refactor",
+            ),
+            # Strategy with & without Oxford comma + Chinese 只做/只设计
+            (
+                "en-test-strategy-oxford-comma",
+                "Create a test strategy only. Do not implement, run tests, or review a change.",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "en-test-strategy-no-oxford-comma",
+                "Create a test strategy only. Do not implement, run tests or review a change.",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-test-strategy-zuo",
+                "只做支付重试测试方案",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-test-strategy-sheji",
+                "只设计支付重试测试方案",
+                "analysis-agent",
+                "quality-test-gate",
+            ),
+            # Pure test run variants with negated review or negated writing
+            (
+                "en-pure-run-no-review",
+                "Run the retry tests only, do not review the changes.",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "en-pure-run-no-write",
+                "Only run the retry tests. Do not write tests.",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            (
+                "zh-pure-run-no-review",
+                "只重新跑一遍重试测试，不要做代码审查",
+                "task-agent",
+                "quality-test-gate",
+            ),
+            # Standalone coverage/sufficiency/freshness review -> quality-test-gate review-agent
+            (
+                "en-test-proof-coverage-review",
+                "Independently review test coverage, sufficiency, and proof freshness for the retry suite.",
+                "review-agent",
+                "quality-test-gate",
+            ),
+            # Inspect coverage first then fix backend -> backend-change-builder task-agent
+            (
+                "en-check-coverage-then-fix-backend",
+                "Check existing retry test coverage first, then fix the backend timeout retry bug in src/retry.py.",
+                "task-agent",
+                "backend-change-builder",
+            ),
+            # Appended documentation update -> change-documentation-gate task-agent
+            (
+                "en-append-docs-retry",
+                "Also update docs/retry.md with the new timeout retry limits.",
+                "task-agent",
+                "change-documentation-gate",
+            ),
+            (
+                "zh-append-docs-retry",
+                "请同时更新 docs/retry.md 文档。",
+                "task-agent",
+                "change-documentation-gate",
+            ),
+        )
+        for label, prompt, exp_profile, exp_primary in cases:
+            with self.subTest(bilingual=label):
+                actual = _route(prompt, task_id=f"dyn-bi-{label}")
+                self.assertEqual(exp_profile, actual["profile"], prompt)
+                self.assertEqual(exp_primary, actual["primary_skill"], prompt)
 
 
 if __name__ == "__main__":

@@ -1019,7 +1019,8 @@
         "graphics-compute-extension",
         "scientific-computing-extension",
         "search-analytics-design",
-        "data-format-contract-usage"
+        "data-format-contract-usage",
+        "offline-sync-conflict-resolution"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
@@ -1351,7 +1352,8 @@
         "interaction-state-modeling",
         "design-system-rules",
         "information-architecture",
-        "prototype-description"
+        "prototype-description",
+        "accessibility-inclusive-design"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
@@ -1600,6 +1602,7 @@
         "frontend-testing",
         "form-validation-design",
         "interaction-state-modeling",
+        "design-system-rules",
         "typescript-professional-usage",
         "frontend-api-integration",
         "routing-navigation-design",
@@ -2390,7 +2393,8 @@
         "containerization",
         "git-professional-usage",
         "kubernetes-gateway",
-        "project-initialization"
+        "project-initialization",
+        "infrastructure-as-code-safety"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
@@ -2494,7 +2498,16 @@
         "repository-context-map",
         "repository-impact-inspection",
         "language-idiom-enforcement",
-        "language-runtime-selection"
+        "language-runtime-selection",
+        "infrastructure-as-code-safety",
+        "offline-sync-conflict-resolution",
+        "async-job-design",
+        "cache-design",
+        "sql-professional-usage",
+        "indexing-query-optimization",
+        "file-storage-processing",
+        "distributed-workflow-consistency",
+        "interaction-state-modeling"
       ],
       "authoring_status": "pass",
       "evidence_case_ids": {
@@ -3133,9 +3146,7 @@
       "name": "user-role-identification",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -3211,9 +3222,7 @@
       "name": "acceptance-standard-definition",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -3291,8 +3300,7 @@
       "name": "information-architecture",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -3330,8 +3338,7 @@
       "name": "user-flow-modeling",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -3369,8 +3376,7 @@
       "name": "prototype-description",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -3548,8 +3554,7 @@
       "name": "business-rule-extraction",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -3591,9 +3596,7 @@
       "name": "state-machine-modeling",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -3730,8 +3733,7 @@
       "name": "domain-event-modeling",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -3861,7 +3863,7 @@
       "layer": "foundation",
       "role_support": [
         "analysis-agent",
-        "task-agent"
+        "review-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -3900,7 +3902,6 @@
       "layer": "foundation",
       "role_support": [
         "analysis-agent",
-        "task-agent",
         "review-agent"
       ],
       "trigger_contract": "present",
@@ -3940,7 +3941,7 @@
       "layer": "foundation",
       "role_support": [
         "analysis-agent",
-        "task-agent"
+        "review-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4147,7 +4148,8 @@
       "name": "dto-schema-design",
       "layer": "foundation",
       "role_support": [
-        "task-agent"
+        "task-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4188,7 +4190,8 @@
       "name": "error-code-design",
       "layer": "foundation",
       "role_support": [
-        "task-agent"
+        "task-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4325,8 +4328,7 @@
       "name": "page-component-decomposition",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4364,8 +4366,7 @@
       "name": "routing-navigation-design",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4444,9 +4445,7 @@
       "name": "form-validation-design",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "analysis-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4524,9 +4523,7 @@
       "name": "frontend-testing",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "analysis-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4604,8 +4601,7 @@
       "name": "service-business-logic",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4645,8 +4641,7 @@
       "name": "domain-logic-implementation",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -4945,7 +4940,8 @@
       "name": "nosql-database",
       "layer": "foundation",
       "role_support": [
-        "task-agent"
+        "task-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -5852,7 +5848,8 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -6134,7 +6131,8 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -6213,7 +6211,8 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -6382,9 +6381,7 @@
       "name": "code-review",
       "layer": "foundation",
       "role_support": [
-        "review-agent",
-        "analysis-agent",
-        "task-agent"
+        "review-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -6583,9 +6580,7 @@
       "name": "solution-optimality-evaluation",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "review-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -6624,7 +6619,6 @@
       "layer": "foundation",
       "role_support": [
         "analysis-agent",
-        "task-agent",
         "review-agent"
       ],
       "trigger_contract": "present",
@@ -6673,7 +6667,6 @@
       "name": "language-runtime-selection",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
         "task-agent",
         "review-agent"
       ],
@@ -6797,9 +6790,7 @@
       "name": "language-performance-safety",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -7232,7 +7223,6 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent",
         "analysis-agent"
       ],
       "trigger_contract": "present",
@@ -7274,7 +7264,6 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent",
         "analysis-agent"
       ],
       "trigger_contract": "present",
@@ -7354,8 +7343,7 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "analysis-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -7671,9 +7659,7 @@
       "name": "dependency-wiring-lifecycle",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -7711,9 +7697,7 @@
       "name": "algorithm-data-structure-selection",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "review-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -7852,7 +7836,6 @@
       "layer": "foundation",
       "role_support": [
         "task-agent",
-        "review-agent",
         "analysis-agent"
       ],
       "trigger_contract": "present",
@@ -7893,8 +7876,6 @@
       "name": "data-side-effect-flow-tracing",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "review-agent",
         "analysis-agent"
       ],
       "trigger_contract": "present",
@@ -7934,7 +7915,6 @@
       "layer": "foundation",
       "role_support": [
         "analysis-agent",
-        "task-agent",
         "review-agent"
       ],
       "trigger_contract": "present",
@@ -8019,9 +7999,7 @@
       "name": "cleanup-deletion-governance",
       "layer": "foundation",
       "role_support": [
-        "review-agent",
-        "task-agent",
-        "analysis-agent"
+        "review-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -8390,8 +8368,6 @@
       "name": "repeat-failure-analysis",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent",
         "review-agent"
       ],
       "trigger_contract": "present",
@@ -8821,9 +8797,7 @@
       "name": "business-invariant-analysis",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -8984,9 +8958,7 @@
       "name": "client-lifecycle-state-restoration",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -9184,9 +9156,7 @@
       "name": "powershell-professional-usage",
       "layer": "foundation",
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -9304,9 +9274,7 @@
       "name": "web-platform-professional-usage",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",
@@ -9344,9 +9312,7 @@
       "name": "filesystem-process-safety",
       "layer": "foundation",
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_contract": "present",
       "anti_trigger_contract": "present",

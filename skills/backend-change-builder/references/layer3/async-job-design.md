@@ -26,4 +26,3 @@ Define job identity, acceptance and commit boundaries, lifecycle, scheduling, co
 ## Stop Conditions
 
 Escalate when job identity is ambiguous, acceptance can lose work, partial effects cannot reconcile, cancellation races are unsafe, or concurrency can violate invariants. Also escalate when overload is unbounded or terminal work lacks an accountable recovery owner.
-

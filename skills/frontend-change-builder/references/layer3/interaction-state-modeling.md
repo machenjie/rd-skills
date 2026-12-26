@@ -19,4 +19,3 @@ Own states, transitions, recovery, accessibility signals, and evidence; exclude 
 ## Stop Conditions
 
 Stop on unknown outcome or authority, unsafe repeat, data-losing recovery, unowned completion, unordered response, or unverified accessible recovery.
-

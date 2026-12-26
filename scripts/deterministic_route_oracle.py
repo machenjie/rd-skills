@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import functools
 import hashlib
 import re
 from dataclasses import dataclass
@@ -26,14 +27,32 @@ from validation_utils import (
     load_yaml_file,
     professional_automatic_routing_authority,
     professional_routing_authority,
+    review_request_intent,
     validate_main_assignment,
     validate_main_execution,
     validate_route_decision,
 )
 
+_review_request_intent = review_request_intent
+
+
 _canonical_foundation_runtime_matcher_authority = (
     foundation_runtime_matcher_authority
 )
+_CANONICAL_LOAD_YAML_FILE = load_yaml_file
+_CANONICAL_PROFESSIONAL_AUTOMATIC_ROUTING_AUTHORITY = (
+    professional_automatic_routing_authority
+)
+_CANONICAL_DOMAIN_MODIFIER_ROUTING_AUTHORITY = (
+    domain_modifier_routing_authority
+)
+_CANONICAL_PROFESSIONAL_ROUTING_AUTHORITY = (
+    professional_routing_authority
+)
+_CANONICAL_LAYER3_SELECTOR_AUTHORITY = layer3_selector_authority
+_CANONICAL_ROUTE_AUTHORITY_CACHE: dict[
+    tuple[bytes, bytes, bytes], dict[str, Any]
+] = {}
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN_REGISTRY = ROOT / "src" / "registry" / "domain-skills.yaml"
@@ -705,12 +724,16 @@ def _foundation_route_binding_declared(
             candidate.get("review_skill"),
         ) in _FOUNDATION_ALIAS_SOURCE_BINDINGS[candidate_id]
         member_subset = _FOUNDATION_ALIAS_MEMBER_SUBSETS.get(candidate_id)
+        candidate_foundations = tuple(
+            item
+            for item in candidate.get("layer3_skills", ())
+            if item not in DOMAIN_ROUTE_SPECS
+        )
         return (
             binding_declared
             and (
                 member_subset is None
-                or tuple(candidate.get("layer3_skills", ()))
-                == member_subset
+                or candidate_foundations == member_subset
             )
         )
     if rule_id == "implementation-dependency-risk":
@@ -1527,7 +1550,15 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                     "application lifecycle",
                     "activity",
                     "background work",
+                    "component permission",
+                    "exported activity",
+                    "exported broadcast",
+                    "exported component",
+                    "exported component permission",
+                    "exported receiver",
+                    "exported service",
                     "foreground service",
+                    "keystore",
                     "mobile lifecycle",
                     "process recreation",
                     "saved-state",
@@ -1535,7 +1566,11 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                     "screen",
                     "state",
                 ),
-                "boundary_atoms": ("application lifecycle",),
+                "boundary_atoms": (
+                    "application lifecycle",
+                    "keystore",
+                    "exported component permission",
+                ),
             },
             "accessibility-platform-authority": {
                 "trigger_atoms": ("platform accessibility behavior",),
@@ -1571,15 +1606,22 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                 "trigger_atoms": ("cloud control plane",),
                 "domain_signals": (
                     "cloud control plane",
+                    "cloud control-plane",
                     "cloud account",
                     "cloud accounts",
                 ),
                 "boundary_signals": (
                     "account authority",
                     "iam",
+                    "multi-region failover",
+                    "service quota",
                     "source change",
                 ),
-                "boundary_atoms": ("account authority",),
+                "boundary_atoms": (
+                    "account authority",
+                    "service quota",
+                    "multi-region failover",
+                ),
             },
         },
     },
@@ -1608,14 +1650,24 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                 "domain_signals": ("ios/ipados", "ios", "ipados"),
                 "boundary_signals": (
                     "application lifecycle",
+                    "background session",
+                    "entitlement",
+                    "keychain",
                     "mobile lifecycle",
-                    "scene",
                     "restoration",
+                    "scene",
+                    "state",
                     "swiftui",
                     "view",
-                    "state",
+                    "voiceover",
                 ),
-                "boundary_atoms": ("application lifecycle",),
+                "boundary_atoms": (
+                    "application lifecycle",
+                    "keychain",
+                    "voiceover",
+                    "entitlement",
+                    "background session",
+                ),
             },
         },
     },
@@ -1630,12 +1682,21 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                 "domain_signals": ("linux graphical desktop",),
                 "boundary_signals": (
                     "app",
+                    "clipboard",
                     "d-bus",
                     "desktop session",
+                    "keyring",
+                    "portal permission",
                     "state",
+                    "wayland",
                     "window",
+                    "x11",
                 ),
-                "boundary_atoms": ("desktop session",),
+                "boundary_atoms": (
+                    "desktop session",
+                    "portal permission",
+                    "keyring",
+                ),
             },
         },
     },
@@ -1862,18 +1923,62 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
                                                                   'mini-program',
                                                                   'hosted application'),
                                                 'domain_signals': ('browser extension',
+                                                                   'chrome extension',
+                                                                   'firefox extension',
                                                                    'ide extension',
+                                                                   'vscode extension',
                                                                    'mini program',
                                                                    'mini-program',
-                                                                   'hosted application'),
+                                                                   'hosted application',
+                                                                   '浏览器扩展',
+                                                                   '浏览器插件',
+                                                                   'chrome 扩展',
+                                                                   'chrome 插件',
+                                                                   'firefox 扩展',
+                                                                   'firefox 插件',
+                                                                   'ide 扩展',
+                                                                   'ide 插件',
+                                                                   'vscode 插件',
+                                                                   '小程序'),
                                                 'boundary_signals': ('manifest',
                                                                      'message identity',
+                                                                     'message listener',
+                                                                     'message listeners',
+                                                                     'message channel',
+                                                                     'restores message',
                                                                      'background lifetime',
+                                                                     'background lifecycle',
+                                                                     'background recovery',
+                                                                     'background service worker',
+                                                                     'background worker',
+                                                                     'service worker',
+                                                                     'mv3',
+                                                                     'service worker suspension',
+                                                                     'wakes up',
+                                                                     'wake up',
+                                                                     'idle termination',
                                                                      'host permission',
                                                                      'activation',
                                                                      'revocation',
                                                                      'uninstall',
-                                                                     'host api'),
+                                                                     'host api',
+                                                                     '后台生命周期',
+                                                                     '后台存活',
+                                                                     '后台恢复',
+                                                                     '后台休眠',
+                                                                     '后台唤醒',
+                                                                     '后台进程',
+                                                                     '后台 worker',
+                                                                     'worker 重启',
+                                                                     '消息通道',
+                                                                     '消息重连',
+                                                                     '休眠唤醒',
+                                                                     '状态恢复',
+                                                                     '宿主权限',
+                                                                     '宿主 api',
+                                                                     '权限回收',
+                                                                     '激活',
+                                                                     '卸载'),
                                                 'boundary_atoms': ('manifest',
                                                                    'message identity',
                                                                    'background lifetime',
@@ -2256,15 +2361,22 @@ def _foundation_matcher_contains(clause: str, term: str) -> bool:
     )
 
 
+@functools.lru_cache(maxsize=512)
+def _compiled_foundation_action_pattern(
+    actions: frozenset[str],
+) -> re.Pattern[str]:
+    return re.compile(
+        r"\b(?:" + "|".join(re.escape(action) for action in sorted(actions)) + r")\b"
+    )
+
+
 def _foundation_matcher_has_non_negated_action(
     clause: str,
     actions: frozenset[str],
 ) -> bool:
     if not actions:
         return False
-    action_re = re.compile(
-        r"\b(?:" + "|".join(re.escape(action) for action in sorted(actions)) + r")\b"
-    )
+    action_re = _compiled_foundation_action_pattern(actions)
     for action_match in action_re.finditer(clause):
         prefix = clause[: action_match.start()].rstrip()
         negated = any(
@@ -4335,11 +4447,19 @@ _CLIENT_PLATFORM_MATERIAL_SIGNALS = {
         "application lifecycle",
         "activity",
         "background work",
+        "component permission",
         "compose semantics",
         "display scaling",
+        "exported activity",
+        "exported broadcast",
+        "exported component",
+        "exported component permission",
+        "exported receiver",
+        "exported service",
         "font scaling",
         "foreground service",
         "keyboard focus",
+        "keystore",
         "process recreation",
         "saved-state",
         "saved state",
@@ -4353,17 +4473,22 @@ _CLIENT_PLATFORM_MATERIAL_SIGNALS = {
     "ios-ipados-platform-extension": (
         "application lifecycle",
         "background task",
+        "keychain",
         "mobile lifecycle",
         "restoration",
         "scene",
         "state payload",
         "view",
+        "voiceover",
     ),
     "linux-desktop-platform-extension": (
+        "clipboard",
         "d-bus",
         "desktop session",
         "graphical desktop",
+        "wayland",
         "window",
+        "x11",
     ),
     "macos-platform-extension": (
         "appkit",
@@ -4440,6 +4565,9 @@ _INSTALLED_CLIENT_SURFACE_SIGNALS = (
     "desktop",
     "device api",
     "entitlement",
+    "exported",
+    "keychain",
+    "keystore",
     "lifecycle",
     "manifest",
     "msix",
@@ -4459,11 +4587,15 @@ _INSTALLED_CLIENT_SURFACE_SIGNALS = (
 )
 
 
+@functools.lru_cache(maxsize=4096)
+def _compiled_signal_pattern(signal: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<![a-z0-9]){re.escape(signal)}(?![a-z0-9])")
+
+
 def _contains_signal(text: str, signal: str) -> bool:
     """Match one normalized signal without accepting identifier substrings."""
 
-    pattern = rf"(?<![a-z0-9]){re.escape(signal)}(?![a-z0-9])"
-    return re.search(pattern, text) is not None
+    return _compiled_signal_pattern(signal).search(text) is not None
 
 
 def _backend_implementation_subject(text: str) -> bool:
@@ -4506,6 +4638,11 @@ def _explicit_absence_or_unchanged(text: str) -> bool:
     if re.search(
         r"\b(?:behaviou?r|boundar(?:y|ies)|state)\b.{0,32}"
         r"\b(?:is|are)\s+(?:absent|unchanged|the[- ]same)\b",
+        text,
+    ):
+        return True
+    if re.search(
+        r"(?:不涉及|不包含|无关|保持不变|未变更|不改变)(?:浏览器扩展|扩展宿主|扩展|小程序|权限|行为)?",
         text,
     ):
         return True
@@ -4888,9 +5025,17 @@ def _installed_client_scope_subject(scope: str) -> bool:
 
     normalized_scope = _normalize_effect_scope(scope)
     hosted = any(_contains_signal(normalized_scope, target) for target in (
-        "browser extension", "ide extension", "mini program", "hosted application",
+        "browser extension", "chrome extension", "firefox extension", "ide extension",
+        "vscode extension", "mini program", "hosted application",
+        "浏览器扩展", "浏览器插件", "chrome 扩展", "chrome 插件",
+        "firefox 扩展", "firefox 插件", "ide 扩展", "ide 插件", "vscode 插件", "小程序",
     )) and any(_contains_signal(normalized_scope, mechanism) for mechanism in (
-        "manifest", "message", "background", "host permission", "activation", "revocation", "uninstall", "host api",
+        "manifest", "message", "background", "service worker", "mv3",
+        "host permission", "activation",
+        "revocation", "uninstall", "host api",
+        "后台生命周期", "后台存活", "后台恢复", "后台休眠", "后台唤醒", "后台进程",
+        "后台 worker", "worker 重启", "消息通道", "消息重连",
+        "休眠唤醒", "状态恢复", "宿主权限", "宿主 api", "权限回收", "激活", "卸载",
     ))
     return hosted or (
         any(
@@ -5066,6 +5211,27 @@ def domain_unchanged_marker(text: str, domain: str) -> bool:
     )
 
 
+_NEGATED_DOMAIN_PARENS_RE = re.compile(
+    r"\((?:[^()]{0,120})\b(?:no|without|not|non-|excluding|except)\b[^()]*\)"
+    r"|（[^（）]{0,120}(?:无|没有|不含|不涉及|非)[^（）]*）",
+    re.IGNORECASE,
+)
+_NEGATED_DOMAIN_PHRASE_RE = re.compile(
+    r"(?:^|(?<=[\s,;:]))(?:no|without)\s+(?:any\s+|a\s+|an\s+|the\s+)?"
+    r"[a-z0-9_-]+(?:\s+[a-z0-9_-]+){0,2}"
+    r"(?:\s+(?:or|nor|and|/)\s+[a-z0-9_-]+(?:\s+[a-z0-9_-]+){0,2}){0,3}"
+    r"(?=\s*(?:[,.;:!?)\]]|$))",
+    re.IGNORECASE,
+)
+
+
+def _strip_negated_domain_fragments(clause: str) -> str:
+    """Remove explicit parenthetical/tail negations before checking positive domain hits."""
+    cleaned = _NEGATED_DOMAIN_PARENS_RE.sub(" ", clause)
+    cleaned = _NEGATED_DOMAIN_PHRASE_RE.sub(" ", cleaned)
+    return " ".join(cleaned.split())
+
+
 def _eligible_domain_family_rows(
     text: str,
     *,
@@ -5079,25 +5245,26 @@ def _eligible_domain_family_rows(
     for domain, spec in selected_specs.items():
         for family, contract in spec["families"].items():
             for index, clause in enumerate(clauses):
+                pos_clause = _strip_negated_domain_fragments(clause)
                 accessibility_family = (
                     domain == "android-platform-extension"
                     and family == "accessibility-platform-authority"
                 )
                 accessibility_behavior = (
                     accessibility_family
-                    and _accessibility_behavior_requested(clause)
+                    and _accessibility_behavior_requested(pos_clause)
                 )
                 domain_hit = (
                     accessibility_behavior
-                    and _contains_signal(clause, "android")
+                    and _contains_signal(pos_clause, "android")
                 ) or (
                     not accessibility_family
-                    and _contract_domain_hit(clause, contract)
+                    and _contract_domain_hit(pos_clause, contract)
                 )
                 boundary_hit = accessibility_behavior or (
                     not accessibility_family
                     and any(
-                        _contains_signal(clause, signal)
+                        _contains_signal(pos_clause, signal)
                         for signal in contract["boundary_signals"]
                     )
                 )
@@ -5360,7 +5527,13 @@ def _bounded_effect_scopes(value: str) -> tuple[_EffectScope, ...]:
             elif "/" in connector or "," in connector:
                 if carry_no and not normalized.startswith(("no ", "without ")):
                     normalized = f"no {normalized}"
-            if normalized.startswith("no ") or re.search(r"\bno\b", normalized):
+            if (
+                not re.match(r"^(?:if|when|unless)\b", normalized)
+                and (
+                    normalized.startswith("no ")
+                    or re.search(r"\bno\b", normalized)
+                )
+            ):
                 carry_no = True
             elif connector not in ("or",) and "/" not in connector and "," not in connector:
                 carry_no = False
@@ -7365,6 +7538,7 @@ _ARTIFACT_REVIEW_CANDIDATE_IDS = frozenset(
     {
         "engineering-artifact-review",
         "high-risk-architecture-plan",
+        "high-risk-brief-review",
         *_ARTIFACT_REVIEW_SPECIALIST_IDS,
     }
 )
@@ -7402,16 +7576,37 @@ def _coalesce_professional_family_matches(
 
 _TASK_ACTION_RE = re.compile(
     r"\b(?P<verb>add|analy[sz]e|build|change|create|fix|implement|initialize|resume|migrate|optimi[sz]e|"
-    r"plan|prepare|refactor|repair|select|update|write)\b"
+    r"patch|plan|prepare|refactor|repair|select|update|write)\b"
 )
 _TASK_CLAUSE_BOUNDARY_RE = re.compile(r";|[.!?](?=\s|$)")
 _TASK_ACTION_PREFIX_RE = re.compile(
-    r"\b(?:can|could|do\s+not|must(?:\s+not)?|need\s+to|needs\s+to|"
-    r"never|not\s+to|please|should(?:\s+not)?|to|will(?:\s+not)?)\s*$"
+    r"(?:\b(?:can|could|do\s+not|must(?:\s+not)?|need\s+to|needs\s+to|"
+    r"never|not\s+to|please|should(?:\s+not)?|to|will(?:\s+not)?|"
+    r"then|next|otherwise|or\s+else|also|finally|instead|directly|only|just|simply)|^else)\s*$"
 )
 _TEST_VALIDATION_TASK_OBJECT_SIGNALS = (
     "regression test",
     "regression tests",
+    "new test",
+    "new tests",
+    "independent test",
+    "independent tests",
+    "separate test",
+    "separate tests",
+    "unit test",
+    "unit tests",
+    "integration test",
+    "integration tests",
+    "contract test",
+    "contract tests",
+    "e2e test",
+    "e2e tests",
+    "standalone test",
+    "standalone tests",
+    "test case",
+    "test cases",
+    "test suite",
+    "test suites",
     "ci tests",
     "test proof",
     "test coverage",
@@ -7428,13 +7623,154 @@ _TEST_VALIDATION_TASK_OBJECT_SIGNALS = (
     "proof coverage",
     "current proof",
 )
+_BARE_TEST_DIRECT_OBJECT_RE = re.compile(
+    r"^(?:(?:the|a|an|some|more|additional|extra|focused|targeted|dedicated|new|"
+    r"independent|standalone|separate|regression|unit|integration|contract|e2e|timeout)\s+)*"
+    r"(?:tests\b|test(?=\s*(?:$|for\b|to\b|that\b|which\b|covering\b|verifying\b|proving\b|of\b|in\b|against\b|on\b)))"
+)
+_TEST_STRATEGY_OBJECT_RE = re.compile(
+    r"\b(?:test(?:ing)?|validation)\s+strateg(?:y|ies)\b|测试策略|验证策略|测试方案|验证方案"
+)
+_TEST_STRATEGY_PLAN_VERB_EN_RE = re.compile(
+    r"\b(?:plan|define|draft|formulate|outline|propose|specify|select|choose|"
+    r"prepare|produce|recommend|suggest)\b"
+    r"|\b(?:give\s+(?:me|us)|give(?!\s+(?:me|us)\b)|provide)\b"
+    r"(?!\s+(?:(?:an?|the)\s+)?(?:explanation|overview|summary|walkthrough|breakdown)\b|\s+(?:how|why)\b)"
+    r"|(?<!strategy\s)(?<!strategies\s)\bdesign\b(?!\s+(?:of|behind|rationale|overview|doc|document|notes?)\b)"
+    r"|\b(?:write|add|create|make|build)(?=\s+(?:(?:a|an|the|one|our|my)\s+)?(?:[a-z0-9_-]+\s+){0,4}(?:test(?:ing)?|validation)\s+strateg)"
+)
+_TEST_STRATEGY_PLAN_VERB_ZH_RE = re.compile(
+    r"(?:(?<!怎么)(?<!如何)(?<!的)制定(?!的|过程|原因)|(?<!的)设计(?!思路|原理|背景|结构|文档)|规划|梳理|确定|拟定|给出|定一下|创建|建立|编制|起草|撰写|"
+    r"(?:给我|输出|提供)(?!\s*(?:解释|说明|介绍|讲|分析|看看|查|看|评估|评审|审查))|"
+    r"(?<!怎么)(?<!如何)(?<!的)(?:出|写|做)(?:一份|一个|一下)?(?=[^，。；！？.;!?]{0,16}(?:测试策略|验证策略|测试方案|验证方案))|"
+    r"出(?:一份|一个|一下)|写(?:一份|一个|一下)|做(?:一份|一个|一下)|"
+    r"(?:只要|只需要|仅需要)(?=[^，。；！？.;!?解释说明介绍讲看了解确认检查分析评审审查评估]{0,12}(?:测试策略|验证策略|测试方案|验证方案)))"
+)
+_TEST_STRATEGY_IMPL_OR_RUN_EN_RE = re.compile(
+    r"\b(?:fix|repair|implement|modify|edit|update|change|patch|refactor|run|execute|re-?run|rerun)\b"
+    r"|\b(?:write|add|create)\b(?!\s+(?:(?:a|an|the|one|our|my)\s+)?(?:[a-z0-9_-]+\s+){0,4}(?:test(?:ing)?|validation)\s+strateg)"
+)
+_TEST_STRATEGY_IMPL_OR_RUN_ZH_RE = re.compile(
+    r"(?:修复|修一下|修掉|修好|实现|修改|改造|改一下|更新|调整|优化|重构|补写|运行|执行|重跑|跑(?:一下)?|"
+    r"(?:再|然后|接着|随后|就|直接|顺便|并|去|来)\s*(?:修|改))"
+    r"|(?:编写|新增|添加|补充|写)(?=[^，。；！？.;!?]{0,12}(?:测试(?!策略)|单测|回归|测试用例|代码))"
+)
+_TEST_STRATEGY_NOMINAL_EN_RE = re.compile(
+    r"\b(?:the|this|that|a|an|our|my|current|existing|recent|latest|previous|new)\s+"
+    r"(?:(?!(?:should|must|will|shall|can|could|would|may|might|to|need|needs|also|then|and|or|do|does|did|cannot|can't|won't|don't|doesn't)\b)[a-z0-9_-]+\s+){0,6}"
+    r"(?:fix|patch|change|update|edit|run|refactor)\b"
+    r"(?=$|\s*[,.;:!?()\[\]]|\s+(?:for|of|in|on|to|with|without|from|at|by|under|against|across|before|after|during|when|if|whether|that|which|and|or|but|only|yet|already|still|is|are|was|were|has|have|had|does|do|can|could|should|will|would|may|might|risks?|behaviou?rs?|branch(?:es)?|cases?|paths?|edges?|boundar(?:y|ies)|scenarios?|scopes?|regressions?|coverage|evidence|proof|freshness|adequacy|sufficiency|quality|tests?|suites?|checks?)\b)"
+)
+_TEST_STRATEGY_NOMINAL_ZH_RE = re.compile(
+    r"(?:(?:本次|此次|这次|当前|现有|已有|上述|这个|新的|旧的|原有的|原来的|(?<!应)该|(?<![因为就由对于以如])此)(?:的)?(?:修复|实现|修改|改动|更新|调整|优化|重构)"
+    r"|(?<!重新)(?<!应该)(?<!必须)(?<!需要)(?<!然后)(?<!再)(?<!并)(?:修复|实现|修改|改动|更新|调整|优化|重构)的"
+    r"|(?<!重新)(?<!应该)(?<!必须)(?<!需要)(?<!然后)(?<!再)(?<!并)(?<!就)(?<!直接)(?<!顺便)(?:bug\s*|缺陷|问题)(?:修复|修改|改动)(?=\s*(?:制定|设计|规划|梳理|确定|拟定|给出|提供|输出|做|写|测试策略|验证策略|$|[，,.;!?。；！？])))"
+)
+
+
+def _strip_negated_test_clauses(text: str) -> str:
+    """Strip clause-local negated action fragments before positive test-intent checks."""
+    # Pass 1a: Imperative/modal negated disjunction lists (e.g. "do not edit code, write tests, or run tests"),
+    # scoped to one sentence/semicolon clause and never spanning out of an if/when/unless condition.
+    def _strip_en_negated_or_list(clause: str) -> str:
+        if re.search(r"\b(?:if|when|unless)\b", clause):
+            return clause
+        return re.sub(
+            r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|never|not\s+to)"
+            r"(?!\s+(?:only|just)\b)\s+[^,.;!?，。；！？]+"
+            r"(?:,(?!\s*(?:and|but|then|next|instead|otherwise|however|just|only|please|also|if|when|unless)\b)\s*(?:nor\s+)?[^,.;!?，。；！？]+?){0,3}"
+            r"(?:,\s*(?:or|nor|and)|\s+(?:or|nor))(?!\s+(?:else|otherwise|then)\b)\s+[^,.;!?，。；！？]+",
+            " ",
+            clause,
+        )
+
+    parts = re.split(r"([.;!?。；！？])", text)
+    cleaned = "".join(
+        _strip_en_negated_or_list(part) if idx % 2 == 0 else part
+        for idx, part in enumerate(parts)
+    )
+    # Pass 1a-zh: Chinese negated comma-list ("不要实现，运行测试，或审查改动。" / "不要实现，运行测试或审查改动。")
+    cleaned = re.sub(
+        r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用)"
+        r"[^,，.;!?。；！？]+"
+        r"(?:[,，]\s*(?!(?:只|仅|请|改为|改成|而是|但是|但|不过|然后|接着|随后|再|另外))[^,，.;!?。；！？]+?){0,3}"
+        r"(?:[,，]\s*(?:或(?:者)?|以及|及)|(?:或(?:者)?))\s*[^,，.;!?。；！？]+",
+        " ",
+        cleaned,
+    )
+    # Pass 1b: "without" negated gerund lists only when every coordinated item is a gerund (-ing).
+    cleaned = re.sub(
+        r"\bwithout\s+[a-z]+ing\b[^,.;!?，。；！？]*"
+        r"(?:,\s*[a-z]+ing\b[^,.;!?，。；！？]*){0,3}"
+        r",\s*or\s+[a-z]+ing\b[^,.;!?，。；！？]*",
+        " ",
+        cleaned,
+    )
+    cleaned = re.sub(
+        r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b"
+        r"(?:(?![,.;!?，。；！？]|\b(?:and\s+then|then|but|however|otherwise)\b|\band\s+(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun)\b).)*",
+        " ",
+        cleaned,
+    )
+    cleaned = re.sub(
+        r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|"
+        r"不(?:写|编写|新增|添加|补充|运行|执行|跑|重跑|动|改|修改|修|修复|实现|更新|调整|优化|重构))"
+        r"(?:(?![,，.;!?。；！？]|然后|接着|随后|再|并且|并(?:修复|修|实现|修改|改造|改|更新|调整|优化|重构|补写|编写|新增|添加|补充|写|运行|执行|重跑|跑)).)*",
+        " ",
+        cleaned,
+    )
+    return cleaned
+
+
+_TEST_STRATEGY_EXPLAIN_NOUN_ZH_RE = re.compile(
+    r"(?:测试策略|验证策略)(?:的(?:分析)?(?:说明|解释|介绍|分析|概述|概要|背景|原理|思路|解读|总结)"
+    r"|(?:分析)?(?:说明|解释|介绍|概述|概要|背景|原理|思路|解读|总结))"
+)
+
+
+def _explicit_test_strategy_analysis_intent(
+    text: str,
+    *,
+    review_requested: bool,
+) -> bool:
+    """Detect standalone bilingual test-strategy planning without positive write/run/fix actions."""
+    if review_requested:
+        return False
+    if "already fixed" in text or re.search(r"\bsummari[sz]e\b", text):
+        return False
+    positive = _strip_negated_test_clauses(text)
+    if not _TEST_STRATEGY_OBJECT_RE.search(positive):
+        return False
+    if _TEST_STRATEGY_EXPLAIN_NOUN_ZH_RE.search(positive):
+        return False
+    has_plan_verb = bool(
+        _TEST_STRATEGY_PLAN_VERB_EN_RE.search(positive)
+        or _TEST_STRATEGY_PLAN_VERB_ZH_RE.search(positive)
+    )
+    if not has_plan_verb:
+        return False
+    positive_actions = _TEST_STRATEGY_NOMINAL_EN_RE.sub(" ", positive)
+    positive_actions = _TEST_STRATEGY_NOMINAL_ZH_RE.sub(" ", positive_actions)
+    if _TEST_STRATEGY_IMPL_OR_RUN_EN_RE.search(positive_actions):
+        return False
+    if _TEST_STRATEGY_IMPL_OR_RUN_ZH_RE.search(positive_actions):
+        return False
+    return True
 
 
 def _is_test_validation_task_object(value: str) -> bool:
     # A proof requirement introduced by "with" does not own the object being
     # implemented; "tests with fixtures" still has tests as its direct object.
     value = re.sub(r"^with\s+no\b[^.;!?]{0,80}?\bbehaviou?r\b", "", value).strip()
-    direct_object = re.split(r"\bwith\b", value, maxsplit=1)[0]
+    direct_object = re.split(
+        r"\bwith\b|\band\s+include\b|,\s*(?:and\s+)?(?:add|write|create|run|execute|perform|review|verify)\b",
+        value,
+        maxsplit=1,
+    )[0]
+    if _TEST_STRATEGY_OBJECT_RE.search(direct_object):
+        return False
+    if _BARE_TEST_DIRECT_OBJECT_RE.match(direct_object.strip()):
+        return True
     return any(
         _contains_signal(direct_object, signal)
         for signal in _TEST_VALIDATION_TASK_OBJECT_SIGNALS
@@ -7713,6 +8049,18 @@ def _parse_normalized_task_request(
                     prefix_kind = "negative"
                 elif prefix_text == "to":
                     prefix_kind = "infinitive"
+                elif prefix_text in {
+                    "then",
+                    "next",
+                    "otherwise",
+                    "or else",
+                    "else",
+                    "also",
+                    "finally",
+                    "instead",
+                    "directly",
+                }:
+                    prefix_kind = "directive"
                 else:
                     prefix_kind = "modal"
             elif leading_coordinator is not None:
@@ -7729,8 +8077,29 @@ def _parse_normalized_task_request(
             previous = action_records[-1]
             between_start = previous["verb_end"]
             between = value[between_start:verb_start]
-            coordinator = _TASK_COORDINATOR_SUFFIX_RE.search(between)
-            if coordinator is not None:
+            contrast_after_neg = (
+                re.search(
+                    r",\s*(?P<prefix>just|only|simply|instead|please)\s*$",
+                    between,
+                )
+                if previous["polarity"] == EFFECT_UNCHANGED
+                else None
+            )
+            coordinator = (
+                None
+                if contrast_after_neg is not None
+                else _TASK_COORDINATOR_SUFFIX_RE.search(between)
+            )
+            if contrast_after_neg is not None:
+                role = "direct"
+                prefix_kind = "directive"
+                polarity = EFFECT_CHANGED
+                prefix_start = between_start + contrast_after_neg.start("prefix")
+                prefix_span = _task_span(
+                    prefix_start,
+                    between_start + contrast_after_neg.end("prefix"),
+                )
+            elif coordinator is not None:
                 coordinator_text = coordinator.group("coordinator")
                 coordinator_start = (
                     between_start + coordinator.start("coordinator")
@@ -8870,8 +9239,18 @@ def _test_actions_support_production_change(task: _TaskActionParse) -> bool:
     changed = [action for action in task.actions
                if action.role in {"direct", "coordinated"}
                and action.polarity == EFFECT_CHANGED]
-    if (not changed or changed[0].action_id not in objects
-            or objects[changed[0].action_id].role == "test-object"):
+    if (
+        not changed
+        or changed[0].action_id not in objects
+        or objects[changed[0].action_id].role == "test-object"
+        or (
+            changed[0].verb == "plan"
+            and _TEST_STRATEGY_OBJECT_RE.search(
+                task.normalized_text[slice(*objects[changed[0].action_id].span.normalized)]
+            )
+            is not None
+        )
+    ):
         return False
     test_actions = [action for action in changed
                     if objects.get(action.action_id) is not None
@@ -8881,7 +9260,8 @@ def _test_actions_support_production_change(task: _TaskActionParse) -> bool:
     for action in test_actions:
         text = task.normalized_text[slice(*objects[action.action_id].span.normalized)]
         proof = re.fullmatch(
-            r"(?:(?:a|the|required|necessary)\s+)*(?:regression tests?|test proof)"
+            r"(?:(?:a|an|the|its|their|this|that|required|necessary|accompanying|companion|matching|supporting|new|focused|targeted)\s+)*"
+            r"(?:(?:(?:regression|unit|integration)\s+)?tests?|test proof)"
             r"(?P<referent>\s+for (?:this|the) (?:fix|change|repair))?",
             text,
         )
@@ -8891,11 +9271,191 @@ def _test_actions_support_production_change(task: _TaskActionParse) -> bool:
         # sentence boundary; standalone or differently targeted tests do not.
         if proof.group("referent") is not None:
             continue
-        if (action.statement_id != changed[0].statement_id
-                or action.coordinator_span is None
-                or task.normalized_text[slice(*action.coordinator_span.normalized)] != "and"):
+        coord = (
+            task.normalized_text[slice(*action.coordinator_span.normalized)].strip()
+            if action.coordinator_span is not None
+            else None
+        )
+        if coord in {"then", "to"}:
+            return False
+        if action.statement_id == changed[0].statement_id:
+            if coord != "and":
+                return False
+        elif coord not in {None, "and"}:
             return False
     return True
+
+
+def _semantic_duplicate_retry_side_effect(text: str) -> bool:
+    """Recognize non-unchanged duplicate side-effect/retry behavior without literal pinning."""
+
+    if re.search(
+        r"\b(?:duplicate|retry|retries|replay|idempotenc\w*)\b[^.;!?]{0,80}"
+        r"\b(?:is|are|remain|remains)\s+unchanged\b",
+        text,
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\bduplicate\b[^.;!?]{0,60}\b(?:retr(?:y|ies)|replay|callback|delivery)\b"
+            r"|\b(?:retr(?:y|ies)|replay|duplicate\s+delivery)\b[^.;!?]{0,60}"
+            r"\b(?:duplicate|same\s+\w+\s+twice|occur\s+twice)\b",
+            text,
+        )
+    )
+
+
+_ZH_CLAUSE_SPLIT_RE = re.compile(r"[,，;；。!！?？\n]+")
+_ZH_REVIEW_OR_READ_CLAUSE_PREFIX_RE = re.compile(
+    r"^(?:请|只|仅|先|帮我|帮忙|再|然后|最后|顺便|并|并且|同时)?\s*"
+    r"(?:做(?:一次|个|一下)?\s*)?"
+    r"(?:独立|有界|单独)?\s*"
+    r"(?:评审|审查|审核|复核|核查|评估|判断|查看|检查|只看|看看|看(?:是否|一下)|解释|说明|确认|了解|\breview\b|\baudit\b)"
+)
+_ZH_DESCRIPTIVE_OR_REPORTED_CLAUSE_RE = re.compile(
+    r"^(?:它|其中|主要|里面|这里|"
+    r"(?:这个|这次|这份|(?<!应)该)\s*(?:pr|diff|patch|改动|变更|提交|快照|文档|模块|版本)|"
+    r"(?:文档|代码|改动|变更|提交|快照|内容)(?:里|中))"
+    r"|(?:描述|介绍|记录|写明|说明|解释|列出|展示|涵盖|提到|阐述)(?:了)?(?:如何|怎么|怎样)?"
+)
+_ZH_POSITIVE_IMPL_VERB_RE = re.compile(
+    r"(?:(?:修复|修改|改造|更新|调整|优化|重构|实现(?!代码))(?!了)|修一下|修掉|修好|改一下"
+    r"|(?:只|仅|再|然后|接着|随后|就|直接|顺便|并|去|来)\s*(?:修|改)(?!了))"
+)
+_ZH_NOMINAL_OR_QUERY_IMPL_RE = re.compile(
+    r"(?:(?:的|包含|涉及|关于|针对|这次|本次|此次|当前|现有|已有|上述|这个|(?<!应)该|一个|一份)"
+    r"[^，。；！？.;!?]{0,8}|是否(?:需要|应该|要))\s*(?:修复|修改|改动|更新|调整|优化|重构|实现)"
+)
+_POSITIVE_IMPL_ACTION_VERBS = frozenset(
+    {
+        "add",
+        "build",
+        "change",
+        "create",
+        "fix",
+        "implement",
+        "initialize",
+        "migrate",
+        "optimize",
+        "optimise",
+        "patch",
+        "refactor",
+        "repair",
+        "update",
+        "write",
+    }
+)
+_NON_IMPL_REVIEW_OUTPUT_OBJECT_RE = re.compile(
+    r"^(?:(?:a|an|the|some|brief|short|concise|detailed|review)\s+)*"
+    r"(?:comments?|notes?|summary|summaries|feedback|findings?|report|review)\b"
+)
+
+
+def _has_positive_zh_implementation_action(text: str) -> bool:
+    """Return True when Chinese text contains a positive imperative implementation clause."""
+
+    if not re.search(r"[\u4e00-\u9fff]", text):
+        return False
+    zh_pos = _strip_negated_test_clauses(text)
+    zh_pos_actions = _TEST_STRATEGY_NOMINAL_ZH_RE.sub(" ", zh_pos)
+    for clause in _ZH_CLAUSE_SPLIT_RE.split(zh_pos_actions):
+        sub_clauses = re.split(
+            r"(?=(?:然后|接着|随后|再)(?:修复|修改|实现|改造|更新|调整|重构|修|改))",
+            clause,
+        )
+        for part in sub_clauses:
+            stripped = part.strip()
+            if (
+                not stripped
+                or _ZH_REVIEW_OR_READ_CLAUSE_PREFIX_RE.search(stripped)
+                or _ZH_DESCRIPTIVE_OR_REPORTED_CLAUSE_RE.search(stripped)
+            ):
+                continue
+            stripped_no_nominal = _ZH_NOMINAL_OR_QUERY_IMPL_RE.sub(" ", stripped)
+            if _ZH_POSITIVE_IMPL_VERB_RE.search(stripped_no_nominal):
+                return True
+    return False
+
+
+def _has_positive_non_test_implementation_action(
+    text: str,
+    parsed: _ParsedTaskRequest | None = None,
+) -> bool:
+    """Return True when the prompt directs a positive non-test implementation action (EN or ZH)."""
+
+    parsed_request = (
+        _parse_normalized_task_request(text) if parsed is None else parsed
+    )
+    objects_by_action = {
+        item.parent_action_id: item
+        for item in parsed_request.task_actions.objects
+    }
+    for action in parsed_request.task_actions.actions:
+        if (
+            action.role not in {"direct", "coordinated"}
+            or action.polarity != EFFECT_CHANGED
+            or action.prefix_kind == "infinitive"
+            or action.verb not in _POSITIVE_IMPL_ACTION_VERBS
+        ):
+            continue
+        obj = objects_by_action.get(action.action_id)
+        if obj is not None and obj.role == "test-object":
+            continue
+        if action.object_span is not None and action.verb in {
+            "write",
+            "add",
+            "create",
+            "build",
+        }:
+            obj_text = parsed_request.task_actions.normalized_text[
+                slice(*action.object_span.normalized)
+            ]
+            head_obj = re.split(r"[,.;!?]|\band\b", obj_text, maxsplit=1)[0].strip()
+            if (
+                _TEST_STRATEGY_OBJECT_RE.search(head_obj)
+                or _NON_IMPL_REVIEW_OUTPUT_OBJECT_RE.search(head_obj)
+            ):
+                continue
+        return True
+    return _has_positive_zh_implementation_action(text)
+
+
+def _semantic_duplicate_retry_side_effect_zh(text: str) -> bool:
+    """Chinese mirror of _semantic_duplicate_retry_side_effect without domain nouns."""
+
+    if re.search(r"(?:重复|重试|重放|投递|幂等)[^，。；！？.;!?]{0,16}(?:保持)?不变", text):
+        return False
+    return bool(
+        re.search(
+            r"重复[^，。；！？.;!?]{0,12}(?:重试|重放|回调|投递)|"
+            r"(?:重试|重放|回调|投递)[^，。；！？.;!?]{0,12}重复",
+            text,
+        )
+    )
+
+
+def _backend_family_anti(value: str, effect_value: str) -> bool:
+    """Shared anti-trigger predicate for automatic backend implementation ownership."""
+
+    return (
+        bool(re.search(r"\bfrontend\s+only\b", value))
+        or "source only" in value
+        or "source inspection" in value
+        or bool(
+            re.search(
+                r"\b(?:backend|service|worker)\b[^.;!?]{0,100}"
+                r"\bbehavior\b[^.;!?]{0,40}\bunchanged\b",
+                effect_value,
+            )
+        )
+        or "retry idempotency" in value
+        or bool(
+            re.search(
+                r"\bpure\s+backend\b[^.;!?]{0,80}\bregression\s+test\b",
+                value,
+            )
+        )
+    )
 
 
 def _task_action_matches(scope: str) -> tuple[re.Match[str], ...]:
@@ -9253,7 +9813,18 @@ def _classify_professional_families(
             ):
                 projected_statement = candidate
                 projected_changed_scopes.append(candidate)
-        effect_scopes = list(_active_knowledge_scopes(projected_statement))
+        effect_scopes = [
+            scope
+            for scope in _active_knowledge_scopes(projected_statement)
+            if not (
+                "accepted" not in scope
+                and _TEST_STRATEGY_OBJECT_RE.search(scope)
+                and (
+                    (matches := _task_action_matches(scope))
+                    and all(match.group("verb") == "plan" for match in matches)
+                )
+            )
+        ]
         statement_intent = _task_action_intent(projected_statement)
         if effect_scopes and (statement_intent["implementation"] or statement_intent["preparation"]):
             effect_statements.append(" and ".join(effect_scopes))
@@ -9281,8 +9852,14 @@ def _classify_professional_families(
             "without editing anything",
         )
     )
-    review_only = value.startswith("review ") or bool(
-        re.search(r"\bindependent\s+review\b", value)
+    review_intent = _review_request_intent(value)
+    has_positive_impl = _has_positive_non_test_implementation_action(
+        value, parsed
+    )
+    review_only = bool(
+        review_intent["requested"]
+        and review_intent["target"] != "none"
+        and not has_positive_impl
     )
     results: list[dict[str, Any]] = []
 
@@ -9338,25 +9915,7 @@ def _classify_professional_families(
     add(
         "backend",
         backend_subject,
-        anti=(
-            bool(re.search(r"\bfrontend\s+only\b", value))
-            or "source only" in value
-            or "source inspection" in value
-            or bool(
-                re.search(
-                    r"\b(?:backend|service|worker)\b[^.;!?]{0,100}"
-                    r"\bbehavior\b[^.;!?]{0,40}\bunchanged\b",
-                    effect_value,
-                )
-            )
-            or "retry idempotency" in value
-            or bool(
-                re.search(
-                    r"\bpure\s+backend\b[^.;!?]{0,80}\bregression\s+test\b",
-                    value,
-                )
-            )
-        ),
+        anti=_backend_family_anti(value, effect_value),
         evidence=("backend-surface",),
     )
     frontend_subject = any(
@@ -9603,6 +10162,63 @@ def _classify_professional_families(
     testing_subject = any(item.role == "test-object"
                           and item.parent_action_id in changed_action_ids
                           for item in parsed.task_actions.objects)
+    cleaned_run_value = _strip_negated_test_clauses(value)
+    has_run_only_boundary = bool(
+        re.search(
+            r"\b(?:only|just|without\s+(?:changing|editing|modifying|implementing|reviewing)|"
+            r"(?:do\s+not|don't|dont)\s+(?:edit|modify|change|implement|review)|"
+            r"no\s+(?:code\s+)?(?:edits?|changes?|review))\b",
+            value,
+        )
+    )
+    has_explicit_test_run_cmd = bool(
+        re.search(
+            r"\b(?:run|execute|re-?run|rerun)\s+(?:only\s+)?(?:(?:the|our|my|this|these|all)\s+)?"
+            r"(?:existing|current)\s+(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suites?|checks?)\b",
+            cleaned_run_value,
+        )
+    ) or bool(
+        re.search(
+            r"(?:运行|执行|重跑|跑(?:一下|一遍)?)\s*(?:tests?/[^\s，。；！？,.;!?]+|test_[a-z0-9_.-]+\.[a-z0-9]+|[a-z0-9_.-]+_(?:test|spec)\.[a-z0-9]+)",
+            cleaned_run_value,
+        )
+    ) or (
+        has_run_only_boundary
+        and bool(
+            re.search(
+                r"\b(?:(?:only|just)\s+)?(?:run|execute|re-?run|rerun)\s+(?:only\s+)?"
+                r"(?:(?:(?:the|our|my|this|these|all)\s+)?(?:[a-z0-9_./-]+\s+){0,4}(?:tests?|test\s+suites?|checks?)\b"
+                r"|[^\s,.;!?]*(?:tests?/[^\s,.;!?]+|test_[a-z0-9_.-]+\.[a-z0-9]+|[a-z0-9_.-]+_(?:test|spec)\.[a-z0-9]+))",
+                cleaned_run_value,
+            )
+        )
+    )
+    existing_tests_run_only = (
+        not action
+        and not action_intent["analysis"]
+        and not action_intent["preparation"]
+        and not review_only
+        and not documentation_only
+        and has_explicit_test_run_cmd
+        and not bool(
+            re.search(
+                r"\b(?:fix|implement|refactor|modify|edit|add|write|create)\b"
+                r"(?![^.;!?]{0,40}\b(?:not|no|without)\b)",
+                cleaned_run_value,
+            )
+        )
+    )
+    if existing_tests_run_only and "already fresh and complete" not in value:
+        results.append(
+            {
+                "routing_family": "test-validation",
+                "match_evidence": [
+                    "behavior-proof-surface",
+                    "effect-changed",
+                    "explicit-implementation-action",
+                ],
+            }
+        )
     add(
         "test-validation",
         testing_subject
@@ -9612,10 +10228,7 @@ def _classify_professional_families(
         ),
         anti=(
             "already fresh and complete" in value
-            or (
-                bool(results)
-                and _test_actions_support_production_change(parsed.task_actions)
-            )
+            or _test_actions_support_production_change(parsed.task_actions)
         ),
         evidence=("behavior-proof-surface",),
     )
@@ -9714,6 +10327,51 @@ def _technology_stack_commitment_risk(text: str) -> bool:
         )
     )
     return technology and commitment
+
+
+def _high_risk_critical_path_brief_review(text: str) -> bool:
+    """Return one explicit high-risk critical-path Engineering Brief review."""
+
+    has_brief = (
+        "engineering brief" in text
+        or "工程简报" in text
+        or (
+            "brief" in text
+            and any(
+                marker in text
+                for marker in ("high-risk", "high risk", "高风险", "critical path", "critical-path", "关键路径")
+            )
+        )
+    )
+    if not has_brief:
+        return False
+    if any(marker in text for marker in ("ordinary ", "普通", "常规")) and not any(
+        marker in text for marker in ("high-risk", "high risk", "高风险", "critical path", "critical-path", "关键路径")
+    ):
+        return False
+    high_risk_anchor = any(
+        marker in text
+        for marker in ("high-risk", "high risk", "高风险", "critical path", "critical-path", "关键路径")
+    )
+    depth_or_boundary = any(
+        marker in text
+        for marker in (
+            "critical path",
+            "critical-path",
+            "关键路径",
+            "architecture boundary",
+            "架构边界",
+            "核心架构",
+            "multiple downstream",
+            "多个下游",
+            "deeper design",
+            "深度设计",
+            "material risk",
+            "rollback",
+            "irreversible",
+        )
+    )
+    return high_risk_anchor and depth_or_boundary
 
 
 def _major_module_boundary_review(text: str) -> bool:
@@ -10067,6 +10725,26 @@ def _active_knowledge_scopes(text: str) -> tuple[str, ...]:
                 suffix = _normalize_effect_scope(clause[match.end():])
                 if _scope_is_unchanged(suffix):
                     clause = clause[:match.start()]
+            # When a sentence starts with "without <exclusion>, <positive imperative>",
+            # split off the positive tail after the comma so "Without adding an
+            # independent test, fix the backend bug" preserves the active task scope
+            # while mid-sentence "Analyze X without changing A, change B" stays intact.
+            if (
+                qualifier == "without"
+                and statement.lstrip().startswith("without ")
+                and "," in clause
+            ):
+                head_part, tail_part = clause.split(",", 1)
+                tail_norm = _normalize_effect_scope(tail_part)
+                if (
+                    tail_norm
+                    and _task_action_intent(tail_norm)["implementation"]
+                    and not _scope_is_unchanged(tail_norm)
+                ):
+                    for _scope_id, scope in _bounded_effect_scopes(tail_norm):
+                        if not _scope_is_unchanged(scope):
+                            active.append(scope)
+                    clause = head_part
             value = _normalize_effect_scope(clause)
             if qualifier == "without":
                 value = "without " + value
@@ -10386,7 +11064,15 @@ def _implementation_owner_layer3(
         if "powershell" in text:
             selected.append("powershell-professional-usage")
     elif family == "test-validation":
-        if "regression" in text:
+        run_only_existing_tests = bool(
+            re.search(
+                r"(?:\b(?:run|execute|re-?run|rerun)\s+(?:only\s+)?(?:(?:the|our|my|this|these|all)\s+)?"
+                r"(?:existing|current)\s+(?:[a-z0-9_-]+\s+){0,4}(?:tests?|test\s+suites?|checks?)\b"
+                r"|(?:(?:只|仅)\s*(?:运行|执行|跑|重跑)|(?:重跑|跑|重新运行|重新执行|运行|执行)(?:一下)?)\s*(?:已有|现有|当前))",
+                text,
+            )
+        )
+        if "regression" in text and not run_only_existing_tests:
             selected.append("regression-testing")
         if any(
             signal in text
@@ -10935,17 +11621,20 @@ def _review_stage_evidence(
     value: str,
     *,
     has_material_risk: bool,
+    has_implementation_action: bool = False,
 ) -> list[str]:
     """Return explicit review-stage evidence for the T2C closed surfaces."""
 
-    if "review the actual diff" in value:
+    intent = _review_request_intent(value)
+    if not intent["requested"] or has_implementation_action:
+        return []
+    if intent["target"] == "diff":
         return ["actual-diff-review"]
-    if value.startswith(("audit ", "review ")) and any(
-        signal in value for signal in ("snapshot", "fixed commit", "current code")
-    ):
+    if intent["target"] == "snapshot":
         return ["bounded-snapshot-audit"]
-    if value.startswith("review ") and (
-        "regression test" in value or has_material_risk
+    if (
+        intent["target"] == "none"
+        and ("regression test" in value or has_material_risk)
     ):
         return [
             "review-regression-tests"
@@ -14495,69 +15184,220 @@ def _route_impl(
     """Run one complete deterministic route and validate its Core projection."""
 
     validated_main = _validated_main_execution_copy(main_execution)
+    review_intent = _review_request_intent(prompt)
     # User-requested artifact review selects expertise without a digest protocol.
     artifact_review_request = (
         "explicit-artifact-review"
-        if re.search(r"\breview\b", prompt, re.I)
-        and re.search(r"\b(?:engineering brief|architecture|design|plan)\b", prompt, re.I)
-        and not re.search(r"\b(?:do not|without|no)\s+(?:independent\s+)?review\b", prompt, re.I)
+        if review_intent["requested"]
+        and (
+            review_intent["target"] == "engineering-artifact"
+            or bool(
+                re.search(
+                    r"\b(?:engineering brief|architecture|design|plan)\b|工程简报|设计评审|架构边界",
+                    prompt,
+                    re.I,
+                )
+            )
+        )
         else None
     )
     winner_trace: list[dict[str, Any]] = []
-    canonical_domain_data = load_yaml_file(DOMAIN_REGISTRY)
-    canonical_foundation_data = load_yaml_file(FOUNDATION_REGISTRY)
-    canonical_professional_data = load_yaml_file(PROFESSIONAL_REGISTRY)
-    registry_data = (
-        canonical_domain_data
-        if domain_registry is None
-        else domain_registry
+    use_canonical_cache = (
+        load_yaml_file is _CANONICAL_LOAD_YAML_FILE
+        and layer3_selector_authority is _CANONICAL_LAYER3_SELECTOR_AUTHORITY
+        and professional_automatic_routing_authority
+        is _CANONICAL_PROFESSIONAL_AUTOMATIC_ROUTING_AUTHORITY
+        and domain_modifier_routing_authority
+        is _CANONICAL_DOMAIN_MODIFIER_ROUTING_AUTHORITY
+        and professional_routing_authority
+        is _CANONICAL_PROFESSIONAL_ROUTING_AUTHORITY
     )
-    professional_data = (
-        canonical_professional_data
-        if professional_registry is None
-        else professional_registry
-    )
-    try:
-        foundation_matcher_projections = (
-            foundation_runtime_matcher_authority(
-                canonical_foundation_data,
-                context="Canonical Foundation runtime matcher authority",
+    canonical_bundle: dict[str, Any] | None = None
+    canonical_cache_key: tuple[bytes, bytes, bytes] | None = None
+    if use_canonical_cache:
+        try:
+            canonical_cache_key = (
+                DOMAIN_REGISTRY.read_bytes(),
+                FOUNDATION_REGISTRY.read_bytes(),
+                PROFESSIONAL_REGISTRY.read_bytes(),
             )
-        )
-        admission_authority = oracle_admission_authority(
-            foundation_registry=canonical_foundation_data,
-            professional_registry=canonical_professional_data,
-        )
-        injected_professional_authority = (
-            _professional_automatic_decision_authority(
-                professional_data,
-                context="Injected Professional routing authority",
+        except OSError:
+            canonical_cache_key = None
+        if canonical_cache_key is not None:
+            canonical_bundle = _CANONICAL_ROUTE_AUTHORITY_CACHE.get(
+                canonical_cache_key
             )
+    if canonical_bundle is not None:
+        canonical_domain_data = canonical_bundle["canonical_domain_data"]
+        canonical_foundation_data = canonical_bundle["canonical_foundation_data"]
+        canonical_professional_data = canonical_bundle["canonical_professional_data"]
+        admission_authority = canonical_bundle["admission_authority"]
+        canonical_professional_authority = canonical_bundle[
+            "canonical_professional_authority"
+        ]
+        canonical_domain_authority = canonical_bundle[
+            "canonical_domain_authority"
+        ]
+        domain_specs = canonical_bundle["domain_specs"]
+        professional_authority = canonical_bundle["professional_authority"]
+        domain_authority = canonical_bundle["domain_authority"]
+        professional_route_authority = canonical_bundle[
+            "professional_route_authority"
+        ]
+        known_foundation_layer3 = canonical_bundle["known_foundation_layer3"]
+        try:
+            if (
+                foundation_runtime_matcher_authority
+                is _canonical_foundation_runtime_matcher_authority
+            ):
+                foundation_matcher_projections = canonical_bundle[
+                    "foundation_matcher_projections"
+                ]
+            else:
+                foundation_matcher_projections = (
+                    foundation_runtime_matcher_authority(
+                        canonical_foundation_data,
+                        context="Canonical Foundation runtime matcher authority",
+                    )
+                )
+            if professional_registry is None:
+                injected_professional_authority = (
+                    canonical_professional_authority
+                )
+            else:
+                injected_professional_authority = (
+                    _professional_automatic_decision_authority(
+                        professional_registry,
+                        context="Injected Professional routing authority",
+                    )
+                )
+            if domain_registry is None and professional_registry is None:
+                injected_domain_authority = canonical_domain_authority
+            else:
+                injected_domain_authority = _domain_modifier_decision_authority(
+                    canonical_domain_data
+                    if domain_registry is None
+                    else domain_registry,
+                    canonical_professional_data
+                    if professional_registry is None
+                    else professional_registry,
+                    domain_context="Injected Domain modifier routing authority",
+                    professional_context=(
+                        "Injected Professional modifier routing authority"
+                    ),
+                )
+        except ValidationProblem as exc:
+            raise RoutingIntegrityError(str(exc)) from exc
+    else:
+        canonical_domain_data = load_yaml_file(DOMAIN_REGISTRY)
+        canonical_foundation_data = load_yaml_file(FOUNDATION_REGISTRY)
+        canonical_professional_data = load_yaml_file(PROFESSIONAL_REGISTRY)
+        registry_data = (
+            canonical_domain_data
+            if domain_registry is None
+            else domain_registry
         )
-        canonical_professional_authority = (
-            _professional_automatic_decision_authority(
+        professional_data = (
+            canonical_professional_data
+            if professional_registry is None
+            else professional_registry
+        )
+        try:
+            foundation_matcher_projections = (
+                foundation_runtime_matcher_authority(
+                    canonical_foundation_data,
+                    context="Canonical Foundation runtime matcher authority",
+                )
+            )
+            admission_authority = oracle_admission_authority(
+                foundation_registry=canonical_foundation_data,
+                professional_registry=canonical_professional_data,
+            )
+            canonical_professional_authority = (
+                _professional_automatic_decision_authority(
+                    canonical_professional_data,
+                    context="Canonical Professional routing authority",
+                )
+            )
+            injected_professional_authority = (
+                canonical_professional_authority
+                if professional_registry is None
+                else _professional_automatic_decision_authority(
+                    professional_data,
+                    context="Injected Professional routing authority",
+                )
+            )
+            canonical_domain_authority = _domain_modifier_decision_authority(
+                canonical_domain_data,
                 canonical_professional_data,
-                context="Canonical Professional routing authority",
+                domain_context="Canonical Domain modifier routing authority",
+                professional_context=(
+                    "Canonical Professional modifier routing authority"
+                ),
             )
+            injected_domain_authority = (
+                canonical_domain_authority
+                if domain_registry is None and professional_registry is None
+                else _domain_modifier_decision_authority(
+                    registry_data,
+                    professional_data,
+                    domain_context="Injected Domain modifier routing authority",
+                    professional_context=(
+                        "Injected Professional modifier routing authority"
+                    ),
+                )
+            )
+        except ValidationProblem as exc:
+            raise RoutingIntegrityError(str(exc)) from exc
+        domain_specs = domain_route_specs(canonical_domain_data)
+        professional_authority = professional_automatic_routing_authority(
+            canonical_professional_data,
+            context="Canonical Professional routing authority",
         )
-        injected_domain_authority = _domain_modifier_decision_authority(
-            registry_data,
-            professional_data,
-            domain_context="Injected Domain modifier routing authority",
-            professional_context=(
-                "Injected Professional modifier routing authority"
-            ),
-        )
-        canonical_domain_authority = _domain_modifier_decision_authority(
+        domain_authority = domain_modifier_routing_authority(
             canonical_domain_data,
             canonical_professional_data,
             domain_context="Canonical Domain modifier routing authority",
-            professional_context=(
-                "Canonical Professional modifier routing authority"
-            ),
+            professional_context="Canonical Professional modifier routing authority",
         )
-    except ValidationProblem as exc:
-        raise RoutingIntegrityError(str(exc)) from exc
+        professional_route_authority = professional_routing_authority()
+        if not isinstance(canonical_professional_data, dict):
+            raise RoutingIntegrityError(
+                "Canonical Professional routing authority source must be a mapping"
+            )
+        professional_entries = canonical_professional_data.get(
+            "professional_skills"
+        )
+        if not isinstance(professional_entries, list):
+            raise RoutingIntegrityError(
+                "Canonical Professional routing authority lacks professional_skills"
+            )
+        known_foundation_layer3 = {
+            name
+            for entry in professional_entries
+            if isinstance(entry, dict)
+            for name in entry.get("layer3_candidates", [])
+            if isinstance(name, str) and name
+        }
+        if (
+            canonical_cache_key is not None
+            and foundation_runtime_matcher_authority
+            is _canonical_foundation_runtime_matcher_authority
+        ):
+            _CANONICAL_ROUTE_AUTHORITY_CACHE[canonical_cache_key] = {
+                "canonical_domain_data": canonical_domain_data,
+                "canonical_foundation_data": canonical_foundation_data,
+                "canonical_professional_data": canonical_professional_data,
+                "foundation_matcher_projections": foundation_matcher_projections,
+                "admission_authority": admission_authority,
+                "canonical_professional_authority": canonical_professional_authority,
+                "canonical_domain_authority": canonical_domain_authority,
+                "domain_specs": domain_specs,
+                "professional_authority": professional_authority,
+                "domain_authority": domain_authority,
+                "professional_route_authority": professional_route_authority,
+                "known_foundation_layer3": known_foundation_layer3,
+            }
     if (
         injected_professional_authority
         != canonical_professional_authority
@@ -14571,39 +15411,10 @@ def _route_impl(
             "Domain modifier authority differs from current canonical "
             "registry projection"
         )
-    domain_specs = domain_route_specs(canonical_domain_data)
-    professional_authority = professional_automatic_routing_authority(
-        canonical_professional_data,
-        context="Canonical Professional routing authority",
-    )
-    domain_authority = domain_modifier_routing_authority(
-        canonical_domain_data,
-        canonical_professional_data,
-        domain_context="Canonical Domain modifier routing authority",
-        professional_context="Canonical Professional modifier routing authority",
-    )
     owners_by_family = professional_authority["owners_by_family"]
     implementation_policy = professional_authority["policy"][
         "implementation_owner"
     ]
-    if not isinstance(canonical_professional_data, dict):
-        raise RoutingIntegrityError(
-            "Canonical Professional routing authority source must be a mapping"
-        )
-    professional_entries = canonical_professional_data.get(
-        "professional_skills"
-    )
-    if not isinstance(professional_entries, list):
-        raise RoutingIntegrityError(
-            "Canonical Professional routing authority lacks professional_skills"
-        )
-    known_foundation_layer3 = {
-        name
-        for entry in professional_entries
-        if isinstance(entry, dict)
-        for name in entry.get("layer3_candidates", [])
-        if isinstance(name, str) and name
-    }
     text = _normalize_route_prompt(prompt)
     parsed = _parse_normalized_task_request(text)
     routing_boundary_facts = _routing_boundary_fact_snapshots(
@@ -14646,10 +15457,7 @@ def _route_impl(
     )
     audit_review_task = (
         audit_integrity_subject
-        and (
-            text.startswith("review ")
-            or "review the actual diff" in text
-        )
+        and review_intent["requested"]
     )
     audit_analysis_conflict = (
         action_intent["implementation"]
@@ -14699,6 +15507,7 @@ def _route_impl(
     generated_authority_state = _generated_authority_state(text)
     technology_stack_risk = _technology_stack_commitment_risk(text)
     major_module_review = _major_module_boundary_review(text)
+    high_risk_brief_review = _high_risk_critical_path_brief_review(text)
     dependency_package_risk = _dependency_package_risk(text)
     client_context = _task_local_context(text)
     target_domains = _installed_target_domains(client_context)
@@ -14790,9 +15599,15 @@ def _route_impl(
             review_skill=skill,
             evidence_ids=tuple(evidence),
         )
+    has_positive_impl = _has_positive_non_test_implementation_action(
+        text, parsed
+    )
+    if has_positive_impl:
+        artifact_review_request = None
     review_stage_evidence = _review_stage_evidence(
         text,
         has_material_risk=bool(material_review_risks),
+        has_implementation_action=has_positive_impl,
     )
     if preparation_evidence or review_stage_evidence:
         raw_cohort_candidates.extend(material_review_risks)
@@ -14927,6 +15742,186 @@ def _route_impl(
                 ],
             }
         )
+    review_only_intent = bool(
+        review_intent["requested"]
+        and review_intent["target"] != "none"
+        and not has_positive_impl
+    )
+    test_strategy_only = _explicit_test_strategy_analysis_intent(
+        text, review_requested=review_only_intent
+    )
+    if (
+        test_strategy_only
+        and classified_families
+        and all(
+            item.get("routing_family") == "test-validation"
+            for item in classified_families
+        )
+    ):
+        classified_families = []
+    if (
+        not classified_families
+        and action_intent["implementation"]
+        and not action_intent["implementation_ambiguous"]
+        and not action_intent["preparation"]
+        and not review_only_intent
+        and not test_strategy_only
+        and not _backend_family_anti(text, text)
+        and _semantic_duplicate_retry_side_effect(text)
+        and not any(
+            signal in text
+            for signal in (
+                "browser frontend",
+                "frontend component",
+                "installed app",
+                "installed client",
+                "external integration",
+                "payment provider callback",
+            )
+        )
+    ):
+        classified_families.append(
+            {
+                "routing_family": "backend",
+                "match_evidence": [
+                    "backend-surface",
+                    "explicit-implementation-action",
+                    "repeated-side-effect-retry-fix",
+                ],
+            }
+        )
+    if (
+        not classified_families
+        and not review_only_intent
+        and not action_intent["analysis"]
+        and not action_intent["preparation"]
+    ):
+        zh_pos = _strip_negated_test_clauses(text)
+        zh_impl_verb = _has_positive_zh_implementation_action(text)
+        zh_hosted_extension = bool(
+            re.search(
+                r"(?:浏览器扩展|浏览器插件|(?:chrome|firefox|ide|vscode)\s*(?:扩展|插件)|小程序|"
+                r"\b(?:browser|chrome|firefox|ide|vscode)\s+extension\b|\bmini[- ]program\b)",
+                text,
+            )
+            and re.search(
+                r"(?:后台生命周期|后台存活|后台恢复|后台休眠|后台唤醒|后台进程|后台\s*worker|worker\s*重启|"
+                r"消息通道|消息重连|休眠唤醒|状态恢复|"
+                r"宿主权限|宿主\s*api|权限回收|激活|卸载|"
+                r"\b(?:background|service\s+worker|mv3|manifest|host\s+permission|host\s+api|activation|revocation|uninstall)\b)",
+                text,
+            )
+            and not re.search(r"(?:不涉及|不包含|无关)(?:浏览器)?扩展", text)
+        )
+        zh_frontend_surface = bool(
+            re.search(
+                r"(?:前端|web\s*前端|web\s*页面|\bpwa\b|页面组件|页面文案|浏览器页面)",
+                text,
+            )
+        ) and not zh_hosted_extension
+        zh_backend_surface = bool(
+            re.search(r"(?:后端|服务端|服务器|服务实现|\bworker\b|\bdaemon\b)", text)
+        ) or _semantic_duplicate_retry_side_effect_zh(text)
+        zh_test_strategy_only = _explicit_test_strategy_analysis_intent(
+            text, review_requested=review_intent["requested"]
+        )
+        zh_has_noedit_or_only = bool(
+            re.search(
+                r"(?:只|仅|不要(?:修改|改|编辑|实现|审查|评审)|不改(?:代码|实现|文件)|无需修改|不审查|不评审)",
+                text,
+            )
+        )
+        zh_run_only_existing_tests = bool(
+            re.search(
+                r"(?:(?:只|仅)\s*(?:运行|执行|跑|重跑)|(?:重跑|跑|重新运行|重新执行|运行|执行)(?:一下)?)"
+                r"\s*(?:已有|现有|当前)(?:的)?[^，。；！？.;!?]{0,18}(?:测试|单测|回归|测试用例|套件)",
+                zh_pos,
+            )
+            or (
+                zh_has_noedit_or_only
+                and re.search(
+                    r"(?:(?:只|仅)\s*)?(?:运行|执行|跑|重跑)(?:一下)?"
+                    r"\s*(?:[^\s，。；！？;!?]*(?:tests?/[^\s，。；！？;!?]+|test_[a-z0-9_.-]+\.[a-z0-9]+)"
+                    r"|[^，。；！？.;!?]{0,18}(?:测试(?!策略|覆盖|充分|新鲜)|单测|回归测试|测试用例|测试套件))",
+                    zh_pos,
+                )
+            )
+        ) and not zh_impl_verb and not zh_test_strategy_only
+        zh_write_standalone_tests = bool(
+            re.search(
+                r"(?:补写|编写|新增|添加|补充|补(?:一个|一项|上|些)?|写(?:一下|上|一些)?)"
+                r"\s*(?:新的?|独立(?:的)?|单独(?:的)?)?[^，。；！？.;!?]{0,14}"
+                r"(?:测试(?!策略)|单测|回归测试|单元测试|集成测试|契约测试|端到端测试|测试用例|测试套件)",
+                zh_pos,
+            )
+        ) and not zh_impl_verb and not zh_test_strategy_only
+        zh_standalone_test = zh_run_only_existing_tests or zh_write_standalone_tests or (
+            bool(
+                re.search(
+                    r"(?:独立|单独|仅|只)\s*(?:编写|补写|新增|添加|补充|运行|执行|跑|重跑|写|做)[^，。；！？.;!?]{0,10}"
+                    r"(?:回归测试|单元测试|集成测试|测试(?!策略|覆盖|充分|新鲜|评估|评审|审查)|单测|验证(?!策略|覆盖|充分|新鲜|证据|证明|评估|评审|审查))",
+                    zh_pos,
+                )
+            )
+            and not zh_impl_verb
+            and not zh_test_strategy_only
+        )
+        zh_subordinate_proof = bool(
+            re.search(
+                r"(?:补充|添加|增加|加上|附带|顺便补|写上|补写|附上|配套(?:的)?)[^，。；！？.;!?]{0,10}(?:回归测试|单元测试|测试)",
+                text,
+            )
+        ) and not zh_standalone_test
+        if zh_standalone_test and not (
+            zh_impl_verb and (zh_backend_surface or zh_hosted_extension or zh_frontend_surface)
+        ):
+            classified_families.append(
+                {
+                    "routing_family": "test-validation",
+                    "match_evidence": [
+                        "behavior-proof-surface",
+                        "effect-changed",
+                        "explicit-implementation-action",
+                    ],
+                }
+            )
+        elif zh_impl_verb and zh_hosted_extension:
+            classified_families.append(
+                {
+                    "routing_family": "installed-client",
+                    "match_evidence": [
+                        "effect-changed",
+                        "explicit-implementation-action",
+                        "installed-application-surface",
+                    ],
+                }
+            )
+        elif zh_impl_verb and zh_frontend_surface:
+            classified_families.append(
+                {
+                    "routing_family": "frontend",
+                    "match_evidence": [
+                        "browser-ui-surface",
+                        "effect-changed",
+                        "explicit-implementation-action",
+                    ],
+                }
+            )
+        elif (
+            zh_impl_verb
+            and zh_backend_surface
+            and not _backend_family_anti(text, text)
+            and (zh_subordinate_proof or not zh_standalone_test)
+        ):
+            classified_families.append(
+                {
+                    "routing_family": "backend",
+                    "match_evidence": [
+                        "backend-surface",
+                        "explicit-implementation-action",
+                    ],
+                }
+            )
     if (
         "multiple dependent tasks" in text
         and len(classified_families) < 2
@@ -15978,7 +16973,11 @@ def _route_impl(
     contradicted_repair = all(
         signal in text for signal in ("repair repeats", "contradicted", "evidence")
     )
-    if "review the actual diff" in text and (failed_twice or contradicted_repair):
+    if (
+        review_only_intent
+        and review_intent["target"] == "diff"
+        and (failed_twice or contradicted_repair)
+    ):
         add_foundation_selector(
             selector_review_repeat_failure,
             "direct",
@@ -15986,7 +16985,7 @@ def _route_impl(
             stage="review",
             precedence_class="review-risk",
         )
-    if "review the actual diff" in text:
+    if review_only_intent and review_intent["target"] == "diff":
         refactoring_state = structure_states["refactoring"]
         placement_state = structure_states["owner-placement"]
         minimality_state = structure_states["minimality"]
@@ -16139,6 +17138,45 @@ def _route_impl(
             and "unchanged" in text
             and structure_states["pattern"] != EFFECT_CHANGED
         )
+        or (
+            (
+                action_intent["implementation"]
+                or bool(
+                    re.search(
+                        r"(?:更新|修改|补充|编写|完善|重写|写)[^，。；！？.;!?]{0,24}(?:docs/[a-z0-9_./-]+\.(?:md|rst|txt)|文档|说明文档|指南|手册)",
+                        text,
+                    )
+                )
+            )
+            and not classified_families
+            and not review_only_intent
+            and (
+                any(
+                    _contains_signal(text, signal)
+                    for signal in (
+                        "readme",
+                        "api docs",
+                        "api usage guide",
+                        "usage guide",
+                        "runbook",
+                        "changelog",
+                    )
+                )
+                or bool(re.search(r"(?<![a-z0-9_./-])docs/[a-z0-9_./-]+\.(?:md|rst|txt)(?![a-z0-9_/-])", text))
+            )
+            and not any(
+                signal in text
+                for signal in (
+                    "scanner report",
+                    "security verdict",
+                    "runtime behavior change",
+                )
+            )
+        )
+    )
+    documentation_review = (
+        review_only_intent
+        and review_intent["target"] == "documentation"
     )
     guidance_role = _project_guidance_role(text)
     if guidance_role:
@@ -16150,17 +17188,25 @@ def _route_impl(
             precedence_class="non-runtime-change",
             match_evidence=["project-guidance-deliverable"],
         )
-    elif documentation_change:
+    elif documentation_review or (
+        documentation_change and not review_only_intent
+    ):
         add_candidate(
             "direct",
-            "task-agent",
+            "review-agent" if documentation_review else "task-agent",
             "change-documentation-gate",
             authority_documentation_foundations,
             "change-documentation-gate",
             rule_id="documentation-only-change",
-            stage="documentation",
-            precedence_class="non-runtime-change",
-            match_evidence=["documentation-change", "runtime-behavior-unchanged"],
+            stage="review" if documentation_review else "documentation",
+            precedence_class=(
+                "review-risk" if documentation_review else "non-runtime-change"
+            ),
+            match_evidence=(
+                ["documentation-accuracy-review"]
+                if documentation_review
+                else ["documentation-change", "runtime-behavior-unchanged"]
+            ),
         )
     if structure_states["refactoring"] == EFFECT_CHANGED:
         if _fixed_refactoring_destination(text):
@@ -16221,6 +17267,25 @@ def _route_impl(
             stage="review",
             precedence_class="high-risk-analysis",
             match_evidence=list(selector_module_boundary.evidence_ids),
+        )
+    elif (
+        artifact_review_request is not None
+        and high_risk_brief_review
+        and not technology_stack_risk
+    ):
+        add_candidate(
+            "direct",
+            "review-agent",
+            "high-risk-design-review",
+            [],
+            "high-risk-design-review",
+            rule_id="high-risk-brief-review",
+            stage="review",
+            precedence_class="high-risk-analysis",
+            match_evidence=[
+                "high-risk-engineering-brief",
+                "critical-path-or-boundary",
+            ],
         )
     elif artifact_review_request is None and (
         structure_states["module-boundary"] == EFFECT_CHANGED
@@ -16348,7 +17413,11 @@ def _route_impl(
             precedence_class="task-decomposition",
             match_evidence=["multiple-dependent-tasks"],
         )
-    if any(
+    migration_review = (
+        review_only_intent
+        and review_intent["target"] == "migration"
+    )
+    if migration_review or any(
         signal in text
         for signal in (
             "production apply",
@@ -16358,10 +17427,12 @@ def _route_impl(
     ):
         add_foundation_selector(
             selector_production_release,
-            "analyzed",
-            "analysis-agent",
-            stage="release",
-            precedence_class="production-boundary",
+            "direct" if migration_review else "analyzed",
+            "review-agent" if migration_review else "analysis-agent",
+            stage="review" if migration_review else "release",
+            precedence_class=(
+                "review-risk" if migration_review else "production-boundary"
+            ),
         )
     repository_tooling_change = any(
         signal in text
@@ -16829,6 +17900,8 @@ def _route_impl(
             )
         )
         for statement in analysis_decision_statements
+    ) or _explicit_test_strategy_analysis_intent(
+        text, review_requested=review_intent["requested"]
     )
     if (
         test_strategy_professional_analysis
@@ -16912,6 +17985,7 @@ def _route_impl(
     if not action_intent["implementation"] and any(signal in text for signal in (
         "technical investigation", "technical-investigation", "compare framework options",
         "verify version compatibility", "design a feasibility experiment",
+        "版本是否兼容", "版本兼容", "可行性调研", "技术调研", "调研一下",
     )):
         add_candidate(
             "analyzed", "analysis-agent", "engineering-change-analysis", [],
@@ -16919,7 +17993,43 @@ def _route_impl(
             stage="source-analysis", precedence_class="analysis-mode",
             match_evidence=["external-technical-question"],
         )
-    if any(signal in text for signal in ("diagnose the root cause", "failure diagnosis")):
+    diagnosis_signal = any(
+        signal in text
+        for signal in (
+            "diagnose the root cause",
+            "failure diagnosis",
+            "diagnosis-only",
+            "diagnosis only",
+            "原因诊断",
+            "根因诊断",
+            "排查根因",
+            "故障诊断",
+            "诊断根因",
+            "诊断原因",
+            "只做诊断",
+            "仅诊断",
+        )
+    ) or (
+        not action_intent["implementation"]
+        and not review_intent["requested"]
+        and (
+            bool(
+                re.search(
+                    r"(?:\bdiagnos(?:e|ing)\b"
+                    r"|\b(?:investigat(?:e|ing)|trace|tracing|pinpoint(?:ing)?)\s+(?:the\s+)?(?:root\s+cause|why)\b"
+                    r"|\banaly[sz]e\s+why\b[^.;!?]{0,80}\b(?:fail\w*|deadlock\w*|race\w*|rollback\w*|crash\w*|error\w*|bug\w*|duplicate\w*|contention|corruption|conflict\w*|atomicity|isolation)\b)",
+                    text,
+                )
+            )
+            or bool(
+                re.search(
+                    r"(?:诊断|排查|分析(?:一下)?(?:为什么|为何))(?:[^，。；！？;!?]|\.(?=\w)){0,48}(?:根因|原因|异常|失败|竞态|死锁|冲突|破坏|故障|bug|锁|事务)",
+                    text,
+                )
+            )
+        )
+    )
+    if diagnosis_signal:
         add_candidate(
             "analyzed",
             "analysis-agent",
@@ -16931,8 +18041,14 @@ def _route_impl(
             precedence_class="analysis-mode",
             match_evidence=["root-cause-or-failure-diagnosis"],
         )
-    if "repository source evidence" in text and any(
-        signal in text for signal in ("explain", "question")
+    if (
+        "repository source evidence" in text
+        and any(signal in text for signal in ("explain", "question"))
+    ) or (
+        not action_intent["implementation"]
+        and not review_intent["requested"]
+        and any(signal in text for signal in ("结合源码", "源码分析", "根据源码"))
+        and any(signal in text for signal in ("分析", "解释", "说明", "如何工作"))
     ):
         language_layers = list(dict.fromkeys([*_language_semantic_layers(text), *_professional_mechanism_layers(text)]))
         if language_layers:
@@ -17120,7 +18236,18 @@ def _route_impl(
             stage="contract", precedence_class="public-contract",
             match_evidence=["public-contract-implementation"],
         )
-    elif "public api" in text or "old consumers" in text:
+    elif (
+        "public api" in text
+        or "old consumers" in text
+        or (
+            "old clients" in text
+            and any(w in text for w in ("compatib", "deprecat", "version"))
+            and not re.search(
+                r"\b(?:compatib\w*|old clients?)\b[^.;!?]{0,60}\b(?:is|are|remain|remains|stay|stays)\s+unchanged\b",
+                text,
+            )
+        )
+    ):
         add_candidate(
             "analyzed",
             "analysis-agent",
@@ -17144,7 +18271,12 @@ def _route_impl(
             precedence_class="analysis-artifact",
             match_evidence=["accepted-brief", "data-consistency-recovery"],
         )
-    if "database migration" in text:
+    if (
+        "database migration" in text
+        and not migration_review
+        and not documentation_review
+        and not documentation_change
+    ):
         add_candidate(
             "analyzed",
             "analysis-agent",
@@ -17365,8 +18497,55 @@ def _route_impl(
             stage="reliability",
             precedence_class="runtime-risk",
         )
-    legacy_reliability_signal_match = any(
-        _contains_signal(text, word) for word in ("outage", "slo", "degradation")
+    alert_rule_signal = (
+        any(
+            signal in text
+            for signal in (
+                "alert rule",
+                "alerting rule",
+                "alert delivery",
+                "alert routing",
+                "alert threshold",
+            )
+        )
+        and (action_intent["analysis"] or action_intent["implementation"])
+        and not re.search(
+            r"\b(?:alerts?|alerting|alert rules?)\b[^.;!?]{0,60}\b(?:is|are|remain|remains)\s+unchanged\b",
+            text,
+        )
+        and not any(
+            signal in text
+            for signal in (
+                "no reliability",
+                "no runtime reliability",
+                "logging",
+                "log redaction",
+            )
+        )
+    )
+    legacy_reliability_signal_match = (
+        any(
+            _contains_signal(text, word)
+            for word in ("outage", "slo", "slos", "degradation", "circuit breaker")
+        )
+        or alert_rule_signal
+        or (
+            _contains_signal(text, "observability")
+            and (action_intent["analysis"] or action_intent["implementation"])
+            and not re.search(
+                r"\bobservability\b[^.;!?]{0,60}\b(?:is|are|remain|remains)\s+unchanged\b",
+                text,
+            )
+            and not any(
+                signal in text
+                for signal in (
+                    "no reliability",
+                    "no runtime reliability",
+                    "logging",
+                    "log redaction",
+                )
+            )
+        )
     )
     external_reliability_mechanics = (
         external_reliability_effect == EFFECT_CHANGED
@@ -17376,15 +18555,48 @@ def _route_impl(
         if "external integration" in text
         else legacy_reliability_signal_match
     )
+    reliability_task_impl = (
+        action_intent["implementation"]
+        and not action_intent["analysis"]
+        and not action_intent["preparation"]
+        and not review_only_intent
+        and not classified_families
+    )
     if (
         reliability_signal_match
         and not ("cache stampede" in text and "single-flight" in text)
     ):
+        degradation_unchanged = bool(
+            re.search(
+                r"\b(?:degradation|fallback|circuit break(?:er|ing))\b[^.;!?]{0,80}"
+                r"\b(?:is|are|remain|remains|stay|stays)\s+unchanged\b",
+                text,
+            )
+        )
+        observability_unchanged = bool(
+            re.search(
+                r"\b(?:logs?|metrics?|traces?|dashboards?|alerts?|observability)\b[^.;!?]{0,80}"
+                r"\b(?:is|are|remain|remains|stay|stays)\s+unchanged\b",
+                text,
+            )
+        )
+        if (alert_rule_signal or degradation_unchanged) and not observability_unchanged and (
+            degradation_unchanged
+            or not any(
+                _contains_signal(text, word)
+                for word in ("degradation", "circuit breaker", "bulkhead", "fallback", "outage")
+            )
+        ):
+            reliability_layers = [selector_security_anti_reliability.foundations[1]]
+        elif observability_unchanged and not degradation_unchanged:
+            reliability_layers = [selector_security_anti_reliability.foundations[0]]
+        else:
+            reliability_layers = authority_reliability_foundations
         add_candidate(
-            "analyzed",
-            "analysis-agent",
+            "direct" if reliability_task_impl else "analyzed",
+            "task-agent" if reliability_task_impl else "analysis-agent",
             "reliability-observability-gate",
-            authority_reliability_foundations,
+            reliability_layers,
             "reliability-observability-gate",
             rule_id="reliability-signal-analysis",
             stage="reliability",
@@ -17395,7 +18607,10 @@ def _route_impl(
                 else ["external-integration-reliability-mechanics"]
             ),
         )
-    if "production rollout" in text:
+    if "production rollout" in text and not re.search(
+        r"\bproduction rollout\b[^.;!?]{0,60}\b(?:is|are|remain|remains|stay|stays)\s+unchanged\b",
+        text,
+    ):
         add_candidate(
             "analyzed",
             "analysis-agent",
@@ -17443,7 +18658,7 @@ def _route_impl(
             stage="domain", precedence_class="domain-model",
             match_evidence=["monetary-invariant-analysis"],
         )
-    if "migration documentation" in text:
+    if "migration documentation" in text and not review_only_intent:
         add_candidate(
             "direct",
             "task-agent",
@@ -17455,7 +18670,46 @@ def _route_impl(
             precedence_class="non-runtime-change",
             match_evidence=["migration-documentation"],
         )
-    if "engineering brief and task plan" in text:
+    if (
+        review_only_intent
+        and review_intent["target"] == "architecture"
+    ):
+        add_candidate(
+            "direct",
+            "review-agent",
+            "architecture-impact-reviewer",
+            [],
+            "architecture-impact-reviewer",
+            rule_id="architecture-artifact-review",
+            stage="review",
+            precedence_class="artifact-review",
+            match_evidence=["architecture-artifact-review"],
+        )
+    if (
+        review_only_intent
+        and review_intent["target"] == "quality"
+        and not material_review_risks
+    ):
+        add_candidate(
+            "direct",
+            "review-agent",
+            "quality-test-gate",
+            [],
+            "quality-test-gate",
+            rule_id="quality-proof-coverage-review",
+            stage="review",
+            precedence_class="artifact-review",
+            match_evidence=["quality-proof-coverage-review"],
+        )
+    if (
+        review_only_intent
+        and review_intent["target"] == "engineering-artifact"
+        and not review_intent["stale_or_unverified_artifact"]
+        and "material architecture critical path" not in text
+        and not technology_stack_risk
+        and not major_module_review
+        and not high_risk_brief_review
+    ):
         add_candidate(
             "direct",
             "review-agent",
@@ -17465,7 +18719,11 @@ def _route_impl(
             rule_id="engineering-artifact-review",
             stage="review",
             precedence_class="artifact-review",
-            match_evidence=["engineering-brief", "task-plan"],
+            match_evidence=(
+                ["engineering-brief", "task-plan"]
+                if ("engineering brief" in text and "task plan" in text)
+                else ["engineering-artifact-review"]
+            ),
         )
     if (
         (
@@ -17523,7 +18781,7 @@ def _route_impl(
                 in _ARTIFACT_REVIEW_CANDIDATE_IDS
             ):
                 candidate["artifact_review_request"] = artifact_review_request
-    professional_authority = professional_routing_authority()
+    professional_authority = professional_route_authority
     layer3_authority_by_primary = professional_authority[
         "layer3_candidates_by_primary"
     ]

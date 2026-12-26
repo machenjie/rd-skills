@@ -26,4 +26,3 @@ Decide whether each behavior or structure is necessary. Compare delete or omit, 
 - Route dependency governance to `package-dependency-management`.
 - Route behavior-preserving movement to `refactoring` after the destination is fixed.
 - Route public compatibility to the API owner, clarity to `code-clarity-maintainability`, runtime cost to `language-performance-safety`, and cleanup lifecycle to `cleanup-deletion-governance`.
-

@@ -26,4 +26,3 @@ Implement application-level sequencing within one use case through authorization
 ## Stop Conditions
 
 - Escalate when authorization order, commit ownership, cross-boundary consistency, unknown effect outcome, retry identity, partial completion, or irreversible provider state lacks an accountable recovery decision.
-

@@ -19,4 +19,3 @@ Define owned error translation/outcome and diagnostic event/correlation/redactio
 ## Stop Conditions
 
 - Escalate ambiguous ownership, broken correlation, unclear sensitive-data policy, possible secret/tenant leak, unbounded volume, or unreconstructable outcome.
-

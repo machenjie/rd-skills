@@ -1,6 +1,6 @@
 ---
 name: ai-code-review-refactor
-description: "Use the `review-agent` role for diff-review or a bounded snapshot-audit. Find defects, binding rule violations and proven redundancy. Skip module explanation, unbounded scope, and code implemented by the reviewer."
+description: "Use `review-agent` for PR/diff review or bounded snapshot-audit (no diff required). Find defects, binding violations, or proven redundancy. Skip explain-only, unclear/unbounded scope, or self-review."
 ---
 
 # ai-code-review-refactor
@@ -67,8 +67,8 @@ Support `review-agent` in independently reviewing a current diff or bounded code
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
 | [ai review pattern catalog](references/ai-review-pattern-catalog.md) | benchmark-pattern | Findings need pattern-calibrated examples for recurring AI failure modes | The issue is already concrete and no calibration examples are needed | review-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | A bounded review needs a compact checklist before approval | Pattern examples or exhaustive gates are required | review-agent | checklist-result, residual-risk |
+| [checklist](references/checklist.md) | decision-checklist | A bounded diff-review needs a compact checklist before approval | The review is a snapshot-audit, or pattern examples or exhaustive gates are required | review-agent | checklist-result, residual-risk |
 | [index](references/index.md) | index | competing ai code review refactor references require dependency, conflict, or output-fragment selection | the ai code review refactor root or a task-named reference already resolves selection | review-agent | reference-selection |
-| [review output and gates](references/review-output-and-gates.md) | targeted | review needs exhaustive schema, quality gates, handoff routing, or repair/re-review semantics | A compact severity finding list is sufficient | review-agent | gate-decision, residual-risk |
+| [review output and gates](references/review-output-and-gates.md) | targeted | diff-review needs exhaustive schema, quality gates, handoff routing, or repair/re-review semantics | The review is a snapshot-audit or a compact severity finding list is sufficient | review-agent | gate-decision, residual-risk |
 | [solution optimality](references/solution-optimality.md) | targeted | An AI-generated diff introduces a material algorithm, data-structure, concurrency, cache, abstraction, or measurable resource-use choice | The issue is already a concrete finding or no material implementation choice changed | review-agent | selected-approach, residual-risk |
 | [snapshot audit](references/snapshot-audit.md) | targeted | Review examines bounded current code without requiring a diff | The request is a diff review or module explanation | review-agent | decision-record, proof-limit, residual-risk |

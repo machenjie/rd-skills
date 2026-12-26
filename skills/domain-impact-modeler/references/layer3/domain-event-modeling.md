@@ -25,4 +25,3 @@ Define a domain event's business meaning, authoritative producer, commit timing,
 ## Stop Conditions
 
 Escalate when fact meaning or producer authority is ambiguous, publication can diverge from committed state, or payload crosses privacy or tenant boundaries. Also escalate when consumer identity or ordering is unknown, schema history blocks replay, or consequential consumer effects lack recovery ownership.
-

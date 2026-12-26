@@ -27,4 +27,3 @@ Inspect the known owner and change surface; trace affected consumers, tests, con
 - Route missing source-of-truth, candidate-owner, or change-surface discovery to `repository-context-map`.
 - Escalate when dynamic ownership, unavailable dependencies, or generated tooling
   prevents a safe impact conclusion.
-

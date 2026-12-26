@@ -20,4 +20,3 @@ remains with `platform-infrastructure-change-builder`.
 ## Stop / Escalation Conditions
 
 - Stop when account/project/subscription, resource owner, authority, region, plane, or decision-critical live state remains unresolved; keep production mutation and release authority outside this modifier.
-

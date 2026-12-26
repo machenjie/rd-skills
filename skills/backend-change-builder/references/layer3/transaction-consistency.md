@@ -20,4 +20,3 @@ Protect named invariants through explicit transaction boundaries, isolation assu
 ## Stop Conditions
 
 - Escalate money, inventory, quota, ownership, cross-service atomicity, multi-row lock ordering, or failed-compensation risk when the invariant, recovery owner, or current datastore evidence remains unclear.
-

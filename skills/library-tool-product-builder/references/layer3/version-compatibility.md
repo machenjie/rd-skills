@@ -22,4 +22,3 @@ Define consumers, compatibility dimensions, mixed-version behavior, retirement, 
 
 - Stop when missing consumer/skew evidence prevents an owned bounded compatibility decision, or a promised coexistence, rollback, adoption, or retirement condition is unproved. Assess allowed and forbidden directions against the accepted support window and breaking-change authority; retain unknown-consumer limits.
 - Escalate compatibility that affects public, regulated, financial, permission, or irreversible behavior.
-

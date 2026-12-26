@@ -30,4 +30,3 @@ Stop when authority, permission ownership, freshness consequence, rebuild source
 For model-backed retrieval, stop and route to `ai-product-extension` when model/embedding selection, evaluation, or lifecycle acceptance is missing. For any search or analytics change, route unresolved cutover or deployment execution to `data-migration-design` and `delivery-release-gate`.
 
 Static inspection does not prove deployed permissions, live freshness, production relevance, metric trust, or cutover duration.
-

@@ -1053,10 +1053,11 @@
         "graphics-compute-extension",
         "scientific-computing-extension",
         "search-analytics-design",
-        "data-format-contract-usage"
+        "data-format-contract-usage",
+        "offline-sync-conflict-resolution"
       ],
-      "line_count": 72,
-      "decision_rule_count": 2,
+      "line_count": 77,
+      "decision_rule_count": 7,
       "gotcha_count": 1,
       "reference_count": 9,
       "routing_coverage_count": 96,
@@ -1188,8 +1189,8 @@
         "major architecture boundary"
       ],
       "anti_trigger_signals": [
-        "ordinary fast path",
-        "ordinary standard path"
+        "ordinary single-owner change with no critical-path or boundary risk",
+        "routine edit without multiple downstream tasks or material recovery risk"
       ],
       "layer3_candidates": [
         "release-rollback",
@@ -1294,7 +1295,8 @@
         "interaction-state-modeling",
         "design-system-rules",
         "information-architecture",
-        "prototype-description"
+        "prototype-description",
+        "accessibility-inclusive-design"
       ],
       "line_count": 70,
       "decision_rule_count": 4,
@@ -1336,7 +1338,8 @@
       ],
       "anti_trigger_signals": [
         "presentation only with no domain behavior",
-        "question only"
+        "question only",
+        "ordinary owner locating with no domain rule change"
       ],
       "layer3_candidates": [
         "domain-object-identification",
@@ -1352,7 +1355,7 @@
         "saas-product-extension",
         "commerce-fulfillment-extension"
       ],
-      "line_count": 70,
+      "line_count": 71,
       "decision_rule_count": 4,
       "gotcha_count": 3,
       "reference_count": 4,
@@ -1514,7 +1517,8 @@
       ],
       "anti_trigger_signals": [
         "backend only",
-        "design exploration without implementation"
+        "design exploration without implementation",
+        "extension or mini-program host contract"
       ],
       "layer3_candidates": [
         "page-component-decomposition",
@@ -1522,6 +1526,7 @@
         "frontend-testing",
         "form-validation-design",
         "interaction-state-modeling",
+        "design-system-rules",
         "typescript-professional-usage",
         "frontend-api-integration",
         "routing-navigation-design",
@@ -1550,7 +1555,7 @@
         "language-runtime-selection",
         "failure-contract-design"
       ],
-      "line_count": 74,
+      "line_count": 75,
       "decision_rule_count": 2,
       "gotcha_count": 4,
       "reference_count": 14,
@@ -2139,7 +2144,8 @@
         "containerization",
         "git-professional-usage",
         "kubernetes-gateway",
-        "project-initialization"
+        "project-initialization",
+        "infrastructure-as-code-safety"
       ],
       "line_count": 68,
       "decision_rule_count": 3,
@@ -2236,7 +2242,16 @@
         "repository-context-map",
         "repository-impact-inspection",
         "language-idiom-enforcement",
-        "language-runtime-selection"
+        "language-runtime-selection",
+        "infrastructure-as-code-safety",
+        "offline-sync-conflict-resolution",
+        "async-job-design",
+        "cache-design",
+        "sql-professional-usage",
+        "indexing-query-optimization",
+        "file-storage-processing",
+        "distributed-workflow-consistency",
+        "interaction-state-modeling"
       ],
       "line_count": 74,
       "decision_rule_count": 8,
@@ -2804,9 +2819,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "identify actors personas operators administrators customers and service accounts"
@@ -2878,9 +2891,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "define measurable acceptance criteria evidence and verification standard"
@@ -2952,8 +2963,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "information architecture task hierarchy taxonomy labels grouping findability search browse operational discovery",
@@ -2991,8 +3001,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "user flow actor goal starting state precondition entry branch exit interruption recovery re-entry",
@@ -3030,8 +3039,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "prototype uncertainty decision fidelity surface hierarchy content action interaction validation failure responsive accessibility",
@@ -3184,8 +3192,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "extract invariants policies calculations constraints and decision authority"
@@ -3221,9 +3228,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "model lifecycle states transitions guards side effects and terminal states"
@@ -3333,8 +3338,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "model domain events producers consumers payloads timing and consistency expectations"
@@ -3446,7 +3450,7 @@
       "warnings": [],
       "role_support": [
         "analysis-agent",
-        "task-agent"
+        "review-agent"
       ],
       "trigger_signals": [
         "design presentation application domain infrastructure and persistence layering"
@@ -3483,7 +3487,6 @@
       "warnings": [],
       "role_support": [
         "analysis-agent",
-        "task-agent",
         "review-agent"
       ],
       "trigger_signals": [
@@ -3521,7 +3524,7 @@
       "warnings": [],
       "role_support": [
         "analysis-agent",
-        "task-agent"
+        "review-agent"
       ],
       "trigger_signals": [
         "design asynchronous event flow ordering idempotency replay and eventual consistency"
@@ -3705,7 +3708,8 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent"
+        "task-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "design DTO schemas fields validation defaults nullability and serialization"
@@ -3741,7 +3745,8 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent"
+        "task-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "design error model codes messages remediation and client behavior"
@@ -3853,8 +3858,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "decompose page into components responsibilities props and reusable boundaries"
@@ -3890,8 +3894,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "design routes navigation guards deep links breadcrumbs and back behavior"
@@ -3963,9 +3966,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "analysis-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "design form fields validation messages submission states and error recovery"
@@ -4037,9 +4038,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "analysis-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "test component route browser accessibility interaction and API backed UI state behavior"
@@ -4111,8 +4110,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "coordinate application use case authorization transaction domain invocation persistence and external effects"
@@ -4148,8 +4146,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "implement domain rule authority invariants transitions calculations policies typed outcomes and bypass protection"
@@ -4408,7 +4405,8 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent"
+        "task-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "design document key value wide column or graph storage access patterns partitioning consistency and stored shape evolution"
@@ -4452,10 +4450,11 @@
         "optimize indexes query plans pagination filters sorting and read paths"
       ],
       "anti_trigger_signals": [
-        "no task-local indexing query optimization decision is required"
+        "no task-local indexing query optimization decision is required",
+        "SQL predicate NULL precision constraint or dialect semantics without a query-plan index or write-cost decision"
       ],
       "layer3_candidates": [],
-      "line_count": 56,
+      "line_count": 57,
       "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 3,
@@ -4486,13 +4485,15 @@
         "task-agent"
       ],
       "trigger_signals": [
-        "design transaction boundaries isolation consistency locking and conflict handling"
+        "design transaction boundaries isolation consistency locking and conflict handling",
+        "local transaction rollback or atomic multi-step write failure boundary"
       ],
       "anti_trigger_signals": [
-        "no task-local transaction consistency decision is required"
+        "no task-local transaction consistency decision is required",
+        "serial read or write path with unchanged transaction boundaries and isolation"
       ],
       "layer3_candidates": [],
-      "line_count": 47,
+      "line_count": 49,
       "decision_rule_count": 4,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -4987,10 +4988,11 @@
         "prove provider consumer compatibility for an API event schema generated client or captured external behavior"
       ],
       "anti_trigger_signals": [
-        "the change has no independent consumer expectation compatibility transition or retained message replay risk"
+        "the change has no independent consumer expectation compatibility transition or retained message replay risk",
+        "handoff label or brief metadata alone without an independent consumer compatibility proof need"
       ],
       "layer3_candidates": [],
-      "line_count": 46,
+      "line_count": 47,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -5170,7 +5172,8 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "profile CPU memory IO database network rendering cloud cost unit economics and bottlenecks"
@@ -5211,13 +5214,15 @@
         "review-agent"
       ],
       "trigger_signals": [
-        "control concurrent writes races locks leases optimistic conflicts and queues"
+        "control concurrent writes races locks leases optimistic conflicts and queues",
+        "local concurrent write failure race lock or optimistic conflict"
       ],
       "anti_trigger_signals": [
-        "no task-local concurrency control decision is required"
+        "no task-local concurrency control decision is required",
+        "serialized single-writer execution with no concurrent overlap or retry race"
       ],
       "layer3_candidates": [],
-      "line_count": 46,
+      "line_count": 48,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -5397,7 +5402,8 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "container image change affects build context, layer contents, runtime user and group, filesystem, process or health and shutdown behavior, or artifact provenance"
@@ -5472,7 +5478,8 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent"
+        "review-agent",
+        "analysis-agent"
       ],
       "trigger_signals": [
         "change Kubernetes workload lifecycle routing identity health capacity scheduling exposure or cluster rollout behavior"
@@ -5622,9 +5629,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "review-agent",
-        "analysis-agent",
-        "task-agent"
+        "review-agent"
       ],
       "trigger_signals": [
         "review code for defects regressions contracts security performance maintainability readability structure quality side effect pollution weak signatures change locality cleanup debt"
@@ -5778,9 +5783,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "review-agent"
       ],
       "trigger_signals": [
         "solution optimality feasible alternatives hard constraints strongest alternative total-change cost reversibility option value",
@@ -5826,7 +5829,6 @@
       "warnings": [],
       "role_support": [
         "analysis-agent",
-        "task-agent",
         "review-agent"
       ],
       "trigger_signals": [
@@ -5866,7 +5868,6 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
         "task-agent",
         "review-agent"
       ],
@@ -5986,9 +5987,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "language performance safety allocation GC async blocking FFI unsafe native hot path memory concurrency event loop runtime constraints",
@@ -6386,7 +6385,6 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent",
         "analysis-agent"
       ],
       "trigger_signals": [
@@ -6424,7 +6422,6 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent",
         "analysis-agent"
       ],
       "trigger_signals": [
@@ -6500,8 +6497,7 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "analysis-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "internationalization localization timezone date time currency number formatting collation pluralization locale fallback monetary precision rounding"
@@ -6791,9 +6787,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "dependency wiring lifecycle",
@@ -6831,9 +6825,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "review-agent"
       ],
       "trigger_signals": [
         "algorithm data structure Big O input size worst case memory budget map set list heap queue deque tree trie graph bloom filter LRU LFU interval tree segment tree top K dedupe grouping sorting streaming chunking pagination nested scan load all hot key skew"
@@ -6946,7 +6938,6 @@
       "warnings": [],
       "role_support": [
         "task-agent",
-        "review-agent",
         "analysis-agent"
       ],
       "trigger_signals": [
@@ -6983,8 +6974,6 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "review-agent",
         "analysis-agent"
       ],
       "trigger_signals": [
@@ -7022,7 +7011,6 @@
       "warnings": [],
       "role_support": [
         "analysis-agent",
-        "task-agent",
         "review-agent"
       ],
       "trigger_signals": [
@@ -7097,9 +7085,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "review-agent",
-        "task-agent",
-        "analysis-agent"
+        "review-agent"
       ],
       "trigger_signals": [
         "cleanup deletion governance deletion path dead code caller search runtime generated reflection references feature flag removal fallback expiry compatibility branch deprecated API expand contract cleanup telemetry unused rollback cleanup issue"
@@ -7375,8 +7361,6 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent",
         "review-agent"
       ],
       "trigger_signals": [
@@ -7777,9 +7761,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "analysis-agent"
       ],
       "trigger_signals": [
         "business vocabulary object owner rule invariant allowed or forbidden transition is unclear",
@@ -7934,9 +7916,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "client visibility background process termination relaunch crash upgrade logout account-switch restoration"
@@ -8133,9 +8113,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "task-agent",
-        "review-agent",
-        "analysis-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "PowerShell pipeline binding errors native exit arguments encoding remoting credentials providers modules or administrative idempotency",
@@ -8181,10 +8159,11 @@
         "personal or sensitive data collection derivation storage observation retention deletion export correction sharing de-identification provider or region change"
       ],
       "anti_trigger_signals": [
-        "no personal or sensitive data change or only authentication secret cryptographic legal or one client local-data API"
+        "no personal or sensitive data change or only authentication secret cryptographic legal or one client local-data API",
+        "ordinary application or operational logs without personal or sensitive data"
       ],
       "layer3_candidates": [],
-      "line_count": 46,
+      "line_count": 47,
       "decision_rule_count": 3,
       "gotcha_count": 1,
       "reference_count": 2,
@@ -8251,9 +8230,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "browser or PWA document rendering navigation storage network background streaming compatibility or accessibility-tree behavior"
@@ -8289,9 +8266,7 @@
       "errors": [],
       "warnings": [],
       "role_support": [
-        "analysis-agent",
-        "task-agent",
-        "review-agent"
+        "task-agent"
       ],
       "trigger_signals": [
         "local file mutation path resolution file protection writer trust classification or direct child-process control changes application behavior"
@@ -8373,14 +8348,15 @@
         "review-agent"
       ],
       "trigger_signals": [
-        "tenant isolation across storage caches queues execution context search telemetry operations migrations deletion export backup or restore changes"
+        "tenant isolation across storage caches queues execution context search telemetry operations migrations deletion export backup or restore changes",
+        "missing cross-tenant negative evidence across storage caches queues execution context search telemetry operations or lifecycle surfaces"
       ],
       "anti_trigger_signals": [
         "authorization-policy-only work or SaaS lifecycle billing entitlement and customization work without an isolation mechanism change",
-        "no tenant identity propagation isolation or privileged lifecycle boundary changes"
+        "no tenant identity propagation isolation or privileged lifecycle boundary changes and current cross-tenant negative evidence already covers affected surfaces"
       ],
       "layer3_candidates": [],
-      "line_count": 56,
+      "line_count": 57,
       "decision_rule_count": 4,
       "gotcha_count": 1,
       "reference_count": 3,
@@ -9128,8 +9104,8 @@
         "store rollout signing authorization or release approval"
       ],
       "layer3_candidates": [],
-      "line_count": 76,
-      "decision_rule_count": 5,
+      "line_count": 78,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 14,
       "routing_coverage_count": 6,
@@ -9260,8 +9236,8 @@
         "store rollout signing authorization or release approval"
       ],
       "layer3_candidates": [],
-      "line_count": 74,
-      "decision_rule_count": 5,
+      "line_count": 77,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 12,
       "routing_coverage_count": 3,
@@ -9301,11 +9277,11 @@
       ],
       "anti_trigger_signals": [
         "Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target",
-        "distribution rollout authorization or independent review"
+        "distribution rollout authorization or release approval"
       ],
       "layer3_candidates": [],
-      "line_count": 75,
-      "decision_rule_count": 5,
+      "line_count": 77,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 14,
       "routing_coverage_count": 2,
@@ -9348,8 +9324,8 @@
         "release signing notarization or rollout authorization"
       ],
       "layer3_candidates": [],
-      "line_count": 74,
-      "decision_rule_count": 5,
+      "line_count": 75,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 12,
       "routing_coverage_count": 2,
@@ -9393,8 +9369,8 @@
         "release signing or rollout authorization"
       ],
       "layer3_candidates": [],
-      "line_count": 75,
-      "decision_rule_count": 5,
+      "line_count": 76,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 14,
       "routing_coverage_count": 4,

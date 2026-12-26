@@ -47,7 +47,7 @@ professional_skills:
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Closure depends on raw-input-to-field mapping, stakeholder authority, source freshness, blocking-question evidence, or proof limits"
-        do_not_load_when: "No evidence conflict, authority, or freshness issue is material"
+        do_not_load_when: "No raw-input-to-field mapping, evidence conflict, stakeholder authority, freshness, blocking-question, or proof-limit issue is material"
         required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/index.md"
@@ -113,8 +113,8 @@ professional_skills:
         required_output: ["mode-result", "proof-limit"]
       - path: "references/technical-investigation.md"
         type: "mode-contract"
-        load_when: "Technical investigation needs external facts version compatibility or option comparison"
-        do_not_load_when: "Implementation is already decided or the question is answered by supplied facts"
+        load_when: "engineering change analysis selects technical-investigation"
+        do_not_load_when: "engineering change analysis is executing another mode"
         required_by: ["analysis-agent"]
         required_output: ["mode-result", "proof-limit"]
       - path: "references/feasibility-experiment-design.md"
@@ -166,7 +166,7 @@ professional_skills:
           decision_problem: "feasibility-experiment-design"
           sequenced_after: []
           must_co_trigger_with: []
-    layer3_candidates: ["repository-context-map", "consumer-impact-analysis", "data-side-effect-flow-tracing", "failure-diagnosis", "release-rollback", "api-contract-design", "version-compatibility", "data-migration-design", "transaction-consistency", "concurrency-control", "failure-contract-design", "test-strategy", "permission-boundary-modeling", "threat-modeling", "web-security", "degradation-circuit-breaking", "observability", "idempotency-retry-design", "package-dependency-management", "minimal-correct-implementation", "refactoring", "web3-product-extension", "ai-product-extension", "bigdata-product-extension", "iot-embedded-extension", "payment-trading-extension", "low-level-systems-extension", "android-platform-extension", "cloud-platform-extension", "cross-platform-client-extension", "ios-ipados-platform-extension", "linux-desktop-platform-extension", "macos-platform-extension", "windows-platform-extension", "repository-impact-inspection", "configuration-runtime-policy", "dependency-vulnerability-scanning", "python-professional-usage", "go-professional-usage", "typescript-professional-usage", "rust-professional-usage", "cpp-professional-usage", "nodejs-runtime-professional-usage", "java-jvm-professional-usage", "kotlin-professional-usage", "csharp-dotnet-professional-usage", "swift-professional-usage", "numerical-correctness", "php-professional-usage", "ruby-professional-usage", "dart-professional-usage", "beam-professional-usage", "r-professional-usage", "julia-professional-usage", "saas-product-extension", "hosted-app-extension", "commerce-fulfillment-extension", "realtime-media-extension", "game-simulation-extension", "graphics-compute-extension", "scientific-computing-extension", "search-analytics-design", "data-format-contract-usage"]
+    layer3_candidates: ["repository-context-map", "consumer-impact-analysis", "data-side-effect-flow-tracing", "failure-diagnosis", "release-rollback", "api-contract-design", "version-compatibility", "data-migration-design", "transaction-consistency", "concurrency-control", "failure-contract-design", "test-strategy", "permission-boundary-modeling", "threat-modeling", "web-security", "degradation-circuit-breaking", "observability", "idempotency-retry-design", "package-dependency-management", "minimal-correct-implementation", "refactoring", "web3-product-extension", "ai-product-extension", "bigdata-product-extension", "iot-embedded-extension", "payment-trading-extension", "low-level-systems-extension", "android-platform-extension", "cloud-platform-extension", "cross-platform-client-extension", "ios-ipados-platform-extension", "linux-desktop-platform-extension", "macos-platform-extension", "windows-platform-extension", "repository-impact-inspection", "configuration-runtime-policy", "dependency-vulnerability-scanning", "python-professional-usage", "go-professional-usage", "typescript-professional-usage", "rust-professional-usage", "cpp-professional-usage", "nodejs-runtime-professional-usage", "java-jvm-professional-usage", "kotlin-professional-usage", "csharp-dotnet-professional-usage", "swift-professional-usage", "numerical-correctness", "php-professional-usage", "ruby-professional-usage", "dart-professional-usage", "beam-professional-usage", "r-professional-usage", "julia-professional-usage", "saas-product-extension", "hosted-app-extension", "commerce-fulfillment-extension", "realtime-media-extension", "game-simulation-extension", "graphics-compute-extension", "scientific-computing-extension", "search-analytics-design", "data-format-contract-usage", "offline-sync-conflict-resolution"]
     task_routable: true
   - name: acceptance-criteria-builder
     routing_mode: evidence-only
@@ -182,12 +182,12 @@ professional_skills:
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "A bounded draft or review needs a compact coverage check for actor, precondition, action, result, normal, invalid, boundary, permission, regression, compatibility, and evidence"
-        do_not_load_when: "The body quality gate is enough or evidence mapping/sign-off freshness is material"
+        do_not_load_when: "The body quality gate is enough or criteria-to-validation proof/sign-off freshness is material"
         required_by: ["analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
-        load_when: "Closure depends on criteria-to-validation mapping, stakeholder sign-off freshness, manual/audit evidence limits, or accepted residual risk"
+        load_when: "Closure depends on criteria-to-validation proof, stakeholder sign-off freshness, manual/audit evidence limits, or accepted residual risk"
         do_not_load_when: "No criterion needs proof beyond the body evidence contract and quality gate"
         required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
@@ -242,7 +242,7 @@ professional_skills:
     path: "src/professional-skills/high-risk-design-review"
     role_support: ["review-agent"]
     trigger_signals: ["critical path requires deeper design evidence", "major architecture boundary"]
-    anti_trigger_signals: ["ordinary fast path", "ordinary standard path"]
+    anti_trigger_signals: ["ordinary single-owner change with no critical-path or boundary risk", "routine edit without multiple downstream tasks or material recovery risk"]
     required_inputs: ["Engineering Brief", "acceptance", "bounded design evidence"]
     output_contract: ["design findings", "reviewed scope", "residual risk"]
     escalation_signals: ["scope, authority, or material risk exceeds the selected task contract"]
@@ -309,7 +309,7 @@ professional_skills:
         do_not_load_when: "A local component UX check has no journey, analytics, or sensitive-flow risk"
         required_by: ["analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
-    layer3_candidates: ["user-flow-modeling", "interaction-state-modeling", "design-system-rules", "information-architecture", "prototype-description"]
+    layer3_candidates: ["user-flow-modeling", "interaction-state-modeling", "design-system-rules", "information-architecture", "prototype-description", "accessibility-inclusive-design"]
     task_routable: true
   - name: domain-impact-modeler
     routing_mode: "evidence-only"
@@ -317,7 +317,7 @@ professional_skills:
     path: "src/professional-skills/domain-impact-modeler"
     role_support: ["analysis-agent"]
     trigger_signals: ["business invariant change", "domain ownership unclear"]
-    anti_trigger_signals: ["presentation only with no domain behavior", "question only"]
+    anti_trigger_signals: ["presentation only with no domain behavior", "question only", "ordinary owner locating with no domain rule change"]
     required_inputs: ["intent slice", "domain source evidence", "owning module candidates"]
     output_contract: ["owning module", "domain invariants", "rejected locations"]
     escalation_signals: ["scope, authority, or material risk exceeds the selected task contract"]
@@ -325,7 +325,7 @@ professional_skills:
       - path: "references/business-invariant-evidence.md"
         type: "evidence-pattern"
         load_when: "Business vocabulary, state transitions, calculations, or forbidden outcomes need explicit invariant proof"
-        do_not_load_when: "No domain invariant changes"
+        do_not_load_when: "No domain invariant changes and no forbidden-state or invariant proof is required"
         required_by: ["analysis-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/checklist.md"
@@ -492,7 +492,7 @@ professional_skills:
     path: "src/professional-skills/frontend-change-builder"
     role_support: ["task-agent"]
     trigger_signals: ["frontend component change", "browser behavior change"]
-    anti_trigger_signals: ["backend only", "design exploration without implementation"]
+    anti_trigger_signals: ["backend only", "design exploration without implementation", "extension or mini-program host contract"]
     required_inputs: ["experience evidence", "interaction-state and API failure contracts", "design-system and accessibility constraints"]
     output_contract: ["changed interaction and state boundaries", "accessibility and failure-state evidence", "post-edit validation result", "residual UX risk"]
     escalation_signals: ["scope, authority, or material risk exceeds the selected task contract"]
@@ -530,7 +530,7 @@ professional_skills:
       - path: "references/frontend-quality-and-validation-evidence.md"
         type: "evidence-pattern"
         load_when: "State, testability, reliability, performance, or quality claim needs proof"
-        do_not_load_when: "No changed frontend quality claim awaits validation"
+        do_not_load_when: "No frontend state, testability, reliability, performance, or quality claim awaits validation"
         required_by: ["task-agent"]
         required_output: ["evidence-record", "validation-plan", "proof-limit", "residual-risk"]
       - path: "references/same-pattern-scan-and-handoff-evidence.md"
@@ -629,7 +629,7 @@ professional_skills:
           decision_problem: "vue-reactivity-and-effect-lifetime"
           sequenced_after: []
           must_co_trigger_with: []
-    layer3_candidates: ["page-component-decomposition", "state-management-design", "frontend-testing", "form-validation-design", "interaction-state-modeling", "typescript-professional-usage", "frontend-api-integration", "routing-navigation-design", "accessibility-inclusive-design", "web-platform-professional-usage", "ai-product-extension", "configuration-runtime-policy", "dependency-vulnerability-scanning", "offline-sync-conflict-resolution", "project-initialization", "git-professional-usage", "build-tool-professional-usage", "package-dependency-management", "refactoring", "failure-diagnosis", "numerical-correctness", "realtime-media-extension", "game-simulation-extension", "graphics-compute-extension", "repository-context-map", "repository-impact-inspection", "language-idiom-enforcement", "minimal-correct-implementation", "code-clarity-maintainability", "code-element-professionalism", "language-runtime-selection", "failure-contract-design"]
+    layer3_candidates: ["page-component-decomposition", "state-management-design", "frontend-testing", "form-validation-design", "interaction-state-modeling", "design-system-rules", "typescript-professional-usage", "frontend-api-integration", "routing-navigation-design", "accessibility-inclusive-design", "web-platform-professional-usage", "ai-product-extension", "configuration-runtime-policy", "dependency-vulnerability-scanning", "offline-sync-conflict-resolution", "project-initialization", "git-professional-usage", "build-tool-professional-usage", "package-dependency-management", "refactoring", "failure-diagnosis", "numerical-correctness", "realtime-media-extension", "game-simulation-extension", "graphics-compute-extension", "repository-context-map", "repository-impact-inspection", "language-idiom-enforcement", "minimal-correct-implementation", "code-clarity-maintainability", "code-element-professionalism", "language-runtime-selection", "failure-contract-design"]
     task_routable: true
   - name: backend-change-builder
     routing_mode: "automatic"
@@ -731,7 +731,7 @@ professional_skills:
       - path: "references/evidence-patterns.md"
         type: "evidence-pattern"
         load_when: "Closure depends on query-plan artifacts, cache tests, queue/replay proof, migration/backfill reports, search cutover evidence, freshness, or proof limits"
-        do_not_load_when: "No data correctness claim depends on runtime evidence or the body evidence contract is sufficient"
+        do_not_load_when: "No data correctness claim depends on runtime, artifact, freshness, or proof-limit evidence and the body evidence contract is sufficient"
         required_by: ["analysis-agent", "task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/index.md"
@@ -826,8 +826,8 @@ professional_skills:
         required_output: ["reference-selection"]
       - path: "references/test-output-and-gates.md"
         type: "targeted"
-        load_when: "Migration, security, release, concurrency, or multi-boundary proof needs deeper calibration"
-        do_not_load_when: "A local targeted test is sufficient"
+        load_when: "Migration, security, release, concurrency, multi-boundary proof, or artifact-provenance-only verification needs deeper calibration"
+        do_not_load_when: "A local targeted test is sufficient and no artifact-provenance check is required"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["gate-decision", "residual-risk"]
       - path: "references/test-structure-boundaries.md"
@@ -866,7 +866,7 @@ professional_skills:
       - path: "references/evidence-patterns.md"
         type: "evidence-pattern"
         load_when: "Closure depends on command/report artifacts, exit code, denied-case proof, scanner evidence, sandbox classification, freshness, or proof limits"
-        do_not_load_when: "No selected security or privacy claim depends on runtime evidence or the root contract is sufficient"
+        do_not_load_when: "No selected security or privacy claim depends on runtime, artifact, scanner, or denied-case evidence and the root contract is sufficient"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/index.md"
@@ -911,7 +911,7 @@ professional_skills:
       - path: "references/evidence-patterns.md"
         type: "evidence-pattern"
         load_when: "Closure depends on command/report artifacts, exit code, dashboard/alert proof, incident evidence, freshness, or proof limits"
-        do_not_load_when: "No reliability claim depends on runtime evidence or the body evidence contract is sufficient"
+        do_not_load_when: "No reliability claim depends on runtime, artifact, freshness, or proof-limit evidence and the body evidence contract is sufficient"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/index.md"
@@ -1018,10 +1018,10 @@ professional_skills:
       - path: "references/release-evidence-patterns.md"
         type: evidence-pattern
         load_when: "release claims depend on runtime or artifact proof"
-        do_not_load_when: "no release claim needs fresh runtime evidence"
+        do_not_load_when: "no release claim needs fresh runtime or artifact proof"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
-    layer3_candidates: ["release-rollback", "version-compatibility", "ci-cd", "data-migration-design", "failure-diagnosis", "shell-cli-professional-usage", "iot-embedded-extension", "build-tool-professional-usage", "configuration-runtime-policy", "containerization", "git-professional-usage", "kubernetes-gateway", "project-initialization"]
+    layer3_candidates: ["release-rollback", "version-compatibility", "ci-cd", "data-migration-design", "failure-diagnosis", "shell-cli-professional-usage", "iot-embedded-extension", "build-tool-professional-usage", "configuration-runtime-policy", "containerization", "git-professional-usage", "kubernetes-gateway", "project-initialization", "infrastructure-as-code-safety"]
     task_routable: true
   - name: ai-code-review-refactor
     routing_mode: "evidence-only"
@@ -1042,8 +1042,8 @@ professional_skills:
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: "decision-checklist"
-        load_when: "A bounded review needs a compact checklist before approval"
-        do_not_load_when: "Pattern examples or exhaustive gates are required"
+        load_when: "A bounded diff-review needs a compact checklist before approval"
+        do_not_load_when: "The review is a snapshot-audit, or pattern examples or exhaustive gates are required"
         required_by: ["review-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/index.md"
@@ -1054,8 +1054,8 @@ professional_skills:
         required_output: ["reference-selection"]
       - path: "references/review-output-and-gates.md"
         type: "targeted"
-        load_when: "review needs exhaustive schema, quality gates, handoff routing, or repair/re-review semantics"
-        do_not_load_when: "A compact severity finding list is sufficient"
+        load_when: "diff-review needs exhaustive schema, quality gates, handoff routing, or repair/re-review semantics"
+        do_not_load_when: "The review is a snapshot-audit or a compact severity finding list is sufficient"
         required_by: ["review-agent"]
         required_output: ["gate-decision", "residual-risk"]
       - path: "references/solution-optimality.md"
@@ -1098,7 +1098,7 @@ professional_skills:
           decision_problem: "snapshot-audit"
           sequenced_after: []
           must_co_trigger_with: []
-    layer3_candidates: ["code-review", "accessibility-inclusive-design", "code-clarity-maintainability", "regression-testing", "domain-object-identification", "implementation-structure-design", "refactoring", "cpp-professional-usage", "rust-professional-usage", "cleanup-deletion-governance", "code-element-professionalism", "design-pattern-selection", "minimal-correct-implementation", "repeat-failure-analysis", "configuration-runtime-policy", "ai-product-extension", "android-platform-extension", "ios-ipados-platform-extension", "windows-platform-extension", "macos-platform-extension", "linux-desktop-platform-extension", "cross-platform-client-extension", "web3-product-extension", "low-level-systems-extension", "python-professional-usage", "go-professional-usage", "typescript-professional-usage", "nodejs-runtime-professional-usage", "java-jvm-professional-usage", "kotlin-professional-usage", "csharp-dotnet-professional-usage", "swift-professional-usage", "numerical-correctness", "php-professional-usage", "ruby-professional-usage", "dart-professional-usage", "beam-professional-usage", "r-professional-usage", "julia-professional-usage", "saas-product-extension", "hosted-app-extension", "commerce-fulfillment-extension", "realtime-media-extension", "game-simulation-extension", "graphics-compute-extension", "scientific-computing-extension", "data-format-contract-usage", "repository-context-map", "repository-impact-inspection", "language-idiom-enforcement", "language-runtime-selection"]
+    layer3_candidates: ["code-review", "accessibility-inclusive-design", "code-clarity-maintainability", "regression-testing", "domain-object-identification", "implementation-structure-design", "refactoring", "cpp-professional-usage", "rust-professional-usage", "cleanup-deletion-governance", "code-element-professionalism", "design-pattern-selection", "minimal-correct-implementation", "repeat-failure-analysis", "configuration-runtime-policy", "ai-product-extension", "android-platform-extension", "ios-ipados-platform-extension", "windows-platform-extension", "macos-platform-extension", "linux-desktop-platform-extension", "cross-platform-client-extension", "web3-product-extension", "low-level-systems-extension", "python-professional-usage", "go-professional-usage", "typescript-professional-usage", "nodejs-runtime-professional-usage", "java-jvm-professional-usage", "kotlin-professional-usage", "csharp-dotnet-professional-usage", "swift-professional-usage", "numerical-correctness", "php-professional-usage", "ruby-professional-usage", "dart-professional-usage", "beam-professional-usage", "r-professional-usage", "julia-professional-usage", "saas-product-extension", "hosted-app-extension", "commerce-fulfillment-extension", "realtime-media-extension", "game-simulation-extension", "graphics-compute-extension", "scientific-computing-extension", "data-format-contract-usage", "repository-context-map", "repository-impact-inspection", "language-idiom-enforcement", "language-runtime-selection", "infrastructure-as-code-safety", "offline-sync-conflict-resolution", "async-job-design", "cache-design", "sql-professional-usage", "indexing-query-optimization", "file-storage-processing", "distributed-workflow-consistency", "interaction-state-modeling"]
     task_routable: true
   - name: change-documentation-gate
     routing_mode: evidence-only
@@ -1138,7 +1138,7 @@ professional_skills:
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
         load_when: "Closure depends on source-to-doc freshness, consumer-impact proof, rendered/link/spec validation, evidence retention, safe disclosure, or tool-output boundaries"
-        do_not_load_when: "No evidence freshness, retention, or safe-disclosure risk is material"
+        do_not_load_when: "No evidence freshness, consumer-impact proof, rendered/link/spec validation, retention, safe-disclosure, or tool-output boundary risk is material"
         required_by: ["task-agent", "review-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
       - path: "references/index.md"
@@ -1358,7 +1358,7 @@ professional_skills:
       - path: "references/artifact-consumer-verification.md"
         type: "targeted"
         load_when: "A library SDK CLI or tool change needs artifact and external consumer proof"
-        do_not_load_when: "No library or tool product behavior is being changed"
+        do_not_load_when: "No library or tool product behavior, artifact, or external consumer proof is needed"
         required_by: ["task-agent"]
         required_output: ["decision-record", "validation-plan", "proof-limit"]
     layer3_candidates: ["project-initialization", "git-professional-usage", "build-tool-professional-usage", "package-dependency-management", "refactoring", "sdk-library-contract-design", "cli-daemon-interface-design", "filesystem-process-safety", "failure-diagnosis", "regression-testing", "contract-testing", "version-compatibility", "data-format-contract-usage", "python-professional-usage", "typescript-professional-usage", "nodejs-runtime-professional-usage", "go-professional-usage", "java-jvm-professional-usage", "kotlin-professional-usage", "csharp-dotnet-professional-usage", "swift-professional-usage", "rust-professional-usage", "cpp-professional-usage", "numerical-correctness", "php-professional-usage", "ruby-professional-usage", "dart-professional-usage", "beam-professional-usage", "r-professional-usage", "julia-professional-usage", "realtime-media-extension", "game-simulation-extension", "graphics-compute-extension", "scientific-computing-extension", "ai-product-extension", "repository-context-map", "repository-impact-inspection", "language-idiom-enforcement", "minimal-correct-implementation", "code-clarity-maintainability", "code-element-professionalism", "language-runtime-selection", "failure-contract-design"]

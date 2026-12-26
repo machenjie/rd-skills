@@ -1,6 +1,6 @@
 # Tenant Async, Queue, And Execution-Context Isolation
 
-**Load when:** Tenant provenance crosses messages, jobs, callbacks, workers, retries, DLQs, replays, shared compute, temporary state, or execution-context boundaries.
+**Load when:** Tenant provenance crosses messages, jobs, callbacks, workers, retries, DLQs, replays, shared compute, temporary state, or execution-context boundaries, or cross-tenant negative evidence for those surfaces remains unresolved.
 
 **Do not load when:** No asynchronous or compute-context tenant boundary changes and current evidence covers derivation, propagation, reset, and terminal handling.
 

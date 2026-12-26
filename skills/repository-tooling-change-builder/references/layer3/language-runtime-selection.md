@@ -28,4 +28,3 @@ Select a language and runtime by workload fit, semantics, concurrency, memory, e
 
 - Route stack choice to `technology-stack-selection`, tradeoffs to `solution-optimality-evaluation`, packages to `package-dependency-management`, idioms to `language-idiom-enforcement`, and safety to `language-performance-safety`.
 - Return unresolved selection when feasibility, measurements, platform support, ownership, coexistence, or exit authority lacks evidence.
-

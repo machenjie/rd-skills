@@ -1,6 +1,6 @@
 # Tenant Data, Storage, Cache, And Search Isolation
 
-**Load when:** Database keys, queries, objects, caches, indexes, views, or storage topology change tenant isolation.
+**Load when:** Database keys, queries, objects, caches, indexes, views, storage topology, or cross-tenant negative evidence for those surfaces remains unresolved.
 
 **Do not load when:** No stored, cached, object, or indexed boundary changes and current negative evidence covers affected surfaces.
 

@@ -25,4 +25,3 @@ Define locale authority, translation fallback, temporal semantics, timezone conv
 ## Stop Conditions
 
 Escalate when locale or timezone authority is ambiguous, temporal kind is unknown, money lacks currency or rounding ownership, or fallback can change legal or transactional meaning. Also escalate when persisted formatted data needs migration or supported locale and timezone data cannot exercise the affected boundary.
-

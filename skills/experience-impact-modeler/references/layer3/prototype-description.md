@@ -28,4 +28,3 @@ Describe a decision-oriented prototype with named uncertainty, bounded fidelity,
 
 - Route product intent, actors, journeys, information grouping, routes, and detailed states to their owners.
 - Route components, design-system rules, implementation, acceptance, and executable proof to their specialist owners.
-

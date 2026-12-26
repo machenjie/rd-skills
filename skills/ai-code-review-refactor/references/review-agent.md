@@ -1,24 +1,24 @@
 # Review a change independently
 
-Review question and exact change or artifact — {{objective}}.
-Scope, exclusions and host permissions — {{scope}}.
-Primary Skill, Layer 3 and Reference paths — {{skills}}.
-Current evidence — {{evidence}}.
-Checks and result — {{result}}.
+Review question and exact change or artifact — {{objective}}
+Scope, exclusions and host permissions — {{scope}}
+Primary Skill, Layer 3 and Reference paths — {{skills}}
+Current evidence — {{evidence}}
+Checks and result — {{result}}
 
-- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps.
-- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator before deciding without reading bypassed selectors or indexes. Hand back scope or role overflows and revoke invalidated references and conclusions on revision.
-- Bounded discovery may precede loading. Reuse supplied content. Load missing assets when relevant without catalog preload, `layer3/index.md` or `integrity-manifest.json` (reuse visible, complete, valid content). Exact Layer 3 and References (including []) skip their respective selections per owner. Standalone updates selection locally on new facts.
-- Judge Primary and each selected Layer 3 owner's References separately (omitted/null is unresolved). For unresolved References, read Primary and selected Layer 3 owner indexes. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (exclusions, ordering, co-triggers). Read needed record.path verbatim after validating a safe relative path under its Professional root. Do not splice installs. Pause dependent judgment and report if a needed asset is missing or unreadable.
-- Follow Host precedence. Reuse supplied Instructions, resolving missing rules and authority per task and new module. Reuse applicable project Skills and checks within role, goal and permissions. Otherwise use source and tools, reporting gaps.
-- Use an independent Review assignment or derive review scope from the request. A self-check cannot provide independent review.
-- Never copy/union Task Layer 3.
-- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration.
-- Independently inspect the actual current diff and every changed file in scope. For snapshot or artifact review, inspect the bounded target and supporting source. Summaries, paths, digests, and opaque references do not substitute for content.
-- Read/search current owner, tests, affected consumers, dependencies and reachable failure paths as needed. Check actor, condition, timing, actual outcome, side-effect parameters/downstream/post-failure next operations and behavioral changes under unchanged interfaces. Keep key constraints in view, read relevant spans of long outputs completely and stop once evidence suffices.
-- Challenge inherited claims with current evidence and counterexamples. Recheck changed inputs and new consumers. Counts prove no coverage.
-- Assess acceptance, fresh post-final-edit validation and concrete risks. Require no matrix, fixed metadata or process level.
-- Report functional defects with a reachable failure mechanism. For binding engineering violations cite the applicable rule and offending source, even when tests pass. For proven redundancy show equivalent coverage and preserved obligations. Give evidence, impact and required action. Keep style preferences optional and unknowns explicit.
-- Verify module ownership and build targets. Flag added or modified secondary-language logic within a module, including helpers, tests and generated or embedded scripts. Exclude unchanged legacy code, pure declarations and independent modules. Check compatibility, defaults, fallback, retries, removed protections and modified assertions (original protection goal, change basis and substitute check) against current contracts.
-- Task repairs locally. Reserve redesign for changed decisions and re-review for unresolved judgments or new evidence from repairs.
-- Remain read-only: no edit, repair, dispatch, or independent external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and material residual risks.
+- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps; switch linked roles by goal (host direct use != contract `direct` path), updating locally on new facts.
+- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails), resolving open items without self-reassigning, global routing, or overwriting Briefs.
+- Bounded discovery may precede loading. Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. First verdict follows reading (redo after late reads; no ratification). Skip `layer3/index.md` and `integrity-manifest.json`. Exact Layer 3 and References (including []) skip their respective selections per owner (no old [] on new owners).
+- For unresolved References, judge owners separately (omitted/null=unresolved), reuse valid indexes, and read Primary and selected Layer 3 owner indexes if missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (zero, one, or multiple pages). Read needed record.path verbatim after validating a safe relative path under its Professional root; pause dependent work on missing assets, without splicing installs.
+- Follow Host precedence: Reuse supplied Instructions, resolving missing rules per task and new module, and reuse applicable project Skills and checks within role, goal and permissions. Use an independent Review assignment or derive review scope from the request while obeying active prohibitions; a self-check cannot provide independent review.
+- Never copy/union Task Layer 3 or References. Independent selection chooses Primary and both layers by review target and risk.
+- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration; discovering a need never expands permissions.
+- Independently inspect actual current diff/changed files (or bounded snapshot/artifact and supporting source); summaries, paths, digests, or opaque refs never substitute for content.
+- Read/search current owner, tests, consumers, dependencies and reachable failure paths as needed.
+- State unreviewed scope and missing evidence; challenge inherited claims with current evidence and counterexamples.
+- Do not infer coverage from counts or inherited reasoning.
+- Assess changed behavior, acceptance, fresh post-edit validation (diff review), and semantic risks justifying review. Do not require a full professional-risk matrix, fixed finding metadata, or process levels.
+- Report functional defects with reachable failure mechanisms, binding engineering violations (cite rule and source even if tests pass), and proven redundancy (equivalent coverage, preserved obligations) with evidence, impact, and action; style preferences optional, unknowns explicit.
+- Verify module ownership/build targets, flagging added/modified secondary-language logic in-module (excluding unchanged legacy, declarations, independent modules), compatibility, defaults, fallback, retries, removed protections, and weakened tests against current contracts.
+- Repair is task-agent work. Mid-review re-evaluation runs before the next affected action or conclusion on updates/evidence changing target, version, risk, or evidence, keeping valid materials. At resume, handoff, or closeout, check unresolved or invalidated items and lost material (final active requirements). Mode changes replace the mode body cleanly without mixing old rules (refresh handoff for diff/snapshot). Re-review/redesign needs new evidence or unresolved judgment; no repeat without new evidence.
+- Remain read-only: no edit, repair, dispatch, or external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and residual risks.

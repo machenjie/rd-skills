@@ -25,4 +25,3 @@ Define measured runtime cost, allocation and retention shape, scheduler interact
 ## Stop Conditions
 
 Escalate when the workload or objective is unknown, profiling cannot distinguish the bottleneck, overload could lose or duplicate consequential work, or unsafe ownership is ambiguous. Also escalate when concurrency evidence is unavailable, cleanup is unbounded, or the change can materially alter latency, capacity, availability, or native safety.
-

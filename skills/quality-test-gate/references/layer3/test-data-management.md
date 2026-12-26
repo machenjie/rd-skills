@@ -22,4 +22,3 @@ Own fixture meaning, determinism, isolation/cleanup, relationships, sensitive-da
 
 - Stop without an owned namespace or shared-safe cleanup.
 - Stop on unapproved sensitive data, unreconciled asynchronous effects, or ambiguous drift.
-

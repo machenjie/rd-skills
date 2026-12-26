@@ -31,4 +31,3 @@ Own Node.js runtime and core-library semantics. Exclude product, build, package-
 - Stop on unknown runtime, module mode, lifecycle owner, cancellation path, binary contract, resource owner, or unproved liveness transfer.
 - Stop loss, corruption, orphaning, leaks, or entrypoint changes without invalid and boundary evidence.
 - Route non-Node.js decisions to their named owners.
-

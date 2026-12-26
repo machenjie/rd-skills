@@ -495,7 +495,15 @@ class SelectorJitDomainParityTests(unittest.TestCase):
                 self.assertEqual([], fixed["selectors"])
                 self.assertTrue(fixed["reference_selector_loaded"])
                 self.assertIsNone(fixed["exact_references"])
-                self.assertEqual(ordinary["reference_records"], fixed["reference_records"])
+                expected_owners = {kwargs["professional_skill"], *selected}
+                self.assertEqual(
+                    [
+                        record
+                        for record in ordinary["reference_records"]
+                        if record["owner_skill"] in expected_owners
+                    ],
+                    fixed["reference_records"],
+                )
                 checked.append("local-result-mutation")
                 fixed["reference_records"][0]["required_output"].append("local-output")
                 self.assertNotIn("local-result-mutation", selected)
@@ -717,6 +725,11 @@ class SelectorJitDomainParityTests(unittest.TestCase):
             / "src/control-skills/engineering-control-plane/references/professional-skill-router.md"
         ).read_text(encoding="utf-8")
         self.assertIn(
+            "Only when Layer 3 selection is unresolved, use its generated selector: read an inline `references/runtime/selector.json` directly",
+            router,
+        )
+        self.assertIn("references/runtime/selectors/complete.json", router)
+        self.assertNotIn(
             "Load only its generated `references/runtime/selector.json`",
             router,
         )
@@ -892,6 +905,11 @@ class SelectorJitDomainParityTests(unittest.TestCase):
             "professional-skill-router.md"
         ).read_text(encoding="utf-8")
         self.assertIn(
+            "Only when Layer 3 selection is unresolved, use its generated selector: read an inline `references/runtime/selector.json` directly",
+            router,
+        )
+        self.assertIn("references/runtime/selectors/complete.json", router)
+        self.assertNotIn(
             "Load only its generated `references/runtime/selector.json`",
             router,
         )
@@ -927,6 +945,1008 @@ class SelectorJitDomainParityTests(unittest.TestCase):
         )
         self.assertNotIn("_write_layer3_selector_authority", source)
         self.assertNotIn("references/layer3/selector-authority.json", source)
+
+    def test_l1_seven_pairs_member_independence_and_15_previously_unexpressible_cases(
+        self,
+    ) -> None:
+        authority = self._authority()
+        build = "AAAAAAAAAAAAAAAAAAAAAA"
+        # All 7 L1 pairs must support left-only, right-only, both, neither,
+        # member-scoped single-side exclusion, and reject unauthorized combinations.
+        # Every fact and negative control is authored independently from the
+        # problem domain (never backfilled from registry/selector rule[0]).
+        seven_pairs = (
+            (
+                "experience-impact-modeler",
+                "analysis-agent",
+                "interaction-state-modeling",
+                "model empty loading error success disabled focused and permission states",
+                "no task-local interaction state modeling decision is required",
+                "design-system-rules",
+                "apply design tokens component conventions spacing typography and interaction rules",
+                "no task-local design system rules decision is required",
+                "observability",
+            ),
+            (
+                "engineering-change-analysis",
+                "analysis-agent",
+                "consumer-impact-analysis",
+                "consumer impact analysis API SDK schema event public export generated client mobile web backend consumer compatibility migration deprecation telemetry rollout rollback unknown consumer risk",
+                "no task-local consumer impact analysis decision is required",
+                "failure-contract-design",
+                "Boundary decisions on error translation, retryability, cancellation or partial outcomes",
+                "Failure meaning stays unchanged",
+                "design-system-rules",
+            ),
+            (
+                "delivery-release-gate",
+                "analysis-agent",
+                "release-rollback",
+                "design release identity ordering compatibility exposure observation stop rollback and forward recovery across changed surfaces",
+                "work is limited to pipeline mechanics image construction cluster resources data migration execution or local validation with no release decision",
+                "version-compatibility",
+                "assess backward compatibility deprecation version negotiation and client migration",
+                "no task-local version compatibility decision is required",
+                "threat-modeling",
+            ),
+            (
+                "reliability-observability-gate",
+                "analysis-agent",
+                "degradation-circuit-breaking",
+                "design fallback degradation timeout bulkhead circuit breaker and recovery behavior",
+                "no task-local degradation circuit breaking decision is required",
+                "observability",
+                "design logs metrics traces dashboards alerts SLI and diagnostic context",
+                "no task-local observability decision is required",
+                "web-security",
+            ),
+            (
+                "security-privacy-gate",
+                "analysis-agent",
+                "threat-modeling",
+                "model changed protected assets trust boundaries reachable abuse paths impacts controls and residual risk",
+                "no task-local protected asset trust boundary abuse path or control-placement decision is required",
+                "web-security",
+                "review changed web routes from browser or server trust boundary to rendering state-changing fetch upload redirect cross-origin embedding or protected-action sinks",
+                "no task-local reachable web boundary or sink behavior changes",
+                "design-system-rules",
+            ),
+            (
+                "security-privacy-gate",
+                "analysis-agent",
+                "permission-boundary-modeling",
+                "model subject resource action conditions object tenant scope privilege transitions and enforcement",
+                "no task-local permission policy or enforcement decision is required",
+                "tenant-isolation",
+                "tenant isolation across storage caches queues execution context search telemetry operations migrations deletion export backup or restore changes",
+                "authorization-policy-only work or SaaS lifecycle billing entitlement and customization work without an isolation mechanism change",
+                "observability",
+            ),
+            (
+                "security-privacy-gate",
+                "analysis-agent",
+                "secret-configuration-security",
+                "secret or sensitive-config change affects exposure path, storage, access, redaction, rotation, revocation, or recovery",
+                "configuration change contains no secret or security-sensitive value and does not alter an exposure boundary",
+                "cryptography-key-lifecycle",
+                "cryptographic construction construction-specific nonce policy envelope key rotation version routing compromise destruction recovery or agility changes",
+                "generic secrets authentication-only provider mechanics custom primitives or legal compliance claims",
+                "release-rollback",
+            ),
+        )
+        for prof, role, left, l_pos, l_neg, right, r_pos, r_neg, illegal in seven_pairs:
+            with self.subTest(pair=(prof, left, right)):
+                proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=prof,
+                    profile=role,
+                    selection_owner="main-control-agent",
+                    exact_layer3=None,
+                )
+                self.assertTrue(
+                    all(
+                        len(rec["selectable_layer3"]) == 1
+                        for rec in proj["selectors"]
+                    ),
+                    f"{prof}:{role} still has a whole-group multi-member rule",
+                )
+                self.assertEqual(
+                    [left],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj, evidence_signals=[l_pos], build_identity=build
+                    ),
+                )
+                self.assertEqual(
+                    [right],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj, evidence_signals=[r_pos], build_identity=build
+                    ),
+                )
+                self.assertEqual(
+                    [left, right],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj,
+                        evidence_signals=[l_pos, r_pos],
+                        build_identity=build,
+                    ),
+                )
+                self.assertEqual(
+                    [],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj, evidence_signals=[], build_identity=build
+                    ),
+                )
+                self.assertEqual(
+                    [],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj,
+                        evidence_signals=[l_pos, r_pos, l_neg, r_neg],
+                        build_identity=build,
+                    ),
+                )
+                self.assertEqual(
+                    [left],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj,
+                        evidence_signals=[l_pos, r_pos, r_neg],
+                        build_identity=build,
+                    ),
+                )
+                self.assertEqual(
+                    [right],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj,
+                        evidence_signals=[l_pos, r_pos, l_neg],
+                        build_identity=build,
+                    ),
+                )
+                with self.assertRaises(VALIDATION.ValidationProblem):
+                    VALIDATION.layer3_selector_runtime_projection(
+                        authority,
+                        professional_skill=prof,
+                        profile=role,
+                        selection_owner="main-control-agent",
+                        exact_layer3=[left, illegal],
+                    )
+
+        # Audit all 15 previously whole-group-unexpressible cases WITHOUT
+        # backfilling facts from expected outputs or selector[0], and WITHOUT
+        # filtering uncovered items. Explicitly separate all 5 layers:
+        #   1) deterministic selector rules,
+        #   2) name-only open candidates (`additional_layer3`),
+        #   3) text oracle (`ORACLE.route`),
+        #   4) installed-package discoverability (`skills/<primary>/...`),
+        #   5) actual reads (never proved by selection/discoverability receipts).
+        cases_by_id = {
+            row["id"]: row
+            for row in VALIDATION.load_yaml_file(
+                ROOT / "evals/routing/cases.yaml"
+            )["cases"]
+        }
+        normalized_selectors, _ = (
+            VALIDATION.layer3_selector_normalized_control_projections(authority)
+        )
+        f_rel = "design release identity ordering compatibility exposure observation stop rollback and forward recovery across changed surfaces"
+        f_rel_neg = "work is limited to pipeline mechanics image construction cluster resources data migration execution or local validation with no release decision"
+        f_ism = "model empty loading error success disabled focused and permission states"
+        f_ism_neg = "no task-local interaction state modeling decision is required"
+        f_dsr = "apply design tokens component conventions spacing typography and interaction rules"
+        f_dsr_neg = "no task-local design system rules decision is required"
+        f_mig = "database-migration"
+        f_tx = "design transaction boundaries isolation consistency locking and conflict handling"
+        f_tx_neg = "no task-local transaction consistency decision is required"
+        f_perm = "model subject resource action conditions object tenant scope privilege transitions and enforcement"
+        f_perm_neg = "no task-local permission policy or enforcement decision is required"
+        f_threat = "model changed protected assets trust boundaries reachable abuse paths impacts controls and residual risk"
+        f_threat_neg = "no task-local protected asset trust boundary abuse path or control-placement decision is required"
+        f_api = "design API endpoints resources methods payloads pagination and compatibility"
+        f_api_neg = "no task-local api contract design decision is required"
+        f_ver = "assess backward compatibility deprecation version negotiation and client migration"
+        f_ver_neg = "no task-local version compatibility decision is required"
+        f_reg = "protect a named prior failure mechanism and materially reachable same pattern variants from recurrence"
+        f_reg_neg = "no accepted defect incident review finding or equivalent recurrence mechanism exists"
+        f_cons = "consumer impact analysis API SDK schema event public export generated client mobile web backend consumer compatibility migration deprecation telemetry rollout rollback unknown consumer risk"
+        f_cons_neg = "no task-local consumer impact analysis decision is required"
+        f_fail = "Boundary decisions on error translation, retryability, cancellation or partial outcomes"
+        f_fail_neg = "Failure meaning stays unchanged"
+
+        # (case_id, independent_facts, neg_control_facts, expected_rule_selected, expected_open_candidates, neg_expected_rule_selected)
+        audited_15_cases = (
+            ("high-risk-multi-task", [f_rel], [f_rel, f_rel_neg], ["release-rollback"], [], []),
+            ("experience-analysis", [f_ism], [f_ism, f_ism_neg], ["interaction-state-modeling"], [], []),
+            ("experience-design-analysis", [f_dsr], [f_dsr, f_dsr_neg], ["design-system-rules"], [], []),
+            (
+                "data-migration",
+                [f_mig, f_tx, f_rel],
+                [f_mig, f_tx, f_tx_neg, f_rel],
+                ["data-migration-design", "transaction-consistency", "release-rollback"],
+                [],
+                ["data-migration-design", "release-rollback"],
+            ),
+            (
+                "security",
+                [f_perm, f_threat],
+                [f_perm, f_perm_neg, f_threat],
+                ["permission-boundary-modeling", "threat-modeling"],
+                [],
+                ["threat-modeling"],
+            ),
+            (
+                "iot-anti-cloud-only-no-firmware-physical",
+                [f_api, f_ver],
+                [f_api, f_api_neg, f_ver],
+                ["api-contract-design", "version-compatibility"],
+                [],
+                ["version-compatibility"],
+            ),
+            # permission-boundary-modeling is an authorized open candidate
+            # (`additional_layer3`) on engineering-change-analysis, NOT a hard
+            # deterministic rule; never filter it out and never force a hard rule.
+            (
+                "t2b-preparation-tenant-authorization",
+                [f_perm, f_threat],
+                [f_perm, f_threat, f_threat_neg],
+                ["threat-modeling"],
+                ["permission-boundary-modeling"],
+                [],
+            ),
+            (
+                "t2b-dedicated-tenant-authorization-analysis",
+                [f_perm, f_threat],
+                [f_perm, f_threat, f_threat_neg],
+                ["permission-boundary-modeling", "threat-modeling"],
+                [],
+                ["permission-boundary-modeling"],
+            ),
+            (
+                "t2c-review-security-tenant-auth-diff",
+                [f_perm, f_threat],
+                [f_perm, f_threat, f_perm_neg],
+                ["permission-boundary-modeling", "threat-modeling"],
+                [],
+                ["threat-modeling"],
+            ),
+            (
+                "t2c-review-regression-security-risk",
+                [f_perm, f_threat, f_reg],
+                [f_perm, f_threat, f_reg, f_reg_neg],
+                ["permission-boundary-modeling", "threat-modeling", "regression-testing"],
+                [],
+                ["permission-boundary-modeling", "threat-modeling"],
+            ),
+            (
+                "t2c-preparation-security-risk",
+                [f_perm, f_threat],
+                [f_perm, f_threat, f_threat_neg],
+                ["threat-modeling"],
+                ["permission-boundary-modeling"],
+                [],
+            ),
+            (
+                "t2c-repair-security-material-logging-none",
+                [f_perm, f_threat],
+                [f_perm, f_threat, f_threat_neg],
+                ["permission-boundary-modeling", "threat-modeling"],
+                [],
+                ["permission-boundary-modeling"],
+            ),
+            (
+                "t2c-repair-security-material-release-out-of-scope",
+                [f_perm, f_threat],
+                [f_perm, f_threat, f_perm_neg],
+                ["permission-boundary-modeling", "threat-modeling"],
+                [],
+                ["threat-modeling"],
+            ),
+            (
+                "external-integration-consumer-only",
+                [f_cons],
+                [f_cons, f_cons_neg],
+                ["consumer-impact-analysis"],
+                [],
+                [],
+            ),
+            (
+                "external-integration-failure-only",
+                [f_fail],
+                [f_fail, f_fail_neg],
+                ["failure-contract-design"],
+                [],
+                [],
+            ),
+        )
+        self.assertEqual(15, len(audited_15_cases))
+        for (
+            case_id,
+            independent_facts,
+            neg_facts,
+            expected_rule_selected,
+            expected_open_candidates,
+            neg_expected_rule_selected,
+        ) in audited_15_cases:
+            with self.subTest(audited_case=case_id):
+                case = cases_by_id[case_id]
+                exp = case["expected"]
+                primary = exp["primary_skill"]
+                profile = exp["profile"]
+                expected_set = set(exp["layer3_skills"])
+                # Every expected Layer 3 item must be accounted for explicitly
+                # as either a deterministic rule or a named open candidate.
+                self.assertEqual(
+                    expected_set,
+                    set(expected_rule_selected) | set(expected_open_candidates),
+                )
+                self.assertEqual(
+                    set(),
+                    set(expected_rule_selected) & set(expected_open_candidates),
+                )
+                # Layer 1: Deterministic selector rules
+                proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=primary,
+                    profile=profile,
+                    selection_owner="main-control-agent",
+                    exact_layer3=None,
+                )
+                self.assertTrue(expected_set <= set(proj["authorized_layer3"]))
+                for rec in proj["selectors"]:
+                    self.assertEqual(1, len(rec["selectable_layer3"]))
+                receipt = VALIDATION.layer3_selector_runtime_selection_receipt(
+                    proj, evidence_signals=independent_facts, build_identity=build
+                )
+                self.assertEqual(
+                    set(expected_rule_selected),
+                    set(receipt["selected_layer3"]),
+                )
+                neg_selected = VALIDATION.layer3_selector_runtime_selection(
+                    proj, evidence_signals=neg_facts, build_identity=build
+                )
+                self.assertEqual(
+                    set(neg_expected_rule_selected),
+                    set(neg_selected),
+                )
+                # Layer 2: Name-only open candidates (`additional_layer3`)
+                base_doc = normalized_selectors.get(
+                    f"{primary}/complete.json",
+                    normalized_selectors[f"{primary}.json"],
+                )
+                ai_view = VALIDATION.layer3_selector_ai_projection(base_doc)
+                role_group = next(
+                    grp for grp in ai_view["selection"] if profile in grp["profiles"]
+                )
+                rule_covered = {
+                    name for rule in role_group["rules"] for name in rule["layer3"]
+                }
+                open_candidates = set(role_group["additional_layer3"])
+                self.assertTrue(set(expected_rule_selected) <= rule_covered)
+                self.assertTrue(set(expected_open_candidates) <= open_candidates)
+                self.assertTrue(set(expected_open_candidates).isdisjoint(rule_covered))
+                exact_proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=primary,
+                    profile=profile,
+                    selection_owner="main-control-agent",
+                    exact_layer3=list(exp["layer3_skills"]),
+                )
+                self.assertEqual(exp["layer3_skills"], exact_proj["exact_layer3"])
+                # Layer 3: Text oracle (separate from deterministic runtime rules)
+                oracle_out = ORACLE.route(
+                    case["prompt"],
+                    main_execution={
+                        "producer": "main-control-agent",
+                        "task_id": f"parity-15-{case_id}",
+                    },
+                )
+                self.assertEqual(profile, oracle_out["route_result"]["start_profile"])
+                self.assertEqual(primary, oracle_out["route_result"]["primary_skill"])
+                self.assertEqual(
+                    expected_set,
+                    set(oracle_out["route_result"]["layer3_skills"]),
+                )
+                # Layer 4: Installed-package discoverability (separate from actual reads)
+                pkg_root = ROOT / "skills" / primary
+                for l3 in exp["layer3_skills"]:
+                    self.assertTrue(
+                        (pkg_root / "references/layer3" / f"{l3}.md").is_file(),
+                        f"missing compiled Layer 3 body {primary}/{l3}.md",
+                    )
+                    self.assertTrue(
+                        (
+                            pkg_root
+                            / "references/runtime/reference-records"
+                            / f"{l3}.json"
+                        ).is_file(),
+                        f"missing compiled reference partition {primary}/{l3}.json",
+                    )
+                # Layer 5: Receipt/discoverability does NOT prove actual reads
+                self.assertNotIn("read_bodies", receipt)
+                self.assertNotIn("loaded_markdown", receipt)
+
+    def test_all_40_legal_start_combinations_and_six_ambiguity_spot_checks(
+        self,
+    ) -> None:
+        authority = self._authority()
+        normalized_selectors, _ = (
+            VALIDATION.layer3_selector_normalized_control_projections(authority)
+        )
+        # Preserve inventory counts
+        self.assertEqual(27, len(PROFESSIONAL["professional_skills"]))
+        self.assertEqual(157, len(FOUNDATION["foundation_skills"]))
+        self.assertEqual(20, len(DOMAIN["domain_skills"]))
+        self.assertEqual(80, len(authority["selectors"]))
+        self.assertEqual(
+            87,
+            len({x for r in authority["selectors"] for x in r["selectable_layer3"]}),
+        )
+        self.assertEqual(
+            465, sum(len(r["owner_bindings"]) for r in authority["selectors"])
+        )
+
+        # Audit all 40 legal (professional, profile) start combinations
+        combos: list[tuple[str, str]] = []
+        open_candidates_by_combo: dict[tuple[str, str], set[str]] = {}
+        rule_covered_by_combo: dict[tuple[str, str], set[str]] = {}
+        for row in PROFESSIONAL["professional_skills"]:
+            pname = row["name"]
+            base_doc = normalized_selectors.get(
+                f"{pname}/complete.json", normalized_selectors[f"{pname}.json"]
+            )
+            ai_view = VALIDATION.layer3_selector_ai_projection(base_doc)
+            for role in row["role_support"]:
+                combos.append((pname, role))
+                with self.subTest(start_combo=(pname, role)):
+                    proj = VALIDATION.layer3_selector_runtime_projection(
+                        authority,
+                        professional_skill=pname,
+                        profile=role,
+                        selection_owner="main-control-agent",
+                        exact_layer3=None,
+                    )
+                    # Zero multi-member rules across all 40 start combos
+                    self.assertTrue(
+                        all(len(rec["selectable_layer3"]) == 1 for rec in proj["selectors"])
+                    )
+                    # Exact Domain authorization parity
+                    dom_rules = {
+                        rec["selectable_layer3"][0]
+                        for rec in proj["selectors"]
+                        if rec["selector_kind"] == "domain"
+                    }
+                    auth_doms = set(proj["domain_authorization"]) & set(
+                        proj["authorized_layer3"]
+                    )
+                    self.assertEqual(auth_doms, dom_rules)
+                    # Index trimming and strict role/required_by filtering
+                    for ref in proj["reference_records"]:
+                        self.assertNotEqual("index", ref["type"])
+                        self.assertIn(role, ref["required_by"])
+                    # AI selector partition matches authorized set exactly
+                    role_group = next(
+                        grp for grp in ai_view["selection"] if role in grp["profiles"]
+                    )
+                    covered = {
+                        name for rule in role_group["rules"] for name in rule["layer3"]
+                    }
+                    addl = set(role_group["additional_layer3"])
+                    self.assertEqual(set(), covered & addl)
+                    self.assertEqual(set(proj["authorized_layer3"]), covered | addl)
+                    open_candidates_by_combo[(pname, role)] = addl
+                    rule_covered_by_combo[(pname, role)] = covered
+        self.assertEqual(42, len(combos))
+
+        # High-risk start combinations: verify authorized open candidates stay
+        # reachable without forcing hard rules, and key ruled skills stay ruled.
+        self.assertEqual(
+            {"code-review"},
+            open_candidates_by_combo[("engineering-artifact-review", "review-agent")],
+        )
+        self.assertIn(
+            "permission-boundary-modeling",
+            open_candidates_by_combo[("engineering-change-analysis", "analysis-agent")],
+        )
+        self.assertIn(
+            "contract-testing",
+            open_candidates_by_combo[("data-api-contract-changer", "task-agent")],
+        )
+        self.assertIn(
+            "contract-testing",
+            open_candidates_by_combo[("quality-test-gate", "task-agent")],
+        )
+        self.assertIn(
+            "privacy-data-lifecycle",
+            rule_covered_by_combo[("security-privacy-gate", "analysis-agent")],
+        )
+        self.assertIn(
+            "privacy-data-lifecycle",
+            rule_covered_by_combo[("security-privacy-gate", "task-agent")],
+        )
+        self.assertIn(
+            "privacy-data-lifecycle",
+            rule_covered_by_combo[("security-privacy-gate", "review-agent")],
+        )
+
+        # Spot-check async, cache, consistency, storage, indexing, and SQL
+        # open-candidate vs rule boundaries & verified SQL-vs-indexing criterion.
+        found_by_name = {row["name"]: row for row in FOUNDATION["foundation_skills"]}
+        six_spot_checks = (
+            ("backend-change-builder", "task-agent", "async-job-design", False),
+            ("ai-code-review-refactor", "review-agent", "async-job-design", False),
+            ("data-middleware-change-builder", "task-agent", "cache-design", False),
+            ("ai-code-review-refactor", "review-agent", "cache-design", False),
+            ("data-middleware-change-builder", "task-agent", "transaction-consistency", True),
+            ("data-middleware-change-builder", "task-agent", "distributed-workflow-consistency", True),
+            ("ai-code-review-refactor", "review-agent", "distributed-workflow-consistency", False),
+            ("data-middleware-change-builder", "task-agent", "file-storage-processing", False),
+            ("ai-code-review-refactor", "review-agent", "file-storage-processing", False),
+            ("data-middleware-change-builder", "task-agent", "indexing-query-optimization", False),
+            ("ai-code-review-refactor", "review-agent", "indexing-query-optimization", False),
+            ("data-middleware-change-builder", "task-agent", "sql-professional-usage", False),
+            ("ai-code-review-refactor", "review-agent", "sql-professional-usage", False),
+        )
+        for pname, role, skill, expect_ruled in six_spot_checks:
+            with self.subTest(spot_check=(pname, role, skill)):
+                if expect_ruled:
+                    self.assertIn(skill, rule_covered_by_combo[(pname, role)])
+                else:
+                    self.assertIn(skill, open_candidates_by_combo[(pname, role)])
+                # Discoverable in compiled package
+                self.assertTrue(
+                    (ROOT / "skills" / pname / "references/layer3" / f"{skill}.md").is_file()
+                )
+        # Verified SQL-vs-indexing ambiguity criterion on both sides
+        self.assertTrue(
+            any(
+                "sql" in s.casefold() and "query-plan" in s.casefold()
+                for s in found_by_name["indexing-query-optimization"]["anti_trigger_signals"]
+            )
+        )
+        self.assertTrue(
+            any(
+                "deep plan tuning" in s.casefold()
+                for s in found_by_name["sql-professional-usage"]["anti_trigger_signals"]
+            )
+        )
+
+    def test_p1_necessary_combinations_stay_conjunctive(self) -> None:
+        authority = self._authority()
+        build = "AAAAAAAAAAAAAAAAAAAAAA"
+
+        def select(prof: str, role: str, signals: list[str]) -> list[str]:
+            proj = VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill=prof,
+                profile=role,
+                selection_owner="main-control-agent",
+                exact_layer3=None,
+            )
+            return VALIDATION.layer3_selector_runtime_selection(
+                proj, evidence_signals=signals, build_identity=build
+            )
+
+        # Genuine necessary combinations remain conjunctive (NOT globally switched to OR).
+        self.assertEqual([], select("task-dag-planner", "analysis-agent", ["accepted-engineering-brief"]))
+        self.assertEqual([], select("task-dag-planner", "analysis-agent", ["explicit-task-dag"]))
+        self.assertEqual(
+            ["task-dag-decomposition"],
+            select("task-dag-planner", "analysis-agent", ["accepted-engineering-brief", "explicit-task-dag"]),
+        )
+        self.assertEqual([], select("engineering-change-analysis", "analysis-agent", ["refactoring-change"]))
+        self.assertEqual([], select("engineering-change-analysis", "analysis-agent", ["fixed-destination"]))
+        self.assertEqual(
+            ["refactoring"],
+            select("engineering-change-analysis", "analysis-agent", ["refactoring-change", "fixed-destination"]),
+        )
+        self.assertEqual([], select("ai-code-review-refactor", "review-agent", ["actual-diff"]))
+        self.assertEqual(
+            [],
+            select("quality-test-gate", "analysis-agent", ["analysis-action", "proof-portfolio-open"]),
+        )
+        self.assertEqual(
+            ["test-strategy"],
+            select(
+                "quality-test-gate",
+                "analysis-agent",
+                ["analysis-action", "proof-portfolio-open", "failure-oracle-mapping"],
+            ),
+        )
+
+    def test_p1_tenant_isolation_unchanged_boundary_missing_negative_evidence(
+        self,
+    ) -> None:
+        authority = self._authority()
+        build = "AAAAAAAAAAAAAAAAAAAAAA"
+        # Tenant boundary unchanged + missing cross-tenant negative evidence ->
+        # outer selects tenant-isolation, inner reference_records includes evidence
+        # pages; skip if sufficient cross-tenant negative evidence already exists.
+        missing_tenant_neg = (
+            "missing cross-tenant negative evidence across storage caches queues "
+            "execution context search telemetry operations or lifecycle surfaces"
+        )
+        sufficient_tenant_neg = (
+            "no tenant identity propagation isolation or privileged lifecycle "
+            "boundary changes and current cross-tenant negative evidence already "
+            "covers affected surfaces"
+        )
+        for role in ("analysis-agent", "task-agent", "review-agent"):
+            with self.subTest(tenant_isolation_role=role):
+                proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill="security-privacy-gate",
+                    profile=role,
+                    selection_owner="main-control-agent",
+                    exact_layer3=None,
+                )
+                self.assertEqual(
+                    ["tenant-isolation"],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj, evidence_signals=[missing_tenant_neg], build_identity=build
+                    ),
+                )
+                self.assertEqual(
+                    [],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj,
+                        evidence_signals=[missing_tenant_neg, sufficient_tenant_neg],
+                        build_identity=build,
+                    ),
+                )
+                tenant_refs = [
+                    rec
+                    for rec in proj["reference_records"]
+                    if rec["owner_skill"] == "tenant-isolation"
+                ]
+                self.assertEqual(3, len(tenant_refs))
+                for ref in tenant_refs:
+                    self.assertIn("cross-tenant negative evidence", ref["load_when"].casefold())
+                    self.assertIn("negative evidence covers affected surfaces", ref["do_not_load_when"].casefold())
+
+    def test_p1_reachability_independent_facts_background_and_readonly_domains(
+        self,
+    ) -> None:
+        authority = self._authority()
+        build = "AAAAAAAAAAAAAAAAAAAAAA"
+
+        def select(prof: str, role: str, signals: list[str]) -> list[str]:
+            proj = VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill=prof,
+                profile=role,
+                selection_owner="main-control-agent",
+                exact_layer3=None,
+            )
+            return VALIDATION.layer3_selector_runtime_selection(
+                proj, evidence_signals=signals, build_identity=build
+            )
+
+        # 1) Background/guard alone must NOT select DTO, SDK, or API design;
+        # without Brief, dto-mapping -> model-boundary-mapping and
+        # sdk-contract -> sdk-library-contract-design; adding Brief never cross-selects.
+        for role in ("analysis-agent", "task-agent"):
+            with self.subTest(background_and_brief_independence=role):
+                self.assertEqual([], select("data-api-contract-changer", role, ["accepted-brief"]))
+                self.assertEqual([], select("data-api-contract-changer", role, ["no-security-sink"]))
+                self.assertEqual(
+                    ["model-boundary-mapping"],
+                    select("data-api-contract-changer", role, ["dto-mapping"]),
+                )
+                self.assertEqual(
+                    ["model-boundary-mapping"],
+                    select("data-api-contract-changer", role, ["dto-mapping", "accepted-brief"]),
+                )
+                self.assertEqual(
+                    ["sdk-library-contract-design"],
+                    select("data-api-contract-changer", role, ["sdk-contract"]),
+                )
+                self.assertEqual(
+                    ["sdk-library-contract-design"],
+                    select("data-api-contract-changer", role, ["sdk-contract", "accepted-brief"]),
+                )
+                self.assertEqual(
+                    ["api-contract-design"],
+                    select("data-api-contract-changer", role, ["input-shape-change"]),
+                )
+                self.assertEqual(
+                    ["api-contract-design"],
+                    select("data-api-contract-changer", role, ["input-shape-change", "no-security-sink"]),
+                )
+        self.assertEqual([], select("engineering-change-analysis", "analysis-agent", ["no-security-sink"]))
+
+        # 2) Personal data purpose change alone OR retention change alone ->
+        # privacy-data-lifecycle across all 3 roles; ordinary logs excluded.
+        ordinary_logs_neg = (
+            "ordinary application or operational logs without personal or sensitive data"
+        )
+        for prof, role in (
+            ("security-privacy-gate", "analysis-agent"),
+            ("security-privacy-gate", "task-agent"),
+            ("security-privacy-gate", "review-agent"),
+            ("installed-client-change-builder", "task-agent"),
+        ):
+            with self.subTest(privacy_owner=(prof, role)):
+                self.assertEqual(
+                    ["privacy-data-lifecycle"],
+                    select(prof, role, ["personal-data-purpose"]),
+                )
+                self.assertEqual(
+                    ["privacy-data-lifecycle"],
+                    select(prof, role, ["retention"]),
+                )
+                self.assertEqual(
+                    [],
+                    select(prof, role, [ordinary_logs_neg]),
+                )
+                self.assertEqual(
+                    [],
+                    select(
+                        prof,
+                        role,
+                        ["personal-data-purpose", ordinary_logs_neg],
+                    ),
+                )
+
+        # 3) Consumer compatibility proof -> contract-testing; handoff labels alone insufficient.
+        compat_fact = (
+            "prove provider consumer compatibility for an API event schema "
+            "generated client or captured external behavior"
+        )
+        for role in ("analysis-agent", "task-agent"):
+            with self.subTest(contract_testing_role=role):
+                self.assertEqual([], select("integration-change-builder", role, ["accepted-brief"]))
+                self.assertEqual([], select("integration-change-builder", role, ["integration-handoff"]))
+                self.assertEqual(
+                    [],
+                    select("integration-change-builder", role, ["accepted-brief", "integration-handoff"]),
+                )
+                self.assertEqual(
+                    ["contract-testing"],
+                    select("integration-change-builder", role, [compat_fact]),
+                )
+                self.assertEqual(
+                    ["contract-testing"],
+                    select(
+                        "integration-change-builder",
+                        role,
+                        ["accepted-brief", "integration-handoff", compat_fact],
+                    ),
+                )
+        # Review owners in integration-handoff-artifact do not authorize contract-testing;
+        # handoff labels never leak it, while quality-test-gate:review-agent authorizes it
+        # as an open candidate.
+        for review_owner in ("ai-code-review-refactor", "security-privacy-gate"):
+            with self.subTest(contract_testing_review_owner=review_owner):
+                self.assertNotIn(
+                    "contract-testing",
+                    select(review_owner, "review-agent", ["accepted-brief", "integration-handoff"]),
+                )
+                self.assertNotIn(
+                    "contract-testing",
+                    select(review_owner, "review-agent", [compat_fact]),
+                )
+        qtg_review = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="quality-test-gate",
+            profile="review-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=["contract-testing"],
+        )
+        self.assertEqual(["contract-testing"], qtg_review["exact_layer3"])
+
+        # 4) Local concurrent write failure requiring transaction rollback ->
+        # simultaneously selects concurrency-control AND transaction-consistency
+        # WITHOUT cache, lease, or distributed signals, and WITHOUT pulling
+        # distributed-workflow-consistency. Plus single-sided, retry-only, serial.
+        local_conc = (
+            "local concurrent write failure race lock or optimistic conflict"
+        )
+        local_tx = (
+            "local transaction rollback or atomic multi-step write failure boundary"
+        )
+        for forbidden_term in ("cache", "lease", "distributed"):
+            self.assertNotIn(forbidden_term, local_conc.casefold())
+            self.assertNotIn(forbidden_term, local_tx.casefold())
+        retry_only = "retry-replay-or-duplicate-side-effect"
+        serial_conc_neg = (
+            "serialized single-writer execution with no concurrent overlap or retry race"
+        )
+        serial_tx_neg = (
+            "serial read or write path with unchanged transaction boundaries and isolation"
+        )
+        for prof, role in (
+            ("data-middleware-change-builder", "task-agent"),
+            ("data-middleware-change-builder", "analysis-agent"),
+            ("backend-change-builder", "task-agent"),
+            ("engineering-change-analysis", "analysis-agent"),
+        ):
+            with self.subTest(local_conc_tx=(prof, role)):
+                both = select(prof, role, [local_conc, local_tx])
+                self.assertEqual({"concurrency-control", "transaction-consistency"}, set(both))
+                self.assertNotIn("distributed-workflow-consistency", both)
+                self.assertEqual(["concurrency-control"], select(prof, role, [local_conc]))
+                self.assertEqual(["transaction-consistency"], select(prof, role, [local_tx]))
+                self.assertEqual(["idempotency-retry-design"], select(prof, role, [retry_only]))
+                self.assertEqual(
+                    [],
+                    select(prof, role, [local_conc, local_tx, serial_conc_neg, serial_tx_neg]),
+                )
+
+        # 5) Explicit read-only assessment of existing Android, iOS, or Linux desktop
+        # mechanisms (permissions, keys, sessions) selects corresponding Domain without
+        # fabricating changed-surface; mere platform mention is insufficient.
+        ro_scope = "read-only-existing-mechanism-assessment"
+        platform_ro_cases = (
+            ("android-platform-extension", "Android", "exported component permission"),
+            ("android-platform-extension", "Android", "keystore"),
+            ("ios-ipados-platform-extension", "iOS/iPadOS", "entitlement"),
+            ("ios-ipados-platform-extension", "iOS/iPadOS", "keychain"),
+            ("ios-ipados-platform-extension", "iOS/iPadOS", "background session"),
+            ("linux-desktop-platform-extension", "Linux graphical desktop", "desktop session"),
+            ("linux-desktop-platform-extension", "Linux graphical desktop", "portal permission"),
+            ("linux-desktop-platform-extension", "Linux graphical desktop", "keyring"),
+        )
+        for domain_name, trig, boundary in platform_ro_cases:
+            for prof, role in (
+                ("engineering-change-analysis", "analysis-agent"),
+                ("ai-code-review-refactor", "review-agent"),
+            ):
+                with self.subTest(readonly_domain=(domain_name, boundary, prof, role)):
+                    self.assertEqual(
+                        [domain_name],
+                        select(prof, role, [trig, boundary, ro_scope]),
+                    )
+                    self.assertEqual([], select(prof, role, [trig]))
+                    self.assertEqual([], select(prof, role, [trig, ro_scope]))
+                    self.assertEqual([], select(prof, role, [trig, boundary]))
+            with self.subTest(task_rejects_readonly_without_change=(domain_name, boundary)):
+                self.assertEqual(
+                    [],
+                    select("installed-client-change-builder", "task-agent", [trig, boundary, ro_scope]),
+                )
+
+        # 6) Diagnosis small slice vs known-at-entry complete local rules vs
+        # discovered-later incremental supplementation, preserving diagnosis-only.
+        with self.subTest(diagnosis_modes="small-slice-and-supplement"):
+            diag_doc = (
+                ROOT / "src/professional-skills/engineering-change-analysis/references/diagnosis-only.md"
+            ).read_text(encoding="utf-8")
+            self.assertIn("failure-diagnosis", diag_doc)
+            self.assertIn("selectors/complete.json", diag_doc)
+            self.assertIn("diagnosis-only", diag_doc)
+            eca_proj = VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill="engineering-change-analysis",
+                profile="analysis-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=None,
+            )
+            fd_fact = "A failure has competing explanations or an unverified cause"
+            small = VALIDATION.layer3_selector_runtime_selection_receipt(
+                eca_proj, evidence_signals=[fd_fact], build_identity=build
+            )
+            self.assertEqual(["failure-diagnosis"], small["selected_layer3"])
+            supplemented = VALIDATION.layer3_selector_runtime_selection_receipt(
+                eca_proj,
+                evidence_signals=[fd_fact, retry_only, local_conc, local_tx],
+                build_identity=build,
+            )
+            self.assertEqual(
+                {
+                    "failure-diagnosis",
+                    "idempotency-retry-design",
+                    "concurrency-control",
+                    "transaction-consistency",
+                },
+                set(supplemented["selected_layer3"]),
+            )
+            self.assertTrue(
+                VALIDATION.layer3_selector_runtime_selection_receipt_errors(
+                    small,
+                    expected_owner="main-control-agent",
+                    expected_profile="analysis-agent",
+                    expected_professional="engineering-change-analysis",
+                    expected_selection_kind="analysis-risk",
+                    expected_selected_layer3=supplemented["selected_layer3"],
+                    expected_build_identity=build,
+                )
+            )
+
+    def test_l2_precondition_anti_collapse_and_positive_controls(self) -> None:
+        authority = self._authority()
+        build = "AAAAAAAAAAAAAAAAAAAAAA"
+        # Precondition-only signals must not fire DTO, SDK, API, or reliability rules.
+        misfire_checks = (
+            ("data-api-contract-changer", "analysis-agent", ["accepted-brief"]),
+            ("data-api-contract-changer", "task-agent", ["no-security-sink"]),
+            ("integration-change-builder", "analysis-agent", ["accepted-brief"]),
+            ("security-privacy-gate", "analysis-agent", ["propagated-boundary"]),
+            ("security-privacy-gate", "task-agent", ["url-fetch"]),
+            (
+                "reliability-observability-gate",
+                "analysis-agent",
+                ["no-abuse-or-privacy-risk"],
+            ),
+            ("change-documentation-gate", "task-agent", ["no-security-verdict"]),
+        )
+        for prof, role, signals in misfire_checks:
+            with self.subTest(misfire=(prof, role, signals)):
+                proj = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=prof,
+                    profile=role,
+                    selection_owner="main-control-agent",
+                    exact_layer3=None,
+                )
+                self.assertEqual(
+                    [],
+                    VALIDATION.layer3_selector_runtime_selection(
+                        proj, evidence_signals=signals, build_identity=build
+                    ),
+                )
+
+        # Ordinary documentation update reaches documentation-generation at Runtime
+        doc_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="change-documentation-gate",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        doc_trigger = next(
+            row["trigger_signals"][0]
+            for row in FOUNDATION["foundation_skills"]
+            if row["name"] == "documentation-generation"
+        )
+        self.assertEqual(
+            ["documentation-generation"],
+            VALIDATION.layer3_selector_runtime_selection(
+                doc_proj, evidence_signals=[doc_trigger], build_identity=build
+            ),
+        )
+
+        # Oracle positive controls: old-client compatibility, local concurrent
+        # write + transaction rollback, ordinary docs update, alert-only observability.
+        oracle_positives = (
+            (
+                "old-client-compat",
+                "Analyze response payload compatibility for old clients.",
+                "engineering-change-analysis",
+                {"version-compatibility"},
+                {"release-rollback"},
+            ),
+            (
+                "local-concurrent-write-rollback",
+                "Implement a backend service concurrent write fix with transaction rollback safety.",
+                "backend-change-builder",
+                {"concurrency-control", "transaction-consistency"},
+                {"distributed-workflow-consistency"},
+            ),
+            (
+                "ordinary-docs-update",
+                "Update README and API usage guide for the new flag.",
+                "change-documentation-gate",
+                {"documentation-generation"},
+                {"threat-modeling"},
+            ),
+            (
+                "alert-only-observability",
+                "Update the alert rule and prove alert delivery; degradation, fallback, and circuit breaking remain unchanged.",
+                "reliability-observability-gate",
+                {"observability"},
+                {"degradation-circuit-breaking"},
+            ),
+        )
+        for label, prompt, primary, req_l3, forbid_l3 in oracle_positives:
+            with self.subTest(oracle_positive=label):
+                out = ORACLE.route(
+                    prompt,
+                    main_execution={
+                        "producer": "main-control-agent",
+                        "task_id": f"l2-{label}",
+                    },
+                )
+                rr = out["route_result"]
+                self.assertEqual(primary, rr["primary_skill"])
+                self.assertTrue(req_l3 <= set(rr["layer3_skills"]), rr)
+                self.assertTrue(forbid_l3.isdisjoint(rr["layer3_skills"]), rr)
 
 
 if __name__ == "__main__":

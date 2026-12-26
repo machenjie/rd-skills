@@ -1,6 +1,6 @@
 ---
 name: language-performance-safety
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when allocation, GC, concurrency, async/blocking, FFI, or unsafe/native behavior changes; skip when runtime safety is unaffected."
+description: "`task-agent`: use when allocation, GC, concurrency, async/blocking, FFI, or unsafe/native behavior changes; skip when runtime safety is unaffected."
 ---
 
 # language-performance-safety
@@ -48,6 +48,6 @@ Escalate when the workload or objective is unknown, profiling cannot distinguish
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | profiling exposes competing allocation concurrency pooling or cleanup remedies | measurement and runtime constraints select one safe remedy | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | hot paths alter allocation bounds async blocking cleanup or unsafe code | change touches no measured performance or runtime-safety boundary | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | performance race cleanup or FFI claims need fresh runtime proof | current profiles stress checks and source evidence prove each claim | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | profiling exposes competing allocation concurrency pooling or cleanup remedies | measurement and runtime constraints select one safe remedy | task-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | hot paths alter allocation bounds async blocking cleanup or unsafe code | change touches no measured performance or runtime-safety boundary | task-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | performance race cleanup or FFI claims need fresh runtime proof | current profiles stress checks and source evidence prove each claim | task-agent | evidence-record, proof-limit, residual-risk |

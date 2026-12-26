@@ -21,4 +21,3 @@ Own client authority, durable intent, reconciliation, checkpoints, transfers, an
 ## Stop Conditions
 
 Stop on unknown authority, operation identity, conflict policy, deletion horizon, or result.
-

@@ -25,4 +25,3 @@ Define non-relational access paths, distribution, consistency, keys, and stored-
 ## Stop Conditions
 
 Stop when unknown store guarantees, writer authority, partition distribution, cross-boundary invariants, replay, or repair can change correctness. Local evidence does not prove production skew, quotas, cost, global consistency, or restore behavior.
-

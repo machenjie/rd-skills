@@ -19,4 +19,3 @@ Own cross-module responsibility, state, surface, dependency, and decomposition. 
 ## Stop Conditions
 
 - Stop on unresolved authority, cycles, consumers, migration, or incident ownership.
-

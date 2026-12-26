@@ -25,4 +25,3 @@ Define the smallest authoritative logical or schema model that represents busine
 ## Stop Conditions
 
 Stop when authority, identity, cardinality, or lifecycle evidence conflicts, or when regulated retention or deletion lacks an accountable owner. Closure also stops when correctness depends on cross-owner atomicity or unknown writers/consumers make compatibility unknowable. Source, fixture, and local validation evidence proves inspected paths, not production distribution, hidden writers, or external consumers.
-

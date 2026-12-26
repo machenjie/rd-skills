@@ -1,6 +1,6 @@
 ---
 name: state-machine-modeling
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when lifecycle states, transitions, guards, or terminal states need modeling; skip when no state-machine decision exists."
+description: "`analysis-agent`: use when lifecycle states, transitions, guards, or terminal states need modeling; skip when no state-machine decision exists."
 ---
 
 # state-machine-modeling
@@ -47,6 +47,6 @@ Escalate when state invariants overlap ambiguously, transition authority is unkn
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | transition authority persistence effects or recovery ordering remains unresolved | one established lifecycle authority determines transition behavior | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | change affects states transitions guards actors effects retries or recovery | no lifecycle state or transition behavior changes | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | transition denial ordering or stored-state claims need fresh proof | current writers events migrations and tests prove each claim | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | transition authority persistence effects or recovery ordering remains unresolved | one established lifecycle authority determines transition behavior | analysis-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | change affects states, transitions, guards, actors, forbidden states, effects, retries, or recovery | no lifecycle state or transition behavior changes and no forbidden-state proof is required | analysis-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | transition denial ordering or stored-state claims need fresh proof | current writers events migrations and tests prove each claim | analysis-agent | evidence-record, proof-limit, residual-risk |
