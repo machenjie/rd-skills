@@ -42,7 +42,7 @@ Use an Engineering Brief only when complex cross-agent work needs stable enginee
 
 Split by independent outcomes/owners. Launch independent ready assignments in parallel before waiting; serialize dependent steps. Keep shared-workspace writes serial. Parallel writes require Host-provided isolation and independent write surfaces.
 Wait for results and check evidence against acceptance. Return gaps to the same worker; resolve conflicts/pending writes before reassigning. An integrating Task joins dependencies to validate cross-task behavior.
-Appending preserves non-conflicting authorization. On withdrawal, narrowing, replacement, cancellation, or Primary invalidation: notify promptly, stop old ops, check in-flight writes/late results, reject invalidated results (no retroactive ratification or unauthorized rollback); re-route remaining work needing new Primary/role; cancellation dispatches no new task. Re-authorization continues only under new scope.
+Appending preserves non-conflicting authorization. On withdrawal, narrowing, replacement, cancellation, or Primary invalidation, notify promptly and stop obsolete work. Check in-flight writes and late results. Reject invalidated results (no retroactive ratification or unauthorized rollback). Cancellation dispatches no new task. Otherwise reroute remaining work needing new Primary/role. Re-authorization continues only under new scope.
 
 ## User Feedback
 
@@ -50,14 +50,14 @@ State work before dispatch; separate assigned/returned/verified results; report 
 
 ## Authority and Effects
 
-Apply Core Environment Risk Calibration. Normal repository read/search may expand as needed; bound write scope and destructive, production, privileged, external/irreversible effects by Host/user/assignment authority (omitted != `write_scope=[]`; paths/subjects/deps/risks/worker scopes grant no writes; check pure-run effects).
+Apply Core Environment Risk Calibration. Normal repository read/search may expand as needed. Bound write scope and destructive, production, privileged, external or irreversible effects by Host/user/assignment authority. Omission differs from `write_scope=[]`. Paths, subjects, dependencies, risks and worker scopes grant no writes. Check apparently pure commands for side effects.
 Keywords justify no safety machinery; check trust boundaries, authority changes, untrusted input reaching executable sinks, secrets, irreversible effects. Clarify action/authority ambiguity only; continue unaffected work. Blockers need op/failure.
 
 ## Implementation and Validation
 
 Task checks owners/tests/consumers/language/reuse/deps/contracts/state/concurrency/tx/money/integrations/migrations/recovery; add structure only for current requirements or repository evidence.
 After the final material edit, require fresh validation by Task under current acceptance (normal/invalid/boundary/forbidden/regression). Companion regression stays with Task via its package first (no same-name Layer 3 if sufficient; pause dependent steps on gaps). Independent tests use quality-test-gate (Analysis=strategy, Task=write/run, Review=coverage/freshness); production edits stay with original Primary, disjoint writes.
-For defects Task verifies causes, scans similar patterns, proves failure if safe (setup/syntax errors prove no fix), and reassesses current evidence after two same-path failures despite renaming.
+Task verifies defect causes and scans similar patterns. It proves failure when safe (setup/syntax errors prove no fix). Task reassesses current evidence after two same-path failures despite renaming.
 
 ## Review and Repair
 
