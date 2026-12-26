@@ -1720,7 +1720,7 @@ def _compact_jit_reference_delivery_lines(
         "current role, positive `when`, no `unless`, `additional_layer3`, Domain auth; skip `layer3/index.md` and `integrity-manifest.json`).",
         f"Reference indexes: `references/runtime/reference-records/{selector_name}.json`; "
         "`references/runtime/reference-records/<selected-layer3>.json` for each selected Layer 3.",
-        "Unresolved References: read these indexes directly when unresolved without a valid loaded index. Judge each owner separately (omitted/null unresolved; exact lists incl. `[]` skip only that owner; new owners inherit no old `[]`). "
+        "Unresolved References: read these indexes directly. Reuse valid loaded indexes; read only unresolved missing ones. Judge each owner separately (omitted/null unresolved; exact lists incl. `[]` skip only that owner; new owners inherit no old `[]`). "
         "Paths are relative to this Professional root; apply record rules and `context_admissibility`, reading needed `record.path` before first use. "
         "Exact References: reuse bodies or read assigned Host paths (visible full content). Never splice installs or treat missing assets as empty; pause dependent work and report.",
     ]
