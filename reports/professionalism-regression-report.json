@@ -8,7 +8,7 @@
   "baseline_comparison": "not-numerically-comparable",
   "evidence_scope": "deterministic-fixtures",
   "content_audit_summary": {
-    "skill_detector_fingerprint": "06047dc1d94f7c421c8351b28522543c22d89c2d5023ac9b2a6ded78fe29ed83",
+    "skill_detector_fingerprint": "5a1defa337ac68ab33d0abfc5abeb4b55e75de156feaf8d2330c4a6621401e7d",
     "audit_gate_status": {
       "selected_gate": "authoring",
       "authoring": "pass",
@@ -55,7 +55,7 @@
     "source": "skill-content-audit.json#ai_readability",
     "readiness_scope": "agent-facing-ai-readability",
     "schema_version": 2,
-    "source_fingerprint": "d0eceedfe169408d5b454cee547404cc9f0501b43eac694de1e18edd8e7039a9",
+    "source_fingerprint": "f6c006df767fe5899814833f729f7bf73a2a698c2580c4044ee784217bcdb1d8",
     "source_fingerprint_document_count": 1078,
     "contract": {
       "bullet_decision_max": 1,
@@ -66,12 +66,12 @@
       "schema_version": 2
     },
     "documents": 1078,
-    "advisory_documents": 215,
-    "review_as_complex_sentences": 365,
-    "tighten_sentences": 7,
+    "advisory_documents": 216,
+    "review_as_complex_sentences": 368,
+    "tighten_sentences": 6,
     "hard_fail_sentences": 0,
     "compound_bullets": 0,
-    "advisory_sentences": 372,
+    "advisory_sentences": 374,
     "blocker_findings": 0,
     "hard_gate_ready": true,
     "by_surface": {
@@ -80,15 +80,15 @@
         "compound_bullets": 0,
         "documents": 4,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 20,
-        "tighten_sentences": 5
+        "review_as_complex_sentences": 19,
+        "tighten_sentences": 4
       },
       "control-reference": {
-        "advisory_documents": 3,
+        "advisory_documents": 4,
         "compound_bullets": 0,
         "documents": 7,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 4,
+        "review_as_complex_sentences": 9,
         "tighten_sentences": 1
       },
       "control-skill-body": {
@@ -168,7 +168,7 @@
         "compound_bullets": 0,
         "documents": 27,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 4,
+        "review_as_complex_sentences": 3,
         "tighten_sentences": 0
       },
       "professional-skill-description": {
@@ -189,7 +189,7 @@
     "decision_item_limit": 15,
     "effective_preface_schema_version": 3,
     "strict_ready_basis": "reference-strict-v4",
-    "source_fingerprint": "a51f8d357b113e4f209662661e052431de4d6e17a3bf89fc6b1b5896872ee108",
+    "source_fingerprint": "457af97759717c5084abc87d8082f49b8329b0b27dae0bb8b2f8bb28156a7dcd",
     "source_fingerprint_document_count": 1056,
     "indexed_references": 663,
     "existing_indexed_references": 663,
@@ -255,7 +255,7 @@
     "source": "skill-content-audit.json#root_content",
     "readiness_scope": "agent-facing-root-content",
     "strict_ready_basis": "root-strict-v5",
-    "source_fingerprint": "88525c955a07cc1cd6b144a578747d771d1fa71ede73e39adfcc62841579615c",
+    "source_fingerprint": "ac2243818eb14f5138cfabbdeae57b7f516004b52405cc9b0f4a7325d2b55d3e",
     "source_fingerprint_document_count": 414,
     "agent_facing_root_documents": 414,
     "foundation_compact_capabilities": 135,
@@ -314,7 +314,7 @@
     "schema_version": 10,
     "reference": {
       "scope": "reference-content",
-      "source_fingerprint": "a51f8d357b113e4f209662661e052431de4d6e17a3bf89fc6b1b5896872ee108",
+      "source_fingerprint": "457af97759717c5084abc87d8082f49b8329b0b27dae0bb8b2f8bb28156a7dcd",
       "strict_ready_basis": "reference-strict-v4",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -322,7 +322,7 @@
     },
     "root": {
       "scope": "agent-facing-root-content",
-      "source_fingerprint": "88525c955a07cc1cd6b144a578747d771d1fa71ede73e39adfcc62841579615c",
+      "source_fingerprint": "ac2243818eb14f5138cfabbdeae57b7f516004b52405cc9b0f4a7325d2b55d3e",
       "strict_ready_basis": "root-strict-v5",
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
@@ -351,7 +351,7 @@
         "current_source_fingerprints": {
           "actionability_detector_contract": "22966f0ba1ebcd8146ee238e0c2bc79c03a064efd56dcfff8c7eb89d82f9a105",
           "readability_detector_contract": "f224da76c77a25ed73086603711647c0d728bbab7669870224a7031f3a6cca4f",
-          "readability_target_manifest": "3be45d6e8df7aadfa8f2bdefef84b8ccf5791178378edea24df1214d6a432ad8"
+          "readability_target_manifest": "9f9e0ae5d4791b3fedbdc6868da0e252f461920741eeadcf1ee8982bb99ece5f"
         },
         "attested_by": null,
         "attested_on": null,
@@ -370,7 +370,7 @@
         "panel_artifact_schema_version": null,
         "required_density_disposition_count": 1,
         "applied_density_disposition_count": 0,
-        "required_readability_disposition_count": 215,
+        "required_readability_disposition_count": 216,
         "applied_readability_disposition_count": 0,
         "required_actionability_disposition_count": 0,
         "applied_actionability_disposition_count": 0,
@@ -488,7 +488,7 @@
     },
     "routing_neutral_isolated_material_binding_sensitivity": {
       "case_count": 204,
-      "full_rereview_deduplicated_capsule_input_bytes_proxy": 135447795,
+      "full_rereview_deduplicated_capsule_input_bytes_proxy": 135448113,
       "fresh_target_count": {
         "min": 2,
         "sum": 2721,
@@ -497,18 +497,18 @@
         "max": 50
       },
       "input_ratio_ppm": {
-        "min": 27952,
-        "sum": 25225912,
-        "mean": 123656,
-        "p95": 213055,
-        "max": 329882
+        "min": 27955,
+        "sum": 25226232,
+        "mean": 123658,
+        "p95": 213057,
+        "max": 329884
       },
       "named_isolated_case": {
         "skill_id": "acceptance-criteria-builder",
         "fresh_target_count": 4,
         "carried_forward_target_count": 200,
-        "canonical_capsule_input_bytes_proxy": 6770016,
-        "input_ratio_ppm": 49982
+        "canonical_capsule_input_bytes_proxy": 6770334,
+        "input_ratio_ppm": 49984
       }
     },
     "representative_routing_adjacency_mutation": {
@@ -589,7 +589,7 @@
     {
       "category": "ai-readability-advisory",
       "target": "skill-content-audit.json#ai_readability",
-      "message": "advisory_documents=215; review_as_complex_sentences=365; tighten_sentences=7",
+      "message": "advisory_documents=216; review_as_complex_sentences=368; tighten_sentences=6",
       "severity": "warning"
     }
   ],

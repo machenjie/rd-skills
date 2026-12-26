@@ -4,7 +4,8 @@ Use this optional outline to send a concise assignment through the Host subagent
 
 - Name the role and give the worker a readable Primary Professional SKILL.md. Ask it to follow that entry for the assigned role without further delegation.
 - Give the goal, observable acceptance, evidence, exclusions, unresolved items, and authorized write scope.
-- Supply readable current paths or full applicable bodies for selected Layer 3 and References; mark unresolved selections explicitly. Path, summary, receipt, or another Agent's read does not prove local body availability.
+- Supply readable current paths or full applicable bodies for selected Layer 3 and References; mark unresolved selections vs explicit `[]` clearly. Path, summary, receipt, or another Agent's read does not prove local body availability.
+- Have the worker return concise facts, impact, and items to update before dependent actions if new evidence changes established selections, role, authority, or Brief basis; re-dispatch when role or Primary changes.
 - Request changed paths or findings, validation performed, results and remaining uncertainty.
 - Follow up with that worker on missing evidence or corrections before accepting the result.
 

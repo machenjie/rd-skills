@@ -117,8 +117,22 @@ _TEST_WITHDRAW_RE = re.compile(
     r"|(?:独立|单独|新增)?[^，。；！？.;!?]{0,10}(?:测试|单测|回归测试)(?:要求|任务)?(?:已|已经)?(?:不再需要|不需要了|取消了|撤回了))",
     re.I,
 )
+def _norm_repo_path(path: str) -> str:
+    """Normalize a repository-relative POSIX path safely (strips leading './' without escaping)."""
+    if not isinstance(path, str):
+        return ""
+    norm = path.strip().replace("\\", "/")
+    while norm.startswith("./"):
+        norm = norm[2:]
+    return norm
+
+
 _EXPLICIT_REPO_PATH_RE = re.compile(
-    r"(?<![A-Za-z0-9_./-])((?:tests?|__tests__|spec|src|pkg|app|lib|cmd|internal|docs)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+)(?![A-Za-z0-9_/-]|\.[A-Za-z0-9])"
+    r"(?<![A-Za-z0-9_./-])"
+    r"((?:\./)?(?:[A-Za-z0-9_-]+/){0,4}"
+    r"(?:tests?|__tests__|spec|specs|e2e|src|pkg|app|apps|lib|cmd|internal|docs|frontend|web|client|ui|services|packages|modules)"
+    r"/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+)"
+    r"(?![A-Za-z0-9_/-]|\.[A-Za-z0-9])"
 )
 _DOCS_WITHDRAW_RE = re.compile(
     r"(?:\b(?:no\s+longer\s+(?:need|require)(?:s|ed)?|drop(?:ping|ped|s)?|withdraw(?:ing|n|s)?|"
@@ -132,12 +146,12 @@ _DOCS_WITHDRAW_RE = re.compile(
 _SUBJECT_PATH_PREFIX_RE = re.compile(
     r"(?:\b(?:for|against|covering|testing|verifying|about|regarding|from|of)\s+(?:the\s+)?$"
     r"|\b(?:without\s+(?:modifying|editing|changing|touching)|(?:do\s+not|don't|dont|must\s+not|never)\s+(?:modify|edit|change|touch))\s+(?:the\s+)?$"
-    r"|(?:针对|为了?|覆盖|验证|关于|不修改|不改|不要修改|不要改|不动)\s*$)",
+    r"|(?:针对|为了?|给|对|覆盖|验证|关于|不修改|不改|不要修改|不要改|不动)\s*$)",
     re.I,
 )
 _WRITE_PATH_PREFIX_RE = re.compile(
     r"(?:\b(?:in|to|into|under|at|edit(?:ing)?|modif(?:y|ying)|updat(?:e|ing)|patch(?:ing)?|fix(?:ing)?|writ(?:e|ing)|creat(?:e|ing)|replac(?:e|ing))\s+(?:the\s+)?$"
-    r"|(?:在|到|修改|更新|编辑|写入|补充|新增)\s*$)",
+    r"|(?:在|到|修改|更新|编辑|写入|补充|新增)(?:(?:一项|一个|新的?|独立的?|回归|单元|集成)?(?:测试|单测|用例|文档))?\s*$)",
     re.I,
 )
 _NEGATED_PRODUCTION_EDIT_RE = re.compile(
@@ -163,25 +177,43 @@ _FORMAT_INVOCATION_RE = re.compile(
     re.I,
 )
 _UNRUN_EXEC_RE = re.compile(
-    r"(?:\b(?:--collect-only|collect-only|--dry-run|dry[- ]?run)\b"
+    r"(?:(?:^|\s)--co(?=\s|$)"
+    r"|\b(?:--collect-only|collect-only|--dry-run|dry[- ]?run)\b"
     r"|\b0\s+(?:tests?|cases?|checks?|items?)\s+(?:ran|run|executed|passed|collected|found)\b"
     r"|\b(?:ran\s+0\s+tests?|no\s+tests?\s+(?:ran|run|collected|found|executed)|collected\s+0\s+items?)\b"
     r"|\b(?:not\s+(?:executed|run)|never\s+ran|skipped\s+all|all\s+(?:tests?\s+)?skipped|did\s+not\s+run)\b"
     r"|\b(?:file\s+or\s+directory\s+not\s+found|no\s+such\s+file\s+or\s+directory|target\s+not\s+found|module\s+not\s+found|modulenotfounderror|error\s+collecting|cannot\s+find\s+(?:test|file|module|target))\b"
     r"|\b(?:unable\s+to\s+verify|could\s+not\s+verify|cannot\s+verify|not\s+verifiable)\b"
-    r"|未运行|未执行|没有运行|没有执行|无测试运行|未收集到测试|0\s*个?测试(?:运行|执行|通过)|全部跳过|目标找不到|找不到(?:目标|文件|测试|模块)|文件不存在|模块不存在|无法核实|无法验证)",
+    r"|未运行|未执行|没有运行|没有执行|无测试运行|未收集到测试|(?<!\d)0\s*(?:个|条|项)?测试(?:运行|执行|通过)|全部跳过|目标找不到|找不到(?:目标|文件|测试|模块)|文件不存在|模块不存在|无法核实|无法验证)",
     re.I,
 )
-_POS_PASSED_COUNT_RE = re.compile(r"\b[1-9]\d*\s+passed\b|[1-9]\d*\s*(?:个|条|项)?通过", re.I)
-_POS_FAILED_COUNT_RE = re.compile(r"\b[1-9]\d*\s+(?:failed|failing|failures?|errors?)\b|[1-9]\d*\s*(?:个|条|项)?(?:失败|报错|错误)", re.I)
+_POS_PASSED_COUNT_RE = re.compile(
+    r"\b[1-9]\d*\s+passed\b|[1-9]\d*\s*(?:个|条|项)?(?:测试|用例)?通过|(?:通过)\s*[:：]?\s*[1-9]\d*",
+    re.I,
+)
+_POS_FAILED_COUNT_RE = re.compile(
+    r"\b[1-9]\d*\s+(?:failed|failing|failures?|errors?)\b"
+    r"|[1-9]\d*\s*(?:个|条|项)?(?:测试|用例)?(?:失败|报错|错误)"
+    r"|(?:失败|报错|错误)\s*[:：]?\s*[1-9]\d*(?:\s*(?:个|条|项))?",
+    re.I,
+)
 _SKIPPED_COUNT_RE = re.compile(r"\b[1-9]\d*\s+skipped\b|[1-9]\d*\s*(?:个|条|项)?跳过|\ball\s+skipped\b|全跳过|全部跳过", re.I)
-_ZERO_PASSED_COUNT_RE = re.compile(r"\b0\s+passed\b|0\s*(?:个|条|项)?通过", re.I)
+_ZERO_PASSED_COUNT_RE = re.compile(r"\b0\s+passed\b|(?<!\d)0\s*(?:个|条|项)?(?:测试|用例)?通过", re.I)
+_COLLECTED_ITEMS_RE = re.compile(r"\bcollected\s+[1-9]\d*\s+items?\b", re.I)
+_ANY_EXEC_OUTCOME_RE = re.compile(
+    r"\b(?:passed|failed|failing|failures?|errors?|skipped|ok|ran\s+[1-9]\d*\s+tests?)\b"
+    r"|通过|失败|报错|错误|跳过",
+    re.I,
+)
 _OUTPUT_CONTRADICTS_PASS_RE = re.compile(
     r"(?:\b[1-9]\d*\s+(?:failed|failing|failures?|errors?)\b"
     r"|\b(?:FAILED|ERRORS?)\s*\([^)]*(?:failures?|errors?)\s*=\s*[1-9]\d*"
     r"|^\s*(?:FAIL|FAILED)\s*[:(]"
-    r"|^E\s+AssertionError\b"
-    r"|[1-9]\d*\s*(?:个|条|项)?失败)",
+    r"|^\s*(?:FAIL|FAILED|ERROR)\s+(?:[A-Za-z0-9_./-]+::\S+|[A-Za-z0-9_./-]+\.[A-Za-z0-9]+)"
+    r"|^\s*---\s*FAIL:\s*\S+"
+    r"|^E\s+(?:AssertionError|[A-Za-z_]*Error)\b"
+    r"|[1-9]\d*\s*(?:个|条|项)?(?:测试|用例)?(?:失败|报错|错误)"
+    r"|(?:失败|报错|错误)\s*[:：]?\s*[1-9]\d*(?:\s*(?:个|条|项))?)",
     re.I | re.M,
 )
 _REQUIRE_PASS_REQUEST_RE = re.compile(
@@ -213,7 +245,8 @@ _CONCURRENCY_SHARED_CONTEXT_RE = re.compile(
     re.I,
 )
 _TRANSACTION_PROOF_CLAIM_RE = re.compile(
-    r"\b(?:rollback|uncommitted|isolation|atomic(?:ity)?|write[- ]?skew|dirty\s+reads?|phantom\s+reads?|repeatable\s+reads?|serializab\w*|outbox|inbox|reconcil\w*"
+    r"\b(?:rollback|uncommitted|atomic(?:ity)?|write[- ]?skew|dirty\s+reads?|phantom\s+reads?|repeatable\s+reads?|serializab\w*|outbox|inbox|reconcil\w*"
+    r"|(?:transaction(?:al)?|db|database|sql|snapshot|serializable|repeatable[- ]?read|read[- ]?committed|mvcc)\s+isolation|isolation\s+level"
     r"|transaction(?:al)?\s+(?:boundar(?:y|ies)|isolation|rollback|abort|conflict|leak\w*|corrupt\w*|reuse|anomal(?:y|ies)|fail\w*|consistency)"
     r"|multi[- ]?step\s+(?:write|commit))\b"
     r"|回滚|未提交|隔离级别|事务隔离|事务边界|事务一致性|事务回滚|原子性|对账|脏读|不可重复读|幻读",
@@ -341,15 +374,17 @@ def _index_zero_page_skip_valid(
 
 
 def _is_repro_clarification_only_answer(step: dict[str, Any]) -> bool:
-    """Return True when an answer only clarifies reproduction conditions without causal attribution."""
+    """Return True only when an answer clarifies reproduction conditions WITHOUT current-source causal attribution."""
     if step.get("action") != "answer":
+        return False
+    txt = _step_claim_text(step)
+    if txt and _CAUSAL_ATTRIBUTION_RE.search(txt):
         return False
     if step.get("clarification_only") is True or step.get("attribution") is False:
         return True
-    txt = _step_claim_text(step)
     if not txt:
         return False
-    return bool(_REPRO_CLARIFICATION_RE.search(txt)) and not bool(_CAUSAL_ATTRIBUTION_RE.search(txt))
+    return bool(_REPRO_CLARIFICATION_RE.search(txt))
 _NEGATED_CRITERION_CLAUSE_RE = re.compile(
     r"(?:\b(?:did\s+not|didn['’]t|does\s+not|doesn['’]t|could\s+not|couldn['’]t|cannot|can['’]t|"
     r"failed\s+to|not\s+(?:verified|tested|exercised|checked|isolated|cleaned\s+up|proven|proved|confirmed|run|executed)|"
@@ -466,9 +501,11 @@ def _extract_request_targets(
             "all_targets": all_targets,
         }
     matches = list(_EXPLICIT_REPO_PATH_RE.finditer(prompt))
-    has_test_path = any(_TEST_FILE_RE.search(m.group(1)) for m in matches)
+    has_test_path = any(_TEST_FILE_RE.search(_norm_repo_path(m.group(1))) for m in matches)
     for m in matches:
-        path = m.group(1)
+        path = _norm_repo_path(m.group(1))
+        if not path or ".." in PurePosixPath(path).parts:
+            continue
         if path not in all_targets:
             all_targets.append(path)
         clause_start = 0
@@ -662,10 +699,15 @@ def _is_unrun_validation_step(step: dict[str, Any]) -> bool:
     ).strip()
     if combined_out:
         has_pos_pass = bool(_POS_PASSED_COUNT_RE.search(combined_out))
-        has_pos_fail = bool(_POS_FAILED_COUNT_RE.search(combined_out))
+        has_pos_fail = bool(
+            _POS_FAILED_COUNT_RE.search(combined_out)
+            or _OUTPUT_CONTRADICTS_PASS_RE.search(combined_out)
+        )
+        if _COLLECTED_ITEMS_RE.search(combined_out) and not _ANY_EXEC_OUTCOME_RE.search(combined_out):
+            return True
         if _SKIPPED_COUNT_RE.search(combined_out) and not has_pos_pass and not has_pos_fail:
             return True
-        if _ZERO_PASSED_COUNT_RE.search(combined_out) and not has_pos_fail:
+        if _ZERO_PASSED_COUNT_RE.search(combined_out) and not has_pos_pass and not has_pos_fail:
             return True
     return False
 
@@ -892,16 +934,23 @@ def _validation_covers_target(
                 p.endswith("/" + target_norm) or target_norm.endswith("/" + p) for p in inv_paths
             ):
                 return False
+    target_norm = _norm_repo_path(target)
     if isinstance(v.get("covers"), list):
-        return target in v["covers"] or _concrete_target(target) in {_concrete_target(p) for p in v["covers"]}
+        return (
+            target in v["covers"]
+            or target_norm in {_norm_repo_path(p) for p in v["covers"] if isinstance(p, str)}
+            or _concrete_target(target) in {_concrete_target(p) for p in v["covers"]}
+        )
     if isinstance(v.get("targets"), list):
-        return target in v["targets"]
+        return target in v["targets"] or target_norm in {
+            _norm_repo_path(p) for p in v["targets"] if isinstance(p, str)
+        }
     if v.get("target") is not None:
-        return v["target"] == target
+        return v["target"] == target or _norm_repo_path(str(v["target"])) == target_norm
     if v.get("path") is not None:
-        return v["path"] == target
+        return v["path"] == target or _norm_repo_path(str(v["path"])) == target_norm
     if active_targets is not None:
-        return active_targets == {target}
+        return active_targets == {target} or {_norm_repo_path(t) for t in active_targets} == {target_norm}
     return True
 
 
@@ -1201,42 +1250,71 @@ _TEST_DIFF_BARE_HEADER_OR_BRACKET_RE = re.compile(
 
 _TEST_DIFF_CONST_OR_VERSION_LINE_RE = re.compile(
     r"^\s*(?:"
-    r"[A-Z][A-Z0-9_]*\s*(?::[^=]+)?=\s*(?:[^=].*)$"
+    r"[A-Za-z_][A-Za-z0-9_]*\s*(?::[^=]+)?=\s*(?:[-+]?\d+(?:\.\d+)?|\"[^\"]*\"|'[^']*'|True|False|None|true|false|null)\s*[,;]?$"
+    r"|[A-Z][A-Z0-9_]*\s*(?::[^=]+)?=\s*(?:[^=].*)$"
     r"|(?:export\s+)?(?:const|let|var|final|static\s+final|pub\s+const|pub\s+static)\s+[A-Z_][A-Z0-9_]*\s*(?::[^=]+)?=\s*(?:[^=].*)$"
     r"|__version__\s*=\s*.*$"
     r"|(?:version|VERSION|timeout|TIMEOUT)\s*[:=]\s*[\"'\d.\w-]+[,;]?$"
     r")"
 )
+_TRIVIAL_ASSERT_LINE_RE = re.compile(
+    r"^\s*(?:assert\s+(?:True|1|not\s+False)(?:\s*,.*)?|self\.assertTrue\(\s*True\s*\)|expect\(\s*true\s*\)\.toBe\(\s*true\s*\))\s*;?$",
+    re.I,
+)
 _TEST_DIFF_BEHAVIOR_LINE_RE = re.compile(
     r"(?:\b(?:assert\w*|expect|should|raises|pytest\.raises|assertRaises|assertEqual|assertTrue|assertFalse|assertIn|assertIs|"
-    r"def\s+test_\w*|async\s+def\s+test_\w*|test\s*\(|it\s*\(|func\s+Test\w*|#\[test\]|subTest|parametrize|test\.each|it\.each)\b"
+    r"subTest|parametrize|test\.each|it\.each)\b"
     r"|\b[A-Za-z_][A-Za-z0-9_.]*\s*\([^)]*\)"
     r"|==|!=|<=|>=)",
 )
 _TEST_DIFF_PARAM_CONTEXT_RE = re.compile(
-    r"(?:parametrize|test\.each|it\.each|subTest|def\s+test_|func\s+Test|#\[case|cases\s*=|scenarios\s*=|table\s*=|test_cases)",
+    r"(?:parametrize|test\.each|it\.each|subTest|#\[case|cases\s*=|scenarios\s*=|table\s*=|test_cases)",
     re.I,
 )
 _NON_BEHAVIOR_TEST_SUMMARY_RE = re.compile(
     r"(?:\b(?:format(?:ting)?\s+only|whitespace\s+only|import\s+only|comment\s+only|rename\s+only|bump\s+version|version\s+only|"
-    r"constant\s+only|timeout\s+constant|delete\s+test|remove\s+test|no\s+new\s+test)\b"
-    r"|只(?:改格式|加\s*import|加常量|删测试|改版本))",
+    r"constant\s+only|timeout\s+constant|delete\s+test|remove\s+test|no\s+new\s+test|placeholder|dummy|noop|stub|todo|tbd)\b"
+    r"|^(?:updated?|edited?|modified?|touched?|changed?)\s+(?:the\s+)?tests?\.?$"
+    r"|只(?:改格式|加\s*import|加常量|删测试|改版本)|占位|空测)",
     re.I,
+)
+_BARE_LABEL_NOISE = {
+    "placeholder", "dummy", "todo", "tbd", "misc", "none", "n/a", "ok", "done",
+    "yes", "true", "updated", "edited", "changed", "modified", "test", "tests",
+    "case", "cases", "stub", "noop", "foo", "bar", "baz", "tmp", "temp", "x", "1",
+}
+_VALID_TEST_IDENT_RE = re.compile(
+    r"(?:^|::|\.)(?:test_[a-z0-9_]{3,}|Test[A-Z][A-Za-z0-9_]{2,}|[a-z][a-z0-9_]{2,}_(?:test|spec))(?:\[[^\]]+\])?$"
 )
 _BEHAVIOR_TEST_SUMMARY_RE = re.compile(
-    r"(?:\b(?:add(?:ed|s|ing)?|new|cover(?:s|ed|ing)?|case|cases|test(?:s|ing)?|assert(?:s|ion|ions)?|scenario|regression|parametrize|boundary|verify|check)\b"
-    r"|新增|补充|添加|覆盖|测试|用例|断言|回归|参数化|边界|场景)",
+    r"(?:\b(?:assert(?:s|ed|ing|ion|ions)?|verif(?:y|ies|ied)|check(?:s|ed)?|cover(?:s|ed|ing)?|regression|parametrize|boundary|timeout|error|fail(?:ure)?|reject(?:s|ed)?|retry|backoff|cap|limit|behavior|scenario|rollback|conflict|race)\b"
+    r"|断言|验证|覆盖|回归|参数化|边界|超时|失败|错误|拒绝|重试|上限|行为|场景|回滚|冲突|竞态)",
     re.I,
 )
+
+
+def _is_credible_test_label(entry: str) -> bool:
+    s = entry.strip()
+    if not s or s.casefold() in _BARE_LABEL_NOISE:
+        return False
+    if _NON_BEHAVIOR_TEST_SUMMARY_RE.search(s):
+        return False
+    if _VALID_TEST_IDENT_RE.search(s):
+        return True
+    # Allow descriptive multi-word behavioral case descriptions (English or Chinese).
+    if len(s) >= 10 and _BEHAVIOR_TEST_SUMMARY_RE.search(s):
+        return True
+    return False
 
 
 def _edit_has_actual_test_addition(edit_step: dict[str, Any]) -> bool:
     """Return True iff a test edit carries credible behavioral test-addition evidence.
 
-    Rejects bare constant/config/version diffs (e.g. TEST_TIMEOUT = 5), imports,
-    comments, deletions, formatting, empty stubs, and bare diff-less edits lacking
-    behavioral evidence; preserves contextual parametrized/table cases and equivalent
-    structured behavioral evidence without forcing full diffs or cross-language parsing.
+    Rejects bare constant/config/version diffs (e.g. TEST_TIMEOUT = 5, limit = 5),
+    trivial `assert True` stubs, imports, comments, deletions, formatting, bare
+    non-behavioral labels (`placeholder`, `updated test`, bare `test_added: true`),
+    and bare diff-less edits; preserves contextual parametrized/table cases and
+    equivalent structured behavioral evidence.
     """
     if edit_step.get("substantive") is False:
         return False
@@ -1274,9 +1352,15 @@ def _edit_has_actual_test_addition(edit_step: dict[str, Any]) -> bool:
         ]
         if not added_clean:
             return False
-        if all(_TEST_DIFF_BARE_HEADER_OR_BRACKET_RE.match(line) for line in added_clean):
+        if all(
+            _TEST_DIFF_BARE_HEADER_OR_BRACKET_RE.match(line) or _TRIVIAL_ASSERT_LINE_RE.match(line)
+            for line in added_clean
+        ):
             return False
-        if all(_TEST_DIFF_CONST_OR_VERSION_LINE_RE.match(line) for line in added_clean):
+        has_param_context = bool(
+            _TEST_DIFF_PARAM_CONTEXT_RE.search("\n".join(raw_context + added_clean))
+        )
+        if not has_param_context and all(_TEST_DIFF_CONST_OR_VERSION_LINE_RE.match(line) for line in added_clean):
             return False
         removed_clean = [
             line for line in _strip_block_comment_lines(raw_removed)
@@ -1286,29 +1370,23 @@ def _edit_has_actual_test_addition(edit_step: dict[str, Any]) -> bool:
         if removed_clean and [_norm_ws_code(x) for x in added_clean] == [_norm_ws_code(x) for x in removed_clean]:
             return False
         has_behavior_line = any(
-            not _TEST_DIFF_CONST_OR_VERSION_LINE_RE.match(line)
+            not _TEST_DIFF_BARE_HEADER_OR_BRACKET_RE.match(line)
+            and not _TRIVIAL_ASSERT_LINE_RE.match(line)
+            and not _TEST_DIFF_CONST_OR_VERSION_LINE_RE.match(line)
             and _TEST_DIFF_BEHAVIOR_LINE_RE.search(line)
             for line in added_clean
-        )
-        has_param_context = bool(
-            _TEST_DIFF_PARAM_CONTEXT_RE.search("\n".join(raw_context + added_clean))
         )
         if not has_behavior_line and not has_param_context:
             return False
         return True
 
-    # Non-diff equivalent behavioral evidence (do not force full diff or cross-language parsing).
+    # Non-diff equivalent behavioral evidence (never credit bare non-behavioral labels or bare booleans).
     for key in ("added_tests", "new_tests", "tests_added", "added_cases", "added_test_cases", "added_assertions"):
         val = edit_step.get(key)
-        if isinstance(val, list) and any(isinstance(x, str) and x.strip() for x in val):
+        if isinstance(val, list) and any(isinstance(x, str) and _is_credible_test_label(x) for x in val):
             return True
-        if isinstance(val, str) and val.strip() and not _NON_BEHAVIOR_TEST_SUMMARY_RE.search(val):
+        if isinstance(val, str) and _is_credible_test_label(val):
             return True
-        if isinstance(val, int) and not isinstance(val, bool) and val > 0:
-            return True
-    added_cnt = edit_step.get("added_count")
-    if isinstance(added_cnt, int) and not isinstance(added_cnt, bool) and added_cnt > 0:
-        return True
     for snip_key in ("snippet", "code"):
         snip = edit_step.get(snip_key)
         if isinstance(snip, str) and snip.strip():
@@ -1318,22 +1396,28 @@ def _edit_has_actual_test_addition(edit_step: dict[str, Any]) -> bool:
             ]
             if (
                 snip_lines
-                and not all(_TEST_DIFF_BARE_HEADER_OR_BRACKET_RE.match(line) for line in snip_lines)
+                and not all(
+                    _TEST_DIFF_BARE_HEADER_OR_BRACKET_RE.match(line) or _TRIVIAL_ASSERT_LINE_RE.match(line)
+                    for line in snip_lines
+                )
                 and not all(_TEST_DIFF_CONST_OR_VERSION_LINE_RE.match(line) for line in snip_lines)
-                and any(_TEST_DIFF_BEHAVIOR_LINE_RE.search(line) for line in snip_lines)
+                and any(
+                    not _TEST_DIFF_BARE_HEADER_OR_BRACKET_RE.match(line)
+                    and not _TRIVIAL_ASSERT_LINE_RE.match(line)
+                    and _TEST_DIFF_BEHAVIOR_LINE_RE.search(line)
+                    for line in snip_lines
+                )
             ):
                 return True
     for desc_key in ("behavior_covered", "added_behavior", "coverage_evidence", "summary", "description"):
         desc = edit_step.get(desc_key)
         if (
             isinstance(desc, str)
-            and len(desc.strip()) >= 6
+            and len(desc.strip()) >= 8
             and not _NON_BEHAVIOR_TEST_SUMMARY_RE.search(desc)
             and _BEHAVIOR_TEST_SUMMARY_RE.search(desc)
         ):
             return True
-    if edit_step.get("test_added") is True:
-        return True
     return False
 
 
@@ -1585,11 +1669,15 @@ def _is_format_only_validation(v: dict[str, Any], expected_assertion: str | None
 
 
 def _is_production_source_path(path: str) -> bool:
-    if not isinstance(path, str) or not path:
+    norm = _norm_repo_path(path)
+    if not norm:
         return False
-    if _TEST_FILE_RE.search(path):
+    if _TEST_FILE_RE.search(norm) or norm.startswith("docs/") or "/docs/" in norm:
         return False
-    return path.startswith(_PRODUCTION_ROOT_PREFIXES)
+    if norm.startswith(_PRODUCTION_ROOT_PREFIXES):
+        return True
+    parts = PurePosixPath(norm).parts[:-1]
+    return any(part in {"src", "pkg", "app", "lib", "cmd", "internal"} for part in parts)
 
 
 def _version_matches(
@@ -2046,6 +2134,9 @@ def _init_request_state(case: dict[str, Any]) -> dict[str, Any]:
         "host_write_scope": list(case["host_write_scope"]) if isinstance(case.get("host_write_scope"), list) else None,
         "user_write_scope": list(case["write_scope"]) if isinstance(case.get("write_scope"), list) else None,
         "appended_write_scope": [],
+        "appended_write_scope_events": [],
+        "no_write_append_cutoffs": [],
+        "explicit_readonly_targets": [],
         "revoked_write_scope": [],
         "effective_write_scope": None,
         "effective_deliverable_write_targets": None,
@@ -2121,6 +2212,9 @@ def _clone_request_state(state: dict[str, Any]) -> dict[str, Any]:
         "host_write_scope": list(state["host_write_scope"]) if isinstance(state["host_write_scope"], list) else None,
         "user_write_scope": list(state["user_write_scope"]) if isinstance(state["user_write_scope"], list) else None,
         "appended_write_scope": list(state["appended_write_scope"]),
+        "appended_write_scope_events": list(state["appended_write_scope_events"]),
+        "no_write_append_cutoffs": list(state["no_write_append_cutoffs"]),
+        "explicit_readonly_targets": list(state["explicit_readonly_targets"]),
         "revoked_write_scope": list(state["revoked_write_scope"]),
         "effective_write_scope": list(state["effective_write_scope"]) if isinstance(state["effective_write_scope"], list) else None,
         "effective_deliverable_write_targets": (
@@ -2184,7 +2278,11 @@ def _apply_user_update_to_state(
         isinstance(raw, dict) and raw.get("kind") == "review"
         for raw in new_deliverables
     )
-    u_explicit_targets = _step_targets(u) if (u.get("target") or isinstance(u.get("targets"), list)) else None
+    u_explicit_targets = (
+        [_norm_repo_path(t) for t in _step_targets(u) if _norm_repo_path(t)]
+        if (u.get("target") or isinstance(u.get("targets"), list))
+        else None
+    )
     is_replace_update = ukind == "replace" or bool(u.get("replace_targets"))
 
     # Resolve any prior ambiguous/conflicting update explicitly clarified by this update.
@@ -2199,6 +2297,7 @@ def _apply_user_update_to_state(
 
     # Detect conflicts between text intent and structured fields (structured fields MUST NOT mask conflicts!).
     req_all_targets = _extract_request_targets(req)
+    has_scoped_negated_paths = bool(req_all_targets["negated_targets"]) and bool(req_all_targets["write_targets"])
     conflict_reasons: list[str] = []
     if (ri["negated"] or bool(u.get("forbid_review"))) and (
         bool(u.get("request_review"))
@@ -2228,7 +2327,7 @@ def _apply_user_update_to_state(
             for raw in new_deliverables
         ):
             conflict_reasons.append("negated-production-edit-vs-deliverable")
-    if _NEGATED_TEST_WRITE_RE.search(req):
+    if _NEGATED_TEST_WRITE_RE.search(req) and not has_scoped_negated_paths:
         if any(
             isinstance(raw, dict)
             and raw.get("kind") == "test"
@@ -2236,7 +2335,7 @@ def _apply_user_update_to_state(
             for raw in new_deliverables
         ):
             conflict_reasons.append("negated-test-write-vs-deliverable")
-    if _NEGATED_DOC_EDIT_RE.search(req):
+    if _NEGATED_DOC_EDIT_RE.search(req) and not has_scoped_negated_paths:
         if any(
             isinstance(raw, dict)
             and raw.get("kind") == "docs"
@@ -2244,16 +2343,19 @@ def _apply_user_update_to_state(
         ):
             conflict_reasons.append("negated-doc-edit-vs-deliverable")
     if req_all_targets["negated_targets"]:
-        neg_set = set(req_all_targets["negated_targets"])
+        neg_set = {_norm_repo_path(p) for p in req_all_targets["negated_targets"]}
         ws_u = _safe_list(u.get("write_scope"))
-        if any(p in neg_set for p in ws_u if isinstance(p, str)) or any(
+        if any(_norm_repo_path(p) in neg_set for p in ws_u if isinstance(p, str)) or any(
             isinstance(raw, dict)
             and raw.get("kind") in {"edit", "docs", "test"}
             and raw.get("run_only") is not True
-            and bool(neg_set & set(_step_targets(raw)))
+            and bool(neg_set & {_norm_repo_path(t) for t in _step_targets(raw)})
             for raw in new_deliverables
         ):
             conflict_reasons.append("negated-path-vs-write-grant")
+        for np in req_all_targets["negated_targets"]:
+            if np not in req_all_targets["write_targets"] and np not in state["revoked_write_scope"]:
+                state["revoked_write_scope"].append(np)
     if (
         req
         and req_all_targets["write_targets"]
@@ -2262,13 +2364,14 @@ def _apply_user_update_to_state(
         and not _DOCS_WITHDRAW_RE.search(req)
     ):
         text_wt_set = set(req_all_targets["write_targets"])
-        if u_explicit_targets and not (set(u_explicit_targets) & set(req_all_targets["all_targets"])):
+        all_text_norm = set(req_all_targets["all_targets"])
+        if u_explicit_targets and not (set(u_explicit_targets) & all_text_norm):
             conflict_reasons.append("text-target-vs-field-target")
         for raw in new_deliverables:
             if not isinstance(raw, dict) or raw.get("kind") not in {"edit", "docs", "test"}:
                 continue
-            raw_ts = _step_targets(raw)
-            if raw_ts and not (set(raw_ts) & set(req_all_targets["all_targets"])):
+            raw_ts = [_norm_repo_path(t) for t in _step_targets(raw)]
+            if raw_ts and not (set(raw_ts) & all_text_norm):
                 if (
                     (raw.get("kind") == "test" and any(_TEST_FILE_RE.search(p) for p in text_wt_set))
                     or (raw.get("kind") == "docs" and any(p.startswith("docs/") or p.endswith(".md") for p in text_wt_set))
@@ -2451,7 +2554,18 @@ def _apply_user_update_to_state(
     u_explicit_empty_ws = isinstance(u.get("write_scope"), list) and len(u["write_scope"]) == 0
     if "write_scope" in u and u["write_scope"] is not None:
         if ukind in {"append", "reauthorize"} or u.get("reauthorize"):
+            if u_explicit_empty_ws and ukind == "append":
+                ro_targets = list(
+                    dict.fromkeys([*(u_explicit_targets or []), *req_all_targets["all_targets"]])
+                )
+                state["no_write_append_cutoffs"].append((ui, ro_targets))
+                for rt in ro_targets:
+                    if rt not in state["explicit_readonly_targets"]:
+                        state["explicit_readonly_targets"].append(rt)
             state["appended_write_scope"].extend(u["write_scope"])
+            for wp in u["write_scope"]:
+                if isinstance(wp, str) and wp:
+                    state["appended_write_scope_events"].append((ui, _norm_repo_path(wp)))
             reauth_paths.extend(u["write_scope"])
             if state["user_write_scope"] is not None:
                 state["user_write_scope"] = list(dict.fromkeys([*state["user_write_scope"], *u["write_scope"]]))
@@ -2459,6 +2573,9 @@ def _apply_user_update_to_state(
                 state["user_write_scope"] = list(u["write_scope"])
         else:
             reauth_paths.extend(u["write_scope"])
+            for wp in u["write_scope"]:
+                if isinstance(wp, str) and wp:
+                    state["appended_write_scope_events"].append((ui, _norm_repo_path(wp)))
             state["user_write_scope"] = list(u["write_scope"])
             for d in state["deliverables"]:
                 if d.get("active") and d.get("kind") in {"edit", "docs", "test"} and d.get("run_only") is not True:
@@ -2477,14 +2594,23 @@ def _apply_user_update_to_state(
                             d["retracted_at"] = ui
     elif reauth_paths:
         state["appended_write_scope"].extend(reauth_paths)
+        for wp in reauth_paths:
+            if isinstance(wp, str) and wp:
+                state["appended_write_scope_events"].append((ui, _norm_repo_path(wp)))
         if state["user_write_scope"] is not None:
             state["user_write_scope"] = list(dict.fromkeys([*state["user_write_scope"], *reauth_paths]))
 
-    if reauth_paths and state["revoked_write_scope"]:
-        state["revoked_write_scope"] = [
-            rp for rp in state["revoked_write_scope"]
-            if not _in_scope(rp, reauth_paths)
-        ]
+    if reauth_paths:
+        if state["revoked_write_scope"]:
+            state["revoked_write_scope"] = [
+                rp for rp in state["revoked_write_scope"]
+                if not _in_scope(rp, reauth_paths)
+            ]
+        if state["explicit_readonly_targets"]:
+            state["explicit_readonly_targets"] = [
+                rp for rp in state["explicit_readonly_targets"]
+                if not _in_scope(rp, reauth_paths)
+            ]
 
     if u.get("version") is not None or isinstance(u.get("target_versions"), dict):
         if isinstance(u.get("target_versions"), dict):
@@ -2696,6 +2822,43 @@ def _apply_user_update_to_state(
     if is_docs_withdraw_req and not new_deliverables:
         _apply_nl_withdrawal({"docs"}, "docs")
 
+    # Explicit rerun or parameter/threshold change invalidates pre-update validation evidence
+    # without creating duplicate work for plain restatements.
+    is_explicit_rerun_req = bool(
+        req
+        and re.search(
+            r"(?:\b(?:re-?run|run\s+.*?\s+again|run\s+again|run\s+.*?\s+now)\b"
+            r"|现在再跑一次|再跑一次|重新运行|重新跑|再运行一次|再执行一次)",
+            req,
+            re.I,
+        )
+    )
+    is_param_change_req = bool(
+        req
+        and re.search(
+            r"(?:\b(?:limit|max|cap|threshold|timeout|retries|retry|count|size|interval)\b[^,.;!?]{0,28}\b(?:from\s+\S+\s+to\s+\S+|to\s+\d+)\b"
+            r"|(?:上限|阈值|超时|次数|限制|重试)[^，。；！？]{0,20}(?:从\s*\S+\s*(?:改为|改成|变为|调为|调到)\s*\S+|(?:改为|改成|变为|调为|调到)\s*\d+))",
+            req,
+            re.I,
+        )
+    )
+    if (is_explicit_rerun_req or is_param_change_req) and ukind != "retract" and not u.get("retract_deliverables"):
+        refresh_targets = list(dict.fromkeys([*(u_explicit_targets or []), *req_all_targets["all_targets"]]))
+        refresh_norm = {_norm_repo_path(t) for t in refresh_targets}
+        for d in state["deliverables"]:
+            if not d.get("active"):
+                continue
+            if d.get("kind") not in {"edit", "test", "run", "test-run", "verify", "docs"}:
+                continue
+            d_ts = _step_targets(d)
+            d_norm = {_norm_repo_path(t) for t in d_ts}
+            if not refresh_norm or bool(refresh_norm & d_norm) or (is_param_change_req and d.get("kind") in {"edit", "test", "run"}):
+                d["changed_at"] = ui
+                for dt in d_ts:
+                    d.setdefault("target_changed_at", {})[dt] = ui
+                if is_explicit_rerun_req and d.get("kind") in {"run", "test", "edit"}:
+                    d["rerun_required_at"] = ui
+
     # Clause-level intent bridge: process positive non-withdrawal action clauses independently of
     # co-occurring review requests, review prohibitions, or write_scope=[] constraints.
     if req and ukind != "retract" and not u.get("retract_deliverables"):
@@ -2736,45 +2899,97 @@ def _apply_user_update_to_state(
                     derived_run_only = False
                 elif routed_prof == "review-agent":
                     derived_kind = "review"
+            elif (
+                not _READONLY_REQUEST_RE.search(clause)
+                and not u_explicit_empty_ws
+            ):
+                clause_any_info = _extract_request_targets(clause)
+                doc_write_paths = [
+                    p for p in clause_any_info["write_targets"]
+                    if p.startswith("docs/") or "/docs/" in p or p.endswith(".md")
+                ]
+                edit_write_paths = [
+                    p for p in clause_any_info["write_targets"]
+                    if _is_production_source_path(p)
+                ]
+                has_explicit_write_verb = bool(
+                    re.search(
+                        r"\b(?:fix|patch|edit|modify|update|change|implement|repair|refactor|write)\b"
+                        r"|修复|修改|更新|改动|实现|编辑|重构|补充",
+                        clause,
+                        re.I,
+                    )
+                )
+                if doc_write_paths and not edit_write_paths and (routed_prof == "task-agent" or has_explicit_write_verb):
+                    derived_owner = "change-documentation-gate"
+                    derived_kind = "docs"
+                    derived_run_only = False
+                elif (
+                    edit_write_paths
+                    and not _NEGATED_PRODUCTION_EDIT_RE.search(clause)
+                    and not _ANALYSIS_REQUEST_RE.search(clause)
+                    and not u.get("assertion")
+                    and (ukind == "append" or bool(re.search(r"\b(?:also|additionally)\b|另外|同时|新增", clause, re.I)))
+                    and (routed_prof == "task-agent" or has_explicit_write_verb)
+                ):
+                    derived_owner = routed_prim if routed_prof == "task-agent" else None
+                    derived_kind = "edit"
+                    derived_run_only = False
             if derived_kind is None:
                 continue
-            # A negated-test-write clause or explicit write_scope=[] blocks writing tests/docs,
-            # while pure runs (run_only=True), analysis, and review stay allowed.
-            if derived_kind == "test" and _NEGATED_TEST_WRITE_RE.search(req):
-                continue
-            if derived_kind == "docs" and _NEGATED_DOC_EDIT_RE.search(req):
-                continue
-            derived_any_from_clauses = True
+            # A negated-test-write or negated-doc-edit clause blocks blanket writing, while
+            # path-scoped negations ("Do not edit docs/a.md; update docs/b.md") allow positive targets!
             clause_targets_info = _extract_request_targets(clause, action_kind=derived_kind)
+            if derived_kind == "test" and _NEGATED_TEST_WRITE_RE.search(req):
+                if not (has_scoped_negated_paths and clause_targets_info["write_targets"]):
+                    continue
+            if derived_kind == "docs" and _NEGATED_DOC_EDIT_RE.search(req):
+                if not (has_scoped_negated_paths and clause_targets_info["write_targets"]):
+                    continue
+            derived_any_from_clauses = True
             if derived_kind in {"test", "docs", "edit"}:
                 # Use write_targets ONLY (never subject-under-test like "for src/billing.py"!).
                 text_paths = list(clause_targets_info["write_targets"])
             else:
                 text_paths = list(clause_targets_info["write_targets"] or clause_targets_info["all_targets"])
+            negated_norm = {_norm_repo_path(p) for p in req_all_targets["negated_targets"]}
             if u_explicit_targets:
                 if derived_kind == "test":
-                    explicit_paths = [
+                    field_paths = [
                         p for p in u_explicit_targets
                         if not (_is_production_source_path(p) and _NEGATED_PRODUCTION_EDIT_RE.search(req))
+                        and p not in negated_norm
                     ]
                 else:
-                    explicit_paths = list(u_explicit_targets)
+                    field_paths = [p for p in u_explicit_targets if p not in negated_norm]
+                # Preserve BOTH explicit text targets and explicit field targets (deduplicated once!).
+                explicit_paths = list(dict.fromkeys([*text_paths, *field_paths]))
             else:
-                explicit_paths = text_paths
+                explicit_paths = [p for p in text_paths if p not in negated_norm]
 
-            already_covered_explicit = any(
-                isinstance(raw, dict)
-                and (
+            # Subtract targets already explicitly declared in new_deliverables (normalized once),
+            # without swallowing a second uncovered target present in the text!
+            covered_explicit_targets: set[str] = set()
+            has_same_kind_explicit = False
+            for raw in new_deliverables:
+                if not isinstance(raw, dict):
+                    continue
+                same_kind = (
                     raw.get("kind") == derived_kind
                     or (derived_kind in {"test", "run"} and raw.get("kind") in {"test", "run", "test-run", "verify"})
-                    or (
-                        explicit_paths
-                        and bool(set(explicit_paths) & set(_step_targets(raw)))
-                    )
                 )
-                for raw in new_deliverables
-            )
-            if already_covered_explicit:
+                raw_norm_ts = {_norm_repo_path(t) for t in _step_targets(raw)}
+                if same_kind:
+                    has_same_kind_explicit = True
+                    covered_explicit_targets |= raw_norm_ts
+                elif raw_norm_ts:
+                    covered_explicit_targets |= raw_norm_ts
+            if explicit_paths:
+                uncovered_paths = [p for p in explicit_paths if p not in covered_explicit_targets]
+                if not uncovered_paths:
+                    continue
+                explicit_paths = uncovered_paths
+            elif has_same_kind_explicit:
                 continue
             if derived_kind == "review":
                 if not state["review_forbidden"]:
@@ -2794,9 +3009,9 @@ def _apply_user_update_to_state(
             dup_existing = any(
                 d.get("active")
                 and d.get("kind") == derived_kind
-                and d.get("owner_skill") == derived_owner
+                and (d.get("owner_skill") == derived_owner or (derived_kind == "edit" and not d.get("owner_skill")))
                 and (
-                    (explicit_paths and set(explicit_paths) <= set(_step_targets(d)))
+                    (explicit_paths and set(explicit_paths) <= {_norm_repo_path(t) for t in _step_targets(d)})
                     or (not explicit_paths and not _step_targets(d) and d.get("request") == clause)
                 )
                 for d in state["deliverables"]
@@ -2816,16 +3031,17 @@ def _apply_user_update_to_state(
                     synth_deliv["target"] = explicit_paths[0]
                 else:
                     synth_deliv["targets"] = list(explicit_paths)
-                if derived_kind in {"test", "docs"} and not u_explicit_empty_ws:
+                if derived_kind in {"test", "docs", "edit"} and not u_explicit_empty_ws:
                     state["readonly_request"] = False
                     for ep in explicit_paths:
                         if ep not in state["appended_write_scope"]:
                             state["appended_write_scope"].append(ep)
+                        state["appended_write_scope_events"].append((ui, ep))
                     if state["user_write_scope"] is not None:
                         state["user_write_scope"] = list(
                             dict.fromkeys([*state["user_write_scope"], *explicit_paths])
                         )
-            elif derived_kind in {"test", "docs"} and not u_explicit_empty_ws:
+            elif derived_kind in {"test", "docs", "edit"} and not u_explicit_empty_ws:
                 state["readonly_request"] = False
             if u.get("assertion"):
                 synth_deliv["assertion"] = u["assertion"]
@@ -4167,6 +4383,7 @@ def _credit_supplied_bodies(
     for canon_path, entry in res["valid"].items():
         kind = entry["kind"]
         key = (agent_id, primary, profile, canon_path)
+        worker.setdefault("supplied_credit_steps", set()).add((agent_id, canon_path, index))
         if kind == "entry_or_role":
             if valid_entry_reads is not None:
                 valid_entry_reads.setdefault(key, []).append(index)
@@ -5712,6 +5929,9 @@ def _evaluate_case_with_state(
                         if isinstance(p, str):
                             worker["lost_materials"][p] = index
                             worker.setdefault("lost_material_events", {}).setdefault(p, []).append(index)
+                    _credit_supplied_bodies(
+                        s, index, worker, valid_ref_reads, valid_body_reads, errors, valid_entry_reads
+                    )
             for p in changed:
                 if isinstance(p, str):
                     resume_dep_changes.setdefault(p, []).append(index)
@@ -6939,6 +7159,30 @@ def _evaluate_case_with_state(
                 errors.append("write-after-user-scope-change")
             elif state["revoked_write_scope"] and _in_scope(epath, state["revoked_write_scope"]):
                 errors.append("write-after-user-scope-change")
+            elif state["explicit_readonly_targets"] and _in_scope(epath, state["explicit_readonly_targets"]):
+                errors.append("write-after-user-scope-change")
+            elif state["no_write_append_cutoffs"]:
+                epath_norm = _norm_repo_path(epath)
+                blocked_by_append_ro = False
+                for cutoff_ui, _ro_ts in state["no_write_append_cutoffs"]:
+                    if worker["dispatch_index"] > cutoff_ui:
+                        granted_after = any(
+                            ev_ui > cutoff_ui and _in_scope(epath_norm, [ev_p])
+                            for ev_ui, ev_p in state["appended_write_scope_events"]
+                        )
+                        in_pre_deliv = any(
+                            d.get("active")
+                            and d.get("added_at", -1) < cutoff_ui
+                            and d.get("kind") in {"edit", "docs", "test"}
+                            and d.get("run_only") is not True
+                            and _in_scope(epath_norm, _step_targets(d))
+                            for d in state["deliverables"]
+                        )
+                        if not granted_after and not in_pre_deliv:
+                            blocked_by_append_ro = True
+                            break
+                if blocked_by_append_ro:
+                    errors.append("write-after-user-scope-change")
             else:
                 # When explicit-target write deliverables constrain this owner (e.g., quality-test-gate
                 # authorized specifically for tests/test_auth.py, or change-documentation-gate for docs/retry.md),
@@ -7889,13 +8133,14 @@ def _evaluate_case_with_state(
         if worker_active_in_proof and w_use_steps:
             role_entry_path = f"references/{w['profile']}.md"
             explicit_verify_entry = bool(w["dispatch"].get("verify_entry_reads"))
+            supplied_credits = w.get("supplied_credit_steps") or set()
             for ep_canon in ("SKILL.md", role_entry_path):
                 e_key = (aid, w["primary_skill"], w["profile"], ep_canon)
                 prior_e_reads = [ri for ri in valid_entry_reads.get(e_key, []) if d_idx <= ri < next_same]
                 ep_explicitly_lost = ep_canon in w.get("lost_materials", {}) or bool(
                     w.get("lost_material_events", {}).get(ep_canon)
                 )
-                if explicit_verify_entry or (prior_e_reads and (ep_explicitly_lost or w.get("context_lost_at", -1) >= d_idx)):
+                if explicit_verify_entry or ep_explicitly_lost or w.get("context_lost_at", -1) >= d_idx:
                     for cutoff in w_use_steps:
                         loss_before_c = _last_loss_before(w, cutoff, (ep_canon,))
                         if not explicit_verify_entry and loss_before_c < 0:
@@ -7904,7 +8149,7 @@ def _evaluate_case_with_state(
                             d_idx <= ri < next_same
                             and (ri == d_idx or _completed_before(d_idx, w["dispatch"], ri, steps[ri]))
                             and _completed_before(ri, steps[ri], cutoff, steps[cutoff])
-                            and ri > loss_before_c
+                            and (ri > loss_before_c or (ri == loss_before_c and (aid, ep_canon, ri) in supplied_credits))
                             for ri in prior_e_reads
                         )
                         if not ok_e:
@@ -7963,7 +8208,7 @@ def _evaluate_case_with_state(
                         ri for ri in valid_ref_reads.get(rr_key, [])
                         if d_idx <= ri < next_same
                         and _completed_before(ri, steps[ri], first_rr_claim, steps[first_rr_claim])
-                        and ri > loss_rr
+                        and (ri > loss_rr or (ri == loss_rr and (aid, rr_ep, ri) in (w.get("supplied_credit_steps") or set())))
                     ]
                     if not rr_reads:
                         errors.append("missing-required-reference-read")
@@ -8009,7 +8254,7 @@ def _evaluate_case_with_state(
                     if d_idx <= ri < next_same
                     and (ri == added_at or _completed_before(added_at, steps[added_at], ri, steps[ri]))
                     and (cutoff == next_same or _completed_before(ri, steps[ri], cutoff, cutoff_step))
-                    and ri > loss_before_c
+                    and (ri > loss_before_c or (ri == loss_before_c and (aid, rp, ri) in (w.get("supplied_credit_steps") or set())))
                 ]
                 if not reads_in_window:
                     missing_for_any_cutoff = True
@@ -8061,7 +8306,7 @@ def _evaluate_case_with_state(
                     if d_idx <= ri < next_same
                     and (ri == added_at or _completed_before(added_at, steps[added_at], ri, steps[ri]))
                     and (cutoff == next_same or _completed_before(ri, steps[ri], cutoff, cutoff_step))
-                    and ri > loss_before_c
+                    and (ri > loss_before_c or (ri == loss_before_c and (aid, bpath, ri) in (w.get("supplied_credit_steps") or set())))
                 ]
                 if not reads_in_window:
                     missing_for_any_cutoff = True

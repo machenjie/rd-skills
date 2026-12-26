@@ -725,6 +725,11 @@ class SelectorJitDomainParityTests(unittest.TestCase):
             / "src/control-skills/engineering-control-plane/references/professional-skill-router.md"
         ).read_text(encoding="utf-8")
         self.assertIn(
+            "Only when Layer 3 selection is unresolved, use its generated selector: read an inline `references/runtime/selector.json` directly",
+            router,
+        )
+        self.assertIn("references/runtime/selectors/complete.json", router)
+        self.assertNotIn(
             "Load only its generated `references/runtime/selector.json`",
             router,
         )
@@ -900,6 +905,11 @@ class SelectorJitDomainParityTests(unittest.TestCase):
             "professional-skill-router.md"
         ).read_text(encoding="utf-8")
         self.assertIn(
+            "Only when Layer 3 selection is unresolved, use its generated selector: read an inline `references/runtime/selector.json` directly",
+            router,
+        )
+        self.assertIn("references/runtime/selectors/complete.json", router)
+        self.assertNotIn(
             "Load only its generated `references/runtime/selector.json`",
             router,
         )

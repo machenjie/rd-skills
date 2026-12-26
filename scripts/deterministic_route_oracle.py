@@ -5211,6 +5211,27 @@ def domain_unchanged_marker(text: str, domain: str) -> bool:
     )
 
 
+_NEGATED_DOMAIN_PARENS_RE = re.compile(
+    r"\((?:[^()]{0,120})\b(?:no|without|not|non-|excluding|except)\b[^()]*\)"
+    r"|（[^（）]{0,120}(?:无|没有|不含|不涉及|非)[^（）]*）",
+    re.IGNORECASE,
+)
+_NEGATED_DOMAIN_PHRASE_RE = re.compile(
+    r"(?:^|(?<=[\s,;:]))(?:no|without)\s+(?:any\s+|a\s+|an\s+|the\s+)?"
+    r"[a-z0-9_-]+(?:\s+[a-z0-9_-]+){0,2}"
+    r"(?:\s+(?:or|nor|and|/)\s+[a-z0-9_-]+(?:\s+[a-z0-9_-]+){0,2}){0,3}"
+    r"(?=\s*(?:[,.;:!?)\]]|$))",
+    re.IGNORECASE,
+)
+
+
+def _strip_negated_domain_fragments(clause: str) -> str:
+    """Remove explicit parenthetical/tail negations before checking positive domain hits."""
+    cleaned = _NEGATED_DOMAIN_PARENS_RE.sub(" ", clause)
+    cleaned = _NEGATED_DOMAIN_PHRASE_RE.sub(" ", cleaned)
+    return " ".join(cleaned.split())
+
+
 def _eligible_domain_family_rows(
     text: str,
     *,
@@ -5224,25 +5245,26 @@ def _eligible_domain_family_rows(
     for domain, spec in selected_specs.items():
         for family, contract in spec["families"].items():
             for index, clause in enumerate(clauses):
+                pos_clause = _strip_negated_domain_fragments(clause)
                 accessibility_family = (
                     domain == "android-platform-extension"
                     and family == "accessibility-platform-authority"
                 )
                 accessibility_behavior = (
                     accessibility_family
-                    and _accessibility_behavior_requested(clause)
+                    and _accessibility_behavior_requested(pos_clause)
                 )
                 domain_hit = (
                     accessibility_behavior
-                    and _contains_signal(clause, "android")
+                    and _contains_signal(pos_clause, "android")
                 ) or (
                     not accessibility_family
-                    and _contract_domain_hit(clause, contract)
+                    and _contract_domain_hit(pos_clause, contract)
                 )
                 boundary_hit = accessibility_behavior or (
                     not accessibility_family
                     and any(
-                        _contains_signal(clause, signal)
+                        _contains_signal(pos_clause, signal)
                         for signal in contract["boundary_signals"]
                     )
                 )

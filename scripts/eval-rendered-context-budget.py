@@ -69,6 +69,7 @@ from fixture_capsule_contract import (
     runtime_layer3_reference_path,
     unresolved_reference_owners,
     validate_and_render_fixture_capsule,
+    validate_supplied_bodies,
 )
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -810,17 +811,97 @@ def _validate_selector_shard_for_worker(
 
 
 _FILTER_FLAG_RE = re.compile(
-    r"(?:^|\s)(?P<flag>-k|-m|--filter|-run|--grep|-t|--testNamePattern|--include|--exclude)\s+"
-    r"(?P<val>\"[^\"]+\"|'[^']+'|\S+)"
+    r"(?:^|\s)(?:"
+    r"(?P<kflag>-k)(?:\s+|=(?=\S)|(?=[A-Za-z0-9_\"']))(?P<kval>\"[^\"]+\"|'[^']+'|\S+)"
+    r"|(?P<mflag>-m)(?:\s+|=)(?P<mval>\"[^\"]+\"|'[^']+'|\S+)"
+    r"|(?P<oflag>--filter|-run|--grep|-t|--testNamePattern|--include|--exclude)(?:\s+|=)(?P<oval>\"[^\"]+\"|'[^']+'|\S+)"
+    r")"
 )
+_PYTHON_MOD_BEFORE_M_RE = re.compile(r"(?:^|[;&|]\s*|\s)python(?:\d+(?:\.\d+)*)?\s*$")
 _NODEID_FILTER_RE = re.compile(
     r"(?:[A-Za-z0-9_./-]+\.(?:py|js|ts|tsx|go|rs|java|rb|php|cs|cpp|c))::[A-Za-z0-9_.:/\[\]-]+"
 )
 _INVOCATION_FILE_RE = re.compile(
     r"(?<![A-Za-z0-9_./-])"
-    r"(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.(?:py|js|ts|tsx|jsx|go|rs|java|kt|rb|php|cs|cpp|c|h|hpp|md|rst|txt|json|ya?ml|toml|sql|sh)"
+    r"(?:\./)?(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.(?:py|js|ts|tsx|jsx|go|rs|java|kt|rb|php|cs|cpp|c|h|hpp|md|rst|txt|json|ya?ml|toml|sql|sh)"
     r"(?![A-Za-z0-9_.-])"
 )
+_OBS_COUNT_PASS_RE = re.compile(r"\b(\d+)\s+passed\b|(\d+)\s*(?:个|条|项)?(?:测试|用例)?通过", re.I)
+_OBS_COUNT_FAIL_RE = re.compile(r"\b(\d+)\s+(?:failed|errors?)\b|(\d+)\s*(?:个|条|项)?(?:测试|用例)?(?:失败|报错|错误)", re.I)
+_OBS_COUNT_SKIP_RE = re.compile(r"\b(\d+)\s+skipped\b|(\d+)\s*(?:个|条|项)?跳过", re.I)
+_OBS_COUNT_RAN_RE = re.compile(r"\bran\s+(\d+)\s+tests?\b", re.I)
+_DIAG_STOP_TOKENS = {
+    "the", "and", "for", "with", "that", "this", "from", "into", "when", "only",
+    "without", "editing", "modifying", "changing", "files", "file", "code", "source",
+    "diagnose", "diagnosis", "analyze", "analysis", "explain", "check", "investigate",
+    "read", "readonly", "error", "errors", "issue", "issues", "bug", "bugs", "failure",
+    "failures", "problem", "problems", "current", "behavior", "evidence", "root", "cause",
+    "because", "under", "while", "during", "after", "before", "about", "what", "why",
+    "how", "does", "not", "are", "was", "were", "has", "have", "can", "could", "should",
+    "would", "may", "might", "must", "any", "all", "its", "their", "then", "than",
+}
+_DIAG_WORD_RE = re.compile(r"[a-z][a-z0-9_]{2,}|[\u4e00-\u9fff]{2,}", re.I)
+
+
+def _norm_budget_repo_path(path: str) -> str:
+    norm = path.strip().replace("\\", "/")
+    while norm.startswith("./"):
+        norm = norm[2:]
+    return norm
+
+
+def _extract_observed_test_count(step: dict[str, Any]) -> int | None:
+    """Return observed executed test count from a validation/execute step if present."""
+    for key in ("executed_count", "test_count", "total_tests"):
+        val = step.get(key)
+        if isinstance(val, int) and not isinstance(val, bool) and val >= 0:
+            return val
+    combined = " ".join(
+        str(step.get(field) or "") for field in ("output", "summary")
+    ).strip()
+    if not combined:
+        return None
+    m_ran = _OBS_COUNT_RAN_RE.search(combined)
+    if m_ran:
+        return int(m_ran.group(1))
+    total = 0
+    found = False
+    for rx in (_OBS_COUNT_PASS_RE, _OBS_COUNT_FAIL_RE, _OBS_COUNT_SKIP_RE):
+        m = rx.search(combined)
+        if m:
+            num = next((g for g in m.groups() if g is not None), None)
+            if num is not None:
+                total += int(num)
+                found = True
+    return total if found else None
+
+
+def _extract_diagnosis_problem_tokens(case: dict[str, Any], steps: list[dict[str, Any]]) -> list[str]:
+    """Extract normalized non-generic diagnosis problem/mechanism tokens (excluding file paths)."""
+    chunks: list[str] = []
+    if isinstance(case.get("user_request"), str):
+        chunks.append(case["user_request"])
+    for s in steps:
+        if not isinstance(s, dict):
+            continue
+        act = s.get("action")
+        if act == "dispatch" and isinstance(s.get("goal"), str):
+            chunks.append(s["goal"])
+        elif act in {"answer", "cause", "notify", "user-update"}:
+            for k in ("evidence", "summary", "answer", "cause", "reason", "observation", "request", "goal"):
+                val = s.get(k)
+                if isinstance(val, str) and val.strip():
+                    chunks.append(val)
+    raw = " ".join(chunks)
+    # Strip explicit file paths so identical target filenames do not create false problem overlap.
+    raw = _INVOCATION_FILE_RE.sub(" ", raw)
+    tokens: set[str] = set()
+    for m in _DIAG_WORD_RE.finditer(raw.casefold()):
+        tok = m.group(0).strip("_")
+        if not tok or tok in _DIAG_STOP_TOKENS:
+            continue
+        tokens.add(tok)
+    return sorted(tokens)
 
 
 def _extract_validation_filter_tokens(step: dict[str, Any]) -> list[str]:
@@ -838,13 +919,22 @@ def _extract_validation_filter_tokens(step: dict[str, Any]) -> list[str]:
         if not isinstance(raw, str) or not raw.strip():
             continue
         for m in _FILTER_FLAG_RE.finditer(raw):
-            f = m.group("flag").strip()
-            v = m.group("val").strip().strip("\"'")
+            if m.group("kflag"):
+                f, v = "-k", m.group("kval")
+            elif m.group("mflag"):
+                # Do not mistake `python3 -m unittest` / `python -m pytest` for a pytest `-m` marker filter!
+                prefix = raw[: m.start()]
+                if _PYTHON_MOD_BEFORE_M_RE.search(prefix):
+                    continue
+                f, v = "-m", m.group("mval")
+            else:
+                f, v = m.group("oflag"), m.group("oval")
+            v = v.strip().strip("\"'")
             tok = f"{f} {v}"
             if tok not in tokens:
                 tokens.append(tok)
         for m in _NODEID_FILTER_RE.finditer(raw):
-            tok = f"node={m.group(0)}"
+            tok = f"node={_norm_budget_repo_path(m.group(0))}"
             if tok not in tokens:
                 tokens.append(tok)
     return sorted(set(tokens))
@@ -892,6 +982,7 @@ def _trajectory_task_equivalence_basis(
             actual_project_targets.add(m.group(0))
 
     validation_scopes_set: set[tuple[tuple[str, ...], str, tuple[str, ...]]] = set()
+    validation_observed_counts: dict[tuple[tuple[str, ...], str, tuple[str, ...]], set[int]] = defaultdict(set)
     validation_assertions: set[str] = set()
     if isinstance(case.get("assertion"), str) and case["assertion"].strip():
         validation_assertions.add(case["assertion"].strip())
@@ -967,20 +1058,27 @@ def _trajectory_task_equivalence_basis(
         elif act in {"validate", "execute"}:
             st_targets: list[str] = []
             if isinstance(s.get("target"), str) and s["target"].strip():
-                st_targets.append(s["target"].strip())
+                st_targets.append(_norm_budget_repo_path(s["target"]))
             for t in s.get("targets") or []:
-                if isinstance(t, str) and t.strip() and t.strip() not in st_targets:
-                    st_targets.append(t.strip())
+                if isinstance(t, str) and t.strip():
+                    nt = _norm_budget_repo_path(t)
+                    if nt not in st_targets:
+                        st_targets.append(nt)
             if isinstance(s.get("invocation"), str):
                 for m in _INVOCATION_FILE_RE.finditer(s["invocation"]):
-                    if m.group(0) not in st_targets and not m.group(0).startswith("references/"):
-                        st_targets.append(m.group(0))
+                    mt = _norm_budget_repo_path(m.group(0))
+                    if mt not in st_targets and not mt.startswith("references/"):
+                        st_targets.append(mt)
             for t in st_targets:
                 actual_project_targets.add(t)
             suite_str = str(s.get("suite") or "").strip()
             filters = tuple(_extract_validation_filter_tokens(s))
             if act == "validate" or st_targets or suite_str or filters or s.get("assertion") or s.get("assertions"):
-                validation_scopes_set.add((tuple(sorted(st_targets)), suite_str, filters))
+                scope_key = (tuple(sorted(st_targets)), suite_str, filters)
+                validation_scopes_set.add(scope_key)
+                obs_cnt = _extract_observed_test_count(s)
+                if obs_cnt is not None:
+                    validation_observed_counts[scope_key].add(obs_cnt)
             if isinstance(s.get("assertion"), str) and s["assertion"].strip():
                 validation_assertions.add(s["assertion"].strip())
             for a in s.get("assertions") or []:
@@ -1084,6 +1182,16 @@ def _trajectory_task_equivalence_basis(
         [list(ts), suite, list(flts)]
         for ts, suite, flts in sorted(validation_scopes_set)
     ]
+    normalized_validation_counts = {
+        json.dumps([list(ts), suite, list(flts)], separators=(",", ":")): sorted(cnts)
+        for (ts, suite, flts), cnts in sorted(validation_observed_counts.items())
+        if cnts
+    }
+    diagnosis_problem_tokens = (
+        _extract_diagnosis_problem_tokens(case, steps)
+        if (has_analysis_answer or "analysis-agent" in profiles)
+        else []
+    )
     normalized_deps = {
         k: sorted(v) for k, v in sorted(dependencies.items()) if v
     }
@@ -1098,6 +1206,8 @@ def _trajectory_task_equivalence_basis(
         "target_evidence_sufficient": bool(actual_project_targets),
         "effective_deliverables": [list(item) for item in deliverable_sigs],
         "validation_scopes": normalized_validation_scopes,
+        "validation_observed_counts": normalized_validation_counts,
+        "diagnosis_problem_tokens": diagnosis_problem_tokens,
         "validation_assertions": sorted(validation_assertions),
         "target_versions": {k: target_versions[k] for k in sorted(target_versions)},
         "dependencies": normalized_deps,
@@ -1785,6 +1895,7 @@ def measure_trajectory_received_context(
                 "revoked_historical_unrefunded_paths": set(),
                 "revoked_unread_paths": [],
                 "illegal_revoked_reads": [],
+                "missed_before_use": [],
                 "truncated_materials": [],
                 "invalid_reads": [],
                 "buckets": {key: 0 for key in TRAJECTORY_BUCKET_KEYS},
@@ -1994,6 +2105,42 @@ def measure_trajectory_received_context(
             for ref_str in update["added_references"]:
                 worker["currently_revoked_canon_paths"].discard(ref_str)
 
+            # 2b. Apply explicit context_lost / context_reset / lost_materials on notify BEFORE notify_supplied
+            #     so notify and resume have identical lost-material and re-supply semantics.
+            notify_raw_lost = step.get("lost_materials")
+            notify_lost_paths: list[str] = []
+            if isinstance(notify_raw_lost, list):
+                notify_lost_paths = [str(p) for p in notify_raw_lost if isinstance(p, str)]
+            elif step.get("context_lost") is True or step.get("context_reset") is True:
+                hs_n = worker["handoff_state"]
+                notify_lost_paths = (
+                    ["SKILL.md", f"references/{worker['profile']}.md"]
+                    + list(hs_n.get("professional_references") or [])
+                    + [f"references/layer3/{l3}.md" for l3 in (worker["active_layer3_skills"] or [])]
+                    + list(hs_n.get("layer3_references") or [])
+                )
+            for lp in notify_lost_paths:
+                lp_info = classify_recipient_read_path(
+                    lp,
+                    primary_skill=worker["primary_skill"],
+                    profile=worker["profile"],
+                    professional_root=worker["host_prof_root"],
+                    from_package=True,
+                    project_paths=worker["project_paths"],
+                )
+                lp_canon = lp_info.get("canonical_path")
+                if not isinstance(lp_canon, str):
+                    continue
+                worker["actually_read_or_supplied"].discard(lp_canon)
+                worker["unfulfilled_initial_refs"].discard(lp_canon)
+                if lp_canon.startswith("references/runtime/reference-records/") and lp_canon.endswith(".json"):
+                    lp_owner = PurePosixPath(lp_canon).stem
+                    worker["ever_read_valid_index_owners"].discard(lp_owner)
+                    worker["index_read_owners"].discard(lp_owner)
+                if lp_canon not in worker["currently_revoked_canon_paths"]:
+                    worker["pending_unread_required"].add(lp_canon)
+                    worker["allow_first_read_as_supplemental"].add(lp_canon)
+
             # 3. Deliver supplied_bodies explicitly provided in notify.
             notify_supplied: dict[str, dict[str, Any]] = dict(
                 update.get("supplied_bodies") or {}
@@ -2123,10 +2270,11 @@ def measure_trajectory_received_context(
             lost_paths: list[str] = []
             if isinstance(raw_lost, list):
                 lost_paths = [str(p) for p in raw_lost if isinstance(p, str)]
-            elif step.get("context_lost") is True:
+            elif step.get("context_lost") is True or step.get("context_reset") is True:
                 hs = worker["handoff_state"]
                 lost_paths = (
-                    list(hs.get("professional_references") or [])
+                    ["SKILL.md", f"references/{worker['profile']}.md"]
+                    + list(hs.get("professional_references") or [])
                     + [f"references/layer3/{l3}.md" for l3 in (worker["active_layer3_skills"] or [])]
                     + list(hs.get("layer3_references") or [])
                 )
@@ -2143,6 +2291,7 @@ def measure_trajectory_received_context(
                 if not isinstance(lp_canon, str):
                     continue
                 worker["actually_read_or_supplied"].discard(lp_canon)
+                worker["unfulfilled_initial_refs"].discard(lp_canon)
                 if lp_canon.startswith("references/runtime/reference-records/") and lp_canon.endswith(".json"):
                     lp_owner = PurePosixPath(lp_canon).stem
                     worker["ever_read_valid_index_owners"].discard(lp_owner)
@@ -2150,6 +2299,85 @@ def measure_trajectory_received_context(
                 if lp_canon not in worker["currently_revoked_canon_paths"]:
                     worker["pending_unread_required"].add(lp_canon)
                     worker["allow_first_read_as_supplemental"].add(lp_canon)
+            # Credit complete host-supplied bodies on resume identically to notify.
+            if step.get("supplied_bodies") is not None or step.get("context_bodies") is not None:
+                hs_r = worker["handoff_state"]
+                approved_refs_r = set(hs_r.get("professional_references") or []) | set(
+                    hs_r.get("layer3_references") or []
+                )
+                sb_res = validate_supplied_bodies(
+                    step,
+                    primary_skill=worker["primary_skill"],
+                    profile=worker["profile"],
+                    professional_root=worker["host_prof_root"],
+                    selected_layer3=list(worker["active_layer3_skills"]),
+                    layer3_unresolved=worker["unresolved_l3"],
+                    approved_references=approved_refs_r,
+                    revoked_items=worker["currently_revoked_canon_paths"],
+                    root=ROOT,
+                )
+                for err_sb in sb_res["errors"]:
+                    code = err_sb.get("code", "invalid-supplied-body")
+                    path_sb = str(err_sb.get("path") or "")
+                    if code == "insufficient-reference-content":
+                        worker["truncated_materials"].append(
+                            {
+                                "worker": worker["worker_key"],
+                                "step": index,
+                                "path": path_sb,
+                                "reason": "partial-or-summary-supplied-body",
+                            }
+                        )
+                    else:
+                        worker["invalid_reads"].append(
+                            {
+                                "worker": worker["worker_key"],
+                                "step": index,
+                                "path": path_sb,
+                                "reason": code,
+                            }
+                        )
+                for canon_path, entry in sb_res["valid"].items():
+                    worker["currently_revoked_canon_paths"].discard(canon_path)
+                    comp_kind, target_path = _trajectory_component_kind_and_target(
+                        canon_path=canon_path,
+                        info=entry,
+                        worker=worker,
+                        runtime_name=runtime_name,
+                        manifest=manifest,
+                    )
+                    comp = _file_component(comp_kind, target_path)
+                    force_non_dup = (
+                        canon_path in worker["allow_first_read_as_supplemental"]
+                        or (
+                            canon_path not in worker["actually_read_or_supplied"]
+                            and _relative(target_path) in worker["received_paths"]
+                        )
+                    )
+                    worker["allow_first_read_as_supplemental"].discard(canon_path)
+                    outcome = _record_worker_component(
+                        worker,
+                        comp,
+                        phase="supplemental",
+                        force_non_duplicate=force_non_dup,
+                    )
+                    worker["received_canon_to_target"][canon_path] = target_path
+                    worker["actually_read_or_supplied"].add(canon_path)
+                    worker["pending_unread_required"].discard(canon_path)
+                    worker["unfulfilled_initial_refs"].discard(canon_path)
+                    if outcome["supplemental_body"]:
+                        supplemental_body_read_count += 1
+        elif (
+            action in {"edit", "validate", "execute", "answer", "cause", "finding", "complete"}
+            and agent_id in active_workers
+        ):
+            worker = active_workers[agent_id]
+            if not (action == "complete" and step.get("status", "complete") == "blocked"):
+                if worker["pending_unread_required"]:
+                    for unread_p in sorted(worker["pending_unread_required"]):
+                        rec = {"worker": worker["worker_key"], "step": index, "path": unread_p}
+                        if rec not in worker["missed_before_use"]:
+                            worker["missed_before_use"].append(rec)
         elif action == "read" and agent_id in active_workers:
             rpath = step.get("path", "")
             worker = active_workers[agent_id]
@@ -2403,7 +2631,7 @@ def measure_trajectory_received_context(
                     worker["actual_index_reads"].append(canon_path)
                 worker["estimated_unread_index_paths"].pop(canon_path, None)
 
-            if canon_path in worker["unfulfilled_initial_refs"]:
+            if canon_path in worker["unfulfilled_initial_refs"] and canon_path not in worker["pending_unread_required"]:
                 worker["unfulfilled_initial_refs"].discard(canon_path)
                 worker["actually_read_or_supplied"].add(canon_path)
                 continue
@@ -2502,7 +2730,10 @@ def measure_trajectory_received_context(
             )
         worker_missing = [
             {"worker": wkey, "path": path}
-            for path in sorted(w["pending_unread_required"])
+            for path in sorted(
+                set(w["pending_unread_required"])
+                | {item["path"] for item in w["missed_before_use"]}
+            )
         ]
         worker_truncated = list(w["truncated_materials"])
         worker_invalid = list(w["invalid_reads"])
@@ -2838,6 +3069,28 @@ def compare_trajectory_received_context(
             rejection_reasons.append("insufficient-task-target-evidence")
         if before_basis.get("validation_scopes") != after_basis.get("validation_scopes"):
             rejection_reasons.append("validation-scope-or-filter-mismatch")
+        else:
+            b_cnts = before_basis.get("validation_observed_counts") or {}
+            a_cnts = after_basis.get("validation_observed_counts") or {}
+            if b_cnts and a_cnts and b_cnts != a_cnts:
+                rejection_reasons.append("validation-scope-or-filter-mismatch")
+        if (
+            before_basis.get("actual_project_targets") == after_basis.get("actual_project_targets")
+            and before_basis.get("target_evidence_sufficient")
+            and after_basis.get("target_evidence_sufficient")
+            and (
+                (before_basis.get("proof_surface") or {}).get("has_analysis_answer")
+                or "analysis-agent" in (before_basis.get("profiles") or [])
+            )
+            and (
+                (after_basis.get("proof_surface") or {}).get("has_analysis_answer")
+                or "analysis-agent" in (after_basis.get("profiles") or [])
+            )
+        ):
+            b_diag = set(before_basis.get("diagnosis_problem_tokens") or [])
+            a_diag = set(after_basis.get("diagnosis_problem_tokens") or [])
+            if b_diag and a_diag and not (b_diag & a_diag):
+                rejection_reasons.append("diagnosis-problem-mismatch")
         if before_basis.get("validation_assertions") != after_basis.get("validation_assertions"):
             rejection_reasons.append("validation-assertion-mismatch")
         if before_basis.get("target_versions") != after_basis.get("target_versions"):

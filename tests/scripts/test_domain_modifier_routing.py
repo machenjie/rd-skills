@@ -2344,6 +2344,19 @@ class DomainModifierCorpusContractTests(unittest.TestCase):
                 ).read_text(encoding="utf-8").casefold()
                 self.assertIn("explicit read-only assessment", skill_md)
 
+    def test_negated_firmware_or_hardware_clause_does_not_trigger_iot_domain(self) -> None:
+        neg_result = ORACLE.route(
+            "Diagnose backend failure on device field null handling in cloud REST API (no firmware or hardware).",
+            main_execution={"producer": "main-control-agent", "task_id": "neg-iot-check"},
+        )["route_result"]
+        self.assertNotIn("iot-embedded-extension", neg_result["layer3_skills"])
+
+        pos_result = ORACLE.route(
+            "Diagnose device firmware sensor crash and hardware watchdog reset recovery boundary without editing.",
+            main_execution={"producer": "main-control-agent", "task_id": "pos-iot-check"},
+        )["route_result"]
+        self.assertIn("iot-embedded-extension", pos_result["layer3_skills"])
+
 
 if __name__ == "__main__":
     unittest.main()

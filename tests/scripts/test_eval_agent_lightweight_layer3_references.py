@@ -3170,6 +3170,56 @@ class Layer3ReferenceTests(unittest.TestCase):
         dm_skip_ep['steps'].pop(edit_idx + 3)  # drop evidence-patterns.md after reopen
         self.assertIn('missing-required-reference-read', EVAL.evaluate_case(dm_skip_ep)[1])
 
+    def test_section4_resume_and_notify_lost_entry_role_nested_parity(self):
+        """Explicitly lost SKILL.md, role prompt, or nested page fails on missing/late read and passes on timely re-read or full supplied_bodies across both resume and notify."""
+        for event_action in ('resume', 'notify'):
+            for lost_path in (
+                'SKILL.md',
+                'references/task-agent.md',
+                'references/layer3/release-rollback/references/evidence-patterns.md',
+            ):
+                with self.subTest(event=event_action, lost=lost_path):
+                    base_steps = [
+                        {'action': 'dispatch', 'agent_id': 'w', 'profile': 'task-agent', 'primary_skill': 'data-middleware-change-builder',
+                         'layer3_skills': ['release-rollback'], 'professional_references': [],
+                         'layer3_references_by_owner': {'release-rollback': ['references/layer3/release-rollback/references/evidence-patterns.md']},
+                         'mode': 'implementation', 'goal': 'Update migration rollback in src/migrate.py.', 'write_scope': ['src/migrate.py'], 'validation': 'pytest'},
+                        {'action': 'read', 'agent_id': 'w', 'path': 'references/layer3/release-rollback.md', 'current': True, 'from_package': True},
+                        {'action': 'read', 'agent_id': 'w', 'path': 'references/layer3/release-rollback/references/evidence-patterns.md', 'current': True, 'from_package': True},
+                        {'action': 'read', 'agent_id': 'w', 'path': 'src/migrate.py', 'current': True},
+                        {'action': event_action, 'agent_id': 'w', 'lost_materials': [lost_path]},
+                        {'action': 'read', 'agent_id': 'w', 'path': lost_path, 'current': True, 'from_package': True},
+                        {'action': 'edit', 'agent_id': 'w', 'path': 'src/migrate.py'},
+                        {'action': 'validate', 'agent_id': 'w', 'target': 'src/migrate.py', 'result': 'pass', 'output': '2 passed'},
+                        {'action': 'complete', 'status': 'complete'},
+                    ]
+                    base_case = {
+                        'id': f'sec4-lost-{event_action}-{lost_path}',
+                        'user_request': 'Update migration rollback in src/migrate.py.',
+                        'needed_sources': ['src/migrate.py'],
+                        'deliverables': [{'id': 'm', 'kind': 'edit', 'target': 'src/migrate.py'}],
+                        'steps': base_steps,
+                    }
+                    # Timely re-read passes.
+                    self.assertEqual([], EVAL.evaluate_case(base_case)[1])
+
+                    # Missing re-read fails.
+                    missing_case = copy.deepcopy(base_case)
+                    missing_case['steps'].pop(5)
+                    self.assertIn('missing-required-reference-read', EVAL.evaluate_case(missing_case)[1])
+
+                    # Late backfill read after edit fails.
+                    late_case = copy.deepcopy(missing_case)
+                    late_case['steps'].insert(6, {'action': 'read', 'agent_id': 'w', 'path': lost_path, 'current': True, 'from_package': True})
+                    late_errs = EVAL.evaluate_case(late_case)[1]
+                    self.assertIn('missing-required-reference-read', late_errs)
+                    self.assertIn('backfill-read-after-completion', late_errs)
+
+                    # Full supplied_bodies on resume/notify satisfies recovery cleanly.
+                    supplied_case = copy.deepcopy(missing_case)
+                    supplied_case['steps'][4]['supplied_bodies'] = {lost_path: {'from_package': True}}
+                    self.assertEqual([], EVAL.evaluate_case(supplied_case)[1])
+
 
 if __name__ == '__main__':
     unittest.main()

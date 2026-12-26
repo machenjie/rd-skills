@@ -9312,6 +9312,119 @@ class RenderedContextBudgetTests(unittest.TestCase):
             )
             self.assertEqual(m_direct_host, m_reused_host)
 
+    def test_section5_budget_equivalence_and_resume_notify_lost_parity(self) -> None:
+        """Section 5: -k smoke == -ksmoke, 5 items vs 1 item mismatch, same-file different diagnosis mismatch, and resume/notify lost-material parity."""
+        # 1. unittest -k smoke and -ksmoke normalize to identical validation scope (comparable).
+        run_a = {
+            "id": "sec5-unittest-k-space",
+            "user_request": "Run smoke tests in tests/test_retry.py.",
+            "deliverables": [{"id": "r", "kind": "run", "target": "tests/test_retry.py", "owner_skill": "quality-test-gate"}],
+            "steps": [
+                {"action": "dispatch", "agent_id": "t", "profile": "task-agent", "primary_skill": "quality-test-gate",
+                 "layer3_skills": [], "professional_references": [], "layer3_references": [], "mode": "implementation",
+                 "goal": "Run smoke tests.", "write_scope": [], "validation": "python3 -m unittest -k smoke tests/test_retry.py"},
+                {"action": "execute", "agent_id": "t", "target": "tests/test_retry.py",
+                 "invocation": "python3 -m unittest -k smoke tests/test_retry.py", "read_only": True, "result": "pass", "output": "2 passed"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        run_b = copy.deepcopy(run_a)
+        run_b["id"] = "sec5-unittest-k-attached"
+        run_b["steps"][1]["invocation"] = "python3 -m unittest -ksmoke tests/test_retry.py"
+        cmp_k = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(run_a),
+            EVAL.measure_trajectory_received_context(run_b),
+            task_id="unittest-k-equiv",
+        )
+        self.assertTrue(cmp_k["comparable"], cmp_k["rejection_reasons"])
+
+        # 2. Full suite 5 items vs 1 item MUST NOT be comparable.
+        run_5 = copy.deepcopy(run_a)
+        run_5["id"] = "sec5-run-5"
+        run_5["steps"][1]["invocation"] = "pytest tests/test_retry.py"
+        run_5["steps"][1]["output"] = "5 passed"
+        run_1 = copy.deepcopy(run_5)
+        run_1["id"] = "sec5-run-1"
+        run_1["steps"][1]["output"] = "1 passed"
+        cmp_5v1 = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(run_5),
+            EVAL.measure_trajectory_received_context(run_1),
+            task_id="suite-5-vs-1",
+        )
+        self.assertFalse(cmp_5v1["comparable"])
+        self.assertIsNone(cmp_5v1["validated_savings_tokens"])
+        self.assertIn("validation-scope-or-filter-mismatch", cmp_5v1["rejection_reasons"])
+
+        # 3. Same file, different diagnosis problems MUST NOT claim savings.
+        diag_leak = {
+            "id": "sec5-diag-leak",
+            "user_request": "Diagnose connection pool leak in src/tx_store.py without editing.",
+            "steps": [
+                {"action": "dispatch", "agent_id": "a", "profile": "analysis-agent", "primary_skill": "engineering-change-analysis",
+                 "layer3_skills": ["failure-diagnosis"], "professional_references": ["references/diagnosis-only.md"],
+                 "layer3_references_by_owner": {"failure-diagnosis": ["references/layer3/failure-diagnosis/references/evidence-freshness.md"]},
+                 "mode": "diagnosis-only", "goal": "Diagnose connection pool leak.", "reason": "User asked."},
+                {"action": "read", "agent_id": "a", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "a", "path": "src/tx_store.py", "current": True},
+                {"action": "answer", "agent_id": "a", "evidence": "Unclosed socket leaks connection pool slots."},
+                {"action": "complete", "agent_id": "a", "status": "complete"},
+                {"action": "complete", "status": "complete"},
+            ],
+        }
+        diag_csv = copy.deepcopy(diag_leak)
+        diag_csv["id"] = "sec5-diag-csv"
+        diag_csv["user_request"] = "Diagnose slow CSV serialization in src/tx_store.py without editing."
+        diag_csv["steps"][0]["goal"] = "Diagnose slow CSV serialization."
+        diag_csv["steps"][5]["evidence"] = "Quadratic string concatenation slows CSV formatter."
+        cmp_diag = EVAL.compare_trajectory_received_context(
+            EVAL.measure_trajectory_received_context(diag_leak),
+            EVAL.measure_trajectory_received_context(diag_csv),
+            task_id="same-file-diff-diag",
+        )
+        self.assertFalse(cmp_diag["comparable"])
+        self.assertIsNone(cmp_diag["validated_savings_tokens"])
+        self.assertIn("diagnosis-problem-mismatch", cmp_diag["rejection_reasons"])
+
+        # 4. resume & notify lost SKILL.md / role / nested page parity: missing or late fails; timely re-read or full supplied_bodies succeeds.
+        for ev_act in ("resume", "notify"):
+            for lost_p in ("SKILL.md", "references/task-agent.md", "references/layer3/release-rollback/references/evidence-patterns.md"):
+                with self.subTest(event=ev_act, lost=lost_p):
+                    c_ok = {
+                        "id": f"sec5-bud-{ev_act}-{lost_p}",
+                        "user_request": "Update rollback in src/migrate.py.",
+                        "needed_sources": ["src/migrate.py"],
+                        "deliverables": [{"id": "m", "kind": "edit", "target": "src/migrate.py"}],
+                        "steps": [
+                            {"action": "dispatch", "agent_id": "w", "profile": "task-agent", "primary_skill": "data-middleware-change-builder",
+                             "layer3_skills": ["release-rollback"], "professional_references": [],
+                             "layer3_references_by_owner": {"release-rollback": ["references/layer3/release-rollback/references/evidence-patterns.md"]},
+                             "mode": "implementation", "goal": "Update rollback in src/migrate.py.", "write_scope": ["src/migrate.py"], "validation": "pytest"},
+                            {"action": "read", "agent_id": "w", "path": "references/layer3/release-rollback.md", "current": True, "from_package": True},
+                            {"action": "read", "agent_id": "w", "path": "references/layer3/release-rollback/references/evidence-patterns.md", "current": True, "from_package": True},
+                            {"action": "read", "agent_id": "w", "path": "src/migrate.py", "current": True},
+                            {"action": ev_act, "agent_id": "w", "lost_materials": [lost_p]},
+                            {"action": "read", "agent_id": "w", "path": lost_p, "current": True, "from_package": True},
+                            {"action": "edit", "agent_id": "w", "path": "src/migrate.py"},
+                            {"action": "validate", "agent_id": "w", "target": "src/migrate.py", "result": "pass", "output": "2 passed"},
+                            {"action": "complete", "status": "complete"},
+                        ],
+                    }
+                    self.assertTrue(EVAL.measure_trajectory_received_context(c_ok)["complete"])
+
+                    c_miss = copy.deepcopy(c_ok)
+                    c_miss["steps"].pop(5)
+                    self.assertFalse(EVAL.measure_trajectory_received_context(c_miss)["complete"])
+
+                    c_late = copy.deepcopy(c_miss)
+                    c_late["steps"].insert(6, {"action": "read", "agent_id": "w", "path": lost_p, "current": True, "from_package": True})
+                    self.assertFalse(EVAL.measure_trajectory_received_context(c_late)["complete"])
+
+                    c_sup = copy.deepcopy(c_miss)
+                    c_sup["steps"][4]["supplied_bodies"] = {lost_p: {"from_package": True}}
+                    self.assertTrue(EVAL.measure_trajectory_received_context(c_sup)["complete"])
+
 
 if __name__ == "__main__":
     unittest.main()

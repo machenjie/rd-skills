@@ -4792,6 +4792,104 @@ class ChronologicalAcceptanceTests(unittest.TestCase):
         self.assertTrue(EVAL._edit_has_actual_test_addition({'action': 'edit', 'path': 'tests/test_retry.py', 'added_tests': ['test_retry_timeout_bound']}))
         self.assertTrue(EVAL._edit_has_actual_test_addition({'action': 'edit', 'path': 'tests/test_retry.py', 'behavior_covered': 'added timeout cap regression case'}))
 
+    def test_section5_scope_paths_proof_test_addition_refresh_and_overload(self):
+        # 1. Append with omitted top-level write_scope + explicit write_scope=[] blocks new worker even with dispatch.write_scope,
+        #    while preserving non-conflicting prior worker authorization.
+        case_append_ro = {
+            'id': 'sec5-append-empty-ws',
+            'user_request': 'Fix src/retry.py.',
+            'needed_sources': ['src/retry.py'],
+            'deliverables': [{'id': 'd1', 'kind': 'edit', 'target': 'src/retry.py'}],
+            'steps': [
+                {'action': 'dispatch', 'agent_id': 'w1', 'profile': 'task-agent', 'primary_skill': 'backend-change-builder',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Fix src/retry.py.', 'write_scope': ['src/retry.py'], 'validation': 'pytest'},
+                {'action': 'read', 'agent_id': 'w1', 'path': 'src/retry.py', 'current': True},
+                {'action': 'edit', 'agent_id': 'w1', 'path': 'src/retry.py'},
+                {'action': 'validate', 'agent_id': 'w1', 'target': 'src/retry.py', 'result': 'pass', 'output': '2 passed'},
+                {'action': 'user-update', 'update_kind': 'append', 'request': 'Also run tests/test_retry.py without editing.', 'write_scope': [], 'add_deliverables': [{'id': 'd2', 'kind': 'run', 'target': 'tests/test_retry.py', 'owner_skill': 'quality-test-gate', 'run_only': True}]},
+                {'action': 'dispatch', 'agent_id': 'w2', 'profile': 'task-agent', 'primary_skill': 'quality-test-gate',
+                 'layer3_skills': [], 'professional_references': [], 'layer3_references': [], 'mode': 'implementation',
+                 'goal': 'Run tests/test_retry.py.', 'write_scope': [], 'validation': 'pytest tests/test_retry.py'},
+                {'action': 'read', 'agent_id': 'w2', 'path': 'src/retry.py', 'current': True},
+                {'action': 'execute', 'agent_id': 'w2', 'target': 'tests/test_retry.py', 'invocation': 'pytest tests/test_retry.py', 'read_only': True, 'result': 'pass', 'output': '2 passed'},
+                {'action': 'complete', 'status': 'complete'},
+            ],
+        }
+        self.assertEqual([], EVAL.evaluate_case(case_append_ro)[1])
+        case_append_ro_bad = copy.deepcopy(case_append_ro)
+        case_append_ro_bad['steps'][5]['write_scope'] = ['tests/test_retry.py']
+        case_append_ro_bad['steps'].insert(7, {'action': 'edit', 'agent_id': 'w2', 'path': 'tests/test_retry.py'})
+        self.assertIn('write-after-user-scope-change', EVAL.evaluate_case(case_append_ro_bad)[1])
+
+        # 2. Path normalization, nested modules, frontend test paths, subject-vs-write, two targets, dedupe, doc forbid+update, new module fix.
+        for prompt_txt, want_w, want_s in (
+            ('Add test in ./tests/test_auth.py for src/auth.py.', ['tests/test_auth.py'], ['src/auth.py']),
+            ('给 services/billing/src/retry.py 新增测试 services/billing/tests/test_retry.py。', ['services/billing/tests/test_retry.py'], ['services/billing/src/retry.py']),
+            ('Add test in frontend/src/components/Login.test.tsx for frontend/src/components/Login.tsx.', ['frontend/src/components/Login.test.tsx'], ['frontend/src/components/Login.tsx']),
+            ('Update packages/web/__tests__/auth.spec.ts covering packages/web/src/auth.ts.', ['packages/web/__tests__/auth.spec.ts'], ['packages/web/src/auth.ts']),
+        ):
+            with self.subTest(path_extraction=prompt_txt):
+                ext = EVAL._extract_request_targets(prompt_txt, action_kind='test')
+                self.assertEqual(want_w, ext['write_targets'])
+                self.assertEqual(want_s, ext['subject_targets'])
+        self.assertTrue(EVAL._validation_covers_target({'target': './tests/test_auth.py'}, 'tests/test_auth.py'))
+
+        st_two = EVAL._init_request_state({'user_request': 'Fix src/retry.py.', 'deliverables': [{'id': 'f', 'kind': 'edit', 'target': 'src/retry.py'}]})
+        EVAL._apply_user_update_to_state(st_two, {}, {'update_kind': 'append', 'request': 'Also update docs/a.md and docs/b.md.', 'add_deliverables': [{'id': 'da', 'kind': 'docs', 'target': 'docs/a.md'}]}, 1)
+        active_doc_ts = {t for d in st_two['deliverables'] if d['active'] and d['kind'] == 'docs' for t in EVAL._step_targets(d)}
+        self.assertEqual({'docs/a.md', 'docs/b.md'}, active_doc_ts)
+
+        st_dedup = EVAL._init_request_state({'user_request': 'Fix src/retry.py.', 'deliverables': [{'id': 'f', 'kind': 'edit', 'target': 'src/retry.py'}]})
+        EVAL._apply_user_update_to_state(st_dedup, {}, {'update_kind': 'append', 'request': 'Also update ./docs/a.md.', 'add_deliverables': [{'id': 'da', 'kind': 'docs', 'target': 'docs/a.md'}]}, 1)
+        self.assertEqual(1, sum(1 for d in st_dedup['deliverables'] if d['active'] and d['kind'] == 'docs'))
+
+        st_forbid = EVAL._init_request_state({'user_request': 'Fix src/retry.py.', 'deliverables': [{'id': 'f', 'kind': 'edit', 'target': 'src/retry.py'}]})
+        EVAL._apply_user_update_to_state(st_forbid, {}, {'update_kind': 'append', 'request': '不要修改文档 docs/a.md，只更新 docs/b.md。'}, 1)
+        self.assertIn('docs/a.md', st_forbid['revoked_write_scope'])
+        self.assertEqual({'docs/b.md'}, {t for d in st_forbid['deliverables'] if d['active'] and d['kind'] == 'docs' for t in EVAL._step_targets(d)})
+
+        st_mod = EVAL._init_request_state({'user_request': 'Fix src/retry.py.', 'deliverables': [{'id': 'f', 'kind': 'edit', 'target': 'src/retry.py'}]})
+        EVAL._apply_user_update_to_state(st_mod, {}, {'update_kind': 'append', 'request': 'Also fix the timeout bug in src/billing.py.'}, 1)
+        self.assertEqual({'src/retry.py', 'src/billing.py'}, {t for d in st_mod['deliverables'] if d['active'] and d['kind'] == 'edit' for t in EVAL._step_targets(d)})
+
+        # 3. Rerun & parameter change invalidate pre-update green; plain restatement does not bump changed_at.
+        st_rr = EVAL._init_request_state({'user_request': 'Fix src/retry.py.', 'deliverables': [{'id': 'f', 'kind': 'edit', 'target': 'src/retry.py'}]})
+        EVAL._apply_user_update_to_state(st_rr, {}, {'update_kind': 'append', 'request': '同上，继续处理即可。'}, 1)
+        self.assertEqual(-1, st_rr['deliverables'][0]['changed_at'])
+        EVAL._apply_user_update_to_state(st_rr, {}, {'update_kind': 'append', 'request': '现在再跑一次。'}, 2)
+        self.assertEqual(2, st_rr['deliverables'][0]['changed_at'])
+        EVAL._apply_user_update_to_state(st_rr, {}, {'update_kind': 'append', 'request': '把重试上限从 3 改为 5 后再跑。'}, 3)
+        self.assertEqual(3, st_rr['deliverables'][0]['changed_at'])
+
+        # 4. Proof parsing: pytest --co, failed node, Chinese mixed failure, 9 & 10 passed, real failure proves ran.
+        self.assertFalse(EVAL._validation_passed({'result': 'pass', 'invocation': 'pytest --co tests/test_retry.py', 'output': 'collected 3 items'}))
+        self.assertFalse(EVAL._validation_ran({'result': 'pass', 'invocation': 'pytest --co tests/test_retry.py', 'output': 'collected 3 items'}))
+        self.assertFalse(EVAL._validation_passed({'result': 'pass', 'output': 'FAILED tests/test_retry.py::test_timeout - AssertionError'}))
+        self.assertFalse(EVAL._validation_passed({'result': 'pass', 'output': '通过 3 个，失败 1 个'}))
+        self.assertTrue(EVAL._validation_passed({'result': 'pass', 'output': '9个测试通过'}))
+        self.assertTrue(EVAL._validation_passed({'result': 'pass', 'output': '10个测试通过'}))
+        self.assertTrue(EVAL._validation_ran({'result': 'fail', 'output': 'FAILED tests/test_retry.py::test_timeout\n0 passed'}))
+        self.assertFalse(EVAL._validation_passed({'result': 'fail', 'output': 'FAILED tests/test_retry.py::test_timeout\n0 passed'}))
+
+        # 5. Test addition: reject assert True, in-test constant edit, bare labels/test_added=True; keep valid cases.
+        for bad_lbl, bad_edit in (
+            ('assert-true', {'action': 'edit', 'path': 'tests/test_r.py', 'diff': '@@ -1 +1,3 @@\n+def test_dummy():\n+    assert True\n'}),
+            ('const-in-test', {'action': 'edit', 'path': 'tests/test_r.py', 'diff': '@@ -1,3 +1,3 @@ def test_retry():\n-    limit = 3\n+    limit = 5\n'}),
+            ('bare-placeholder', {'action': 'edit', 'path': 'tests/test_r.py', 'added_tests': ['placeholder']}),
+            ('generic-summary', {'action': 'edit', 'path': 'tests/test_r.py', 'summary': 'updated test'}),
+            ('bare-bool', {'action': 'edit', 'path': 'tests/test_r.py', 'test_added': True}),
+        ):
+            with self.subTest(bad_test_addition=bad_lbl):
+                self.assertFalse(EVAL._edit_has_actual_test_addition(bad_edit))
+        self.assertTrue(EVAL._edit_has_actual_test_addition({'action': 'edit', 'path': 'tests/test_r.py', 'added_tests': ['test_retry_timeout_bound']}))
+
+        # 6. Overload avoidance & freshness: unit-test isolation != tx; causal attribution overrides clarification_only=True.
+        self.assertIsNone(EVAL._TRANSACTION_PROOF_CLAIM_RE.search('Fix unit test isolation in tests/test_retry.py'))
+        self.assertIsNotNone(EVAL._TRANSACTION_PROOF_CLAIM_RE.search('Prove transaction isolation level and rollback boundary'))
+        self.assertFalse(EVAL._is_repro_clarification_only_answer({'action': 'answer', 'clarification_only': True, 'evidence': 'Root cause is race in src/tx_store.py; could you share repro steps?'}))
+        self.assertTrue(EVAL._is_repro_clarification_only_answer({'action': 'answer', 'clarification_only': True, 'evidence': 'Please clarify reproduction steps before attribution.'}))
+
 
 if __name__ == '__main__':
     unittest.main()

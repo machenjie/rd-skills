@@ -13185,7 +13185,7 @@ def layer3_selector_runtime_decision_envelope(
 
 LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE = (
     "If sharded with decisions, open only the matching role/when shard, else complete.path. "
-    "Judge Primary and each selected Layer 3 owner's Reference rules separately, even with exact Layer 3."
+    "Judge Primary and each selected Layer 3 owner's Reference rules separately (reuse valid loaded indexes; read only unresolved missing indexes), even with exact Layer 3."
 )
 LAYER3_SELECTOR_AI_DECISION_ENVELOPE_GUIDANCE = (
     "When Layer 3 selection is unresolved: for ordinary diagnosis, use the small slice "
