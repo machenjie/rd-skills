@@ -19,11 +19,11 @@
     },
     "max_by_budget_class": {
       "analysis": {
-        "tokens": 4754,
+        "tokens": 4756,
         "soft_target": 4500,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": -254,
-        "hard_margin_tokens": 246,
+        "soft_margin_tokens": -256,
+        "hard_margin_tokens": 244,
         "within_soft_target": false,
         "within_hard_ceiling": true,
         "budget_signal": "growth-advisory",
@@ -34,11 +34,11 @@
         "primary_skill": "engineering-change-analysis"
       },
       "task": {
-        "tokens": 3851,
+        "tokens": 3853,
         "soft_target": 3000,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": -851,
-        "hard_margin_tokens": 1149,
+        "soft_margin_tokens": -853,
+        "hard_margin_tokens": 1147,
         "within_soft_target": false,
         "within_hard_ceiling": true,
         "budget_signal": "growth-advisory",
@@ -49,11 +49,11 @@
         "primary_skill": "delivery-release-gate"
       },
       "analyzed_task": {
-        "tokens": 1868,
+        "tokens": 1870,
         "soft_target": 6000,
         "hard_ceiling": 6500,
-        "soft_margin_tokens": 4132,
-        "hard_margin_tokens": 4632,
+        "soft_margin_tokens": 4130,
+        "hard_margin_tokens": 4630,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -64,11 +64,11 @@
         "primary_skill": "repository-tooling-change-builder"
       },
       "review": {
-        "tokens": 2189,
+        "tokens": 2191,
         "soft_target": 3700,
         "hard_ceiling": 4000,
-        "soft_margin_tokens": 1511,
-        "hard_margin_tokens": 1811,
+        "soft_margin_tokens": 1509,
+        "hard_margin_tokens": 1809,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
