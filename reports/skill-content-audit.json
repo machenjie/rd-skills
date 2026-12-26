@@ -72,7 +72,7 @@
         "compound_bullets": 0,
         "documents": 4,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 7,
+        "review_as_complex_sentences": 6,
         "tighten_sentences": 0
       },
       "control-reference": {
@@ -618,7 +618,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "f155c51e225d3fd6651d1bbfdc28a613e346fc41e6b1206e461765549465f706",
+        "content_fingerprint": "7b664bcc20717369ddefc58675dd9a01e1bed6c1d4579c826ffce5300b0e214a",
         "document_context": {
           "line_count": 24,
           "line_offset": 0,
@@ -661,7 +661,7 @@
             },
             {
               "line": 10,
-              "text": "- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails), resolving open items without self-reassigning, global routing, or overwriting Briefs."
+              "text": "- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails)."
             },
             {
               "line": 11,
@@ -720,8 +720,8 @@
               "text": "- Remain read-only: no edit, repair, dispatch, or external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and residual risks."
             }
           ],
-          "sha256": "f155c51e225d3fd6651d1bbfdc28a613e346fc41e6b1206e461765549465f706",
-          "text": "# Review a change independently\n\nReview question and exact change or artifact \u2014 {{objective}}\nScope, exclusions and host permissions \u2014 {{scope}}\nPrimary Skill, Layer 3 and Reference paths \u2014 {{skills}}\nCurrent evidence \u2014 {{evidence}}\nChecks and result \u2014 {{result}}\n\n- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps. Keep host direct use distinct from the contract `direct` path. Switch this Skill's linked roles by goal. Update selection locally on new facts.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails), resolving open items without self-reassigning, global routing, or overwriting Briefs.\n- Bounded discovery may precede loading. Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. First verdict follows reading (redo after late reads; no ratification). Skip `layer3/index.md` and `integrity-manifest.json`. Exact Layer 3 and References (including []) skip their respective selections per owner (no old [] on new owners).\n- For unresolved References, judge owners separately (omitted/null=unresolved), reuse valid indexes, and read Primary and selected Layer 3 owner indexes if missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (zero, one, or multiple pages). Read needed record.path verbatim after validating a safe relative path under its Professional root; pause dependent work on missing assets, without splicing installs.\n- Follow Host precedence. Reuse supplied Instructions and resolve missing rules per task and new module. Reuse applicable project Skills and checks within role, goal and permissions. Use an independent Review assignment or derive review scope from the request while obeying active prohibitions; a self-check cannot provide independent review.\n- Never copy/union Task Layer 3 or References. Independent selection chooses Primary and both layers by review target and risk.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration; discovering a need never expands permissions.\n- Independently inspect actual current diff/changed files (or bounded snapshot/artifact and supporting source); summaries, paths, digests, or opaque refs never substitute for content.\n- Read/search current owner, tests, consumers, dependencies and reachable failure paths as needed.\n- State unreviewed scope and missing evidence; challenge inherited claims with current evidence and counterexamples.\n- Do not infer coverage from counts or inherited reasoning.\n- Assess changed behavior, acceptance, fresh post-edit validation (diff review), and semantic risks justifying review. Do not require a full professional-risk matrix, fixed finding metadata, or process levels.\n- Report findings with evidence, impact and action. For functional defects, explain the reachable failure mechanism. For binding engineering violations, cite rule and source even if tests pass. For proven redundancy, show equivalent coverage and preserved obligations. Keep style preferences optional and unknowns explicit.\n- Verify module ownership and build targets. Flag added or modified secondary-language logic in the module, excluding unchanged legacy code, declarations and independent modules. Check compatibility, defaults, fallback, retries, removed protections and weakened tests against current contracts.\n- Repair is task-agent work. Mid-review re-evaluation runs before the next affected action or conclusion on updates/evidence changing target, version, risk, or evidence, keeping valid materials. At resume, handoff, or closeout, check unresolved or invalidated items and lost material (final active requirements). Mode changes replace the mode body cleanly without mixing old rules (refresh handoff for diff/snapshot). Re-review/redesign needs new evidence or unresolved judgment; no repeat without new evidence.\n- Remain read-only: no edit, repair, dispatch, or external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and residual risks.\n"
+          "sha256": "7b664bcc20717369ddefc58675dd9a01e1bed6c1d4579c826ffce5300b0e214a",
+          "text": "# Review a change independently\n\nReview question and exact change or artifact \u2014 {{objective}}\nScope, exclusions and host permissions \u2014 {{scope}}\nPrimary Skill, Layer 3 and Reference paths \u2014 {{skills}}\nCurrent evidence \u2014 {{evidence}}\nChecks and result \u2014 {{result}}\n\n- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps. Keep host direct use distinct from the contract `direct` path. Switch this Skill's linked roles by goal. Update selection locally on new facts.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails).\n- Bounded discovery may precede loading. Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. First verdict follows reading (redo after late reads; no ratification). Skip `layer3/index.md` and `integrity-manifest.json`. Exact Layer 3 and References (including []) skip their respective selections per owner (no old [] on new owners).\n- For unresolved References, judge owners separately (omitted/null=unresolved), reuse valid indexes, and read Primary and selected Layer 3 owner indexes if missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (zero, one, or multiple pages). Read needed record.path verbatim after validating a safe relative path under its Professional root; pause dependent work on missing assets, without splicing installs.\n- Follow Host precedence. Reuse supplied Instructions and resolve missing rules per task and new module. Reuse applicable project Skills and checks within role, goal and permissions. Use an independent Review assignment or derive review scope from the request while obeying active prohibitions; a self-check cannot provide independent review.\n- Never copy/union Task Layer 3 or References. Independent selection chooses Primary and both layers by review target and risk.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration; discovering a need never expands permissions.\n- Independently inspect actual current diff/changed files (or bounded snapshot/artifact and supporting source); summaries, paths, digests, or opaque refs never substitute for content.\n- Read/search current owner, tests, consumers, dependencies and reachable failure paths as needed.\n- State unreviewed scope and missing evidence; challenge inherited claims with current evidence and counterexamples.\n- Do not infer coverage from counts or inherited reasoning.\n- Assess changed behavior, acceptance, fresh post-edit validation (diff review), and semantic risks justifying review. Do not require a full professional-risk matrix, fixed finding metadata, or process levels.\n- Report findings with evidence, impact and action. For functional defects, explain the reachable failure mechanism. For binding engineering violations, cite rule and source even if tests pass. For proven redundancy, show equivalent coverage and preserved obligations. Keep style preferences optional and unknowns explicit.\n- Verify module ownership and build targets. Flag added or modified secondary-language logic in the module, excluding unchanged legacy code, declarations and independent modules. Check compatibility, defaults, fallback, retries, removed protections and weakened tests against current contracts.\n- Repair is task-agent work. Mid-review re-evaluation runs before the next affected action or conclusion on updates/evidence changing target, version, risk, or evidence, keeping valid materials. At resume, handoff, or closeout, check unresolved or invalidated items and lost material (final active requirements). Mode changes replace the mode body cleanly without mixing old rules (refresh handoff for diff/snapshot). Re-review/redesign needs new evidence or unresolved judgment; no repeat without new evidence.\n- Remain read-only: no edit, repair, dispatch, or external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and residual risks.\n"
         },
         "document_id": "src/control-prompts/review-agent.md#control-prompt",
         "document_part": "control-prompt",
@@ -730,7 +730,7 @@
         "line_offset": 0,
         "owner": "review-agent",
         "path": "src/control-prompts/review-agent.md",
-        "review_as_complex_count": 2,
+        "review_as_complex_count": 1,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/control-prompts/review-agent.md"
@@ -146737,34 +146737,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/control-prompts/review-agent.md#control-prompt",
-        "finding_id": "4020a487011b1815199656766e73d727bba5d6afeba783aee2e7e771be3c7b28",
-        "kind": "sentence-length",
-        "line": 10,
-        "preview": "Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails), resolving open items without self-reassigning, global ",
-        "sentence": "Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails), resolving open items without self-reassigning, global routing, or overwriting Briefs.",
-        "sentence_fingerprint": "d0b7347b72be0362cba12eeca1a46844ec86865fca4eb01ca66d418a91e31da8",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 286,
-          "end_line": 10,
-          "end_offset": 838,
-          "lines": [
-            {
-              "line": 10,
-              "text": "- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails), resolving open items without self-reassigning, global routing, or overwriting Briefs."
-            }
-          ],
-          "sha256": "acd7883f24ff76415d17cea6824eae76d437b182c9862703c9a14571351f5669",
-          "start_column": 75,
-          "start_line": 10,
-          "start_offset": 627
-        },
-        "words": 26
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/control-prompts/task-agent.md#control-prompt",
         "finding_id": "6eb88ca31a71900da38139938795cbfdd9c3e3dc7909492d6d0632254f63e128",
         "kind": "sentence-length",
@@ -156703,17 +156675,17 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "3f50aad4853042f04cac2d436483c43a466a3543582dd67e9d97922b3316fea1"
+      "value": "5341340b4e7e90f272bbee34fb257ed620a859d1d2ec0095e8bfb9a0271c2802"
     },
     "summary": {
       "advisory_documents": 214,
-      "advisory_sentences": 355,
+      "advisory_sentences": 354,
       "blocker_findings": 0,
       "compound_bullets": 0,
       "documents": 1078,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
-      "review_as_complex_sentences": 354,
+      "review_as_complex_sentences": 353,
       "tighten_sentences": 1
     }
   },
@@ -156807,17 +156779,11 @@
       "status": "pass"
     },
     "formal_release": {
-      "blockers": [
-        {
-          "id": "semantic-decision-application-invalid",
-          "message": "semantic fixed detector contract is stale"
-        }
-      ],
-      "status": "blocked"
+      "blockers": [],
+      "status": "pass"
     },
     "limitations": [
-      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness.",
-      "Formal release remains blocked: semantic-decision-application-invalid: semantic fixed detector contract is stale"
+      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness."
     ],
     "schema_version": 1,
     "selected_gate": "authoring"
@@ -304548,15 +304514,15 @@
         "word_count": 1163
       },
       {
-        "content_fingerprint": "f155c51e225d3fd6651d1bbfdc28a613e346fc41e6b1206e461765549465f706",
+        "content_fingerprint": "7b664bcc20717369ddefc58675dd9a01e1bed6c1d4579c826ffce5300b0e214a",
         "document_id": "src/control-prompts/review-agent.md#control-prompt",
         "document_part": "control-prompt",
         "layer": "control-prompt",
         "line_count": 24,
         "owner": "review-agent",
         "path": "src/control-prompts/review-agent.md",
-        "token_count": 822,
-        "word_count": 593
+        "token_count": 823,
+        "word_count": 594
       },
       {
         "content_fingerprint": "81b6fb304bdc20755f3314c3b9746358fcdcd1db581d96d53f79c23d97d528d4",
@@ -318360,7 +318326,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "0839aa6ac9d1066047d0eb2ddbbe78b5df709ba91ed152fe8b8e993a994a6dd1"
+      "value": "215d54e67dd290beda30039c7458ab4add0040ea8453d3509898fa86a07c0f3a"
     },
     "summary": {
       "agent_facing_root_documents": 414,
@@ -318471,22 +318437,19 @@
   },
   "schema_version": 10,
   "semantic_disposition_application": {
-    "applied_count": 0,
+    "applied_count": 141,
     "completed_rewrite_count": 0,
     "decision": {
       "path": "evals/expert-panel/semantic-disposition.json",
-      "sha256": null
+      "sha256": "7681400b51b16db1eda1f6d1e2760fba3c041c29c780dd5827d57b483a4a5047"
     },
     "decision_kind": "changeforge.semantic-disposition-attestation",
-    "error": {
-      "id": "semantic-decision-application-invalid",
-      "message": "semantic fixed detector contract is stale"
-    },
+    "error": null,
     "kind": "changeforge.semantic-disposition-application",
-    "review_id": null,
+    "review_id": "semantic-20261226-6e1ec697",
     "schema_version": 1,
-    "status": "invalid",
-    "target_count": 0
+    "status": "current",
+    "target_count": 141
   },
   "skill_detector": {
     "classification_values": [
