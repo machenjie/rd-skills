@@ -6,7 +6,7 @@ Use this map for a named transaction, isolation, effect-ordering, conflict, or r
 
 | Claim | Current evidence | Proof limit |
 | --- | --- | --- |
-| Local atomicity | Writers, invariant, touched state, effective transaction, rollback case, and invariant test. | Inspected path; not hidden writers, replicas, or future migrations. |
+| Local atomicity | Identify the writers, invariant and effective transaction. Force a later write to fail and verify that rollback leaves no earlier writes from that transaction visible. | Inspected path; not hidden writers, replicas, or future migrations. |
 | Local commit acknowledgement is lost | Disconnect the caller after the store commits a consequential write. Recover by operation identity or exercise the deduplicated retry and verify one durable effect. | The tested operation and recovery boundary. |
 | Lost-update control | Colliding writers, conflict mechanism, overlap proof, and caller outcome. | Named writers; not every timeout or production contention profile. |
 | Set/range control | Set invariant, datastore/query behavior, selected control, and write-skew or phantom proof. | Inspected query; not every ORM SQL or predicate-lock variant. |

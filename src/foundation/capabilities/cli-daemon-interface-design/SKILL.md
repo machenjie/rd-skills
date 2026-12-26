@@ -51,6 +51,6 @@ Define explicit CLI and daemon behavior for human use, automation, side effects,
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Output, retry, destructive-action, or daemon lifecycle semantics remain open | No command or daemon interface contract changes | task-agent, analysis-agent | option-comparison, selected-approach |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Command grammar, output, exit, retry, TTY behavior, destructive-action safety, or daemon lifecycle semantics remain open | No command or daemon interface contract changes | task-agent, analysis-agent | option-comparison, selected-approach |
 | [checklist](references/checklist.md) | decision-checklist | Interface changes span signals, exit codes, automation, or cleanup | Only internal implementation changes behind stable command behavior | task-agent, analysis-agent | checklist-result, residual-risk |
 | [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Compatibility claims require fresh help, outputs, scripts, or tests | No interface-consumer claim awaits validation | task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |

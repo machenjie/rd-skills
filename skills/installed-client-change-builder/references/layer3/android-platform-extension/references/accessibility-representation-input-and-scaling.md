@@ -1,9 +1,10 @@
 # Accessibility Representation, Input, and Scaling
 
-Load this Reference when Android Views or Compose changes representation, TalkBack, Switch/Voice Access, or D-pad input. Accessibility focus, interaction alternatives, font/display scaling, and Android accessibility proof also trigger it.
+Load for changes or explicit read-only assessment of Android Views or Compose
+representation, TalkBack, Switch/Voice Access, keyboard, or D-pad input.
+Accessibility focus, interaction alternatives, font/display scaling, and Android accessibility proof also trigger it.
 
-Do not load it when Android behavior is unchanged or the task only names an
-Android accessibility API.
+Skip a mere Android accessibility API mention without a behavior or evidence question.
 
 Required by `analysis-agent`. Task and Review consume the paired implementation and review evidence Reference through the accepted decision carrier.
 
@@ -15,7 +16,7 @@ Return `decision-record`.
 - Define the effective Views or Compose representation consumed by accessibility services and tests.
 - Preserve one complete meaning, state, role, action, and traversal unit when Compose merges descendants.
 - Treat `clearAndSetSemantics` as replacement of descendant meaning for accessibility, autofill, and test consumers.
-- Preserve separate keyboard, D-pad, accessibility-focus, and service-action paths when the changed control supports them.
+- Preserve separate keyboard, D-pad, accessibility-focus, and service-action paths when the control in scope supports them.
 - Specify explicit focus order only when Android defaults do not match the visible and task order.
 - Provide an equivalent action when a gesture, drag, timed input, or pointer path is not operable through the required service or input device.
 - Require support at the declared maximum font and display scaling instead of extrapolating from default density.

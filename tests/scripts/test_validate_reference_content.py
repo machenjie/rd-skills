@@ -1771,6 +1771,55 @@ class ValidateReferenceContentTests(unittest.TestCase):
                 without_anchor = row.replace(expected[0], "", 1)
                 self.assertFalse(all(term in without_anchor for term in expected))
 
+    def test_git_bisection_requires_scoped_evidence_and_checkout_recovery(self) -> None:
+        root = ROOT / "src/foundation/capabilities/git-professional-usage"
+        self.assertIn("Isolate a failure by bisecting", (root / "SKILL.md").read_text())
+        evidence = " ".join((root / "references/evidence-patterns.md").read_text().split())
+        for boundary, anchors in (
+            ("safe checkout", ("authorized clean worktree", "no active bisect")),
+            ("endpoints", ("good ancestor", "target failure", "git bisect start <bad> <good>")),
+            ("endpoint cleanup", ("before starting bisect", "on early failure", "original checkout")),
+            ("classification", ("bad for the target failure", "good for a confirmed pass")),
+            ("uncertain signal", ("fluctuate", "git bisect skip", "unrelated failure prevents testing", "remaining candidates")),
+            ("causality", ("relevant parents", "cannot establish the cause")),
+            ("cleanup", ("interruption", "session you started", "git bisect reset", "HEAD, branch, index and worktree")),
+        ):
+            with self.subTest(boundary=boundary):
+                for anchor in anchors:
+                    self.assertIn(anchor, evidence)
+        self.assertLess(evidence.index("before starting bisect"), evidence.index("git bisect start"))
+
+    def test_background_transfer_evidence_preserves_identity_and_completion_order(self) -> None:
+        references = ROOT / "src/domain-extensions/ios-ipados-platform-extension/references"
+        name = "lifecycle-scenes-and-background-contracts"
+        decision = " ".join((references / f"{name}.md").read_text().split())
+        evidence = " ".join(
+            (references / f"{name}-implementation-and-review-evidence.md").read_text().split()
+        )
+        carried, proof = evidence.split("## Implementation and Review Evidence")
+        for term in ("session identifier", "task", "durable operation", "account"):
+            self.assertIn(term, decision)
+            self.assertIn(term, carried)
+        for term in ("process loss", "duplicate event", "delay persistence",
+                     "once on the main thread", "after event delivery and persistence"):
+            self.assertIn(term, proof.casefold())
+
+    def test_indexed_claims_have_reference_level_proof(self) -> None:
+        for owner, reference, terms in (
+            ("async-job-design", "checklist", ("expired lease", "older payload")),
+            ("async-job-design", "evidence-patterns", ("queue saturation", "recovery")),
+            ("degradation-circuit-breaking", "checklist", ("cancellation", "retries", "resources")),
+            ("interaction-state-modeling", "checklist", ("optimistic", "rollback", "forbidden")),
+            ("indexing-query-optimization", "checklist", ("n+1", "query count", "per request")),
+            ("state-machine-modeling", "checklist", ("forbidden", "stored", "combinations")),
+            ("transaction-consistency", "evidence-patterns", ("rollback", "earlier writes")),
+        ):
+            path = ROOT / "src/foundation/capabilities" / owner / "references" / f"{reference}.md"
+            text = " ".join(path.read_text().casefold().split())
+            with self.subTest(owner=owner, reference=reference):
+                for term in terms:
+                    self.assertIn(term, text)
+
     def test_n2_positive_and_negative_reference_conditions_are_complements(self) -> None:
         from validation_utils import load_yaml_file
 
@@ -1797,6 +1846,18 @@ class ValidateReferenceContentTests(unittest.TestCase):
             (prof, "change-documentation-gate", "references/evidence-patterns.md", "rendered/link/spec validation", "rendered/link/spec validation"),
             (found, "cache-design", "references/benchmarks-and-patterns.md", "invalidation", "invalidation timing"),
             (found, "cache-design", "references/benchmarks-and-patterns.md", "fallback", "settled"),
+            (found, "cache-design", "references/benchmarks-and-patterns.md", "key scope", "key scope"),
+            (found, "cache-design", "references/benchmarks-and-patterns.md", "freshness", "freshness"),
+            (found, "cache-design", "references/benchmarks-and-patterns.md", "shared-edge", "shared-edge"),
+            (found, "model-boundary-mapping", "references/checklist.md", "null semantics", "mapping semantics"),
+            (found, "model-boundary-mapping", "references/checklist.md", "ownership", "ownership"),
+            (found, "model-boundary-mapping", "references/checklist.md", "generated boundaries", "generated boundaries"),
+            (found, "nosql-database", "references/checklist.md", "quotas", "quota"),
+            (found, "nosql-database", "references/checklist.md", "access paths", "access paths"),
+            (found, "nosql-database", "references/checklist.md", "capacity", "capacity"),
+            (found, "transaction-consistency", "references/evidence-patterns.md", "rollback", "each claim"),
+            (found, "cli-daemon-interface-design", "references/benchmarks-and-patterns.md", "grammar", "interface"),
+            (found, "cli-daemon-interface-design", "references/benchmarks-and-patterns.md", "TTY", "interface"),
             (found, "tenant-isolation", "references/data-storage-cache-and-search-isolation.md", "cross-tenant negative evidence", "negative evidence covers affected surfaces"),
             (found, "tenant-isolation", "references/async-queue-and-execution-context-isolation.md", "cross-tenant negative evidence", "negative evidence covers affected surfaces"),
             (found, "tenant-isolation", "references/operations-telemetry-and-lifecycle-isolation.md", "cross-tenant negative evidence", "negative evidence covers affected surfaces"),
@@ -1813,6 +1874,9 @@ class ValidateReferenceContentTests(unittest.TestCase):
             (dom, "ios-ipados-platform-extension", "references/data-keychain-and-extension-contracts.md", "keychain", "explicit read-only assessment"),
             (dom, "linux-desktop-platform-extension", "references/dbus-portal-and-session-integration-contracts.md", "portal", "explicit read-only assessment"),
             (dom, "linux-desktop-platform-extension", "references/desktop-entry-mime-and-keyring-contracts.md", "keyring", "explicit read-only assessment"),
+            (dom, "android-platform-extension", "references/accessibility-representation-input-and-scaling.md", "talkback", "explicit read-only assessment"),
+            (dom, "ios-ipados-platform-extension", "references/ui-form-factor-and-accessibility-contracts.md", "voiceover", "explicit read-only assessment"),
+            (dom, "linux-desktop-platform-extension", "references/accessibility-platform-deltas.md", "AT-SPI", "explicit read-only assessment"),
         )
         for registry, owner, ref_path, load_term, skip_term in cases:
             with self.subTest(owner=owner, ref_path=ref_path, load_term=load_term):
@@ -1849,8 +1913,16 @@ class ValidateReferenceContentTests(unittest.TestCase):
             ).read_text(encoding="utf-8").casefold()
             self.assertIn("cross-tenant negative evidence", tenant_md)
 
-        # Android/iOS inline reference prefaces must permit explicit read-only assessment.
+        # Platform decision prefaces must permit explicit read-only assessment.
         for rel_path in (
+            "src/domain-extensions/android-platform-extension/references/compatibility-packaging-and-performance-contracts.md",
+            "src/domain-extensions/android-platform-extension/references/jetpack-compose-contracts.md",
+            "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/ui-form-factor-and-accessibility-contracts.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/compatibility-signing-and-distribution-contracts.md",
+            "src/domain-extensions/linux-desktop-platform-extension/references/packaging-installation-and-update-contracts.md",
+            "src/domain-extensions/linux-desktop-platform-extension/references/desktop-environment-input-and-localization-contracts.md",
+            "src/domain-extensions/linux-desktop-platform-extension/references/accessibility-platform-deltas.md",
             "src/domain-extensions/android-platform-extension/references/components-permissions-and-background-contracts.md",
             "src/domain-extensions/android-platform-extension/references/storage-and-keystore-contracts.md",
             "src/domain-extensions/ios-ipados-platform-extension/references/lifecycle-scenes-and-background-contracts.md",

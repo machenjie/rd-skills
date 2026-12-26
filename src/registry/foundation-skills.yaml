@@ -1918,8 +1918,8 @@ foundation_skills:
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
         type: decision-checklist
-        load_when: "Change affects access paths keys partitions consistency copies versions retention quotas or repair"
-        do_not_load_when: "No NoSQL access invariant or stored-shape contract changes"
+        load_when: "Change affects access paths keys partitions consistency copies versions retention quotas capacity or repair"
+        do_not_load_when: "NoSQL access paths, keys, partitions, consistency, copies, stored shape, versions, retention, quotas, capacity and repair remain unchanged"
         required_by: ["task-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
@@ -1969,7 +1969,7 @@ foundation_skills:
     content_class: compact
     role_support: ["analysis-agent", "task-agent"]
     trigger_signals: ["design transaction boundaries isolation consistency locking and conflict handling", "local transaction rollback or atomic multi-step write failure boundary"]
-    anti_trigger_signals: ["no task-local transaction consistency decision is required", "serial read or write path with unchanged transaction boundaries and isolation"]
+    anti_trigger_signals: ["no task-local transaction consistency decision is required", "serial read or write path with unchanged transaction boundaries and isolation and no atomicity or rollback question"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
     output_contract: ["consistency plan with transaction scope isolation conflicts and tests"]
     escalation_signals: ["Weak consistency causes lost updates stale reads and broken invariants"]
@@ -1988,7 +1988,7 @@ foundation_skills:
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
         type: evidence-pattern
-        load_when: "isolation ordering idempotency or reconciliation claims need fresh proof"
+        load_when: "atomicity rollback isolation ordering idempotency or reconciliation claims need fresh proof"
         do_not_load_when: "current handlers datastore tests and artifacts prove each claim"
         required_by: ["analysis-agent", "task-agent"]
         required_output: ["evidence-record", "proof-limit", "residual-risk"]
@@ -2008,8 +2008,8 @@ foundation_skills:
     reference_index:
       - path: "references/benchmarks-and-patterns.md"
         type: benchmark-pattern
-        load_when: "Read/write pattern, invalidation, fallback, or load protection remains open."
-        do_not_load_when: "Cache topology, read/write pattern, invalidation timing, fallback, and source-load decisions are already settled."
+        load_when: "Read/write pattern, key scope, freshness, invalidation, shared-edge behavior, fallback, or load protection remains open."
+        do_not_load_when: "Cache topology, read/write pattern, key scope, freshness, invalidation timing, shared-edge behavior, fallback, and source-load decisions are settled."
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
@@ -3581,7 +3581,7 @@ foundation_skills:
     reference_index:
       - path: "references/benchmarks-and-patterns.md"
         type: "benchmark-pattern"
-        load_when: "Output, retry, destructive-action, or daemon lifecycle semantics remain open."
+        load_when: "Command grammar, output, exit, retry, TTY behavior, destructive-action safety, or daemon lifecycle semantics remain open."
         do_not_load_when: "No command or daemon interface contract changes."
         required_by: ["task-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
@@ -4022,7 +4022,7 @@ foundation_skills:
       - path: "references/checklist.md"
         type: decision-checklist
         load_when: "mapping changes fields defaults null semantics ownership or generated boundaries"
-        do_not_load_when: "source and target models remain unchanged and isolated"
+        do_not_load_when: "models stay isolated and structure, mapping semantics, ownership and generated boundaries remain unchanged"
         required_by: ["task-agent", "analysis-agent"]
         required_output: ["checklist-result", "residual-risk"]
       - path: "references/evidence-patterns.md"
@@ -4905,7 +4905,7 @@ foundation_skills:
     trigger_signals: ["PowerShell pipeline binding errors native exit arguments encoding remoting credentials providers modules or administrative idempotency", "edition version host OS module provider policy or endpoint changes runtime behavior"]
     anti_trigger_signals: ["PowerShell only in comments examples filenames or unchanged generated output", "POSIX shell or Windows policy without PowerShell semantics"]
     required_inputs: ["current task contract", "selected primary Professional Skill", "task-local trigger evidence"]
-    output_contract: ["PowerShell decision with pipeline and target-state paths; error, native-process, encoding, remoting, credential, provider, module, and version contracts; first and repeat outcomes; evidence limits, routes, and residual risk."]
+    output_contract: ["PowerShell decision with pipeline and target-state paths, error, native-process, encoding, remoting, credential, provider, module and version contracts. Include the first outcome, safe repeat or recovery proof, evidence limits, routes and residual risk."]
     escalation_signals: ["remote authority credential handling or repeatable target state cannot be proven"]
     reference_index:
       - path: "references/pipeline-error-and-native-contracts.md"
@@ -4916,7 +4916,7 @@ foundation_skills:
         required_output: ["decision-record", "residual-risk"]
       - path: "references/remoting-provider-and-administration-contracts.md"
         type: targeted
-        load_when: "Remoting credentials providers modules policy privilege or idempotent administration changes"
+        load_when: "Remoting credentials providers modules policy privilege or administrative effects change"
         do_not_load_when: "No remote secret provider module or target-state boundary changes"
         required_by: ["task-agent"]
         required_output: ["selected-approach", "proof-limit", "residual-risk"]
@@ -5114,7 +5114,7 @@ foundation_skills:
         required_output: ["boundary-decision", "proof-limit", "residual-risk"]
       - path: "references/child-process-invocation-and-completion.md"
         type: "targeted"
-        load_when: "Executable selection, argv, environment, stdio, exit, timeout, cancellation, descendants, or result certainty remains open"
+        load_when: "Executable selection, argv, environment, working directory, inherited resources, stdio, exit, timeout, cancellation, descendants, cleanup, or result certainty remains open"
         do_not_load_when: "No direct child-process execution contract changes"
         required_by: ["task-agent"]
         required_output: ["boundary-decision", "proof-limit", "residual-risk"]

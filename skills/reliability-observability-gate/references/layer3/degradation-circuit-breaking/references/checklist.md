@@ -25,3 +25,4 @@
 2. Record dependency connection/read/phase timeouts and the actual retry policy beneath those ceilings, plus the selected fallback, bulkhead, breaker, probe, and recovery behavior.
 3. Verify the selected controls against their timeout, amplification, fallback, isolation, and recovery risks.
 4. Test half-open recovery when a breaker exists.
+5. Exercise caller cancellation during an attempt and during backoff. Check downstream propagation, stopped retries and released resources under the cancellation contract.

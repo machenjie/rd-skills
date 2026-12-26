@@ -482,7 +482,7 @@ domain_skills:
       - path: "references/compatibility-packaging-and-performance-contracts.md"
         type: targeted
         load_when: "API compatibility APK AAB signing Play packaging ANR startup or device-matrix proof affects the decision"
-        do_not_load_when: "no Android version artifact package signing performance or supported-device evidence changes"
+        do_not_load_when: "no Android version artifact package signing performance or supported-device evidence changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/compatibility-packaging-and-performance-contracts-implementation-and-review-evidence.md"
@@ -506,7 +506,7 @@ domain_skills:
       - path: "references/accessibility-representation-input-and-scaling.md"
         type: targeted
         load_when: "Android Views or Compose semantics TalkBack Switch Access Voice Access keyboard D-pad accessibility focus alternatives font or display scaling or Android accessibility evidence affects the decision"
-        do_not_load_when: "no Android behavior changes or only Android accessibility API names are mentioned"
+        do_not_load_when: "only Android accessibility API names are mentioned or no Android accessibility behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/accessibility-representation-input-and-scaling-implementation-and-review-evidence.md"
@@ -750,7 +750,7 @@ domain_skills:
     reference_index:
       - path: "references/lifecycle-scenes-and-background-contracts.md"
         type: targeted
-        load_when: "app or scene lifecycle multiple-scene restoration BackgroundTasks or background expiration affects the decision"
+        load_when: "app or scene lifecycle multiple-scene restoration BackgroundTasks background URLSession transfers or background expiration affects the decision"
         do_not_load_when: "no iOS/iPadOS lifecycle scene restoration or background-execution behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
@@ -787,7 +787,7 @@ domain_skills:
       - path: "references/ui-form-factor-and-accessibility-contracts.md"
         type: targeted
         load_when: "UIKit SwiftUI iPhone iPad VoiceOver Dynamic Type or adaptive-interface behavior affects the decision"
-        do_not_load_when: "no Apple mobile UI framework form-factor or accessibility delta changes"
+        do_not_load_when: "no Apple mobile UI framework form-factor or accessibility delta changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["selected-approach"]
       - path: "references/ui-form-factor-and-accessibility-contracts-implementation-and-review-evidence.md"
@@ -799,7 +799,7 @@ domain_skills:
       - path: "references/compatibility-signing-and-distribution-contracts.md"
         type: targeted
         load_when: "deployment compatibility app/API versions archive signing provisioning TestFlight or App Store proof affects the decision"
-        do_not_load_when: "no supported version artifact identity signing distribution or mixed-version evidence changes"
+        do_not_load_when: "no supported version artifact identity signing distribution or mixed-version evidence changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/compatibility-signing-and-distribution-contracts-implementation-and-review-evidence.md"
@@ -977,7 +977,7 @@ domain_skills:
       - path: "references/packaging-installation-and-update-contracts.md"
         type: targeted
         load_when: "Flatpak Snap AppImage deb rpm sandbox install update rollback or distribution evidence affects the decision"
-        do_not_load_when: "no Linux desktop package sandbox installation update or channel evidence changes"
+        do_not_load_when: "no Linux desktop package sandbox installation update or channel evidence changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["selected-approach"]
       - path: "references/packaging-installation-and-update-contracts-implementation-and-review-evidence.md"
@@ -989,7 +989,7 @@ domain_skills:
       - path: "references/desktop-environment-input-and-localization-contracts.md"
         type: targeted
         load_when: "desktop environment IME locale font fractional scaling or toolkit behavior affects the decision"
-        do_not_load_when: "no Linux desktop input localization font scaling or environment-specific behavior changes"
+        do_not_load_when: "no Linux desktop input localization font scaling or environment-specific behavior changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/desktop-environment-input-and-localization-contracts-implementation-and-review-evidence.md"
@@ -1000,8 +1000,8 @@ domain_skills:
         required_output: ["evidence-record", "proof-limit", "validation-plan"]
       - path: "references/accessibility-platform-deltas.md"
         type: targeted
-        load_when: "Linux desktop toolkit AT-SPI keyboard focus scaling or assistive-technology behavior changes"
-        do_not_load_when: "no Linux-desktop-specific accessibility behavior changes beyond Foundation rules"
+        load_when: "Linux desktop toolkit AT-SPI keyboard focus scaling or assistive-technology behavior affects the decision"
+        do_not_load_when: "no Linux desktop accessibility delta beyond Foundation rules changes or is under explicit read-only assessment"
         required_by: ["analysis-agent"]
         required_output: ["decision-record"]
       - path: "references/accessibility-platform-deltas-implementation-and-review-evidence.md"

@@ -1,7 +1,7 @@
 # Accessibility Platform Deltas
 
-Load this Reference only when Linux desktop toolkit, AT-SPI, keyboard, focus,
-scaling, or assistive-technology behavior changes.
+Load for changes or explicit read-only assessment of Linux desktop toolkit,
+AT-SPI, keyboard, focus, scaling, or assistive-technology behavior.
 
 Official GNOME, KDE, and freedesktop.org pages below were accessed on 2026-07-24.
 

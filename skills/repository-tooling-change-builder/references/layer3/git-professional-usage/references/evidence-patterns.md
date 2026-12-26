@@ -12,6 +12,24 @@ Inspect history and refs with commands such as `diff`, `show`, `log`, and `merge
 
 Local writes include `add`, `commit`, `merge`, `rebase`, `cherry-pick`, `reset`, `clean`, and worktree changes. Remote writes include push, tag push, branch deletion, and force-with-lease.
 
+## Failure Isolation With Git Bisect
+
+Use an authorized clean worktree with no active bisect session. Leave unprotected changes untouched.
+Record the starting branch or detached HEAD, commit, index and worktree status.
+Confirm the project's test passes on a known good ancestor and reproduces the target failure on the bad commit.
+If testing endpoints changes the checkout, restore and verify the original checkout before starting bisect and on early failure.
+
+Run `git bisect start <bad> <good>` and keep the test and environment consistent.
+Mark a revision bad for the target failure and good for a confirmed pass.
+Stop if results fluctuate or contradict a single transition.
+Use `git bisect skip` when an unrelated failure prevents testing.
+If skips obscure the boundary, report the remaining candidates.
+Check a unique candidate against its relevant parents. Bisect alone cannot establish the cause.
+
+Capture the relevant decisions from `git bisect log` before cleanup.
+On completion or interruption, use `git bisect reset` for the active session you started. Leave other sessions untouched.
+Verify HEAD, branch, index and worktree against the initial state. Escalate unexpected changes without discarding them.
+
 ## Handoff Shape
 
 Use:

@@ -1,7 +1,7 @@
 # Packaging, Installation, and Update Contracts
 
-Load this Reference only when Flatpak, Snap, AppImage, deb, rpm, sandbox,
-installation, update, rollback, or distribution behavior changes the decision.
+Load for changes or explicit read-only assessment of Flatpak, Snap, AppImage,
+deb, rpm, sandbox, installation, update, rollback, or distribution behavior.
 
 Official maintainer and distribution pages below were accessed on 2026-07-24.
 

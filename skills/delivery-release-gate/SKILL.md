@@ -1,6 +1,6 @@
 ---
 name: delivery-release-gate
-description: "Use `analysis-agent` for release plans, `task-agent` for delivery artifacts, or `review-agent` for deployment, real migration, compatibility, or rollback readiness. Skip docs-only or local work."
+description: "Use `analysis-agent` for release plans, `task-agent` for delivery artifacts, or `review-agent` for deployment, real migration, compatibility, or rollback readiness. Skip local implementation or documentation without a release decision."
 ---
 
 # delivery-release-gate

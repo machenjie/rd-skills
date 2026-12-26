@@ -1748,9 +1748,10 @@ class SelectorJitDomainParityTests(unittest.TestCase):
         serial_conc_neg = (
             "serialized single-writer execution with no concurrent overlap or retry race"
         )
-        serial_tx_neg = (
+        serial_tx = (
             "serial read or write path with unchanged transaction boundaries and isolation"
         )
+        serial_tx_neg = serial_tx + " and no atomicity or rollback question"
         for prof, role in (
             ("data-middleware-change-builder", "task-agent"),
             ("data-middleware-change-builder", "analysis-agent"),
@@ -1763,6 +1764,10 @@ class SelectorJitDomainParityTests(unittest.TestCase):
                 self.assertNotIn("distributed-workflow-consistency", both)
                 self.assertEqual(["concurrency-control"], select(prof, role, [local_conc]))
                 self.assertEqual(["transaction-consistency"], select(prof, role, [local_tx]))
+                self.assertEqual(
+                    ["transaction-consistency"],
+                    select(prof, role, [local_tx, serial_tx]),
+                )
                 self.assertEqual(["idempotency-retry-design"], select(prof, role, [retry_only]))
                 self.assertEqual(
                     [],

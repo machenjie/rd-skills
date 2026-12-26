@@ -6,7 +6,7 @@
 
 **Do not load when:** No direct child-process execution contract changes.
 
-**Required by:** `analysis-agent`, `task-agent`, `review-agent`
+**Required by:** `task-agent`
 
 **Required output:** `boundary-decision`, `proof-limit`, `residual-risk`
 

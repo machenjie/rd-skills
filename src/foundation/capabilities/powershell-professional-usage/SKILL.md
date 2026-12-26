@@ -37,11 +37,11 @@ Own PowerShell semantics for the actual edition/host; leave adjacent concerns to
 
 ## Output Contract
 
-- PowerShell decision with pipeline and target-state paths; error, native-process, encoding, remoting, credential, provider, module, and version contracts; first and repeat outcomes; evidence limits, routes, and residual risk.
+- PowerShell decision with pipeline and target-state paths, error, native-process, encoding, remoting, credential, provider, module and version contracts. Include the first outcome, safe repeat or recovery proof, evidence limits, routes and residual risk.
 
 ## Targeted References
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
 | [pipeline error and native contracts](references/pipeline-error-and-native-contracts.md) | targeted | Pipeline binding errors native arguments/exits streams or encoding changes | Object error native-process stream and encoding behavior remain unchanged | task-agent | decision-record, residual-risk |
-| [remoting provider and administration contracts](references/remoting-provider-and-administration-contracts.md) | targeted | Remoting credentials providers modules policy privilege or idempotent administration changes | No remote secret provider module or target-state boundary changes | task-agent | selected-approach, proof-limit, residual-risk |
+| [remoting provider and administration contracts](references/remoting-provider-and-administration-contracts.md) | targeted | Remoting credentials providers modules policy privilege or administrative effects change | No remote secret provider module or target-state boundary changes | task-agent | selected-approach, proof-limit, residual-risk |

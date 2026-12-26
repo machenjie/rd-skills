@@ -3,6 +3,8 @@
 - Define job name, trigger, owner, and expected outcome.
 - Use stable identifiers in payload and document any intentional snapshot semantics.
 - Define idempotency key and duplicate-delivery behavior.
+- Resume a worker with an expired lease after reassignment. Check that stale completion cannot overwrite the new owner's result or duplicate effects.
+- Replay an older payload across supported worker versions. Verify compatible handling or a recoverable rejection.
 - Define execution steps, ordering, and transaction boundaries.
 - Set timeout, attempt budget, and terminal states; select any retry schedule from the actual failure class, service guidance, and existing retry owner.
 - Classify transient, permanent, cancelled, and unknown-outcome failures.

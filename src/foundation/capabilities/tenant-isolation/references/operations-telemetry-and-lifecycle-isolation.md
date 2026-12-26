@@ -2,7 +2,7 @@
 
 **Load when:** Admin, support, telemetry, control-plane, migration, export, deletion, backup, restore, or relocation paths change, or cross-tenant negative evidence for those surfaces remains unresolved.
 
-**Do not load when:** No privileged/lifecycle path changes and current evidence covers affected copies and tools.
+**Do not load when:** No privileged/lifecycle path changes and current cross-tenant negative evidence covers affected copies and tools.
 
 **Required by:** `analysis-agent`, `task-agent`, `review-agent`
 

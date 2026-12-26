@@ -1,7 +1,7 @@
 # Compatibility, Signing, and Distribution Contracts
 
-Load this Reference only when supported OS/app/API versions, deployment target,
-archives, signing, provisioning, TestFlight, or App Store proof changes.
+Load for changes or explicit read-only assessment of supported OS/app/API versions,
+deployment target, archives, signing, provisioning, TestFlight, or App Store proof.
 
 Official Apple Developer pages below were accessed on 2026-07-24.
 
