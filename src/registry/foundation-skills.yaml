@@ -1848,8 +1848,8 @@ foundation_skills:
     reference_index:
       - path: "references/benchmarks-and-patterns.md"
         type: benchmark-pattern
-        load_when: "log schema correlation redaction or error mapping choices remain unresolved"
-        do_not_load_when: "existing logging policy selects fields levels and client contract"
+        load_when: "Log schema, fields, levels, correlation, redaction, error mapping or client contract choices remain unresolved"
+        do_not_load_when: "Logging policy settles the schema, fields, levels, correlation, redaction, error mapping and client contract"
         required_by: ["task-agent", "review-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/checklist.md"
@@ -3361,8 +3361,8 @@ foundation_skills:
     reference_index:
       - path: "references/benchmarks-and-patterns.md"
         type: "benchmark-pattern"
-        load_when: "A JVM change affects advice reachability interruption executor classloader null serialization or exception-resource semantics"
-        do_not_load_when: "The Java or JVM-runtime edit preserves established exception, resource, concurrency, class-loading, and serialization boundaries"
+        load_when: "A JVM change affects advice reachability, interruption, executors, classloading, scoped state, null or type contracts, serialization, exceptions or resources"
+        do_not_load_when: "JVM advice reachability, interruption, executors, classloading, scoped state, null and type contracts, serialization, exceptions and resources remain unchanged"
         required_by: ["task-agent", "review-agent", "analysis-agent"]
         required_output: ["option-comparison", "selected-approach"]
       - path: "references/spring-runtime-wiring-and-advice.md"

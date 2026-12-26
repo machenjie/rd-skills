@@ -10,7 +10,7 @@ Load this reference when search relevance, analytical grain, derived-data ingest
 | Relevance, analyzers, synonyms, typo tolerance, facets | Search engine. | Query/judgment set, analyzer/mapping, permission filter, freshness, reindex, and operations owner. |
 | Large scans, rollups, or analytical joins | Columnar/warehouse/read model. | Metric grain, dimensions/measures, volume, partitioning, late data, reconciliation, and cost. |
 | Streaming analytics | Stream-ingested analytical store. | Event identity, dedupe, watermark/late correction, lag objective, and replay. |
-| Semantic/vector retrieval integration | Existing database extension or vector/search engine after AI lifecycle authority is assigned. | Search owns corpus, retrieval, permission-before-retrieval, deletion/freshness, and fallback integration; `ai-product-extension` owns model/embedding selection, evaluation, and lifecycle acceptance; `data-migration-design` and `delivery-release-gate` own actual cutover/deployment execution. |
+| Semantic/vector retrieval integration | Existing database extension or vector/search engine after AI lifecycle authority is assigned. | Search owns corpus, retrieval, permission checks before retrieval, deletion, freshness and fallback integration. `ai-product-extension` owns model/embedding selection, evaluation and lifecycle acceptance. |
 
 Name whether each index/table/model is authoritative, derived, or mixed. Mixed authority requires an explicit owner and conflict rule. Derived data records its source writers, ingestion trigger, idempotency/dedupe, ordering/late-arrival rule, deletion/visibility propagation, user stale behavior, and operator repair path.
 
@@ -21,7 +21,9 @@ Name whether each index/table/model is authoritative, derived, or mixed. Mixed a
 - Do not rely on periodic full rebuild when prohibited data may remain discoverable.
 - Relevance changes use a current query set with graded/expected outcomes and before/after tradeoffs. Click signals are biased leads unless position, segment, freshness, and product objective are accounted for.
 - Analytical metrics name grain, entity/time identity, dedupe key, dimensions/measures, timezone/currency, late-arrival correction, source reconciliation, freshness timestamp, and decision owner.
-- Analyzer, mapping, schema, or metric-semantic changes define a versioned build/backfill and controlled alias/view transition when in-place mixing would be unsafe. For model/embedding changes, `ai-product-extension` selects lineage and supplies lifecycle acceptance. Search validates corpus, permissions, freshness, fallback, and retrieval integration across transitions. Actual build/backfill, cutover, and deployment execution remains with `data-migration-design` and `delivery-release-gate`.
+- Analyzer, mapping, schema, or metric-semantic changes define a versioned build/backfill and controlled alias/view transition when in-place mixing would be unsafe.
+- For model/embedding changes, `ai-product-extension` selects lineage and supplies lifecycle acceptance. This acceptance does not authorize deployment.
+- Search validates corpus, permissions, freshness, fallback, and retrieval integration across transitions.
 
 ## Rebuild, Evidence, And Limits
 
@@ -40,5 +42,6 @@ Route relational query alternatives to `indexing-query-optimization` and source 
 Route non-relational primary design to `nosql-database`.
 Route model/embedding selection, evaluation, and lifecycle acceptance to `ai-product-extension`; keep corpus, retrieval, permissions, freshness, and fallback integration here.
 Route ingestion and replay to `message-queue-design` or `data-side-effect-flow-tracing`.
-Route actual data/index/model cutover, backfill, and deployment execution to `data-migration-design` and `delivery-release-gate`; AI lifecycle acceptance does not transfer that execution authority.
+Route data, index and model cutover planning to `data-migration-design` and release readiness to `delivery-release-gate`.
+Name the separately authorized operator for each production build, backfill, cutover and deployment.
 Route privacy to `security-privacy-gate`. Return unresolved runtime reliability, capacity, recovery, or observability decisions involving lag, drift, or capacity to Main for `reliability-observability-gate`.

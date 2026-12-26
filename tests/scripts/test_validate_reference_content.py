@@ -1804,6 +1804,46 @@ class ValidateReferenceContentTests(unittest.TestCase):
                      "once on the main thread", "after event delivery and persistence"):
             self.assertIn(term, proof.casefold())
 
+    def test_dto_field_names_follow_the_published_wire_contract(self) -> None:
+        root = ROOT / "src/foundation/capabilities/dto-schema-design"
+        rules = (root / "SKILL.md").read_text().partition("## High-Value Rules")[2]
+        rules = rules.partition("## Anti-Patterns")[0]
+        self.assertNotIn("Use `camelCase` for JSON/GraphQL", rules)
+        for term in ("protocol", "published wire names", "field identifiers", "accepted input aliases",
+                     "new names where the contract leaves a choice"):
+            self.assertIn(term, rules.casefold())
+        evidence = (root / "references/evidence-patterns.md").read_text()
+        key_check = evidence.partition("## Changed DTO To Validation Map")[2].partition("```yaml")[0]
+        for term in ("exact serialized keys", "account_id", "accountId", "decode", "aliases"):
+            self.assertIn(term, key_check)
+
+    def test_production_migration_requires_an_operator_beyond_design_and_readiness(self) -> None:
+        root = ROOT / "src/foundation/capabilities"
+        benchmarks = "references/benchmarks-and-patterns.md"
+        checklist = "references/checklist.md"
+        for owner, documents in (
+            ("search-analytics-design", ("SKILL.md", benchmarks, checklist)),
+            ("relational-database", (benchmarks, checklist)),
+            ("kubernetes-gateway", (benchmarks,)),
+            ("release-rollback", (benchmarks,)),
+        ):
+            for document in documents:
+                with self.subTest(owner=owner, document=document):
+                    text = " ".join((root / owner / document).read_text().split())
+                    self.assertNotRegex(
+                        text,
+                        r"execution (?:assigned to|to|remains with) `(?:data-migration-design|delivery-release-gate)`"
+                        r"|`(?:data-migration-design|delivery-release-gate)` owns? actual [^.]*execution",
+                    )
+                    self.assertIn("`data-migration-design`", text)
+                    self.assertRegex(text, r"separately authorized operator [^.]*production")
+                    if owner == "search-analytics-design":
+                        for term in ("`delivery-release-gate`", "readiness", "`ai-product-extension`",
+                                     "lifecycle acceptance", "backfill", "cutover", "deployment"):
+                            self.assertIn(term, text)
+                        if document == benchmarks:
+                            self.assertIn("acceptance does not authorize deployment", text)
+
     def test_indexed_claims_have_reference_level_proof(self) -> None:
         for owner, reference, terms in (
             ("async-job-design", "checklist", ("expired lease", "older payload")),
@@ -1863,6 +1903,18 @@ class ValidateReferenceContentTests(unittest.TestCase):
             (found, "tenant-isolation", "references/operations-telemetry-and-lifecycle-isolation.md", "cross-tenant negative evidence", "negative evidence covers affected surfaces"),
             (found, "logging-error-handling", "references/checklist.md", "redaction", "redaction"),
             (found, "logging-error-handling", "references/checklist.md", "audit", "audit"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "correlation", "correlation"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "redaction", "redaction"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "error mapping", "error mapping"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "fields", "fields"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "levels", "levels"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "client contract", "client contract"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "advice reachability", "advice reachability"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "null", "null"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "type", "type"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "scoped state", "scoped state"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "interruption", "interruption"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "executors", "executors"),
             (found, "degradation-circuit-breaking", "references/evidence-patterns.md", "resilience", "resilience"),
             (found, "async-job-design", "references/evidence-patterns.md", "failure-path", "failure-path"),
             (found, "form-validation-design", "references/checklist.md", "session protection", "session-protection"),

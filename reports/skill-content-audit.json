@@ -56081,7 +56081,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "8e10f0744b321ab1557b931701a9e4205bec31c4d49a293ee8d0ff45607cfaaa",
+        "content_fingerprint": "d9519ced96c05b3ae64a1b82dc583d143e33b65e72cd66b2b4619ef0f5b0294b",
         "document_context": {
           "line_count": 56,
           "line_offset": 4,
@@ -56180,7 +56180,7 @@
             },
             {
               "line": 24,
-              "text": "- **Follow serialization format conventions.** Use `camelCase` for JSON/GraphQL, `snake_case` for Protobuf, and `PascalCase` where XML/SOAP expects it; justify mixed conventions."
+              "text": "- Follow the protocol and preserve published wire names, field identifiers and accepted input aliases. Apply local casing conventions to new names where the contract leaves a choice."
             },
             {
               "line": 25,
@@ -56311,8 +56311,8 @@
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Contract claims require fresh schemas, mappers, clients, or tests | No DTO compatibility or privacy claim awaits proof | task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "8e10f0744b321ab1557b931701a9e4205bec31c4d49a293ee8d0ff45607cfaaa",
-          "text": "\n# dto-schema-design\n\n## Registry Trigger\n\n**Use when**\n\n- design DTO schemas fields validation defaults nullability and serialization\n\n**Do not use when**\n\n- no task-local dto schema design decision is required\n\n## Skill Role\n\nDesign versioned transfer contracts decoupling API, event, form, SDK, and integration shapes from internal models. Define null/default semantics, validation, serialization, mapping, compatibility, and sensitive-field filtering.\n\n## High-Value Rules\n\n- **DTOs are contract boundaries, not internal models.** Database migrations, ORM renames, or domain refactors cannot automatically rename or expose DTO fields.\n- Validate request DTOs via an allowlisted decoder or explicit mapper before domain logic runs. Protocol and compatibility policy govern unknown fields.\n- **Keep null, absent, empty, and defaulted distinct.** Specify for each optional or nullable field whether `null`, missing, empty, or default means clear, no-op, unknown, or zero-content.\n- Mandate protocol-required fields (including audit or routing fields) even when business logic could omit them. Define absence, default, and compatibility behavior for optional fields.\n- **Follow serialization format conventions.** Use `camelCase` for JSON/GraphQL, `snake_case` for Protobuf, and `PascalCase` where XML/SOAP expects it; justify mixed conventions.\n- Choose field representations by meaning and consumer use:\n  | Field | Representation and validation |\n  | --- | --- |\n  | Money | Exact decimal or scaled integer with currency/asset ID and scale/rounding/overflow rules |\n  | Time | Instant, date-only, or local time with zone and DST policy |\n  | Identifier | Stable, opaque value |\n  | Enum | Explicit consumer handling for unknown values |\n- **Evolve schemas compatibility-first.** Treat removal, rename, type change, optional-to-required, validation tightening, and semantic change as breaking until proven otherwise.\n- **Control sensitive and permission-dependent fields.** Define allowed consumers, filtering or redaction, and denied-case checks for tenant, permission, PII, financial, health, token, and audit fields.\n\n## Anti-Patterns\n\n- Rename a public DTO field because its storage or domain counterpart changed.\n- Collapse missing fields with explicit `null`, empty values, or defaults.\n\n## Stop Conditions\n\n- Escalate public or unknown consumers when missing evidence blocks a bounded compatibility judgment, or when consumer absence is unproved.\n- Escalate unresolved permission, tenant, sensitive, or mutation-bearing fields to `security-privacy-gate`.\n- Escalate PATCH nullability shifts, enum growth without unknown handling, new required fields, unversioned meaning changes, persistence leakage, or stale code generation.\n\n## Output Contract\n\n- DTO schema contract with fields types defaults validation and examples\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Field semantics, mapping, trust strictness, or compatibility needs selection | No DTO boundary or exposed field behavior changes | task-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | DTO changes nullability, unknown fields, sensitivity, or generated consumers | Only internal model names change behind stable mappings | task-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Contract claims require fresh schemas, mappers, clients, or tests | No DTO compatibility or privacy claim awaits proof | task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "d9519ced96c05b3ae64a1b82dc583d143e33b65e72cd66b2b4619ef0f5b0294b",
+          "text": "\n# dto-schema-design\n\n## Registry Trigger\n\n**Use when**\n\n- design DTO schemas fields validation defaults nullability and serialization\n\n**Do not use when**\n\n- no task-local dto schema design decision is required\n\n## Skill Role\n\nDesign versioned transfer contracts decoupling API, event, form, SDK, and integration shapes from internal models. Define null/default semantics, validation, serialization, mapping, compatibility, and sensitive-field filtering.\n\n## High-Value Rules\n\n- **DTOs are contract boundaries, not internal models.** Database migrations, ORM renames, or domain refactors cannot automatically rename or expose DTO fields.\n- Validate request DTOs via an allowlisted decoder or explicit mapper before domain logic runs. Protocol and compatibility policy govern unknown fields.\n- **Keep null, absent, empty, and defaulted distinct.** Specify for each optional or nullable field whether `null`, missing, empty, or default means clear, no-op, unknown, or zero-content.\n- Mandate protocol-required fields (including audit or routing fields) even when business logic could omit them. Define absence, default, and compatibility behavior for optional fields.\n- Follow the protocol and preserve published wire names, field identifiers and accepted input aliases. Apply local casing conventions to new names where the contract leaves a choice.\n- Choose field representations by meaning and consumer use:\n  | Field | Representation and validation |\n  | --- | --- |\n  | Money | Exact decimal or scaled integer with currency/asset ID and scale/rounding/overflow rules |\n  | Time | Instant, date-only, or local time with zone and DST policy |\n  | Identifier | Stable, opaque value |\n  | Enum | Explicit consumer handling for unknown values |\n- **Evolve schemas compatibility-first.** Treat removal, rename, type change, optional-to-required, validation tightening, and semantic change as breaking until proven otherwise.\n- **Control sensitive and permission-dependent fields.** Define allowed consumers, filtering or redaction, and denied-case checks for tenant, permission, PII, financial, health, token, and audit fields.\n\n## Anti-Patterns\n\n- Rename a public DTO field because its storage or domain counterpart changed.\n- Collapse missing fields with explicit `null`, empty values, or defaults.\n\n## Stop Conditions\n\n- Escalate public or unknown consumers when missing evidence blocks a bounded compatibility judgment, or when consumer absence is unproved.\n- Escalate unresolved permission, tenant, sensitive, or mutation-bearing fields to `security-privacy-gate`.\n- Escalate PATCH nullability shifts, enum growth without unknown handling, new required fields, unversioned meaning changes, persistence leakage, or stale code generation.\n\n## Output Contract\n\n- DTO schema contract with fields types defaults validation and examples\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Field semantics, mapping, trust strictness, or compatibility needs selection | No DTO boundary or exposed field behavior changes | task-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | DTO changes nullability, unknown fields, sensitivity, or generated consumers | Only internal model names change behind stable mappings | task-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Contract claims require fresh schemas, mappers, clients, or tests | No DTO compatibility or privacy claim awaits proof | task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/dto-schema-design/SKILL.md#body",
         "document_part": "body",
@@ -56726,9 +56726,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "be7f51d40aeab07f27a82fa2821f944c52191e2eb89dcb5dc38b45675875bdb5",
+        "content_fingerprint": "aad7aed48394ca4031ec22a34704bd9db120205de77451fe41e510a87e91d41b",
         "document_context": {
-          "line_count": 54,
+          "line_count": 59,
           "line_offset": 0,
           "lines": [
             {
@@ -56837,119 +56837,139 @@
             },
             {
               "line": 27,
-              "text": "For each changed field, mapper, schema source, generated artifact, consumer class, compatibility path, and privacy rule, record:"
+              "text": "For a naming or mapping change, compare exact serialized keys against the published schema."
             },
             {
               "line": 28,
-              "text": ""
+              "text": "If the public key is `account_id`, verify it stays `account_id` when the internal property becomes `accountId`."
             },
             {
               "line": 29,
-              "text": "```yaml"
+              "text": "Use separate input fixtures to decode supported aliases and verify the mapped value."
             },
             {
               "line": 30,
-              "text": "dto_validation_map:"
+              "text": "A round trip through the same codec can hide a rename."
             },
             {
               "line": 31,
-              "text": "  dto: \"\""
+              "text": ""
             },
             {
               "line": 32,
-              "text": "  field_or_surface: \"\""
+              "text": "For each changed field, mapper, schema source, generated artifact, consumer class, compatibility path, and privacy rule, record:"
             },
             {
               "line": 33,
-              "text": "  change_kind: additive | removal | rename | retype | requiredness | validation | semantic | privacy | generated"
+              "text": ""
             },
             {
               "line": 34,
-              "text": "  compatibility_class: compatible | conditional | breaking | unknown"
+              "text": "```yaml"
             },
             {
               "line": 35,
-              "text": "  source_paths: []"
+              "text": "dto_validation_map:"
             },
             {
               "line": 36,
-              "text": "  consumers_checked: []"
+              "text": "  dto: \"\""
             },
             {
               "line": 37,
-              "text": "  validation:"
+              "text": "  field_or_surface: \"\""
             },
             {
               "line": 38,
-              "text": "    command: \"\""
+              "text": "  change_kind: additive | removal | rename | retype | requiredness | validation | semantic | privacy | generated"
             },
             {
               "line": 39,
-              "text": "    exit_code: null"
+              "text": "  compatibility_class: compatible | conditional | breaking | unknown"
             },
             {
               "line": 40,
-              "text": "    artifact_or_log: \"\""
+              "text": "  source_paths: []"
             },
             {
               "line": 41,
-              "text": "    proves: \"\""
+              "text": "  consumers_checked: []"
             },
             {
               "line": 42,
-              "text": "    does_not_prove: \"\""
+              "text": "  validation:"
             },
             {
               "line": 43,
-              "text": "  behavior_preservation: \"\""
+              "text": "    command: \"\""
             },
             {
               "line": 44,
-              "text": "  residual_risk:"
+              "text": "    exit_code: null"
             },
             {
               "line": 45,
-              "text": "    owner: \"\""
+              "text": "    artifact_or_log: \"\""
             },
             {
               "line": 46,
-              "text": "    reason: \"\""
+              "text": "    proves: \"\""
             },
             {
               "line": 47,
-              "text": "```"
+              "text": "    does_not_prove: \"\""
             },
             {
               "line": 48,
-              "text": ""
+              "text": "  behavior_preservation: \"\""
             },
             {
               "line": 49,
-              "text": "## Closure Checks"
+              "text": "  residual_risk:"
             },
             {
               "line": 50,
-              "text": ""
+              "text": "    owner: \"\""
             },
             {
               "line": 51,
-              "text": "- Reject closure if a request DTO changed and unknown-field or allowlisted mapping behavior is not proven."
+              "text": "    reason: \"\""
             },
             {
               "line": 52,
-              "text": "- Reject closure if a public/generated/mobile/partner/event DTO changed without consumer, generated-artifact, or contract evidence."
+              "text": "```"
             },
             {
               "line": 53,
-              "text": "- Reject closure if sensitive fields are added or exposed without data classification and denied/filtering proof or an explicit security handoff."
+              "text": ""
             },
             {
               "line": 54,
+              "text": "## Closure Checks"
+            },
+            {
+              "line": 55,
+              "text": ""
+            },
+            {
+              "line": 56,
+              "text": "- Reject closure if a request DTO changed and unknown-field or allowlisted mapping behavior is not proven."
+            },
+            {
+              "line": 57,
+              "text": "- Reject closure if a public/generated/mobile/partner/event DTO changed without consumer, generated-artifact, or contract evidence."
+            },
+            {
+              "line": 58,
+              "text": "- Reject closure if sensitive fields are added or exposed without data classification and denied/filtering proof or an explicit security handoff."
+            },
+            {
+              "line": 59,
               "text": "- Downgrade prior task evidence and repository inspection, observable action sequence, and stale report claims unless current source paths and fresh validation confirm them."
             }
           ],
-          "sha256": "be7f51d40aeab07f27a82fa2821f944c52191e2eb89dcb5dc38b45675875bdb5",
-          "text": "# DTO Schema Design Evidence Patterns\n\nUse this reference when closure depends on proving a DTO contract, mapper, generated artifact, consumer compatibility, privacy filtering, or memory/graph claim. Keep the main capability body for routing and selection; load this file only for concrete evidence mapping.\n\n## Claim To Evidence Map\n\n| Claim | Strong evidence | Weak or invalid evidence | Residual risk if absent |\n| --- | --- | --- | --- |\n| DTO is not an internal model | Source DTO/schema plus mapper/assembler path that allowlists fields | Naming convention only; generated class shape only | Internal model leakage and accidental contract expansion |\n| Requests enforce their unknown-field policy | Runtime test showing an undeclared field is rejected or ignored as contracted and cannot alter internal state | Schema declaration without parser or mapper execution | Mass assignment or object-property authorization bypass |\n| Null, absent, empty, and default differ safely | Four-state examples plus mapper/validator tests | A nullable type annotation only | PATCH/mobile/generated-client semantic drift |\n| Field type is fit for risk | Money/time/id/enum/file format rule plus boundary test | Plain `number`, `string`, or unconstrained enum | Precision, timezone, identifier, or enum compatibility defect |\n| Generated artifacts are fresh | Generator command, generated diff, contract compile/check output | \"Generated by CI\" without current run or diff | Clients compile or validate against stale schema |\n| Consumers remain compatible | Old/new schema diff, consumer inventory, fixture replay or contract test | Caller count from memory only | Hidden mobile, partner, SDK, dashboard, or event consumer breakage |\n| Sensitive field is safe | Data classification, allowed-consumer list, redaction/filtering test or denied review | \"Not sensitive\" with no field review | PII, tenant, object, role, token, or financial exposure |\n| Mapper preserves behavior | Source/target field map and tests for old, new, absent, null, invalid, and filtered cases | Snapshot of one happy response | Old DTO fields, validators, or rollback path regress |\n\n## Evidence Labels\n\n- **Strong**: current source path, schema/generator command, contract or validator result, exit code, and fresh artifact after the final edit.\n- **Weak**: human statement, stale report, partial fixture, graph-only consumer list, or a test that does not exercise the changed field.\n- **Missing**: no current source, no validation command, no consumer search, no generated-client proof, or no privacy decision.\n- **Invalid**: evidence from a different DTO, stale generated output after source edit, test that accepts impossible real-world data, or prior claim contradicted by current files.\n\n## Changed DTO To Validation Map\n\nFor each changed field, mapper, schema source, generated artifact, consumer class, compatibility path, and privacy rule, record:\n\n```yaml\ndto_validation_map:\n  dto: \"\"\n  field_or_surface: \"\"\n  change_kind: additive | removal | rename | retype | requiredness | validation | semantic | privacy | generated\n  compatibility_class: compatible | conditional | breaking | unknown\n  source_paths: []\n  consumers_checked: []\n  validation:\n    command: \"\"\n    exit_code: null\n    artifact_or_log: \"\"\n    proves: \"\"\n    does_not_prove: \"\"\n  behavior_preservation: \"\"\n  residual_risk:\n    owner: \"\"\n    reason: \"\"\n```\n\n## Closure Checks\n\n- Reject closure if a request DTO changed and unknown-field or allowlisted mapping behavior is not proven.\n- Reject closure if a public/generated/mobile/partner/event DTO changed without consumer, generated-artifact, or contract evidence.\n- Reject closure if sensitive fields are added or exposed without data classification and denied/filtering proof or an explicit security handoff.\n- Downgrade prior task evidence and repository inspection, observable action sequence, and stale report claims unless current source paths and fresh validation confirm them.\n"
+          "sha256": "aad7aed48394ca4031ec22a34704bd9db120205de77451fe41e510a87e91d41b",
+          "text": "# DTO Schema Design Evidence Patterns\n\nUse this reference when closure depends on proving a DTO contract, mapper, generated artifact, consumer compatibility, privacy filtering, or memory/graph claim. Keep the main capability body for routing and selection; load this file only for concrete evidence mapping.\n\n## Claim To Evidence Map\n\n| Claim | Strong evidence | Weak or invalid evidence | Residual risk if absent |\n| --- | --- | --- | --- |\n| DTO is not an internal model | Source DTO/schema plus mapper/assembler path that allowlists fields | Naming convention only; generated class shape only | Internal model leakage and accidental contract expansion |\n| Requests enforce their unknown-field policy | Runtime test showing an undeclared field is rejected or ignored as contracted and cannot alter internal state | Schema declaration without parser or mapper execution | Mass assignment or object-property authorization bypass |\n| Null, absent, empty, and default differ safely | Four-state examples plus mapper/validator tests | A nullable type annotation only | PATCH/mobile/generated-client semantic drift |\n| Field type is fit for risk | Money/time/id/enum/file format rule plus boundary test | Plain `number`, `string`, or unconstrained enum | Precision, timezone, identifier, or enum compatibility defect |\n| Generated artifacts are fresh | Generator command, generated diff, contract compile/check output | \"Generated by CI\" without current run or diff | Clients compile or validate against stale schema |\n| Consumers remain compatible | Old/new schema diff, consumer inventory, fixture replay or contract test | Caller count from memory only | Hidden mobile, partner, SDK, dashboard, or event consumer breakage |\n| Sensitive field is safe | Data classification, allowed-consumer list, redaction/filtering test or denied review | \"Not sensitive\" with no field review | PII, tenant, object, role, token, or financial exposure |\n| Mapper preserves behavior | Source/target field map and tests for old, new, absent, null, invalid, and filtered cases | Snapshot of one happy response | Old DTO fields, validators, or rollback path regress |\n\n## Evidence Labels\n\n- **Strong**: current source path, schema/generator command, contract or validator result, exit code, and fresh artifact after the final edit.\n- **Weak**: human statement, stale report, partial fixture, graph-only consumer list, or a test that does not exercise the changed field.\n- **Missing**: no current source, no validation command, no consumer search, no generated-client proof, or no privacy decision.\n- **Invalid**: evidence from a different DTO, stale generated output after source edit, test that accepts impossible real-world data, or prior claim contradicted by current files.\n\n## Changed DTO To Validation Map\n\nFor a naming or mapping change, compare exact serialized keys against the published schema.\nIf the public key is `account_id`, verify it stays `account_id` when the internal property becomes `accountId`.\nUse separate input fixtures to decode supported aliases and verify the mapped value.\nA round trip through the same codec can hide a rename.\n\nFor each changed field, mapper, schema source, generated artifact, consumer class, compatibility path, and privacy rule, record:\n\n```yaml\ndto_validation_map:\n  dto: \"\"\n  field_or_surface: \"\"\n  change_kind: additive | removal | rename | retype | requiredness | validation | semantic | privacy | generated\n  compatibility_class: compatible | conditional | breaking | unknown\n  source_paths: []\n  consumers_checked: []\n  validation:\n    command: \"\"\n    exit_code: null\n    artifact_or_log: \"\"\n    proves: \"\"\n    does_not_prove: \"\"\n  behavior_preservation: \"\"\n  residual_risk:\n    owner: \"\"\n    reason: \"\"\n```\n\n## Closure Checks\n\n- Reject closure if a request DTO changed and unknown-field or allowlisted mapping behavior is not proven.\n- Reject closure if a public/generated/mobile/partner/event DTO changed without consumer, generated-artifact, or contract evidence.\n- Reject closure if sensitive fields are added or exposed without data classification and denied/filtering proof or an explicit security handoff.\n- Downgrade prior task evidence and repository inspection, observable action sequence, and stale report claims unless current source paths and fresh validation confirm them.\n"
         },
         "document_id": "src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md#reference",
         "document_part": "reference",
@@ -71720,7 +71740,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "9838762b42ab7b5038827264da17a4b79f4b2a549a708b0e22f30c5d989752ff",
+        "content_fingerprint": "dd42da3336648f428dfa17aaa83192823cf87340f4c31bb4748aedf5436b2951",
         "document_context": {
           "line_count": 56,
           "line_offset": 4,
@@ -71939,7 +71959,7 @@
             },
             {
               "line": 54,
-              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A JVM change affects advice reachability interruption executor classloader null serialization or exception-resource semantics | The Java or JVM-runtime edit preserves established exception, resource, concurrency, class-loading, and serialization boundaries | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |"
+              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A JVM change affects advice reachability, interruption, executors, classloading, scoped state, null or type contracts, serialization, exceptions or resources | JVM advice reachability, interruption, executors, classloading, scoped state, null and type contracts, serialization, exceptions and resources remain unchanged | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |"
             },
             {
               "line": 55,
@@ -71950,8 +71970,8 @@
               "text": "| [scala types collections and effects](references/scala-types-collections-and-effects.md) | targeted | Scala types, collection evaluation, Futures, or the selected effect library change execution or resource behavior | The task is Java-only or has no Scala-specific type, evaluation, or effect decision | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, proof-limit |"
             }
           ],
-          "sha256": "9838762b42ab7b5038827264da17a4b79f4b2a549a708b0e22f30c5d989752ff",
-          "text": "\n# java-jvm-professional-usage\n\n## Registry Trigger\n\n**Use when**\n\n- Inspect or change Java source or shared JVM proxy/advice reachability, transaction behavior, interruption, executors, thread-local state, classloading, serialization, or Java null contracts.\n- A JDK, framework, container, or generated boundary can change runtime behavior beyond what compilation proves.\n\n**Do not use when**\n\n- The open question is generic idiom, package/build policy, performance tuning, test portfolio, or transaction design without a JVM-specific semantic decision.\n- No task-local JVM source, configuration, generated surface, or runtime lifecycle requires inspection or change.\n\n## Skill Role\n\nProtect JVM runtime semantics. Leave architecture, persistence, public contracts, and generic concurrency to their owners.\n\n## High-Value Rules\n\n- Verify runtime callers through proxies or weaving; self-invocation can bypass advice.\n- Preserve interrupt status or translate cancellation at an explicit task boundary.\n- Own executor admission, rejection, failure observation, context propagation, and shutdown.\n- Select virtual threads from workload and pinning evidence.\n- Define cleanup ownership for static/thread-local state, executors, callbacks, and reflective caches through reload and shutdown.\n- Define nullability, variance, and collection-element contracts across reflection, persistence, and generated boundaries.\n- Bound serialization by format authority, versioning, polymorphism, unknown fields, size, depth, and compatibility.\n- Preserve exception cause/category across async, reflection, proxies, transactions, and frameworks.\n\n## Anti-Patterns\n\n- Annotations are mistaken for advice execution.\n- Swallowed interruption, substituted defaults, or logging alone lose cancellation.\n- Executor or virtual-thread defaults hide lifecycle obligations.\n- Cached/thread-local state retains requests, resources, or obsolete classloaders.\n\n## Stop Conditions\n\n- Return propagation, isolation, rollback, and after-commit design to `transaction-consistency`.\n- Return ORM/data models to persistence owners; public serialization shape/version to contract owners.\n- Escalate deserialization to Main/`security-privacy-gate` when type admission, trust, executable sinks, authority, resource exhaustion, or privacy changes leave control/proof unresolved.\n- Keep ordinary format/compatibility validation with its owner.\n- Return locks, allocation, and tests to `concurrency-control`, `language-performance-safety`, and `language-testing-strategy`, respectively.\n\n## Output Contract\n\n- JVM decision with inspected caller/task paths, advice reachability, interruption, executor lifecycle, classloader/scoped state, null/type boundaries, serialization, exception/resource behavior, evidence and findings, proof limits, residual risk, and specialist routes\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A JVM change affects advice reachability interruption executor classloader null serialization or exception-resource semantics | The Java or JVM-runtime edit preserves established exception, resource, concurrency, class-loading, and serialization boundaries | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [spring runtime wiring and advice](references/spring-runtime-wiring-and-advice.md) | targeted | Spring bean wiring, proxy advice, asynchronous context, rollback, or conditional configuration changes runtime behavior | The change has no Spring-specific wiring or execution-boundary decision | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, proof-limit |\n| [scala types collections and effects](references/scala-types-collections-and-effects.md) | targeted | Scala types, collection evaluation, Futures, or the selected effect library change execution or resource behavior | The task is Java-only or has no Scala-specific type, evaluation, or effect decision | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, proof-limit |"
+          "sha256": "dd42da3336648f428dfa17aaa83192823cf87340f4c31bb4748aedf5436b2951",
+          "text": "\n# java-jvm-professional-usage\n\n## Registry Trigger\n\n**Use when**\n\n- Inspect or change Java source or shared JVM proxy/advice reachability, transaction behavior, interruption, executors, thread-local state, classloading, serialization, or Java null contracts.\n- A JDK, framework, container, or generated boundary can change runtime behavior beyond what compilation proves.\n\n**Do not use when**\n\n- The open question is generic idiom, package/build policy, performance tuning, test portfolio, or transaction design without a JVM-specific semantic decision.\n- No task-local JVM source, configuration, generated surface, or runtime lifecycle requires inspection or change.\n\n## Skill Role\n\nProtect JVM runtime semantics. Leave architecture, persistence, public contracts, and generic concurrency to their owners.\n\n## High-Value Rules\n\n- Verify runtime callers through proxies or weaving; self-invocation can bypass advice.\n- Preserve interrupt status or translate cancellation at an explicit task boundary.\n- Own executor admission, rejection, failure observation, context propagation, and shutdown.\n- Select virtual threads from workload and pinning evidence.\n- Define cleanup ownership for static/thread-local state, executors, callbacks, and reflective caches through reload and shutdown.\n- Define nullability, variance, and collection-element contracts across reflection, persistence, and generated boundaries.\n- Bound serialization by format authority, versioning, polymorphism, unknown fields, size, depth, and compatibility.\n- Preserve exception cause/category across async, reflection, proxies, transactions, and frameworks.\n\n## Anti-Patterns\n\n- Annotations are mistaken for advice execution.\n- Swallowed interruption, substituted defaults, or logging alone lose cancellation.\n- Executor or virtual-thread defaults hide lifecycle obligations.\n- Cached/thread-local state retains requests, resources, or obsolete classloaders.\n\n## Stop Conditions\n\n- Return propagation, isolation, rollback, and after-commit design to `transaction-consistency`.\n- Return ORM/data models to persistence owners; public serialization shape/version to contract owners.\n- Escalate deserialization to Main/`security-privacy-gate` when type admission, trust, executable sinks, authority, resource exhaustion, or privacy changes leave control/proof unresolved.\n- Keep ordinary format/compatibility validation with its owner.\n- Return locks, allocation, and tests to `concurrency-control`, `language-performance-safety`, and `language-testing-strategy`, respectively.\n\n## Output Contract\n\n- JVM decision with inspected caller/task paths, advice reachability, interruption, executor lifecycle, classloader/scoped state, null/type boundaries, serialization, exception/resource behavior, evidence and findings, proof limits, residual risk, and specialist routes\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | A JVM change affects advice reachability, interruption, executors, classloading, scoped state, null or type contracts, serialization, exceptions or resources | JVM advice reachability, interruption, executors, classloading, scoped state, null and type contracts, serialization, exceptions and resources remain unchanged | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [spring runtime wiring and advice](references/spring-runtime-wiring-and-advice.md) | targeted | Spring bean wiring, proxy advice, asynchronous context, rollback, or conditional configuration changes runtime behavior | The change has no Spring-specific wiring or execution-boundary decision | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, proof-limit |\n| [scala types collections and effects](references/scala-types-collections-and-effects.md) | targeted | Scala types, collection evaluation, Futures, or the selected effect library change execution or resource behavior | The task is Java-only or has no Scala-specific type, evaluation, or effect decision | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, proof-limit |"
         },
         "document_id": "src/foundation/capabilities/java-jvm-professional-usage/SKILL.md#body",
         "document_part": "body",
@@ -73894,9 +73914,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "33f89ad83afe0858ca6f907a8b0e83b1cefd03e49e2788a4c0cd3ad3100e3032",
+        "content_fingerprint": "a6314b8b59507afba1792ab7969448fc034c42302ec445ddde0e21919db9300a",
         "document_context": {
-          "line_count": 22,
+          "line_count": 24,
           "line_offset": 0,
           "lines": [
             {
@@ -73985,11 +74005,19 @@
             },
             {
               "line": 22,
-              "text": "- Route image contents to `containerization`, pipeline mutation to `ci-cd`, data change execution to `data-migration-design`, and final release authority to `delivery-release-gate`."
+              "text": "- Route image contents to `containerization`, pipeline mutation to `ci-cd` and release readiness to `delivery-release-gate`."
+            },
+            {
+              "line": 23,
+              "text": "- Route migration planning to `data-migration-design`."
+            },
+            {
+              "line": 24,
+              "text": "- Identify the separately authorized operator for production data changes."
             }
           ],
-          "sha256": "33f89ad83afe0858ca6f907a8b0e83b1cefd03e49e2788a4c0cd3ad3100e3032",
-          "text": "# Kubernetes Runtime Decision Patterns\n\nThese patterns compare workload, identity, traffic, capacity, and rollout decisions for the changed cluster boundary.\n\n## Workload And Controller Fit\n\n| Runtime concern | Decision focus | Failure to expose |\n| --- | --- | --- |\n| Process identity and completion | long-running, singleton, per-node, scheduled, finite, or stateful lifecycle | duplicate work, lost completion, or wrong restart behavior |\n| Storage and stable identity | attachment, ownership, failover, fencing, detach/rebind, and restore | split ownership, stale attachment, or unrecoverable state |\n| Health and termination | startup, readiness, liveness, drain, grace, and in-flight work | restart storm, early traffic, or dropped work |\n| Capacity and placement | requests, limits, scaling signal, disruption, topology, priority, and queue pressure | throttling, eviction, correlated failure, or unsafe scale-down |\n| Identity and reachability | workload identity, namespace, permissions, secret/config source, ingress and egress | broad privilege, credential leak, or unintended network path |\n| Traffic exposure | listener, route, backend, TLS/auth, timeout/retry/body/rate policy, tenant and edge ownership | public expansion, incompatible routes, or ambiguous reversal |\n| Rollout state | image/config/secret/route/policy identity, mixed versions, custom resources, hooks, external state | partial rollout or rollback that leaves other surfaces changed |\n\n## Selection Notes\n\n- Choose supported resources and controls from the current cluster API, controller behavior, platform policy, and workload consequence. Avoid vendor or standards catalogs in task context.\n- Separate rendered intent from admission, defaulting, controller reconciliation, load balancer, DNS/edge, and runtime state.\n- Select disruption, placement, isolation, scaling, and exposure mechanisms when the affected workload risk triggers them, with an explicit proof limit for live cluster behavior.\n- Route image contents to `containerization`, pipeline mutation to `ci-cd`, data change execution to `data-migration-design`, and final release authority to `delivery-release-gate`.\n"
+          "sha256": "a6314b8b59507afba1792ab7969448fc034c42302ec445ddde0e21919db9300a",
+          "text": "# Kubernetes Runtime Decision Patterns\n\nThese patterns compare workload, identity, traffic, capacity, and rollout decisions for the changed cluster boundary.\n\n## Workload And Controller Fit\n\n| Runtime concern | Decision focus | Failure to expose |\n| --- | --- | --- |\n| Process identity and completion | long-running, singleton, per-node, scheduled, finite, or stateful lifecycle | duplicate work, lost completion, or wrong restart behavior |\n| Storage and stable identity | attachment, ownership, failover, fencing, detach/rebind, and restore | split ownership, stale attachment, or unrecoverable state |\n| Health and termination | startup, readiness, liveness, drain, grace, and in-flight work | restart storm, early traffic, or dropped work |\n| Capacity and placement | requests, limits, scaling signal, disruption, topology, priority, and queue pressure | throttling, eviction, correlated failure, or unsafe scale-down |\n| Identity and reachability | workload identity, namespace, permissions, secret/config source, ingress and egress | broad privilege, credential leak, or unintended network path |\n| Traffic exposure | listener, route, backend, TLS/auth, timeout/retry/body/rate policy, tenant and edge ownership | public expansion, incompatible routes, or ambiguous reversal |\n| Rollout state | image/config/secret/route/policy identity, mixed versions, custom resources, hooks, external state | partial rollout or rollback that leaves other surfaces changed |\n\n## Selection Notes\n\n- Choose supported resources and controls from the current cluster API, controller behavior, platform policy, and workload consequence. Avoid vendor or standards catalogs in task context.\n- Separate rendered intent from admission, defaulting, controller reconciliation, load balancer, DNS/edge, and runtime state.\n- Select disruption, placement, isolation, scaling, and exposure mechanisms when the affected workload risk triggers them, with an explicit proof limit for live cluster behavior.\n- Route image contents to `containerization`, pipeline mutation to `ci-cd` and release readiness to `delivery-release-gate`.\n- Route migration planning to `data-migration-design`.\n- Identify the separately authorized operator for production data changes.\n"
         },
         "document_id": "src/foundation/capabilities/kubernetes-gateway/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -77883,7 +77911,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "2d66a6ed4f0bb42316f054edc20ea8bc0e1f9b4719546a9af41648a9bcdacb05",
+        "content_fingerprint": "41f9f0a821777feeadcc88d46de7f20a4b450100e6f4043f149a94b0beedcaf0",
         "document_context": {
           "line_count": 43,
           "line_offset": 4,
@@ -78050,7 +78078,7 @@
             },
             {
               "line": 41,
-              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | log schema correlation redaction or error mapping choices remain unresolved | existing logging policy selects fields levels and client contract | task-agent, review-agent | option-comparison, selected-approach |"
+              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Log schema, fields, levels, correlation, redaction, error mapping or client contract choices remain unresolved | Logging policy settles the schema, fields, levels, correlation, redaction, error mapping and client contract | task-agent, review-agent | option-comparison, selected-approach |"
             },
             {
               "line": 42,
@@ -78061,8 +78089,8 @@
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | redaction correlation audit or error-mapping claims need fresh proof | current fixtures and captured outputs prove each logging claim | task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "2d66a6ed4f0bb42316f054edc20ea8bc0e1f9b4719546a9af41648a9bcdacb05",
-          "text": "\n# logging-error-handling\n\n## Registry Trigger\n\n**Use when**\n\n- design structured errors logging context propagation and safe diagnostics\n\n**Do not use when**\n\n- no task-local logging error handling decision is required\n\n## Skill Role\n\nDefine owned error translation/outcome and diagnostic event/correlation/redaction/volume/reconstruction; consume but do not own protected audit contracts.\n\n## High-Value Rules\n\n- Translate once at the owned boundary while preserving cause, caller action, outcome, and reconstruction correlation.\n- Choose no new log until its audience, decision, owner, and outcome are named.\n- Load only the Reference selected by the Targeted References table for the current decision or proof gap.\n\n## Anti-Patterns\n\n- Local success substituted for evidence of the logging error handling contract.\n\n## Stop Conditions\n\n- Escalate ambiguous ownership, broken correlation, unclear sensitive-data policy, possible secret/tenant leak, unbounded volume, or unreconstructable outcome.\n\n## Output Contract\n\n- logging and error decision with ownership, external meaning, diagnostic events, correlation, outcome classification, redaction, volume bounds, reconstruction evidence, unverified paths or sinks, proof limits, and residual risk\n- accepted audit-contract dependency or named `logging-design-gate`/`security-privacy-gate` handoff for each security-relevant outcome; do not claim protected audit-record closure from diagnostic-log evidence\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | log schema correlation redaction or error mapping choices remain unresolved | existing logging policy selects fields levels and client contract | task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | change affects error taxonomy correlation redaction audit or retry context | no error taxonomy, correlation, redaction, audit, retry context, logging sink, or client-error behavior changes | task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | redaction correlation audit or error-mapping claims need fresh proof | current fixtures and captured outputs prove each logging claim | task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "41f9f0a821777feeadcc88d46de7f20a4b450100e6f4043f149a94b0beedcaf0",
+          "text": "\n# logging-error-handling\n\n## Registry Trigger\n\n**Use when**\n\n- design structured errors logging context propagation and safe diagnostics\n\n**Do not use when**\n\n- no task-local logging error handling decision is required\n\n## Skill Role\n\nDefine owned error translation/outcome and diagnostic event/correlation/redaction/volume/reconstruction; consume but do not own protected audit contracts.\n\n## High-Value Rules\n\n- Translate once at the owned boundary while preserving cause, caller action, outcome, and reconstruction correlation.\n- Choose no new log until its audience, decision, owner, and outcome are named.\n- Load only the Reference selected by the Targeted References table for the current decision or proof gap.\n\n## Anti-Patterns\n\n- Local success substituted for evidence of the logging error handling contract.\n\n## Stop Conditions\n\n- Escalate ambiguous ownership, broken correlation, unclear sensitive-data policy, possible secret/tenant leak, unbounded volume, or unreconstructable outcome.\n\n## Output Contract\n\n- logging and error decision with ownership, external meaning, diagnostic events, correlation, outcome classification, redaction, volume bounds, reconstruction evidence, unverified paths or sinks, proof limits, and residual risk\n- accepted audit-contract dependency or named `logging-design-gate`/`security-privacy-gate` handoff for each security-relevant outcome; do not claim protected audit-record closure from diagnostic-log evidence\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Log schema, fields, levels, correlation, redaction, error mapping or client contract choices remain unresolved | Logging policy settles the schema, fields, levels, correlation, redaction, error mapping and client contract | task-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | change affects error taxonomy correlation redaction audit or retry context | no error taxonomy, correlation, redaction, audit, retry context, logging sink, or client-error behavior changes | task-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | redaction correlation audit or error-mapping claims need fresh proof | current fixtures and captured outputs prove each logging claim | task-agent, review-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/logging-error-handling/SKILL.md#body",
         "document_part": "body",
@@ -95822,7 +95850,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "61d2b412209c7d7ff257863d05d9c41cfbaab62b43285ca475a16059aa6d032b",
+        "content_fingerprint": "433dd0b8692fd022f2ea35b51bd6257b4d938b80af786bfc1a303a6bb0360a6c",
         "document_context": {
           "line_count": 27,
           "line_offset": 0,
@@ -95877,7 +95905,7 @@
             },
             {
               "line": 13,
-              "text": "| DDL or backfill | Actual engine/version, lock/rewrite class, mixed-code window, data volume, recovery, and rollback | Route deployment sequence and execution to `data-migration-design`. |"
+              "text": "| DDL or backfill | Actual engine/version, lock/rewrite class, mixed-code window, data volume, recovery, and rollback | Use `data-migration-design` to plan deployment order. Name the separately authorized operator for production DDL or backfill. |"
             },
             {
               "line": 14,
@@ -95936,8 +95964,8 @@
               "text": "Current DDL, ORM mappings, query plans, fixtures, and deterministic concurrency tests can prove inspected definitions and selected interleavings. They do not prove production plan stability, lock duration, contention, replica lag, restore behavior, or undiscovered writers. Mark those limits and name the owner or validation needed."
             }
           ],
-          "sha256": "61d2b412209c7d7ff257863d05d9c41cfbaab62b43285ca475a16059aa6d032b",
-          "text": "# Relational Database Decision Patterns\n\nLoad this reference when relational storage fit, constraint authority, replica visibility, or physical-change mechanics leave multiple designs viable. Do not load it when the engine, invariant boundary, and adjacent owner already determine the physical design.\n\n## Decision Boundaries\n\n| Surface | Current evidence needed | Decision boundary |\n| --- | --- | --- |\n| Relational fit | Named invariants, relationship queries, writer set, atomicity need, and rejected simpler stores | Keep storage-fit and physical-integrity choice here; `data-model-design` owns business meaning. |\n| Constraint authority | Predicate, writer reachability, null/tenant scope, conflict behavior, and engine support | Keep engine-enforceable integrity here; route contextual policy to its domain owner. |\n| Concurrent update | Target anomaly, rows touched, effective isolation, replica routing, and partial-failure consequence | Record the relational facts here; route mechanism and retry depth to `transaction-consistency`. |\n| Query or index | Named caller, predicates, joins, ordering, distribution, plan, and write cost | Route concrete plan/index selection to `indexing-query-optimization`. |\n| DDL or backfill | Actual engine/version, lock/rewrite class, mixed-code window, data volume, recovery, and rollback | Route deployment sequence and execution to `data-migration-design`. |\n| Repository mapping | Record/domain mapping, loading semantics, error translation, and unit-of-work owner | Route adapter behavior to `repository-persistence`. |\n\n## Easy-To-Miss Relational Failures\n\n- Confirm how the actual engine treats nulls in unique constraints; a uniqueness rule may need a composite, partial, generated, or application-plus-database design.\n- Include tenant or parent scope in keys and references when identity is scoped. A globally unique surrogate key does not by itself protect cross-tenant association.\n- Define foreign-key update/delete actions, cascade fan-out, cycles, soft-deleted parents, historical rows, and orphan policy before relying on referential integrity.\n- Treat an application precheck as feedback. The database conflict path remains necessary when concurrent writers can pass the same check.\n- For replica reads after a write, name read-your-writes, lag, fallback-to-primary, and user-visible stale behavior; the primary commit does not prove replica visibility.\n- Keep defaults, generated values, timestamps, collation, timezone, and precision under one named authority, and verify round-trip behavior at repository and contract boundaries.\n\n## Evidence Limits\n\nCurrent DDL, ORM mappings, query plans, fixtures, and deterministic concurrency tests can prove inspected definitions and selected interleavings. They do not prove production plan stability, lock duration, contention, replica lag, restore behavior, or undiscovered writers. Mark those limits and name the owner or validation needed.\n"
+          "sha256": "433dd0b8692fd022f2ea35b51bd6257b4d938b80af786bfc1a303a6bb0360a6c",
+          "text": "# Relational Database Decision Patterns\n\nLoad this reference when relational storage fit, constraint authority, replica visibility, or physical-change mechanics leave multiple designs viable. Do not load it when the engine, invariant boundary, and adjacent owner already determine the physical design.\n\n## Decision Boundaries\n\n| Surface | Current evidence needed | Decision boundary |\n| --- | --- | --- |\n| Relational fit | Named invariants, relationship queries, writer set, atomicity need, and rejected simpler stores | Keep storage-fit and physical-integrity choice here; `data-model-design` owns business meaning. |\n| Constraint authority | Predicate, writer reachability, null/tenant scope, conflict behavior, and engine support | Keep engine-enforceable integrity here; route contextual policy to its domain owner. |\n| Concurrent update | Target anomaly, rows touched, effective isolation, replica routing, and partial-failure consequence | Record the relational facts here; route mechanism and retry depth to `transaction-consistency`. |\n| Query or index | Named caller, predicates, joins, ordering, distribution, plan, and write cost | Route concrete plan/index selection to `indexing-query-optimization`. |\n| DDL or backfill | Actual engine/version, lock/rewrite class, mixed-code window, data volume, recovery, and rollback | Use `data-migration-design` to plan deployment order. Name the separately authorized operator for production DDL or backfill. |\n| Repository mapping | Record/domain mapping, loading semantics, error translation, and unit-of-work owner | Route adapter behavior to `repository-persistence`. |\n\n## Easy-To-Miss Relational Failures\n\n- Confirm how the actual engine treats nulls in unique constraints; a uniqueness rule may need a composite, partial, generated, or application-plus-database design.\n- Include tenant or parent scope in keys and references when identity is scoped. A globally unique surrogate key does not by itself protect cross-tenant association.\n- Define foreign-key update/delete actions, cascade fan-out, cycles, soft-deleted parents, historical rows, and orphan policy before relying on referential integrity.\n- Treat an application precheck as feedback. The database conflict path remains necessary when concurrent writers can pass the same check.\n- For replica reads after a write, name read-your-writes, lag, fallback-to-primary, and user-visible stale behavior; the primary commit does not prove replica visibility.\n- Keep defaults, generated values, timestamps, collation, timezone, and precision under one named authority, and verify round-trip behavior at repository and contract boundaries.\n\n## Evidence Limits\n\nCurrent DDL, ORM mappings, query plans, fixtures, and deterministic concurrency tests can prove inspected definitions and selected interleavings. They do not prove production plan stability, lock duration, contention, replica lag, restore behavior, or undiscovered writers. Mark those limits and name the owner or validation needed.\n"
         },
         "document_id": "src/foundation/capabilities/relational-database/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -95957,9 +95985,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "3ea84710f73c02f267f6481beecfea6ffa7293835ea5082160a1b325817b777c",
+        "content_fingerprint": "6b8b6f6ceb5e8a3fc45783417ca8b9ba504d8acf87d36b0c49384a32b18901a7",
         "document_context": {
-          "line_count": 11,
+          "line_count": 13,
           "line_offset": 0,
           "lines": [
             {
@@ -95992,23 +96020,31 @@
             },
             {
               "line": 8,
-              "text": "- Classify physical changes by lock, rewrite, validation, mixed-version, reader or writer, recovery, and rollback impact, with execution assigned to `data-migration-design`."
+              "text": "- Classify physical changes by lock, rewrite, validation, mixed-version, reader or writer, recovery, and rollback impact."
             },
             {
               "line": 9,
-              "text": "- Prove relevant constraints and negative or concurrent outcomes with current schema and behavior evidence."
+              "text": "- Route sequencing to `data-migration-design`."
             },
             {
               "line": 10,
-              "text": "- Require production-plan evidence only for query or index claims that depend on it."
+              "text": "- Identify the separately authorized operator for production DDL or backfill."
             },
             {
               "line": 11,
+              "text": "- Prove relevant constraints and negative or concurrent outcomes with current schema and behavior evidence."
+            },
+            {
+              "line": 12,
+              "text": "- Require production-plan evidence only for query or index claims that depend on it."
+            },
+            {
+              "line": 13,
               "text": "- State untested lock, contention, replica, and production behavior."
             }
           ],
-          "sha256": "3ea84710f73c02f267f6481beecfea6ffa7293835ea5082160a1b325817b777c",
-          "text": "# Relational Database Checklist\n\n- Name the physical tables, keys, tenant scope, relationship cardinality, null/unknown meaning, deletion behavior, and authoritative writers changed.\n- Map each engine-enforceable invariant to its constraint and each contextual invariant to its owning application/domain boundary.\n- Define foreign-key update/delete actions, conflict translation, and the losing concurrent path for uniqueness, reference, check, or version failures.\n- Confirm the actual engine/version, deployed DDL, ORM mapping, connection settings, isolation, and replica routing used by the changed path.\n- Tie each proposed index to a named query, distribution and plan evidence, write cost, and an `indexing-query-optimization` handoff when depth is needed.\n- Classify physical changes by lock, rewrite, validation, mixed-version, reader or writer, recovery, and rollback impact, with execution assigned to `data-migration-design`.\n- Prove relevant constraints and negative or concurrent outcomes with current schema and behavior evidence.\n- Require production-plan evidence only for query or index claims that depend on it.\n- State untested lock, contention, replica, and production behavior.\n"
+          "sha256": "6b8b6f6ceb5e8a3fc45783417ca8b9ba504d8acf87d36b0c49384a32b18901a7",
+          "text": "# Relational Database Checklist\n\n- Name the physical tables, keys, tenant scope, relationship cardinality, null/unknown meaning, deletion behavior, and authoritative writers changed.\n- Map each engine-enforceable invariant to its constraint and each contextual invariant to its owning application/domain boundary.\n- Define foreign-key update/delete actions, conflict translation, and the losing concurrent path for uniqueness, reference, check, or version failures.\n- Confirm the actual engine/version, deployed DDL, ORM mapping, connection settings, isolation, and replica routing used by the changed path.\n- Tie each proposed index to a named query, distribution and plan evidence, write cost, and an `indexing-query-optimization` handoff when depth is needed.\n- Classify physical changes by lock, rewrite, validation, mixed-version, reader or writer, recovery, and rollback impact.\n- Route sequencing to `data-migration-design`.\n- Identify the separately authorized operator for production DDL or backfill.\n- Prove relevant constraints and negative or concurrent outcomes with current schema and behavior evidence.\n- Require production-plan evidence only for query or index claims that depend on it.\n- State untested lock, contention, replica, and production behavior.\n"
         },
         "document_id": "src/foundation/capabilities/relational-database/references/checklist.md#reference",
         "document_part": "reference",
@@ -96402,9 +96438,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "52bbecd74a4ef1a0dc599855dbbd38d4ba08563e2a5fd60e3a27d4bd10dc74c6",
+        "content_fingerprint": "b882aba9b8cea17f406504cf17428569d753fb1162c7261013617ca47e0f93b1",
         "document_context": {
-          "line_count": 27,
+          "line_count": 29,
           "line_offset": 0,
           "lines": [
             {
@@ -96513,11 +96549,19 @@
             },
             {
               "line": 27,
-              "text": "- Route pipeline enforcement to `ci-cd`, cluster runtime to `kubernetes-gateway`, image construction to `containerization`, and data-change execution to `data-migration-design`."
+              "text": "- Route pipeline enforcement to `ci-cd`, cluster runtime to `kubernetes-gateway` and image construction to `containerization`."
+            },
+            {
+              "line": 28,
+              "text": "- Use `data-migration-design` for migration and recovery planning."
+            },
+            {
+              "line": 29,
+              "text": "- Name the separately authorized operator for production data changes, including restoration."
             }
           ],
-          "sha256": "52bbecd74a4ef1a0dc599855dbbd38d4ba08563e2a5fd60e3a27d4bd10dc74c6",
-          "text": "# Release Recovery Decision Patterns\n\nUse these patterns only with a current accepted `version-compatibility` decision. They compare release-specific exposure and recovery mechanisms within its semantic bounds.\n\n## Changed-Surface Recovery\n\n| Surface | Accepted compatibility input | Release recovery choices to evaluate |\n| --- | --- | --- |\n| Application artifact | which revision and runtime inputs coexist with current state | redeploy, route away, disable path, or forward repair |\n| Configuration or secret | which versions old and new code can parse and how propagation occurs | restore version, safe default, restart/reload, or bridge formats |\n| Schema or durable data | which readers/writers remain compatible and what state is irreversible | leave additive state, compensate, restore, reconcile, or forward migrate |\n| Job, queue, or cache | what remains in flight, retained, duplicated, stale, or partially applied | pause, fence, drain, replay, invalidate, reconcile, or resume |\n| Route, flag, or exposure | who is exposed and how quickly a control change takes effect | reduce exposure, disable, restore route, or isolate affected scope |\n| External provider | which provider-side actions persist beyond local code/config | reverse through provider, compensate, dual-run, or escalate to owner |\n| Cluster or infrastructure | which desired/effective resources and stateful effects change | restore prior state, route around, repair drift, or forward reconcile |\n\n## Decision Pattern\n\n- Bind the changed surfaces and target environment to one release identity before exposure or recovery.\n- Verify the accepted compatibility decision is fresh for that identity and its changed surfaces.\n- Consume its allowed and forbidden old/new combinations, migration mechanism, retirement conditions, and rollback readability.\n- Select exposure and observation from consequence, current telemetry, reversibility, policy, and authority, with the admissible breadth rationale recorded.\n- Choose rollback when prior state remains compatible and observable.\n- Choose forward repair, compensation, restore, or reconciliation when reversal would deepen damage.\n- Preserve artifacts and compatibility paths until the exposure, retained-work, and recovery windows that need them close.\n- Route missing, stale, or unresolved semantic compatibility to `version-compatibility`.\n- Route pipeline enforcement to `ci-cd`, cluster runtime to `kubernetes-gateway`, image construction to `containerization`, and data-change execution to `data-migration-design`.\n"
+          "sha256": "b882aba9b8cea17f406504cf17428569d753fb1162c7261013617ca47e0f93b1",
+          "text": "# Release Recovery Decision Patterns\n\nUse these patterns only with a current accepted `version-compatibility` decision. They compare release-specific exposure and recovery mechanisms within its semantic bounds.\n\n## Changed-Surface Recovery\n\n| Surface | Accepted compatibility input | Release recovery choices to evaluate |\n| --- | --- | --- |\n| Application artifact | which revision and runtime inputs coexist with current state | redeploy, route away, disable path, or forward repair |\n| Configuration or secret | which versions old and new code can parse and how propagation occurs | restore version, safe default, restart/reload, or bridge formats |\n| Schema or durable data | which readers/writers remain compatible and what state is irreversible | leave additive state, compensate, restore, reconcile, or forward migrate |\n| Job, queue, or cache | what remains in flight, retained, duplicated, stale, or partially applied | pause, fence, drain, replay, invalidate, reconcile, or resume |\n| Route, flag, or exposure | who is exposed and how quickly a control change takes effect | reduce exposure, disable, restore route, or isolate affected scope |\n| External provider | which provider-side actions persist beyond local code/config | reverse through provider, compensate, dual-run, or escalate to owner |\n| Cluster or infrastructure | which desired/effective resources and stateful effects change | restore prior state, route around, repair drift, or forward reconcile |\n\n## Decision Pattern\n\n- Bind the changed surfaces and target environment to one release identity before exposure or recovery.\n- Verify the accepted compatibility decision is fresh for that identity and its changed surfaces.\n- Consume its allowed and forbidden old/new combinations, migration mechanism, retirement conditions, and rollback readability.\n- Select exposure and observation from consequence, current telemetry, reversibility, policy, and authority, with the admissible breadth rationale recorded.\n- Choose rollback when prior state remains compatible and observable.\n- Choose forward repair, compensation, restore, or reconciliation when reversal would deepen damage.\n- Preserve artifacts and compatibility paths until the exposure, retained-work, and recovery windows that need them close.\n- Route missing, stale, or unresolved semantic compatibility to `version-compatibility`.\n- Route pipeline enforcement to `ci-cd`, cluster runtime to `kubernetes-gateway` and image construction to `containerization`.\n- Use `data-migration-design` for migration and recovery planning.\n- Name the separately authorized operator for production data changes, including restoration.\n"
         },
         "document_id": "src/foundation/capabilities/release-rollback/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -103159,9 +103203,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "bc333d0dbefb856e9a4354d6db854bd390beebbcfe32c13db23cc2c720c63a99",
+        "content_fingerprint": "a666657f39830d9bea0ef23c06af2659758902fc38fbacd62653aaaf040d034d",
         "document_context": {
-          "line_count": 56,
+          "line_count": 58,
           "line_offset": 4,
           "lines": [
             {
@@ -103234,7 +103278,7 @@
             },
             {
               "line": 18,
-              "text": "Define search and analytical authority, ingestion, visibility, freshness, rebuild, relevance, and metric semantics. Leave source meaning, transport, cutover/deployment execution, and consumer inventory to their owning skills. For model-backed retrieval, `ai-product-extension` owns model/embedding selection, evaluation, and lifecycle acceptance; search owns corpus, retrieval, permissions, freshness, and fallback integration."
+              "text": "Define search and analytical authority, ingestion, visibility, freshness, rebuild, relevance, and metric semantics. Leave source meaning, transport and consumer inventory to their owners. For model-backed retrieval, `ai-product-extension` owns model/embedding selection, evaluation, and lifecycle acceptance. Search owns corpus, retrieval, permissions, freshness, and fallback integration."
             },
             {
               "line": 19,
@@ -103278,7 +103322,7 @@
             },
             {
               "line": 29,
-              "text": "- Route actual data/index/model cutover and deployment execution for search-defined rebuild, compatibility, validation, fallback, and cleanup requirements to `data-migration-design` and `delivery-release-gate`, including AI-accepted model-backed retrieval."
+              "text": "- Give `data-migration-design` the rebuild, compatibility, validation, fallback and cleanup requirements for cutover planning. Route release readiness to `delivery-release-gate`."
             },
             {
               "line": 30,
@@ -103326,7 +103370,7 @@
             },
             {
               "line": 41,
-              "text": "For model-backed retrieval, stop and route to `ai-product-extension` when model/embedding selection, evaluation, or lifecycle acceptance is missing. For any search or analytics change, route unresolved cutover or deployment execution to `data-migration-design` and `delivery-release-gate`."
+              "text": "For model-backed retrieval, stop and route to `ai-product-extension` when model/embedding selection, evaluation, or lifecycle acceptance is missing."
             },
             {
               "line": 42,
@@ -103334,7 +103378,7 @@
             },
             {
               "line": 43,
-              "text": "Static inspection does not prove deployed permissions, live freshness, production relevance, metric trust, or cutover duration."
+              "text": "Require a named, separately authorized operator before production backfill, cutover or deployment of data, indexes or models."
             },
             {
               "line": 44,
@@ -103342,7 +103386,7 @@
             },
             {
               "line": 45,
-              "text": "## Output Contract"
+              "text": "Static inspection does not prove deployed permissions, live freshness, production relevance, metric trust, or cutover duration."
             },
             {
               "line": 46,
@@ -103350,7 +103394,7 @@
             },
             {
               "line": 47,
-              "text": "- Search/analytics decision naming authority, ingestion, visibility, freshness, relevance or metric semantics, rebuild/fallback, evidence limits."
+              "text": "## Output Contract"
             },
             {
               "line": 48,
@@ -103358,7 +103402,7 @@
             },
             {
               "line": 49,
-              "text": "## Targeted References"
+              "text": "- Search/analytics decision naming authority, ingestion, visibility, freshness, relevance or metric semantics, rebuild/fallback, evidence limits."
             },
             {
               "line": 50,
@@ -103366,31 +103410,39 @@
             },
             {
               "line": 51,
-              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
+              "text": "## Targeted References"
             },
             {
               "line": 52,
-              "text": "|---|---|---|---|---|---|"
+              "text": ""
             },
             {
               "line": 53,
-              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Authority relevance freshness analytical-grain or cutover mechanisms remain unresolved | Source contract and product consequence select one bounded derived-view design | task-agent, analysis-agent, review-agent | option-comparison, selected-approach |"
+              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
             },
             {
               "line": 54,
-              "text": "| [checklist](references/checklist.md) | decision-checklist | Change affects ingestion identity permissions freshness relevance metrics rebuild fallback or retention | No search index analytical model or derived-view contract changes | task-agent, analysis-agent, review-agent | checklist-result, residual-risk |"
+              "text": "|---|---|---|---|---|---|"
             },
             {
               "line": 55,
-              "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Permission freshness relevance metric reconciliation or cutover claims need current proof | Fresh query sets judgments reconciliations and cutover checks prove each bounded claim | task-agent, analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+              "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Authority relevance freshness analytical-grain or cutover mechanisms remain unresolved | Source contract and product consequence select one bounded derived-view design | task-agent, analysis-agent, review-agent | option-comparison, selected-approach |"
             },
             {
               "line": 56,
+              "text": "| [checklist](references/checklist.md) | decision-checklist | Change affects ingestion identity permissions freshness relevance metrics rebuild fallback or retention | No search index analytical model or derived-view contract changes | task-agent, analysis-agent, review-agent | checklist-result, residual-risk |"
+            },
+            {
+              "line": 57,
+              "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Permission freshness relevance metric reconciliation or cutover claims need current proof | Fresh query sets judgments reconciliations and cutover checks prove each bounded claim | task-agent, analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |"
+            },
+            {
+              "line": 58,
               "text": "| [experiment decision validity](references/experiment-decision-validity.md) | targeted | A randomized product experiment needs sample planning, statistical interpretation, or a rollout decision from outcome data | The task only renames telemetry fields or changes established instrumentation without an experiment-inference decision | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
             }
           ],
-          "sha256": "bc333d0dbefb856e9a4354d6db854bd390beebbcfe32c13db23cc2c720c63a99",
-          "text": "\n# search-analytics-design\n\n## Registry Trigger\n\n**Use when**\n\n- design search indexing relevance filtering faceting analytical metrics and derived data\n\n**Do not use when**\n\n- a bounded source-store query or index changes without search relevance or analytics semantics\n- only logging, tracing, or operational monitoring changes\n- no task-local search analytics design decision is required\n\n## Skill Role\n\nDefine search and analytical authority, ingestion, visibility, freshness, rebuild, relevance, and metric semantics. Leave source meaning, transport, cutover/deployment execution, and consumer inventory to their owning skills. For model-backed retrieval, `ai-product-extension` owns model/embedding selection, evaluation, and lifecycle acceptance; search owns corpus, retrieval, permissions, freshness, and fallback integration.\n\n## High-Value Rules\n\n- Classify each derived surface as authoritative, derived, or mixed; name writers, conflict authority, allowed writes, and caller revalidation.\n- Keep stale or unavailable derived data subordinate to its source or an explicit conflict rule.\n- Define identity, deduplication, ordering, late arrival, correction, deletion, replay, and backfill overlap.\n- Enforce visibility before results, counts, facets, aggregations, or retrieved context reach callers.\n- Derive lag limits, stale handling, recovery ownership, and forbidden stale actions from separately measured source-change, ingestion, and query-visible timestamps plus decision consequence.\n- Define corpus, retrieval, permissions, freshness, fallback integration, analyzers, mappings, and non-model ranking as search-owned; model/embedding selection, evaluation, and lifecycle acceptance as `ai-product-extension`-owned.\n- Define analytical grain, identity, dedupe, timezone, correction, reconciliation, and decision ownership before pipelines.\n- Route actual data/index/model cutover and deployment execution for search-defined rebuild, compatibility, validation, fallback, and cleanup requirements to `data-migration-design` and `delivery-release-gate`, including AI-accepted model-backed retrieval.\n\n## Anti-Patterns\n\n- Presenting a projection as source truth, using UI/post-query filtering as authorization, or returning global counts/facets that bypass visibility scope.\n- Defining a metric without grain, identity, deduplication, late correction, and reconciliation, then treating dashboard agreement as correctness.\n- Prescribing one freshness number, streaming stack, blue-green rebuild, or rollback window without product consequence and current engine/operational evidence.\n\n## Stop Conditions\n\nStop when authority, permission ownership, freshness consequence, rebuild source, analytical grain, or current reconciliation evidence is missing.\n\nFor model-backed retrieval, stop and route to `ai-product-extension` when model/embedding selection, evaluation, or lifecycle acceptance is missing. For any search or analytics change, route unresolved cutover or deployment execution to `data-migration-design` and `delivery-release-gate`.\n\nStatic inspection does not prove deployed permissions, live freshness, production relevance, metric trust, or cutover duration.\n\n## Output Contract\n\n- Search/analytics decision naming authority, ingestion, visibility, freshness, relevance or metric semantics, rebuild/fallback, evidence limits.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Authority relevance freshness analytical-grain or cutover mechanisms remain unresolved | Source contract and product consequence select one bounded derived-view design | task-agent, analysis-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Change affects ingestion identity permissions freshness relevance metrics rebuild fallback or retention | No search index analytical model or derived-view contract changes | task-agent, analysis-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Permission freshness relevance metric reconciliation or cutover claims need current proof | Fresh query sets judgments reconciliations and cutover checks prove each bounded claim | task-agent, analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [experiment decision validity](references/experiment-decision-validity.md) | targeted | A randomized product experiment needs sample planning, statistical interpretation, or a rollout decision from outcome data | The task only renames telemetry fields or changes established instrumentation without an experiment-inference decision | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
+          "sha256": "a666657f39830d9bea0ef23c06af2659758902fc38fbacd62653aaaf040d034d",
+          "text": "\n# search-analytics-design\n\n## Registry Trigger\n\n**Use when**\n\n- design search indexing relevance filtering faceting analytical metrics and derived data\n\n**Do not use when**\n\n- a bounded source-store query or index changes without search relevance or analytics semantics\n- only logging, tracing, or operational monitoring changes\n- no task-local search analytics design decision is required\n\n## Skill Role\n\nDefine search and analytical authority, ingestion, visibility, freshness, rebuild, relevance, and metric semantics. Leave source meaning, transport and consumer inventory to their owners. For model-backed retrieval, `ai-product-extension` owns model/embedding selection, evaluation, and lifecycle acceptance. Search owns corpus, retrieval, permissions, freshness, and fallback integration.\n\n## High-Value Rules\n\n- Classify each derived surface as authoritative, derived, or mixed; name writers, conflict authority, allowed writes, and caller revalidation.\n- Keep stale or unavailable derived data subordinate to its source or an explicit conflict rule.\n- Define identity, deduplication, ordering, late arrival, correction, deletion, replay, and backfill overlap.\n- Enforce visibility before results, counts, facets, aggregations, or retrieved context reach callers.\n- Derive lag limits, stale handling, recovery ownership, and forbidden stale actions from separately measured source-change, ingestion, and query-visible timestamps plus decision consequence.\n- Define corpus, retrieval, permissions, freshness, fallback integration, analyzers, mappings, and non-model ranking as search-owned; model/embedding selection, evaluation, and lifecycle acceptance as `ai-product-extension`-owned.\n- Define analytical grain, identity, dedupe, timezone, correction, reconciliation, and decision ownership before pipelines.\n- Give `data-migration-design` the rebuild, compatibility, validation, fallback and cleanup requirements for cutover planning. Route release readiness to `delivery-release-gate`.\n\n## Anti-Patterns\n\n- Presenting a projection as source truth, using UI/post-query filtering as authorization, or returning global counts/facets that bypass visibility scope.\n- Defining a metric without grain, identity, deduplication, late correction, and reconciliation, then treating dashboard agreement as correctness.\n- Prescribing one freshness number, streaming stack, blue-green rebuild, or rollback window without product consequence and current engine/operational evidence.\n\n## Stop Conditions\n\nStop when authority, permission ownership, freshness consequence, rebuild source, analytical grain, or current reconciliation evidence is missing.\n\nFor model-backed retrieval, stop and route to `ai-product-extension` when model/embedding selection, evaluation, or lifecycle acceptance is missing.\n\nRequire a named, separately authorized operator before production backfill, cutover or deployment of data, indexes or models.\n\nStatic inspection does not prove deployed permissions, live freshness, production relevance, metric trust, or cutover duration.\n\n## Output Contract\n\n- Search/analytics decision naming authority, ingestion, visibility, freshness, relevance or metric semantics, rebuild/fallback, evidence limits.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Authority relevance freshness analytical-grain or cutover mechanisms remain unresolved | Source contract and product consequence select one bounded derived-view design | task-agent, analysis-agent, review-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Change affects ingestion identity permissions freshness relevance metrics rebuild fallback or retention | No search index analytical model or derived-view contract changes | task-agent, analysis-agent, review-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Permission freshness relevance metric reconciliation or cutover claims need current proof | Fresh query sets judgments reconciliations and cutover checks prove each bounded claim | task-agent, analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |\n| [experiment decision validity](references/experiment-decision-validity.md) | targeted | A randomized product experiment needs sample planning, statistical interpretation, or a rollout decision from outcome data | The task only renames telemetry fields or changes established instrumentation without an experiment-inference decision | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit |"
         },
         "document_id": "src/foundation/capabilities/search-analytics-design/SKILL.md#body",
         "document_part": "body",
@@ -103442,9 +103494,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "fae0aa7618a53bf9590c8a34a41c0dc658def8314c83c3b72ddc9971977b21b4",
+        "content_fingerprint": "379644c8451e1ed476f0920c47eb59406cd3949c75d85cbf2ed60ea7828a24f7",
         "document_context": {
-          "line_count": 44,
+          "line_count": 47,
           "line_offset": 0,
           "lines": [
             {
@@ -103497,7 +103549,7 @@
             },
             {
               "line": 13,
-              "text": "| Semantic/vector retrieval integration | Existing database extension or vector/search engine after AI lifecycle authority is assigned. | Search owns corpus, retrieval, permission-before-retrieval, deletion/freshness, and fallback integration; `ai-product-extension` owns model/embedding selection, evaluation, and lifecycle acceptance; `data-migration-design` and `delivery-release-gate` own actual cutover/deployment execution. |"
+              "text": "| Semantic/vector retrieval integration | Existing database extension or vector/search engine after AI lifecycle authority is assigned. | Search owns corpus, retrieval, permission checks before retrieval, deletion, freshness and fallback integration. `ai-product-extension` owns model/embedding selection, evaluation and lifecycle acceptance. |"
             },
             {
               "line": 14,
@@ -103541,15 +103593,15 @@
             },
             {
               "line": 24,
-              "text": "- Analyzer, mapping, schema, or metric-semantic changes define a versioned build/backfill and controlled alias/view transition when in-place mixing would be unsafe. For model/embedding changes, `ai-product-extension` selects lineage and supplies lifecycle acceptance. Search validates corpus, permissions, freshness, fallback, and retrieval integration across transitions. Actual build/backfill, cutover, and deployment execution remains with `data-migration-design` and `delivery-release-gate`."
+              "text": "- Analyzer, mapping, schema, or metric-semantic changes define a versioned build/backfill and controlled alias/view transition when in-place mixing would be unsafe."
             },
             {
               "line": 25,
-              "text": ""
+              "text": "- For model/embedding changes, `ai-product-extension` selects lineage and supplies lifecycle acceptance. This acceptance does not authorize deployment."
             },
             {
               "line": 26,
-              "text": "## Rebuild, Evidence, And Limits"
+              "text": "- Search validates corpus, permissions, freshness, fallback, and retrieval integration across transitions."
             },
             {
               "line": 27,
@@ -103557,27 +103609,27 @@
             },
             {
               "line": 28,
-              "text": "Build derived versions from source truth or an owned replayable log."
+              "text": "## Rebuild, Evidence, And Limits"
             },
             {
               "line": 29,
-              "text": "Before cutover, compare scoped counts, required fields, sampled checksums, relevance or metric deltas, deletion behavior, and performance."
-            },
-            {
-              "line": 30,
-              "text": "Derive a bounded rollback or containment window from recovery need and ownership."
-            },
-            {
-              "line": 31,
-              "text": "After cutover, monitor lag, errors, drift, result or metric deltas, capacity, and cost."
-            },
-            {
-              "line": 32,
               "text": ""
             },
             {
+              "line": 30,
+              "text": "Build derived versions from source truth or an owned replayable log."
+            },
+            {
+              "line": 31,
+              "text": "Before cutover, compare scoped counts, required fields, sampled checksums, relevance or metric deltas, deletion behavior, and performance."
+            },
+            {
+              "line": 32,
+              "text": "Derive a bounded rollback or containment window from recovery need and ownership."
+            },
+            {
               "line": 33,
-              "text": "When closure uses repository inspection, limit search or analytics claims to inspected mappings and consumers. Treat production behavior as unverified until named live or owner evidence covers it. Synthetic corpus and load tests do not prove real traffic or decision accuracy. State these limits and owners."
+              "text": "After cutover, monitor lag, errors, drift, result or metric deltas, capacity, and cost."
             },
             {
               "line": 34,
@@ -103585,7 +103637,7 @@
             },
             {
               "line": 35,
-              "text": "Choose the search engine for the workload. Scope facet counts to the caller's permissions and enforce access beyond the UI."
+              "text": "When closure uses repository inspection, limit search or analytics claims to inspected mappings and consumers. Treat production behavior as unverified until named live or owner evidence covers it. Synthetic corpus and load tests do not prove real traffic or decision accuracy. State these limits and owners."
             },
             {
               "line": 36,
@@ -103593,7 +103645,7 @@
             },
             {
               "line": 37,
-              "text": "For analyzer changes, compare current tokens with the index and test judged queries. Prove that the rebuild handles existing terms when their indexing must change. Also reject metrics without grain/dedupe, deletion postponed to periodic reindex, manual-only drift checks, and derived state presented as authoritative without revalidation."
+              "text": "Choose the search engine for the workload. Scope facet counts to the caller's permissions and enforce access beyond the UI."
             },
             {
               "line": 38,
@@ -103601,31 +103653,43 @@
             },
             {
               "line": 39,
-              "text": "Route relational query alternatives to `indexing-query-optimization` and source ownership to `data-model-design`."
+              "text": "For analyzer changes, compare current tokens with the index and test judged queries. Prove that the rebuild handles existing terms when their indexing must change. Also reject metrics without grain/dedupe, deletion postponed to periodic reindex, manual-only drift checks, and derived state presented as authoritative without revalidation."
             },
             {
               "line": 40,
-              "text": "Route non-relational primary design to `nosql-database`."
+              "text": ""
             },
             {
               "line": 41,
-              "text": "Route model/embedding selection, evaluation, and lifecycle acceptance to `ai-product-extension`; keep corpus, retrieval, permissions, freshness, and fallback integration here."
+              "text": "Route relational query alternatives to `indexing-query-optimization` and source ownership to `data-model-design`."
             },
             {
               "line": 42,
-              "text": "Route ingestion and replay to `message-queue-design` or `data-side-effect-flow-tracing`."
+              "text": "Route non-relational primary design to `nosql-database`."
             },
             {
               "line": 43,
-              "text": "Route actual data/index/model cutover, backfill, and deployment execution to `data-migration-design` and `delivery-release-gate`; AI lifecycle acceptance does not transfer that execution authority."
+              "text": "Route model/embedding selection, evaluation, and lifecycle acceptance to `ai-product-extension`; keep corpus, retrieval, permissions, freshness, and fallback integration here."
             },
             {
               "line": 44,
+              "text": "Route ingestion and replay to `message-queue-design` or `data-side-effect-flow-tracing`."
+            },
+            {
+              "line": 45,
+              "text": "Route data, index and model cutover planning to `data-migration-design` and release readiness to `delivery-release-gate`."
+            },
+            {
+              "line": 46,
+              "text": "Name the separately authorized operator for each production build, backfill, cutover and deployment."
+            },
+            {
+              "line": 47,
               "text": "Route privacy to `security-privacy-gate`. Return unresolved runtime reliability, capacity, recovery, or observability decisions involving lag, drift, or capacity to Main for `reliability-observability-gate`."
             }
           ],
-          "sha256": "fae0aa7618a53bf9590c8a34a41c0dc658def8314c83c3b72ddc9971977b21b4",
-          "text": "# Search Analytics Design Benchmarks And Patterns\n\nLoad this reference when search relevance, analytical grain, derived-data ingestion, permission filtering, freshness, drift, reindex, or metric correctness changes. Do not load it when a bounded indexed query in the source store is sufficient.\n\n## Engine And Authority Fit\n\n| Need | Candidate | Required proof before adding it |\n| --- | --- | --- |\n| Bounded lookup/prefix/full text | Current relational index or extension. | Data/query plan, relevance need, latency/load budget, and why current store is insufficient. |\n| Relevance, analyzers, synonyms, typo tolerance, facets | Search engine. | Query/judgment set, analyzer/mapping, permission filter, freshness, reindex, and operations owner. |\n| Large scans, rollups, or analytical joins | Columnar/warehouse/read model. | Metric grain, dimensions/measures, volume, partitioning, late data, reconciliation, and cost. |\n| Streaming analytics | Stream-ingested analytical store. | Event identity, dedupe, watermark/late correction, lag objective, and replay. |\n| Semantic/vector retrieval integration | Existing database extension or vector/search engine after AI lifecycle authority is assigned. | Search owns corpus, retrieval, permission-before-retrieval, deletion/freshness, and fallback integration; `ai-product-extension` owns model/embedding selection, evaluation, and lifecycle acceptance; `data-migration-design` and `delivery-release-gate` own actual cutover/deployment execution. |\n\nName whether each index/table/model is authoritative, derived, or mixed. Mixed authority requires an explicit owner and conflict rule. Derived data records its source writers, ingestion trigger, idempotency/dedupe, ordering/late-arrival rule, deletion/visibility propagation, user stale behavior, and operator repair path.\n\n## Security, Relevance, And Metric Failure\n\n- Apply tenant/owner/visibility policy inside the shared query builder or engine security before results, counts, facets, aggregations, or retrieval reach the caller. UI/post-generation filtering is not an authorization boundary.\n- Give deleted, private, corrected, or erased records an owned tombstone, update, or suppression path within the current policy window.\n- Do not rely on periodic full rebuild when prohibited data may remain discoverable.\n- Relevance changes use a current query set with graded/expected outcomes and before/after tradeoffs. Click signals are biased leads unless position, segment, freshness, and product objective are accounted for.\n- Analytical metrics name grain, entity/time identity, dedupe key, dimensions/measures, timezone/currency, late-arrival correction, source reconciliation, freshness timestamp, and decision owner.\n- Analyzer, mapping, schema, or metric-semantic changes define a versioned build/backfill and controlled alias/view transition when in-place mixing would be unsafe. For model/embedding changes, `ai-product-extension` selects lineage and supplies lifecycle acceptance. Search validates corpus, permissions, freshness, fallback, and retrieval integration across transitions. Actual build/backfill, cutover, and deployment execution remains with `data-migration-design` and `delivery-release-gate`.\n\n## Rebuild, Evidence, And Limits\n\nBuild derived versions from source truth or an owned replayable log.\nBefore cutover, compare scoped counts, required fields, sampled checksums, relevance or metric deltas, deletion behavior, and performance.\nDerive a bounded rollback or containment window from recovery need and ownership.\nAfter cutover, monitor lag, errors, drift, result or metric deltas, capacity, and cost.\n\nWhen closure uses repository inspection, limit search or analytics claims to inspected mappings and consumers. Treat production behavior as unverified until named live or owner evidence covers it. Synthetic corpus and load tests do not prove real traffic or decision accuracy. State these limits and owners.\n\nChoose the search engine for the workload. Scope facet counts to the caller's permissions and enforce access beyond the UI.\n\nFor analyzer changes, compare current tokens with the index and test judged queries. Prove that the rebuild handles existing terms when their indexing must change. Also reject metrics without grain/dedupe, deletion postponed to periodic reindex, manual-only drift checks, and derived state presented as authoritative without revalidation.\n\nRoute relational query alternatives to `indexing-query-optimization` and source ownership to `data-model-design`.\nRoute non-relational primary design to `nosql-database`.\nRoute model/embedding selection, evaluation, and lifecycle acceptance to `ai-product-extension`; keep corpus, retrieval, permissions, freshness, and fallback integration here.\nRoute ingestion and replay to `message-queue-design` or `data-side-effect-flow-tracing`.\nRoute actual data/index/model cutover, backfill, and deployment execution to `data-migration-design` and `delivery-release-gate`; AI lifecycle acceptance does not transfer that execution authority.\nRoute privacy to `security-privacy-gate`. Return unresolved runtime reliability, capacity, recovery, or observability decisions involving lag, drift, or capacity to Main for `reliability-observability-gate`.\n"
+          "sha256": "379644c8451e1ed476f0920c47eb59406cd3949c75d85cbf2ed60ea7828a24f7",
+          "text": "# Search Analytics Design Benchmarks And Patterns\n\nLoad this reference when search relevance, analytical grain, derived-data ingestion, permission filtering, freshness, drift, reindex, or metric correctness changes. Do not load it when a bounded indexed query in the source store is sufficient.\n\n## Engine And Authority Fit\n\n| Need | Candidate | Required proof before adding it |\n| --- | --- | --- |\n| Bounded lookup/prefix/full text | Current relational index or extension. | Data/query plan, relevance need, latency/load budget, and why current store is insufficient. |\n| Relevance, analyzers, synonyms, typo tolerance, facets | Search engine. | Query/judgment set, analyzer/mapping, permission filter, freshness, reindex, and operations owner. |\n| Large scans, rollups, or analytical joins | Columnar/warehouse/read model. | Metric grain, dimensions/measures, volume, partitioning, late data, reconciliation, and cost. |\n| Streaming analytics | Stream-ingested analytical store. | Event identity, dedupe, watermark/late correction, lag objective, and replay. |\n| Semantic/vector retrieval integration | Existing database extension or vector/search engine after AI lifecycle authority is assigned. | Search owns corpus, retrieval, permission checks before retrieval, deletion, freshness and fallback integration. `ai-product-extension` owns model/embedding selection, evaluation and lifecycle acceptance. |\n\nName whether each index/table/model is authoritative, derived, or mixed. Mixed authority requires an explicit owner and conflict rule. Derived data records its source writers, ingestion trigger, idempotency/dedupe, ordering/late-arrival rule, deletion/visibility propagation, user stale behavior, and operator repair path.\n\n## Security, Relevance, And Metric Failure\n\n- Apply tenant/owner/visibility policy inside the shared query builder or engine security before results, counts, facets, aggregations, or retrieval reach the caller. UI/post-generation filtering is not an authorization boundary.\n- Give deleted, private, corrected, or erased records an owned tombstone, update, or suppression path within the current policy window.\n- Do not rely on periodic full rebuild when prohibited data may remain discoverable.\n- Relevance changes use a current query set with graded/expected outcomes and before/after tradeoffs. Click signals are biased leads unless position, segment, freshness, and product objective are accounted for.\n- Analytical metrics name grain, entity/time identity, dedupe key, dimensions/measures, timezone/currency, late-arrival correction, source reconciliation, freshness timestamp, and decision owner.\n- Analyzer, mapping, schema, or metric-semantic changes define a versioned build/backfill and controlled alias/view transition when in-place mixing would be unsafe.\n- For model/embedding changes, `ai-product-extension` selects lineage and supplies lifecycle acceptance. This acceptance does not authorize deployment.\n- Search validates corpus, permissions, freshness, fallback, and retrieval integration across transitions.\n\n## Rebuild, Evidence, And Limits\n\nBuild derived versions from source truth or an owned replayable log.\nBefore cutover, compare scoped counts, required fields, sampled checksums, relevance or metric deltas, deletion behavior, and performance.\nDerive a bounded rollback or containment window from recovery need and ownership.\nAfter cutover, monitor lag, errors, drift, result or metric deltas, capacity, and cost.\n\nWhen closure uses repository inspection, limit search or analytics claims to inspected mappings and consumers. Treat production behavior as unverified until named live or owner evidence covers it. Synthetic corpus and load tests do not prove real traffic or decision accuracy. State these limits and owners.\n\nChoose the search engine for the workload. Scope facet counts to the caller's permissions and enforce access beyond the UI.\n\nFor analyzer changes, compare current tokens with the index and test judged queries. Prove that the rebuild handles existing terms when their indexing must change. Also reject metrics without grain/dedupe, deletion postponed to periodic reindex, manual-only drift checks, and derived state presented as authoritative without revalidation.\n\nRoute relational query alternatives to `indexing-query-optimization` and source ownership to `data-model-design`.\nRoute non-relational primary design to `nosql-database`.\nRoute model/embedding selection, evaluation, and lifecycle acceptance to `ai-product-extension`; keep corpus, retrieval, permissions, freshness, and fallback integration here.\nRoute ingestion and replay to `message-queue-design` or `data-side-effect-flow-tracing`.\nRoute data, index and model cutover planning to `data-migration-design` and release readiness to `delivery-release-gate`.\nName the separately authorized operator for each production build, backfill, cutover and deployment.\nRoute privacy to `security-privacy-gate`. Return unresolved runtime reliability, capacity, recovery, or observability decisions involving lag, drift, or capacity to Main for `reliability-observability-gate`.\n"
         },
         "document_id": "src/foundation/capabilities/search-analytics-design/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -103645,9 +103709,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "d7a350b2ce4616fbc70b3e0ffe77cf539fff236b7368cadb6f2558f9f686ac6e",
+        "content_fingerprint": "fde39c1d99bfbe55febc3b2f75af42f8d7aa37fd9a8487682211f09fee2deb17",
         "document_context": {
-          "line_count": 12,
+          "line_count": 13,
           "line_offset": 0,
           "lines": [
             {
@@ -103692,15 +103756,19 @@
             },
             {
               "line": 11,
-              "text": "- Assign actual cutover, backfill, and deployment execution to `data-migration-design` and `delivery-release-gate`."
+              "text": "- Verify the cutover plan with `data-migration-design` and release readiness with `delivery-release-gate`."
             },
             {
               "line": 12,
+              "text": "- Identify the separately authorized operator for production backfill, cutover and deployment."
+            },
+            {
+              "line": 13,
               "text": "- Map authority, permission, freshness, relevance/metric, and rebuild claims to current evidence, proof limits, and named owners."
             }
           ],
-          "sha256": "d7a350b2ce4616fbc70b3e0ffe77cf539fff236b7368cadb6f2558f9f686ac6e",
-          "text": "# Search Analytics Design Checklist\n\n- Classify each changed surface as authoritative, derived, or mixed; name source writers, conflict authority, allowed writes, and caller revalidation.\n- Define document/event identity, deduplication, ordering, late correction, deletion/visibility propagation, replay, and backfill overlap.\n- Enforce tenant/owner/role/visibility scope for results, counts, facets, aggregations, retrieval, rebuild, fallback, support, and exports.\n- Derive the freshness objective and stale behavior from product-decision consequences and measured source-change, ingestion, and query-visible timestamps.\n- For search, version mapping, analyzer, and non-model ranking changes and compare current segmented judgment cases plus failure behavior.\n- For semantic/vector retrieval, record the `ai-product-extension`-owned model/embedding selection, evaluation, and lifecycle acceptance; verify search-owned corpus, retrieval, permissions, freshness, fallback, and lineage integration.\n- For analytics, define grain, entity/event-time identity, dedupe, dimensions/measures, timezone/currency, correction/retraction, and source reconciliation.\n- Define in-place or versioned rebuild requirements from compatibility, reversibility, validation, fallback, containment or rollback, and cleanup evidence.\n- Assign actual cutover, backfill, and deployment execution to `data-migration-design` and `delivery-release-gate`.\n- Map authority, permission, freshness, relevance/metric, and rebuild claims to current evidence, proof limits, and named owners.\n"
+          "sha256": "fde39c1d99bfbe55febc3b2f75af42f8d7aa37fd9a8487682211f09fee2deb17",
+          "text": "# Search Analytics Design Checklist\n\n- Classify each changed surface as authoritative, derived, or mixed; name source writers, conflict authority, allowed writes, and caller revalidation.\n- Define document/event identity, deduplication, ordering, late correction, deletion/visibility propagation, replay, and backfill overlap.\n- Enforce tenant/owner/role/visibility scope for results, counts, facets, aggregations, retrieval, rebuild, fallback, support, and exports.\n- Derive the freshness objective and stale behavior from product-decision consequences and measured source-change, ingestion, and query-visible timestamps.\n- For search, version mapping, analyzer, and non-model ranking changes and compare current segmented judgment cases plus failure behavior.\n- For semantic/vector retrieval, record the `ai-product-extension`-owned model/embedding selection, evaluation, and lifecycle acceptance; verify search-owned corpus, retrieval, permissions, freshness, fallback, and lineage integration.\n- For analytics, define grain, entity/event-time identity, dedupe, dimensions/measures, timezone/currency, correction/retraction, and source reconciliation.\n- Define in-place or versioned rebuild requirements from compatibility, reversibility, validation, fallback, containment or rollback, and cleanup evidence.\n- Verify the cutover plan with `data-migration-design` and release readiness with `delivery-release-gate`.\n- Identify the separately authorized operator for production backfill, cutover and deployment.\n- Map authority, permission, freshness, relevance/metric, and rebuild claims to current evidence, proof limits, and named owners.\n"
         },
         "document_id": "src/foundation/capabilities/search-analytics-design/references/checklist.md#reference",
         "document_part": "reference",
@@ -156759,7 +156827,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "920edef0e529840e3eb6a9870c13738b9161c71954735189c812a6b7f1283624"
+      "value": "efc950b4dcb175d0d844b484f40f9ff4cc30be621eb7d3f1639f7b5f81d79472"
     },
     "summary": {
       "advisory_documents": 211,
@@ -156954,22 +157022,22 @@
         "benchmark-pattern": {
           "existing_indexed": 114,
           "indexed": 114,
-          "indexed_lines": 3807,
-          "indexed_tokens": 75791,
+          "indexed_lines": 3814,
+          "indexed_tokens": 75797,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
           "existing_indexed": 133,
           "indexed": 133,
-          "indexed_lines": 2168,
-          "indexed_tokens": 37811,
+          "indexed_lines": 2171,
+          "indexed_tokens": 37838,
           "structural_advisory_references": 0
         },
         "evidence-pattern": {
           "existing_indexed": 166,
           "indexed": 166,
-          "indexed_lines": 4678,
-          "indexed_tokens": 84442,
+          "indexed_lines": 4683,
+          "indexed_tokens": 84509,
           "structural_advisory_references": 0
         },
         "index": {
@@ -157027,8 +157095,8 @@
         "foundation": {
           "existing_indexed": 411,
           "indexed": 411,
-          "indexed_lines": 11630,
-          "indexed_tokens": 216497,
+          "indexed_lines": 11645,
+          "indexed_tokens": 216597,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -157074,7 +157142,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "9172164714f070ad48b096ec250e4c7297a47a923ad1e24ca2d1b15081630a34"
+        "value": "95bc491f904c287004fe5d79924990af626118aaa1b89f54f51a1b8c5fd7384c"
       },
       "source_precedence": [
         "local",
@@ -190804,7 +190872,7 @@
           },
           {
             "level": 2,
-            "line": 49,
+            "line": 54,
             "title": "Closure Checks"
           }
         ],
@@ -190814,12 +190882,12 @@
         "invalid_decision_section_headings": [],
         "kind": "evidence-pattern",
         "layer": "foundation",
-        "line_count": 54,
+        "line_count": 59,
         "max_decision_section_item_count": 0,
         "owner": "dto-schema-design",
         "path": "src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 786
+        "token_count": 853
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -198885,12 +198953,12 @@
                 "line": 3365,
                 "path": "src/registry/foundation-skills.yaml",
                 "source": "reference-index",
-                "value": "The Java or JVM-runtime edit preserves established exception, resource, concurrency, class-loading, and serialization boundaries"
+                "value": "JVM advice reachability, interruption, executors, classloading, scoped state, null and type contracts, serialization, exceptions and resources remain unchanged"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "The Java or JVM-runtime edit preserves established exception, resource, concurrency, class-loading, and serialization boundaries"
+            "value": "JVM advice reachability, interruption, executors, classloading, scoped state, null and type contracts, serialization, exceptions and resources remain unchanged"
           },
           "load_when": {
             "evidence": [
@@ -198899,12 +198967,12 @@
                 "line": 3364,
                 "path": "src/registry/foundation-skills.yaml",
                 "source": "reference-index",
-                "value": "A JVM change affects advice reachability interruption executor classloader null serialization or exception-resource semantics"
+                "value": "A JVM change affects advice reachability, interruption, executors, classloading, scoped state, null or type contracts, serialization, exceptions or resources"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "A JVM change affects advice reachability interruption executor classloader null serialization or exception-resource semantics"
+            "value": "A JVM change affects advice reachability, interruption, executors, classloading, scoped state, null or type contracts, serialization, exceptions or resources"
           },
           "reference_type": {
             "evidence": [
@@ -199730,8 +199798,8 @@
             "title": "Kubernetes Runtime Decision Patterns"
           }
         ],
-        "decision_item_count": 11,
-        "decision_list_item_count": 4,
+        "decision_item_count": 13,
+        "decision_list_item_count": 6,
         "decision_sections": [
           {
             "canonical_heading": "workload and controller fit",
@@ -199747,14 +199815,14 @@
           },
           {
             "canonical_heading": "selection notes",
-            "decision_item_count": 4,
+            "decision_item_count": 6,
             "heading": "Selection Notes",
             "heading_lines": [
               17
             ],
             "level": 2,
             "line": 17,
-            "list_item_count": 4,
+            "list_item_count": 6,
             "table_item_count": 0
           }
         ],
@@ -199854,12 +199922,12 @@
         "invalid_decision_section_headings": [],
         "kind": "benchmark-pattern",
         "layer": "foundation",
-        "line_count": 22,
+        "line_count": 24,
         "max_decision_section_item_count": 7,
         "owner": "kubernetes-gateway",
         "path": "src/foundation/capabilities/kubernetes-gateway/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 419
+        "token_count": 430
       },
       {
         "advisory_kind": "decision-checklist",
@@ -201857,12 +201925,12 @@
                 "line": 1852,
                 "path": "src/registry/foundation-skills.yaml",
                 "source": "reference-index",
-                "value": "existing logging policy selects fields levels and client contract"
+                "value": "Logging policy settles the schema, fields, levels, correlation, redaction, error mapping and client contract"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "existing logging policy selects fields levels and client contract"
+            "value": "Logging policy settles the schema, fields, levels, correlation, redaction, error mapping and client contract"
           },
           "load_when": {
             "evidence": [
@@ -201871,12 +201939,12 @@
                 "line": 1851,
                 "path": "src/registry/foundation-skills.yaml",
                 "source": "reference-index",
-                "value": "log schema correlation redaction or error mapping choices remain unresolved"
+                "value": "Log schema, fields, levels, correlation, redaction, error mapping or client contract choices remain unresolved"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "log schema correlation redaction or error mapping choices remain unresolved"
+            "value": "Log schema, fields, levels, correlation, redaction, error mapping or client contract choices remain unresolved"
           },
           "reference_type": {
             "evidence": [
@@ -211004,7 +211072,7 @@
         "owner": "relational-database",
         "path": "src/foundation/capabilities/relational-database/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 562
+        "token_count": 575
       },
       {
         "advisory_kind": "decision-checklist",
@@ -211016,19 +211084,19 @@
             "title": "Relational Database Checklist"
           }
         ],
-        "decision_item_count": 9,
-        "decision_list_item_count": 9,
+        "decision_item_count": 11,
+        "decision_list_item_count": 11,
         "decision_sections": [
           {
             "canonical_heading": "root:relational database checklist",
-            "decision_item_count": 9,
+            "decision_item_count": 11,
             "heading": "Relational Database Checklist",
             "heading_lines": [
               1
             ],
             "level": 1,
             "line": 1,
-            "list_item_count": 9,
+            "list_item_count": 11,
             "table_item_count": 0
           }
         ],
@@ -211117,12 +211185,12 @@
         "invalid_decision_section_headings": [],
         "kind": "decision-checklist",
         "layer": "foundation",
-        "line_count": 11,
-        "max_decision_section_item_count": 9,
+        "line_count": 13,
+        "max_decision_section_item_count": 11,
         "owner": "relational-database",
         "path": "src/foundation/capabilities/relational-database/references/checklist.md",
         "reference_type": null,
-        "token_count": 227
+        "token_count": 241
       },
       {
         "advisory_kind": "evidence-pattern",
@@ -211249,8 +211317,8 @@
             "title": "Decision Pattern"
           }
         ],
-        "decision_item_count": 16,
-        "decision_list_item_count": 9,
+        "decision_item_count": 18,
+        "decision_list_item_count": 11,
         "decision_sections": [
           {
             "canonical_heading": "changed surface recovery",
@@ -211266,14 +211334,14 @@
           },
           {
             "canonical_heading": "decision pattern",
-            "decision_item_count": 9,
+            "decision_item_count": 11,
             "heading": "Decision Pattern",
             "heading_lines": [
               17
             ],
             "level": 2,
             "line": 17,
-            "list_item_count": 9,
+            "list_item_count": 11,
             "table_item_count": 0
           }
         ],
@@ -211373,12 +211441,12 @@
         "invalid_decision_section_headings": [],
         "kind": "benchmark-pattern",
         "layer": "foundation",
-        "line_count": 27,
-        "max_decision_section_item_count": 9,
+        "line_count": 29,
+        "max_decision_section_item_count": 11,
         "owner": "release-rollback",
         "path": "src/foundation/capabilities/release-rollback/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 468
+        "token_count": 486
       },
       {
         "advisory_kind": "decision-checklist",
@@ -214695,7 +214763,7 @@
           },
           {
             "level": 2,
-            "line": 26,
+            "line": 28,
             "title": "Rebuild, Evidence, And Limits"
           }
         ],
@@ -214705,12 +214773,12 @@
         "invalid_decision_section_headings": [],
         "kind": "benchmark-pattern",
         "layer": "foundation",
-        "line_count": 44,
+        "line_count": 47,
         "max_decision_section_item_count": 0,
         "owner": "search-analytics-design",
         "path": "src/foundation/capabilities/search-analytics-design/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 1016
+        "token_count": 980
       },
       {
         "advisory_kind": "decision-checklist",
@@ -214722,19 +214790,19 @@
             "title": "Search Analytics Design Checklist"
           }
         ],
-        "decision_item_count": 10,
-        "decision_list_item_count": 10,
+        "decision_item_count": 11,
+        "decision_list_item_count": 11,
         "decision_sections": [
           {
             "canonical_heading": "root:search analytics design checklist",
-            "decision_item_count": 10,
+            "decision_item_count": 11,
             "heading": "Search Analytics Design Checklist",
             "heading_lines": [
               1
             ],
             "level": 1,
             "line": 1,
-            "list_item_count": 10,
+            "list_item_count": 11,
             "table_item_count": 0
           }
         ],
@@ -214823,12 +214891,12 @@
         "invalid_decision_section_headings": [],
         "kind": "decision-checklist",
         "layer": "foundation",
-        "line_count": 12,
-        "max_decision_section_item_count": 10,
+        "line_count": 13,
+        "max_decision_section_item_count": 11,
         "owner": "search-analytics-design",
         "path": "src/foundation/capabilities/search-analytics-design/references/checklist.md",
         "reference_type": null,
-        "token_count": 297
+        "token_count": 310
       },
       {
         "advisory_kind": "evidence-pattern",
@@ -268780,8 +268848,8 @@
               "downgrade_reason": "scoped_only_restriction",
               "layer": "foundation",
               "lines": {
-                "end": 10,
-                "start": 10
+                "end": 12,
+                "start": 12
               },
               "owner": "relational-database",
               "path": "src/foundation/capabilities/relational-database/references/checklist.md",
@@ -279829,8 +279897,8 @@
               "downgrade_reason": "same_sentence_conditional_language",
               "layer": "foundation",
               "lines": {
-                "end": 37,
-                "start": 37
+                "end": 39,
+                "start": 39
               },
               "owner": "search-analytics-design",
               "path": "src/foundation/capabilities/search-analytics-design/references/benchmarks-and-patterns.md",
@@ -303812,9 +303880,9 @@
       "effective_required_output": 663,
       "exactly_one_h1": 663,
       "existing_indexed_references": 663,
-      "indexed_lines": 18076,
+      "indexed_lines": 18091,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 308361,
+      "indexed_tokens": 308461,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -307063,7 +307131,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "8e10f0744b321ab1557b931701a9e4205bec31c4d49a293ee8d0ff45607cfaaa",
+        "content_fingerprint": "d9519ced96c05b3ae64a1b82dc583d143e33b65e72cd66b2b4619ef0f5b0294b",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -307078,7 +307146,7 @@
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
         "line_count": 56,
-        "max_prose_line_words": 26,
+        "max_prose_line_words": 27,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
@@ -307087,9 +307155,9 @@
         "over_content_target_words": false,
         "owner": "dto-schema-design",
         "path": "src/foundation/capabilities/dto-schema-design/SKILL.md",
-        "token_count": 568,
+        "token_count": 554,
         "tutorial_explanatory_density": 0.042,
-        "word_count": 386
+        "word_count": 393
       },
       {
         "content_fingerprint": "8e61f8cbe7b2d13255311bec5ae8f8fd452a187b232da35da5f6ec10f1fab3d1",
@@ -308075,7 +308143,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "9838762b42ab7b5038827264da17a4b79f4b2a549a708b0e22f30c5d989752ff",
+        "content_fingerprint": "dd42da3336648f428dfa17aaa83192823cf87340f4c31bb4748aedf5436b2951",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -308515,7 +308583,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "2d66a6ed4f0bb42316f054edc20ea8bc0e1f9b4719546a9af41648a9bcdacb05",
+        "content_fingerprint": "41f9f0a821777feeadcc88d46de7f20a4b450100e6f4043f149a94b0beedcaf0",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -310363,7 +310431,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "bc333d0dbefb856e9a4354d6db854bd390beebbcfe32c13db23cc2c720c63a99",
+        "content_fingerprint": "a666657f39830d9bea0ef23c06af2659758902fc38fbacd62653aaaf040d034d",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -310373,12 +310441,12 @@
         "document_part": "body",
         "high_value_rule_count": 8,
         "high_value_rule_decision_count": 8,
-        "high_value_rule_sentence_max": 1,
+        "high_value_rule_sentence_max": 2,
         "high_value_rules_over_sentence_limit": 0,
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
-        "line_count": 56,
-        "max_prose_line_words": 46,
+        "line_count": 58,
+        "max_prose_line_words": 43,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
@@ -310387,9 +310455,9 @@
         "over_content_target_words": false,
         "owner": "search-analytics-design",
         "path": "src/foundation/capabilities/search-analytics-design/SKILL.md",
-        "token_count": 619,
+        "token_count": 593,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 398
+        "word_count": 390
       },
       {
         "content_fingerprint": "4df072d850144e53a8f76173de1f26209468b72559f6311400053167b0c24d95",
@@ -317863,7 +317931,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "c7a50df852bb9151762742a8a8b012440b79bc8a71ec95a3cb2be2801d6ed0df"
+      "value": "039b153ef687ed883e0cfe373d31dc9a0316f6d7bd136d4b36fc7d7cf1a2aed0"
     },
     "summary": {
       "agent_facing_root_documents": 414,
@@ -324389,10 +324457,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 2,
-      "token_count": 568,
+      "token_count": 554,
       "tutorial_explanatory_density": 0.036,
       "used_by_count": 1,
-      "word_count": 386
+      "word_count": 393
     },
     {
       "actionability_applicable": false,
@@ -326070,7 +326138,7 @@
       "largest_section_title": "Registry Trigger",
       "largest_table_rows": 4,
       "line_count": 56,
-      "max_prose_line_words": 42,
+      "max_prose_line_words": 48,
       "name": "java-jvm-professional-usage",
       "optimality_section_length": 0,
       "output_contract_length": 4,
@@ -326817,7 +326885,7 @@
       "largest_section_title": "Registry Trigger",
       "largest_table_rows": 4,
       "line_count": 43,
-      "max_prose_line_words": 32,
+      "max_prose_line_words": 38,
       "name": "logging-error-handling",
       "optimality_section_length": 0,
       "output_contract_length": 5,
@@ -329913,21 +329981,21 @@
       "findings": [],
       "front_loaded_action_score": 36,
       "generic_control_phrase_count": 0,
-      "governed_line_count": 48,
+      "governed_line_count": 50,
       "has_shared_optimality": false,
       "heading_count": 8,
       "high_confidence_control_scaffold": false,
       "high_value_rule_count": 8,
       "high_value_rule_decision_count": 8,
-      "high_value_rule_sentence_max": 1,
+      "high_value_rule_sentence_max": 2,
       "high_value_rules_over_sentence_limit": 0,
       "high_value_rules_without_decision_semantics": 0,
       "kind": "foundation-capability",
       "largest_section_lines": 12,
       "largest_section_title": "Registry Trigger",
       "largest_table_rows": 5,
-      "line_count": 56,
-      "max_prose_line_words": 46,
+      "line_count": 58,
+      "max_prose_line_words": 43,
       "name": "search-analytics-design",
       "optimality_section_length": 0,
       "output_contract_length": 4,
@@ -329954,10 +330022,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 619,
+      "token_count": 593,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 3,
-      "word_count": 398
+      "word_count": 390
     },
     {
       "actionability_applicable": false,

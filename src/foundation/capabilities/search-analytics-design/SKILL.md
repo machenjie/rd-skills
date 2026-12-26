@@ -19,7 +19,7 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use for search relev
 
 ## Skill Role
 
-Define search and analytical authority, ingestion, visibility, freshness, rebuild, relevance, and metric semantics. Leave source meaning, transport, cutover/deployment execution, and consumer inventory to their owning skills. For model-backed retrieval, `ai-product-extension` owns model/embedding selection, evaluation, and lifecycle acceptance; search owns corpus, retrieval, permissions, freshness, and fallback integration.
+Define search and analytical authority, ingestion, visibility, freshness, rebuild, relevance, and metric semantics. Leave source meaning, transport and consumer inventory to their owners. For model-backed retrieval, `ai-product-extension` owns model/embedding selection, evaluation, and lifecycle acceptance. Search owns corpus, retrieval, permissions, freshness, and fallback integration.
 
 ## High-Value Rules
 
@@ -30,7 +30,7 @@ Define search and analytical authority, ingestion, visibility, freshness, rebuil
 - Derive lag limits, stale handling, recovery ownership, and forbidden stale actions from separately measured source-change, ingestion, and query-visible timestamps plus decision consequence.
 - Define corpus, retrieval, permissions, freshness, fallback integration, analyzers, mappings, and non-model ranking as search-owned; model/embedding selection, evaluation, and lifecycle acceptance as `ai-product-extension`-owned.
 - Define analytical grain, identity, dedupe, timezone, correction, reconciliation, and decision ownership before pipelines.
-- Route actual data/index/model cutover and deployment execution for search-defined rebuild, compatibility, validation, fallback, and cleanup requirements to `data-migration-design` and `delivery-release-gate`, including AI-accepted model-backed retrieval.
+- Give `data-migration-design` the rebuild, compatibility, validation, fallback and cleanup requirements for cutover planning. Route release readiness to `delivery-release-gate`.
 
 ## Anti-Patterns
 
@@ -42,7 +42,9 @@ Define search and analytical authority, ingestion, visibility, freshness, rebuil
 
 Stop when authority, permission ownership, freshness consequence, rebuild source, analytical grain, or current reconciliation evidence is missing.
 
-For model-backed retrieval, stop and route to `ai-product-extension` when model/embedding selection, evaluation, or lifecycle acceptance is missing. For any search or analytics change, route unresolved cutover or deployment execution to `data-migration-design` and `delivery-release-gate`.
+For model-backed retrieval, stop and route to `ai-product-extension` when model/embedding selection, evaluation, or lifecycle acceptance is missing.
+
+Require a named, separately authorized operator before production backfill, cutover or deployment of data, indexes or models.
 
 Static inspection does not prove deployed permissions, live freshness, production relevance, metric trust, or cutover duration.
 

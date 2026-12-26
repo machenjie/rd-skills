@@ -25,7 +25,7 @@ Design versioned transfer contracts decoupling API, event, form, SDK, and integr
 - Validate request DTOs via an allowlisted decoder or explicit mapper before domain logic runs. Protocol and compatibility policy govern unknown fields.
 - **Keep null, absent, empty, and defaulted distinct.** Specify for each optional or nullable field whether `null`, missing, empty, or default means clear, no-op, unknown, or zero-content.
 - Mandate protocol-required fields (including audit or routing fields) even when business logic could omit them. Define absence, default, and compatibility behavior for optional fields.
-- **Follow serialization format conventions.** Use `camelCase` for JSON/GraphQL, `snake_case` for Protobuf, and `PascalCase` where XML/SOAP expects it; justify mixed conventions.
+- Follow the protocol and preserve published wire names, field identifiers and accepted input aliases. Apply local casing conventions to new names where the contract leaves a choice.
 - Choose field representations by meaning and consumer use:
   | Field | Representation and validation |
   | --- | --- |

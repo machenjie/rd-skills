@@ -19,4 +19,6 @@ These patterns compare workload, identity, traffic, capacity, and rollout decisi
 - Choose supported resources and controls from the current cluster API, controller behavior, platform policy, and workload consequence. Avoid vendor or standards catalogs in task context.
 - Separate rendered intent from admission, defaulting, controller reconciliation, load balancer, DNS/edge, and runtime state.
 - Select disruption, placement, isolation, scaling, and exposure mechanisms when the affected workload risk triggers them, with an explicit proof limit for live cluster behavior.
-- Route image contents to `containerization`, pipeline mutation to `ci-cd`, data change execution to `data-migration-design`, and final release authority to `delivery-release-gate`.
+- Route image contents to `containerization`, pipeline mutation to `ci-cd` and release readiness to `delivery-release-gate`.
+- Route migration planning to `data-migration-design`.
+- Identify the separately authorized operator for production data changes.
