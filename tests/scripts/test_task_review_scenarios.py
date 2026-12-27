@@ -52,12 +52,13 @@ class TaskReviewScenarios(unittest.TestCase):
     def test_main_diagnosis_expands_by_observation_and_reuses_transaction_guidance(self):
         patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
         checklist = "references/layer3/failure-diagnosis/references/checklist.md"
+        comparison = "references/layer3/transaction-consistency/references/benchmarks-and-patterns.md"
         scope = [
             obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", MODE, FAILURE,
                         FRESHNESS, patterns, excluded=(SELECTOR, SHARD, COMPLETE, checklist)),
             obligations(ANALYSIS, *mechanism(OVERLAP)),
-            obligations(ANALYSIS, *mechanism(ATOMICITY)),
-            obligations(ANALYSIS, checklist, *mechanism(ATOMICITY), FAILURE, MODE),
+            obligations(ANALYSIS, comparison, *mechanism(ATOMICITY)),
+            obligations(ANALYSIS, FRESHNESS, *mechanism(ATOMICITY), FAILURE, MODE, excluded=(checklist,)),
         ]
         case, trace = fixture("01")
         self.assertEqual("main", case["entry"])
@@ -66,12 +67,16 @@ class TaskReviewScenarios(unittest.TestCase):
                  if step["point"] == 0 and step["action"] == "apply"]
         prefix = f"skills/{ANALYSIS}/"
         self.assertLess(first.index(prefix + patterns), first.index(prefix + FAILURE))
-        for path in mechanism(ATOMICITY):
+        second = [step["path"] for step in trace["steps"]
+                  if step["point"] == 2 and step["action"] == "apply"]
+        self.assertLess(second.index(prefix + comparison), second.index(prefix + mechanism(ATOMICITY)[0]))
+        for path in (*mechanism(ATOMICITY), FRESHNESS):
             self.assertEqual(["reuse", "apply"], [step["action"] for step in trace["steps"]
                              if step["point"] == 3 and step.get("path") == prefix + path])
-        # Approval for transaction analysis cannot authorize a new diagnosis reference.
-        trace["steps"] = [step for step in trace["steps"]
-                          if not (step["point"] == 3 and step["action"] == "approve")]
+        # Approval of the owner and proof map alone cannot authorize comparison.
+        approval = next(step for step in trace["steps"]
+                        if step["point"] == 2 and step["action"] == "approve")
+        approval["paths"].remove(prefix + comparison)
         self.assertIn("unapproved", check_trace(ROOT, case, trace, scope)[0])
 
     def test_direct_known_overlap_and_later_serial_rollback(self):
@@ -80,6 +85,8 @@ class TaskReviewScenarios(unittest.TestCase):
                   "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md")
         for case_id, scope in (
             ("02", [obligations(ANALYSIS, *common, COMPLETE, index(OVERLAP), *mechanism(OVERLAP),
+                                "references/evidence-patterns.md",
+                                "references/layer3/failure-diagnosis/references/checklist.md",
                                 excluded=(SELECTOR, SHARD, *mechanism(ATOMICITY)))]),
             ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE,)),
                     obligations(ANALYSIS, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
