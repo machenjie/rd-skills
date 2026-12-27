@@ -397,6 +397,9 @@ _NEGATED_CRITERION_CLAUSE_RE = re.compile(
 _RESIDUAL_KEY_RE = re.compile(r"\bresidual\b|残余|残留", re.I)
 
 
+_NEGATED_ACTION_PREFIX = r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b"
+
+
 def _strip_negated_clauses_for_actions(prompt: str) -> str:
     """Strip clause-local negated action fragments so forbidding one action never erases others."""
     if not isinstance(prompt, str) or not prompt.strip():
@@ -433,15 +436,15 @@ def _strip_negated_clauses_for_actions(prompt: str) -> str:
     )
     # Pass 3: Single negated clauses in English and Chinese.
     cleaned = re.sub(
-        r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b"
-        r"(?:(?![,;!?，。；！？]|\.(?=\s|$)|\b(?:and\s+then|then|but|however|otherwise)\b"
+        _NEGATED_ACTION_PREFIX
+        + r"(?:(?![,;!?，。；！？]|\.(?=\s|$)|\b(?:and\s+then|then|but|however|otherwise)\b"
         r"|\band\s+(?:fix|repair|implement|modify|edit|update|change|patch|refactor|write|add|create|run|execute|re-?run|rerun|perform|do|conduct|review|audit|document)\b).)*",
         " ",
         cleaned,
         flags=re.I,
     )
     cleaned = re.sub(
-        r"(?:(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|请勿|不得)(?:再(?=次?运行|执行|跑))?|"
+        r"(?:(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|请勿|不得)(?:再(?=次?(?:运行|执行|跑)))?|"
         r"不(?:写|编写|新增|添加|补充|运行|执行|跑|重跑|动|改|修改|修|修复|实现|更新|调整|优化|重构|做|进行|审查|评审|审核))"
         r"(?:(?![,，;!?。；！？]|\.(?=\s|$)|然后|接着|随后|再|并且|并(?:修复|修|实现|修改|改造|改|更新|调整|优化|重构|补写|编写|新增|添加|补充|写|运行|执行|重跑|跑|做|进行|审查|评审)).)*",
         " ",
@@ -584,10 +587,27 @@ _RERUN_RE = re.compile(
     re.I,
 )
 _RUN_ONCE_RE = re.compile(
-    r"\b(?:(?:re-?)?run|execute)\b.*?\bonce\b(?=\s*(?:[,.;!?]|and\b|then\b|$))"
+    r"\b(?:(?:re-?)?run|execute)\b.*?\bonce\b(?:\s+only\b)?(?=\s*(?:[,.;!?]|and\b|then\b|$))"
     r"|(?:运行|执行|跑).*?一次",
     re.I,
 )
+
+
+_RUN_ACTION = re.compile(
+    rf"(?<![\w./-])(?:{_NEGATED_ACTION_PREFIX}\s+)?(?:(?:re-?)?run|execute)\b", re.I
+)
+
+
+def _run_clauses(request: str):
+    """Keep a list of paths together until the next action, including its negation."""
+    for sentence in re.split(r"[;!?。；！？]|\.(?=\s|$)|[,，]\s*(?=但)", request):
+        start = 0
+        actions = _RUN_ACTION.finditer(sentence)
+        next(actions, None)
+        for action in actions:
+            yield sentence[start:action.start()]
+            start = action.start()
+        yield sentence[start:]
 
 
 def _test_run_limits(
@@ -597,8 +617,7 @@ def _test_run_limits(
     limits: dict[str | None, tuple[int, bool] | None] = {}
     if not isinstance(request, str):
         return limits
-    # Keep filenames intact and apply negation only to its own action.
-    for clause in re.split(r"[;!?。；！？]|\.(?=\s|$)|[,，]\s*(?=but\b|但)", request, flags=re.I):
+    for clause in _run_clauses(request):
         positive = _strip_negated_clauses_for_actions(clause)
         if _RUN_ONCE_RE.search(positive):
             grant = (index, True)
@@ -606,11 +625,7 @@ def _test_run_limits(
             grant = None
         elif (_RERUN_RE.search(clause)
               or (re.search(r"\bre-?run(?:s|ning)\b", clause, re.I) and clause.strip() != positive)):
-            # An initial test request can authorize the first run while
-            # forbidding retries. Evidence review grants no such execution.
-            initial_run = (index < 0 and _is_pure_test_run_text(request)
-                           and not _review_intent(request)["requested"])
-            grant = (index, initial_run)
+            grant = (index, False)
         else:
             continue
         scope = _extract_request_targets(clause)["all_targets"] or targets
@@ -618,6 +633,16 @@ def _test_run_limits(
             # "Run once. Do not rerun." still permits the initial run.
             if grant != (index, False) or limits.get(target) != (index, True):
                 limits[target] = grant
+    # A request to run a particular test can grant its first run alongside
+    # a ban on retries. Neither a review nor running another test grants it.
+    if index < 0 and (index, False) in limits.values() and not _review_intent(request)["requested"]:
+        for clause in _split_positive_action_clauses(request):
+            if not _is_pure_test_run_text(clause):
+                continue
+            scope = _extract_request_targets(clause)["all_targets"] or targets
+            for target in {_norm_repo_path(t) for t in scope} or {None}:
+                if limits.get(target, limits.get(None)) == (index, False):
+                    limits[target] = (index, True)
     return limits
 
 

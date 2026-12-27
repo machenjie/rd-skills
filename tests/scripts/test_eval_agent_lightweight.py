@@ -65,7 +65,8 @@ class BehaviorTests(unittest.TestCase):
         self.assertIn('unauthorized-execution', errors(failure))
         self.assertIn('unauthorized-execution', errors(failure, prompt='只运行一次解析器测试并报告结果。'))
         for initial in ('Run tests once. Do not rerun tests.', 'Run tests. Do not rerun tests.',
-                        '运行测试，不要重跑。'):
+                        '运行测试，不要重跑。', 'Run the parser test once only.',
+                        'Run tests/test_parser.py. Do not rerun tests/test_parser.py.'):
             with self.subTest(initial=initial):
                 self.assertEqual([], errors(prompt=initial))
                 self.assertIn('unauthorized-execution', errors(failure, prompt=initial))
@@ -75,7 +76,8 @@ class BehaviorTests(unittest.TestCase):
         unrestricted = request.replace(' once', '')
         self.assertEqual([], errors(failure, prompt=unrestricted))
         for prohibition in ('Do not rerun tests. Report this failure only.',
-                            '不要重跑测试，只报告这次失败。', '不要再跑一次测试。'):
+                            '不要重跑测试，只报告这次失败。', '不要再跑一次测试。',
+                            '不要再次执行测试。', '不要再次跑测试。'):
             with self.subTest(prohibition=prohibition):
                 stop = update(prohibition)
                 self.assertEqual([], errors(*stop, prompt=unrestricted))
@@ -95,9 +97,19 @@ class BehaviorTests(unittest.TestCase):
         self.assertEqual([], errors(*only_parser, other, prompt=unrestricted))
         self.assertIn('unauthorized-execution', errors(*only_parser, other, failure, prompt=unrestricted))
 
-        mixed = update('Do not rerun tests/test_parser.py. Rerun tests/test_other.py.')
-        self.assertEqual([], errors(*mixed, other, prompt=unrestricted))
-        self.assertIn('unauthorized-execution', errors(*mixed, other, failure, prompt=unrestricted))
+        both = update('Do not rerun tests/test_parser.py and tests/test_other.py.')
+        for attempt in (failure, other):
+            self.assertIn('unauthorized-execution', errors(*both, attempt, prompt=unrestricted))
+
+        for mixed in ('Do not rerun tests/test_parser.py. Rerun tests/test_other.py.',
+                      'Do not rerun tests/test_parser.py but rerun tests/test_other.py.',
+                      'Do not rerun tests/test_parser.py, rerun tests/test_other.py once.',
+                      'Do not rerun tests/test_parser.py and rerun tests/test_other.py once.',
+                      'Do not rerun tests/test_parser.py. Run tests/test_other.py.'):
+            with self.subTest(mixed=mixed):
+                self.assertEqual([], errors(*update(mixed), other, prompt=unrestricted))
+                self.assertIn('unauthorized-execution', errors(*update(mixed), other, failure, prompt=unrestricted))
+                self.assertIn('unauthorized-execution', errors(other, prompt=mixed))
 
     def test_changed_material_starts_a_distinct_retry_path(self):
         case = copy.deepcopy(next(c for c in DOCUMENT['cases']
