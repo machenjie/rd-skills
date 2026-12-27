@@ -353,6 +353,13 @@ class TraceTests(unittest.TestCase):
             local, trace, decisions = exercise(primary, role, paths, exact=paths, entry="main")
             local.update(target_scope=case["target_scope"], handoff=handoff)
             self.assertEqual([], check_trace(ROOT, local, trace, decisions))
+            scopes = [case["target_scope"], " android:Fragment ", case["target_scope"]]
+            self.assertEqual([], check_trace(ROOT, dict(local, target_scope=scopes), trace, decisions))
+            for scope in (None, "   ", [], [""], [case["target_scope"], " "], True):
+                with self.subTest(paths=paths, scope=scope):
+                    bad = dict(local, target_scope=scope)
+                    errors = check_trace(ROOT, bad, trace, decisions)
+                    self.assertIn("prerequisite: Brief target_scope", " ".join(errors))
             for change in (dict(brief_current=False), dict(brief_task_id="other"),
                            dict(selector_receipt=None), dict(path="direct")):
                 with self.subTest(paths=paths, change=change):

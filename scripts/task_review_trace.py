@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from expert_panel_review import _canonical_artifact_path, _sha256
+from expert_panel_review import _canonical_artifact_path, _sha256, _string_list
 from fixture_capsule_contract import classify_recipient_read_path
 from validation_utils import (
     CORE_CONTRACTS,
@@ -136,6 +136,7 @@ def _handoff_context(root, case, primary, role, authority):
     else:
         path, = [p for p, profiles in contract["path_start_profiles"].items() if role in profiles]
         selection_owner = contract["main_execution_producer"]
+    target_scope = case.get("target_scope")
     replayed = False
     if selection_owner == "engineering-brief":
         # The assignment can cover more owners than the recipient has read so
@@ -156,17 +157,21 @@ def _handoff_context(root, case, primary, role, authority):
         # The staged planner checks carriers only on sequenced pages. An
         # exact grant based on a Brief needs valid authority even without one.
         if (not replayed or handoff.get("brief_current") is not True
-                or handoff.get("brief_task_id") != case["id"] or not case.get("target_scope")
+                or handoff.get("brief_task_id") != case["id"]
                 or (role == "review-agent" and handoff.get("review_fresh") is not True)
                 or handoff.get("available_carrier_fields") != authority["carrier_fields"][role][selection_owner]):
             raise ValueError("prerequisite: invalid Brief assignment")
+        _string_list(
+            [target_scope] if isinstance(target_scope, str) else target_scope,
+            label="prerequisite: Brief target_scope entries", allow_empty=False,
+        )
     return dict(
         path=path, profile=role, selection_owner=selection_owner,
         available_carrier_fields=handoff.get("available_carrier_fields"),
         receipt_replayed=replayed, brief_current=handoff.get("brief_current") is True,
         review_fresh=handoff.get("review_fresh") is True,
         task_id=case["id"], brief_task_id=handoff.get("brief_task_id"),
-        target_scope=case.get("target_scope"),
+        target_scope=target_scope,
     )
 
 
