@@ -618,7 +618,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "7b664bcc20717369ddefc58675dd9a01e1bed6c1d4579c826ffce5300b0e214a",
+        "content_fingerprint": "7d41dd5b3b20c9ca21b3eb6287c8ed9af04f9f434cc1f237ca16a26d6e9034ae",
         "document_context": {
           "line_count": 24,
           "line_offset": 0,
@@ -657,7 +657,7 @@
             },
             {
               "line": 9,
-              "text": "- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps. Keep host direct use distinct from the contract `direct` path. Switch this Skill's linked roles by goal. Update selection locally on new facts."
+              "text": "- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps. Host direct use differs from contract `direct`. Switch linked roles by goal. Update locally on new facts."
             },
             {
               "line": 10,
@@ -669,7 +669,7 @@
             },
             {
               "line": 12,
-              "text": "- For unresolved References, judge owners separately (omitted/null=unresolved), reuse valid indexes, and read Primary and selected Layer 3 owner indexes if missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (zero, one, or multiple pages). Read needed record.path verbatim after validating a safe relative path under its Professional root; pause dependent work on missing assets, without splicing installs."
+              "text": "- For unresolved References (omitted/null/partial), reuse valid indexes and read Primary and selected Layer 3 owner indexes if missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility per owner (zero or more pages). Read needed record.path verbatim after validating a safe relative path under its Professional root. On gaps pause dependent work without splicing installs."
             },
             {
               "line": 13,
@@ -677,7 +677,7 @@
             },
             {
               "line": 14,
-              "text": "- Never copy/union Task Layer 3 or References. Independent selection chooses Primary and both layers by review target and risk."
+              "text": "- Never copy/union Task Layer 3 or References. Independent selection chooses Primary and both layers by review target and risk. If unclear, check exercised behavior in permitted source before selection. Runner names cannot establish test level."
             },
             {
               "line": 15,
@@ -720,8 +720,8 @@
               "text": "- Remain read-only: no edit, repair, dispatch, or external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and residual risks."
             }
           ],
-          "sha256": "7b664bcc20717369ddefc58675dd9a01e1bed6c1d4579c826ffce5300b0e214a",
-          "text": "# Review a change independently\n\nReview question and exact change or artifact \u2014 {{objective}}\nScope, exclusions and host permissions \u2014 {{scope}}\nPrimary Skill, Layer 3 and Reference paths \u2014 {{skills}}\nCurrent evidence \u2014 {{evidence}}\nChecks and result \u2014 {{result}}\n\n- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps. Keep host direct use distinct from the contract `direct` path. Switch this Skill's linked roles by goal. Update selection locally on new facts.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails).\n- Bounded discovery may precede loading. Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. First verdict follows reading (redo after late reads; no ratification). Skip `layer3/index.md` and `integrity-manifest.json`. Exact Layer 3 and References (including []) skip their respective selections per owner (no old [] on new owners).\n- For unresolved References, judge owners separately (omitted/null=unresolved), reuse valid indexes, and read Primary and selected Layer 3 owner indexes if missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (zero, one, or multiple pages). Read needed record.path verbatim after validating a safe relative path under its Professional root; pause dependent work on missing assets, without splicing installs.\n- Follow Host precedence. Reuse supplied Instructions and resolve missing rules per task and new module. Reuse applicable project Skills and checks within role, goal and permissions. Use an independent Review assignment or derive review scope from the request while obeying active prohibitions; a self-check cannot provide independent review.\n- Never copy/union Task Layer 3 or References. Independent selection chooses Primary and both layers by review target and risk.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration; discovering a need never expands permissions.\n- Independently inspect actual current diff/changed files (or bounded snapshot/artifact and supporting source); summaries, paths, digests, or opaque refs never substitute for content.\n- Read/search current owner, tests, consumers, dependencies and reachable failure paths as needed.\n- State unreviewed scope and missing evidence; challenge inherited claims with current evidence and counterexamples.\n- Do not infer coverage from counts or inherited reasoning.\n- Assess changed behavior, acceptance, fresh post-edit validation (diff review), and semantic risks justifying review. Do not require a full professional-risk matrix, fixed finding metadata, or process levels.\n- Report findings with evidence, impact and action. For functional defects, explain the reachable failure mechanism. For binding engineering violations, cite rule and source even if tests pass. For proven redundancy, show equivalent coverage and preserved obligations. Keep style preferences optional and unknowns explicit.\n- Verify module ownership and build targets. Flag added or modified secondary-language logic in the module, excluding unchanged legacy code, declarations and independent modules. Check compatibility, defaults, fallback, retries, removed protections and weakened tests against current contracts.\n- Repair is task-agent work. Mid-review re-evaluation runs before the next affected action or conclusion on updates/evidence changing target, version, risk, or evidence, keeping valid materials. At resume, handoff, or closeout, check unresolved or invalidated items and lost material (final active requirements). Mode changes replace the mode body cleanly without mixing old rules (refresh handoff for diff/snapshot). Re-review/redesign needs new evidence or unresolved judgment; no repeat without new evidence.\n- Remain read-only: no edit, repair, dispatch, or external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and residual risks.\n"
+          "sha256": "7d41dd5b3b20c9ca21b3eb6287c8ed9af04f9f434cc1f237ca16a26d6e9034ae",
+          "text": "# Review a change independently\n\nReview question and exact change or artifact \u2014 {{objective}}\nScope, exclusions and host permissions \u2014 {{scope}}\nPrimary Skill, Layer 3 and Reference paths \u2014 {{skills}}\nCurrent evidence \u2014 {{evidence}}\nChecks and result \u2014 {{result}}\n\n- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps. Host direct use differs from contract `direct`. Switch linked roles by goal. Update locally on new facts.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if live notify fails).\n- Bounded discovery may precede loading. Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. First verdict follows reading (redo after late reads; no ratification). Skip `layer3/index.md` and `integrity-manifest.json`. Exact Layer 3 and References (including []) skip their respective selections per owner (no old [] on new owners).\n- For unresolved References (omitted/null/partial), reuse valid indexes and read Primary and selected Layer 3 owner indexes if missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility per owner (zero or more pages). Read needed record.path verbatim after validating a safe relative path under its Professional root. On gaps pause dependent work without splicing installs.\n- Follow Host precedence. Reuse supplied Instructions and resolve missing rules per task and new module. Reuse applicable project Skills and checks within role, goal and permissions. Use an independent Review assignment or derive review scope from the request while obeying active prohibitions; a self-check cannot provide independent review.\n- Never copy/union Task Layer 3 or References. Independent selection chooses Primary and both layers by review target and risk. If unclear, check exercised behavior in permitted source before selection. Runner names cannot establish test level.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration; discovering a need never expands permissions.\n- Independently inspect actual current diff/changed files (or bounded snapshot/artifact and supporting source); summaries, paths, digests, or opaque refs never substitute for content.\n- Read/search current owner, tests, consumers, dependencies and reachable failure paths as needed.\n- State unreviewed scope and missing evidence; challenge inherited claims with current evidence and counterexamples.\n- Do not infer coverage from counts or inherited reasoning.\n- Assess changed behavior, acceptance, fresh post-edit validation (diff review), and semantic risks justifying review. Do not require a full professional-risk matrix, fixed finding metadata, or process levels.\n- Report findings with evidence, impact and action. For functional defects, explain the reachable failure mechanism. For binding engineering violations, cite rule and source even if tests pass. For proven redundancy, show equivalent coverage and preserved obligations. Keep style preferences optional and unknowns explicit.\n- Verify module ownership and build targets. Flag added or modified secondary-language logic in the module, excluding unchanged legacy code, declarations and independent modules. Check compatibility, defaults, fallback, retries, removed protections and weakened tests against current contracts.\n- Repair is task-agent work. Mid-review re-evaluation runs before the next affected action or conclusion on updates/evidence changing target, version, risk, or evidence, keeping valid materials. At resume, handoff, or closeout, check unresolved or invalidated items and lost material (final active requirements). Mode changes replace the mode body cleanly without mixing old rules (refresh handoff for diff/snapshot). Re-review/redesign needs new evidence or unresolved judgment; no repeat without new evidence.\n- Remain read-only: no edit, repair, dispatch, or external-source-read. Read-only checks are allowed within Host boundaries. Return findings, reviewed/unreviewed scope, validation limits, and residual risks.\n"
         },
         "document_id": "src/control-prompts/review-agent.md#control-prompt",
         "document_part": "control-prompt",
@@ -156771,7 +156771,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "5e0cfaee3ea5334010132066171cec7ef4112dddb50918958fe423eba8e9930d"
+      "value": "e1b4f0c0b6e9a299437cc18a4056b7c031e212f9a0685023673b2cc520afc79b"
     },
     "summary": {
       "advisory_documents": 210,
@@ -304063,15 +304063,15 @@
         "word_count": 1163
       },
       {
-        "content_fingerprint": "7b664bcc20717369ddefc58675dd9a01e1bed6c1d4579c826ffce5300b0e214a",
+        "content_fingerprint": "7d41dd5b3b20c9ca21b3eb6287c8ed9af04f9f434cc1f237ca16a26d6e9034ae",
         "document_id": "src/control-prompts/review-agent.md#control-prompt",
         "document_part": "control-prompt",
         "layer": "control-prompt",
         "line_count": 24,
         "owner": "review-agent",
         "path": "src/control-prompts/review-agent.md",
-        "token_count": 823,
-        "word_count": 594
+        "token_count": 825,
+        "word_count": 601
       },
       {
         "content_fingerprint": "72ed977515f34761d0739fe6e9e998223f24408e0a4606dcd036db60472466b2",
@@ -317875,7 +317875,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "14a113f7a0320f03f23c34531bbf28742c19a306893114020f369a1a9a54fcb0"
+      "value": "af89c384f075f726ce8e52e3adb9be9dd291a0a6dee4f19e4d14252b80592ee7"
     },
     "summary": {
       "agent_facing_root_documents": 414,
@@ -318009,10 +318009,10 @@
     ],
     "detector_fingerprint": {
       "algorithm": "sha256",
-      "value": "60962dab5772422ae3531ae0692d7ec3f93fb05bafc774089e8a3cc7a398c05e"
+      "value": "046fc4b0e9fc05454ca97e40b4e47780c33de7192ae0e0f052310c16ee640904"
     },
     "detector_source_manifest": {
-      "aggregate_source_digest": "60962dab5772422ae3531ae0692d7ec3f93fb05bafc774089e8a3cc7a398c05e",
+      "aggregate_source_digest": "046fc4b0e9fc05454ca97e40b4e47780c33de7192ae0e0f052310c16ee640904",
       "contract_fields": {
         "finding_fields": [
           "family",
@@ -318076,7 +318076,7 @@
         },
         {
           "path": "scripts/validation_utils.py",
-          "sha256": "6353878b4944050318b5de56a8fe77a60c250f0ef75e2adbb227c957aa62ef29"
+          "sha256": "3f47cc81253d8608a59b6a857f36d64ba200669263eb525b80fe46a0f2252b7a"
         },
         {
           "path": "scripts/routing_scenarios.py",

@@ -307,6 +307,9 @@ class RolePromptTests(unittest.TestCase):
                 re.IGNORECASE,
             ),
         )
+        self.assertIn("unresolved References (omitted/null/partial)", review_text)
+        self.assertIn("If unclear, check exercised behavior in permitted source before selection.", review_text)
+        self.assertIn("Runner names cannot establish test level.", review_text)
         self.assertRegex(
             review_text,
             re.compile(
