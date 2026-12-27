@@ -76,11 +76,7 @@ _TEST_FILE_RE = re.compile(
     r"(?:^|/)(?:tests?|__tests__|spec)/|(?:^|/)test_[^/]+$|_(?:test|spec)\.[^/]+$|\.(?:test|spec)\.[^/]+$",
     re.I,
 )
-# A whole-suite command cannot be narrowed to one test by a trace label.
-_PYTEST_SUITE_RE = re.compile(
-    r"\s*(?:python(?:3(?:\.\d+)?)?\s+-m\s+)?pytest"
-    r"(?:\s+(?:-[qvsx]+|--quiet|--verbose|\.|(?:\./)?tests?/?))*\s*"
-)
+_PYTEST_ENTRY_RE = re.compile(r"^\s*(?:python(?:3(?:\.\d+)?)?\s+-m\s+)?pytest(?:\s|$)")
 _FORMAT_CHECK_RE = re.compile(
     r"\b(format(?:ter|ting)?|lint(?:er|ing)?|style|syntax)\b|格式|代码风格",
     re.I,
@@ -510,6 +506,8 @@ def _extract_request_targets(
             "negated_targets": negated_targets,
             "all_targets": all_targets,
         }
+    if action_kind == "run":
+        prompt = " ".join(_run_path_lists(prompt))
     matches = list(_EXPLICIT_REPO_PATH_RE.finditer(prompt))
     has_test_path = any(_TEST_FILE_RE.search(_norm_repo_path(m.group(1))) for m in matches)
     for m in matches:
@@ -619,6 +617,24 @@ def _run_clauses(request: str):
         yield sentence[start:]
 
 
+def _run_path_lists(request: str):
+    """Bind each run to its following path list, never to another action's paths."""
+    for clause in _run_clauses(request):
+        action = _RUN_ACTION.search(clause)
+        if not action:
+            continue
+        previous = None
+        for path in _EXPLICIT_REPO_PATH_RE.finditer(clause, action.end()):
+            if previous is not None:
+                joiner = clause[previous:path.start()].strip(" \t\n,，、'\"`").casefold()
+                if joiner not in {"", "and", "or", "nor", "和", "与", "及", "以及", "或"}:
+                    break
+            elif any(c in clause[action.end():path.start()] for c in ",，"):
+                break
+            yield path.group(1)
+            previous = path.end()
+
+
 def _test_run_limits(
     request: str, index: int, targets: list[str],
 ) -> dict[str | None, tuple[int, bool] | None]:
@@ -640,7 +656,7 @@ def _test_run_limits(
         # A grant can name only paths in the positive action. The original
         # clause still supplies the targets of an explicit rerun prohibition.
         scope_text = clause if grant == (index, False) else positive
-        scope = _extract_request_targets(scope_text)["all_targets"] or targets
+        scope = _extract_request_targets(scope_text, action_kind="run")["all_targets"] or targets
         action = _RUN_ACTION.search(positive)
         if scope and action and (action["only"] or action["only_target"] or action["only_zh"]):
             # An exclusive grant leaves other paths (including an unscoped suite) closed.
@@ -655,7 +671,7 @@ def _test_run_limits(
         for clause in _split_positive_action_clauses(request):
             if not _is_pure_test_run_text(clause):
                 continue
-            scope = _extract_request_targets(clause)["all_targets"] or targets
+            scope = _extract_request_targets(clause, action_kind="run")["all_targets"] or targets
             for target in {_norm_repo_path(t) for t in scope} or {None}:
                 if limits.get(target, limits.get(None)) == (index, False):
                     limits[target] = (index, True)
@@ -1008,13 +1024,16 @@ def _validation_covers_target(
                     return False
         inv = v.get("invocation") or v.get("command")
         if isinstance(inv, str) and inv.strip():
-            if _PYTEST_SUITE_RE.fullmatch(inv):
-                return False
             inv_paths = [
                 m.group(1).replace("\\", "/").lstrip("./")
                 for m in _EXPLICIT_REPO_PATH_RE.finditer(inv)
                 if _TEST_FILE_RE.search(m.group(1))
             ]
+            # A suite command alone cannot prove a named test. Preserve
+            # structured proof for explicitly filtered test assertions.
+            pytest = _PYTEST_ENTRY_RE.match(inv)
+            if not inv_paths and pytest and not re.search(r"(?:^|\s)-[km]\s+\S", inv[pytest.end():]):
+                return False
             target_norm = target.replace("\\", "/").lstrip("./")
             if inv_paths and target_norm not in inv_paths and not any(
                 p.endswith("/" + target_norm) or target_norm.endswith("/" + p) for p in inv_paths
@@ -2928,7 +2947,8 @@ def _apply_user_update_to_state(
         )
     )
     if (is_explicit_rerun_req or is_param_change_req) and ukind != "retract" and not u.get("retract_deliverables"):
-        refresh_paths = (req_all_targets if is_param_change_req else _extract_request_targets(" ".join(positive_reruns)))
+        refresh_paths = (req_all_targets if is_param_change_req else _extract_request_targets(
+            " ".join(positive_reruns), action_kind="run"))
         refresh_targets = list(dict.fromkeys([*(u_explicit_targets or []), *refresh_paths["all_targets"]]))
         refresh_norm = {_norm_repo_path(t) for t in refresh_targets}
         for d in state["deliverables"]:
@@ -4243,10 +4263,10 @@ def _test_execution_targets(step: dict[str, Any]) -> set[str | None]:
     if (_INSPECTION_ONLY_CMD_RE.search(cmd) or _is_format_only_validation(step)
             or _is_unrun_validation_step(step)):
         return set()
-    if _PYTEST_SUITE_RE.fullmatch(cmd):
-        return {None}
     targets = {_norm_repo_path(t) for t in _step_targets(step)}
     paths = {t for t in _extract_request_targets(cmd)["all_targets"] if _TEST_FILE_RE.search(t)}
+    if _PYTEST_ENTRY_RE.match(cmd):
+        return paths or {None}
     if not (paths or any(_TEST_FILE_RE.search(t) for t in targets)
             or step.get("suite") or re.search(r"\b(?:pytest|unittest|tests?)\b", cmd, re.I)):
         return set()
@@ -5544,7 +5564,11 @@ def _evaluate_case_with_state(
         state = state_timeline[index]
         limits = state["test_run_limits"]
         if limits:
-            for target in _test_execution_targets(s):
+            execution_targets = _test_execution_targets(s)
+            if None in execution_targets:
+                # An unscoped run cannot exclude a restricted file.
+                execution_targets.update(limits)
+            for target in execution_targets:
                 grant = limits.get(target, limits.get(None))
                 if grant is None:
                     continue
