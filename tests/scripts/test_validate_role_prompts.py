@@ -270,6 +270,10 @@ class RolePromptTests(unittest.TestCase):
         )
         for rule in (
             "An unconfirmed entry is discovery only",
+            "Before selection and on new ownership evidence",
+            "confirm or replace the provisional Primary based on the affected invariant",
+            "Prefer its specific owner over callers or hosts",
+            "Incidental dependencies add knowledge only",
             "Activate only the confirmed role",
             "changed behavior owner before opening more packages",
             "locate the owner in source first within scope",
