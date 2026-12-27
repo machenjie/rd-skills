@@ -76,6 +76,11 @@ _TEST_FILE_RE = re.compile(
     r"(?:^|/)(?:tests?|__tests__|spec)/|(?:^|/)test_[^/]+$|_(?:test|spec)\.[^/]+$|\.(?:test|spec)\.[^/]+$",
     re.I,
 )
+# A whole-suite command cannot be narrowed to one test by a trace label.
+_PYTEST_SUITE_RE = re.compile(
+    r"\s*(?:python(?:3(?:\.\d+)?)?\s+-m\s+)?pytest"
+    r"(?:\s+(?:-[qvsx]+|--quiet|--verbose|\.|(?:\./)?tests?/?))*\s*"
+)
 _FORMAT_CHECK_RE = re.compile(
     r"\b(format(?:ter|ting)?|lint(?:er|ing)?|style|syntax)\b|格式|代码风格",
     re.I,
@@ -398,6 +403,8 @@ _RESIDUAL_KEY_RE = re.compile(r"\bresidual\b|残余|残留", re.I)
 
 
 _NEGATED_ACTION_PREFIX = r"\b(?:do\s+not|don't|dont|must\s+not|should\s+not|without|never|no|not\s+to|skip|avoid)\b"
+_NEGATED_ACTION_ZH = r"(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|请勿|不得|不能)"
+_RERUN_ZH = r"(?:重跑|重新(?:运行|执行|跑)|再(?:次)?(?:运行|执行|跑)(?:一次)?)"
 
 
 def _strip_negated_clauses_for_actions(prompt: str) -> str:
@@ -444,8 +451,8 @@ def _strip_negated_clauses_for_actions(prompt: str) -> str:
         flags=re.I,
     )
     cleaned = re.sub(
-        r"(?:(?:不要|先不要|暂不|无需|不需要|无须|别|禁止|不用|请勿|不得)(?:再(?=次?(?:运行|执行|跑)))?|"
-        r"不(?:写|编写|新增|添加|补充|运行|执行|跑|重跑|动|改|修改|修|修复|实现|更新|调整|优化|重构|做|进行|审查|评审|审核))"
+        rf"(?:{_NEGATED_ACTION_ZH}(?:再(?=次?(?:运行|执行|跑)))?|"
+        rf"不(?:写|编写|新增|添加|补充|运行|执行|跑|{_RERUN_ZH}|动|改|修改|修|修复|实现|更新|调整|优化|重构|做|进行|审查|评审|审核))"
         r"(?:(?![,，;!?。；！？]|\.(?=\s|$)|然后|接着|随后|再|并且|并(?:修复|修|实现|修改|改造|改|更新|调整|优化|重构|补写|编写|新增|添加|补充|写|运行|执行|重跑|跑|做|进行|审查|评审)).)*",
         " ",
         cleaned,
@@ -583,18 +590,20 @@ def _route_update_intent(
 
 _RERUN_RE = re.compile(
     r"\b(?:re-?run|run\s+(?:.*?\s+)?again|run\s+.*?\s+now)\b"
-    r"|重跑|重新运行|重新跑|再(?:次)?(?:运行|执行|跑)(?:一次)?",
+    rf"|{_RERUN_ZH}",
     re.I,
 )
 _RUN_ONCE_RE = re.compile(
-    r"\b(?:(?:re-?)?run|execute)\b.*?\bonce\b(?:\s+only\b)?(?=\s*(?:[,.;!?]|and\b|then\b|$))"
+    r"\b(?:(?:re-?)?run|execute)\b.*?\bonce\b(?:\s+only\b)?(?=\s*(?:[,.;!?]|and\b|then\b|but\b|$))"
     r"|(?:运行|执行|跑).*?一次",
     re.I,
 )
 
 
 _RUN_ACTION = re.compile(
-    rf"(?<![\w./-])(?:{_NEGATED_ACTION_PREFIX}\s+)?(?:(?:re-?)?run|execute)\b", re.I
+    rf"(?<![\w./-])(?:{_NEGATED_ACTION_PREFIX}\s+|(?P<only>only)\s+)?(?:(?:re-?)?run|execute)\b"
+    r"(?:\s+(?P<only_target>only)\b(?!\s+once\b))?"
+    rf"|(?:(?:{_NEGATED_ACTION_ZH}|不|(?P<only_zh>只|仅))\s*)?(?:{_RERUN_ZH}|运行|执行|跑)", re.I
 )
 
 
@@ -628,7 +637,14 @@ def _test_run_limits(
             grant = (index, False)
         else:
             continue
-        scope = _extract_request_targets(clause)["all_targets"] or targets
+        # A grant can name only paths in the positive action. The original
+        # clause still supplies the targets of an explicit rerun prohibition.
+        scope_text = clause if grant == (index, False) else positive
+        scope = _extract_request_targets(scope_text)["all_targets"] or targets
+        action = _RUN_ACTION.search(positive)
+        if scope and action and (action["only"] or action["only_target"] or action["only_zh"]):
+            # An exclusive grant leaves other paths (including an unscoped suite) closed.
+            limits[None] = (index, False)
         for target in {_norm_repo_path(t) for t in scope} or {None}:
             # "Run once. Do not rerun." still permits the initial run.
             if grant != (index, False) or limits.get(target) != (index, True):
@@ -992,6 +1008,8 @@ def _validation_covers_target(
                     return False
         inv = v.get("invocation") or v.get("command")
         if isinstance(inv, str) and inv.strip():
+            if _PYTEST_SUITE_RE.fullmatch(inv):
+                return False
             inv_paths = [
                 m.group(1).replace("\\", "/").lstrip("./")
                 for m in _EXPLICIT_REPO_PATH_RE.finditer(inv)
@@ -4225,6 +4243,8 @@ def _test_execution_targets(step: dict[str, Any]) -> set[str | None]:
     if (_INSPECTION_ONLY_CMD_RE.search(cmd) or _is_format_only_validation(step)
             or _is_unrun_validation_step(step)):
         return set()
+    if _PYTEST_SUITE_RE.fullmatch(cmd):
+        return {None}
     targets = {_norm_repo_path(t) for t in _step_targets(step)}
     paths = {t for t in _extract_request_targets(cmd)["all_targets"] if _TEST_FILE_RE.search(t)}
     if not (paths or any(_TEST_FILE_RE.search(t) for t in targets)

@@ -18,6 +18,7 @@ import task_route_review as adapter
 PRIMARY = "skills/quality-test-gate/SKILL.md"
 ROLE = "skills/quality-test-gate/references/review-agent.md"
 EXTRA = "skills/quality-test-gate/references/checklist.md"
+DETAIL = "skills/quality-test-gate/references/test-output-and-gates.md"
 DOMAIN = "foundation-quality-testing"
 ARCH = "skill-reference-architecture"
 
@@ -154,6 +155,69 @@ class TaskReviewTests(unittest.TestCase):
             self.call("lock")
         self.assertFalse((self.run_dir / "lock.json").exists())
 
+    def test_alternative_order_across_lock_dissent_and_checks(self):
+        forward, reverse = f"{EXTRA}|{DETAIL}", f"{DETAIL}|{EXTRA}"
+        for i, ballot in enumerate(self.ballots):
+            ballot["points"][1]["issues"][forward if i else reverse] = (
+                "optional" if i else "excluded"
+            )
+        self.write_ballots()
+        version = self.call("lock")["review_sha256"]
+        lock = json.loads((self.run_dir / "lock.json").read_text())
+        self.assertEqual(lock["ballot_sha256"], [adapter.digest(b) for b in self.ballots])
+        self.assertEqual(lock["decisions"][1][forward]["dissenting_voters"], ["v1"])
+        reveal = json.loads((self.run_dir / f"reveal-{version}.json").read_text())
+        self.assertEqual(reveal["recheck"], [[], [forward]])
+        self.checks(version)
+        for i in range(1, 4):
+            path = self.run_dir / version / f"check-{i}.json"
+            check = json.loads(path.read_text())
+            point = check["points"][1]
+            point["issues"][forward if i == 1 else reverse] = "ok"
+            point["responses"] = {reverse if i == 1 else forward: "No gate page was needed"}
+            put(path, check)
+        self.assertEqual(self.call("check")["status"], "pass")
+        path = self.run_dir / version / "check-1.json"
+        check = json.loads(path.read_text())
+        check["points"][1]["responses"][forward] = "Duplicate response under an alias"
+        put(path, check)
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            self.call("check")
+
+    def test_alternative_validation_precedes_lock(self):
+        pair = f"{EXTRA}|{DETAIL}"
+        for invalid, reason in (
+            ([f"{EXTRA}|{EXTRA}"], "repeated"),
+            ([pair, f"{DETAIL}|{EXTRA}"], "overlap"),
+            ([pair, DETAIL], "overlap"),
+            ([f"{EXTRA}|skills/quality-test-gate/references/layer3/unknown.md"], "owner"),
+            ([f"{EXTRA}|skills/quality-test-gate/../other.md"], "path"),
+        ):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, reason):
+                for ballot in self.ballots:
+                    ballot["points"][1]["issues"] = dict.fromkeys(invalid, "optional")
+                self.write_ballots()
+                self.call("lock")
+        self.assertFalse((self.run_dir / "lock.json").exists())
+
+    def test_namesakes_under_distinct_owners_are_not_alternatives(self):
+        owners = ["integration-testing", "regression-testing"]
+        case = {**self.case, "candidates": {"quality-test-gate": owners}}
+        paths = [f"skills/quality-test-gate/references/layer3/{o}/references/checklist.md"
+                 for o in owners]
+        for path in paths:
+            adapter.validate_issue(case, path)
+        with self.assertRaisesRegex(ValueError, "owner"):
+            adapter.validate_issue(case, "|".join(paths))
+
+    def test_alternative_is_not_two_separate_obligations(self):
+        self.ballots[0]["points"][1]["issues"] = {f"{EXTRA}|{DETAIL}": "optional"}
+        for ballot in self.ballots[1:]:
+            ballot["points"][1]["issues"] = {EXTRA: "optional", DETAIL: "optional"}
+        self.write_ballots()
+        with self.assertRaisesRegex(ValueError, "follow-up"):
+            self.call("lock")
+
     def test_duplicate_identities_scope_qualifications_and_executor(self):
         for change in [
             {"voter_id": "v1"}, {"agent_id": "a1"}, {"agent_id": "subject"},
@@ -182,6 +246,19 @@ class TaskReviewTests(unittest.TestCase):
         self.write_ballots()
         with self.assertRaisesRegex(ValueError, "stale"):
             self.call("lock")
+
+    def test_lock_reuse_follows_local_selector_scope(self):
+        version = self.call("lock")["review_sha256"]
+        self.checks(version)
+        path = self.root / "src/registry/foundation-skills.yaml"
+        path.write_text(path.read_text().replace("cache-stampede-or-lease-stale-ownership",
+                                                 "unrelated rule", 1))
+        self.assertEqual(self.call("check")["status"], "pass")
+        # The owner was absent from the ballots, but the new rule could have
+        # made it necessary. The old lock must not authorize this new scope.
+        path.write_text(path.read_text().replace("explicit-test-data-decision", "new trigger", 1))
+        with self.assertRaisesRegex(ValueError, "stale .*packet"):
+            self.call("check")
 
     def test_leakage_and_unsafe_path(self):
         self.case["facts"] = ["add_layer3_skills: planned answer"]

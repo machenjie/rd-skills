@@ -8,6 +8,12 @@
     "In a separate serial replay with no overlapping request, the second write fails. After rollback a fresh connection sees the first write and no second write. Both writes were required to succeed or fail together."
   ],
   "roles": ["analysis-agent"],
+  "exact": [
+    "skills/engineering-change-analysis/references/diagnosis-only.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"
+  ],
   "candidates": {
     "engineering-change-analysis": ["failure-diagnosis", "concurrency-control", "transaction-consistency"]
   },

@@ -268,6 +268,21 @@ class RolePromptTests(unittest.TestCase):
                 re.IGNORECASE | re.DOTALL,
             ),
         )
+        for rule in (
+            "changed behavior owner before opening more packages",
+            "locate the owner in source first within scope",
+            "held role body across entries only when verified current and identical in this installation",
+            "notification grants no approval",
+            "reopen affected selections, including prior []",
+            "omitted, null or partial lists remain unresolved",
+            "entire matching `profiles` group",
+            "read the full selector if unsure",
+            "A named command does not settle selection",
+            "Check in-flight actions and late results",
+            "failure alone grants no authority for reruns, fixes or independent Review",
+        ):
+            with self.subTest(task_rule=rule):
+                self.assertIn(rule.casefold(), task_text.casefold())
         review_text = (validator.SOURCE / "review-agent.md").read_text(encoding="utf-8")
         self.assertRegex(
             review_text,

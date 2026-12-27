@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from task_review_scope import TRAJECTORIES, affected, binding, required_tags, unbound_changes
+from task_review_scope import TRAJECTORIES, affected, binding, plan, required_tags, unbound_changes
 
 
 ANALYSIS = "engineering-change-analysis"
@@ -113,6 +113,105 @@ class TaskReviewScopeTest(unittest.TestCase):
         extra.unlink()
         deleted = self.commit()
         self.assertEqual(unbound_changes(self.root, added, deleted, DIAGNOSIS), [relative])
+
+    def test_backend_source_and_delivery_need_their_own_scenario(self):
+        backend = dict(REVIEW, id="07", roles=["task-agent"], task="Fix the save.",
+                       candidates={"backend-change-builder": []})
+        gate = "backend-change-builder/references/backend-output-and-gates.md"
+        paths = [f"skills/{gate}", f"src/professional-skills/{gate}"]
+        index = "skills/backend-change-builder/references/runtime/reference-records/backend-change-builder.json"
+        for path in [*paths, index]:
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / path, self.root / path)
+        self.git("init", "-q")
+        base = self.commit()
+        for path in paths:
+            before = binding(self.root, backend)
+            with (self.root / path).open("a") as stream:
+                stream.write("New gate.")
+            head = self.commit()
+            self.assertEqual(plan(self.root, base, head, [DIAGNOSIS, REVIEW]),
+                             {"affected": {}, "uncovered": [path]})
+            self.assertEqual(plan(self.root, base, head, [DIAGNOSIS, REVIEW, backend]),
+                             {"affected": {"07": [path]}, "uncovered": []})
+            self.assertNotEqual(binding(self.root, backend), before)
+            base = head
+
+    def test_missed_owner_and_renamed_pages_block_reuse_only_in_their_group(self):
+        source = "src/foundation/capabilities/idempotency-retry-design/references/evidence-patterns.md"
+        delivery = f"skills/{ANALYSIS}/references/layer3/idempotency-retry-design/references/evidence-patterns.md"
+        for path in (source, delivery):
+            (self.root / path).parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / path, self.root / path)
+        self.git("init", "-q")
+        base = self.commit()
+        (self.root / source).write_text("New unanticipated obligation.")
+        renamed = delivery.replace("evidence-patterns", "new-page")
+        (self.root / delivery).rename(self.root / renamed)
+        head = self.commit()
+        paths = sorted([source, delivery, renamed])
+        self.assertEqual(plan(self.root, base, head, [DIRECT, REVIEW]),
+                         {"affected": {"02": paths}, "uncovered": paths})
+        self.assertEqual(unbound_changes(self.root, base, head, DIRECT), paths)
+        self.assertEqual(unbound_changes(self.root, base, head, REVIEW), [])
+
+    def test_local_selector_rule_and_unselected_candidate_do_not_invalidate_every_role(self):
+        self.git("init", "-q")
+        base = self.commit()
+        source = "src/registry/foundation-skills.yaml"
+        path = self.root / source
+        for trigger, relevant in [("cache-stampede-or-lease-stale-ownership", DIAGNOSIS),
+                                  ("explicit-test-data-decision", REVIEW)]:
+            cases = [DIAGNOSIS, REVIEW]
+            before = [binding(self.root, case) for case in cases]
+            path.write_text(path.read_text().replace(trigger, "changed trigger", 1))
+            head = self.commit()
+            self.assertEqual(affected(self.root, base, head, cases), {relevant["id"]: [source]})
+            self.assertEqual([old != binding(self.root, c) for old, c in zip(before, cases)],
+                             [c == relevant for c in cases])
+            base = head
+
+    def test_unlisted_owner_source_index_follows_reference_roles(self):
+        self.git("init", "-q")
+        base = self.commit()
+        source = "src/registry/foundation-skills.yaml"
+        path = self.root / source
+        cases = [DIRECT, REVIEW]
+        before = [binding(self.root, case) for case in cases]
+        path.write_text(path.read_text().replace("Duplicate safety unknown outcome isolation recovery",
+                                                 "Changed idempotency evidence", 1))
+        updated = self.commit()
+        self.assertEqual(affected(self.root, base, updated, cases), {"02": [source]})
+        self.assertNotEqual(binding(self.root, DIRECT), before[0])
+        self.assertEqual(binding(self.root, REVIEW), before[1])
+
+        # Android lifecycle evidence is for Task/Review only, despite the
+        # Android modifier itself being available to Analysis.
+        domain = "src/registry/domain-skills.yaml"
+        path = self.root / domain
+        current = binding(self.root, DIRECT)
+        path.write_text(path.read_text().replace("prior Android lifecycle task and state decision",
+                                                 "changed Android proof", 1))
+        self.assertEqual(affected(self.root, updated, self.commit(), cases), {})
+        self.assertEqual(binding(self.root, DIRECT), current)
+
+    def test_role_projection_is_local_and_integrity_only_binds_a_brief(self):
+        task = dict(REVIEW, id="06", roles=["task-agent"])
+        brief = dict(REVIEW, id="07", handoff={"selection_owner": "engineering-brief"})
+        role = "skills/quality-test-gate/references/task-agent.md"
+        manifest = "skills/quality-test-gate/references/runtime/integrity-manifest.json"
+        for path in (role, manifest):
+            shutil.copyfile(ROOT / path, self.root / path)
+        self.git("init", "-q")
+        base = self.commit()
+        for path in (role, manifest):
+            with (self.root / path).open("a") as stream:
+                stream.write("\n")
+        (self.root / "README.md").write_text("No task material.")
+        head = self.commit()
+        self.assertEqual(plan(self.root, base, head, [REVIEW, task, brief]),
+                         {"affected": {"06": [role], "07": [manifest]}, "uncovered": []})
+        self.assertEqual(unbound_changes(self.root, base, head, REVIEW), [])
 
     def test_source_role_handoff_missed_candidate_and_each_projection_are_material(self):
         before = binding(self.root, DIAGNOSIS)

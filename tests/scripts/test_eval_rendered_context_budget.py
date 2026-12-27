@@ -615,7 +615,16 @@ class RenderedContextBudgetTests(unittest.TestCase):
                     f"/{measurement['primary_skill']}/references/{measurement['role']}.md"
                 ))
                 self.assertIn("If assigned, inherit Primary, Layer 3 and Host paths without rerouting", profile_text)
-                self.assertIn("Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload.", profile_text)
+                reuse_rule = (
+                    "Reuse supplied content. A path, summary, receipt or another Agent's read"
+                    if measurement["role"] == "task-agent"
+                    else "Reuse supplied content; path, summary, receipt, or another Agent's read"
+                )
+                self.assertIn(
+                    reuse_rule + " does not prove local body availability. "
+                    "Load missing assets when relevant without catalog preload.",
+                    profile_text,
+                )
                 self.assertIn("including []", profile_text)
                 self.assertIn("When standalone, Main means this session", profile_text)
                 capsule = next(item for item in components if item["kind"] == "dispatch_capsule")

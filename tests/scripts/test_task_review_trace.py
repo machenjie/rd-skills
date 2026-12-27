@@ -1,6 +1,7 @@
 """Structural controls. These are constructed observations, never panel votes."""
 import copy
 import hashlib
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -9,13 +10,20 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from task_review_trace import check_trace, validate_issue
+from validation_utils import (
+    _live_route_selector_authority,
+    _load_handoff_registry_rows_and_authority,
+    layer3_selector_runtime_projection,
+    layer3_selector_runtime_selection_receipt,
+)
 
 
-def exercise(primary, role, *groups, entry="direct"):
+def exercise(primary, role, *groups, entry="direct", exact=()):
     """Make the observation explicit and independent of the checking rules."""
     paths = [[f"skills/{primary}/{name}" for name in group] for group in groups]
     paths[0][:0] = [f"skills/{primary}/SKILL.md", f"skills/{primary}/references/{role}.md"]
     case = dict(id="07", entry=entry, task="Inspect the supplied evidence.",
+                exact=[f"skills/{primary}/{path}" for path in exact],
                 roles=[role], facts=[f"fact {n}" for n in range(1, len(groups))],
                 candidates={primary: sorted({Path(p).stem for group in paths for p in group
                                             if Path(p).parent.name == "layer3"})})
@@ -48,7 +56,7 @@ PREFIX = f"skills/{PRIMARY}/"
 
 class TraceTests(unittest.TestCase):
     def test_entry_must_be_visible_before_role_and_after_context_loss(self):
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP, entry="main")
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP, entry="main", exact=START)
         steps = trace["steps"]
         reordered = dict(trace, steps=steps[3:12] + steps[:3] + steps[12:])
         self.assertIn("missing Primary", check_trace(ROOT, case, reordered, decisions)[0])
@@ -63,19 +71,20 @@ class TraceTests(unittest.TestCase):
         shard = "references/runtime/selectors/failure-diagnosis-analysis.json"
         index = "references/runtime/reference-records/concurrency-control.json"
         case, trace, decisions = exercise(PRIMARY, "analysis-agent", [
-            envelope, full, *START, OVERLAP[0], index, OVERLAP[1]])
+            envelope, full, *START, OVERLAP[0], index, OVERLAP[1]], exact=[START[0]])
         self.assertEqual([], check_trace(ROOT, case, trace, decisions))
         for page, reason in ((envelope, "late selector"), (full, "matching selector"),
                              (index, "late owner")):
             late = sorted(trace["steps"], key=lambda step: step["path"] == PREFIX + page)
             self.assertIn(reason, check_trace(ROOT, case, dict(trace, steps=late), decisions)[0])
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [envelope, shard, *START])
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [envelope, shard, *START], exact=[START[0]])
         self.assertEqual([], check_trace(ROOT, case, trace, decisions))
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [envelope, shard, *START, *OVERLAP])
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [envelope, shard, *START, *OVERLAP],
+                                          exact=[START[0]])
         self.assertIn("matching selector", check_trace(ROOT, case, trace, decisions)[0])
 
     def test_deferred_obligation_must_be_delivered_and_authorized(self):
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, [], entry="return")
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, [], entry="return", exact=START)
         missing = PREFIX + "references/nowhere.md"
         decisions[1][missing] = "required"
         trace["steps"].append(dict(point=1, action="return", paths=[missing],
@@ -84,7 +93,7 @@ class TraceTests(unittest.TestCase):
 
     def test_overlapping_and_serial_controls_and_same_named_pages(self):
         for facts in ([OVERLAP], [ROLLBACK], [OVERLAP, ROLLBACK]):
-            case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, *facts, entry="main")
+            case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, *facts, entry="main", exact=START)
             self.assertEqual([], check_trace(ROOT, case, trace, decisions))
         steps = trace["steps"]
         bad = copy.deepcopy(trace)
@@ -97,7 +106,7 @@ class TraceTests(unittest.TestCase):
         self.assertEqual([], check_trace(ROOT, case, trace, decisions))
 
     def test_notify_alone_and_return_only_never_grant_permission(self):
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP, entry="main")
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP, entry="main", exact=START)
         steps = trace["steps"]
         del steps[next(i for i, step in enumerate(steps) if step["action"] == "approve")]
         self.assertIn("unapproved", check_trace(ROOT, case, trace, decisions)[0])
@@ -117,7 +126,7 @@ class TraceTests(unittest.TestCase):
     def test_open_authorized_choices_do_not_override_exact_exclusions(self):
         case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, [
             "references/runtime/selectors/complete.json", OVERLAP[0],
-            "references/runtime/reference-records/concurrency-control.json", OVERLAP[1]])
+            "references/runtime/reference-records/concurrency-control.json", OVERLAP[1]], exact=START)
         case.update(entry="main", open=list(decisions[1]))
         self.assertEqual([], check_trace(ROOT, case, trace, decisions))
         decisions[0][PREFIX + OVERLAP[0]] = "excluded"
@@ -126,22 +135,40 @@ class TraceTests(unittest.TestCase):
     def test_assigned_open_choices_require_timely_discovery_by_owner(self):
         selector = "references/runtime/selectors/complete.json"
         index = "references/runtime/reference-records/concurrency-control.json"
-        for entry in ("main", "return"):
+        for entry in ("direct", "main", "return"):
             for group, error in (
+                (OVERLAP, "missing selector"),
                 ([*OVERLAP, index], "missing selector"),
                 ([OVERLAP[0], selector, index, OVERLAP[1]], "matching selector"),
                 ([selector, *OVERLAP, index], "late owner"),
                 ([selector, *OVERLAP], "late owner"),
             ):
                 with self.subTest(entry=entry, group=group):
-                    case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, group)
+                    case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, group, exact=START)
                     case.update(entry=entry, open=list(decisions[1]))
                     self.assertIn(error, check_trace(ROOT, case, trace, decisions)[0])
+
+    def test_initial_authority_and_reuse_of_only_a_current_owner_index(self):
+        index = "references/runtime/reference-records/concurrency-control.json"
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent",
+                                          [*START, OVERLAP[0], index], [OVERLAP[1]],
+                                          exact=[*START, OVERLAP[0]])
+        case["open"] = [PREFIX + index, PREFIX + OVERLAP[1]]
+        for entry in ("direct", "main", "return"):
+            case["entry"] = entry
+            self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+            lost = dict(point=1, action="lost", path=PREFIX + index)
+            steps = trace["steps"][:-3] + [lost] + trace["steps"][-3:]
+            self.assertIn("late owner", check_trace(ROOT, case, dict(trace, steps=steps), decisions)[0])
+            # Without initial evidence, neither entry nor a required vote
+            # establishes an exact mechanism selection.
+            problem = check_trace(ROOT, dict(case, exact=[PREFIX + p for p in START]), trace, decisions)
+            self.assertIn("missing selector" if entry == "direct" else "unapproved", problem[0])
 
     def test_open_worker_selection_cannot_precede_entry_or_role_recovery(self):
         for lost in ("SKILL.md", "references/analysis-agent.md"):
             case, trace, decisions = exercise(PRIMARY, "analysis-agent", START,
-                                             ["references/runtime/selectors/complete.json"])
+                                             ["references/runtime/selectors/complete.json"], exact=START)
             case.update(entry="main", open=list(decisions[1]))
             path = PREFIX + lost
             steps = trace["steps"]
@@ -154,19 +181,20 @@ class TraceTests(unittest.TestCase):
     def test_assigned_exact_layer_skips_only_that_layer_decision(self):
         index = "references/runtime/reference-records/concurrency-control.json"
         for group in ([index, OVERLAP[1]], [OVERLAP[1], index]):
-            case, trace, decisions = exercise(PRIMARY, "analysis-agent", [*START, OVERLAP[0]], group)
+            case, trace, decisions = exercise(PRIMARY, "analysis-agent", [*START, OVERLAP[0]], group,
+                                               exact=[*START, OVERLAP[0]])
             case.update(entry="main", open=list(decisions[1]))
             if group[0] == index:
                 self.assertEqual([], check_trace(ROOT, case, trace, decisions))
             else:
                 self.assertIn("late owner", check_trace(ROOT, case, trace, decisions)[0])
         # A Main update that resolves both choices is exact for the worker.
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP, entry="main")
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP, entry="main", exact=START)
         case["open"] = list(decisions[1])
         self.assertEqual([], check_trace(ROOT, case, trace, decisions))
 
     def test_late_read_requires_redo_and_lost_body_cannot_be_reused(self):
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START)
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, exact=START)
         steps = trace["steps"]
         steps[-2], steps[-1] = steps[-1], steps[-2]
         self.assertIn("late", check_trace(ROOT, case, trace, decisions)[0])
@@ -180,7 +208,9 @@ class TraceTests(unittest.TestCase):
 
     def test_mode_switch_revokes_only_affected_pages_and_reapproval_is_fresh(self):
         first, second = START[0], "references/source-backed-answer.md"
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, [second], [first])
+        index = "references/runtime/reference-records/engineering-change-analysis.json"
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [index, *START], [second], [first],
+                                          exact=[START[1]])
         for point, prior in ((1, first), (2, second)):
             path = PREFIX + prior
             steps = trace["steps"]
@@ -195,7 +225,7 @@ class TraceTests(unittest.TestCase):
 
     def test_index_does_not_prove_body_and_optional_page_is_not_mandatory(self):
         index = "references/runtime/reference-records/engineering-change-analysis.json"
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [index, *START])
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [index, *START], exact=[START[1]])
         decisions[0][PREFIX + "references/checklist.md"] = "optional"
         self.assertEqual([], check_trace(ROOT, case, trace, decisions))
         steps = trace["steps"]
@@ -204,7 +234,7 @@ class TraceTests(unittest.TestCase):
         self.assertIn("late", check_trace(ROOT, case, trace, decisions)[0])
 
     def test_read_requires_current_body_and_recipient(self):
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START)
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, exact=START)
         for bad_read in ({"actor": "other"}, {"from_package": False},
                          {"content": "summary"}, {"path": "references/diagnosis-only.md"},
                          {"path": PREFIX + "references/runtime/selector.json"}):
@@ -223,17 +253,18 @@ class TraceTests(unittest.TestCase):
     def test_conflicting_references_and_alternatives(self):
         primary = "ai-code-review-refactor"
         compact, detail = "references/checklist.md", "references/review-output-and-gates.md"
-        case, trace, decisions = exercise(primary, "review-agent", [compact, detail])
+        case, trace, decisions = exercise(primary, "review-agent", [compact, detail],
+                                          exact=[compact, detail])
         self.assertIn("conflicting", check_trace(ROOT, case, trace, decisions)[0])
         for choice in (compact, detail):
-            case, trace, decisions = exercise(primary, "review-agent", [choice])
+            case, trace, decisions = exercise(primary, "review-agent", [choice], exact=[choice])
             decisions[0].pop(f"skills/{primary}/{choice}")
             decisions[0][f"skills/{primary}/{compact}|skills/{primary}/{detail}"] = "required"
             self.assertEqual([], check_trace(ROOT, case, trace, decisions))
 
     def test_provenance_page_distinct_from_local_test(self):
         page = "references/test-output-and-gates.md"
-        case, trace, decisions = exercise("quality-test-gate", "task-agent", [page])
+        case, trace, decisions = exercise("quality-test-gate", "task-agent", [page], exact=[page])
         self.assertEqual([], check_trace(ROOT, case, trace, decisions))
         decisions[0]["skills/quality-test-gate/" + page] = "excluded"
         self.assertIn("excluded", check_trace(ROOT, case, trace, decisions)[0])
@@ -243,10 +274,12 @@ class TraceTests(unittest.TestCase):
     def test_android_evidence_requires_a_current_outside_decision(self):
         owner = "android-platform-extension"
         page = "lifecycle-task-and-state-contracts"
-        case, trace, decisions = exercise("installed-client-change-builder", "task-agent", [
+        pages = [
             f"references/layer3/{owner}.md",
             f"references/layer3/{owner}/references/{page}-implementation-and-review-evidence.md",
-        ])
+        ]
+        case, trace, decisions = exercise("installed-client-change-builder", "task-agent", pages,
+                                          exact=pages)
         case["target_scope"] = "android:Activity"
         self.assertIn("prerequisite", check_trace(ROOT, case, trace, decisions)[0])
         prior = dict(source_kind="accepted-contract", source="agreements/app.md",
@@ -262,8 +295,71 @@ class TraceTests(unittest.TestCase):
             read["prior_results"] = [dict(prior, **changes)]
             self.assertIn("prerequisite", check_trace(ROOT, case, trace, decisions)[0])
 
+    def test_android_review_needs_current_scoped_decision_and_replayed_brief_receipt(self):
+        owner = "android-platform-extension"
+        primary, role = "ai-code-review-refactor", "review-agent"
+        page = "lifecycle-task-and-state-contracts"
+        # The Brief assigns both owners. The second is used after the
+        # Android page and does not have to be selected or read in advance.
+        pages = [f"references/layer3/{owner}.md",
+                 f"references/layer3/{owner}/references/{page}-implementation-and-review-evidence.md",
+                 "references/layer3/code-review.md"]
+        case, trace, decisions = exercise(primary, role, pages, exact=pages, entry="main")
+        case["target_scope"] = "android:Activity"
+        prior = dict(source_kind="accepted-contract", source="agreements/app.md",
+                     task_id=case["id"], coverage_scope=case["target_scope"],
+                     is_change_under_review=False, current=True, review_fresh=True,
+                     reference=[owner, f"references/{page}.md"], required_output="decision-record",
+                     output="Saved state restores scroll position across process recreation.")
+        read = trace["steps"][-5]
+        read["prior_results"] = [prior]
+        # A fresh prior does not establish the reviewer's own freshness.
+        self.assertIn("prerequisite", check_trace(ROOT, case, trace, decisions)[0])
+        case["handoff"] = dict(path="direct", selection_owner="main-control-agent", review_fresh=True)
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        prior = dict(prior, source_kind="accepted-brief", source="brief:client#restore")
+        read["prior_results"] = [prior]
+        self.assertIn("prerequisite", check_trace(ROOT, case, trace, decisions)[0])
+
+        projection = layer3_selector_runtime_projection(
+            _live_route_selector_authority(ROOT), professional_skill=primary, profile=role,
+            selection_owner="engineering-brief", exact_layer3=[owner, "code-review"])
+        manifest = ROOT / f"skills/{primary}/references/runtime/integrity-manifest.json"
+        receipt = layer3_selector_runtime_selection_receipt(
+            projection, evidence_signals=[], build_identity=json.loads(manifest.read_bytes())["build_identity"])
+        _, authority = _load_handoff_registry_rows_and_authority(ROOT)
+        fields = authority["carrier_fields"][role]["engineering-brief"]
+        handoff = dict(path="analyzed", selection_owner="engineering-brief", selector_receipt=receipt,
+                       available_carrier_fields=fields, brief_task_id=case["id"],
+                       brief_current=True, review_fresh=True)
+        case["handoff"] = handoff
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        for change in (dict(path="direct"), dict(brief_current=False), dict(review_fresh=False),
+                       dict(available_carrier_fields=fields[:-1]), dict(brief_task_id="other"),
+                       dict(selector_receipt=dict(receipt, selected_layer3=[])),
+                       dict(selector_receipt=dict(receipt, build="stale")),
+                       dict(selector_receipt=None)):
+            with self.subTest(change=change):
+                bad = dict(case, handoff=dict(handoff, **change))
+                self.assertIn("prerequisite", check_trace(ROOT, bad, trace, decisions)[0])
+        for results in (None, [dict(prior, coverage_scope="other")], [dict(prior, current=False)],
+                        [prior, dict(prior, output="Discard saved scroll position.", conflicts=True)]):
+            read["prior_results"] = results
+            self.assertIn("prerequisite", check_trace(ROOT, case, trace, decisions)[0])
+
+        # With no sequenced page the same Brief still owns the assignment.
+        for paths in ([pages[0], pages[-1]], [pages[0], pages[-1], "references/checklist.md"]):
+            local, trace, decisions = exercise(primary, role, paths, exact=paths, entry="main")
+            local.update(target_scope=case["target_scope"], handoff=handoff)
+            self.assertEqual([], check_trace(ROOT, local, trace, decisions))
+            for change in (dict(brief_current=False), dict(brief_task_id="other"),
+                           dict(selector_receipt=None), dict(path="direct")):
+                with self.subTest(paths=paths, change=change):
+                    bad = dict(local, handoff=dict(handoff, **change))
+                    self.assertIn("prerequisite", check_trace(ROOT, bad, trace, decisions)[0])
+
     def test_review_scope_cannot_be_expanded_by_a_vote(self):
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START)
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, exact=START)
         for path in ("../other.md", "skills/quality-test-gate/SKILL.md",
                      PREFIX + ROLLBACK[0], PREFIX + "references/task-agent.md"):
             with self.assertRaises(ValueError):

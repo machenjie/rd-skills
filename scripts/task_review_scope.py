@@ -68,6 +68,55 @@ def required_tags(root: Path, case: dict) -> list[str]:
                                               label=name, allow_architecture=False)})
 
 
+def _eligible(row: dict, case: dict) -> bool:
+    """A selector can propose more owners than the fixture anticipated."""
+    return bool(set(row.get("used_by", [])) & case["candidates"].keys()
+                and set(row["role_support"]).intersection(case["roles"]))
+
+
+def _discovery_row(row: dict, case: dict) -> dict:
+    projected = {field: row[field] for field in ROUTING if field in row}
+    if not _eligible(row, case):
+        return projected  # Only the discovery surface of another Professional.
+    # A previously unlisted Foundation/Domain page can become necessary even
+    # without a trigger change. Bind its applicable index and relationship rules.
+    roles = set(case["roles"])
+    records = [r for r in row["reference_index"] if roles.intersection(r["required_by"])]
+    projected["reference_index"] = records
+    if "context_admissibility" in row:
+        context = row["context_admissibility"]
+        paths = {r["path"] for r in records}
+        projected["context_admissibility"] = {
+            **context, "references": {k: v for k, v in context["references"].items() if k in paths},
+        }
+    return projected
+
+
+def _selector_scope(authority: dict, rows: list[dict], case: dict) -> dict:
+    # Mirror the Runtime's binding side. A review_skill does not acquire every
+    # Foundation of a primary_skill that happens to hand off to that reviewer.
+    sides = {"review_skill" if role == "review-agent" else "primary_skill"
+             for role in case["roles"]}
+    owners = {row["name"] for row in rows}
+
+    def applies(binding):
+        return any(binding[side] in case["candidates"] for side in sides)
+
+    selectors = []
+    for rule in authority["selectors"]:
+        matched = [b for b in rule["owner_bindings"] if applies(b)]
+        routes = [b for b in rule["route_bindings"] if applies(b)]
+        if (matched or routes) and owners.intersection(rule["selectable_layer3"]):
+            selectors.append({**rule, "owner_bindings": matched, "route_bindings": routes})
+    aliases = [a for a in authority["aliases"] if applies(a)]
+    subsets = authority["alias_member_subsets"]
+    # Aggregate inventory counts are derived metadata, not local routing rules.
+    return {**{k: v for k, v in authority.items() if k != "inventory"},
+            "selectors": selectors, "aliases": aliases,
+            "alias_member_subsets": {a["candidate_id"]: subsets[a["candidate_id"]]
+                                     for a in aliases if a["candidate_id"] in subsets}}
+
+
 def _digest(path: str, raw: bytes | None, case: dict) -> str | None:
     if raw is None:
         return None
@@ -77,19 +126,21 @@ def _digest(path: str, raw: bytes | None, case: dict) -> str | None:
         # Bind the selection surface independently of what the observed agent chose.
         # A new trigger or newly eligible owner can displace the old winner.
         names = _owners(case)
-        rows = [row if row["name"] in names else
-                {field: row[field] for field in ROUTING if field in row}
+        rows = [row if row["name"] in names else _discovery_row(row, case)
                 for row in doc[key]
                 if key == "professional_skills" or row["name"] in names
-                or set(row.get("used_by", [])) & case["candidates"].keys()]
-        return canonical_json_sha256({**doc, key: rows})
+                or _eligible(row, case)]
+        projection = {**doc, key: rows}
+        if "selector_authority" in doc:
+            projection["selector_authority"] = _selector_scope(doc["selector_authority"], rows, case)
+        return canonical_json_sha256(projection)
     if path == CORE:
         doc = json.loads(raw)
         keys = {"runtime_asset_resolution_contract", "reference_contract",
-                "layer3_selector_contract", "role_prompt_contract"}
+                "layer3_selector_contract", "role_prompt_contract", "route_decision_contract"}
         roles = set(case["roles"])
         if case["entry"] != "direct":
-            keys.update(("prompt_contract", "control_skill_contract", "route_decision_contract"))
+            keys.update(("prompt_contract", "control_skill_contract"))
             roles.add("main-control-agent")
         return canonical_json_sha256({**{key: doc[key] for key in keys},
                                       "roles": {r: doc["roles"][r] for r in roles}})
@@ -135,6 +186,8 @@ def _materials(root: Path, case: dict) -> set[str]:
     for primary, layers in case["candidates"].items():
         base = f"skills/{primary}"
         runtime = f"{base}/references/runtime"
+        if case.get("handoff", {}).get("selection_owner") == "engineering-brief":
+            paths.add(f"{runtime}/integrity-manifest.json")
         paths.update(f"{base}/references/{role}.md" for role in roles & set(rows[primary]["role_support"]))
         selector = f"{runtime}/selector.json"
         paths.add(selector)
@@ -171,8 +224,16 @@ def _known_files(root: Path, case: dict) -> set[str]:
     return files
 
 
-def affected(root: Path, base: str, head: str, cases: list[dict]) -> dict[str, list[str]]:
-    """Report changed material or traces by scenario, preserving both sides of renames."""
+def _review_surface(path: str) -> bool:
+    # Integrity metadata is not a decision input unless a Brief receipt uses
+    # it. Such explicit dependencies are checked via _known_files regardless.
+    if path.endswith("/references/runtime/integrity-manifest.json"):
+        return False
+    return path.startswith(("src/", "skills/", f"{CASES}/")) or path == TRAJECTORIES
+
+
+def plan(root: Path, base: str, head: str, cases: list[dict]) -> dict:
+    """Map cases to changed inputs and account for unmatched material in the diff."""
     if not all(impact_graph._valid_revision(rev) for rev in (base, head)):
         raise ValueError("task review requires full base and head commit IDs")
     for rev in (base, head):
@@ -194,25 +255,42 @@ def affected(root: Path, base: str, head: str, cases: list[dict]) -> dict[str, l
         return shown.stdout
 
     result = {}
+    uncovered = {p for p in changed if _review_surface(p)}
     for case in cases:
         case_id = case["id"]
         files = _known_files(root, case)
-        # Unclassified additions/removals inside an involved package can signal
-        # missing index coverage. Widen to that owner, never to unrelated docs.
+        hits = {p for p in changed.keys() & files
+                if _digest(p, read(base, p), case) != _digest(p, read(head, p), case)}
+        uncovered.difference_update(hits)
+        # An unindexed change or omitted candidate is reason to revisit this
+        # group, not proof that the current packet can cover the changed file.
         groups = [f"skills/{p}/" for p in case["candidates"]]
-        groups.extend(f"{row['path']}/" for row in _catalog(root, case).values())
+        rows = _catalog(root, case)
+        groups.extend(f"{row['path']}/" for row in rows.values())
+        for path, key in REGISTRIES.items():
+            if key != "professional_skills":
+                groups.extend(f"{row['path']}/" for row in _registry(path, _read(root, path))[key]
+                              if _eligible(row, case))
         if case["entry"] != "direct":
             groups.extend(("src/control-skills/", f"skills/{CONTROL}/"))
-        hits = [p for p, status in changed.items()
-                if (p in files or (status in {"A", "D"} and p.startswith(tuple(groups))))
-                and _digest(p, read(base, p), case) != _digest(p, read(head, p), case)]
+        unknown = {p for p in changed.keys() - files
+                   if _review_surface(p) and p.startswith(tuple(groups))}
+        if unknown:
+            # An indexed page, role prompt or shard for a different role is
+            # known to be out of scope; do not turn it into an unknown.
+            all_roles = sorted(set().union(*(set(r["role_support"]) for r in rows.values())))
+            hits.update(unknown - _materials(root, dict(case, roles=all_roles)))
         if hits:
             result[case_id] = sorted(hits)
-    return result
+    return {"affected": result, "uncovered": sorted(uncovered)}
+
+
+def affected(root: Path, base: str, head: str, cases: list[dict]) -> dict[str, list[str]]:
+    return plan(root, base, head, cases)["affected"]
 
 
 def unbound_changes(root: Path, original_head: str, current_head: str, case: dict) -> list[str]:
-    """Flag package additions/removals outside known material and trace bindings."""
+    """Do not carry judgments across a change outside the packet's known bindings."""
     if original_head == current_head:
         return []
     hits = affected(root, original_head, current_head, [case]).get(case["id"], [])

@@ -94,6 +94,23 @@ The offline CLI checks supplied judgments. It calls no model and creates no
 fixed attestation. To exercise only the harness with temporary test data, run
 `python3 -m unittest discover -s tests/scripts -p 'test_task*.py'`.
 
+Record supplied initial selections in the case's `exact` array of full
+package paths. Each path settles only that choice at point zero. List a
+worker's authorized unresolved paths in `open`. Direct choices remain open
+unless explicitly settled. Apply a covering selector before an open Layer 3
+choice and that owner's index before an open Reference choice. Valid applied
+materials remain usable until lost or revoked.
+
+Keep the Host `entry` separate from the contract. Without a `handoff` the
+Core starting path applies. For a Brief, bind `handoff.path` to `analyzed`,
+`selection_owner` to `engineering-brief` and include `available_carrier_fields`,
+`selector_receipt`, `brief_task_id`, `brief_current` and, for Review,
+`review_fresh`. A direct Review with external prerequisites uses `direct`,
+`main-control-agent` and `review_fresh`. Record the case's `target_scope` and
+the dependent read's `prior_results` with current task and scope evidence.
+Replay checks the receipt against the selected owners and package build.
+Freshness declarations and constructed records cannot prove Host delivery.
+
 ### Prepare case 01
 
 From a clean checkout, set `BASE` to the change's starting commit. Choose a

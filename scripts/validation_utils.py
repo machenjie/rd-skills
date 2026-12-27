@@ -16608,7 +16608,7 @@ _REVIEW_ARCH_RE = re.compile(
 _REVIEW_QUALITY_RE = re.compile(
     r"\b(?:test\s+strategy|proof\s+coverage|validation\s+proof|coverage\s+verdict|"
     r"test\s+coverage|test\s+proof(?:\s+and\s+(?:test\s+)?coverage)?|"
-    r"test\s+evidence|tests?\s+(?:(?:sufficiently|adequately|fully|properly|truly|actually|still)\s+)?cover(?:s|ing)?|"
+    r"test\s+evidence(?:\s+freshness)?|evidence\s+freshness|tests?\s+(?:(?:sufficiently|adequately|fully|properly|truly|actually|still)\s+)?cover(?:s|ing)?|"
     r"(?:coverage|sufficiency|adequacy|freshness)(?:\s+and\s+(?:coverage|sufficiency|adequacy|freshness))?\s+of\s+[^,.;!?]{0,48}\b(?:tests?|test\s+suites?|test\s+evidence|validation|verification|proof)|"
     r"verification\s+(?:proof|coverage|evidence|adequacy|sufficiency|freshness)|"
     r"test\s+(?:sufficiency|adequacy|freshness)|"
@@ -16617,7 +16617,7 @@ _REVIEW_QUALITY_RE = re.compile(
     r"proof\s+(?:quality|freshness|adequacy|sufficiency)|"
     r"validation\s+(?:coverage|sufficiency|adequacy|freshness|evidence)|"
     r"(?:test|validation|verification)\s+(?:run|result|execution|suite)[^,.;!?]{0,24}\bproves?)\b"
-    r"|测试策略|验证覆盖|证明覆盖|测试覆盖率?|测试充分(?:性)?|覆盖缺口|验证充分(?:性)?|验证证据(?:新鲜度)?|验证证明|测试证据"
+    r"|测试策略|验证覆盖|证明覆盖|测试覆盖率?|测试充分(?:性)?|覆盖缺口|验证充分(?:性)?|验证证明|(?:验证|测试)证据|(?:测试|验证)?证据的?(?:时效性?|新鲜度)"
     r"|(?:测试|单测|回归|验证)(?:证据|证明|用例|套件|运行结果|执行结果)?[^,，.;!?。；！？]{0,18}(?:是否|能否|足以)?(?:覆盖|新鲜(?:度)?|充分(?:性)?|证明)"
 )
 _REVIEW_EXCLUSION_PHRASE_RE = re.compile(
@@ -16649,6 +16649,17 @@ def _pr_scopes_quality_review(mention: re.Match[str]) -> bool:
         return False
     before = mention.string[:mention.start()].rsplit(";", 1)[-1].strip()
     after = mention.string[mention.end():].lstrip()
+    # A trailing purpose can limit the PR review to proof. Match the whole
+    # object so a second judgment ("and correctness") keeps the diff in scope.
+    purpose = re.match(
+        r"(?:only\s+)?for\s+(?:only\s+)?(?:the\s+)?|;\s*(?:只|仅)(?:看|审查|评审|检查)\s*", after
+    )
+    if purpose:
+        clause = after[purpose.end():].partition(";")[0]
+        target = _REVIEW_MIXED_NEG_EN_RE.sub(" ", clause).strip().removesuffix(" only")
+        return bool(_REVIEW_QUALITY_RE.fullmatch(target)) or all(
+            _REVIEW_QUALITY_RE.fullmatch(item) for item in target.split(" and ")
+        )
     # Possessives and locatives bind to the immediate object.
     owned = re.sub(r"^(?:['’]s\b|中\s*的?|的)\s*", "", after)
     if _REVIEW_QUALITY_RE.match(owned):

@@ -8,6 +8,12 @@
   "roles": [
     "analysis-agent"
   ],
+  "exact": [
+    "skills/engineering-change-analysis/references/diagnosis-only.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"
+  ],
   "candidates": {
     "engineering-change-analysis": [
       "failure-diagnosis",

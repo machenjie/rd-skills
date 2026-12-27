@@ -94,6 +94,10 @@ class TaskReviewScenarios(unittest.TestCase):
                 trace["steps"] = [step for step in trace["steps"]
                                   if not step["path"].endswith(index(owner))]
                 self.assertIn(index(owner), check_trace(ROOT, case, trace, scope)[0])
+                # The open dependent choice still needs the lookup even if
+                # reviewers did not independently mandate the index itself.
+                scope[-1][f"skills/{ANALYSIS}/{index(owner)}"] = "optional"
+                self.assertIn("late owner", check_trace(ROOT, case, trace, scope)[0])
 
     def test_return_only_reports_both_deferred_choices_without_claiming_delivery(self):
         case, trace = fixture("04")

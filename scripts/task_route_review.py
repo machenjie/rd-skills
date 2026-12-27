@@ -14,7 +14,7 @@ from pathlib import Path
 import expert_panel_attestation as panel
 import expert_panel_review as review
 from expert_panel_manifest import parse_json_object_bytes
-from task_review_scope import affected, binding, required_tags, unbound_changes
+from task_review_scope import binding, plan, required_tags, unbound_changes
 from task_review_trace import check_trace, validate_issue
 from validation_utils import CORE_CONTRACTS, ValidationProblem, behavior_eval_authority
 
@@ -129,6 +129,20 @@ def _dissent(point: dict) -> set[str]:
     return {key for key, vote in point.items() if vote["dissenting_voters"]}
 
 
+def _by_obligation(case: dict, raw: dict) -> dict:
+    """Align only permutations of a declared choice. Leave original votes intact."""
+    if not isinstance(raw, dict):
+        raise ValueError("expected an obligation map")
+    aligned, seen = {}, set()
+    for key, value in raw.items():
+        paths = validate_issue(case, key)
+        if not seen.isdisjoint(paths):
+            raise ValueError(f"overlapping obligations for {key}")
+        seen.update(paths)
+        aligned["|".join(paths)] = value
+    return aligned
+
+
 def _aggregate(case: dict, voters: list[dict], ballots: list[dict], *, locked=None) -> list[dict]:
     """Align by fact boundary and owner-qualified obligation, never total score."""
     choices = CHOICES if locked is None else RESULTS
@@ -139,36 +153,37 @@ def _aggregate(case: dict, voters: list[dict], ballots: list[dict], *, locked=No
             raise ValueError("missing or extra decision point")
     decisions = []
     for i in range(count):
-        rows = [b["points"][i] for b in ballots]
         disputed = set() if locked is None else _dissent(locked[i])
-        for row in rows:
+        keys = set() if locked is None else set(locked[i])
+        rows = []
+        for ballot in ballots:
+            row = ballot["points"][i]
             if locked is not None and isinstance(row, dict) and "responses" in row:
                 panel._closed(row, fields | {"responses"}, "check point")
             else:
                 panel._closed(row, fields, "point")
-            answers = panel._closed(row.get("responses", {}), disputed, "dissent responses")
-            for issue, response in answers.items():
+            answers = _by_obligation(case, row.get("responses", {}))
+            for issue, response in panel._closed(answers, disputed, "dissent responses").items():
                 panel._text(response, issue)
-        keys = set() if locked is None else set(locked[i])
-        for row in rows:
             for key in fields - {"issues"}:
                 panel._text(row[key], key)
-            if not isinstance(row["issues"], dict) or not row["issues"]:
+            issues = _by_obligation(case, row["issues"])
+            if not issues:
                 raise ValueError(f"empty point {i}")
+            rows.append(issues)
             if locked is None:
-                keys.update(row["issues"])
-        for voter, row in zip(voters, rows, strict=True):
-            missing = keys.symmetric_difference(row["issues"])
+                keys.update(issues)
+        for voter, issues in zip(voters, rows, strict=True):
+            missing = keys.symmetric_difference(issues)
             if missing:
                 raise ValueError(f"point {i}, {voter['voter_id']} requires follow-up on {sorted(missing)}")
-            if not set(row["issues"].values()) <= choices:
+            if not set(issues.values()) <= choices:
                 raise ValueError("unknown disposition")
         decision = {}
         for key in sorted(keys):
-            validate_issue(case, key)
             votes = [
-                {"voter_id": voter["voter_id"], "disposition": row["issues"][key]}
-                for voter, row in zip(voters, rows, strict=True)
+                {"voter_id": voter["voter_id"], "disposition": issues[key]}
+                for voter, issues in zip(voters, rows, strict=True)
             ]
             decision[key] = panel._majority(votes, choices)
         decisions.append(decision)
@@ -334,7 +349,7 @@ def execute(args: argparse.Namespace) -> dict:
             cases = [_case(path.stem) for path in sorted((ROOT / CASES).glob("[0-9][0-9].json"))]
             if not cases:
                 raise ValueError("no task review fixtures")
-            return {"base": base, "head": head, "affected": affected(ROOT, base, head, cases)}
+            return {"base": base, "head": head, **plan(ROOT, base, head, cases)}
     folder = Path(panel.ephemeral_review_root(args.run))
     if args.command == "prepare":
         case = _case(args.case)
