@@ -115,11 +115,55 @@ class TraceTests(unittest.TestCase):
         self.assertIn("missing required", check_trace(ROOT, case, trace, decisions)[0])
 
     def test_open_authorized_choices_do_not_override_exact_exclusions(self):
-        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP)
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, [
+            "references/runtime/selectors/complete.json", OVERLAP[0],
+            "references/runtime/reference-records/concurrency-control.json", OVERLAP[1]])
         case.update(entry="main", open=list(decisions[1]))
         self.assertEqual([], check_trace(ROOT, case, trace, decisions))
         decisions[0][PREFIX + OVERLAP[0]] = "excluded"
         self.assertIn("unapproved", check_trace(ROOT, case, trace, decisions)[0])
+
+    def test_assigned_open_choices_require_timely_discovery_by_owner(self):
+        selector = "references/runtime/selectors/complete.json"
+        index = "references/runtime/reference-records/concurrency-control.json"
+        for entry in ("main", "return"):
+            for group, error in (
+                ([*OVERLAP, index], "missing selector"),
+                ([OVERLAP[0], selector, index, OVERLAP[1]], "matching selector"),
+                ([selector, *OVERLAP, index], "late owner"),
+                ([selector, *OVERLAP], "late owner"),
+            ):
+                with self.subTest(entry=entry, group=group):
+                    case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, group)
+                    case.update(entry=entry, open=list(decisions[1]))
+                    self.assertIn(error, check_trace(ROOT, case, trace, decisions)[0])
+
+    def test_open_worker_selection_cannot_precede_entry_or_role_recovery(self):
+        for lost in ("SKILL.md", "references/analysis-agent.md"):
+            case, trace, decisions = exercise(PRIMARY, "analysis-agent", START,
+                                             ["references/runtime/selectors/complete.json"])
+            case.update(entry="main", open=list(decisions[1]))
+            path = PREFIX + lost
+            steps = trace["steps"]
+            steps.insert(-3, dict(point=1, action="lost", path=path))
+            steps.insert(-2, dict(point=1, action="read", path=path, from_package=True))
+            self.assertIn("before select", check_trace(ROOT, case, trace, decisions)[0])
+            steps[-3], steps[-4] = steps[-4], steps[-3]
+            self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+
+    def test_assigned_exact_layer_skips_only_that_layer_decision(self):
+        index = "references/runtime/reference-records/concurrency-control.json"
+        for group in ([index, OVERLAP[1]], [OVERLAP[1], index]):
+            case, trace, decisions = exercise(PRIMARY, "analysis-agent", [*START, OVERLAP[0]], group)
+            case.update(entry="main", open=list(decisions[1]))
+            if group[0] == index:
+                self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+            else:
+                self.assertIn("late owner", check_trace(ROOT, case, trace, decisions)[0])
+        # A Main update that resolves both choices is exact for the worker.
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP, entry="main")
+        case["open"] = list(decisions[1])
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
 
     def test_late_read_requires_redo_and_lost_body_cannot_be_reused(self):
         case, trace, decisions = exercise(PRIMARY, "analysis-agent", START)

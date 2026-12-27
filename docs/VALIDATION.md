@@ -198,6 +198,13 @@ including author-only local paths. Report static checks, constructed traces,
 self-reports and Host observations separately. Without a trusted Host receipt,
 live execution remains unverified.
 
+When a maintained hard ceiling is reached or a revision is proposed, follow
+[Reconsidering hard ceilings](SKILL_CONTENT_GOVERNANCE.md#reconsidering-hard-ceilings).
+Replay the independent recommendations with
+`python3 scripts/task_route_review.py limits --run "$RUN_ID" --base "$BASE" --head "$HEAD_SHA"`.
+Record the calibration, exact proposals, dissent and boundary tests separately
+from conformance. All current gates remain in force.
+
 ### AI Selector Delivery
 
 The generated Professional-local `references/runtime/selector.json` and its

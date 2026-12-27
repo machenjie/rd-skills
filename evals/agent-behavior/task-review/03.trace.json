@@ -37,10 +37,10 @@
     {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/references/runtime/selectors/complete.json","evidence": "The serial replay now raises an atomicity question. No overlapping writer or retry race is present."},
     {"point": 1,"action": "select","path": "skills/engineering-change-analysis/references/layer3/transaction-consistency.md"},
     {"point": 1,"action": "read","path": "skills/engineering-change-analysis/references/layer3/transaction-consistency.md","from_package": true},
-    {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/transaction-consistency.md","evidence": "Compare the all-or-nothing contract with actual commits on A and B."},
+    {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/transaction-consistency.md","evidence": "Compare the all-or-nothing contract with the commit on A and the rollback on B."},
     {"point": 1,"action": "select","path": "skills/engineering-change-analysis/references/runtime/reference-records/transaction-consistency.json"},
     {"point": 1,"action": "read","path": "skills/engineering-change-analysis/references/runtime/reference-records/transaction-consistency.json","from_package": true},
-    {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/references/runtime/reference-records/transaction-consistency.json","evidence": "Check partial failure evidence. The separate commits are known and no remedy is being selected."},
+    {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/references/runtime/reference-records/transaction-consistency.json","evidence": "Check partial failure evidence. A committed and B rolled back. No remedy is being selected."},
     {"point": 1,"action": "select","path": "skills/engineering-change-analysis/references/layer3/transaction-consistency/references/evidence-patterns.md"},
     {"point": 1,"action": "read","path": "skills/engineering-change-analysis/references/layer3/transaction-consistency/references/evidence-patterns.md","from_package": true},
     {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/transaction-consistency/references/evidence-patterns.md","evidence": "The later failure and fresh read show that rolling back B left the first write visible. Check the transaction boundaries in this path before generalizing."}

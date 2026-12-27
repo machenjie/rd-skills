@@ -49,7 +49,7 @@ def _file(root, path):
     return _canonical_artifact_path(path, validation_root=root, label="delivery")
 
 
-def _check_discovery(root, primary, info, roles, lookups, available):
+def _check_discovery(root, primary, info, roles, lookups, available, *, assigned_open):
     """A reviewed lookup must already have informed the dependent choice."""
     runtime = f"skills/{primary}/references/runtime/"
     selector = runtime + "selector.json"
@@ -59,13 +59,15 @@ def _check_discovery(root, primary, info, roles, lookups, available):
             raise ValueError(f"missing or late selector: {selector}")
     elif info["kind"] in ("primary_reference", "layer3_reference"):
         index = runtime + f"reference-records/{owner}.json"
-        if index in lookups and index not in available:
+        if (assigned_open or index in lookups) and index not in available:
             raise ValueError(f"missing or late owner lookup: {index}")
     elif info["kind"] == "layer3_body":
         # Exact assignments require no reconstruction of the selector. For
         # an open choice accept only a delivered role partition covering it.
         shards = {p for p in lookups if p.startswith(runtime + "selectors/")}
         if selector not in lookups and not shards:
+            if assigned_open:
+                raise ValueError(f"missing selector for open choice: {owner}")
             return
         if selector in lookups and selector not in available:
             raise ValueError(f"missing or late selector: {selector}")
@@ -273,15 +275,18 @@ def _compare(root, case, trace, decisions):
                 raise ValueError(f"premature, excluded or unreviewed {action} at {point}: {path}")
             primary, asset = _asset(case, path)
             # A prior selection survives context loss. Availability does not.
-            if action != "lost" and (entry == "direct" or action != "select"):
+            assigned_open = entry != "direct" and path in open_paths and path not in approved
+            chooses = entry == "direct" or assigned_open
+            if action != "lost" and (chooses or action != "select"):
                 if asset["subtype"] != "entry" and f"skills/{primary}/SKILL.md" not in visible:
                     raise ValueError(f"missing Primary body before {action}: {path}")
                 roles = {info["role"] for p, (name, info) in selected.items()
                          if name == primary and info["role"] and p in visible}
                 if asset["kind"] != "entry_or_role" and not roles:
                     raise ValueError(f"missing applicable role body before {action}: {path}")
-                if entry == "direct" and action == "select":
-                    _check_discovery(root, primary, asset, roles, lookups, available)
+                if chooses and action == "select":
+                    _check_discovery(root, primary, asset, roles, lookups, available,
+                                     assigned_open=assigned_open)
             if action == "select":
                 if path in selected or path not in changes:
                     raise ValueError(f"duplicate or stale selection: {path}")

@@ -75,13 +75,13 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertIn("unapproved", check_trace(ROOT, case, trace, scope)[0])
 
     def test_direct_known_overlap_and_later_serial_rollback(self):
-        common = ("SKILL.md", "references/analysis-agent.md", SELECTOR, index(ANALYSIS),
+        common = ("SKILL.md", "references/analysis-agent.md", index(ANALYSIS),
                   MODE, FAILURE, index("failure-diagnosis"), FRESHNESS,
                   "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md")
         for case_id, scope in (
             ("02", [obligations(ANALYSIS, *common, COMPLETE, index(OVERLAP), *mechanism(OVERLAP),
-                                excluded=(SHARD, *mechanism(ATOMICITY)))]),
-            ("03", [obligations(ANALYSIS, *common, SHARD, excluded=(COMPLETE,)),
+                                excluded=(SELECTOR, SHARD, *mechanism(ATOMICITY)))]),
+            ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE,)),
                     obligations(ANALYSIS, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
                                 excluded=mechanism(OVERLAP))]),
         ):
@@ -97,12 +97,17 @@ class TaskReviewScenarios(unittest.TestCase):
 
     def test_return_only_reports_both_deferred_choices_without_claiming_delivery(self):
         case, trace = fixture("04")
+        patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
         scope = [
-            obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", MODE, FAILURE, FRESHNESS),
+            obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", MODE, FAILURE,
+                        patterns, FRESHNESS, excluded=(SELECTOR, SHARD, COMPLETE)),
             obligations(ANALYSIS, *mechanism(OVERLAP)),
         ]
         self.assertEqual("return", case["entry"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
+        applied = [step["path"] for step in trace["steps"] if step["action"] == "apply"]
+        prefix = f"skills/{ANALYSIS}/"
+        self.assertLess(applied.index(prefix + patterns), applied.index(prefix + FAILURE))
         deferred = trace["steps"].pop()
         self.assertEqual("return", deferred["action"])
         self.assertEqual(set(scope[1]), set(deferred["paths"]))
