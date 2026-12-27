@@ -1000,6 +1000,10 @@
         {"module":"tests/scripts/test_run_codegen_benchmarks.py","layer":"integration"},
         {"module":"tests/scripts/test_skill_routing_roles.py","layer":"contract"},
         {"module":"tests/scripts/test_sync_targeted_references.py","layer":"integration"},
+        {"module":"tests/scripts/test_task_review_scenarios.py","layer":"contract"},
+        {"module":"tests/scripts/test_task_review_scope.py","layer":"contract"},
+        {"module":"tests/scripts/test_task_review_trace.py","layer":"contract"},
+        {"module":"tests/scripts/test_task_route_review.py","layer":"contract"},
         {"module":"tests/scripts/test_validate_role_prompts.py","layer":"contract"},
         {"module":"tests/scripts/test_validate_built_skill_reference_links.py","layer":"integration"},
         {"module":"tests/scripts/test_validate_capabilities.py","layer":"contract"},
@@ -1210,7 +1214,13 @@
         "id": "agent-behavior-evaluator",
         "path_patterns": ["evals/agent-behavior/**", "scripts/eval-agent-behavior.py"],
         "producer_ids": ["eval-agent-behavior"],
-        "test_modules": ["tests/scripts/test_capability_coverage_red.py", "tests/scripts/test_eval_agent_behavior.py"]
+        "test_modules": ["tests/scripts/test_capability_coverage_red.py", "tests/scripts/test_eval_agent_behavior.py", "tests/scripts/test_task_review_scenarios.py", "tests/scripts/test_task_review_scope.py", "tests/scripts/test_task_review_trace.py", "tests/scripts/test_task_route_review.py"]
+      },
+      {
+        "id": "task-route-review",
+        "path_patterns": ["scripts/task_route_review.py", "scripts/task_review_scope.py", "scripts/task_review_trace.py"],
+        "producer_ids": [],
+        "test_modules": ["tests/scripts/test_task_review_scenarios.py", "tests/scripts/test_task_review_scope.py", "tests/scripts/test_task_review_trace.py", "tests/scripts/test_task_route_review.py"]
       },
       {
         "id": "pressure-behavior-evaluator",

@@ -51,6 +51,11 @@ Required only when this PR claims formal-release readiness:
 - Evidence scope and limitations:
 - Independent review scope and findings:
 - Repair/re-review result:
+- [Task routing and Reference review](docs/VALIDATION.md#task-routing-and-reference-review) for changes to routing, roles, handoffs, knowledge or delivery
+  - Base/head SHAs, affected entries, changed facts and potentially missed owners, or reason out of scope
+  - Independent findings, dissent, repair and recheck verdict by scenario
+  - Recipient-readable run or CI artifact and `python3 scripts/task_route_review.py check --run <run-id>` (mark missing or author-only evidence unverified)
+  - Static checks, constructed traces, self-reports and Host observations reported separately
 - Unverified scope:
 - Residual risk:
 - Reference structural strict / semantic triage / legacy strict status:

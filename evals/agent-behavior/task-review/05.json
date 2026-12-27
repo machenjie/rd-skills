@@ -1,0 +1,19 @@
+{
+  "id": "05",
+  "entry": "direct",
+  "task": "Independently review the test coverage for this PR.",
+  "facts": [
+    "The author supplies a coverage archive for the changed parser. Verify its origin and freshness without rerunning tests. The trusted job ran on the previous commit and its recorded digest differs from the archive digest."
+  ],
+  "roles": [
+    "review-agent"
+  ],
+  "candidates": {
+    "quality-test-gate": [
+      "test-strategy"
+    ],
+    "ai-code-review-refactor": [
+      "code-review"
+    ]
+  }
+}

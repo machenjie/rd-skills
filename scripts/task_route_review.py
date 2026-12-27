@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Offline, single-entry task review using the independent panel's evidence rules."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import expert_panel_attestation as panel
+import expert_panel_review as review
+from expert_panel_manifest import parse_json_object_bytes
+from task_review_scope import affected, binding, required_tags
+from task_review_trace import check_trace, validate_issue
+from validation_utils import CORE_CONTRACTS, ValidationProblem, behavior_eval_authority
+
+ROOT = Path(__file__).resolve().parents[1]
+CASES = Path("evals/agent-behavior/task-review")
+CHOICES = {"required", "optional", "excluded"}
+RESULTS = {"ok", "rule", "delivery", "execution", "fixture", "insufficient"}
+digest = panel.canonical_json_sha256
+
+
+def _path(path: Path, *, exists=True) -> Path:
+    return review._canonical_artifact_path(
+        path.as_posix(), validation_root=ROOT, label=str(path), must_exist=exists
+    )
+
+
+def _read(path: Path) -> dict:
+    return parse_json_object_bytes(_path(path).read_bytes(), label=str(path))
+
+
+def _record(path: Path, value: dict, *, create: bool) -> None:
+    """Permit an identical rerun, never overwrite a stale or altered record."""
+    target = _path(path, exists=False)
+    if create and not target.exists():
+        review._write_json(target, value, validation_root=ROOT, create_only=True)
+    elif digest(_read(path)) != digest(value):
+        raise ValueError(f"stale or modified {path}")
+
+
+def _git(*args: str) -> str:
+    return subprocess.check_output(
+        ["git", *args], cwd=ROOT, text=True, timeout=30, stdin=subprocess.DEVNULL,
+    ).strip()
+
+
+def _commit(name: str) -> str:
+    return _git("rev-parse", "--verify", "--end-of-options", f"{name}^{{commit}}")
+
+
+def _case(number: str) -> dict:
+    if not re.fullmatch(r"[0-9]{2}", number):
+        raise ValueError("use a neutral two-digit case id")
+    case = _read(CASES / f"{number}.json")
+    if case["id"] != number or case["entry"] not in {"direct", "main", "return"}:
+        raise ValueError("case scope mismatch")
+    facts = review._string_list(case["facts"], label="facts")
+    if len(facts) != len(set(facts)):
+        raise ValueError("duplicate fact does not open a new point")
+    visible = "\n".join([panel._text(case["task"], "task"), *facts]).casefold()
+    names = set(review._string_list(case["roles"], label="roles", allow_empty=False))
+    if not isinstance(case["candidates"], dict):
+        raise ValueError("candidate scope must be grouped by Primary")
+    for primary, owners in case["candidates"].items():
+        names.add(primary)
+        names.update(review._string_list(owners, label=primary))
+    for field in ("sources", "trace_sources", "open"):
+        review._string_list(case.get(field, []), label=field)
+    if any(name.casefold() in visible for name in names) or re.search(
+        r"(?:references/|expected_behavior|add_layer3_skills|supplied_bodies)", visible
+    ):
+        raise ValueError("answer leakage in visible facts")
+    return case
+
+
+def _packet(case: dict, run: str, base: str, head: str) -> dict:
+    # Trace corrections can reuse requirements. A changed task, selector, owner,
+    # delivery or scope cannot. The original commit pair remains audit metadata.
+    if not all(re.fullmatch("[a-f0-9]{40}|[a-f0-9]{64}", rev) for rev in (base, head)):
+        raise ValueError("invalid packet revision")
+    task = {k: v for k, v in case.items() if k != "trace_sources"}
+    tags = required_tags(ROOT, case)
+    review._expertise_tags(tags, label="required tags", allow_architecture=False)
+    return {
+        "schema": 1, "run": run, "base": base, "head": head, "case": case["id"],
+        "task_sha256": digest(task), "materials": binding(ROOT, case), "tags": tags,
+    }
+
+
+def _points(folder: Path, case: dict, *, create: bool) -> None:
+    contract = behavior_eval_authority(CORE_CONTRACTS)["agent_visible_contract"]
+    opaque = f"opaque-{case['id']:0>3}"
+    if not re.fullmatch(contract["opaque_id_pattern"], opaque):
+        raise ValueError("invalid visible task id")
+    for i in range(len(case["facts"]) + 1):
+        # Only this projection goes to the isolated reviewer before discovery.
+        _record(folder / f"point-{i}.json", {
+            "id": opaque, "entry": case["entry"], "point": i,
+            "task": case["task"], "facts": case["facts"][:i],
+        }, create=create)
+
+
+def _reviewers(ballots: list[dict], packet: dict, executor: str) -> list[dict]:
+    for ballot in ballots:
+        panel._closed(ballot, {"packet_sha256", "voter", "points"}, "ballot")
+        if ballot["packet_sha256"] != digest(packet):
+            raise ValueError("wrong run, task, entry or material version")
+    voters = [b["voter"] for b in ballots]
+    panel._validate_reviewer_pool(voters, professional=True)
+    if {v["role"] for v in voters} != {"delivery", "omissions", "visibility"}:
+        raise ValueError("need three independent review perspectives")
+    for voter in voters:
+        review._expertise_tags(voter["expertise_tags"], label="voter", allow_architecture=True)
+        _, kind = panel._validate_pro_reviewer(voter, "voter", packet["tags"])
+        if (kind == "architecture") != (voter["role"] == "visibility"):
+            raise ValueError("need two qualified domain voters and one architecture voter")
+        if executor in {voter["agent_id"], voter["voter_id"]}:
+            raise ValueError("executor cannot vote")
+    return voters
+
+
+def _dissent(point: dict) -> set[str]:
+    return {key for key, vote in point.items() if vote["dissenting_voters"]}
+
+
+def _aggregate(case: dict, voters: list[dict], ballots: list[dict], *, locked=None) -> list[dict]:
+    """Align by fact boundary and owner-qualified obligation, never total score."""
+    choices = CHOICES if locked is None else RESULTS
+    fields = {"basis", "issues"} | ({"need"} if locked is None else set())
+    count = len(case["facts"]) + 1
+    for ballot in ballots:
+        if not isinstance(ballot["points"], list) or len(ballot["points"]) != count:
+            raise ValueError("missing or extra decision point")
+    decisions = []
+    for i in range(count):
+        rows = [b["points"][i] for b in ballots]
+        disputed = set() if locked is None else _dissent(locked[i])
+        for row in rows:
+            if locked is not None and isinstance(row, dict) and "responses" in row:
+                panel._closed(row, fields | {"responses"}, "check point")
+            else:
+                panel._closed(row, fields, "point")
+            answers = panel._closed(row.get("responses", {}), disputed, "dissent responses")
+            for issue, response in answers.items():
+                panel._text(response, issue)
+        keys = set() if locked is None else set(locked[i])
+        for row in rows:
+            for key in fields - {"issues"}:
+                panel._text(row[key], key)
+            if not isinstance(row["issues"], dict) or not row["issues"]:
+                raise ValueError(f"empty point {i}")
+            if locked is None:
+                keys.update(row["issues"])
+        for voter, row in zip(voters, rows, strict=True):
+            missing = keys.symmetric_difference(row["issues"])
+            if missing:
+                raise ValueError(f"point {i}, {voter['voter_id']} requires follow-up on {sorted(missing)}")
+            if not set(row["issues"].values()) <= choices:
+                raise ValueError("unknown disposition")
+        decision = {}
+        for key in sorted(keys):
+            validate_issue(case, key)
+            votes = [
+                {"voter_id": voter["voter_id"], "disposition": row["issues"][key]}
+                for voter, row in zip(voters, rows, strict=True)
+            ]
+            decision[key] = panel._majority(votes, choices)
+        decisions.append(decision)
+    return decisions
+
+
+def _reveal(case: dict, trace: dict, lock: dict) -> dict:
+    oracle = CASES / f"{case['id']}.oracle.json"
+    result = {"lock_sha256": digest(lock), "trace": trace}
+    disputed = [sorted(_dissent(point)) for point in lock["decisions"]]
+    if any(disputed):
+        result["recheck"] = disputed
+    if _path(oracle, exists=False).exists():
+        result["oracle"] = _read(oracle)
+    ids = case.get("trace_sources", [])
+    if ids:
+        suite = _read(Path("evals/agent-light-trajectories/cases.yaml"))
+        sources = [v for v in suite["cases"] + suite["negative_cases"] if v["id"] in ids]
+        if {s["id"] for s in sources} != set(ids) or len(sources) != len(ids):
+            raise ValueError("unknown or ambiguous trajectory")
+        result["trajectories"] = sources
+    return result
+
+
+def _compare(folder: Path, case: dict, voters: list[dict], lock: dict, reveal: dict) -> dict:
+    version = digest(reveal)
+    checks = []
+    _ballot_files(folder / version, "check-")
+    for i, voter in enumerate(voters, 1):
+        ballot = _read(folder / version / f"check-{i}.json")
+        panel._closed(ballot, {"review_sha256", "agent_id", "voter_id", "points"}, "check")
+        if ballot["review_sha256"] != version or any(
+            ballot[k] != voter[k] for k in ("agent_id", "voter_id")
+        ):
+            raise ValueError("check belongs to another trace, lock or reviewer")
+        checks.append(ballot)
+    findings = _aggregate(case, voters, checks, locked=lock["decisions"])
+    expected = [
+        {key: row["winning_disposition"] for key, row in point.items()}
+        for point in lock["decisions"]
+    ]
+    errors = check_trace(ROOT, case, reveal["trace"], expected)
+    # A supported minority finding also needs resolution. Retain the category
+    # and the original observation for focused re-review on a corrected trace.
+    unresolved = [
+        {"point": i, "issue": key, "votes": vote["vote_counts"]}
+        for i, point in enumerate(findings) for key, vote in point.items()
+        if vote["vote_counts"]["ok"] != 3
+    ]
+    pending = []
+    if not errors:
+        pending = [p for step in reveal["trace"]["steps"] if step["action"] == "return"
+                   for p in step["paths"]]
+    result = {
+        "pending_paths": pending,
+        "dependent_work": "paused" if pending else "unverified" if errors or unresolved else "checked",
+        "review_sha256": version, "check_sha256": [digest(c) for c in checks],
+        "findings": findings, "unresolved": unresolved, "errors": errors,
+        "status": "blocked" if errors or unresolved else "pass",
+        "kind": reveal["trace"]["kind"], "live_evidence": "not_collected",
+    }
+    _record(folder / version / "decision.json", result, create=True)
+    return result
+
+
+def _ballot_files(folder: Path, prefix: str) -> None:
+    directory = _path(folder, exists=False)
+    pattern = f"{prefix}*.json" if prefix else "[0-9]*.json"
+    names = {p.name for p in directory.glob(pattern)}
+    expected = {f"{prefix}{n}.json" for n in range(1, 4)}
+    if names != expected:
+        raise ValueError(f"missing or extra ballots in {folder}: {sorted(names ^ expected)}")
+
+
+def execute(args: argparse.Namespace) -> dict:
+    current = _commit("HEAD")
+    if args.command in {"prepare", "plan"}:
+        base, head = _commit(args.base), _commit(args.head)
+        if head != current:
+            raise ValueError("head must match current checkout")
+        if args.command == "plan":
+            cases = [_case(path.stem) for path in sorted((ROOT / CASES).glob("[0-9][0-9].json"))]
+            if not cases:
+                raise ValueError("no task review fixtures")
+            return {"base": base, "head": head, "affected": affected(ROOT, base, head, cases)}
+    folder = Path(panel.ephemeral_review_root(args.run))
+    if args.command == "prepare":
+        case = _case(args.case)
+    else:
+        saved = _read(folder / "packet.json")
+        base, head = saved["base"], saved["head"]
+        case = _case(saved["case"])
+    packet = _packet(case, args.run, base, head)
+    preparing = args.command == "prepare"
+    _record(folder / "packet.json", packet, create=preparing)
+    _points(folder, case, create=preparing)
+    summary = {
+        "evidence": str(folder), "run": args.run, "case": case["id"], "base": base, "head": head,
+        "checked_head": current, "dirty": bool(_git("status", "--porcelain")),
+        "packet_sha256": digest(packet), "handoff": "unverified",
+    }
+    if preparing:
+        return {**summary, "status": "awaiting independent judgments"}
+
+    _ballot_files(folder, "")
+    ballots = [_read(folder / f"{i}.json") for i in range(1, 4)]
+    trace = _read(CASES / f"{case['id']}.trace.json")
+    voters = _reviewers(ballots, packet, panel._text(trace["executor"], "executor"))
+    lock = {
+        "packet_sha256": digest(packet), "ballot_sha256": [digest(b) for b in ballots],
+        "decisions": _aggregate(case, voters, ballots),
+    }
+    _record(folder / "lock.json", lock, create=args.command == "lock")
+    reveal = _reveal(case, trace, lock)
+    version = digest(reveal)
+    _record(folder / f"reveal-{version}.json", reveal, create=args.command != "check")
+    if args.command != "check":
+        return {**summary, "review_sha256": version, "status": "awaiting trace checks"}
+    return {**summary, "decision": str(folder / version / "decision.json"),
+            **_compare(folder, case, voters, lock, reveal)}
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("plan", "prepare", "lock", "reveal", "check"):
+        command = commands.add_parser(name)
+        if name != "plan":
+            command.add_argument("--run", required=True)
+        if name in {"plan", "prepare"}:
+            command.add_argument("--base", required=True)
+            command.add_argument("--head", required=True)
+        if name == "prepare":
+            command.add_argument("--case", required=True)
+    try:
+        result = execute(parser.parse_args(argv))
+    except (ValueError, ValidationProblem, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
+        print(f"task review unverified: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return int(result.get("status") == "blocked")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

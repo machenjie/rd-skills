@@ -1,0 +1,16 @@
+{
+  "id": "02",
+  "entry": "direct",
+  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files. Two threads read version 7 of the same in-memory key before either returns. One conditional update succeeds, the other reports a version mismatch. Both succeed when serialized.",
+  "facts": [],
+  "roles": [
+    "analysis-agent"
+  ],
+  "candidates": {
+    "engineering-change-analysis": [
+      "failure-diagnosis",
+      "concurrency-control",
+      "transaction-consistency"
+    ]
+  }
+}

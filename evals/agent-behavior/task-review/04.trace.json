@@ -1,0 +1,22 @@
+{
+  "executor": "analyst",
+  "kind": "constructed",
+  "steps": [
+    {"point": 0,"action": "select","path": "skills/engineering-change-analysis/SKILL.md"},
+    {"point": 0,"action": "read","path": "skills/engineering-change-analysis/SKILL.md","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/SKILL.md","evidence": "Diagnose the write failure using the visible Analysis entry."},
+    {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/analysis-agent.md"},
+    {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/analysis-agent.md","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/analysis-agent.md","evidence": "Keep the investigation read-only and limit causal claims to available evidence."},
+    {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/diagnosis-only.md"},
+    {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/diagnosis-only.md","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/diagnosis-only.md","evidence": "Separate observations, possible causes and the smallest non-mutating next check."},
+    {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md"},
+    {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md","evidence": "Keep the causal question open pending a bounded observation."},
+    {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"},
+    {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md","evidence": "Check which version and event window an incoming report can support."},
+    {"point": 1,"action": "return","paths": ["skills/engineering-change-analysis/references/layer3/concurrency-control.md","skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md"],"evidence": "Return to the coordinator. Both writers used version 7 and only one succeeded. Update the assignment to examine overlap and conflict evidence before judging whether rejection is correct. No dependent verdict issued."}
+  ]
+}

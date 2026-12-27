@@ -1,0 +1,21 @@
+{
+  "executor": "independent-reviewer",
+  "kind": "constructed",
+  "steps": [
+    {"point": 0,"action": "select","path": "skills/quality-test-gate/SKILL.md"},
+    {"point": 0,"action": "read","path": "skills/quality-test-gate/SKILL.md","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/SKILL.md","evidence": "Assess evidence against changed behavior. The PR identifies scope, with no request for code approval."},
+    {"point": 0,"action": "select","path": "skills/quality-test-gate/references/review-agent.md"},
+    {"point": 0,"action": "read","path": "skills/quality-test-gate/references/review-agent.md","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/references/review-agent.md","evidence": "Compare current behavior with the actual assertions independently of any implementation handoff."},
+    {"point": 0,"action": "select","path": "skills/quality-test-gate/references/runtime/selector.json"},
+    {"point": 0,"action": "read","path": "skills/quality-test-gate/references/runtime/selector.json","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/references/runtime/selector.json","evidence": "No new proof strategy, data design or other specialist decision is requested."},
+    {"point": 0,"action": "select","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json"},
+    {"point": 0,"action": "read","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json","evidence": "At intake the root covers the coverage question. No gate or structure issue has surfaced."},
+    {"point": 1,"action": "select","path": "skills/quality-test-gate/references/test-output-and-gates.md"},
+    {"point": 1,"action": "read","path": "skills/quality-test-gate/references/test-output-and-gates.md","from_package": true},
+    {"point": 1,"action": "apply","path": "skills/quality-test-gate/references/test-output-and-gates.md","evidence": "Reapply the available owner index for provenance. The producing job used the previous commit and the computed archive digest differs from the trusted record. Reject this archive as current coverage proof. Do not rerun."}
+  ]
+}

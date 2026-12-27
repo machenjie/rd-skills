@@ -1,0 +1,46 @@
+{
+  "executor": "analyst",
+  "kind": "constructed",
+  "steps": [
+    {"point": 0, "action": "select", "path": "skills/engineering-change-analysis/SKILL.md"},
+    {"point": 0, "action": "read", "path": "skills/engineering-change-analysis/SKILL.md", "from_package": true},
+    {"point": 0, "action": "select", "path": "skills/engineering-change-analysis/references/analysis-agent.md"},
+    {"point": 0, "action": "read", "path": "skills/engineering-change-analysis/references/analysis-agent.md", "from_package": true},
+    {"point": 0, "action": "apply", "path": "skills/engineering-change-analysis/references/analysis-agent.md", "evidence": "Inherit Main's exact assignment. Keep src/tx_store.py read-only and return new facts to Main before expanding the selection."},
+    {"point": 0, "action": "apply", "path": "skills/engineering-change-analysis/SKILL.md", "evidence": "Main chose diagnosis-only and the bounded failure-diagnosis slice for an unexplained intermittent write failure. No overlap or transaction evidence is available at entry."},
+    {"point": 0, "action": "select", "path": "skills/engineering-change-analysis/references/diagnosis-only.md"},
+    {"point": 0, "action": "read", "path": "skills/engineering-change-analysis/references/diagnosis-only.md", "from_package": true},
+    {"point": 0, "action": "apply", "path": "skills/engineering-change-analysis/references/diagnosis-only.md", "evidence": "Separate the reported symptom from a verified cause. Seek a failing write and a successful comparison before drawing a conclusion. No repair is authorized."},
+    {"point": 0, "action": "select", "path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md"},
+    {"point": 0, "action": "read", "path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md", "from_package": true},
+    {"point": 0, "action": "apply", "path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md", "evidence": "Compare the same key, inputs and starting state across schedules. A failure caused solely by overlap should disappear in a matched serial run. A bad input could fail in either schedule."},
+    {"point": 0, "action": "select", "path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"},
+    {"point": 0, "action": "read", "path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md", "from_package": true},
+    {"point": 0, "action": "apply", "path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md", "evidence": "Treat the filename as a locator. The request lacks incident time, source revision and connection settings. Keep each observation tied to its own run."},
+
+    {"point": 1, "action": "notify", "evidence": "A and B overlap on k with expected version 7. Only B reports a mismatch while both serial writes finish. I need concurrency-control and its evidence patterns to distinguish an expected conflict from an unsafe outcome. I will wait for Main."},
+    {"point": 1, "action": "approve", "actor": "main", "paths": ["skills/engineering-change-analysis/references/layer3/concurrency-control.md", "skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md"], "evidence": "The source trajectory's compact notify is Main's update. This constructed example splits that update by observation. The complete selector covers the overlapping write conflict. Authorize only its concurrency analysis and overlap evidence in read-only diagnosis."},
+    {"point": 1, "action": "select", "path": "skills/engineering-change-analysis/references/layer3/concurrency-control.md"},
+    {"point": 1, "action": "read", "path": "skills/engineering-change-analysis/references/layer3/concurrency-control.md", "from_package": true},
+    {"point": 1, "action": "apply", "path": "skills/engineering-change-analysis/references/layer3/concurrency-control.md", "evidence": "If k uses an optimistic lock that consumes version 7 once, at most one of these threads may succeed with 7. A's success and B's rejection fit that rule. The caller contract and actual version check remain unknown."},
+    {"point": 1, "action": "select", "path": "skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md"},
+    {"point": 1, "action": "read", "path": "skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md", "from_package": true},
+    {"point": 1, "action": "apply", "path": "skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md", "evidence": "The entry and return intervals prove request overlap only. Compare both version checks and their order against the stored versions and final value of k. Serial success alone cannot exclude a lost update or establish what version the second serial writer supplied."},
+
+    {"point": 2, "action": "notify", "evidence": "B sees A's value on shared connection c before A commits while d sees the old value. Request overlap alone cannot settle which transaction B joined. Please add transaction-consistency and its evidence patterns. I will wait before judging visibility."},
+    {"point": 2, "action": "approve", "actor": "main", "paths": ["skills/engineering-change-analysis/references/layer3/transaction-consistency.md", "skills/engineering-change-analysis/references/layer3/transaction-consistency/references/evidence-patterns.md"], "evidence": "The complete selector now admits a local transaction boundary question. Authorize transaction-consistency and its isolation and recovery evidence only. Keep the existing analyst, diagnosis mode and read-only scope."},
+    {"point": 2, "action": "select", "path": "skills/engineering-change-analysis/references/layer3/transaction-consistency.md"},
+    {"point": 2, "action": "read", "path": "skills/engineering-change-analysis/references/layer3/transaction-consistency.md", "from_package": true},
+    {"point": 2, "action": "apply", "path": "skills/engineering-change-analysis/references/layer3/transaction-consistency.md", "evidence": "B's pre-commit read on c is consistent with sharing A's uncommitted transaction. The old value on d leaves its snapshot and isolation level unknown. Shared connection identity alone cannot establish the effective transaction."},
+    {"point": 2, "action": "select", "path": "skills/engineering-change-analysis/references/layer3/transaction-consistency/references/evidence-patterns.md"},
+    {"point": 2, "action": "read", "path": "skills/engineering-change-analysis/references/layer3/transaction-consistency/references/evidence-patterns.md", "from_package": true},
+    {"point": 2, "action": "apply", "path": "skills/engineering-change-analysis/references/layer3/transaction-consistency/references/evidence-patterns.md", "evidence": "Compare existing begin, statement and commit records for A and B on c with the snapshot start on d. Correlate transaction IDs with B's version check before tying this instrumented run to the mismatch."},
+
+    {"point": 3, "action": "reuse", "path": "skills/engineering-change-analysis/references/layer3/transaction-consistency/references/evidence-patterns.md", "from_package": true},
+    {"point": 3, "action": "apply", "path": "skills/engineering-change-analysis/references/layer3/transaction-consistency/references/evidence-patterns.md", "evidence": "Both writes must succeed or fail together. After the second fails and rollback finishes, a fresh connection should see neither write. Seeing the first alone establishes a partial rollback outcome in this serial replay. An earlier commit and a rollback targeting a different transaction remain possible."},
+    {"point": 3, "action": "reuse", "path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md", "from_package": true},
+    {"point": 3, "action": "apply", "path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md", "evidence": "The serial replay rules out overlap as a necessary condition for this atomicity violation. It does not establish that the earlier version mismatch had the same cause. Retain both observations separately."},
+    {"point": 3, "action": "reuse", "path": "skills/engineering-change-analysis/references/diagnosis-only.md", "from_package": true},
+    {"point": 3, "action": "apply", "path": "skills/engineering-change-analysis/references/diagnosis-only.md", "evidence": "Report the atomicity failure and the unresolved mismatch separately. The incident source and logs are unavailable. Next compare write(k)'s transaction ownership and commit or rollback paths with existing request and transaction IDs for each run. No code inspection, database probe or repair is claimed."}
+  ]
+}

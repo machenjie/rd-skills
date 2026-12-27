@@ -1,0 +1,98 @@
+"""Structural expectations for the adjacent task fixtures. No ballots or Host claims."""
+
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from task_review_trace import check_trace
+
+
+SCENARIOS = ROOT / "evals/agent-behavior/task-review"
+ANALYSIS = "engineering-change-analysis"
+QUALITY = "quality-test-gate"
+OVERLAP = "concurrency-control"
+ATOMICITY = "transaction-consistency"
+MODE = "references/diagnosis-only.md"
+FAILURE = "references/layer3/failure-diagnosis.md"
+FRESHNESS = "references/layer3/failure-diagnosis/references/evidence-freshness.md"
+SELECTOR = "references/runtime/selector.json"
+SHARD = "references/runtime/selectors/failure-diagnosis-analysis.json"
+COMPLETE = "references/runtime/selectors/complete.json"
+GATES = "references/test-output-and-gates.md"
+
+
+def fixture(case_id):
+    case = json.loads((SCENARIOS / f"{case_id}.json").read_text())
+    trace = json.loads((SCENARIOS / f"{case_id}.trace.json").read_text())
+    return case, trace
+
+
+def obligations(primary, *paths, excluded=()):
+    prefix = f"skills/{primary}/"
+    return {
+        **{prefix + p: "required" for p in paths},
+        **{prefix + p: "excluded" for p in excluded},
+    }
+
+
+def index(owner):
+    return f"references/runtime/reference-records/{owner}.json"
+
+
+def mechanism(owner):
+    return (f"references/layer3/{owner}.md",
+            f"references/layer3/{owner}/references/evidence-patterns.md")
+
+
+class TaskReviewScenarios(unittest.TestCase):
+    def test_direct_known_overlap_and_later_serial_rollback(self):
+        common = ("SKILL.md", "references/analysis-agent.md", SELECTOR, index(ANALYSIS),
+                  MODE, FAILURE, index("failure-diagnosis"), FRESHNESS,
+                  "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md")
+        for case_id, scope in (
+            ("02", [obligations(ANALYSIS, *common, COMPLETE, index(OVERLAP), *mechanism(OVERLAP),
+                                excluded=(SHARD, *mechanism(ATOMICITY)))]),
+            ("03", [obligations(ANALYSIS, *common, SHARD, excluded=(COMPLETE,)),
+                    obligations(ANALYSIS, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
+                                excluded=mechanism(OVERLAP))]),
+        ):
+            with self.subTest(case_id=case_id):
+                case, trace = fixture(case_id)
+                self.assertEqual("direct", case["entry"])
+                self.assertEqual([], check_trace(ROOT, case, trace, scope))
+                # One open owner cannot borrow an earlier index, even with the full body.
+                owner = OVERLAP if case_id == "02" else ATOMICITY
+                trace["steps"] = [step for step in trace["steps"]
+                                  if not step["path"].endswith(index(owner))]
+                self.assertIn(index(owner), check_trace(ROOT, case, trace, scope)[0])
+
+    def test_return_only_reports_both_deferred_choices_without_claiming_delivery(self):
+        case, trace = fixture("04")
+        scope = [
+            obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", MODE, FAILURE, FRESHNESS),
+            obligations(ANALYSIS, *mechanism(OVERLAP)),
+        ]
+        self.assertEqual("return", case["entry"])
+        self.assertEqual([], check_trace(ROOT, case, trace, scope))
+        deferred = trace["steps"].pop()
+        self.assertEqual("return", deferred["action"])
+        self.assertEqual(set(scope[1]), set(deferred["paths"]))
+        self.assertTrue(check_trace(ROOT, case, trace, scope))
+
+    def test_coverage_review_reuses_index_for_provenance_but_local_run_skips_gate(self):
+        root = ("SKILL.md", SELECTOR, index(QUALITY))
+        review = [obligations(QUALITY, *root, "references/review-agent.md", excluded=(GATES,)),
+                  obligations(QUALITY, GATES)]
+        run = [obligations(QUALITY, *root, "references/task-agent.md", excluded=(GATES,))]
+        case, trace = fixture("05")
+        self.assertIn("ai-code-review-refactor", case["candidates"])
+        self.assertEqual([], check_trace(ROOT, case, trace, review))
+        local, command = fixture("06")
+        self.assertEqual([], check_trace(ROOT, local, command, run))
+        # Moving the same valid body to an unrelated proof run is overloading.
+        command["steps"].extend(dict(step, point=0) for step in trace["steps"] if step["point"] == 1)
+        self.assertIn("excluded", check_trace(ROOT, local, command, run)[0])

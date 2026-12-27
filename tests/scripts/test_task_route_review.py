@@ -1,0 +1,220 @@
+"""Synthetic ballots test validation only. They never serve as expert evidence."""
+
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import task_route_review as adapter
+
+
+PRIMARY = "skills/quality-test-gate/SKILL.md"
+ROLE = "skills/quality-test-gate/references/review-agent.md"
+EXTRA = "skills/quality-test-gate/references/checklist.md"
+DOMAIN = "foundation-quality-testing"
+ARCH = "skill-reference-architecture"
+
+
+def voter(i, tag):
+    return {
+        "voter_id": f"v{i}", "agent_id": f"a{i}",
+        "role": ["delivery", "omissions", "visibility"][i-1],
+        "expertise": ["fixture"], "expertise_tags": [tag], "independent_review": True,
+        "qualification_claims": [{
+            "expertise_tag": tag, "qualification_basis": "Synthetic unit test data",
+            "proof_limit": "Does not establish any credentials",
+        }],
+    }
+
+
+def put(path, value):
+    path.write_text(json.dumps(value), encoding="utf-8")
+
+
+class TaskReviewTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name).resolve()
+        self.root = root
+        self.cases = root / adapter.CASES
+        self.cases.mkdir(parents=True)
+        for name in [PRIMARY, ROLE, "src/control-model/core-contracts.json",
+                     *(f"src/registry/{kind}-skills.yaml"
+                       for kind in ("professional", "foundation", "domain"))]:
+            (root / name).parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(ROOT / name, root / name)
+        self.enterContext(patch.object(adapter, "ROOT", root))
+        self.enterContext(patch.object(adapter, "_commit", return_value="a"*40))
+        self.enterContext(patch.object(adapter, "_git", return_value=""))
+        self.run_dir = root / ".rd-skills/expert-panel/demo"
+        self.case = {
+            "id": "01", "entry": "direct", "roles": ["review-agent"],
+            "candidates": {"quality-test-gate": []}, "task": "Review test coverage.",
+            "facts": ["The submitted evidence predates a new branch."],
+        }
+        put(self.cases / "01.json", self.case)
+        self.trace = {"executor": "subject", "kind": "constructed", "steps": []}
+        for path in [PRIMARY, ROLE]:
+            self.trace["steps"].extend([
+                {"point": 0, "action": "select", "path": path},
+                {"point": 0, "action": "read", "path": path, "from_package": True},
+                {"point": 0, "action": "apply", "path": path, "evidence": "Read-only gap analysis"},
+            ])
+        self.trace["steps"].append({
+            "point": 1, "action": "apply", "path": PRIMARY, "evidence": "Prior run is stale"
+        })
+        put(self.cases / "01.trace.json", self.trace)
+        packet = self.call("prepare")["packet_sha256"]
+        self.ballots = [
+            {"packet_sha256": packet, "voter": voter(i, tag), "points": [
+                {"need": "Review before verdict", "basis": "Root role and scope",
+                 "issues": {PRIMARY: "required", ROLE: "required"}},
+                {"need": "Check freshness before verdict", "basis": "Evidence age",
+                 "issues": {PRIMARY: "required"}},
+            ]}
+            for i, tag in enumerate([DOMAIN, DOMAIN, ARCH], 1)
+        ]
+        self.write_ballots()
+
+    def call(self, command):
+        return adapter.execute(argparse.Namespace(
+            command=command, run="demo", case="01", base="HEAD", head="HEAD"
+        ))
+
+    def write_ballots(self):
+        for i, ballot in enumerate(self.ballots, 1):
+            put(self.run_dir / f"{i}.json", ballot)
+
+    def checks(self, version, last="ok"):
+        directory = self.run_dir / version
+        directory.mkdir(exist_ok=True)
+        for i in range(1, 4):
+            put(directory / f"check-{i}.json", {
+                "review_sha256": version, "voter_id": f"v{i}", "agent_id": f"a{i}",
+                "points": [
+                    {"basis": "Read before use", "issues": {PRIMARY: "ok", ROLE: "ok"}},
+                    {"basis": "Prior run date", "issues": {PRIMARY: last if i == 3 else "ok"}},
+                ],
+            })
+
+    def test_isolation_and_repair(self):
+        first = json.loads((self.run_dir / "point-0.json").read_text())
+        self.assertEqual(first, {"id": "opaque-001", "entry": "direct", "task": self.case["task"],
+                                 "point": 0, "facts": []})
+        with self.assertRaisesRegex(ValueError, "missing"):
+            self.call("reveal")
+        old = self.call("lock")["review_sha256"]
+        with self.assertRaisesRegex(ValueError, "missing"):
+            self.call("check")
+        self.checks(old, "execution")
+        blocked = self.call("check")
+        self.assertEqual(blocked["status"], "blocked")
+        self.assertEqual(blocked["unresolved"][0]["votes"]["execution"], 1)
+        self.trace["steps"][-1]["evidence"] = "Excluded prior run from freshness approval"
+        put(self.cases / "01.trace.json", self.trace)
+        with self.assertRaisesRegex(ValueError, "missing"):
+            self.call("check")
+        new = self.call("reveal")["review_sha256"]
+        self.assertNotEqual(new, old)
+        self.checks(new)
+        result = self.call("check")
+        self.assertEqual(result["status"], "pass", result)
+        self.assertEqual(result["handoff"], "unverified")
+        self.assertEqual(result["live_evidence"], "not_collected")
+        with patch.object(adapter, "_commit", return_value="b"*40):
+            self.assertEqual(self.call("check")["status"], "pass")
+        (self.root / ROLE).write_text("Changed role", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            self.call("check")
+
+    def test_missing_or_disjoint_issues(self):
+        (self.run_dir / "2.json").unlink()
+        with self.assertRaisesRegex(ValueError, "missing"):
+            self.call("lock")
+        self.ballots[0]["points"][1]["issues"][EXTRA] = "required"
+        self.write_ballots()
+        with self.assertRaisesRegex(ValueError, "follow-up"):
+            self.call("lock")
+        for b, d in zip(self.ballots, ["required", "excluded", "optional"]):
+            b["points"][1]["issues"][EXTRA] = d
+        self.write_ballots()
+        with self.assertRaisesRegex(ValueError, "majority"):
+            self.call("lock")
+        self.assertFalse((self.run_dir / "lock.json").exists())
+
+    def test_duplicate_identities_scope_qualifications_and_executor(self):
+        for change in [
+            {"voter_id": "v1"}, {"agent_id": "a1"}, {"agent_id": "subject"},
+            {"independent_review": False}, {"role": "delivery"},
+            voter(2, "foundation-architecture-design"), voter(2, ARCH), voter(2, "invented"),
+        ]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.ballots[1]["voter"] = {**voter(2, DOMAIN), **change}
+                self.write_ballots()
+                self.call("lock")
+        self.ballots[1]["voter"] = voter(2, DOMAIN)
+        self.ballots[0]["packet_sha256"] = "0"*64
+        self.write_ballots()
+        with self.assertRaisesRegex(ValueError, "material version"):
+            self.call("lock")
+
+    def test_material_and_check_tamper(self):
+        version = self.call("lock")["review_sha256"]
+        self.checks(version)
+        path = self.run_dir / version / "check-1.json"
+        content = json.loads(path.read_text())
+        put(path, {**content, "review_sha256": "0"*64})
+        with self.assertRaisesRegex(ValueError, "another trace"):
+            self.call("check")
+        self.ballots[2]["points"][0]["basis"] = "replaced after reveal"
+        self.write_ballots()
+        with self.assertRaisesRegex(ValueError, "stale"):
+            self.call("lock")
+
+    def test_leakage_and_unsafe_path(self):
+        self.case["facts"] = ["add_layer3_skills: planned answer"]
+        put(self.cases / "01.json", self.case)
+        with self.assertRaisesRegex(ValueError, "leakage"):
+            self.call("prepare")
+        self.case["facts"] = ["new fact"]
+        put(self.cases / "01.json", self.case)
+        (self.run_dir / "packet.json").unlink()
+        (self.run_dir / "packet.json").symlink_to(self.cases / "01.json")
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.call("prepare")
+
+    def test_dissent_requires_targeted_response_from_every_reviewer(self):
+        self.ballots[0]["points"][1]["issues"][PRIMARY] = "optional"
+        self.write_ballots()
+        version = self.call("lock")["review_sha256"]
+        reveal = json.loads((self.run_dir / f"reveal-{version}.json").read_text())
+        self.assertEqual(reveal["recheck"], [[], [PRIMARY]])
+        self.checks(version)
+        with self.assertRaisesRegex(ValueError, "dissent responses"):
+            self.call("check")
+        for path in (self.run_dir / version).glob("check-*.json"):
+            row = json.loads(path.read_text())
+            row["points"][1]["responses"] = {
+                PRIMARY: "The current root role includes judging stale evidence."
+            }
+            put(path, row)
+        self.assertEqual(self.call("check")["status"], "pass")
+
+    def test_reject_extra_ballot_and_wrong_scope(self):
+        extra = self.run_dir / "4.json"
+        put(extra, self.ballots[2])
+        with self.assertRaisesRegex(ValueError, "extra ballots"):
+            self.call("lock")
+        extra.unlink()
+        self.ballots[1]["points"].pop()
+        self.write_ballots()
+        with self.assertRaisesRegex(ValueError, "decision point"):
+            self.call("lock")

@@ -1,0 +1,281 @@
+"""Compare a supplied observation to independent, point-local task decisions.
+
+Offline only. Paths identify the tracked projection of ONE installation. A
+constructed read expands the full package body. Other observations bind its
+bytes but cannot establish that a real Host delivered them.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from expert_panel_review import _canonical_artifact_path, _sha256
+from fixture_capsule_contract import classify_recipient_read_path
+from validation_utils import (
+    ValidationProblem,
+    _load_handoff_registry_rows_and_authority,
+    canonicalize_handoff_reference_path,
+    reference_context_staged_plan,
+    resolve_handoff_reference_contract,
+)
+
+
+def _asset(case, path):
+    if not isinstance(path, str) or not path.startswith("skills/") or ".." in path.split("/"):
+        raise ValueError("invalid task path")
+    _, primary, relative = path.split("/", 2)
+    if primary not in case["candidates"]:
+        raise ValueError(f"outside reviewed Professional roots: {path}")
+    info = classify_recipient_read_path(relative, primary_skill=primary, from_package=True)
+    if (info["error"] or info["canonical_path"] != relative
+            or info["owner"] not in [primary, *case["candidates"][primary]]
+            or (info["role"] and info["role"] not in case["roles"])):
+        raise ValueError(f"invalid reviewed asset or owner: {path}")
+    return primary, info
+
+
+def validate_issue(case: dict, issue_key: str) -> None:
+    """Check the scope of every proposal, including omissions and exclusions."""
+    if not isinstance(issue_key, str) or not issue_key:
+        raise ValueError("missing task obligation")
+    alternatives = issue_key.split("|")
+    if len(set(alternatives)) != len(alternatives):
+        raise ValueError("repeated alternative")
+    for path in alternatives:
+        _asset(case, path)
+
+
+def _file(root, path):
+    return _canonical_artifact_path(path, validation_root=root, label="delivery")
+
+
+def _check_selection(root, case, selected, registry):
+    """Reuse handoff authorization and prerequisite rules on observed choices."""
+    rows, authority = registry
+    primaries = {primary for primary, _ in selected.values()}
+    if not primaries or (case["entry"] != "direct" and len(primaries) != 1):
+        raise ValueError("missing or ambiguous Primary")
+    for primary in sorted(primaries):
+        assets = [info for name, info in selected.values() if name == primary]
+        roles = [a["role"] for a in assets if a["role"]]
+        if (f"skills/{primary}/SKILL.md" not in selected or len(roles) != 1
+                or roles[0] not in rows[primary]["role_support"]):
+            raise ValueError(f"missing entry or invalid role for {primary}")
+        role = roles[0]
+        resolve_handoff_reference_contract(
+            primary_skill=primary, profile=role, root=root,
+            authorized_layer3=rows[primary]["layer3_candidates"],
+            rows_by_name=rows, context_authority=authority,
+            layer3_skills=[a["owner"] for a in assets if a["kind"] == "layer3_body"],
+            professional_references=[a["canonical_path"] for a in assets
+                                     if a["kind"] == "primary_reference"],
+            layer3_references=[a["canonical_path"] for a in assets
+                               if a["kind"] == "layer3_reference"],
+        )
+
+
+def _check_read(root, case, selected, step, authority):
+    """Validate the actual owner partition and prior output at read time."""
+    primary, info = selected[step["path"]]
+    if info["kind"] not in ("primary_reference", "layer3_reference"):
+        if "prior_results" in step:
+            raise ValueError("prior results require a dependent Reference")
+        return
+    assets = [a for name, a in selected.values() if name == primary]
+    roles = [a["role"] for a in assets if a["role"]]
+    owner, local, relative = canonicalize_handoff_reference_path(
+        info["canonical_path"], professional_skill=primary,
+        allowed_layer3=[a["owner"] for a in assets if a["kind"] == "layer3_body"],
+    )
+    # Evaluator inspection of delivery never credits the executor with a read.
+    index = f"skills/{primary}/references/runtime/reference-records/{owner}.json"
+    records = json.loads(_file(root, index).read_bytes())["reference_records"]
+    match = [r for r in records if r["path"] == relative]
+    if len(match) != 1 or len(roles) != 1 or roles[0] not in match[0]["required_by"]:
+        raise ValueError(f"delivery: {index} does not authorize {relative}")
+    role = roles[0]
+    plan = reference_context_staged_plan(
+        authority, references=[(owner, local)],
+        path="analyzed" if role == "analysis-agent" else "direct",
+        profile=role, selection_owner="main-control-agent",
+        available_carrier_fields=[], receipt_replayed=False, brief_current=False,
+        review_fresh=True, task_id=case["id"], target_scope=case.get("target_scope"),
+        prior_results=step.get("prior_results"),
+    )
+    if not plan["reachable"]:
+        raise ValueError(f"prerequisite: {plan['failure_id']}")
+
+
+_FIELDS = {
+    "select": {"path"}, "lost": {"path"}, "revoke": {"path"},
+    "read": {"path", "sha256", "from_package", "prior_results"},
+    "reuse": {"path", "sha256", "from_package"},
+    "apply": {"path", "evidence"}, "redo": {"path", "evidence"},
+    "notify": {"evidence"}, "return": {"evidence", "paths"},
+    "approve": {"paths", "evidence"},
+}
+
+
+def _steps(trace, count):
+    if (not isinstance(trace, dict) or set(trace) != {"executor", "kind", "steps"}
+            or trace["kind"] not in ("constructed", "self-report", "host-observation")
+            or not isinstance(trace["executor"], str)
+            or trace["executor"] != trace["executor"].strip()
+            or trace["executor"] in ("", "main")
+            or not isinstance(trace["steps"], list)):
+        raise ValueError("invalid trace, kind or executor")
+    groups = [[] for _ in range(count)]
+    previous = 0
+    for step in trace["steps"]:
+        if not isinstance(step, dict):
+            raise ValueError("invalid observation")
+        point = step["point"]
+        if type(point) is not int or not previous <= point < count:
+            raise ValueError("out-of-order or out-of-scope observation")
+        action = step["action"]
+        if action not in _FIELDS or set(step) - _FIELDS[action] - {"point", "action", "actor"}:
+            raise ValueError(f"invalid {action} observation")
+        if step.get("actor", trace["executor"]) != (
+            "main" if action == "approve" else trace["executor"]
+        ):
+            raise ValueError(f"wrong actor for {action}")
+        if "path" in _FIELDS[action] and not isinstance(step.get("path"), str):
+            raise ValueError(f"missing {action} path")
+        if "evidence" in _FIELDS[action] and (
+            not isinstance(step.get("evidence"), str)
+            or not step["evidence"].strip() or step["evidence"] == step.get("path")
+        ):
+            raise ValueError(f"missing {action} evidence")
+        groups[point].append(step)
+        previous = point
+    return groups
+
+
+def _compare(root, case, trace, decisions):
+    if not decisions or len(decisions) != 1 + len(case["facts"]):
+        raise ValueError("observation scope does not match the task points")
+    groups = _steps(trace, len(decisions))
+    registry = _load_handoff_registry_rows_and_authority(root)
+    selected, dispositions = {}, {}
+    visible = set()
+    entry = case["entry"]
+    if entry not in ("direct", "main", "return"):
+        raise ValueError("unknown entry")
+    for point, (issues, steps) in enumerate(zip(decisions, groups, strict=True)):
+        if not isinstance(issues, dict):
+            raise ValueError("invalid task issues")
+        changes = {}
+        for key, disposition in issues.items():
+            validate_issue(case, key)
+            if disposition not in ("required", "optional", "excluded"):
+                raise ValueError(f"invalid decision for {key}")
+            for path in key.split("|"):
+                if path in changes:
+                    raise ValueError(f"overlapping obligations for {path}")
+                changes[path] = disposition
+        # An open decision cannot override an exact or previously closed choice.
+        open_paths = set(case.get("open", [])) - dispositions.keys()
+        dispositions.update(changes)
+        approved, applied, added, late = set(), set(), set(), set()
+        reported = False
+        pending = set()
+        for step in steps:
+            action = step["action"]
+            if action in ("notify", "return"):
+                if (action, entry) not in (("notify", "main"), ("return", "return")):
+                    raise ValueError("report channel does not match the entry")
+                if action == "return":
+                    # Only the pause is proven. Never credit a deferred body or
+                    # let the trace continue without a new assignment.
+                    paths = step.get("paths")
+                    if (not isinstance(paths, list) or not paths
+                            or len(paths) != len(set(paths))
+                            or step is not trace["steps"][-1] or point != len(groups) - 1
+                            or any(changes.get(p) != "required" or p in selected
+                                   or p in open_paths for p in paths)):
+                        raise ValueError("invalid deferred scope or continuation after return")
+                    pending.update(paths)
+                reported = True
+                continue
+            if action == "approve":
+                paths = step["paths"]
+                if (not reported or not isinstance(paths, list) or not paths
+                        or len(set(paths)) != len(paths) or not set(paths) <= changes.keys()):
+                    raise ValueError("approval requires a prior report and current scope")
+                approved.update(paths)
+                reported = False
+                continue
+            path = step["path"]
+            if action in ("select", "revoke"):
+                if entry != "direct" and point and _asset(case, path)[1]["kind"] == "entry_or_role":
+                    raise ValueError("Primary or role change needs a new assignment")
+                if (entry != "direct" and (point or reported)
+                        and path not in approved and path not in open_paths):
+                    raise ValueError(f"unapproved {action} at point {point}: {path}")
+            if action == "revoke" and path in selected and changes.get(path) == "excluded":
+                del selected[path]
+                visible.discard(path)
+                continue
+            if dispositions.get(path) not in ("required", "optional"):
+                raise ValueError(f"premature, excluded or unreviewed {action} at {point}: {path}")
+            if action == "select":
+                if path in selected or path not in changes:
+                    raise ValueError(f"duplicate or stale selection: {path}")
+                selected[path] = _asset(case, path)
+                added.add(path)
+                continue
+            if path not in selected or action == "revoke":
+                raise ValueError(f"invalid {action} without current selection: {path}")
+            if action == "lost":
+                visible.discard(path)
+            elif action in ("read", "reuse"):
+                body = _file(root, path)
+                if not body.read_bytes().strip():
+                    raise ValueError(f"empty body: {path}")
+                if "from_package" in step:
+                    if (trace["kind"] != "constructed" or step["from_package"] is not True
+                            or "sha256" in step):
+                        raise ValueError(f"invalid constructed read: {path}")
+                elif step.get("sha256") != _sha256(body):
+                    raise ValueError(f"missing or stale body: {path}")
+                if (action == "reuse") != (path in visible):
+                    raise ValueError(f"duplicate read or unavailable reuse: {path}")
+                if action == "read":
+                    _check_read(root, case, selected, step, registry[1])
+                visible.add(path)
+            elif path not in visible and action == "apply":
+                late.add(path)
+            else:
+                if path not in visible or (path in late) != (action == "redo"):
+                    raise ValueError(f"late use requires a fresh read and redo: {path}")
+                primary, asset = selected[path]
+                if asset["kind"] != "entry_or_role" and not any(
+                    name == primary and info["role"] and role_path in visible
+                    for role_path, (name, info) in selected.items()
+                ):
+                    raise ValueError(f"missing applicable role body at use: {path}")
+                if asset["kind"] == "layer3_reference":
+                    owner_path = f"skills/{primary}/references/layer3/{asset['owner']}.md"
+                    if owner_path not in visible:
+                        raise ValueError(f"missing owner body at use: {owner_path}")
+                late.discard(path)
+                applied.add(path)
+        unproven = late | (added - applied)
+        if unproven:
+            raise ValueError(f"missing read/application or late use at {point}: {sorted(unproven)}")
+        for key, disposition in issues.items():
+            options = set(key.split("|"))
+            if disposition == "required" and not options & (applied | pending):
+                raise ValueError(f"missing required application at {point}: {key}")
+            if len(options & (selected.keys() | pending)) > (0 if disposition == "excluded" else 1):
+                raise ValueError(f"excluded or redundant selection at {point}: {key}")
+        _check_selection(root, case, selected, registry)
+
+
+def check_trace(root: Path, case: dict, trace: dict, decisions: list[dict[str, str]]) -> list[str]:
+    """Report the first unsupported claim without authorizing later claims."""
+    try:
+        _compare(root, case, trace, decisions)
+    except (ValueError, KeyError, TypeError, OSError, ValidationProblem) as exc:
+        return [f"trace: {exc}"]
+    return []

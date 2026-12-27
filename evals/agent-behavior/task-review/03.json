@@ -1,0 +1,18 @@
+{
+  "id": "03",
+  "entry": "direct",
+  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files.",
+  "facts": [
+    "Only one request runs. Two writes must succeed together. The first commits on connection A. The second fails on B and B rolls back. A fresh connection still sees the first write."
+  ],
+  "roles": [
+    "analysis-agent"
+  ],
+  "candidates": {
+    "engineering-change-analysis": [
+      "failure-diagnosis",
+      "concurrency-control",
+      "transaction-consistency"
+    ]
+  }
+}
