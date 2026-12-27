@@ -54,7 +54,7 @@
       "soft_target_applied_to_exit": false,
       "hard_ceiling_applied_to_exit": true,
       "selection_count": 4086859,
-      "selection_identity_sha256": "90f095b5efdd0804cbe292233470b330d7f6df99e89928161a2d1962c7a0ff1f",
+      "selection_identity_sha256": "9d10e86343ee6052c2e632c08ce8aac6ac9ff8e3cac070f814026c2ea484e797",
       "identity_excludes_budget_fields": [
         "soft_target",
         "hard_ceiling"
@@ -71,7 +71,7 @@
       },
       "task": {
         "count": 593635,
-        "p50": 3349,
+        "p50": 3350,
         "p90": 3788,
         "p95": 3910,
         "p99": 4152,
@@ -79,7 +79,7 @@
       },
       "analyzed_task": {
         "count": 593635,
-        "p50": 3241,
+        "p50": 3242,
         "p90": 3680,
         "p95": 3802,
         "p99": 4044,
@@ -16127,7 +16127,7 @@
           "exact_render_signature_count": 593635,
           "token_distribution": {
             "count": 593635,
-            "p50": 3349,
+            "p50": 3350,
             "p90": 3788,
             "p95": 3910,
             "p99": 4152,
@@ -16143,7 +16143,7 @@
             "p99": null,
             "max": null
           },
-          "over_target_candidate_count": 523951,
+          "over_target_candidate_count": 524019,
           "frontier_counts": {
             "professional": 16,
             "layer3": 95,
@@ -17550,9 +17550,9 @@
               },
               {
                 "member": "build-tool-professional-usage/references/checklist.md",
-                "maximum_tokens": 3694,
+                "maximum_tokens": 3731,
                 "canonical_reduction_key_sha256": "ef9a67c0a5ce65c7a55a74a20ada5c05105fa868f0df89e05592946c6e3a4e83",
-                "render_signature_sha256": "847b9a47d1414314ea192511b3ed9e4b74d0cec76e9e4348fd5f1af0c3cacb45"
+                "render_signature_sha256": "b1c094fbfff18c061d02c045ff3d49e210870873f2356ff8dfa0056fd50bb31b"
               },
               {
                 "member": "build-tool-professional-usage/references/evidence-patterns.md",
@@ -19461,7 +19461,7 @@
           "exact_render_signature_count": 593635,
           "token_distribution": {
             "count": 593635,
-            "p50": 3241,
+            "p50": 3242,
             "p90": 3680,
             "p95": 3802,
             "p99": 4044,
@@ -20122,7 +20122,7 @@
               },
               {
                 "member": "build-tool-professional-usage/references/checklist.md",
-                "maximum_tokens": 3586
+                "maximum_tokens": 3623
               },
               {
                 "member": "build-tool-professional-usage/references/evidence-patterns.md",
@@ -25475,7 +25475,7 @@
         "registries": {
           "src/registry/professional-skills.yaml": "aeb9ad0a6319d39330b75f3ad7cedfa2006c3691bd5b55cc3e12d4cbb5fb74b4",
           "src/registry/foundation-skills.yaml": "6b144204745e31c7853c2259596f6808610f4cdcdeecb694be5ca78a1a6a305c",
-          "src/registry/domain-skills.yaml": "b3cb77100357bb58fa6fc13ffda7279dbbe5c08234881d4b840e5b96e666a329"
+          "src/registry/domain-skills.yaml": "d65e35b8cb49b5748b822b759a656bbf4c086eb70be0f4b2ad3ced7702319e77"
         },
         "capsule_source": {
           "path": "evals/agent-light-trajectories/cases.yaml",
@@ -25484,17 +25484,17 @@
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "48d83f052b1d6dc905003c4903f73f13afd5c61866844aac637b16d5efef2ae7"
+          "sha256": "c08141b3ae2d24735229c5f0a28557e586bffec5a3a7aba48ddde5108d6a7adc"
         },
-        "selector_authority_sha256": "241329ed5407e643208e7ef9411443d06c93965f8fc0f139ed60b75a4440fa50",
-        "control_projection_sha256": "670d926963a77dad99d04fc647f3625e9b4f455c0134c2d4155d1d0505a7613e",
+        "selector_authority_sha256": "43ced908e0e59e8ac144b23d302858287d70fd780437d569c328b67551632558",
+        "control_projection_sha256": "515832baca3333f509a5d10d5ec3fe437ac3b892e13327d27e6f1ec8e6039576",
         "render_component_inventory": {
           "count": 1735,
-          "mapping_sha256": "e53316274ca5784925a2623be30d9dcca9c9a39dc14e665da829eb369a825230"
+          "mapping_sha256": "2f599655fe5d31a632d75ffbd9cfbc5793d8639200f67ffca59d3730227700bc"
         }
       },
       "mapping_row_count": 4086855,
-      "mapping_digest": "e0a097dd8a5dc8c748947b448c337757d127371daad952bfb711a423025ed157",
+      "mapping_digest": "fe75a9d47bd290443d816bec4e1f62c1917c63bc64d91e782189ff7c23d63b22",
       "consumer_boundary": {
         "projection_only": true,
         "runtime_consumers": [],
