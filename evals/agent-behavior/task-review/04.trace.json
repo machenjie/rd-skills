@@ -2,6 +2,14 @@
   "executor": "analyst",
   "kind": "constructed",
   "steps": [
+    {"point": 0,"action": "read","actor": "main","path": "skills/engineering-change-analysis/references/runtime/selector.json","from_package": true},
+    {"point": 0,"action": "apply","actor": "main","path": "skills/engineering-change-analysis/references/runtime/selector.json","evidence": "The read-only request asks why a write sometimes fails. For analysis-agent in diagnosis-only, follow the failure diagnosis shard. No local mechanism is established at entry."},
+    {"point": 0,"action": "read","actor": "main","path": "skills/engineering-change-analysis/references/runtime/selectors/failure-diagnosis-analysis.json","from_package": true},
+    {"point": 0,"action": "apply","actor": "main","path": "skills/engineering-change-analysis/references/runtime/selectors/failure-diagnosis-analysis.json","evidence": "The diagnosis shard selects failure-diagnosis for the unexplained symptom. Keep the assignment limited to that owner."},
+    {"point": 0,"action": "read","actor": "main","path": "skills/engineering-change-analysis/references/runtime/reference-records/engineering-change-analysis.json","from_package": true},
+    {"point": 0,"action": "apply","actor": "main","path": "skills/engineering-change-analysis/references/runtime/reference-records/engineering-change-analysis.json","evidence": "Assign the diagnosis-only mode contract for a source-backed explanation with proof limits. No implementation plan or broad surface inventory is requested."},
+    {"point": 0,"action": "read","actor": "main","path": "skills/engineering-change-analysis/references/runtime/reference-records/failure-diagnosis.json","from_package": true},
+    {"point": 0,"action": "apply","actor": "main","path": "skills/engineering-change-analysis/references/runtime/reference-records/failure-diagnosis.json","evidence": "Assign hypothesis comparison because the cause remains unknown and evidence freshness because a causal conclusion needs current source or logs. There is no incident timeline to reconstruct yet."},
     {"point": 0,"action": "select","path": "skills/engineering-change-analysis/SKILL.md"},
     {"point": 0,"action": "read","path": "skills/engineering-change-analysis/SKILL.md","from_package": true},
     {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/SKILL.md","evidence": "Main assigned diagnosis-only, failure-diagnosis and its two references for hypothesis comparison and freshness. Use those exact choices."},
@@ -20,6 +28,6 @@
     {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"},
     {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md","from_package": true},
     {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md","evidence": "Check which version and event window an incoming report can support."},
-    {"point": 1,"action": "return","paths": ["skills/engineering-change-analysis/references/layer3/concurrency-control.md","skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md"],"evidence": "Return to the coordinator. Both writers used version 7 and only one succeeded. Update the assignment to examine overlap and conflict evidence before judging whether rejection is correct. No dependent verdict issued."}
+    {"point": 1,"action": "return","paths": ["skills/engineering-change-analysis/references/runtime/selectors/complete.json","skills/engineering-change-analysis/references/runtime/reference-records/concurrency-control.json","skills/engineering-change-analysis/references/layer3/concurrency-control.md","skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md"],"evidence": "Return to Main. Both threads read version 7 and only one conditional update succeeded. Main still needs to check the complete selector and concurrency index before updating the assignment. The concurrency body and evidence page remain unread. Pause before judging the rejection."}
   ]
 }

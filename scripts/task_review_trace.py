@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from expert_panel_review import _canonical_artifact_path, _sha256, _string_list
+from expert_panel_review import _canonical_artifact_path, _lowercase_sha256, _sha256, _string_list
 from fixture_capsule_contract import classify_recipient_read_path
 from validation_utils import (
     CORE_CONTRACTS,
@@ -86,13 +86,13 @@ def _check_discovery(root, primary, info, roles, required, available):
             if rules["professional_skill"] != primary:
                 raise ValueError(f"wrong selector owner: {path}")
             if rules.get("profile") in roles and owner in rules.get("selected_layer3", []):
-                return
+                return path
             for group in rules.get("selection", []):
                 if roles.intersection(group["profiles"]) and (
                     owner in group["additional_layer3"]
                     or any(owner in rule["layer3"] for rule in group["rules"])
                 ):
-                    return
+                    return path
         raise ValueError(f"missing selector or no matching selector partition for {owner}")
 
 
@@ -175,6 +175,15 @@ def _handoff_context(root, case, primary, role, authority):
     )
 
 
+def _check_reference_role(root, primary, owner, relative, roles):
+    # Evaluator inspection of delivery never credits either actor with a read.
+    index = f"skills/{primary}/references/runtime/reference-records/{owner}.json"
+    records = json.loads(_file(root, index).read_bytes())["reference_records"]
+    match = [r for r in records if r["path"] == relative]
+    if len(match) != 1 or len(roles) != 1 or roles[0] not in match[0]["required_by"]:
+        raise ValueError(f"delivery: {index} does not authorize {relative}")
+
+
 def _check_read(root, case, selected, step, authority, contexts):
     """Validate the actual owner partition and prior output at read time."""
     primary, info = selected[step["path"]]
@@ -196,12 +205,7 @@ def _check_read(root, case, selected, step, authority, contexts):
         info["canonical_path"], professional_skill=primary,
         allowed_layer3=[a["owner"] for a in assets if a["kind"] == "layer3_body"],
     )
-    # Evaluator inspection of delivery never credits the executor with a read.
-    index = f"skills/{primary}/references/runtime/reference-records/{owner}.json"
-    records = json.loads(_file(root, index).read_bytes())["reference_records"]
-    match = [r for r in records if r["path"] == relative]
-    if len(match) != 1 or len(roles) != 1 or roles[0] not in match[0]["required_by"]:
-        raise ValueError(f"delivery: {index} does not authorize {relative}")
+    _check_reference_role(root, primary, owner, relative, roles)
     role = roles[0]
     plan = reference_context_staged_plan(
         authority, references=[(owner, local)], **contexts[primary, role],
@@ -216,7 +220,7 @@ _FIELDS = {
     "select": {"path"}, "lost": {"path"}, "revoke": {"path"},
     "read": {"path", "sha256", "from_package", "prior_results", "profile"},
     "reuse": {"path", "sha256", "from_package", "from_path"},
-    "apply": {"path", "evidence", "exploratory"}, "redo": {"path", "evidence"},
+    "apply": {"path", "evidence", "exploratory", "discovery_only"}, "redo": {"path", "evidence"},
     "notify": {"evidence"}, "return": {"evidence", "paths"},
     "approve": {"paths", "evidence"},
 }
@@ -241,9 +245,11 @@ def _steps(trace, count):
         action = step["action"]
         if action not in _FIELDS or set(step) - _FIELDS[action] - {"point", "action", "actor"}:
             raise ValueError(f"invalid {action} observation")
-        if step.get("actor", trace["executor"]) != (
-            "main" if action == "approve" else trace["executor"]
-        ):
+        actor = step.get("actor", trace["executor"])
+        if actor == "main" and action in ("read", "reuse", "apply"):
+            if set(step) - {"point", "actor", "action", "path", "sha256", "from_package", "profile", "evidence"}:
+                raise ValueError("invalid Main lookup fields")
+        elif actor != ("main" if action == "approve" else trace["executor"]):
             raise ValueError(f"wrong actor for {action}")
         if "path" in _FIELDS[action] and not isinstance(step.get("path"), str):
             raise ValueError(f"missing {action} path")
@@ -257,6 +263,136 @@ def _steps(trace, count):
     return groups
 
 
+def _after_source_discovery(case, groups, issues):
+    """Only a direct comparison of bound sources can precede first use."""
+    marked = [s for group in groups for s in group if "discovery_only" in s]
+    if not marked:
+        return {}
+    if (case["entry"] != "direct" or case.get("handoff") or case.get("exact") or case.get("open")
+            or len(groups) < 2 or len(marked) != 2
+            or any(s["point"] or s["discovery_only"] is not True for s in marked)):
+        raise ValueError("invalid direct discovery boundary")
+    # The panel checks these bindings against the actual versions. The trace
+    # checker has no access to the executor's source reads or verdict timing.
+    artifact = case.get("artifact")
+    if not isinstance(artifact, dict) or set(artifact) != {"files", "seed_sha256", "after_sha256"}:
+        raise ValueError("discovery requires bound source versions")
+    files = _string_list(artifact["files"], label="discovery files", allow_empty=False)
+    if len(set(files)) != len(files) or any(
+        not f.isprintable() or "\\" in f or ":" in f
+        or any(part in ("", ".", "..") for part in f.split("/")) for f in files
+    ):
+        raise ValueError("invalid discovery files")
+    for field in ("seed_sha256", "after_sha256"):
+        _lowercase_sha256(artifact[field], label=field)
+
+    # Normal selection checks still require a valid, read and applied pair.
+    intake = {s["path"] for s in marked}
+    if (len(intake) != 2 or any(issues.get(p) != "required" for p in intake)
+            or any(s["action"] not in ("select", "read", "apply") or s["path"] not in intake
+                   or (s["action"] == "apply" and "discovery_only" not in s) for s in groups[0])):
+        raise ValueError("discovery requires only the initial entry and role")
+    primary = _asset(case, marked[0]["path"])[0]
+    used = set()
+    for step in groups[1]:
+        if "exploratory" in step or step["action"] not in ("select", "read", "apply", "reuse"):
+            raise ValueError("invalid continuation after discovery")
+        path = step["path"]
+        owner, asset = _asset(case, path)
+        if path in intake:
+            if step["action"] == "apply":
+                used.add(path)
+        elif used or owner != primary or asset["kind"] == "entry_or_role":
+            raise ValueError("changed owner, role or late material after discovery")
+    if used != intake:
+        raise ValueError("missing entry or role application after discovery")
+    return {k: v for k, v in issues.items() if v == "required" and k not in intake}
+
+
+def _read_body(root, trace, step, asset, roles):
+    path = step["path"]
+    body = _file(root, path)
+    if not body.read_bytes().strip():
+        raise ValueError(f"empty body: {path}")
+    if "from_package" in step:
+        if (trace["kind"] != "constructed" or step["from_package"] is not True
+                or "sha256" in step):
+            raise ValueError(f"invalid constructed read: {path}")
+    elif step.get("sha256") != _sha256(body):
+        raise ValueError(f"missing or stale body: {path}")
+    if "profile" in step:
+        profile = step["profile"]
+        if (asset["subtype"] != "selector" or profile not in roles
+                or not any(profile in group["profiles"]
+                           for group in json.loads(body.read_bytes()).get("selection", []))):
+            raise ValueError(f"invalid selector profile: {path}")
+    return body
+
+
+def _main_lookups(root, case, trace, steps, grant, selected, changes, required, held, prior):
+    """Check only Main's evidence for this grant. Never populate worker context."""
+    (primary, role), = [(p, a["role"]) for p, a in selected.values() if a["role"]]
+    choices = []
+    for path in grant:
+        name, asset = _asset(case, path)
+        if name != primary:
+            raise ValueError(f"outside assigned Primary: {path}")
+        if changes.get(path) in ("required", "optional"):
+            choices.append(asset)
+    layers = {a["owner"]: a for a in choices if a["kind"] == "layer3_body"}
+    read, applied, selectors = set(), set(), set()
+    for step in steps:
+        path, action = step["path"], step["action"]
+        name, asset = _asset(case, path)
+        if (name != primary or asset["kind"] != "selector_or_index"
+                or changes.get(path) not in ("required", "optional")
+                or path in grant or path in selected or path in case.get("open", [])):
+            raise ValueError(f"outside Main lookup scope: {path}")
+        if action == "apply":
+            if path not in read or path in applied:
+                raise ValueError(f"missing or repeated Main lookup: {path}")
+            applied.add(path)
+            continue
+        if path in read or (action == "reuse") != (path in held):
+            raise ValueError(f"duplicate read or unavailable Main reuse: {path}")
+        body = _read_body(root, trace, step, asset, {role})
+        if asset["subtype"] == "selector":
+            if json.loads(body.read_bytes())["professional_skill"] != primary:
+                raise ValueError(f"wrong selector owner: {path}")
+            _check_discovery(root, primary, asset, {role}, required, prior | applied)
+            selectors.add(path)
+        else:
+            owner = asset["owner"]
+            refs = [a for a in choices if a["kind"] in ("primary_reference", "layer3_reference")
+                    and a["owner"] == owner]
+            if not refs:
+                raise ValueError(f"Main index outside granted References: {path}")
+            if owner in layers:
+                _check_discovery(root, primary, layers[owner], {role}, required, prior | applied)
+            elif owner != primary and (
+                    not step["point"] or f"skills/{primary}/references/layer3/{owner}.md" not in selected):
+                raise ValueError(f"unassigned Main index owner: {path}")
+            for ref in refs:
+                _check_reference_role(root, primary, owner, ref["canonical_path"], [role])
+        read.add(path)
+    if read != applied:
+        raise ValueError(f"missing Main lookup application: {sorted(read - applied)}")
+    # A second grant may use a lookup already applied at this point. A later
+    # lookup cannot justify this grant, even if it serves a different page.
+    runtime = f"skills/{primary}/references/runtime/"
+    available = prior | applied
+    for asset in choices:
+        if (asset["kind"] in ("primary_reference", "layer3_reference")
+                and runtime + f"reference-records/{asset['owner']}.json" in required):
+            _check_discovery(root, primary, asset, {role}, required, available)
+    if selectors or (layers and any(p.startswith(runtime + "selector") for p in required)):
+        used = {_check_discovery(root, primary, a, {role}, required, available) for a in layers.values()}
+        if not used or selectors - used - {runtime + "selector.json"}:
+            raise ValueError("Main selector does not cover this grant")
+    held.update(applied)
+    return applied
+
+
 def _compare(root, case, trace, decisions):
     if not decisions or len(decisions) != 1 + len(case["facts"]):
         raise ValueError("observation scope does not match the task points")
@@ -264,6 +400,7 @@ def _compare(root, case, trace, decisions):
     registry = _load_handoff_registry_rows_and_authority(root)
     selected, dispositions, contexts = {}, {}, {}
     visible, available = set(), set()
+    main_held = set()
     entry = case["entry"]
     if entry not in ("direct", "main", "return"):
         raise ValueError("unknown entry")
@@ -273,6 +410,7 @@ def _compare(root, case, trace, decisions):
         "brief_current", "brief_task_id", "review_fresh",
     }:
         raise ValueError("invalid handoff")
+    main_owner = CORE_CONTRACTS["route_decision_contract"]["main_execution_producer"]
     # An exact grant is part of the bound case, never inferred from a vote or
     # from the absence of a lookup in the observed trace.
     exact = [] if case.get("exact") is None else case["exact"]
@@ -281,10 +419,18 @@ def _compare(root, case, trace, decisions):
             or open_paths.intersection(exact)):
         raise ValueError("invalid or contradictory initial selection")
     for path in exact:
-        _asset(case, path)
+        if _asset(case, path)[1]["kind"] == "selector_or_index" and entry != "direct":
+            raise ValueError("an initial exact grant cannot assign worker lookups")
+    deferred = {}
     for point, (issues, steps) in enumerate(zip(decisions, groups, strict=True)):
         if not isinstance(issues, dict):
             raise ValueError("invalid task issues")
+        if point == 1 and deferred:
+            # Merge whole obligations once. Partial alternatives still collide
+            # in the overlap check below. Never rewrite the panel decisions.
+            if any(issues.get(key, "required") != "required" for key in deferred):
+                raise ValueError("conflicting requirement after discovery")
+            issues = {**deferred, **issues}
         changes = {}
         for key, disposition in issues.items():
             validate_issue(case, key)
@@ -295,15 +441,32 @@ def _compare(root, case, trace, decisions):
                     raise ValueError(f"overlapping obligations for {path}")
                 changes[path] = disposition
         dispositions.update(changes)
+        if not point:
+            deferred = _after_source_discovery(case, groups, issues)
+            if deferred:
+                issues = {k: v for k, v in issues.items() if k not in deferred}
         required = {p for p, value in issues.items() if value == "required"}
+        main_required = {p for p, value in changes.items() if entry != "direct" and value == "required"
+                         and p not in case.get("open", []) and _asset(case, p)[1]["kind"] == "selector_or_index"}
         approved = set(exact) if not point else set()
         superseded_entries = set()
         applied, added, late = set(), set(), set()
+        lookups, main_applied = [], set()
+        worker_started = False
         reported = False
         pending = set()
         for step in steps:
             action = step["action"]
+            if step.get("actor") == "main" and action != "approve":
+                if (entry == "direct" or handoff.get("selection_owner", main_owner) != main_owner
+                        or (not point and worker_started) or (point and not reported)):
+                    raise ValueError("Main lookup must precede assignment or follow notification before approval")
+                lookups.append(step)
+                continue
+            worker_started = True
             if action in ("notify", "return"):
+                if lookups:
+                    raise ValueError("unfinished Main lookup before report")
                 if (action, entry) not in (("notify", "main"), ("return", "return")):
                     raise ValueError("report channel does not match the entry")
                 if action == "return":
@@ -330,6 +493,15 @@ def _compare(root, case, trace, decisions):
                 if (not reported or not isinstance(paths, list) or not paths
                         or len(set(paths)) != len(paths) or not set(paths) <= changes.keys()):
                     raise ValueError("approval requires a prior report and current scope")
+                if any(p not in open_paths and changes[p] != "excluded"
+                       and _asset(case, p)[1]["kind"] == "selector_or_index" for p in paths):
+                    raise ValueError("approval cannot turn a Main lookup into a worker grant")
+                if lookups and set(paths) & (approved | added):
+                    raise ValueError("late Main lookup for an existing grant or choice")
+                if lookups or (point and main_required):
+                    main_applied.update(_main_lookups(
+                        root, case, trace, lookups, paths, selected, changes, main_required, main_held, main_applied))
+                    lookups.clear()
                 approved.update(paths)
                 open_paths.difference_update(paths)
                 reported = False
@@ -358,6 +530,14 @@ def _compare(root, case, trace, decisions):
             if dispositions.get(path) not in ("required", "optional"):
                 raise ValueError(f"premature, excluded or unreviewed {action} at {point}: {path}")
             primary, asset = _asset(case, path)
+            if (entry == "direct" and action != "lost" and asset["subtype"] == "reference_index"
+                    and asset["owner"] != primary):
+                # An exact grant or a local choice opens this root's index
+                # before the owner body itself needs to be visible.
+                owner_path = f"skills/{primary}/references/layer3/{asset['owner']}.md"
+                if (dispositions.get(owner_path) == "excluded"
+                        or (owner_path not in selected and owner_path not in approved)):
+                    raise ValueError(f"unselected owner before {action}: {owner_path}")
             # A prior selection survives context loss. Availability does not.
             chooses = path not in approved and (entry == "direct" or path in open_paths)
             if action != "lost" and (chooses or action != "select"):
@@ -389,21 +569,7 @@ def _compare(root, case, trace, decisions):
                 visible.discard(path)
                 available.discard(path)
             elif action in ("read", "reuse"):
-                body = _file(root, path)
-                if not body.read_bytes().strip():
-                    raise ValueError(f"empty body: {path}")
-                if "from_package" in step:
-                    if (trace["kind"] != "constructed" or step["from_package"] is not True
-                            or "sha256" in step):
-                        raise ValueError(f"invalid constructed read: {path}")
-                elif step.get("sha256") != _sha256(body):
-                    raise ValueError(f"missing or stale body: {path}")
-                if "profile" in step:
-                    profile = step["profile"]
-                    if (asset["subtype"] != "selector" or profile not in roles
-                            or not any(profile in group["profiles"]
-                                       for group in json.loads(body.read_bytes()).get("selection", []))):
-                        raise ValueError(f"invalid selector profile: {path}")
+                body = _read_body(root, trace, step, asset, roles)
                 if "from_path" in step:
                     # A direct recipient can carry the same full role across
                     # visible entries of this one delivery, never a namesake page.
@@ -432,6 +598,11 @@ def _compare(root, case, trace, decisions):
                 late.discard(path)
                 applied.add(path)
                 available.add(path)
+        if lookups:
+            if point:
+                raise ValueError("Main lookup without approval")
+            main_applied.update(_main_lookups(
+                root, case, trace, lookups, exact, selected, changes, main_required, main_held, main_applied))
         unproven = late | (added - applied)
         if unproven:
             raise ValueError(f"missing read/application or late use at {point}: {sorted(unproven)}")
@@ -439,9 +610,10 @@ def _compare(root, case, trace, decisions):
             options = set(key.split("|"))
             if disposition == "excluded":
                 open_paths.difference_update(options)
-            if disposition == "required" and not options & (applied | pending):
+                main_held.difference_update(options)
+            if disposition == "required" and not options & (applied | main_applied | pending):
                 raise ValueError(f"missing required application at {point}: {key}")
-            if len(options & (selected.keys() | pending)) > (0 if disposition == "excluded" else 1):
+            if len(options & (selected.keys() | main_applied | pending)) > (0 if disposition == "excluded" else 1):
                 raise ValueError(f"excluded or redundant selection at {point}: {key}")
         _check_selection(root, case, selected, registry)
 

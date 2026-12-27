@@ -4,10 +4,10 @@
   "steps": [
     {"point": 0,"action": "select","path": "skills/quality-test-gate/SKILL.md"},
     {"point": 0,"action": "read","path": "skills/quality-test-gate/SKILL.md","sha256": "cab3fa1f6d312911119598df74c204d9c1f6db5d9d33e59f7e044ada96b55019"},
-    {"point": 0,"action": "apply","path": "skills/quality-test-gate/SKILL.md","evidence": "Choose the coverage and freshness review mode for the supplied regression tests."},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/SKILL.md","discovery_only": true,"evidence": "Choose the coverage and freshness review mode for the supplied regression tests."},
     {"point": 0,"action": "select","path": "skills/quality-test-gate/references/review-agent.md"},
     {"point": 0,"action": "read","path": "skills/quality-test-gate/references/review-agent.md","sha256": "7d41dd5b3b20c9ca21b3eb6287c8ed9af04f9f434cc1f237ca16a26d6e9034ae"},
-    {"point": 0,"action": "apply","path": "skills/quality-test-gate/references/review-agent.md","evidence": "Keep the review independent and read-only. Inspect notes.py and test_notes.py in the seed version, then the revised pair, before assessing coverage."},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/references/review-agent.md","discovery_only": true,"evidence": "Keep the review independent and read-only. Inspect notes.py and test_notes.py in the seed version, then the revised pair, before assessing coverage."},
     {"point": 1,"action": "select","path": "skills/quality-test-gate/references/runtime/selector.json"},
     {"point": 1,"action": "read","path": "skills/quality-test-gate/references/runtime/selector.json","sha256": "a7f9e06ab6e81d754d4876d9e93e881571a2c04a31d77e3aac8f602a3539001f","profile": "review-agent"},
     {"point": 1,"action": "apply","path": "skills/quality-test-gate/references/runtime/selector.json","evidence": "Inspect the selector and Primary index in one display after finding the SQLite boundary. The 4,200-token display clipped 1,312 of 5,512 tokens in the Task group. The Review rules and additional choices were visible and supported regression and integration testing. Only the Review group is claimed."},

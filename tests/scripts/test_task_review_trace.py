@@ -84,6 +84,60 @@ class TraceTests(unittest.TestCase):
                                           exact=[START[0]])
         self.assertIn("matching selector", check_trace(ROOT, case, trace, decisions)[0])
 
+    def test_source_discovery_preserves_whole_choices_until_the_next_use(self):
+        index = "references/runtime/reference-records/quality-test-gate.json"
+        page = "references/checklist.md"
+        case, trace, decisions = exercise("quality-test-gate", "review-agent", [], [index, page])
+        case["artifact"] = dict(files=["lib/example"], seed_sha256="a" * 64, after_sha256="b" * 64)
+        intake, current = decisions
+        lookup, selected = current
+        alternative = selected.replace(page, "references/test-structure-boundaries.md")
+        choice = "|".join((selected, alternative))
+        del current[selected]
+        intake.update({lookup: "required", choice: "required"})
+        steps = trace["steps"]
+        start, index_steps, page_steps = steps[:6], steps[6:9], steps[9:]
+        for step in start:
+            if step["action"] == "apply":
+                step.update(discovery_only=True, evidence="Inspect only the supplied lib/example versions.")
+                steps.extend([dict(action="reuse", point=1, path=step["path"], from_package=True),
+                              dict(action="apply", point=1, path=step["path"],
+                                   evidence="Assess the changed assertions after the comparison.")])
+        conclusion = steps[-4:]
+        original = copy.deepcopy(decisions)
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        self.assertEqual(original, decisions)
+        for key, value, reason in ((choice, "excluded", "conflicting"), (choice, "optional", "conflicting"),
+                                   (selected, "required", "overlapping"), (alternative, "excluded", "overlapping")):
+            narrowed = [intake, {**current, key: value}]
+            self.assertIn(reason, check_trace(ROOT, case, trace, narrowed)[0])
+        # Even an intact choice must be used by the first point after discovery.
+        late = start + index_steps + conclusion + [dict(s, point=2) for s in page_steps]
+        errors = check_trace(ROOT, dict(case, facts=["comparison", "later"]), dict(trace, steps=late),
+                             [*decisions, {choice: "required"}])
+        self.assertIn("missing required application at 1", errors[0])
+        for entry in ("main", "return"):
+            self.assertIn("direct discovery", check_trace(ROOT, dict(case, entry=entry), trace, decisions)[0])
+        for artifact in (None, {"files": ["lib/example"]}, dict(case["artifact"], files=["../example"]),
+                         dict(case["artifact"], after_sha256="bad")):
+            self.assertTrue(check_trace(ROOT, dict(case, artifact=artifact), trace, decisions))
+        case["candidates"]["ai-code-review-refactor"] = []
+        case["roles"].append("task-agent")
+        for path in ("skills/ai-code-review-refactor/SKILL.md", "skills/quality-test-gate/references/task-agent.md"):
+            changed = start + [dict(action="select", path=path, point=1)] + steps[len(start):]
+            self.assertIn("changed owner", check_trace(ROOT, case, dict(trace, steps=changed), decisions)[0])
+        for bad, reason in (
+            (start[:-1] + [dict(start[-1], discovery_only=1)] + steps[len(start):], "direct discovery"),
+            (start + [dict(s, point=0) for s in index_steps] + page_steps + conclusion, "only the initial"),
+            (start + conclusion + index_steps + page_steps, "late material"),
+            (start + [dict(start[0], action="lost", point=1)] + steps[len(start):], "continuation"),
+            (start + page_steps + index_steps + conclusion, "late owner"),
+            (start + index_steps + [page_steps[0], page_steps[2]] + conclusion, "late use"),
+            (steps[:-1], "missing entry or role"),
+        ):
+            with self.subTest(reason=reason):
+                self.assertIn(reason, check_trace(ROOT, case, dict(trace, steps=bad), decisions)[0])
+
     def test_deferred_obligation_must_be_delivered_and_authorized(self):
         case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, [], entry="return", exact=START)
         missing = PREFIX + "references/nowhere.md"
@@ -166,6 +220,17 @@ class TraceTests(unittest.TestCase):
             problem = check_trace(ROOT, dict(case, exact=[PREFIX + p for p in START]), trace, decisions)
             self.assertIn("missing selector" if entry == "direct" else "unapproved", problem[0])
 
+    def test_direct_index_needs_its_own_root_selection_or_exact_grant(self):
+        index = "references/runtime/reference-records/concurrency-control.json"
+        complete = "references/runtime/selectors/complete.json"
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [complete, index, OVERLAP[0]],
+                                          exact=[OVERLAP[0]])
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        case["candidates"]["backend-change-builder"] = ["concurrency-control"]
+        for grant in ([], ["skills/backend-change-builder/" + OVERLAP[0]]):
+            errors = check_trace(ROOT, dict(case, exact=grant), trace, decisions)
+            self.assertIn("unselected owner", errors[0])
+
     def test_open_worker_selection_cannot_precede_entry_or_role_recovery(self):
         for lost in ("SKILL.md", "references/analysis-agent.md"):
             case, trace, decisions = exercise(PRIMARY, "analysis-agent", START,
@@ -206,6 +271,127 @@ class TraceTests(unittest.TestCase):
         self.assertIn("unavailable", check_trace(ROOT, case, trace, decisions)[0])
         steps[-2]["action"] = "read"
         self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+
+    def test_main_lookup_binds_exact_grant_without_supplying_a_worker_read(self):
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, entry="main", exact=START)
+        index = PREFIX + "references/runtime/reference-records/engineering-change-analysis.json"
+        decisions[0][index] = "required"
+        read = dict(point=0, actor="main", action="read", path=index,
+                    sha256=hashlib.sha256((ROOT / index).read_bytes()).hexdigest())
+        use = dict(point=0, actor="main", action="apply", path=index,
+                   evidence="Select diagnosis-only for the unresolved cause.")
+        worker = trace["steps"]
+        trace["steps"] = [read, use, *worker]
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        discovery = dict(trace, steps=[read, dict(use, discovery_only=True), *worker])
+        self.assertIn("invalid Main lookup fields", check_trace(ROOT, case, discovery, decisions)[0])
+        self.assertIn("scope", check_trace(ROOT, dict(case, open=[index]), trace, decisions)[0])
+        self.assertIn("assignment", check_trace(ROOT, dict(case, entry="direct"), trace, decisions)[0])
+        for lookup in ([use], [read], [use, read], [dict(read, action="reuse"), use],
+                       [dict(read, sha256="0" * 64), use], [dict(read, actor="other"), use],
+                       [dict(read, path=PREFIX + START[0]), use], [dict(read, profile="analysis-agent"), use]):
+            with self.subTest(lookup=lookup):
+                self.assertTrue(check_trace(ROOT, case, dict(trace, steps=[*lookup, *worker]), decisions))
+        late = [*worker[:3], read, use, *worker[3:]]
+        self.assertIn("assignment", check_trace(ROOT, case, dict(trace, steps=late), decisions)[0])
+        early = [dict(point=0, action="notify", evidence="Request an assignment."),
+                 dict(point=0, action="approve", actor="main", paths=case["exact"],
+                      evidence="Approve the initial assignment."), *trace["steps"]]
+        self.assertIn("assignment", check_trace(ROOT, case, dict(trace, steps=early), decisions)[0])
+        # A bound worker lookup belongs in open, even if the case author can edit exact.
+        local = [dict(point=0, action="select", path=index), dict(read, actor="subject"),
+                 dict(use, actor="subject")]
+        delegated = dict(trace, steps=[*worker[:6], *local, *worker[6:]])
+        for entry in ("main", "return"):
+            assignment = dict(case, entry=entry, exact=[*case["exact"], index])
+            self.assertIn("exact grant", check_trace(ROOT, assignment, delegated, decisions)[0])
+            open_page = dict(case, entry=entry, exact=[PREFIX + START[1]], open=[index, PREFIX + START[0]])
+            self.assertEqual([], check_trace(ROOT, open_page, delegated, decisions))
+        # A separate open Reference still needs this worker's own owner index.
+        page = "references/evidence-patterns.md"
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, [page], exact=START)
+        case.update(entry="main", open=[PREFIX + page])
+        decisions[0][index] = "required"
+        trace["steps"][:0] = [read, use]
+        self.assertIn("late owner", check_trace(ROOT, case, trace, decisions)[0])
+
+    def test_main_lookup_is_local_to_the_reported_and_approved_update(self):
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP, entry="main", exact=START)
+        selector = PREFIX + "references/runtime/selectors/complete.json"
+        index = PREFIX + "references/runtime/reference-records/concurrency-control.json"
+        decisions[1].update({selector: "required", index: "required"})
+        steps = trace["steps"]
+        at = next(i for i, s in enumerate(steps) if s["action"] == "approve")
+        lookups = []
+        for path in (selector, index):
+            lookups.extend([dict(point=1, actor="main", action="read", path=path, from_package=True),
+                            dict(point=1, actor="main", action="apply", path=path,
+                                 evidence="Select the overlap mechanism and its interleaving proof.")])
+        before, after = steps[:at], steps[at:]
+        trace["steps"] = [*before, *lookups, *after]
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        for position, reason in ((at - 1, "notification"), (at + 1, "late owner")):
+            late = [*steps[:position], *lookups, *steps[position:]]
+            self.assertIn(reason, check_trace(ROOT, case, dict(trace, steps=late), decisions)[0])
+        # A second approval cannot make the first one timely.
+        late = [*steps, before[-1], *lookups, after[0]]
+        self.assertIn("late owner", check_trace(ROOT, case, dict(trace, steps=late), decisions)[0])
+        optional = [decisions[0], {**decisions[1], selector: "optional", index: "optional"}]
+        self.assertIn("late Main", check_trace(ROOT, case, dict(trace, steps=late), optional)[0])
+        # Moving the navigation paths into approval cannot assign Main's work to the recipient.
+        injected = dict(after[0], paths=[*after[0]["paths"], selector, index])
+        bad = [*before, injected, *after[1:]]
+        self.assertIn("worker grant", check_trace(ROOT, case, dict(trace, steps=bad), decisions)[0])
+        for changes in (dict(profile="task-agent"), dict(action="reuse"), dict(from_package=False)):
+            bad = [*before, dict(lookups[0], **changes), *lookups[1:], *after]
+            self.assertTrue(check_trace(ROOT, case, dict(trace, steps=bad), decisions))
+        wrong = PREFIX + "references/runtime/reference-records/failure-diagnosis.json"
+        decisions[1][wrong] = "optional"
+        unrelated = [*before, *lookups, *(dict(s, path=wrong) for s in lookups[2:]), *after]
+        self.assertIn("outside granted", check_trace(ROOT, case, dict(trace, steps=unrelated), decisions)[0])
+        # A lookup cannot choose a body on behalf of the worker or approve an update.
+        for missing in ("approve", "read"):
+            bad = [*before, *lookups, *(s for s in after if s["action"] != missing)]
+            self.assertTrue(check_trace(ROOT, case, dict(trace, steps=bad), decisions))
+
+    def test_main_cannot_backfill_lookups_across_disjoint_grants_at_one_point(self):
+        runtime = PREFIX + "references/runtime/"
+        complete = runtime + "selectors/complete.json"
+        comparison = ROLLBACK[1].replace("evidence-patterns", "benchmarks-and-patterns")
+        for group, lookups, reason in (
+            ([OVERLAP[0], ROLLBACK[0]], [complete], "missing selector"),
+            ([OVERLAP[0], ROLLBACK[0]], [runtime + "selector.json", complete], "missing selector"),
+            (["references/evidence-patterns.md", "references/checklist.md"],
+             [runtime + f"reference-records/{PRIMARY}.json"], "late owner"),
+            ([ROLLBACK[0], comparison, ROLLBACK[1]],
+             [complete, runtime + "reference-records/transaction-consistency.json"], "late owner"),
+        ):
+            with self.subTest(group=group, lookups=lookups):
+                case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, group, entry="main", exact=START)
+                decisions[1].update(dict.fromkeys(lookups, "required"))
+                initial = [s for s in trace["steps"] if not s["point"]]
+                notify, grant, *worker = [s for s in trace["steps"] if s["point"]]
+                reads = []
+                for path in lookups:
+                    reads.extend([dict(point=1, action="read", actor="main", path=path, from_package=True),
+                                  dict(point=1, action="apply", actor="main", path=path,
+                                       evidence="Check the assigned analysis partition before granting access.")])
+
+                def split(count, early):
+                    first, second = grant["paths"][:count], grant["paths"][count:]
+                    steps = [*initial, notify, *reads[:early], dict(grant, paths=first),
+                             *(s for s in worker if s["path"] in first),
+                             notify, *reads[early:], dict(grant, paths=second),
+                             *(s for s in worker if s["path"] in second)]
+                    return check_trace(ROOT, case, dict(trace, steps=steps), decisions)
+
+                # A lookup from the first grant is still available for the second.
+                self.assertEqual([], split(len(group) - 1, len(reads)))
+                early = 2 if comparison in group else 0
+                self.assertIn(reason, split(len(group) - 1, early)[0])
+                if comparison in group:
+                    # Grant the owner, then check its index before granting either page.
+                    self.assertEqual([], split(1, early))
 
     def test_mode_switch_revokes_only_affected_pages_and_reapproval_is_fresh(self):
         first, second = START[0], "references/source-backed-answer.md"

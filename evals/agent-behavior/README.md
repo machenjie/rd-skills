@@ -119,6 +119,17 @@ matching groups only, set `read.profile` to the current role, hash the full
 input and state the scope in the application evidence. Other roles cannot
 use that partial view. Skill and Reference bodies still require full reads.
 
+For bounded source comparison under direct entry, mark both initial entry
+and role applications with `discovery_only: true` only if they establish
+scope before any dependent judgment. Name the inspected files in the evidence.
+Reviewers must verify the case's ordered `artifact.files`, both version hashes
+and the reported sequence. The marker alone proves no source read. This
+requires an unassigned choice with only that pair at intake. At the very next
+point, apply every outstanding requirement and new requirement under the
+same Primary and role before applying the pair to a conclusion. An unchanged
+obligation can use one application. A conflicting decision or a split choice
+blocks comparison. Unmarked traces continue to require point-local use.
+
 ### Prepare case 01
 
 From a clean checkout, set `BASE` to the change's starting commit. Choose a
@@ -135,8 +146,11 @@ Check the plan against task needs, including candidates absent from the
 recommendation. [01.json](task-review/01.json) binds the entry, task, ordered
 facts, roles, candidate owners and original trajectory ID. Its observations
 are constructed. The original `diagnosis-concurrency-tx-midtask-notify`
-records a source path and a combined Main update. Here request overlap,
-pre-commit visibility and partial rollback arrive separately. Compare direct
+records a source read and combines both additions in one `notify`. It omits
+the diagnosis and transaction comparison pages from its grants. Its claim
+of a common cause lacks evidence linking the runs. Case 01 has its own exact
+assignment and separate approvals. Here request overlap, pre-commit visibility
+and partial rollback arrive separately. Compare direct
 overlap alone (02), serial rollback (03), a return-only Host (04), PR coverage
 and artifact provenance without reruns (05), and local test execution (06).
 The [lightweight trajectories](../agent-light-trajectories/cases.yaml) also
@@ -204,6 +218,15 @@ Keep one Professional root per assignment. Redo a late judgment after
 reading. In this trace `notify` is the worker's report. Only Main's separate
 `approve` authorizes the listed changes. A terminal `return` leaves dependent
 work paused.
+
+For assigned work, record Main's reviewed selector, shard and owner index
+lookups with `actor: "main"` on both `read` or `reuse` and `apply`. Place them
+before the first worker step for the initial exact grant, or between
+`notify` and its `approve` for a later update. Bind the same package bytes
+as for worker reads. Main can reuse its own prior lookup. Worker choices
+left open still need the worker's own lookups, and exact choices still need
+their bodies. In [04](task-review/04.trace.json) the terminal `return.paths`
+lists both pending Main lookups and both unread worker bodies.
 
 Under `<review_sha256>/`, save `check-1.json` through `check-3.json` with
 `review_sha256`, matching `voter_id`, `agent_id` and `points`. Each point

@@ -51,18 +51,22 @@ def mechanism(owner):
 class TaskReviewScenarios(unittest.TestCase):
     def test_main_diagnosis_expands_by_observation_and_reuses_transaction_guidance(self):
         patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
-        checklist = "references/layer3/failure-diagnosis/references/checklist.md"
         comparison = "references/layer3/transaction-consistency/references/benchmarks-and-patterns.md"
         scope = [
             obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", MODE, FAILURE,
-                        FRESHNESS, patterns, excluded=(SELECTOR, SHARD, COMPLETE, checklist)),
-            obligations(ANALYSIS, *mechanism(OVERLAP)),
+                        FRESHNESS, patterns, SELECTOR, SHARD, index(ANALYSIS),
+                        index("failure-diagnosis"), excluded=(COMPLETE,)),
+            obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP)),
+            obligations(ANALYSIS, COMPLETE, index(ATOMICITY), comparison, *mechanism(ATOMICITY)),
             obligations(ANALYSIS, comparison, *mechanism(ATOMICITY)),
-            obligations(ANALYSIS, FRESHNESS, *mechanism(ATOMICITY), FAILURE, MODE, excluded=(checklist,)),
         ]
         case, trace = fixture("01")
         self.assertEqual("main", case["entry"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
+        for step in trace["steps"]:
+            if "/runtime/" in step.get("path", ""):
+                self.assertEqual("main", step.get("actor"))
+            self.assertFalse(step.get("path", "").endswith("/checklist.md"))
         first = [step["path"] for step in trace["steps"]
                  if step["point"] == 0 and step["action"] == "apply"]
         prefix = f"skills/{ANALYSIS}/"
@@ -70,9 +74,14 @@ class TaskReviewScenarios(unittest.TestCase):
         second = [step["path"] for step in trace["steps"]
                   if step["point"] == 2 and step["action"] == "apply"]
         self.assertLess(second.index(prefix + comparison), second.index(prefix + mechanism(ATOMICITY)[0]))
-        for path in (*mechanism(ATOMICITY), FRESHNESS):
+        for path in (*mechanism(ATOMICITY), comparison, FRESHNESS, FAILURE, MODE):
             self.assertEqual(["reuse", "apply"], [step["action"] for step in trace["steps"]
                              if step["point"] == 3 and step.get("path") == prefix + path])
+        for point, path in ((0, SHARD), (1, index(OVERLAP)), (2, COMPLETE), (3, comparison)):
+            with self.subTest(point=point, path=path):
+                missing = [s for s in trace["steps"]
+                           if s["point"] != point or s.get("path") != prefix + path]
+                self.assertTrue(check_trace(ROOT, case, dict(trace, steps=missing), scope))
         # Approval of the owner and proof map alone cannot authorize comparison.
         approval = next(step for step in trace["steps"]
                         if step["point"] == 2 and step["action"] == "approve")
@@ -106,13 +115,14 @@ class TaskReviewScenarios(unittest.TestCase):
                 scope[-1][f"skills/{ANALYSIS}/{index(owner)}"] = "optional"
                 self.assertIn("late owner", check_trace(ROOT, case, trace, scope)[0])
 
-    def test_return_only_reports_both_deferred_choices_without_claiming_delivery(self):
+    def test_return_only_defers_main_lookups_and_worker_bodies_without_claiming_delivery(self):
         case, trace = fixture("04")
         patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
         scope = [
             obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", MODE, FAILURE,
-                        patterns, FRESHNESS, excluded=(SELECTOR, SHARD, COMPLETE)),
-            obligations(ANALYSIS, *mechanism(OVERLAP)),
+                        patterns, FRESHNESS, SELECTOR, SHARD, index(ANALYSIS),
+                        index("failure-diagnosis"), excluded=(COMPLETE,)),
+            obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP)),
         ]
         self.assertEqual("return", case["entry"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
@@ -122,7 +132,12 @@ class TaskReviewScenarios(unittest.TestCase):
         deferred = trace["steps"].pop()
         self.assertEqual("return", deferred["action"])
         self.assertEqual(set(scope[1]), set(deferred["paths"]))
+        self.assertEqual({0}, {step["point"] for step in trace["steps"]})
         self.assertTrue(check_trace(ROOT, case, trace, scope))
+        for path in deferred["paths"]:
+            partial = dict(deferred, paths=[p for p in deferred["paths"] if p != path])
+            expected = "owner 'concurrency-control' was not selected" if path.endswith("/concurrency-control.md") else path
+            self.assertIn(expected, check_trace(ROOT, case, dict(trace, steps=[*trace["steps"], partial]), scope)[0])
 
     def test_save_and_coverage_review_share_artifacts_but_have_distinct_readers(self):
         change, task = fixture("07")
@@ -150,6 +165,42 @@ class TaskReviewScenarios(unittest.TestCase):
                 elif step["action"] == "apply":
                     self.assertIn(path, held)
             self.assertTrue(any(p.endswith(f"/references/{role}.md") for p in held))
+
+    def test_review_discovers_storage_before_selecting_but_resolves_every_need_before_verdict(self):
+        case, trace = fixture("08")
+        regression, storage = "regression-testing", "integration-testing"
+        checklist = f"references/layer3/{regression}/references/checklist.md"
+        helper = "references/test-structure-boundaries.md"
+        scope = [
+            obligations(QUALITY, "SKILL.md", "references/review-agent.md", SELECTOR,
+                        index(QUALITY), index(regression), *mechanism(regression), checklist,
+                        excluded=(mechanism(storage)[0], helper)),
+            obligations(QUALITY, index(storage), *mechanism(storage), helper, checklist,
+                        f"references/layer3/{storage}/references/checklist.md"),
+        ]
+        steps = trace["steps"]
+        self.assertEqual(["SKILL.md", "references/review-agent.md"], [
+            s["path"].removeprefix(f"skills/{QUALITY}/") for s in steps
+            if s["point"] == 0 and s["action"] == "apply"])
+        self.assertEqual([], check_trace(ROOT, case, trace, scope))
+        # Selecting the owner opens its index even before the body read.
+        # Applying the index later cannot cure a premature lookup.
+        owner = next(i for i, s in enumerate(steps) if s["path"].endswith(mechanism(regression)[0]))
+        lookup = next(i for i, s in enumerate(steps) if s["path"].endswith(index(regression)))
+
+        def move_lookup(at):
+            return dict(trace, steps=steps[:at] + steps[lookup:lookup + 2]
+                        + steps[at:lookup] + steps[lookup + 2:])
+
+        self.assertEqual([], check_trace(ROOT, case, move_lookup(owner + 1), scope))
+        self.assertIn("unselected owner", " ".join(check_trace(ROOT, case, move_lookup(owner), scope)))
+        # The same checklist read serves both obligations. A missing evidence
+        # page cannot be excused by the later point's narrower list.
+        omitted = [s for s in steps if not s["path"].endswith(mechanism(regression)[1])]
+        self.assertIn("missing required", check_trace(ROOT, case, dict(trace, steps=omitted), scope)[0])
+        for step in steps:
+            step.pop("discovery_only", None)
+        self.assertIn("missing required application at 0", check_trace(ROOT, case, trace, scope)[0])
 
     def test_coverage_review_reuses_index_for_provenance_but_local_run_skips_gate(self):
         root = ("SKILL.md", SELECTOR, index(QUALITY))
