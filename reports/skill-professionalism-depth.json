@@ -1620,7 +1620,7 @@
       "status": "pass",
       "decision_rule_count": 8,
       "gotcha_count": 3,
-      "line_count": 60
+      "line_count": 62
     },
     {
       "name": "threat-modeling",

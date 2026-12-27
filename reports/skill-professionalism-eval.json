@@ -4490,7 +4490,7 @@
       ],
       "anti_trigger_signals": [
         "no task-local transaction consistency decision is required",
-        "serial read or write path with unchanged transaction boundaries and isolation"
+        "serial read or write path with unchanged transaction boundaries and isolation and no atomicity or rollback question"
       ],
       "layer3_candidates": [],
       "line_count": 49,
@@ -4610,7 +4610,7 @@
         "work is limited to a bounded source-store query operational telemetry or unchanged search and analytics semantics"
       ],
       "layer3_candidates": [],
-      "line_count": 60,
+      "line_count": 62,
       "decision_rule_count": 8,
       "gotcha_count": 3,
       "reference_count": 4,

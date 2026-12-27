@@ -25457,7 +25457,7 @@
         "runtime_manifest": {
           "runtime": "recommended",
           "path": "dist/universal/skills/recommended/.changeforge-build-manifest.json",
-          "sha256": "05f79d9ac7f8e8fd738c09d5cc8df3d1d2f895c8062817a50fc45df03505d0cf"
+          "sha256": "60adf4a1c53c2525b9c57357864e7cd58b467a1913a949ffb0bc070bed31623a"
         },
         "selector_authority_sha256": "241329ed5407e643208e7ef9411443d06c93965f8fc0f139ed60b75a4440fa50",
         "control_projection_sha256": "670d926963a77dad99d04fc647f3625e9b4f455c0134c2d4155d1d0505a7613e",
