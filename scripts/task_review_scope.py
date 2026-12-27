@@ -232,6 +232,34 @@ def _review_surface(path: str) -> bool:
     return path.startswith(("src/", "skills/", f"{CASES}/")) or path == TRAJECTORIES
 
 
+def _other_role_pages(root: Path, case: dict, rows: dict, eligible: list[dict],
+                      unknown: set[str]) -> set[str]:
+    """Exclude exact Layer 3 pages without treating the owner as a bound candidate."""
+    excluded = set()
+    for row in eligible:
+        other = set(row["role_support"]).difference(case["roles"])
+        pages = {r["path"]: set(r["required_by"]) for r in row["reference_index"]
+                 if r["required_by"] and set(r["required_by"]) <= other}
+        excluded.update(f"{row['path']}/{path}" for path in pages)
+        for primary in case["candidates"].keys() & set(row["used_by"]):
+            base = f"skills/{primary}"
+            prefix = f"{base}/references/layer3/{row['name']}/"
+            copies = {prefix + path: roles for path, roles in pages.items() if prefix + path in unknown}
+            if not copies:
+                continue
+            # The build copies all pages, but omits unsupported roles from the
+            # Runtime index. Never suppress a copy made applicable by that index.
+            index = f"{base}/references/runtime/reference-records/{row['name']}.json"
+            records = json.loads(_read(root, index) or b'{"reference_records":[]}')["reference_records"]
+            for path, roles in copies.items():
+                matches = [set(r["required_by"]) for r in records if f"{base}/{r['path']}" == path]
+                if matches and all(m and m <= other for m in matches):
+                    excluded.add(path)
+                elif not matches and roles.isdisjoint(rows[primary]["role_support"]):
+                    excluded.add(path)
+    return excluded
+
+
 def plan(root: Path, base: str, head: str, cases: list[dict]) -> dict:
     """Map cases to changed inputs and account for unmatched material in the diff."""
     if not all(impact_graph._valid_revision(rev) for rev in (base, head)):
@@ -267,10 +295,9 @@ def plan(root: Path, base: str, head: str, cases: list[dict]) -> dict:
         groups = [f"skills/{p}/" for p in case["candidates"]]
         rows = _catalog(root, case)
         groups.extend(f"{row['path']}/" for row in rows.values())
-        for path, key in REGISTRIES.items():
-            if key != "professional_skills":
-                groups.extend(f"{row['path']}/" for row in _registry(path, _read(root, path))[key]
-                              if _eligible(row, case))
+        eligible = [row for path, key in REGISTRIES.items() if key != "professional_skills"
+                    for row in _registry(path, _read(root, path))[key] if _eligible(row, case)]
+        groups.extend(f"{row['path']}/" for row in eligible)
         if case["entry"] != "direct":
             groups.extend(("src/control-skills/", f"skills/{CONTROL}/"))
         unknown = {p for p in changed.keys() - files
@@ -279,7 +306,8 @@ def plan(root: Path, base: str, head: str, cases: list[dict]) -> dict:
             # An indexed page, role prompt or shard for a different role is
             # known to be out of scope; do not turn it into an unknown.
             all_roles = sorted(set().union(*(set(r["role_support"]) for r in rows.values())))
-            hits.update(unknown - _materials(root, dict(case, roles=all_roles)))
+            unknown.difference_update(_materials(root, dict(case, roles=all_roles)))
+            hits.update(unknown - _other_role_pages(root, case, rows, eligible, unknown))
         if hits:
             result[case_id] = sorted(hits)
     return {"affected": result, "uncovered": sorted(uncovered)}

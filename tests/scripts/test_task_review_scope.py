@@ -195,6 +195,43 @@ class TaskReviewScopeTest(unittest.TestCase):
         self.assertEqual(affected(self.root, updated, self.commit(), cases), {})
         self.assertEqual(binding(self.root, DIRECT), current)
 
+    def test_unlisted_owner_pages_exclude_only_other_roles_in_source_and_delivery(self):
+        owner = "android-platform-extension"
+        source = f"src/domain-extensions/{owner}/references"
+        delivery = f"skills/{ANALYSIS}/references/layer3/{owner}/references"
+        index = f"skills/{ANALYSIS}/references/runtime/reference-records/{owner}.json"
+        page = "lifecycle-task-and-state-contracts"
+        name = f"{page}-implementation-and-review-evidence.md"
+        copy = f"{delivery}/{name}"
+        evidence = sorted([copy, f"{source}/{name}"])
+        analysis = sorted(f"{p}/{page}.md" for p in (source, delivery))
+        for path in [index, *evidence, *analysis]:
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / path, self.root / path)
+        self.git("init", "-q")
+        base = self.commit()
+        for path in evidence:
+            (self.root / path).write_text("Changed Task/Review evidence.")
+        changed = self.commit()
+        self.assertEqual(plan(self.root, base, changed, [DIRECT]), {"affected": {}, "uncovered": evidence})
+        self.assertEqual(unbound_changes(self.root, base, changed, DIRECT), [])
+
+        # The Runtime index normally filters these copies by Professional role.
+        # An explicit delivery-side Analysis record must reopen that copy.
+        records = json.loads((self.root / index).read_bytes())
+        records["reference_records"].append({"path": copy.removeprefix(f"skills/{ANALYSIS}/"),
+                                             "required_by": ["analysis-agent"]})
+        (self.root / index).write_text(json.dumps(records))
+        divergent = self.commit()
+        relevant = sorted([copy, *analysis, f"{delivery}/new-page.md"])
+        changed_pages = sorted([*relevant, f"{source}/{name}"])
+        for path in changed_pages:
+            (self.root / path).write_text("Changed page.")
+        head = self.commit()
+        self.assertEqual(plan(self.root, divergent, head, [DIRECT]),
+                         {"affected": {"02": relevant}, "uncovered": changed_pages})
+        self.assertEqual(unbound_changes(self.root, divergent, head, DIRECT), relevant)
+
     def test_role_projection_is_local_and_integrity_only_binds_a_brief(self):
         task = dict(REVIEW, id="06", roles=["task-agent"])
         brief = dict(REVIEW, id="07", handoff={"selection_owner": "engineering-brief"})
