@@ -16636,6 +16636,28 @@ _REVIEW_BACKREF_OBJECT_RE = re.compile(
 )
 
 
+def _quality_only_review_purpose(clause: str) -> bool:
+    """Require every positive item in the PR's purpose list to concern proof."""
+
+    clause = _REVIEW_MIXED_NEG_EN_RE.sub(" ", clause)
+    clause = _REVIEW_MIXED_NEG_ZH_RE.sub(" ", clause)
+    has_target = False
+    for part in clause.split(","):
+        # Removing a prohibited action can strand its conjunction before or after a comma.
+        target = _REVIEW_LIST_NEG_JOIN_RE.sub("", part.strip()).strip()
+        for conjunction in (" and", "并且", "并"):
+            target = target.removesuffix(conjunction)
+        target = target.removesuffix(" only")
+        if not target or _REVIEW_CLAUSE_READONLY_EN_RE.fullmatch(target):
+            continue
+        has_target = True
+        if _REVIEW_QUALITY_RE.fullmatch(target):
+            continue
+        if not all(_REVIEW_QUALITY_RE.fullmatch(item) for item in target.split(" and ")):
+            return False
+    return has_target
+
+
 def _pr_scopes_quality_review(mention: re.Match[str]) -> bool:
     """Distinguish a PR qualifying test evidence from the object of a review."""
 
@@ -16647,19 +16669,15 @@ def _pr_scopes_quality_review(mention: re.Match[str]) -> bool:
         mention.string,
     ):
         return False
-    before = mention.string[:mention.start()].rsplit(";", 1)[-1].strip()
+    before = mention.string[:mention.start()].rsplit(";", 1)[-1].rsplit(",", 1)[-1].strip()
     after = mention.string[mention.end():].lstrip()
     # A trailing purpose can limit the PR review to proof. Match the whole
     # object so a second judgment ("and correctness") keeps the diff in scope.
     purpose = re.match(
-        r"(?:only\s+)?for\s+(?:only\s+)?(?:the\s+)?|;\s*(?:只|仅)(?:看|审查|评审|检查)\s*", after
+        r"(?:only\s+)?for\s+(?:only\s+)?(?:the\s+)?|[,;]\s*(?:只|仅)(?:看|审查|评审|检查)\s*", after
     )
     if purpose:
-        clause = after[purpose.end():].partition(";")[0]
-        target = _REVIEW_MIXED_NEG_EN_RE.sub(" ", clause).strip().removesuffix(" only")
-        return bool(_REVIEW_QUALITY_RE.fullmatch(target)) or all(
-            _REVIEW_QUALITY_RE.fullmatch(item) for item in target.split(" and ")
-        )
+        return _quality_only_review_purpose(after[purpose.end():].partition(";")[0])
     # Possessives and locatives bind to the immediate object.
     owned = re.sub(r"^(?:['’]s\b|中\s*的?|的)\s*", "", after)
     if _REVIEW_QUALITY_RE.match(owned):
@@ -16882,7 +16900,7 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
     positive_review = False
     negated_object_kinds: list[str] = []
     retracted_object_kinds: list[str] = []
-    positive_subclauses: list[str] = []
+    positive_clauses: list[str] = []
     positive_diff_clause = False
     positive_inspect_diff = False
 
@@ -16899,6 +16917,7 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
             for part in _REVIEW_SUBCLAUSE_SPLIT_RE.split(clause)
             if part.strip()
         ]
+        positive_subclauses: list[str] = []
         clause_neg_list_active = False
         for sub_idx, sub in enumerate(subclauses):
             if clause_neg_list_active:
@@ -17138,8 +17157,12 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
             ):
                 positive_diff_clause = True
 
+        # Keep comma lists within their clause so a review purpose can span all items.
+        if positive_subclauses:
+            positive_clauses.append(", ".join(positive_subclauses))
+
     diff_unavailable = bool(_REVIEW_DIFF_UNAVAILABLE_RE.search(text))
-    positive_scope = " ; ".join(positive_subclauses)
+    positive_scope = " ; ".join(positive_clauses)
     stale_artifact = bool(_REVIEW_STALE_ARTIFACT_RE.search(positive_scope or text))
 
     target = "none"
