@@ -140,11 +140,11 @@
         "tighten_sentences": 0
       },
       "foundation-reference": {
-        "advisory_documents": 104,
+        "advisory_documents": 103,
         "compound_bullets": 0,
         "documents": 412,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 168,
+        "review_as_complex_sentences": 167,
         "tighten_sentences": 0
       },
       "professional-reference": {
@@ -82204,9 +82204,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "f5eb48b618ed5e09f8bb3dd1cd9f1818be945281ce896c930515fdd1f4619ce8",
+        "content_fingerprint": "80482bf0123bcf74fdc55e82ad94197e6367cdc48c3a8944554d89fbbdf3d6a1",
         "document_context": {
-          "line_count": 29,
+          "line_count": 33,
           "line_offset": 0,
           "lines": [
             {
@@ -82323,20 +82323,36 @@
             },
             {
               "line": 29,
-              "text": "For WebSocket, SSE, and gRPC, verify upgrade or HTTP/2 behavior, buffering disabled where needed, idle timeout longer than expected silence, and backpressure behavior on slow clients."
+              "text": "- Check each WebSocket hop for HTTP/1.1 `Upgrade` or negotiated HTTP/2 extended `CONNECT`, as applicable."
+            },
+            {
+              "line": 30,
+              "text": "- Verify prompt SSE delivery after the blank line terminating each event."
+            },
+            {
+              "line": 31,
+              "text": "- Verify HTTP/2 flow control and final `grpc-status` in trailers for native gRPC."
+            },
+            {
+              "line": 32,
+              "text": ""
+            },
+            {
+              "line": 33,
+              "text": "Check that proxy buffering is disabled where it would delay delivery. Check that idle timeouts exceed expected silence at each hop. Verify backpressure with a slow client."
             }
           ],
-          "sha256": "f5eb48b618ed5e09f8bb3dd1cd9f1818be945281ce896c930515fdd1f4619ce8",
-          "text": "# Network Protocol Gateway Benchmarks And Patterns\n\n- RFC 9110/9111/9112 for HTTP semantics, caching, and HTTP/1.1 syntax.\n- RFC 8446 for TLS 1.3 and certificate-chain behavior.\n- RFC 7239 for `Forwarded` headers and W3C Trace Context for correlation.\n- OpenTelemetry semantic conventions for HTTP server/client and proxy spans.\n- Nginx, Envoy, HAProxy, Kubernetes ingress, Cloudflare, Fastly, CloudFront, ALB/NLB, and service mesh documentation.\n- OWASP API Security and TLS guidance.\n\n## Timeout Pattern\n\nDerive explicit timeout budgets for the affected hops in the actual request chain from current upstream behavior and the end-to-end deadline:\n\n| Hop | Timeout fields | Evidence |\n| --- | --- | --- |\n| Client | request deadline, retry budget | client config |\n| CDN/WAF | edge/origin timeout, cache behavior | provider rule |\n| Load balancer | idle/connect timeout | LB config |\n| Ingress/proxy | connect/read/send timeout | config test |\n| App | server/request timeout | app config |\n| Upstream | client timeout and retry | source/config |\n\n## Header Trust Pattern\n\nAt the first trusted ingress, remove inbound client-identity headers. Set canonical client identity only from independently authenticated ingress evidence. Ignore or deny absent or invalid identity according to documented policy. Each trusted proxy preserves or appends identity per the documented hop model. Downstream services accept forwarded identity from authenticated or allowlisted proxies.\n\n## Streaming Pattern\n\nFor WebSocket, SSE, and gRPC, verify upgrade or HTTP/2 behavior, buffering disabled where needed, idle timeout longer than expected silence, and backpressure behavior on slow clients.\n"
+          "sha256": "80482bf0123bcf74fdc55e82ad94197e6367cdc48c3a8944554d89fbbdf3d6a1",
+          "text": "# Network Protocol Gateway Benchmarks And Patterns\n\n- RFC 9110/9111/9112 for HTTP semantics, caching, and HTTP/1.1 syntax.\n- RFC 8446 for TLS 1.3 and certificate-chain behavior.\n- RFC 7239 for `Forwarded` headers and W3C Trace Context for correlation.\n- OpenTelemetry semantic conventions for HTTP server/client and proxy spans.\n- Nginx, Envoy, HAProxy, Kubernetes ingress, Cloudflare, Fastly, CloudFront, ALB/NLB, and service mesh documentation.\n- OWASP API Security and TLS guidance.\n\n## Timeout Pattern\n\nDerive explicit timeout budgets for the affected hops in the actual request chain from current upstream behavior and the end-to-end deadline:\n\n| Hop | Timeout fields | Evidence |\n| --- | --- | --- |\n| Client | request deadline, retry budget | client config |\n| CDN/WAF | edge/origin timeout, cache behavior | provider rule |\n| Load balancer | idle/connect timeout | LB config |\n| Ingress/proxy | connect/read/send timeout | config test |\n| App | server/request timeout | app config |\n| Upstream | client timeout and retry | source/config |\n\n## Header Trust Pattern\n\nAt the first trusted ingress, remove inbound client-identity headers. Set canonical client identity only from independently authenticated ingress evidence. Ignore or deny absent or invalid identity according to documented policy. Each trusted proxy preserves or appends identity per the documented hop model. Downstream services accept forwarded identity from authenticated or allowlisted proxies.\n\n## Streaming Pattern\n\n- Check each WebSocket hop for HTTP/1.1 `Upgrade` or negotiated HTTP/2 extended `CONNECT`, as applicable.\n- Verify prompt SSE delivery after the blank line terminating each event.\n- Verify HTTP/2 flow control and final `grpc-status` in trailers for native gRPC.\n\nCheck that proxy buffering is disabled where it would delay delivery. Check that idle timeouts exceed expected silence at each hop. Verify backpressure with a slow client.\n"
         },
         "document_id": "src/foundation/capabilities/network-protocol-gateway-usage/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "network-protocol-gateway-usage",
         "path": "src/foundation/capabilities/network-protocol-gateway-usage/references/benchmarks-and-patterns.md",
-        "review_as_complex_count": 1,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/network-protocol-gateway-usage/references/benchmarks-and-patterns.md"
@@ -152553,34 +152569,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/foundation/capabilities/network-protocol-gateway-usage/references/benchmarks-and-patterns.md#reference",
-        "finding_id": "588a5b4ceaf09b5d9d6f6ec19788e47c4d3dbecaca5ced0def55b58a9bb10eea",
-        "kind": "sentence-length",
-        "line": 29,
-        "preview": "For WebSocket, SSE, and gRPC, verify upgrade or HTTP/2 behavior, buffering disabled where needed, idle timeout longer than expected silence, and backpressure behavior on slow clien",
-        "sentence": "For WebSocket, SSE, and gRPC, verify upgrade or HTTP/2 behavior, buffering disabled where needed, idle timeout longer than expected silence, and backpressure behavior on slow clients.",
-        "sentence_fingerprint": "d3e0e3d3c32b47d3ea0a329b83ce0938a5cb5f9ef192ef0d4ff0957ec4915235",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 184,
-          "end_line": 29,
-          "end_offset": 1677,
-          "lines": [
-            {
-              "line": 29,
-              "text": "For WebSocket, SSE, and gRPC, verify upgrade or HTTP/2 behavior, buffering disabled where needed, idle timeout longer than expected silence, and backpressure behavior on slow clients."
-            }
-          ],
-          "sha256": "ba3defdfe8691130a53efa82392063a5acbfb47315480cfd7125711be9e93494",
-          "start_column": 1,
-          "start_line": 29,
-          "start_offset": 1494
-        },
-        "words": 26
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/foundation/capabilities/network-protocol-gateway-usage/references/evidence-patterns.md#reference",
         "finding_id": "14a1c26188d268d8104dbca818234fa61ee154baf971562ba9568ca74c7d4852",
         "kind": "sentence-length",
@@ -156771,17 +156759,17 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "e1b4f0c0b6e9a299437cc18a4056b7c031e212f9a0685023673b2cc520afc79b"
+      "value": "881eb437ef808a292f5039da9bff9e062d2252885d741dda117d477c2e68bd79"
     },
     "summary": {
-      "advisory_documents": 210,
-      "advisory_sentences": 349,
+      "advisory_documents": 209,
+      "advisory_sentences": 348,
       "blocker_findings": 0,
       "compound_bullets": 0,
       "documents": 1078,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
-      "review_as_complex_sentences": 349,
+      "review_as_complex_sentences": 348,
       "tighten_sentences": 0
     }
   },
@@ -156966,8 +156954,8 @@
         "benchmark-pattern": {
           "existing_indexed": 114,
           "indexed": 114,
-          "indexed_lines": 3814,
-          "indexed_tokens": 75797,
+          "indexed_lines": 3818,
+          "indexed_tokens": 75851,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
@@ -157039,8 +157027,8 @@
         "foundation": {
           "existing_indexed": 411,
           "indexed": 411,
-          "indexed_lines": 11645,
-          "indexed_tokens": 216597,
+          "indexed_lines": 11649,
+          "indexed_tokens": 216651,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -157086,7 +157074,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "95bc491f904c287004fe5d79924990af626118aaa1b89f54f51a1b8c5fd7384c"
+        "value": "6b7c95d6da3ed1246806b85ecdf1fe16a654394a6bc30e56592062fc5f5e9953"
       },
       "source_precedence": [
         "local",
@@ -203914,12 +203902,12 @@
         "invalid_decision_section_headings": [],
         "kind": "benchmark-pattern",
         "layer": "foundation",
-        "line_count": 29,
+        "line_count": 33,
         "max_decision_section_item_count": 0,
         "owner": "network-protocol-gateway-usage",
         "path": "src/foundation/capabilities/network-protocol-gateway-usage/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 355
+        "token_count": 409
       },
       {
         "advisory_kind": "decision-checklist",
@@ -303824,9 +303812,9 @@
       "effective_required_output": 663,
       "exactly_one_h1": 663,
       "existing_indexed_references": 663,
-      "indexed_lines": 18091,
+      "indexed_lines": 18095,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 308461,
+      "indexed_tokens": 308515,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
