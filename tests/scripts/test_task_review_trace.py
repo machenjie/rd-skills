@@ -409,6 +409,39 @@ class TraceTests(unittest.TestCase):
             step["path"] = other
         self.assertIn("role reuse", check_trace(ROOT, case, trace, decisions)[0])
 
+    def test_direct_replacement_retires_optional_entry_with_its_superseded_role(self):
+        first, owner = "backend-change-builder", "data-middleware-change-builder"
+        case, trace, decisions = exercise(first, "task-agent", [], [])
+        case["candidates"][owner] = []
+        _, replacement, scope = exercise(owner, "task-agent", [])
+        root, role = decisions[0]
+        decisions[1] = {root: "optional", role: "excluded", **scope[0]}
+        retire = [dict(point=1, action="revoke", path=p) for p in (role, root)]
+        incoming = [dict(s, point=1) for s in replacement["steps"]]
+        before = trace["steps"]
+        trace["steps"] = before + retire + incoming
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+
+        for entry in ("main", "return"):
+            errors = check_trace(ROOT, dict(case, entry=entry), trace, decisions)
+            self.assertIn("new assignment", errors[0])
+        for scope_change in ({root: "required"}, {role: "optional"}):
+            bad = [decisions[0], {**decisions[1], **scope_change}]
+            self.assertTrue(check_trace(ROOT, case, trace, bad))
+        # A lost or absent role is not a revocation. A retired body cannot
+        # supply the new role even when both packages ship identical prompts.
+        borrowed = copy.deepcopy(incoming)
+        borrowed[4].update(action="reuse", from_path=role)
+        for bad in (
+            before + retire[1:] + incoming,
+            before + [dict(retire[0], action="lost"), retire[1]] + incoming,
+            before + retire + borrowed,
+            trace["steps"] + [dict(point=1, action="reuse", path=root, from_package=True)],
+        ):
+            self.assertTrue(check_trace(ROOT, case, dict(trace, steps=bad), decisions))
+        empty = [decisions[0], {root: "optional", role: "excluded"}]
+        self.assertTrue(check_trace(ROOT, case, dict(trace, steps=before + retire), empty))
+
     def test_filtered_selector_cannot_authorize_another_role_or_partial_body(self):
         primary = "quality-test-gate"
         case, trace, decisions = exercise(primary, "task-agent", ["references/runtime/selector.json"],

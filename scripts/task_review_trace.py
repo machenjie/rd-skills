@@ -297,6 +297,7 @@ def _compare(root, case, trace, decisions):
         dispositions.update(changes)
         required = {p for p, value in issues.items() if value == "required"}
         approved = set(exact) if not point else set()
+        superseded_entries = set()
         applied, added, late = set(), set(), set()
         reported = False
         pending = set()
@@ -341,7 +342,15 @@ def _compare(root, case, trace, decisions):
                 if (entry != "direct" and (point or reported or not is_entry)
                         and path not in approved and path not in open_paths):
                     raise ValueError(f"unapproved {action} at point {point}: {path}")
-            if action == "revoke" and path in selected and changes.get(path) == "excluded":
+            if action == "revoke" and path in selected and (
+                    changes.get(path) == "excluded" or path in superseded_entries):
+                # An optional direct entry can be retired with its prior role.
+                # Final selection still requires a valid replacement Primary.
+                primary, info = selected[path]
+                if entry == "direct" and info["role"] and path not in added:
+                    prior_entry = f"skills/{primary}/SKILL.md"
+                    if changes.get(prior_entry) == "optional":
+                        superseded_entries.add(prior_entry)
                 del selected[path]
                 visible.discard(path)
                 available.discard(path)
@@ -362,7 +371,7 @@ def _compare(root, case, trace, decisions):
                     usable = {p for p in available if selected[p][1].get("profile") in {None, *roles}}
                     _check_discovery(root, primary, asset, roles, required, usable)
             if action == "select":
-                if path in selected or path not in changes:
+                if path in selected or path not in changes or path in superseded_entries:
                     raise ValueError(f"duplicate or stale selection: {path}")
                 selected[path] = primary, asset
                 added.add(path)
