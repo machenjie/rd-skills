@@ -49,6 +49,31 @@ def mechanism(owner):
 
 
 class TaskReviewScenarios(unittest.TestCase):
+    def test_main_diagnosis_expands_by_observation_and_reuses_transaction_guidance(self):
+        patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
+        checklist = "references/layer3/failure-diagnosis/references/checklist.md"
+        scope = [
+            obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", MODE, FAILURE,
+                        FRESHNESS, patterns, excluded=(SELECTOR, SHARD, COMPLETE, checklist)),
+            obligations(ANALYSIS, *mechanism(OVERLAP)),
+            obligations(ANALYSIS, *mechanism(ATOMICITY)),
+            obligations(ANALYSIS, checklist, *mechanism(ATOMICITY), FAILURE, MODE),
+        ]
+        case, trace = fixture("01")
+        self.assertEqual("main", case["entry"])
+        self.assertEqual([], check_trace(ROOT, case, trace, scope))
+        first = [step["path"] for step in trace["steps"]
+                 if step["point"] == 0 and step["action"] == "apply"]
+        prefix = f"skills/{ANALYSIS}/"
+        self.assertLess(first.index(prefix + patterns), first.index(prefix + FAILURE))
+        for path in mechanism(ATOMICITY):
+            self.assertEqual(["reuse", "apply"], [step["action"] for step in trace["steps"]
+                             if step["point"] == 3 and step.get("path") == prefix + path])
+        # Approval for transaction analysis cannot authorize a new diagnosis reference.
+        trace["steps"] = [step for step in trace["steps"]
+                          if not (step["point"] == 3 and step["action"] == "approve")]
+        self.assertIn("unapproved", check_trace(ROOT, case, trace, scope)[0])
+
     def test_direct_known_overlap_and_later_serial_rollback(self):
         common = ("SKILL.md", "references/analysis-agent.md", SELECTOR, index(ANALYSIS),
                   MODE, FAILURE, index("failure-diagnosis"), FRESHNESS,

@@ -3759,9 +3759,12 @@ class SkillRoutingRoleTests(unittest.TestCase):
         # Visible descriptions must reflect these boundaries within governance limits.
         from validation_utils import parse_frontmatter
 
+        audit = _load("audit-skill-content.py", "routing_content_audit")
+        kind = "professional-skill"
+        budget = audit.DESCRIPTION_BUDGETS[kind]
         desc_expectations = {
             "change-documentation-gate": ("migration docs", "rollback"),
-            "delivery-release-gate": ("migration", "rollback", "docs-only"),
+            "delivery-release-gate": ("migration", "rollback", "analysis-agent", "task-agent", "review-agent"),
             "engineering-artifact-review": ("Engineering Brief", "Task Plan", "high-risk"),
             "high-risk-design-review": ("high-risk Engineering Brief", "critical path"),
             "ai-code-review-refactor": ("PR/diff", "snapshot-audit", "no diff"),
@@ -3772,11 +3775,31 @@ class SkillRoutingRoleTests(unittest.TestCase):
             meta, _raw, _body = parse_frontmatter(
                 ROOT / "src/professional-skills" / skill_name / "SKILL.md"
             )
-            desc = str(meta["description"])
+            desc = meta["description"]
             with self.subTest(description=skill_name):
-                self.assertLessEqual(len(desc.strip()), 220, f"{skill_name} description exceeds 220 chars")
+                tracked, _, _ = parse_frontmatter(ROOT / "skills" / skill_name / "SKILL.md")
+                self.assertEqual(desc, tracked["description"])
+                length = len(desc.strip())
+                self.assertLessEqual(length, budget["hard"])
+                findings = audit._description_findings(kind, desc)
+                self.assertEqual(
+                    length > budget["recommended"],
+                    any(item.startswith("description: recommended budget exceeded") for item in findings),
+                    findings,
+                )
                 for marker in markers:
                     self.assertIn(marker.casefold(), desc.casefold())
+                if skill_name == "delivery-release-gate":
+                    # Verify both excluded scopes and the condition governing them.
+                    clauses = [part.strip() for part in desc.casefold().split(".")]
+                    exclusions = [part[5:] for part in clauses if part.startswith("skip ")]
+                    self.assertEqual(len(exclusions), 1)
+                    scopes, _, condition = exclusions[0].partition(" without ")
+                    self.assertCountEqual(
+                        scopes.replace("docs-only", "documentation").split(" or "),
+                        ["local implementation", "documentation"],
+                    )
+                    self.assertRegex(condition, r"\A(?:(?:a|the) )?release decision\Z")
 
     def test_section3_bilingual_7_scenarios_five_layer_open_selection_contrast_matrix(
         self,
@@ -4343,6 +4366,11 @@ class SkillRoutingRoleTests(unittest.TestCase):
             ("quality", "独立评审这个 PR 的测试覆盖率。"),
             ("quality", "独立评审这个PR的测试覆盖率。"),
             ("quality", "请独立审查本次 PR 的测试证据新鲜度，不要重跑测试。"),
+            ("quality", "请独立评审此 PR 中测试证据的新鲜度，不要重跑。"),
+            ("quality", "请独立评审此 PR 中测试覆盖率。"),
+            ("quality", "请独立评审此PR中测试覆盖率。"),
+            ("quality", "请独立评审此PR中的测试证据新鲜度。"),
+            ("quality", "请独立评审此 PR 中的测试覆盖率。"),
             ("quality", "针对这个 PR，独立评审测试覆盖率。"),
             ("quality", "独立评审这个 PR 的测试覆盖率，不要检查当前 diff。"),
             ("diff", "Review this PR and check whether tests cover the edge cases."),
@@ -4360,6 +4388,8 @@ class SkillRoutingRoleTests(unittest.TestCase):
             ("diff", "Review test coverage and perform a review of this PR."),
             ("diff", "请审查这个 PR 的 diff 并评估测试覆盖率。"),
             ("diff", "请审查这个PR的diff并评估测试覆盖率。"),
+            ("diff", "请独立评审此 PR 中的 diff 并检查测试覆盖率。"),
+            ("diff", "请独立评审此PR中测试覆盖率，并检查diff。"),
             ("none", "Run only the tests for this PR."),
             ("none", "请只运行这个 PR 的测试。"),
         )

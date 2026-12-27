@@ -16558,7 +16558,7 @@ _REVIEW_DIFF_TARGET = (
     r"changed\s+files?|(?:this|the|that|current|actual|final)\s+(?:(?P<pr>pr|mr|pull\s+request|merge\s+request)|patch)|"
     r"(?P<numbered_pr>(?:pr|mr)\s*#?\d+))\b"
     r"|(?:当前|这个|这份|本次|这次|此次|该|实际|此|本|包含[^,，.;!?。；！？]{0,16}的|含[^,，.;!?。；！？]{0,16}的|带有[^,，.;!?。；！？]{0,16}的)"
-    r"\s*(?:(?:diff|补丁)\b|(?P<zh_pr>pr|mr|pull\s*request|merge\s*request)(?=\b|的))"
+    r"\s*(?:(?:diff|补丁)\b|(?P<zh_pr>pr|mr|pull\s*request|merge\s*request)(?=\b|[中的]))"
     r"|(?:代码|补丁|最终|终版)\s*diff\b"
 )
 _REVIEW_EXPLICIT_DIFF_RE = re.compile(
@@ -16649,8 +16649,8 @@ def _pr_scopes_quality_review(mention: re.Match[str]) -> bool:
         return False
     before = mention.string[:mention.start()].rsplit(";", 1)[-1].strip()
     after = mention.string[mention.end():].lstrip()
-    # A possessive binds to its immediate object, not to a later quality clause.
-    owned = re.sub(r"^(?:['’]s\b|中?的)\s*", "", after)
+    # Possessives and locatives bind to the immediate object.
+    owned = re.sub(r"^(?:['’]s\b|中\s*的?|的)\s*", "", after)
     if _REVIEW_QUALITY_RE.match(owned):
         return True
     if re.match(r"(?:code|diff)(?![a-z])|代码|差异", owned):

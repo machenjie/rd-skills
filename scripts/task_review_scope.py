@@ -105,7 +105,9 @@ def _digest(path: str, raw: bytes | None, case: dict) -> str | None:
         raw = raw.partition(b"\n---\n")[0]
     if path == TRAJECTORIES:
         ids = case["trace_sources"]
-        return canonical_json_sha256([row for row in json.loads(raw)["cases"] if row["id"] in ids])
+        suite = json.loads(raw)
+        rows = [row for group in ("cases", "negative_cases") for row in suite[group] if row["id"] in ids]
+        return canonical_json_sha256(rows)
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -161,6 +163,14 @@ def binding(root: Path, case: dict) -> dict:
             **{p: _digest(p, _read(root, p), case) for p in sorted(_materials(root, case))}}
 
 
+def _known_files(root: Path, case: dict) -> set[str]:
+    files = _materials(root, case)
+    files.update(f"{CASES}/{case['id']}{suffix}" for suffix in (".json", ".trace.json", ".oracle.json"))
+    if case.get("trace_sources"):
+        files.add(TRAJECTORIES)
+    return files
+
+
 def affected(root: Path, base: str, head: str, cases: list[dict]) -> dict[str, list[str]]:
     """Report changed material or traces by scenario, preserving both sides of renames."""
     if not all(impact_graph._valid_revision(rev) for rev in (base, head)):
@@ -186,10 +196,7 @@ def affected(root: Path, base: str, head: str, cases: list[dict]) -> dict[str, l
     result = {}
     for case in cases:
         case_id = case["id"]
-        files = _materials(root, case)
-        files.update(f"{CASES}/{case_id}{suffix}" for suffix in (".json", ".trace.json", ".oracle.json"))
-        if case.get("trace_sources"):
-            files.add(TRAJECTORIES)
+        files = _known_files(root, case)
         # Unclassified additions/removals inside an involved package can signal
         # missing index coverage. Widen to that owner, never to unrelated docs.
         groups = [f"skills/{p}/" for p in case["candidates"]]
@@ -202,3 +209,11 @@ def affected(root: Path, base: str, head: str, cases: list[dict]) -> dict[str, l
         if hits:
             result[case_id] = sorted(hits)
     return result
+
+
+def unbound_changes(root: Path, original_head: str, current_head: str, case: dict) -> list[str]:
+    """Flag package additions/removals outside known material and trace bindings."""
+    if original_head == current_head:
+        return []
+    hits = affected(root, original_head, current_head, [case]).get(case["id"], [])
+    return sorted(set(hits) - _known_files(root, case))

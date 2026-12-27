@@ -49,6 +49,49 @@ def _file(root, path):
     return _canonical_artifact_path(path, validation_root=root, label="delivery")
 
 
+def _check_discovery(root, primary, info, roles, lookups, available):
+    """A reviewed lookup must already have informed the dependent choice."""
+    runtime = f"skills/{primary}/references/runtime/"
+    selector = runtime + "selector.json"
+    owner = info["owner"]
+    if info["subtype"] == "selector" and info["canonical_path"].startswith("references/runtime/selectors/"):
+        if selector in lookups and selector not in available:
+            raise ValueError(f"missing or late selector: {selector}")
+    elif info["kind"] in ("primary_reference", "layer3_reference"):
+        index = runtime + f"reference-records/{owner}.json"
+        if index in lookups and index not in available:
+            raise ValueError(f"missing or late owner lookup: {index}")
+    elif info["kind"] == "layer3_body":
+        # Exact assignments require no reconstruction of the selector. For
+        # an open choice accept only a delivered role partition covering it.
+        shards = {p for p in lookups if p.startswith(runtime + "selectors/")}
+        if selector not in lookups and not shards:
+            return
+        if selector in lookups and selector not in available:
+            raise ValueError(f"missing or late selector: {selector}")
+        document = json.loads(_file(root, selector).read_bytes())
+        if "decisions" in document:
+            allowed = {runtime + row["path"] for row in document["decisions"]
+                       if row["profile"] in roles}
+            allowed.add(runtime + document["complete"]["path"])
+            shards = allowed & available
+        else:
+            shards = {selector} & available
+        for path in sorted(shards):
+            rules = json.loads(_file(root, path).read_bytes())
+            if rules["professional_skill"] != primary:
+                raise ValueError(f"wrong selector owner: {path}")
+            if rules.get("profile") in roles and owner in rules.get("selected_layer3", []):
+                return
+            for group in rules.get("selection", []):
+                if roles.intersection(group["profiles"]) and (
+                    owner in group["additional_layer3"]
+                    or any(owner in rule["layer3"] for rule in group["rules"])
+                ):
+                    return
+        raise ValueError(f"missing matching selector partition for {owner}")
+
+
 def _check_selection(root, case, selected, registry):
     """Reuse handoff authorization and prerequisite rules on observed choices."""
     rows, authority = registry
@@ -157,7 +200,7 @@ def _compare(root, case, trace, decisions):
     groups = _steps(trace, len(decisions))
     registry = _load_handoff_registry_rows_and_authority(root)
     selected, dispositions = {}, {}
-    visible = set()
+    visible, available = set(), set()
     entry = case["entry"]
     if entry not in ("direct", "main", "return"):
         raise ValueError("unknown entry")
@@ -176,6 +219,9 @@ def _compare(root, case, trace, decisions):
         # An open decision cannot override an exact or previously closed choice.
         open_paths = set(case.get("open", [])) - dispositions.keys()
         dispositions.update(changes)
+        # Look ahead only to identify late lookup attempts, never for credit.
+        lookups = selected.keys() | {s["path"] for s in steps if s["action"] == "select"}
+        lookups.update(p for p, value in issues.items() if value == "required" and "|" not in p)
         approved, applied, added, late = set(), set(), set(), set()
         reported = False
         pending = set()
@@ -194,6 +240,12 @@ def _compare(root, case, trace, decisions):
                             or any(changes.get(p) != "required" or p in selected
                                    or p in open_paths for p in paths)):
                         raise ValueError("invalid deferred scope or continuation after return")
+                    proposed = {**selected, **{p: _asset(case, p) for p in paths}}
+                    _check_selection(root, case, proposed, registry)
+                    for path in paths:
+                        if not _file(root, path).read_bytes().strip():
+                            raise ValueError(f"unverified deferred delivery: {path}")
+                        _check_read(root, case, proposed, {"path": path}, registry[1])
                     pending.update(paths)
                 reported = True
                 continue
@@ -215,19 +267,32 @@ def _compare(root, case, trace, decisions):
             if action == "revoke" and path in selected and changes.get(path) == "excluded":
                 del selected[path]
                 visible.discard(path)
+                available.discard(path)
                 continue
             if dispositions.get(path) not in ("required", "optional"):
                 raise ValueError(f"premature, excluded or unreviewed {action} at {point}: {path}")
+            primary, asset = _asset(case, path)
+            # A prior selection survives context loss. Availability does not.
+            if action != "lost" and (entry == "direct" or action != "select"):
+                if asset["subtype"] != "entry" and f"skills/{primary}/SKILL.md" not in visible:
+                    raise ValueError(f"missing Primary body before {action}: {path}")
+                roles = {info["role"] for p, (name, info) in selected.items()
+                         if name == primary and info["role"] and p in visible}
+                if asset["kind"] != "entry_or_role" and not roles:
+                    raise ValueError(f"missing applicable role body before {action}: {path}")
+                if entry == "direct" and action == "select":
+                    _check_discovery(root, primary, asset, roles, lookups, available)
             if action == "select":
                 if path in selected or path not in changes:
                     raise ValueError(f"duplicate or stale selection: {path}")
-                selected[path] = _asset(case, path)
+                selected[path] = primary, asset
                 added.add(path)
                 continue
             if path not in selected or action == "revoke":
                 raise ValueError(f"invalid {action} without current selection: {path}")
             if action == "lost":
                 visible.discard(path)
+                available.discard(path)
             elif action in ("read", "reuse"):
                 body = _file(root, path)
                 if not body.read_bytes().strip():
@@ -248,18 +313,13 @@ def _compare(root, case, trace, decisions):
             else:
                 if path not in visible or (path in late) != (action == "redo"):
                     raise ValueError(f"late use requires a fresh read and redo: {path}")
-                primary, asset = selected[path]
-                if asset["kind"] != "entry_or_role" and not any(
-                    name == primary and info["role"] and role_path in visible
-                    for role_path, (name, info) in selected.items()
-                ):
-                    raise ValueError(f"missing applicable role body at use: {path}")
                 if asset["kind"] == "layer3_reference":
                     owner_path = f"skills/{primary}/references/layer3/{asset['owner']}.md"
                     if owner_path not in visible:
                         raise ValueError(f"missing owner body at use: {owner_path}")
                 late.discard(path)
                 applied.add(path)
+                available.add(path)
         unproven = late | (added - applied)
         if unproven:
             raise ValueError(f"missing read/application or late use at {point}: {sorted(unproven)}")

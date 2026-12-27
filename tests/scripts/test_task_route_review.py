@@ -129,8 +129,12 @@ class TaskReviewTests(unittest.TestCase):
         self.assertEqual(result["status"], "pass", result)
         self.assertEqual(result["handoff"], "unverified")
         self.assertEqual(result["live_evidence"], "not_collected")
-        with patch.object(adapter, "_commit", return_value="b"*40):
+        with (patch.object(adapter, "_commit", return_value="b"*40),
+              patch.object(adapter, "unbound_changes", return_value=[]) as changes):
             self.assertEqual(self.call("check")["status"], "pass")
+            changes.return_value = ["skills/quality-test-gate/new.md"]
+            with self.assertRaisesRegex(ValueError, "stale package scope"):
+                self.call("check")
         (self.root / ROLE).write_text("Changed role", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "stale"):
             self.call("check")
@@ -218,3 +222,84 @@ class TaskReviewTests(unittest.TestCase):
         self.write_ballots()
         with self.assertRaisesRegex(ValueError, "decision point"):
             self.call("lock")
+
+
+class LimitsReviewTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name).resolve()
+        self.enterContext(patch.object(adapter, "ROOT", root))
+        self.enterContext(patch.object(adapter, "_commit", side_effect=lambda value: value))
+        blob = f"100644 blob {'a'*40}\tsrc/rules.json\0"
+        self.enterContext(patch.object(adapter, "_git", return_value=blob))
+        self.run_dir = root / ".rd-skills/expert-panel/limits-test"
+        self.run_dir.mkdir(parents=True)
+        self.args = argparse.Namespace(command="limits", run="limits-test", base="a"*40, head="b"*40)
+        self.packet = {
+            "base": self.args.base, "head": self.args.head,
+            "items": {"sample": {"source": "src/rules.json", "metric": "input bytes by role",
+                                 "current": [1, 2, 3], "evidence": "Synthetic observations"}},
+        }
+        put(self.run_dir / "limits.json", self.packet)
+        self.ballots = []
+        for i, role in enumerate(["governance", "quality", "cost"], 1):
+            self.ballots.append({
+                "packet_sha256": adapter.digest(self.packet),
+                "voter": {"voter_id": f"v{i}", "agent_id": f"a{i}", "role": role,
+                          "independent_review": True, "expertise": [role]},
+                "items": {"sample": {"proposed": [2, 2, 3] if i < 3 else [1, 2, 3],
+                                     "basis": f"Constructed {role} judgment"}},
+            })
+
+    def run_review(self):
+        for i, ballot in enumerate(self.ballots, 1):
+            put(self.run_dir / f"{i}.json", ballot)
+        return adapter.execute(self.args)
+
+    def test_recommendation_only(self):
+        result = self.run_review()
+        self.assertEqual(result["status"], "recommendations-only")
+        item = result["items"]["sample"]
+        self.assertEqual(item["recommendation"], "adjust")
+        self.assertEqual(item["proposed"], [2, 2, 3])
+        self.assertEqual(item["dissenting_voters"], ["v3"])
+        self.assertEqual(self.run_review(), result)
+
+    def test_reject_missing_reused_or_wrong_scope_votes(self):
+        with self.assertRaisesRegex(ValueError, "missing"):
+            adapter.execute(self.args)
+        self.ballots[1]["voter"]["agent_id"] = "a1"
+        with self.assertRaisesRegex(ValueError, "identities"):
+            self.run_review()
+        self.ballots[1]["voter"]["agent_id"] = "a2"
+        self.ballots[0]["items"].clear()
+        with self.assertRaisesRegex(ValueError, "closed"):
+            self.run_review()
+
+    def test_exact_vector_majority_and_invalid_numbers(self):
+        for ballot, proposal in zip(self.ballots, [[0, 2, 3], [1, 0, 3], [1, 2, 0]]):
+            ballot["items"]["sample"]["proposed"] = proposal
+        with self.assertRaisesRegex(ValueError, "majority"):
+            self.run_review()
+        for invalid in [[-1, 2, 3], [True, 2, 3], [], [1, 2], [float("inf"), 2, 3]]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.ballots[2]["items"]["sample"]["proposed"] = invalid
+                self.run_review()
+
+    def test_wrong_revision_source_or_packet(self):
+        for value in ["HEAD", "c"*40]:
+            self.packet["head"] = value
+            put(self.run_dir / "limits.json", self.packet)
+            with self.assertRaisesRegex(ValueError, "commit"):
+                self.run_review()
+        self.packet["head"] = self.args.head
+        for value in ["../src/rules.json", "src/*.json", "src/absent"]:
+            self.packet["items"]["sample"]["source"] = value
+            put(self.run_dir / "limits.json", self.packet)
+            with self.assertRaisesRegex(ValueError, "source|canonical"):
+                self.run_review()
+        self.packet["items"]["sample"].update(source="src/rules.json", current=[4, 4, 4])
+        put(self.run_dir / "limits.json", self.packet)
+        with self.assertRaisesRegex(ValueError, "stale"):
+            self.run_review()

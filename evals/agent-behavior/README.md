@@ -86,3 +86,102 @@ Generated reports are written to `evals/agent-behavior/outputs/` and
 `reports/professional-agent-samples-report.*`. Captured and structural fixture
 scores prove only deterministic fixture conformance, not host performance,
 production accuracy, adoption, or latency.
+
+## Task routing and Reference review
+
+Use this single-entry review for [development and handoff](../../docs/VALIDATION.md#task-routing-and-reference-review).
+The offline CLI checks supplied judgments. It calls no model and creates no
+fixed attestation. To exercise only the harness with temporary test data, run
+`python3 -m unittest discover -s tests/scripts -p 'test_task*.py'`.
+
+### Prepare case 01
+
+From a clean checkout, set `BASE` to the change's starting commit. Choose a
+fresh run ID for each case and material revision.
+
+```bash
+HEAD_SHA=$(git rev-parse HEAD)
+RUN_ID=task-01-example
+python3 scripts/task_route_review.py plan --base "$BASE" --head "$HEAD_SHA"
+python3 scripts/task_route_review.py prepare --base "$BASE" --head "$HEAD_SHA" --case 01 --run "$RUN_ID"
+```
+
+Check the plan against task needs, including candidates absent from the
+recommendation. [01.json](task-review/01.json) binds the entry, task, ordered
+facts, roles, candidate owners and original trajectory ID. Its observations
+are constructed. The original `diagnosis-concurrency-tx-midtask-notify`
+records a source path and a combined Main update. Here request overlap,
+pre-commit visibility and partial rollback arrive separately. Compare direct
+overlap alone (02), serial rollback (03), a return-only Host (04), PR coverage
+and artifact provenance without reruns (05), and local test execution (06).
+The [lightweight trajectories](../agent-light-trajectories/cases.yaml) also
+exercise revoke-preserve and reapprove-same-name.
+
+### Collect independent judgments
+
+The coordinator keeps `packet.json` and the full ignored
+`.rd-skills/expert-panel/$RUN_ID/` directory private to the evaluation.
+Select two domain reviewers covering every registry tag in the packet, one
+for `delivery` and permissions and one for `omissions`. The `visibility` and
+cost reviewer uses only `skill-reference-architecture`. All three check the
+whole chain. Qualification claims are declarations, with no identity or
+credential verification.
+
+Use three fresh contexts isolated from the executor, parent answers, other
+votes, traces, tests and future facts. Send only `point-0.json` initially.
+Record each needed capability and its latest use before allowing inspection
+of materials discoverable at that entry. Record the resulting paths and
+public evidence before releasing the next `point-N.json`. Repeat only on
+new facts. Do not request private reasoning. The CLI validates the records,
+while the coordinator controls disclosure.
+
+Save each reviewer's own JSON as `1.json`, `2.json`, `3.json` in ascending
+`voter_id` order. Use the following exact fields.
+
+- `packet_sha256` from prepare, `voter` and `points` in point order.
+- `voter` contains distinct `voter_id` and `agent_id` identities across the
+  pool, `role`, `independent_review` set to true, sorted unique string arrays
+  `expertise` and `expertise_tags`, and `qualification_claims` in tag order.
+  Each claim contains `expertise_tag`, `qualification_basis` and `proof_limit`.
+- Each point contains `need`, `basis` and a nonempty `issues` map. Map each
+  affected full path to `required`, `optional` or `excluded`. For example,
+  point 1 can assess
+  `skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md`.
+  A namesake under another owner has a separate key. Join mutually
+  substitutable paths with `|` for a single obligation. Ask all reviewers to
+  judge any missing keys without sharing votes. Expand missing candidate
+  scope in a new packet.
+
+### Lock, compare and recheck
+
+Run `python3 scripts/task_route_review.py lock --run "$RUN_ID"`. Each issue
+needs three aligned votes and a two-vote majority. Only after locking, send
+`reveal-<review_sha256>.json` to each reviewer. It binds the trace, any
+scripted expectations and disputed keys to the initial judgments.
+
+Compare [01.trace.json](task-review/01.trace.json) by `executor`, `kind` and
+ordered `steps`. Each step has a `point` and `action`. Follow each selected
+`path` through `read` or valid `reuse` before `apply`, checking the specific
+decision or verification in `evidence`. Constructed reads can resolve the
+body via `from_package: true`. Self-reports and Host observations supply its
+`sha256`. A hash, index or another reader's account alone cannot prove use.
+Keep one Professional root per assignment. Redo a late judgment after
+reading. In this trace `notify` is the worker's report. Only Main's separate
+`approve` authorizes the listed changes. A terminal `return` leaves dependent
+work paused.
+
+Under `<review_sha256>/`, save `check-1.json` through `check-3.json` with
+`review_sha256`, matching `voter_id`, `agent_id` and `points`. Each point
+contains `basis` and the same `issues` keys, now classified as `ok`, `rule`,
+`delivery`, `execution`, `fixture` or `insufficient`. For every disputed point
+include `responses` mapping exactly its `recheck` keys to evidence.
+
+Run `python3 scripts/task_route_review.py check --run "$RUN_ID"`. Inspect
+`decision.json` and pending paths. Any unresolved adverse vote or trace
+error blocks passage. For trace-only repairs, retain the lock, run
+`python3 scripts/task_route_review.py reveal --run "$RUN_ID"`, collect new
+checks under the new digest and rerun `check`. Keep all evidence in the
+ignored run or a readable CI artifact. Recipients restore it under the same
+run ID and rerun `check` at the reported head. Missing independent judgments
+or inaccessible materials leave the review unverified. Live execution
+remains unverified without a trusted Host receipt.

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 import expert_panel_attestation as panel
 import expert_panel_review as review
 from expert_panel_manifest import parse_json_object_bytes
-from task_review_scope import affected, binding, required_tags
+from task_review_scope import affected, binding, required_tags, unbound_changes
 from task_review_trace import check_trace, validate_issue
 from validation_utils import CORE_CONTRACTS, ValidationProblem, behavior_eval_authority
 
@@ -242,7 +243,88 @@ def _ballot_files(folder: Path, prefix: str) -> None:
         raise ValueError(f"missing or extra ballots in {folder}: {sorted(names ^ expected)}")
 
 
+def _numbers(values: object) -> tuple:
+    if not isinstance(values, list) or not values or any(
+        type(n) not in (int, float) or n < 0 or (type(n) is float and not math.isfinite(n))
+        for n in values
+    ):
+        raise ValueError("expected a nonempty vector of finite nonnegative numbers")
+    return tuple(values)
+
+
+def _limits(args: argparse.Namespace) -> dict:
+    """Verify proposed changes only. Enforced values stay with their source owners."""
+    folder = Path(panel.ephemeral_review_root(args.run))
+    packet = _read(folder / "limits.json")
+    panel._closed(packet, {"base", "head", "items"}, "limits")
+    for key in ("base", "head"):
+        rev = packet[key]
+        if (not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", rev)
+                or rev != getattr(args, key) or _commit(rev) != rev):
+            raise ValueError(f"wrong limits {key} commit")
+    items = packet["items"]
+    if not isinstance(items, dict) or not items:
+        raise ValueError("no limits reviewed")
+    for name, item in items.items():
+        panel._slug(name, "limit")
+        panel._closed(item, {"source", "metric", "current", "evidence"}, name)
+        panel._text(item["metric"], "metric")
+        panel._text(item["evidence"], "evidence")
+        _numbers(item["current"])
+        source = panel._text(item["source"], "source")
+        review._canonical_artifact_path(source, validation_root=ROOT, label=name, must_exist=False)
+        blob = _git("ls-tree", "-z", packet["base"], "--", f":(literal){source}")
+        if not blob.startswith(("100644 blob ", "100755 blob ")) or blob.partition("\t")[2] != source + "\0":
+            raise ValueError(f"{name} requires a tracked source file at base")
+
+    version = digest(packet)
+    try:
+        _ballot_files(folder, "")
+    except ValueError as exc:
+        raise ValueError(f"packet_sha256={version}, {exc}") from exc
+    ballots = [_read(folder / f"{i}.json") for i in range(1, 4)]
+    voters = panel._validate_reviewer_pool([b["voter"] for b in ballots], professional=False)
+    if {v["role"] for v in voters.values()} != {"governance", "quality", "cost"}:
+        raise ValueError("limits require governance, quality and cost reviewers")
+    for ballot in ballots:
+        panel._closed(ballot, {"packet_sha256", "voter", "items"}, "limits ballot")
+        if ballot["packet_sha256"] != version:
+            raise ValueError("stale limits ballot")
+        panel._closed(ballot["items"], set(items), "reviewed limits")
+    decisions = {}
+    for name, item in items.items():
+        proposals = {}
+        votes = []
+        for voter_id, ballot in zip(voters, ballots, strict=True):
+            row = panel._closed(ballot["items"][name], {"proposed", "basis"}, name)
+            panel._text(row["basis"], "basis")
+            vector = _numbers(row["proposed"])
+            if len(vector) != len(item["current"]):
+                raise ValueError(f"wrong proposal length for {name}")
+            votes.append({"voter_id": voter_id, "disposition": vector})
+            proposals[voter_id] = row
+        # A coordinate-wise majority could invent a vector that nobody endorsed.
+        majority = panel._majority(votes, {v["disposition"] for v in votes})
+        winner = list(majority["winning_disposition"])
+        decisions[name] = {
+            **item, "recommendation": "keep" if winner == item["current"] else "adjust",
+            "proposed": winner, "proposals": proposals,
+            "supporting_voters": majority["supporting_voters"],
+            "dissenting_voters": majority["dissenting_voters"],
+        }
+    path = folder / "limits-decision.json"
+    result = {
+        "status": "recommendations-only", "base": packet["base"], "head": packet["head"],
+        "packet_sha256": version, "ballot_sha256": [digest(b) for b in ballots],
+        "reviewers": voters, "items": decisions, "handoff": "unverified",
+    }
+    _record(path, result, create=True)
+    return {**result, "decision": str(path)}
+
+
 def execute(args: argparse.Namespace) -> dict:
+    if args.command == "limits":
+        return _limits(args)
     current = _commit("HEAD")
     if args.command in {"prepare", "plan"}:
         base, head = _commit(args.base), _commit(args.head)
@@ -261,6 +343,8 @@ def execute(args: argparse.Namespace) -> dict:
         base, head = saved["base"], saved["head"]
         case = _case(saved["case"])
     packet = _packet(case, args.run, base, head)
+    if current != head and (unknown := unbound_changes(ROOT, head, current, case)):
+        raise ValueError(f"stale package scope: {unknown}")
     preparing = args.command == "prepare"
     _record(folder / "packet.json", packet, create=preparing)
     _points(folder, case, create=preparing)
@@ -293,11 +377,11 @@ def execute(args: argparse.Namespace) -> dict:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("plan", "prepare", "lock", "reveal", "check"):
+    for name in ("plan", "prepare", "lock", "reveal", "check", "limits"):
         command = commands.add_parser(name)
         if name != "plan":
             command.add_argument("--run", required=True)
-        if name in {"plan", "prepare"}:
+        if name in {"plan", "prepare", "limits"}:
             command.add_argument("--base", required=True)
             command.add_argument("--head", required=True)
         if name == "prepare":

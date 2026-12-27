@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from task_review_scope import TRAJECTORIES, affected, binding, required_tags
+from task_review_scope import TRAJECTORIES, affected, binding, required_tags, unbound_changes
 
 
 ANALYSIS = "engineering-change-analysis"
@@ -84,6 +84,35 @@ class TaskReviewScopeTest(unittest.TestCase):
                          {"01": [TRAJECTORIES]})
         self.assertEqual(binding(self.root, DIAGNOSIS), before)
         self.assertNotEqual(binding(self.root, dict(DIAGNOSIS, facts=[])), before)
+
+    def test_negative_trace_is_planned_without_reopening_requirement_judgment(self):
+        self.git("init", "-q")
+        base = self.commit()
+        path = self.root / TRAJECTORIES
+        doc = json.loads(path.read_bytes())
+        row = doc["negative_cases"][0]
+        case = dict(DIAGNOSIS, id="04", trace_sources=[row["id"]])
+        row["steps"].clear()
+        path.write_text(json.dumps(doc))
+        head = self.commit()
+        self.assertEqual(affected(self.root, base, head, [case, DIAGNOSIS]), {"04": [TRAJECTORIES]})
+        self.assertEqual(unbound_changes(self.root, base, head, case), [])
+
+    def test_unindexed_owner_addition_or_deletion_blocks_reuse(self):
+        self.git("init", "-q")
+        base = self.commit()
+        before = binding(self.root, DIAGNOSIS)
+        relative = f"skills/{ANALYSIS}/references/unknown.md"
+        extra = self.root / relative
+        extra.write_text("A previously unseen reference.")
+        added = self.commit()
+        self.assertEqual(binding(self.root, DIAGNOSIS), before)
+        self.assertEqual(unbound_changes(self.root, base, added, DIAGNOSIS), [relative])
+        self.assertEqual(unbound_changes(self.root, base, added, REVIEW), [])
+        self.assertEqual(unbound_changes(self.root, added, added, DIAGNOSIS), [])
+        extra.unlink()
+        deleted = self.commit()
+        self.assertEqual(unbound_changes(self.root, added, deleted, DIAGNOSIS), [relative])
 
     def test_source_role_handoff_missed_candidate_and_each_projection_are_material(self):
         before = binding(self.root, DIAGNOSIS)

@@ -47,6 +47,41 @@ PREFIX = f"skills/{PRIMARY}/"
 
 
 class TraceTests(unittest.TestCase):
+    def test_entry_must_be_visible_before_role_and_after_context_loss(self):
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, OVERLAP, entry="main")
+        steps = trace["steps"]
+        reordered = dict(trace, steps=steps[3:12] + steps[:3] + steps[12:])
+        self.assertIn("missing Primary", check_trace(ROOT, case, reordered, decisions)[0])
+        steps.insert(6, dict(point=0, action="lost", path=PREFIX + "SKILL.md"))
+        self.assertIn("missing Primary", check_trace(ROOT, case, trace, decisions)[0])
+        steps.insert(7, dict(steps[1]))
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+
+    def test_direct_determination_cannot_be_retroactively_justified(self):
+        envelope = "references/runtime/selector.json"
+        full = "references/runtime/selectors/complete.json"
+        shard = "references/runtime/selectors/failure-diagnosis-analysis.json"
+        index = "references/runtime/reference-records/concurrency-control.json"
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [
+            envelope, full, *START, OVERLAP[0], index, OVERLAP[1]])
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        for page, reason in ((envelope, "late selector"), (full, "matching selector"),
+                             (index, "late owner")):
+            late = sorted(trace["steps"], key=lambda step: step["path"] == PREFIX + page)
+            self.assertIn(reason, check_trace(ROOT, case, dict(trace, steps=late), decisions)[0])
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [envelope, shard, *START])
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", [envelope, shard, *START, *OVERLAP])
+        self.assertIn("matching selector", check_trace(ROOT, case, trace, decisions)[0])
+
+    def test_deferred_obligation_must_be_delivered_and_authorized(self):
+        case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, [], entry="return")
+        missing = PREFIX + "references/nowhere.md"
+        decisions[1][missing] = "required"
+        trace["steps"].append(dict(point=1, action="return", paths=[missing],
+                                   evidence="Report additional mechanism and wait."))
+        self.assertIn("authorized", check_trace(ROOT, case, trace, decisions)[0])
+
     def test_overlapping_and_serial_controls_and_same_named_pages(self):
         for facts in ([OVERLAP], [ROLLBACK], [OVERLAP, ROLLBACK]):
             case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, *facts, entry="main")
