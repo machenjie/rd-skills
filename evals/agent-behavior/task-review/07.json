@@ -21,14 +21,22 @@
       "language-idiom-enforcement",
       "minimal-correct-implementation",
       "service-business-logic",
-      "idempotency-retry-design"
+      "idempotency-retry-design",
+      "filesystem-process-safety",
+      "permission-boundary-modeling"
     ],
     "data-middleware-change-builder": [
       "transaction-consistency",
       "relational-database",
       "sql-professional-usage",
       "regression-testing",
-      "concurrency-control"
+      "concurrency-control",
+      "language-idiom-enforcement",
+      "data-migration-design",
+      "distributed-workflow-consistency",
+      "failure-contract-design",
+      "idempotency-retry-design",
+      "release-rollback"
     ],
     "library-tool-product-builder": [
       "python-professional-usage",
