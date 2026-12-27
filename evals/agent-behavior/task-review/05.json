@@ -10,10 +10,15 @@
   ],
   "candidates": {
     "quality-test-gate": [
-      "test-strategy"
+      "test-strategy",
+      "regression-testing",
+      "repository-context-map",
+      "repository-impact-inspection",
+      "targeted-validation-selection"
     ],
     "ai-code-review-refactor": [
       "code-review"
-    ]
+    ],
+    "delivery-release-gate": []
   }
 }

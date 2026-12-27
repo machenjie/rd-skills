@@ -14,7 +14,14 @@
       "repository-persistence",
       "python-professional-usage",
       "regression-testing",
-      "concurrency-control"
+      "concurrency-control",
+      "domain-logic-implementation",
+      "failure-contract-design",
+      "failure-diagnosis",
+      "language-idiom-enforcement",
+      "minimal-correct-implementation",
+      "service-business-logic",
+      "idempotency-retry-design"
     ],
     "data-middleware-change-builder": [
       "transaction-consistency",
@@ -30,7 +37,9 @@
     "quality-test-gate": [
       "regression-testing"
     ],
-    "installed-client-change-builder": []
+    "installed-client-change-builder": [],
+    "data-api-contract-changer": [],
+    "repository-tooling-change-builder": []
   },
   "artifact": {
     "files": [

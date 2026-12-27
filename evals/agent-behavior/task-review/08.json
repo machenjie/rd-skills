@@ -14,7 +14,11 @@
       "integration-testing",
       "unit-testing",
       "test-strategy",
-      "targeted-validation-selection"
+      "targeted-validation-selection",
+      "contract-testing",
+      "language-testing-strategy",
+      "repository-impact-inspection",
+      "test-data-management"
     ],
     "ai-code-review-refactor": [
       "code-review"

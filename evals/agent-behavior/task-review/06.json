@@ -9,7 +9,10 @@
   "candidates": {
     "quality-test-gate": [
       "test-strategy",
-      "targeted-validation-selection"
+      "targeted-validation-selection",
+      "language-testing-strategy",
+      "regression-testing",
+      "unit-testing"
     ]
   }
 }

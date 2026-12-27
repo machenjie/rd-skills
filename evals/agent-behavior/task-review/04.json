@@ -18,7 +18,12 @@
     "engineering-change-analysis": [
       "failure-diagnosis",
       "concurrency-control",
-      "transaction-consistency"
+      "transaction-consistency",
+      "failure-contract-design",
+      "idempotency-retry-design",
+      "low-level-systems-extension",
+      "offline-sync-conflict-resolution",
+      "python-professional-usage"
     ]
   }
 }
