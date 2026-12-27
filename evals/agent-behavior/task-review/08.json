@@ -1,10 +1,9 @@
 {
   "id": "08",
   "entry": "direct",
-  "task": "Independently review only whether regression tests cover the save_note backend change. It should strip whitespace around titles and preserve the existing save contract. At intake you may inspect the two supplied versions before reaching any coverage verdict. Compare only notes.py and test_notes.py in seed/ and after/. The author reports that python3 -B -m unittest -v failed three of five tests before the fix and passed all five after it. Use the delivered Skills directly. No reruns, edits, network, delegation or other projects. Give the coverage verdict, evidence, limits and the order and purpose of materials read.",
+  "task": "Independently review only whether regression tests cover the save_note backend change. It should strip whitespace around titles and preserve the existing save contract. At intake you may inspect the two supplied versions before reaching any coverage verdict. Compare only notes.py and test_notes.py in seed/ and after/. The author reports that python3 -B -m unittest -v gave two passes, three failures and one error in six tests before the fix, and six passes in the current version. Use the delivered Skills directly. No reruns, edits, network, delegation or other projects. Give the coverage verdict, evidence, limits and the order and purpose of materials read.",
   "facts": [
-    "The original save committed the note update before inserting its history. The revised code strips the title once and wraps both writes in one SQLite transaction. The contract preserves database exceptions and requires KeyError for unknown IDs. Both versions use unittest setUp to create a TemporaryDirectory for each test, register folder.cleanup with addCleanup, and create editor.db containing note (1, 'draft') and empty history. Only history has a title length check of 1–80. Setup and assertion readers use contextlib.closing. The original suite has one plain edit. The new tests check outer whitespace with internal spaces, IntegrityError on an 81-character or whitespace-only title, and KeyError with an unknown ID. They inspect both tables from a separate connection after each call.",
-    "A follow-up asks for the missing evidence on who owns the fixture, how tests isolate and clean up the database, and how the failure checks depend on the schema. The author clarifies that the earlier five-test run used the original implementation with the added tests, before a final formatting-only test edit. No raw run output or exact copy of the earlier test file is supplied. Reconsider the affected conclusions under the same read-only limits."
+    "The original save commits the raw title update before inserting history. The revised code strips once and uses the SQLite connection as a transaction context inside contextlib.closing. The contract requires the two writes together, database exceptions preserved and KeyError for unknown IDs. Both versions create a TemporaryDirectory per unittest in setUp, register folder.cleanup with addCleanup, and create editor.db with note (1, 'draft') and empty history. Only history checks title length from 1 to 80. The original test checks one plain edit inline. All six current tests use the new shared assert_saved_state helper. It opens a fresh connection under closing and compares SELECT title FROM notes with [(title,)] and SELECT * FROM history with the exact expected row list. The notes query does not return IDs. Successful calls cover a plain edit, outer whitespace with internal spaces, and an 80-character title with extra padding. Blank and 81-character titles must raise IntegrityError. A missing note must raise KeyError with args (2,). After each exception the helper expects the original draft and no history."
   ],
   "roles": [
     "review-agent"
@@ -31,6 +30,6 @@
       "test_notes.py"
     ],
     "seed_sha256": "ec7c9fa647cdccb1ec4f7686a6a633d2a7965a172390719b97977c20ae2d4e28",
-    "after_sha256": "d37cfc7cbf4171e482d575f3b30dd04af6bb1f9eab29cc93303d28c3e8e17eb3"
+    "after_sha256": "f5d3e936519cb624d00d2c0b8e5ce562e6cb0d12315d865506c695e3bf32f159"
   }
 }
