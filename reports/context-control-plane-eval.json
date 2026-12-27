@@ -34,11 +34,11 @@
         "primary_skill": "engineering-change-analysis"
       },
       "task": {
-        "tokens": 3883,
+        "tokens": 4036,
         "soft_target": 3000,
         "hard_ceiling": 5000,
-        "soft_margin_tokens": -883,
-        "hard_margin_tokens": 1117,
+        "soft_margin_tokens": -1036,
+        "hard_margin_tokens": 964,
         "within_soft_target": false,
         "within_hard_ceiling": true,
         "budget_signal": "growth-advisory",
@@ -49,11 +49,11 @@
         "primary_skill": "delivery-release-gate"
       },
       "analyzed_task": {
-        "tokens": 1879,
+        "tokens": 2032,
         "soft_target": 6000,
         "hard_ceiling": 6500,
-        "soft_margin_tokens": 4121,
-        "hard_margin_tokens": 4621,
+        "soft_margin_tokens": 3968,
+        "hard_margin_tokens": 4468,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
@@ -64,11 +64,11 @@
         "primary_skill": "repository-tooling-change-builder"
       },
       "review": {
-        "tokens": 2211,
+        "tokens": 2213,
         "soft_target": 3700,
         "hard_ceiling": 4000,
-        "soft_margin_tokens": 1489,
-        "hard_margin_tokens": 1789,
+        "soft_margin_tokens": 1487,
+        "hard_margin_tokens": 1787,
         "within_soft_target": true,
         "within_hard_ceiling": true,
         "budget_signal": null,
