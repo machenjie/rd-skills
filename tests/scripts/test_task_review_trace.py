@@ -5,6 +5,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -357,6 +358,67 @@ class TraceTests(unittest.TestCase):
                 with self.subTest(paths=paths, change=change):
                     bad = dict(local, handoff=dict(handoff, **change))
                     self.assertIn("prerequisite", check_trace(ROOT, bad, trace, decisions)[0])
+
+    def test_direct_screening_and_identical_role_reuse_still_require_a_held_body(self):
+        first = "library-tool-product-builder"
+        probe = "installed-client-change-builder"
+        owner = "data-middleware-change-builder"
+        case, trace, decisions = exercise(first, "task-agent", [])
+        case["candidates"].update({probe: [], owner: []})
+        source = f"skills/{first}/references/task-agent.md"
+        for name in (probe, owner):
+            _, candidate, scope = exercise(name, "task-agent", [])
+            if name == probe:
+                candidate["steps"] = candidate["steps"][:3]
+                candidate["steps"][-1].update(exploratory=True, evidence="No platform target.")
+                del scope[0][f"skills/{name}/references/task-agent.md"]
+            else:
+                candidate["steps"][-2].update(action="reuse", from_path=source)
+            trace["steps"].extend(candidate["steps"])
+            decisions[0].update(scope[0])
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        bad = copy.deepcopy(trace)
+        del bad["steps"][8]["exploratory"]
+        self.assertIn("invalid role", check_trace(ROOT, case, bad, decisions)[0])
+        bad = copy.deepcopy(trace)
+        bad["steps"][2]["exploratory"] = True
+        self.assertIn("invalid role", check_trace(ROOT, case, bad, decisions)[0])
+        for path in (f"skills/{probe}/references/task-agent.md", f"skills/{first}/SKILL.md",
+                     f"/other/{source}", f"skills/{owner}/references/task-agent.md"):
+            bad = copy.deepcopy(trace)
+            bad["steps"][-2]["from_path"] = path
+            self.assertIn("role reuse", check_trace(ROOT, case, bad, decisions)[0])
+        bad = copy.deepcopy(trace)
+        bad["steps"].insert(-2, dict(point=0, action="lost", path=source))
+        self.assertIn("role reuse", check_trace(ROOT, case, bad, decisions)[0])
+        case["roles"].append("analysis-agent")
+        target = f"skills/{owner}/references/task-agent.md"
+        read = Path.read_bytes
+        with patch.object(Path, "read_bytes", lambda p: b"different prompt" if p == ROOT / target else read(p)):
+            self.assertIn("unequal role reuse", check_trace(ROOT, case, trace, decisions)[0])
+        other = target.replace("task-agent", "analysis-agent")
+        decisions[0][other] = decisions[0].pop(target)
+        for step in trace["steps"][-3:]:
+            step["path"] = other
+        self.assertIn("role reuse", check_trace(ROOT, case, trace, decisions)[0])
+
+    def test_filtered_selector_cannot_authorize_another_role_or_partial_body(self):
+        primary = "quality-test-gate"
+        case, trace, decisions = exercise(primary, "task-agent", ["references/runtime/selector.json"],
+                                          ["references/review-agent.md", "references/layer3/unit-testing.md"])
+        case["roles"].append("review-agent")
+        task = f"skills/{primary}/references/task-agent.md"
+        decisions[1][task] = "excluded"
+        trace["steps"].insert(9, dict(point=1, action="revoke", path=task))
+        # An unfiltered selector can support both roles without another read.
+        self.assertEqual([], check_trace(ROOT, case, trace, decisions))
+        trace["steps"][7]["profile"] = "task-agent"
+        self.assertIn("missing selector", check_trace(ROOT, case, trace, decisions)[0])
+        trace["steps"][7]["profile"] = "review-agent"
+        self.assertIn("invalid selector profile", check_trace(ROOT, case, trace, decisions)[0])
+        del trace["steps"][7]["profile"]
+        trace["steps"][-2]["profile"] = "review-agent"
+        self.assertIn("invalid selector profile", check_trace(ROOT, case, trace, decisions)[0])
 
     def test_review_scope_cannot_be_expanded_by_a_vote(self):
         case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, exact=START)

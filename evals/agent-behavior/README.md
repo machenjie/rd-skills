@@ -111,6 +111,14 @@ the dependent read's `prior_results` with current task and scope evidence.
 Replay checks the receipt against the selected owners and package build.
 Freshness declarations and constructed records cannot prove Host delivery.
 
+For direct entry, `apply.exploratory: true` records screening a candidate
+entry without activating its role. Another Primary and role must be active.
+Only an identical role prompt held by this executor in the same delivery can
+supply `reuse.from_path`. When reading a selector's metadata and complete
+matching groups only, set `read.profile` to the current role, hash the full
+input and state the scope in the application evidence. Other roles cannot
+use that partial view. Skill and Reference bodies still require full reads.
+
 ### Prepare case 01
 
 From a clean checkout, set `BASE` to the change's starting commit. Choose a
@@ -133,6 +141,16 @@ overlap alone (02), serial rollback (03), a return-only Host (04), PR coverage
 and artifact provenance without reruns (05), and local test execution (06).
 The [lightweight trajectories](../agent-light-trajectories/cases.yaml) also
 exercise revoke-preserve and reapprove-same-name.
+
+[07](task-review/07.json) and [08](task-review/08.json) follow one SQLite
+change from a bounded save fix to a fresh coverage-only review. Keep each
+executor's self-report separate. The reviewer receives the two project
+versions and the reported check results, without the implementer's Skill
+context or permission to rerun tests. In each run directory, hash the bytes
+of `notes.py` followed by `test_notes.py` under `seed/` and then under `after/`.
+Compare those two digests with `artifact.seed_sha256` and
+`artifact.after_sha256` in both cases. These bindings identify the files.
+They cannot attest to execution or Host delivery.
 
 ### Collect independent judgments
 

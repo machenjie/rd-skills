@@ -117,6 +117,33 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertEqual(set(scope[1]), set(deferred["paths"]))
         self.assertTrue(check_trace(ROOT, case, trace, scope))
 
+    def test_save_and_coverage_review_share_artifacts_but_have_distinct_readers(self):
+        change, task = fixture("07")
+        review, audit = fixture("08")
+        self.assertEqual(change["artifact"], review["artifact"])
+        artifact = change["artifact"]
+        self.assertEqual(artifact["files"], ["notes.py", "test_notes.py"])
+        self.assertNotEqual(artifact["seed_sha256"], artifact["after_sha256"])
+        for digest in (artifact["seed_sha256"], artifact["after_sha256"]):
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+        self.assertNotEqual(task["executor"], audit["executor"])
+        for case, trace, role in ((change, task, "task-agent"), (review, audit, "review-agent")):
+            self.assertEqual(case["entry"], "direct")
+            self.assertEqual(case["roles"], [role])
+            self.assertEqual(trace["kind"], "self-report")
+            held = {}
+            for step in trace["steps"]:
+                path = step["path"]
+                if step["action"] in {"read", "reuse"}:
+                    self.assertNotIn("from_package", step)
+                    self.assertRegex(step["sha256"], r"^[0-9a-f]{64}$")
+                    if step["action"] == "reuse":
+                        self.assertEqual(held[step.get("from_path", path)], step["sha256"])
+                    held[path] = step["sha256"]
+                elif step["action"] == "apply":
+                    self.assertIn(path, held)
+            self.assertTrue(any(p.endswith(f"/references/{role}.md") for p in held))
+
     def test_coverage_review_reuses_index_for_provenance_but_local_run_skips_gate(self):
         root = ("SKILL.md", SELECTOR, index(QUALITY))
         review = [obligations(QUALITY, *root, "references/review-agent.md", excluded=(GATES,)),

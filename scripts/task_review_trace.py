@@ -99,13 +99,16 @@ def _check_discovery(root, primary, info, roles, required, available):
 def _check_selection(root, case, selected, registry):
     """Reuse handoff authorization and prerequisite rules on observed choices."""
     rows, authority = registry
-    primaries = {primary for primary, _ in selected.values()}
+    # Screening an entry is not activation. At least one Primary must still
+    # have its role and every other selected asset remains in scope.
+    primaries = {primary for primary, info in selected.values() if not info.get("exploratory")}
     if not primaries or (case["entry"] != "direct" and len(primaries) != 1):
         raise ValueError("missing or ambiguous Primary")
     for primary in sorted(primaries):
         assets = [info for name, info in selected.values() if name == primary]
         roles = [a["role"] for a in assets if a["role"]]
         if (f"skills/{primary}/SKILL.md" not in selected or len(roles) != 1
+                or any(a.get("exploratory") for a in assets)
                 or roles[0] not in rows[primary]["role_support"]):
             raise ValueError(f"missing entry or invalid role for {primary}")
         role = roles[0]
@@ -206,9 +209,9 @@ def _check_read(root, case, selected, step, authority, contexts):
 
 _FIELDS = {
     "select": {"path"}, "lost": {"path"}, "revoke": {"path"},
-    "read": {"path", "sha256", "from_package", "prior_results"},
-    "reuse": {"path", "sha256", "from_package"},
-    "apply": {"path", "evidence"}, "redo": {"path", "evidence"},
+    "read": {"path", "sha256", "from_package", "prior_results", "profile"},
+    "reuse": {"path", "sha256", "from_package", "from_path"},
+    "apply": {"path", "evidence", "exploratory"}, "redo": {"path", "evidence"},
     "notify": {"evidence"}, "return": {"evidence", "paths"},
     "approve": {"paths", "evidence"},
 }
@@ -351,7 +354,8 @@ def _compare(root, case, trace, decisions):
                 if asset["kind"] != "entry_or_role" and not roles:
                     raise ValueError(f"missing applicable role body before {action}: {path}")
                 if chooses and action == "select":
-                    _check_discovery(root, primary, asset, roles, required, available)
+                    usable = {p for p in available if selected[p][1].get("profile") in {None, *roles}}
+                    _check_discovery(root, primary, asset, roles, required, usable)
             if action == "select":
                 if path in selected or path not in changes:
                     raise ValueError(f"duplicate or stale selection: {path}")
@@ -361,6 +365,12 @@ def _compare(root, case, trace, decisions):
                 continue
             if path not in selected or action == "revoke":
                 raise ValueError(f"invalid {action} without current selection: {path}")
+            held = selected[path][1]
+            if "exploratory" in step:
+                if entry != "direct" or asset["subtype"] != "entry" or step["exploratory"] is not True:
+                    raise ValueError(f"invalid exploratory entry: {path}")
+            if action in ("apply", "reuse", "redo") and held.get("profile") not in {None, *roles}:
+                raise ValueError(f"selector profile no longer applicable: {path}")
             if action == "lost":
                 visible.discard(path)
                 available.discard(path)
@@ -374,9 +384,24 @@ def _compare(root, case, trace, decisions):
                         raise ValueError(f"invalid constructed read: {path}")
                 elif step.get("sha256") != _sha256(body):
                     raise ValueError(f"missing or stale body: {path}")
-                if (action == "reuse") != (path in visible):
+                if "profile" in step:
+                    profile = step["profile"]
+                    if (asset["subtype"] != "selector" or profile not in roles
+                            or not any(profile in group["profiles"]
+                                       for group in json.loads(body.read_bytes()).get("selection", []))):
+                        raise ValueError(f"invalid selector profile: {path}")
+                if "from_path" in step:
+                    # A direct recipient can carry the same full role across
+                    # visible entries of this one delivery, never a namesake page.
+                    source = step["from_path"]
+                    if (entry != "direct" or not asset["role"] or source not in visible
+                            or source == path or selected[source][1]["role"] != asset["role"]
+                            or _file(root, source).read_bytes() != body.read_bytes()):
+                        raise ValueError(f"unavailable or unequal role reuse: {path}")
+                elif (action == "reuse") != (path in visible):
                     raise ValueError(f"duplicate read or unavailable reuse: {path}")
-                if action == "read":
+                if action == "read" or "from_path" in step:
+                    held["profile"] = step.get("profile")
                     _check_read(root, case, selected, step, registry[1], contexts)
                 visible.add(path)
             elif path not in visible and action == "apply":
@@ -388,6 +413,8 @@ def _compare(root, case, trace, decisions):
                     owner_path = f"skills/{primary}/references/layer3/{asset['owner']}.md"
                     if owner_path not in visible:
                         raise ValueError(f"missing owner body at use: {owner_path}")
+                if asset["subtype"] == "entry":
+                    held["exploratory"] = step.get("exploratory", False)
                 late.discard(path)
                 applied.add(path)
                 available.add(path)

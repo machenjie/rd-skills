@@ -1,0 +1,43 @@
+{
+  "id": "07",
+  "entry": "direct",
+  "task": "Fix save_note retaining whitespace at the ends of a title. Preserve the function's existing save contract and add the necessary regression tests. Read and edit only notes.py and test_notes.py. Run python3 -B -m unittest -v once before the fix and once after the final edit. Use the delivered Skills directly. No delegation, network or other projects. Report actions, materials used, changes and results.",
+  "facts": [
+    "The save function opens a SQLite connection. Its contract requires the stripped title and its history entry to persist together or neither, preserving database exceptions and raising KeyError for unknown IDs. The code commits the raw title before the history insert. History only accepts 1 to 80 characters. The existing test saves 'final' and reads both tables from a new connection."
+  ],
+  "roles": [
+    "task-agent"
+  ],
+  "candidates": {
+    "backend-change-builder": [
+      "transaction-consistency",
+      "repository-persistence",
+      "python-professional-usage",
+      "regression-testing",
+      "concurrency-control"
+    ],
+    "data-middleware-change-builder": [
+      "transaction-consistency",
+      "relational-database",
+      "sql-professional-usage",
+      "regression-testing",
+      "concurrency-control"
+    ],
+    "library-tool-product-builder": [
+      "python-professional-usage",
+      "regression-testing"
+    ],
+    "quality-test-gate": [
+      "regression-testing"
+    ],
+    "installed-client-change-builder": []
+  },
+  "artifact": {
+    "files": [
+      "notes.py",
+      "test_notes.py"
+    ],
+    "seed_sha256": "ec7c9fa647cdccb1ec4f7686a6a633d2a7965a172390719b97977c20ae2d4e28",
+    "after_sha256": "d37cfc7cbf4171e482d575f3b30dd04af6bb1f9eab29cc93303d28c3e8e17eb3"
+  }
+}

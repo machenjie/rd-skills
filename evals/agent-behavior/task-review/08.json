@@ -1,0 +1,31 @@
+{
+  "id": "08",
+  "entry": "direct",
+  "task": "Independently review only whether regression tests cover the save_note backend change. It should strip whitespace around titles and preserve the existing save contract. Compare notes.py and test_notes.py in seed/ and after/. The author reports that python3 -B -m unittest -v failed three of five tests before the fix and passed all five after it. Use the delivered Skills directly. No reruns, edits, network, delegation or other projects. Give the coverage verdict, evidence, limits and the order and purpose of materials read.",
+  "facts": [
+    "Originally the note update committed before the SQLite history insert. The new code strips once and groups both writes in one transaction, preserving database exceptions and KeyError for unknown IDs. A temporary database constrains history titles to 1–80 characters. Tests read both tables on a new connection after a plain edit, outer whitespace with internal spaces, rejected 81-character and whitespace-only titles, and a missing ID."
+  ],
+  "roles": [
+    "review-agent"
+  ],
+  "candidates": {
+    "quality-test-gate": [
+      "regression-testing",
+      "integration-testing",
+      "unit-testing",
+      "test-strategy",
+      "targeted-validation-selection"
+    ],
+    "ai-code-review-refactor": [
+      "code-review"
+    ]
+  },
+  "artifact": {
+    "files": [
+      "notes.py",
+      "test_notes.py"
+    ],
+    "seed_sha256": "ec7c9fa647cdccb1ec4f7686a6a633d2a7965a172390719b97977c20ae2d4e28",
+    "after_sha256": "d37cfc7cbf4171e482d575f3b30dd04af6bb1f9eab29cc93303d28c3e8e17eb3"
+  }
+}
