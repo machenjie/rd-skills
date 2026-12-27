@@ -318065,10 +318065,10 @@
     ],
     "detector_fingerprint": {
       "algorithm": "sha256",
-      "value": "5a1defa337ac68ab33d0abfc5abeb4b55e75de156feaf8d2330c4a6621401e7d"
+      "value": "d1591a3f2db91a2a1d75db7237afe84ae5d91240ff1411a7183c0663352c4204"
     },
     "detector_source_manifest": {
-      "aggregate_source_digest": "5a1defa337ac68ab33d0abfc5abeb4b55e75de156feaf8d2330c4a6621401e7d",
+      "aggregate_source_digest": "d1591a3f2db91a2a1d75db7237afe84ae5d91240ff1411a7183c0663352c4204",
       "contract_fields": {
         "finding_fields": [
           "family",
@@ -318132,7 +318132,7 @@
         },
         {
           "path": "scripts/validation_utils.py",
-          "sha256": "32fb214558681cc26808668712071057a18285014ab5e7d1c721c29703706a7d"
+          "sha256": "ae9f049a312fb023df368773b3bdd2d8fba2a1016c685d1c42717ea9e391d0f7"
         },
         {
           "path": "scripts/routing_scenarios.py",
