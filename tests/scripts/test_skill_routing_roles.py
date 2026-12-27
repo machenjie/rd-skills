@@ -4324,6 +4324,59 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 actual = _route(prompt, task_id=f"p2-5-{label}")
                 self.assertNotEqual("quality-test-gate", actual["primary_skill"], prompt)
 
+    def test_pr_scope_preserves_the_requested_review_object(self) -> None:
+        from validation_utils import review_request_intent
+
+        cases = (
+            ("quality", "Independently review the test coverage for the checkout module."),
+            ("quality", "Independently review the test coverage for this PR."),
+            ("quality", "Review the freshness of test evidence for this pull request. Do not rerun tests."),
+            ("quality", "Review test evidence freshness on PR #32."),
+            ("quality", "Review this MR's test coverage."),
+            ("quality", "Review the test coverage of this PR."),
+            ("quality", "For this PR, independently assess test coverage."),
+            ("quality", "In this PR, review the freshness of test evidence."),
+            ("quality", "Review whether the tests cover the changes in this PR."),
+            ("quality", "Review the test coverage for this PR, but do not inspect the diff."),
+            ("quality", "Review the test coverage for this PR without inspecting its diff."),
+            ("quality", "Review test coverage for this PR. Do not check this PR's diff."),
+            ("quality", "独立评审这个 PR 的测试覆盖率。"),
+            ("quality", "独立评审这个PR的测试覆盖率。"),
+            ("quality", "请独立审查本次 PR 的测试证据新鲜度，不要重跑测试。"),
+            ("quality", "针对这个 PR，独立评审测试覆盖率。"),
+            ("quality", "独立评审这个 PR 的测试覆盖率，不要检查当前 diff。"),
+            ("diff", "Review this PR and check whether tests cover the edge cases."),
+            ("diff", "Review the test coverage and this PR."),
+            ("diff", "Review the code in this PR and assess test coverage."),
+            ("diff", "Review the changes in this PR and verify test coverage."),
+            ("diff", "For this PR, review the code and test coverage."),
+            ("diff", "Review test coverage for this PR, then review its code."),
+            ("diff", "Review test coverage then review the changes in this PR."),
+            ("diff", "Review this PR diff for test coverage."),
+            ("diff", "Review the test coverage for this PR and review diff."),
+            ("diff", "独立评审这个 PR 的测试覆盖率，并检查 diff。"),
+            ("diff", "Review the test coverage for this PR and review the current diff."),
+            ("diff", "Review test coverage for this PR and inspect its diff."),
+            ("diff", "Review test coverage and perform a review of this PR."),
+            ("diff", "请审查这个 PR 的 diff 并评估测试覆盖率。"),
+            ("diff", "请审查这个PR的diff并评估测试覆盖率。"),
+            ("none", "Run only the tests for this PR."),
+            ("none", "请只运行这个 PR 的测试。"),
+        )
+        for index, (target, prompt) in enumerate(cases):
+            with self.subTest(prompt=prompt):
+                intent = review_request_intent(prompt)
+                self.assertEqual(target, intent["target"])
+                self.assertEqual(target == "diff", intent["diff_requested"])
+                self.assertEqual(target != "none", intent["requested"])
+                actual = _route(prompt, task_id=f"pr-scope-{index}")
+                expected = "ai-code-review-refactor" if target == "diff" else "quality-test-gate"
+                self.assertEqual(expected, actual["primary_skill"])
+                self.assertEqual("task-agent" if target == "none" else "review-agent", actual["profile"])
+                if target != "none":
+                    self.assertEqual(expected, actual["review_skill"])
+                self.assertEqual(target == "diff", "code-review" in actual["layer3_skills"])
+
     def test_wave2a_bilingual_same_object_paraphrases_conditionals_negation_and_impl_review(
         self,
     ) -> None:

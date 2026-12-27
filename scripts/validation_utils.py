@@ -16552,24 +16552,22 @@ _REVIEW_DIFF_UNAVAILABLE_RE = re.compile(
 _REVIEW_PR_FEEDBACK_RE = re.compile(
     r"\b(?:pr|mr|pull\s+request|merge\s+request)\s+review\s+(?:feedback|comments?)\b"
 )
-_REVIEW_EXPLICIT_DIFF_RE = re.compile(
-    r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|final\s+diff|git\s+diff|code\s+diff|diff\s+review|"
+_REVIEW_DIFF_TARGET = (
+    r"\b(?:(?:actual|current|this|the|its|final|git|code)\s+diff|diff\s+review|"
     r"(?:pr|mr|pull\s+request|merge\s+request)\s+diff|"
-    r"changed\s+files?|(?:this|the|that|current|actual|final)\s+(?:pr|mr|pull\s+request|merge\s+request|patch)|"
-    r"(?:pr|mr)\s*#?\d+)\b"
-    r"|(?:当前|这个|这份|本次|这次|此次|该|实际|此|本|包含[^,，.;!?。；！？]{0,16}的|含[^,，.;!?。；！？]{0,16}的|带有[^,，.;!?。；！？]{0,16}的)\s*(?:diff|pr|mr|pull\s*request|merge\s*request|补丁)\b"
+    r"changed\s+files?|(?:this|the|that|current|actual|final)\s+(?:(?P<pr>pr|mr|pull\s+request|merge\s+request)|patch)|"
+    r"(?P<numbered_pr>(?:pr|mr)\s*#?\d+))\b"
+    r"|(?:当前|这个|这份|本次|这次|此次|该|实际|此|本|包含[^,，.;!?。；！？]{0,16}的|含[^,，.;!?。；！？]{0,16}的|带有[^,，.;!?。；！？]{0,16}的)"
+    r"\s*(?:(?:diff|补丁)\b|(?P<zh_pr>pr|mr|pull\s*request|merge\s*request)(?=\b|的))"
     r"|(?:代码|补丁|最终|终版)\s*diff\b"
-    r"|(?:代码)?差异"
+)
+_REVIEW_EXPLICIT_DIFF_RE = re.compile(
+    _REVIEW_DIFF_TARGET
+    + r"|(?:代码)?差异"
     r"|(?:代码(?:改动|变更)|(?:本次|这次|此次|当前|这个|该|此)\s*(?:代码)?(?:改动|变更))(?!的\s*(?:测试|单测|回归|验证|覆盖|证明))"
 )
 _REVIEW_DIFF_POSITIVE_RE = re.compile(
-    r"\b(?:actual\s+diff|current\s+diff|this\s+diff|the\s+diff|final\s+diff|git\s+diff|code\s+diff|diff\s+review|"
-    r"(?:pr|mr|pull\s+request|merge\s+request)\s+diff|"
-    r"changed\s+files?|(?:this|the|that|current|actual|final)\s+(?:pr|mr|pull\s+request|merge\s+request|patch)|"
-    r"(?:pr|mr)\s*#?\d+)\b"
-    r"|(?:当前|这个|这份|本次|这次|此次|该|实际|此|本|包含[^,，.;!?。；！？]{0,16}的|含[^,，.;!?。；！？]{0,16}的|带有[^,，.;!?。；！？]{0,16}的)\s*(?:diff|pr|mr|pull\s*request|merge\s*request|补丁)\b"
-    r"|(?:代码|补丁|最终|终版)\s*diff\b"
-    r"|(?:代码)?(?:差异|改动|变更)"
+    _REVIEW_DIFF_TARGET + r"|(?:代码)?(?:差异|改动|变更)"
 )
 _REVIEW_SNAPSHOT_RE = re.compile(
     r"\b(?:snapshot(?:[- ]audit)?|fixed[- ]commit|current\s+code)\b"
@@ -16638,6 +16636,35 @@ _REVIEW_BACKREF_OBJECT_RE = re.compile(
 )
 
 
+def _pr_scopes_quality_review(mention: re.Match[str]) -> bool:
+    """Distinguish a PR qualifying test evidence from the object of a review."""
+
+    if mention.lastgroup not in {"pr", "numbered_pr", "zh_pr"}:
+        return False
+    if re.search(
+        r"\b(?:review|audit|and)\s+(?:(?:the|its)\s+)?(?:code|changes)\b"
+        r"(?!\s+(?:coverage|evidence)\b)|(?:审查|评审)(?:其)?代码",
+        mention.string,
+    ):
+        return False
+    before = mention.string[:mention.start()].rsplit(";", 1)[-1].strip()
+    after = mention.string[mention.end():].lstrip()
+    # A possessive binds to its immediate object, not to a later quality clause.
+    owned = re.sub(r"^(?:['’]s\b|中?的)\s*", "", after)
+    if _REVIEW_QUALITY_RE.match(owned):
+        return True
+    if re.match(r"(?:code|diff)(?![a-z])|代码|差异", owned):
+        return False
+    if re.search(r"\b(?:and|or)$|[和与及]$", before):
+        return False
+    # A fronted scope has no review object of its own. Otherwise require
+    # evidence as the object of the same action before the PR qualifier.
+    if re.fullmatch(r"for|in|on|against|from|针对|关于|对于|在", before):
+        return True
+    action = re.split(r"\b(?:review|audit|inspect)\b|审查|评审|检查", before)[-1]
+    return bool(_REVIEW_QUALITY_RE.search(action))
+
+
 def _classify_review_target(
     text: str,
     *,
@@ -16660,16 +16687,17 @@ def _classify_review_target(
     has_artifact = bool(_REVIEW_ARTIFACT_RE.search(text))
     has_arch = bool(_REVIEW_ARCH_RE.search(text)) and "material architecture critical path" not in text
     has_quality = bool(_REVIEW_QUALITY_RE.search(text))
-    has_explicit_diff = bool(
-        _REVIEW_EXPLICIT_DIFF_RE.search(_REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", text))
-    )
-
     if (
         has_quality
-        and not has_explicit_diff
         and not positive_inspect_diff
         and not has_snapshot
         and not has_doc_target
+        and all(
+            _pr_scopes_quality_review(mention)
+            for mention in _REVIEW_EXPLICIT_DIFF_RE.finditer(
+                _REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", text)
+            )
+        )
     ):
         return "quality", False
     if (positive_diff_clause or positive_inspect_diff) and not (
@@ -16769,7 +16797,13 @@ _REVIEW_LIST_NEG_JOIN_RE = re.compile(
     r"^(?:or|nor|and)\b|^(?:或(?:者)?|以及|及|和)"
 )
 _REVIEW_INSPECT_DIFF_RE = re.compile(
-    r"\binspect\s+(?:the|this)\s+(?:current|actual)\s+diff\b"
+    r"\b(?:inspect|check|review)(?:ing)?\s+(?:(?:the|this|its)\s+)?"
+    r"(?:(?:current|actual|(?:pr|mr)(?:['’]s)?)\s+)?diff\b"
+    r"|(?:检查|查看|审查|评审)\s*(?:当前|这个|该)?\s*diff(?![a-z])"
+)
+_REVIEW_PROHIBITED_INSPECTION_RE = re.compile(
+    rf"(?:{_REVIEW_NEGATOR_EN_RE.pattern}|{_REVIEW_NEGATOR_ZH_RE.pattern})"
+    rf"\s*(?:{_REVIEW_INSPECT_DIFF_RE.pattern})"
 )
 _REVIEW_SUBCLAUSE_SPLIT_RE = re.compile(r"[,，()（）]+")
 _REVIEW_CHECK_COVERAGE_EN_RE = re.compile(
@@ -16980,6 +17014,10 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
             sub_is_positive_review = False
             sub_was_negated_review = False
             sub_without_pr_feedback = _REVIEW_PR_FEEDBACK_RE.sub(" ", sub)
+            # Exclude just the prohibited action from both positive target scans.
+            sub_without_pr_feedback = _REVIEW_PROHIBITED_INSPECTION_RE.sub(
+                " ", sub_without_pr_feedback
+            )
             # Positive English / mixed-language review verb
             for match in _REVIEW_VERB_EN_RE.finditer(sub_without_pr_feedback):
                 prefix = sub_without_pr_feedback[: match.start()].strip()
@@ -17076,13 +17114,9 @@ def review_request_intent(prompt: str) -> dict[str, Any]:
                 continue
 
             # "Inspect the current diff" (e.g. USAGE Review only)
-            if _REVIEW_INSPECT_DIFF_RE.search(
-                sub_without_pr_feedback
-            ) and not _REVIEW_NEGATOR_EN_RE.search(sub_without_pr_feedback):
+            if _REVIEW_INSPECT_DIFF_RE.search(sub_without_pr_feedback):
                 positive_inspect_diff = True
-                positive_subclauses.append(sub_without_pr_feedback)
-            else:
-                positive_subclauses.append(sub_without_pr_feedback)
+            positive_subclauses.append(sub_without_pr_feedback)
 
             # Track positive diff target mention (excluding diff-unavailable disclaimers & PR feedback)
             cleaned_sub = _REVIEW_DIFF_UNAVAILABLE_RE.sub(" ", sub_without_pr_feedback)
