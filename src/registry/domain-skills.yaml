@@ -33,7 +33,7 @@ domain_skills:
       - path: "references/upgrades-and-deployed-behavior.md"
         type: targeted
         load_when: "contract upgrade, storage migration, deployed identity, or arithmetic behavior is open"
-        do_not_load_when: "deployed code, configuration, upgrade, storage, and arithmetic behavior are unchanged"
+        do_not_load_when: "no contract upgrade, storage migration, deployed identity, or arithmetic decision is open"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["release-decision", "residual-risk"]
       - path: "references/verification-evidence.md"
@@ -45,19 +45,19 @@ domain_skills:
       - path: "references/governance-authority.md"
         type: targeted
         load_when: "on-chain governance, privileged upgrade, or bridge authority is open"
-        do_not_load_when: "governance, privileged upgrade, and bridge authority are unchanged"
+        do_not_load_when: "no on-chain governance, privileged upgrade, or bridge authority decision is open"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["boundary-decision", "residual-risk"]
       - path: "references/allowances-nonstandard-assets-and-delegated-calls.md"
         type: targeted
         load_when: "allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy behavior is open"
-        do_not_load_when: "none of those allowance, delegated-call, nonstandard-asset, callback, or reentrancy behaviors changes"
+        do_not_load_when: "no allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy decision is open"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["boundary-decision", "failure-decision", "residual-risk"]
       - path: "references/account-and-cross-domain-execution.md"
         type: targeted
         load_when: "account abstraction, intent, bridge, settlement, or cross-domain authority is open"
-        do_not_load_when: "none of account abstraction, intent, bridge, settlement, or cross-domain authority changes"
+        do_not_load_when: "no account abstraction, intent, bridge, settlement, or cross-domain authority decision is open"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["boundary-decision", "failure-decision", "residual-risk"]
     context_admissibility:

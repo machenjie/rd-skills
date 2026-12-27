@@ -21616,7 +21616,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "a0d7908e2344de8e9b187b0693ec4dfd81888f6647dc039674124bc358b8d34f",
+        "content_fingerprint": "8588b5d2444ca499b653e0fd478f9305e39daa94fc5602277c79bef51269e039",
         "document_context": {
           "line_count": 53,
           "line_offset": 4,
@@ -21815,7 +21815,7 @@
             },
             {
               "line": 49,
-              "text": "| [upgrades and deployed behavior](references/upgrades-and-deployed-behavior.md) | targeted | contract upgrade, storage migration, deployed identity, or arithmetic behavior is open | deployed code, configuration, upgrade, storage, and arithmetic behavior are unchanged | analysis-agent, task-agent, review-agent | release-decision, residual-risk |"
+              "text": "| [upgrades and deployed behavior](references/upgrades-and-deployed-behavior.md) | targeted | contract upgrade, storage migration, deployed identity, or arithmetic behavior is open | no contract upgrade, storage migration, deployed identity, or arithmetic decision is open | analysis-agent, task-agent, review-agent | release-decision, residual-risk |"
             },
             {
               "line": 50,
@@ -21823,19 +21823,19 @@
             },
             {
               "line": 51,
-              "text": "| [governance authority](references/governance-authority.md) | targeted | on-chain governance, privileged upgrade, or bridge authority is open | governance, privileged upgrade, and bridge authority are unchanged | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |"
+              "text": "| [governance authority](references/governance-authority.md) | targeted | on-chain governance, privileged upgrade, or bridge authority is open | no on-chain governance, privileged upgrade, or bridge authority decision is open | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |"
             },
             {
               "line": 52,
-              "text": "| [allowances nonstandard assets and delegated calls](references/allowances-nonstandard-assets-and-delegated-calls.md) | targeted | allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy behavior is open | none of those allowance, delegated-call, nonstandard-asset, callback, or reentrancy behaviors changes | analysis-agent, task-agent, review-agent | boundary-decision, failure-decision, residual-risk |"
+              "text": "| [allowances nonstandard assets and delegated calls](references/allowances-nonstandard-assets-and-delegated-calls.md) | targeted | allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy behavior is open | no allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy decision is open | analysis-agent, task-agent, review-agent | boundary-decision, failure-decision, residual-risk |"
             },
             {
               "line": 53,
-              "text": "| [account and cross domain execution](references/account-and-cross-domain-execution.md) | targeted | account abstraction, intent, bridge, settlement, or cross-domain authority is open | none of account abstraction, intent, bridge, settlement, or cross-domain authority changes | analysis-agent, task-agent, review-agent | boundary-decision, failure-decision, residual-risk |"
+              "text": "| [account and cross domain execution](references/account-and-cross-domain-execution.md) | targeted | account abstraction, intent, bridge, settlement, or cross-domain authority is open | no account abstraction, intent, bridge, settlement, or cross-domain authority decision is open | analysis-agent, task-agent, review-agent | boundary-decision, failure-decision, residual-risk |"
             }
           ],
-          "sha256": "a0d7908e2344de8e9b187b0693ec4dfd81888f6647dc039674124bc358b8d34f",
-          "text": "\n# web3-product-extension\n\n## Role\n\nThis focused Layer 3 Domain Skill gives `analysis-agent`, `task-agent`, and `review-agent` the Web3 kernel and named References.\n\n## When To Use\n\n- confirmed on-chain behavior\n\n## Do Not Use\n\n- no chain or custody behavior; payment-only wallets; hash or signature terminology alone\n\n## Required Inputs\n\n- authority, identity, exposure, recovery, and evidence boundaries\n\n## Professional Decision Rules\n\n- Preserve the accepted on-chain invariant.\n- Load each named Reference whose decision problem is active.\n\n## High-Value Gotchas\n\n- Hash or signature terms can falsely trigger Web3 without chain or custody evidence.\n\n## Execution Checklist\n\n1. Trace asset authority, signer/custody, contract calls, chain identity, finality, and recovery.\n2. Select controls from exposure, target-chain semantics, liquidity, and operational evidence.\n3. Prove invariant, reorg, replay, oracle, upgrade, and recovery behavior.\n\n## Stop / Escalation Conditions\n\n- Stop on unknown authority or material loss, privileged-key, irreversible, bridge/oracle, or audit uncertainty.\n\n## Output Contract\n\n- Invariant, authority, control, limits, and residual risk.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [custody and chain transactions](references/custody-and-chain-transactions.md) | targeted | custody, signing, chain transaction, finality, oracle, indexer, or asset-authority behavior needs a decision | hash or signature terminology appears without chain or custody behavior | analysis-agent, task-agent, review-agent | boundary-decision, selected-approach, failure-decision, residual-risk |\n| [monitoring and independent assurance](references/monitoring-and-independent-assurance.md) | targeted | selected Web3 failure monitoring, response, or independent-assurance scope is open | no Web3 monitoring, response, or assurance claim exists | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit, residual-risk |\n| [upgrades and deployed behavior](references/upgrades-and-deployed-behavior.md) | targeted | contract upgrade, storage migration, deployed identity, or arithmetic behavior is open | deployed code, configuration, upgrade, storage, and arithmetic behavior are unchanged | analysis-agent, task-agent, review-agent | release-decision, residual-risk |\n| [verification evidence](references/verification-evidence.md) | evidence-pattern | a Web3 claim needs source, build, deployment, fork-simulation, chain-state, or proof-limit closure | no Web3 claim or evidence decision exists | analysis-agent, task-agent, review-agent | evidence-record, validation-plan, proof-limit, residual-risk |\n| [governance authority](references/governance-authority.md) | targeted | on-chain governance, privileged upgrade, or bridge authority is open | governance, privileged upgrade, and bridge authority are unchanged | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |\n| [allowances nonstandard assets and delegated calls](references/allowances-nonstandard-assets-and-delegated-calls.md) | targeted | allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy behavior is open | none of those allowance, delegated-call, nonstandard-asset, callback, or reentrancy behaviors changes | analysis-agent, task-agent, review-agent | boundary-decision, failure-decision, residual-risk |\n| [account and cross domain execution](references/account-and-cross-domain-execution.md) | targeted | account abstraction, intent, bridge, settlement, or cross-domain authority is open | none of account abstraction, intent, bridge, settlement, or cross-domain authority changes | analysis-agent, task-agent, review-agent | boundary-decision, failure-decision, residual-risk |"
+          "sha256": "8588b5d2444ca499b653e0fd478f9305e39daa94fc5602277c79bef51269e039",
+          "text": "\n# web3-product-extension\n\n## Role\n\nThis focused Layer 3 Domain Skill gives `analysis-agent`, `task-agent`, and `review-agent` the Web3 kernel and named References.\n\n## When To Use\n\n- confirmed on-chain behavior\n\n## Do Not Use\n\n- no chain or custody behavior; payment-only wallets; hash or signature terminology alone\n\n## Required Inputs\n\n- authority, identity, exposure, recovery, and evidence boundaries\n\n## Professional Decision Rules\n\n- Preserve the accepted on-chain invariant.\n- Load each named Reference whose decision problem is active.\n\n## High-Value Gotchas\n\n- Hash or signature terms can falsely trigger Web3 without chain or custody evidence.\n\n## Execution Checklist\n\n1. Trace asset authority, signer/custody, contract calls, chain identity, finality, and recovery.\n2. Select controls from exposure, target-chain semantics, liquidity, and operational evidence.\n3. Prove invariant, reorg, replay, oracle, upgrade, and recovery behavior.\n\n## Stop / Escalation Conditions\n\n- Stop on unknown authority or material loss, privileged-key, irreversible, bridge/oracle, or audit uncertainty.\n\n## Output Contract\n\n- Invariant, authority, control, limits, and residual risk.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [custody and chain transactions](references/custody-and-chain-transactions.md) | targeted | custody, signing, chain transaction, finality, oracle, indexer, or asset-authority behavior needs a decision | hash or signature terminology appears without chain or custody behavior | analysis-agent, task-agent, review-agent | boundary-decision, selected-approach, failure-decision, residual-risk |\n| [monitoring and independent assurance](references/monitoring-and-independent-assurance.md) | targeted | selected Web3 failure monitoring, response, or independent-assurance scope is open | no Web3 monitoring, response, or assurance claim exists | analysis-agent, task-agent, review-agent | decision-record, validation-plan, proof-limit, residual-risk |\n| [upgrades and deployed behavior](references/upgrades-and-deployed-behavior.md) | targeted | contract upgrade, storage migration, deployed identity, or arithmetic behavior is open | no contract upgrade, storage migration, deployed identity, or arithmetic decision is open | analysis-agent, task-agent, review-agent | release-decision, residual-risk |\n| [verification evidence](references/verification-evidence.md) | evidence-pattern | a Web3 claim needs source, build, deployment, fork-simulation, chain-state, or proof-limit closure | no Web3 claim or evidence decision exists | analysis-agent, task-agent, review-agent | evidence-record, validation-plan, proof-limit, residual-risk |\n| [governance authority](references/governance-authority.md) | targeted | on-chain governance, privileged upgrade, or bridge authority is open | no on-chain governance, privileged upgrade, or bridge authority decision is open | analysis-agent, task-agent, review-agent | boundary-decision, residual-risk |\n| [allowances nonstandard assets and delegated calls](references/allowances-nonstandard-assets-and-delegated-calls.md) | targeted | allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy behavior is open | no allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy decision is open | analysis-agent, task-agent, review-agent | boundary-decision, failure-decision, residual-risk |\n| [account and cross domain execution](references/account-and-cross-domain-execution.md) | targeted | account abstraction, intent, bridge, settlement, or cross-domain authority is open | no account abstraction, intent, bridge, settlement, or cross-domain authority decision is open | analysis-agent, task-agent, review-agent | boundary-decision, failure-decision, residual-risk |"
         },
         "document_id": "src/domain-extensions/web3-product-extension/SKILL.md#body",
         "document_part": "body",
@@ -33962,7 +33962,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "c2f08e1b3cac9aa727f706b0c302bbeb46371076749ed20bbb24fab8456538d7",
+        "content_fingerprint": "f917ffbfbb7d04ec8f2ec8e43cc39e4660efd26998ab9ce063200f0836127660",
         "document_context": {
           "line_count": 12,
           "line_offset": 0,
@@ -33997,7 +33997,7 @@
             },
             {
               "line": 8,
-              "text": "- Review task selection: affected targets, transitive consumers, generated-output consumers, and full-suite or cache-bypass fallback when graph confidence is weak."
+              "text": "- Verify task selection covers affected targets, transitive consumers, and generated-output consumers. When the graph is unreliable, coverage claims require independent evidence or an authorized full-suite run. A full run leaves graph accuracy unproven. Comparing digests against an isolated, trusted, cache-bypassed rebuild checks cache integrity without selecting omitted tests."
             },
             {
               "line": 9,
@@ -34016,8 +34016,8 @@
               "text": "- Treat repository inspection, prior task evidence, old CI logs, and prior artifacts as selectors only until current source/config/build evidence confirms them."
             }
           ],
-          "sha256": "c2f08e1b3cac9aa727f706b0c302bbeb46371076749ed20bbb24fab8456538d7",
-          "text": "# Build Tool Professional Usage Checklist\n\n- Identify the authoritative build surface: tool, target/task, package/module, config file, CI target, and release artifact when relevant.\n- Declare graph boundaries: inputs, outputs, direct dependencies, generated sources, toolchain, platform, environment variables, lockfiles, and package boundaries.\n- Record generated artifact authority: source spec, generator version/config, output path, committed/ignored policy, and drift command.\n- Compare local, CI, and release commands when a local build result is used as evidence.\n- Review local and remote cache inputs, generated inputs, lockfiles, tools, platform, and time, path or environment dependencies. For shared caches, identify who can publish or read entries across trust domains and how consumers reject entries from unauthorized writers.\n- Review task selection: affected targets, transitive consumers, generated-output consumers, and full-suite or cache-bypass fallback when graph confidence is weak.\n- Classify validation commands as read-only analysis, generated-output write, cache write, artifact write, package download, release publish, or source/HOME/global-cache mutation.\n- Record artifact reproducibility when output ships: command, path, checksum or digest, source ref, dependency lock, toolchain, provenance/signing status, and rebuild limit.\n- Validate with the smallest command or artifact that can fail for the changed build boundary, then state what it proves and does not prove.\n- Treat repository inspection, prior task evidence, old CI logs, and prior artifacts as selectors only until current source/config/build evidence confirms them.\n"
+          "sha256": "f917ffbfbb7d04ec8f2ec8e43cc39e4660efd26998ab9ce063200f0836127660",
+          "text": "# Build Tool Professional Usage Checklist\n\n- Identify the authoritative build surface: tool, target/task, package/module, config file, CI target, and release artifact when relevant.\n- Declare graph boundaries: inputs, outputs, direct dependencies, generated sources, toolchain, platform, environment variables, lockfiles, and package boundaries.\n- Record generated artifact authority: source spec, generator version/config, output path, committed/ignored policy, and drift command.\n- Compare local, CI, and release commands when a local build result is used as evidence.\n- Review local and remote cache inputs, generated inputs, lockfiles, tools, platform, and time, path or environment dependencies. For shared caches, identify who can publish or read entries across trust domains and how consumers reject entries from unauthorized writers.\n- Verify task selection covers affected targets, transitive consumers, and generated-output consumers. When the graph is unreliable, coverage claims require independent evidence or an authorized full-suite run. A full run leaves graph accuracy unproven. Comparing digests against an isolated, trusted, cache-bypassed rebuild checks cache integrity without selecting omitted tests.\n- Classify validation commands as read-only analysis, generated-output write, cache write, artifact write, package download, release publish, or source/HOME/global-cache mutation.\n- Record artifact reproducibility when output ships: command, path, checksum or digest, source ref, dependency lock, toolchain, provenance/signing status, and rebuild limit.\n- Validate with the smallest command or artifact that can fail for the changed build boundary, then state what it proves and does not prove.\n- Treat repository inspection, prior task evidence, old CI logs, and prior artifacts as selectors only until current source/config/build evidence confirms them.\n"
         },
         "document_id": "src/foundation/capabilities/build-tool-professional-usage/references/checklist.md#reference",
         "document_part": "reference",
@@ -107779,7 +107779,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "31340fddb44670550e287247d048590524037e0141454bae53a6cde3fbff59ce",
+        "content_fingerprint": "7d37922b0d62b0142836b8f883451770609753b0f14b24ed9c84af88d91740d4",
         "document_context": {
           "line_count": 29,
           "line_offset": 0,
@@ -107822,11 +107822,11 @@
             },
             {
               "line": 10,
-              "text": "| Baseline/treatment | Same task, role prompt, unique Runtime build identity, source-vs-dist boundary, fixtures, evidence availability, and metric definitions. |"
+              "text": "| Baseline/treatment | Keep task, role, source-vs-dist boundary, fixtures, evidence availability, and metric definitions fixed. Record the unique Runtime build identity for each arm. Keep the role prompt fixed unless it is the treatment. In that case, isolate the change and bind each version to its arm outside the agent packet or withhold attribution. |"
             },
             {
               "line": 11,
-              "text": "| Blind execution | Use opaque arms and neutral agent-visible identifiers. Keep the agent packet, evaluator-only oracle, observations, verifier-owned captures, and post-capture reveal in separate artifacts. Bind task, Host, Model, role prompt, repository state, evidence boundary, evaluator, and expected-definition digest identically; verify capture bytes, SHA-256, ordered treatment source, and provenance before a live claim. |"
+              "text": "| Blind execution | Use opaque arms and neutral agent-visible identifiers. Keep the agent packet, evaluator-only oracle, observations, verifier-owned captures, and post-capture reveal in separate artifacts. Bind task, Host, Model, `agent_profile`, repository state, evidence boundary, evaluator, and expected-definition digest identically. Verify capture bytes, SHA-256, ordered treatment source, and provenance before a live claim. |"
             },
             {
               "line": 12,
@@ -107901,8 +107901,8 @@
               "text": "Reject score-only success, no negative control, all-references treatment, raw prompt corpora, static reports described as live improvement, and validation predating the final edit. Treat Skill authoring and routing changes as internal authoring-validation scope; release validation and context-boundary decisions remain outside this capability's authority. Benchmark implementation-first, source evidence, fresh validation, retry, and optional review behavior; use `scripts/eval-agent-lightweight.py` and `scripts/eval-pressure-behavior.py` as applicable."
             }
           ],
-          "sha256": "31340fddb44670550e287247d048590524037e0141454bae53a6cde3fbff59ce",
-          "text": "# Skill Efficacy Benchmark Patterns\n\nDev/evaluation-only reference for `skill-efficacy-benchmark`. Load only for an explicit Skill/role prompt/routing/reference/evaluation change; never route it into ordinary product tasks or claim live efficacy from static repository evidence.\n\n## Comparable Case Contract\n\n| Element | Required decision |\n| --- | --- |\n| Claim and case | Name changed surface, bounded task, route risk, expected behavior delta, and defect/overhead consequence. |\n| Baseline/treatment | Same task, role prompt, unique Runtime build identity, source-vs-dist boundary, fixtures, evidence availability, and metric definitions. |\n| Blind execution | Use opaque arms and neutral agent-visible identifiers. Keep the agent packet, evaluator-only oracle, observations, verifier-owned captures, and post-capture reveal in separate artifacts. Bind task, Host, Model, role prompt, repository state, evidence boundary, evaluator, and expected-definition digest identically; verify capture bytes, SHA-256, ordered treatment source, and provenance before a live claim. |\n| Missing baseline or treatment | Comparison is incomplete, has no evidence class, and supports no efficacy claim. A complete structural comparison without live behavior is `structural_only` with verdict `not_enough_evidence`. |\n| Routing/reference guard | Record selected and skipped role prompts/Skills/references with task-specific reasons plus trivial over-routing and hidden-risk under-routing cases. |\n| Validation freshness | When the benchmark changes a body, reference, registry, role prompt, fixture, report, or Runtime build output, map that surface to a post-final-edit validator or residual owner. |\n| Context cost | Record measured token/turn/elapsed values or `not_collected`; proxy tokens and turn counts are not live user experience. |\n\nUse the Core-owned behavior metric set and directions. Evaluate routing with the selected path, role prompt, primary Skill, Layer 3 choices, Domain false positives and negatives, and fallback and boundary stability.\n\nFor Review, assess routing justification, independent judgment, required-specialist recall and false-negative rate. Verify that reported defects have reachable mechanisms and fresh validation. Track unnecessary repeat reviews and context cost. A score without a negative case or behavior difference is not\nefficacy evidence. Preserve per-case outcomes: no aggregate improvement can\noffset a NEW regression, and partial success is not demonstrated improvement.\n\nFixtures remain bounded, synthetic or repository-owned, redacted, and reproducible. Exclude raw user prompts outside approved fixtures, secrets, environment values, private URLs or identifiers, and personal archives. Also exclude unbounded source corpora, connector payloads without a boundary, and full command logs when status plus a bounded summary suffices.\n\n## Proof Limits And Routes\n\nRoute fixtures and static validators prove the represented cases, not unrepresented ones. Small samples do not estimate population catch rate. Token proxies are not live usage. Reports and builds do not prove real-host startup, wall-clock performance, production accuracy, or installed user experience.\n\nReject score-only success, no negative control, all-references treatment, raw prompt corpora, static reports described as live improvement, and validation predating the final edit. Treat Skill authoring and routing changes as internal authoring-validation scope; release validation and context-boundary decisions remain outside this capability's authority. Benchmark implementation-first, source evidence, fresh validation, retry, and optional review behavior; use `scripts/eval-agent-lightweight.py` and `scripts/eval-pressure-behavior.py` as applicable.\n"
+          "sha256": "7d37922b0d62b0142836b8f883451770609753b0f14b24ed9c84af88d91740d4",
+          "text": "# Skill Efficacy Benchmark Patterns\n\nDev/evaluation-only reference for `skill-efficacy-benchmark`. Load only for an explicit Skill/role prompt/routing/reference/evaluation change; never route it into ordinary product tasks or claim live efficacy from static repository evidence.\n\n## Comparable Case Contract\n\n| Element | Required decision |\n| --- | --- |\n| Claim and case | Name changed surface, bounded task, route risk, expected behavior delta, and defect/overhead consequence. |\n| Baseline/treatment | Keep task, role, source-vs-dist boundary, fixtures, evidence availability, and metric definitions fixed. Record the unique Runtime build identity for each arm. Keep the role prompt fixed unless it is the treatment. In that case, isolate the change and bind each version to its arm outside the agent packet or withhold attribution. |\n| Blind execution | Use opaque arms and neutral agent-visible identifiers. Keep the agent packet, evaluator-only oracle, observations, verifier-owned captures, and post-capture reveal in separate artifacts. Bind task, Host, Model, `agent_profile`, repository state, evidence boundary, evaluator, and expected-definition digest identically. Verify capture bytes, SHA-256, ordered treatment source, and provenance before a live claim. |\n| Missing baseline or treatment | Comparison is incomplete, has no evidence class, and supports no efficacy claim. A complete structural comparison without live behavior is `structural_only` with verdict `not_enough_evidence`. |\n| Routing/reference guard | Record selected and skipped role prompts/Skills/references with task-specific reasons plus trivial over-routing and hidden-risk under-routing cases. |\n| Validation freshness | When the benchmark changes a body, reference, registry, role prompt, fixture, report, or Runtime build output, map that surface to a post-final-edit validator or residual owner. |\n| Context cost | Record measured token/turn/elapsed values or `not_collected`; proxy tokens and turn counts are not live user experience. |\n\nUse the Core-owned behavior metric set and directions. Evaluate routing with the selected path, role prompt, primary Skill, Layer 3 choices, Domain false positives and negatives, and fallback and boundary stability.\n\nFor Review, assess routing justification, independent judgment, required-specialist recall and false-negative rate. Verify that reported defects have reachable mechanisms and fresh validation. Track unnecessary repeat reviews and context cost. A score without a negative case or behavior difference is not\nefficacy evidence. Preserve per-case outcomes: no aggregate improvement can\noffset a NEW regression, and partial success is not demonstrated improvement.\n\nFixtures remain bounded, synthetic or repository-owned, redacted, and reproducible. Exclude raw user prompts outside approved fixtures, secrets, environment values, private URLs or identifiers, and personal archives. Also exclude unbounded source corpora, connector payloads without a boundary, and full command logs when status plus a bounded summary suffices.\n\n## Proof Limits And Routes\n\nRoute fixtures and static validators prove the represented cases, not unrepresented ones. Small samples do not estimate population catch rate. Token proxies are not live usage. Reports and builds do not prove real-host startup, wall-clock performance, production accuracy, or installed user experience.\n\nReject score-only success, no negative control, all-references treatment, raw prompt corpora, static reports described as live improvement, and validation predating the final edit. Treat Skill authoring and routing changes as internal authoring-validation scope; release validation and context-boundary decisions remain outside this capability's authority. Benchmark implementation-first, source evidence, fresh validation, retry, and optional review behavior; use `scripts/eval-agent-lightweight.py` and `scripts/eval-pressure-behavior.py` as applicable.\n"
         },
         "document_id": "src/foundation/capabilities/skill-efficacy-benchmark/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -107922,7 +107922,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "0d17e6a2554d7df5c3bba40e75dace29106220184afd558567a55ae15bf645af",
+        "content_fingerprint": "f4714fc5d1a8c0a81756c36c5388bd428b362300f41853916e86757162cee44f",
         "document_context": {
           "line_count": 19,
           "line_offset": 0,
@@ -107957,7 +107957,7 @@
             },
             {
               "line": 8,
-              "text": "4. Hold task, Host, Model, role prompt, repository state, evidence boundary, evaluator, expected definition, source-vs-dist boundary, fixtures, and metric definitions constant."
+              "text": "4. Hold task, Host, Model, `agent_profile`, repository state, evidence boundary, evaluator, expected-definition digest, source-vs-dist boundary, fixtures, and metric definitions constant. Keep the role prompt fixed unless testing it. For prompt trials, isolate the prompt change and bind each version to its arm outside the agent packet or withhold attribution."
             },
             {
               "line": 9,
@@ -108004,8 +108004,8 @@
               "text": "15. Enforce bounded/redacted fixture privacy, state what the case proves and does not prove, and name rollback, residual owner, and next step."
             }
           ],
-          "sha256": "0d17e6a2554d7df5c3bba40e75dace29106220184afd558567a55ae15bf645af",
-          "text": "# Skill Efficacy Benchmark Decision Checklist\n\nDev/evaluation-only checklist; do not load it for ordinary product work.\n\n1. Name the case, changed Skill/role prompt/route/reference/evaluation surface, and concrete behavior claim.\n2. Define the bounded task and why a benchmark is needed instead of prose or a validator alone.\n3. Identify baseline and treatment artifacts plus the reason any comparable baseline is unavailable.\n4. Hold task, Host, Model, role prompt, repository state, evidence boundary, evaluator, expected definition, source-vs-dist boundary, fixtures, and metric definitions constant.\n5. Keep the opaque agent packet, evaluator oracle, observations, verifier-owned captures, and post-capture OLD/NEW reveal physically separate. Reject semantic answer leakage, copied or fake capture bindings, or early reveal.\n6. Map each claim to Core-derived routing, Review, evidence, defect catch, freshness, over-routing, under-routing, token, turn, or elapsed evidence.\n7. Record token, turn, and elapsed values only as measured or `not_collected`.\n8. Record selected and skipped references/Skills with task-specific reasons and context-cost limits.\n9. Include both a trivial/out-of-scope over-routing guard and a hidden-risk under-routing guard.\n10. Treat a missing baseline or treatment as incomplete, with no evidence class.\n11. Classify a complete structural comparison without live behavior as `structural_only` with verdict `not_enough_evidence`. Valid complete live evidence uses `live_agent`.\n12. Reject a lower-cost treatment when any routing, Review, or code-quality metric regresses in any case; partial NEW success and suite averages cannot hide it.\n13. Inspect current source, registry/routing, reports, diff, built boundary, and action evidence; treat prior notes as leads until fresh confirmation.\n14. For a surface changed by the current authoring task, run mapped validation after the final material edit or name the stale/not-run gap and residual owner.\n15. Enforce bounded/redacted fixture privacy, state what the case proves and does not prove, and name rollback, residual owner, and next step.\n"
+          "sha256": "f4714fc5d1a8c0a81756c36c5388bd428b362300f41853916e86757162cee44f",
+          "text": "# Skill Efficacy Benchmark Decision Checklist\n\nDev/evaluation-only checklist; do not load it for ordinary product work.\n\n1. Name the case, changed Skill/role prompt/route/reference/evaluation surface, and concrete behavior claim.\n2. Define the bounded task and why a benchmark is needed instead of prose or a validator alone.\n3. Identify baseline and treatment artifacts plus the reason any comparable baseline is unavailable.\n4. Hold task, Host, Model, `agent_profile`, repository state, evidence boundary, evaluator, expected-definition digest, source-vs-dist boundary, fixtures, and metric definitions constant. Keep the role prompt fixed unless testing it. For prompt trials, isolate the prompt change and bind each version to its arm outside the agent packet or withhold attribution.\n5. Keep the opaque agent packet, evaluator oracle, observations, verifier-owned captures, and post-capture OLD/NEW reveal physically separate. Reject semantic answer leakage, copied or fake capture bindings, or early reveal.\n6. Map each claim to Core-derived routing, Review, evidence, defect catch, freshness, over-routing, under-routing, token, turn, or elapsed evidence.\n7. Record token, turn, and elapsed values only as measured or `not_collected`.\n8. Record selected and skipped references/Skills with task-specific reasons and context-cost limits.\n9. Include both a trivial/out-of-scope over-routing guard and a hidden-risk under-routing guard.\n10. Treat a missing baseline or treatment as incomplete, with no evidence class.\n11. Classify a complete structural comparison without live behavior as `structural_only` with verdict `not_enough_evidence`. Valid complete live evidence uses `live_agent`.\n12. Reject a lower-cost treatment when any routing, Review, or code-quality metric regresses in any case; partial NEW success and suite averages cannot hide it.\n13. Inspect current source, registry/routing, reports, diff, built boundary, and action evidence; treat prior notes as leads until fresh confirmation.\n14. For a surface changed by the current authoring task, run mapped validation after the final material edit or name the stale/not-run gap and residual owner.\n15. Enforce bounded/redacted fixture privacy, state what the case proves and does not prove, and name rollback, residual owner, and next step.\n"
         },
         "document_id": "src/foundation/capabilities/skill-efficacy-benchmark/references/checklist.md#reference",
         "document_part": "reference",
@@ -154516,7 +154516,7 @@
         "source_span": {
           "end_column": 159,
           "end_line": 18,
-          "end_offset": 1979,
+          "end_offset": 2164,
           "lines": [
             {
               "line": 18,
@@ -154526,7 +154526,7 @@
           "sha256": "cecb8d7b0303e519d98b4c73fbdaab3dc55bd3a9d8a3dc77ae6ac86c4a37ae00",
           "start_column": 5,
           "start_line": 18,
-          "start_offset": 1825
+          "start_offset": 2010
         },
         "words": 25
       },
@@ -156759,7 +156759,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "881eb437ef808a292f5039da9bff9e062d2252885d741dda117d477c2e68bd79"
+      "value": "1f6601278571ec97d9d07481d2ff61379c212bed22f04cbe2621016d94788d3d"
     },
     "summary": {
       "advisory_documents": 209,
@@ -156955,14 +156955,14 @@
           "existing_indexed": 114,
           "indexed": 114,
           "indexed_lines": 3818,
-          "indexed_tokens": 75851,
+          "indexed_tokens": 75891,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
           "existing_indexed": 133,
           "indexed": 133,
           "indexed_lines": 2171,
-          "indexed_tokens": 37838,
+          "indexed_tokens": 37910,
           "structural_advisory_references": 0
         },
         "evidence-pattern": {
@@ -157028,7 +157028,7 @@
           "existing_indexed": 411,
           "indexed": 411,
           "indexed_lines": 11649,
-          "indexed_tokens": 216651,
+          "indexed_tokens": 216763,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -157074,7 +157074,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "6b7c95d6da3ed1246806b85ecdf1fe16a654394a6bc30e56592062fc5f5e9953"
+        "value": "e1957f6538a335d48e3ceb4b2024e470c25d3155156271c510ff7e1019785c7a"
       },
       "source_precedence": [
         "local",
@@ -178727,7 +178727,7 @@
         "owner": "build-tool-professional-usage",
         "path": "src/foundation/capabilities/build-tool-professional-usage/references/checklist.md",
         "reference_type": null,
-        "token_count": 311
+        "token_count": 348
       },
       {
         "advisory_kind": "evidence-pattern",
@@ -216791,7 +216791,7 @@
         "owner": "skill-efficacy-benchmark",
         "path": "src/foundation/capabilities/skill-efficacy-benchmark/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 705
+        "token_count": 745
       },
       {
         "advisory_kind": "decision-checklist",
@@ -216909,7 +216909,7 @@
         "owner": "skill-efficacy-benchmark",
         "path": "src/foundation/capabilities/skill-efficacy-benchmark/references/checklist.md",
         "reference_type": null,
-        "token_count": 430
+        "token_count": 465
       },
       {
         "advisory_kind": "evidence-pattern",
@@ -238256,12 +238256,12 @@
                 "line": 60,
                 "path": "src/registry/domain-skills.yaml",
                 "source": "reference-index",
-                "value": "none of account abstraction, intent, bridge, settlement, or cross-domain authority changes"
+                "value": "no account abstraction, intent, bridge, settlement, or cross-domain authority decision is open"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "none of account abstraction, intent, bridge, settlement, or cross-domain authority changes"
+            "value": "no account abstraction, intent, bridge, settlement, or cross-domain authority decision is open"
           },
           "load_when": {
             "evidence": [
@@ -238380,12 +238380,12 @@
                 "line": 54,
                 "path": "src/registry/domain-skills.yaml",
                 "source": "reference-index",
-                "value": "none of those allowance, delegated-call, nonstandard-asset, callback, or reentrancy behaviors changes"
+                "value": "no allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy decision is open"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "none of those allowance, delegated-call, nonstandard-asset, callback, or reentrancy behaviors changes"
+            "value": "no allowance, permit, approval, delegated spend, nonstandard asset, callback, or reentrancy decision is open"
           },
           "load_when": {
             "evidence": [
@@ -238645,12 +238645,12 @@
                 "line": 48,
                 "path": "src/registry/domain-skills.yaml",
                 "source": "reference-index",
-                "value": "governance, privileged upgrade, and bridge authority are unchanged"
+                "value": "no on-chain governance, privileged upgrade, or bridge authority decision is open"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "governance, privileged upgrade, and bridge authority are unchanged"
+            "value": "no on-chain governance, privileged upgrade, or bridge authority decision is open"
           },
           "load_when": {
             "evidence": [
@@ -238893,12 +238893,12 @@
                 "line": 36,
                 "path": "src/registry/domain-skills.yaml",
                 "source": "reference-index",
-                "value": "deployed code, configuration, upgrade, storage, and arithmetic behavior are unchanged"
+                "value": "no contract upgrade, storage migration, deployed identity, or arithmetic decision is open"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "deployed code, configuration, upgrade, storage, and arithmetic behavior are unchanged"
+            "value": "no contract upgrade, storage migration, deployed identity, or arithmetic decision is open"
           },
           "load_when": {
             "evidence": [
@@ -303814,7 +303814,7 @@
       "existing_indexed_references": 663,
       "indexed_lines": 18095,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 308515,
+      "indexed_tokens": 308627,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -304747,7 +304747,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": null,
         "content_class_rationale": null,
-        "content_fingerprint": "a0d7908e2344de8e9b187b0693ec4dfd81888f6647dc039674124bc358b8d34f",
+        "content_fingerprint": "8588b5d2444ca499b653e0fd478f9305e39daa94fc5602277c79bef51269e039",
         "content_hard_tokens": 900,
         "content_hard_words": 600,
         "content_target_tokens": 800,
@@ -317863,7 +317863,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "af89c384f075f726ce8e52e3adb9be9dd291a0a6dee4f19e4d14252b80592ee7"
+      "value": "f3458cbeb7b0d41f4957c4fd6d2672e184e8fd59c5183d864c6b853530b43c29"
     },
     "summary": {
       "agent_facing_root_documents": 414,
