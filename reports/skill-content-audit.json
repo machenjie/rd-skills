@@ -68,11 +68,11 @@
   "ai_readability": {
     "by_surface": {
       "control-prompt": {
-        "advisory_documents": 4,
+        "advisory_documents": 3,
         "compound_bullets": 0,
         "documents": 4,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 6,
+        "review_as_complex_sentences": 4,
         "tighten_sentences": 0
       },
       "control-reference": {
@@ -741,7 +741,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "81b6fb304bdc20755f3314c3b9746358fcdcd1db581d96d53f79c23d97d528d4",
+        "content_fingerprint": "d5861c865d42e66b33aead41a8b37a642a1ca36e999675875f08c66c0a878f9b",
         "document_context": {
           "line_count": 24,
           "line_offset": 0,
@@ -780,19 +780,19 @@
             },
             {
               "line": 9,
-              "text": "- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps. Keep host direct use distinct from the contract `direct` path. Switch this Skill's linked roles by goal. Update selection locally on new facts."
+              "text": "- When standalone, Main means this session and capsule means current context. Keep host direct use distinct from the contract `direct` path. An unconfirmed entry is discovery only. Match visible descriptions to the deliverable and changed behavior owner before opening more packages. If unclear, locate the owner in source first within scope. Activate only the confirmed role. Use this Skill, combine visible Skills as needed and report gaps. Switch linked roles by goal and replace superseded mode rules. Reuse a held role body across entries only when verified current and identical in this installation."
             },
             {
               "line": 10,
-              "text": "- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if notify fails) without reading bypassed selectors/indexes. Hand back role or write-authority overflows; revoke invalidated references, conclusions, and checks on revision."
+              "text": "- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve only authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts and impact. Wait for an authorized update before dependent work (notification grants no approval, return if unavailable). Skip bypassed selectors/indexes. Hand back role or authority overflows."
             },
             {
               "line": 11,
-              "text": "- Bounded discovery may precede loading. Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. First dependent use follows reading (redo after late reads; no ratification). Skip `layer3/index.md` and `integrity-manifest.json`. Exact Layer 3 and References (including []) skip their respective selections per owner (no old [] on new owners). New symptoms, recovery risks or consumers (or new constraints/test-exposed mechanisms) reopen affected selections before the next affected action (locally standalone; via coordinator assigned)."
+              "text": "- Bounded discovery may precede loading. Reuse supplied content. A path, summary, receipt or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. Read full bodies before use. Redo judgments and checks made before loading. Exact Layer 3 and References (including []) skip their respective selections only for covered owners and scope. New owners inherit no old []. New symptoms, recovery risks or consumers reopen affected selections, including prior [], before design, edits, checks or conclusions (locally standalone, via coordinator assigned)."
             },
             {
               "line": 12,
-              "text": "- Judge Primary and selected Layer 3 owners' References separately (omitted/null=unresolved). Reuse valid indexes; read Primary and selected Layer 3 owner indexes only when unresolved and missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (zero, one, or multiple pages). Read needed record.path verbatim after validating a safe relative path under its Professional root without splicing installs; pause dependent judgment on missing assets."
+              "text": "- A named command does not settle selection. Reuse valid selectors. For unresolved inline selection read missing rules directly without a prefix probe. Where supported, filter `selection` by `task-agent` membership before display. Retain all metadata and the entire matching `profiles` group. Read the full selector if unsure. Skip `layer3/index.md` and `integrity-manifest.json`. For References, omitted, null or partial lists remain unresolved. Reuse valid indexes and read Primary and selected Layer 3 owner indexes only where unresolved and missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility per owner (zero to many pages). If a selected body is absent from context, read record.path verbatim after validating a safe relative path under its Professional root. Never splice installs. Pause dependent work on gaps."
             },
             {
               "line": 13,
@@ -812,7 +812,7 @@
             },
             {
               "line": 17,
-              "text": "- Before edits, on resume, handoff and completion check branch/base/HEAD, staged/unstaged/untracked/deleted files, new callers, build edges and key input contents even with unchanged status. Reread when history is unavailable. Refresh only affected facts, decisions and checks. Preserve others' edits. At resume, handoff, or closeout check only unresolved or invalidated items and lost material. At closeout, check against final active requirements. Mid-task re-evaluation before the next affected action or conclusion runs only on user updates or new evidence changing deliverable, authority, risk, knowledge, plan, or proof. Still-valid materials stay in place and routine locating or the same failure triggers no rerun."
+              "text": "- Before edits, on resume, handoff and completion check branch/base/HEAD, staged/unstaged/untracked/deleted files, new callers, build edges and key input contents even with unchanged status. Reread if history is unavailable. Preserve others' edits. Refresh only affected facts, decisions and checks. At resume, handoff, or closeout recover unresolved or invalidated items and lost material against active requirements. Re-evaluate before the next affected action or conclusion only when updates or evidence materially change deliverable, authority, mode, risk, knowledge, plan or proof. Keep still-valid materials. Routine locating or the same failure triggers no rerun."
             },
             {
               "line": 18,
@@ -828,32 +828,32 @@
             },
             {
               "line": 21,
-              "text": "- After the final material edit, fresh targeted validation under current acceptance runs covering normal, invalid, boundary, forbidden and companion regression cases (with results, skips, retries, flakiness and limits). When test results or review findings expose a coverage gap, supplement relevant knowledge and verification first. This Task owns companion regression. Start with its package methods, tests and materials, skipping same-name Layer 3 when sufficient. For capability or authority gaps, state the gap and pause only dependent steps. Keep key constraints near decisions, read relevant long-output spans completely, and stop once evidence suffices."
+              "text": "- After the final material edit, fresh targeted validation under current acceptance covers normal, invalid, boundary, forbidden and companion regression cases. Results include skips, retries, flakiness and limits. This Task owns companion regression. Start with its package methods, tests and materials, skipping same-name Layer 3 when sufficient. Supplement missing knowledge and proof on exposed gaps, pausing only dependent steps. Keep constraints near decisions, read relevant spans completely and stop once evidence suffices."
             },
             {
               "line": 22,
-              "text": "- Repair locally. Reserve Analysis, records and Review for material needs. Redesign or re-review needs new evidence or unresolved judgment. Before retrying, recover goals, check Host status and resolve uncertain outcomes. After a failed same-path retry, change approach or report the blocker regardless of renaming."
+              "text": "- Repair locally within scope. Failure alone grants no authority for reruns, fixes or independent Review. Reserve Analysis, records and Review for material needs. Redesign or re-review needs new evidence or unresolved judgment. Before retrying, recover goals, check Host status and resolve uncertain outcomes. After a failed same-path retry change approach or report the blocker regardless of renaming."
             },
             {
               "line": 23,
-              "text": "- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration. Expanding bounded search/read preserves authorized write scope. Discovering a need never expands permissions. Respect Host limits, avoid self-authorization, check reachable effects and report observed blockers."
+              "text": "- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration. Expanding bounded search/read preserves authorized write scope. Discovering a need never expands permissions. Respect Host limits, check reachable effects and report observed blockers. On narrowing, replacement or withdrawal stop obsolete work. Check in-flight actions and late results. Discard invalidated references, conclusions and checks. Reapproval cannot legitimize past actions."
             },
             {
               "line": 24,
               "text": "- Assigned workers do not dispatch. Self-checks are not independent review. External reads require Analysis. No daemon/database/task engines, private evidence storage or hidden protocols."
             }
           ],
-          "sha256": "81b6fb304bdc20755f3314c3b9746358fcdcd1db581d96d53f79c23d97d528d4",
-          "text": "# Implement a change\n\nGoal \u2014 {{objective}}\nScope and permissions \u2014 {{scope}}\nSkill paths \u2014 {{skills}}\nEvidence \u2014 {{evidence}}\nChecks and result \u2014 {{result}}\n\n- When standalone, Main means this session and capsule means current context. Use this Skill, combine visible Skills as needed and report gaps. Keep host direct use distinct from the contract `direct` path. Switch this Skill's linked roles by goal. Update selection locally on new facts.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts/impact/updates and wait (Host return if notify fails) without reading bypassed selectors/indexes. Hand back role or write-authority overflows; revoke invalidated references, conclusions, and checks on revision.\n- Bounded discovery may precede loading. Reuse supplied content; path, summary, receipt, or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. First dependent use follows reading (redo after late reads; no ratification). Skip `layer3/index.md` and `integrity-manifest.json`. Exact Layer 3 and References (including []) skip their respective selections per owner (no old [] on new owners). New symptoms, recovery risks or consumers (or new constraints/test-exposed mechanisms) reopen affected selections before the next affected action (locally standalone; via coordinator assigned).\n- Judge Primary and selected Layer 3 owners' References separately (omitted/null=unresolved). Reuse valid indexes; read Primary and selected Layer 3 owner indexes only when unresolved and missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility (zero, one, or multiple pages). Read needed record.path verbatim after validating a safe relative path under its Professional root without splicing installs; pause dependent judgment on missing assets.\n- Follow Host precedence. Reuse supplied Instructions, resolving missing rules and authority per task and new module. Reuse applicable project Skills and checks within role, goal and permissions; otherwise use source and tools and report gaps. Distinguish goals, exclusions and protections from suggestions. Compare reuse or no change with the strongest alternative on maintenance and operational risk. Explain assumptions and deciding evidence.\n- Before edits verify owners through behavior, writers, registration/DI, factories and generators, checking actor, condition, timing, actual outcome and unchanged-interface behavior changes. Trace side effects to parameters, downstream effects and post-failure next operations across consumers, tests, config and generated outputs, avoiding broad scans.\n- Confirm module language/version, build, OS/runtime, conventions, invariants, dependency direction and interface/error contracts. Resolve conflicts before edits; pause only the affected part when authoritative business basis conflicts remain unresolved. Policy and contracts outrank precedent. Check whether past decisions, failures and fixes still apply.\n- Use one implementation language per module by ownership and build/deployment. Independent modules may differ. Legacy secondary languages stay read-only. No bypass via tests, helpers, temporary/embedded scripts, generators or artificial modules. Regenerate outputs from source. Judge declarations by function.\n- Before edits, on resume, handoff and completion check branch/base/HEAD, staged/unstaged/untracked/deleted files, new callers, build edges and key input contents even with unchanged status. Reread when history is unavailable. Refresh only affected facts, decisions and checks. Preserve others' edits. At resume, handoff, or closeout check only unresolved or invalidated items and lost material. At closeout, check against final active requirements. Mid-task re-evaluation before the next affected action or conclusion runs only on user updates or new evidence changing deliverable, authority, risk, knowledge, plan, or proof. Still-valid materials stay in place and routine locating or the same failure triggers no rerun.\n- Reuse first. Add behavior, structure or dependencies only for current requirements or repository evidence. Justify fallback, defaults, retries and compatibility at the owning boundary. Preserve existing obligations until proven obsolete. Avoid test-only APIs and unrelated refactoring.\n- Test competing causes against discriminating evidence and counterexamples; reassess challenges on evidence alone. Base repairs and regression checks on a verified mechanism and similar-pattern scan. Reproduce behavioral RED when safe. Setup/import/syntax failures prove no fix. Symptom relief proves no cause.\n- Self-check the actual diff for gaps, necessity, placement, duplication, actor/condition/timing/outcome effects and clear normal/failure paths. Reject weakening tests or safeguards, verifying original protection goal, change basis and substitute checks before changing assertions.\n- After the final material edit, fresh targeted validation under current acceptance runs covering normal, invalid, boundary, forbidden and companion regression cases (with results, skips, retries, flakiness and limits). When test results or review findings expose a coverage gap, supplement relevant knowledge and verification first. This Task owns companion regression. Start with its package methods, tests and materials, skipping same-name Layer 3 when sufficient. For capability or authority gaps, state the gap and pause only dependent steps. Keep key constraints near decisions, read relevant long-output spans completely, and stop once evidence suffices.\n- Repair locally. Reserve Analysis, records and Review for material needs. Redesign or re-review needs new evidence or unresolved judgment. Before retrying, recover goals, check Host status and resolve uncertain outcomes. After a failed same-path retry, change approach or report the blocker regardless of renaming.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration. Expanding bounded search/read preserves authorized write scope. Discovering a need never expands permissions. Respect Host limits, avoid self-authorization, check reachable effects and report observed blockers.\n- Assigned workers do not dispatch. Self-checks are not independent review. External reads require Analysis. No daemon/database/task engines, private evidence storage or hidden protocols.\n"
+          "sha256": "d5861c865d42e66b33aead41a8b37a642a1ca36e999675875f08c66c0a878f9b",
+          "text": "# Implement a change\n\nGoal \u2014 {{objective}}\nScope and permissions \u2014 {{scope}}\nSkill paths \u2014 {{skills}}\nEvidence \u2014 {{evidence}}\nChecks and result \u2014 {{result}}\n\n- When standalone, Main means this session and capsule means current context. Keep host direct use distinct from the contract `direct` path. An unconfirmed entry is discovery only. Match visible descriptions to the deliverable and changed behavior owner before opening more packages. If unclear, locate the owner in source first within scope. Activate only the confirmed role. Use this Skill, combine visible Skills as needed and report gaps. Switch linked roles by goal and replace superseded mode rules. Reuse a held role body across entries only when verified current and identical in this installation.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve only authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts and impact. Wait for an authorized update before dependent work (notification grants no approval, return if unavailable). Skip bypassed selectors/indexes. Hand back role or authority overflows.\n- Bounded discovery may precede loading. Reuse supplied content. A path, summary, receipt or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. Read full bodies before use. Redo judgments and checks made before loading. Exact Layer 3 and References (including []) skip their respective selections only for covered owners and scope. New owners inherit no old []. New symptoms, recovery risks or consumers reopen affected selections, including prior [], before design, edits, checks or conclusions (locally standalone, via coordinator assigned).\n- A named command does not settle selection. Reuse valid selectors. For unresolved inline selection read missing rules directly without a prefix probe. Where supported, filter `selection` by `task-agent` membership before display. Retain all metadata and the entire matching `profiles` group. Read the full selector if unsure. Skip `layer3/index.md` and `integrity-manifest.json`. For References, omitted, null or partial lists remain unresolved. Reuse valid indexes and read Primary and selected Layer 3 owner indexes only where unresolved and missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility per owner (zero to many pages). If a selected body is absent from context, read record.path verbatim after validating a safe relative path under its Professional root. Never splice installs. Pause dependent work on gaps.\n- Follow Host precedence. Reuse supplied Instructions, resolving missing rules and authority per task and new module. Reuse applicable project Skills and checks within role, goal and permissions; otherwise use source and tools and report gaps. Distinguish goals, exclusions and protections from suggestions. Compare reuse or no change with the strongest alternative on maintenance and operational risk. Explain assumptions and deciding evidence.\n- Before edits verify owners through behavior, writers, registration/DI, factories and generators, checking actor, condition, timing, actual outcome and unchanged-interface behavior changes. Trace side effects to parameters, downstream effects and post-failure next operations across consumers, tests, config and generated outputs, avoiding broad scans.\n- Confirm module language/version, build, OS/runtime, conventions, invariants, dependency direction and interface/error contracts. Resolve conflicts before edits; pause only the affected part when authoritative business basis conflicts remain unresolved. Policy and contracts outrank precedent. Check whether past decisions, failures and fixes still apply.\n- Use one implementation language per module by ownership and build/deployment. Independent modules may differ. Legacy secondary languages stay read-only. No bypass via tests, helpers, temporary/embedded scripts, generators or artificial modules. Regenerate outputs from source. Judge declarations by function.\n- Before edits, on resume, handoff and completion check branch/base/HEAD, staged/unstaged/untracked/deleted files, new callers, build edges and key input contents even with unchanged status. Reread if history is unavailable. Preserve others' edits. Refresh only affected facts, decisions and checks. At resume, handoff, or closeout recover unresolved or invalidated items and lost material against active requirements. Re-evaluate before the next affected action or conclusion only when updates or evidence materially change deliverable, authority, mode, risk, knowledge, plan or proof. Keep still-valid materials. Routine locating or the same failure triggers no rerun.\n- Reuse first. Add behavior, structure or dependencies only for current requirements or repository evidence. Justify fallback, defaults, retries and compatibility at the owning boundary. Preserve existing obligations until proven obsolete. Avoid test-only APIs and unrelated refactoring.\n- Test competing causes against discriminating evidence and counterexamples; reassess challenges on evidence alone. Base repairs and regression checks on a verified mechanism and similar-pattern scan. Reproduce behavioral RED when safe. Setup/import/syntax failures prove no fix. Symptom relief proves no cause.\n- Self-check the actual diff for gaps, necessity, placement, duplication, actor/condition/timing/outcome effects and clear normal/failure paths. Reject weakening tests or safeguards, verifying original protection goal, change basis and substitute checks before changing assertions.\n- After the final material edit, fresh targeted validation under current acceptance covers normal, invalid, boundary, forbidden and companion regression cases. Results include skips, retries, flakiness and limits. This Task owns companion regression. Start with its package methods, tests and materials, skipping same-name Layer 3 when sufficient. Supplement missing knowledge and proof on exposed gaps, pausing only dependent steps. Keep constraints near decisions, read relevant spans completely and stop once evidence suffices.\n- Repair locally within scope. Failure alone grants no authority for reruns, fixes or independent Review. Reserve Analysis, records and Review for material needs. Redesign or re-review needs new evidence or unresolved judgment. Before retrying, recover goals, check Host status and resolve uncertain outcomes. After a failed same-path retry change approach or report the blocker regardless of renaming.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration. Expanding bounded search/read preserves authorized write scope. Discovering a need never expands permissions. Respect Host limits, check reachable effects and report observed blockers. On narrowing, replacement or withdrawal stop obsolete work. Check in-flight actions and late results. Discard invalidated references, conclusions and checks. Reapproval cannot legitimize past actions.\n- Assigned workers do not dispatch. Self-checks are not independent review. External reads require Analysis. No daemon/database/task engines, private evidence storage or hidden protocols.\n"
         },
         "document_id": "src/control-prompts/task-agent.md#control-prompt",
         "document_part": "control-prompt",
         "hard_fail_count": 0,
-        "highest_advisory_band": "review-as-complex",
+        "highest_advisory_band": null,
         "line_offset": 0,
         "owner": "task-agent",
         "path": "src/control-prompts/task-agent.md",
-        "review_as_complex_count": 2,
+        "review_as_complex_count": 0,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/control-prompts/task-agent.md"
@@ -146977,62 +146977,6 @@
       {
         "band": "review-as-complex",
         "decisions": null,
-        "document_id": "src/control-prompts/task-agent.md#control-prompt",
-        "finding_id": "6eb88ca31a71900da38139938795cbfdd9c3e3dc7909492d6d0632254f63e128",
-        "kind": "sentence-length",
-        "line": 17,
-        "preview": "Mid-task re-evaluation before the next affected action or conclusion runs only on user updates or new evidence changing deliverable, authority, risk, knowledge, plan, or proof.",
-        "sentence": "Mid-task re-evaluation before the next affected action or conclusion runs only on user updates or new evidence changing deliverable, authority, risk, knowledge, plan, or proof.",
-        "sentence_fingerprint": "f1effced98734d2e6ae4b84ee37fe2b3964ea2a52ac9a50f32db6536d3103f61",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 627,
-          "end_line": 17,
-          "end_offset": 4127,
-          "lines": [
-            {
-              "line": 17,
-              "text": "- Before edits, on resume, handoff and completion check branch/base/HEAD, staged/unstaged/untracked/deleted files, new callers, build edges and key input contents even with unchanged status. Reread when history is unavailable. Refresh only affected facts, decisions and checks. Preserve others' edits. At resume, handoff, or closeout check only unresolved or invalidated items and lost material. At closeout, check against final active requirements. Mid-task re-evaluation before the next affected action or conclusion runs only on user updates or new evidence changing deliverable, authority, risk, knowledge, plan, or proof. Still-valid materials stay in place and routine locating or the same failure triggers no rerun."
-            }
-          ],
-          "sha256": "07caca03b29e0e4623129b22abc7b6b6380b7ff9d9895cbdd93617af599d714d",
-          "start_column": 451,
-          "start_line": 17,
-          "start_offset": 3951
-        },
-        "words": 25
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/control-prompts/task-agent.md#control-prompt",
-        "finding_id": "2dc6d7314d97d07039d0c4b4d4a29af25791b0fe86560df2c240ce146ba0d089",
-        "kind": "sentence-length",
-        "line": 21,
-        "preview": "After the final material edit, fresh targeted validation under current acceptance runs covering normal, invalid, boundary, forbidden and companion regression cases (with results, s",
-        "sentence": "After the final material edit, fresh targeted validation under current acceptance runs covering normal, invalid, boundary, forbidden and companion regression cases (with results, skips, retries, flakiness and limits).",
-        "sentence_fingerprint": "70f0fedc1ee8fab3b2c8c95b8a8f41df2940edc6aa5758f77b629149884aa7da",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 220,
-          "end_line": 21,
-          "end_offset": 5325,
-          "lines": [
-            {
-              "line": 21,
-              "text": "- After the final material edit, fresh targeted validation under current acceptance runs covering normal, invalid, boundary, forbidden and companion regression cases (with results, skips, retries, flakiness and limits). When test results or review findings expose a coverage gap, supplement relevant knowledge and verification first. This Task owns companion regression. Start with its package methods, tests and materials, skipping same-name Layer 3 when sufficient. For capability or authority gaps, state the gap and pause only dependent steps. Keep key constraints near decisions, read relevant long-output spans completely, and stop once evidence suffices."
-            }
-          ],
-          "sha256": "28858ff5488bd826dd085874aece6a9c91def43b586cbbf9b200831f40185101",
-          "start_column": 3,
-          "start_line": 21,
-          "start_offset": 5108
-        },
-        "words": 28
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
         "document_id": "src/control-skills/engineering-control-plane/references/professional-skill-router.md#reference",
         "finding_id": "ae4bf72a82e158a22c445ff19e7f42c052269ee21150e2f9390a3fd18aecbdc6",
         "kind": "sentence-length",
@@ -156827,17 +156771,17 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "efc950b4dcb175d0d844b484f40f9ff4cc30be621eb7d3f1639f7b5f81d79472"
+      "value": "9bd68b657dee8d0d49a8fd76f255020af40d068df1ded436fbc5062ba7b95720"
     },
     "summary": {
-      "advisory_documents": 211,
-      "advisory_sentences": 351,
+      "advisory_documents": 210,
+      "advisory_sentences": 349,
       "blocker_findings": 0,
       "compound_bullets": 0,
       "documents": 1078,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
-      "review_as_complex_sentences": 351,
+      "review_as_complex_sentences": 349,
       "tighten_sentences": 0
     }
   },
@@ -304130,15 +304074,15 @@
         "word_count": 594
       },
       {
-        "content_fingerprint": "81b6fb304bdc20755f3314c3b9746358fcdcd1db581d96d53f79c23d97d528d4",
+        "content_fingerprint": "d5861c865d42e66b33aead41a8b37a642a1ca36e999675875f08c66c0a878f9b",
         "document_id": "src/control-prompts/task-agent.md#control-prompt",
         "document_part": "control-prompt",
         "layer": "control-prompt",
         "line_count": 24,
         "owner": "task-agent",
         "path": "src/control-prompts/task-agent.md",
-        "token_count": 1211,
-        "word_count": 870
+        "token_count": 1332,
+        "word_count": 985
       },
       {
         "content_fingerprint": "ac1335a083f55b7043311032fb122861bae28fcfdbcfb656425efcb4adddd92a",
@@ -317931,7 +317875,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "039b153ef687ed883e0cfe373d31dc9a0316f6d7bd136d4b36fc7d7cf1a2aed0"
+      "value": "a76e3f790a724919c864593e2fd8a8e17d9f0cfea4182b5da5fa0f0831dea197"
     },
     "summary": {
       "agent_facing_root_documents": 414,
@@ -318065,10 +318009,10 @@
     ],
     "detector_fingerprint": {
       "algorithm": "sha256",
-      "value": "d1591a3f2db91a2a1d75db7237afe84ae5d91240ff1411a7183c0663352c4204"
+      "value": "60962dab5772422ae3531ae0692d7ec3f93fb05bafc774089e8a3cc7a398c05e"
     },
     "detector_source_manifest": {
-      "aggregate_source_digest": "d1591a3f2db91a2a1d75db7237afe84ae5d91240ff1411a7183c0663352c4204",
+      "aggregate_source_digest": "60962dab5772422ae3531ae0692d7ec3f93fb05bafc774089e8a3cc7a398c05e",
       "contract_fields": {
         "finding_fields": [
           "family",
@@ -318132,7 +318076,7 @@
         },
         {
           "path": "scripts/validation_utils.py",
-          "sha256": "ae9f049a312fb023df368773b3bdd2d8fba2a1016c685d1c42717ea9e391d0f7"
+          "sha256": "6353878b4944050318b5de56a8fe77a60c250f0ef75e2adbb227c957aa62ef29"
         },
         {
           "path": "scripts/routing_scenarios.py",

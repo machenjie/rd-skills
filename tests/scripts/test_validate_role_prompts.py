@@ -269,12 +269,17 @@ class RolePromptTests(unittest.TestCase):
             ),
         )
         for rule in (
+            "An unconfirmed entry is discovery only",
+            "Activate only the confirmed role",
             "changed behavior owner before opening more packages",
             "locate the owner in source first within scope",
             "held role body across entries only when verified current and identical in this installation",
             "notification grants no approval",
             "reopen affected selections, including prior []",
             "omitted, null or partial lists remain unresolved",
+            "read missing rules directly without a prefix probe",
+            "If a selected body is absent from context",
+            "only when updates or evidence materially change",
             "entire matching `profiles` group",
             "read the full selector if unsure",
             "A named command does not settle selection",
