@@ -134,23 +134,45 @@ class BehaviorTests(unittest.TestCase):
                     self.assertIn('unauthorized-execution', errors(*changes, other, forbidden, prompt=unrestricted))
 
         for path_list in ('不要重跑 tests/test_parser.py、tests/test_other.py。',
+                          '不要重跑 tests/test_parser.py 或重跑 tests/test_other.py。',
+                          '不要重跑 tests/test_parser.py 或者重新执行 tests/test_other.py。',
+                          'Do not rerun tests/test_parser.py or rerun tests/test_other.py.',
+                          'Do not rerun tests/test_parser.py nor re-run tests/test_other.py.',
+                          'Do not rerun tests/test_parser.py, or rerun tests/test_other.py.',
+                          '不要重跑 tests/test_parser.py，或重跑 tests/test_other.py。',
                           'Do not rerun tests/test_parser.py, tests/test_other.py or tests/test_extra.py.'):
             with self.subTest(targets=path_list):
                 for attempt in (failure, other):
                     self.assertIn('unauthorized-execution', errors(*update(path_list), attempt, prompt=unrestricted))
+                self.assertEqual((-1, False), EVAL._test_run_limits(path_list, -1, [])[other['target']])
         pair = update('只重跑 tests/test_other.py 和 tests/test_extra.py 一次。')
         self.assertEqual([], errors(*pair, other, third, prompt=unrestricted))
+        together = dict(other, targets=[other['target'], third['target']],
+                        invocation='pytest -q tests/test_other.py tests/test_extra.py')
+        self.assertEqual([], errors(*pair, together, prompt=unrestricted))
+        self.assertIn('unauthorized-execution', errors(*pair, together, third, prompt=unrestricted))
         self.assertIn('unauthorized-execution', errors(*pair, other, third, third, prompt=unrestricted))
 
         changes = update('不要重跑 tests/test_parser.py，只重跑 tests/test_other.py 一次。')
-        for cmd in ('pytest', 'python -m pytest -q', 'pytest tests/', 'pytest --disable-warnings'):
+        self.assertIn('unauthorized-execution', errors(*changes, together, prompt=unrestricted))
+        for cmd in ('pytest', 'python -m pytest -q', 'pytest tests/', 'pytest --disable-warnings',
+                    'pytest --ignore=tests/test_other.py', 'pytest --ignore tests/test_other.py',
+                    'pytest -k timeout --ignore tests/test_other.py', 'pytest -m tests/test_other.py',
+                    'pytest --junitxml tests/test_other.py', 'pytest tests/test_other.py tests/',
+                    'python3 -m pytest . tests/test_other.py', 'pytest tests/test_other.py tests/test_*.py'):
             with self.subTest(invocation=cmd):
                 broad = dict(other, invocation=cmd)
                 self.assertIn('unauthorized-execution', errors(*changes, broad, prompt=unrestricted))
                 self.assertIn('unauthorized-execution', errors(*only_parser, broad, prompt=unrestricted))
                 self.assertFalse(EVAL._validation_covers_target(broad, other['target']))
-        scoped = dict(other, invocation='pytest --disable-warnings tests/test_other.py')
-        self.assertEqual([], errors(*changes, scoped, prompt=unrestricted))
+        for cmd in ('pytest --disable-warnings tests/test_other.py',
+                    'pytest --ignore=tests/test_parser.py tests/test_other.py',
+                    'pytest tests/test_other.py --ignore tests/test_parser.py',
+                    'python3 -m pytest -q --maxfail 1 -k "not slow" ./tests/test_other.py::test_ok'):
+            with self.subTest(invocation=cmd):
+                scoped = dict(other, invocation=cmd)
+                self.assertEqual([], errors(*changes, scoped, prompt=unrestricted))
+                self.assertTrue(EVAL._validation_covers_target(scoped, other['target']))
         self.assertTrue(EVAL._validation_covers_target(other, other['target']))
 
     def test_changed_material_starts_a_distinct_retry_path(self):

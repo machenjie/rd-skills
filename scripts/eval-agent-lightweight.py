@@ -10,6 +10,7 @@ import argparse
 import fnmatch
 import json
 import re
+import shlex
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -408,6 +409,8 @@ def _strip_negated_clauses_for_actions(prompt: str) -> str:
     if not isinstance(prompt, str) or not prompt.strip():
         return ""
     text = " ".join(prompt.split())
+    # A comma before a repeated alternative does not end a shared prohibition.
+    text = re.sub(rf"[,，]\s*(?=(?:or|nor)\s+re-?run\b|或(?:者)?\s*{_RERUN_ZH})", " ", text, flags=re.I)
     # Pass 1: English negated comma-lists ("do not implement, run tests, or review a change"
     # and "do not implement, run tests or review a change"), bounded to one sentence.
     def _strip_en_list(clause: str) -> str:
@@ -642,9 +645,12 @@ def _test_run_limits(
     limits: dict[str | None, tuple[int, bool] | None] = {}
     if not isinstance(request, str):
         return limits
+    shared_prohibition = False
     for clause in _run_clauses(request):
-        positive = _strip_negated_clauses_for_actions(clause)
-        if _RUN_ONCE_RE.search(positive):
+        positive = "" if shared_prohibition else _strip_negated_clauses_for_actions(clause)
+        if shared_prohibition:
+            grant = (index, False)
+        elif _RUN_ONCE_RE.search(positive):
             grant = (index, True)
         elif _RERUN_RE.search(positive):
             grant = None
@@ -653,6 +659,10 @@ def _test_run_limits(
             grant = (index, False)
         else:
             continue
+        # "Do not rerun A or rerun B" shares the prohibition across both verbs.
+        shared_prohibition = grant == (index, False) and bool(
+            re.search(r"(?:\b(?:or|nor)|或(?:者)?)\s*$", clause, re.I)
+        )
         # A grant can name only paths in the positive action. The original
         # clause still supplies the targets of an explicit rerun prohibition.
         scope_text = clause if grant == (index, False) else positive
@@ -1003,6 +1013,46 @@ def _step_targets(step: dict[str, Any]) -> list[str]:
     return []
 
 
+def _pytest_scope(arguments: str) -> tuple[set[str], bool]:
+    """Return exact positional test files and whether a structured -k/-m filter applies."""
+    try:
+        args = iter(shlex.split(arguments))
+    except ValueError:
+        return set(), False
+    paths: set[str] = set()
+    filtered = False
+    options = True
+    for arg in args:
+        if options and arg == "--":
+            options = False
+            continue
+        if options and arg.startswith("-"):
+            if arg in {
+                "-k", "-m", "-c", "-o", "-p", "-r", "-W", "-n", "--maxfail", "--tb", "--color",
+                "--capture", "--durations", "--ignore", "--ignore-glob", "--deselect", "--rootdir",
+                "--basetemp", "--confcutdir", "--junitxml", "--junit-xml", "--override-ini",
+            }:
+                if not next(args, None):
+                    return set(), False
+                filtered |= arg in {"-k", "-m"}
+            elif arg not in {
+                "--disable-warnings", "--disable-pytest-warnings", "--quiet", "--verbose", "--exitfirst",
+                "--showlocals", "--strict-markers", "--strict-config", "--lf", "--last-failed",
+                "--ff", "--failed-first", "--nf", "--new-first", "--cache-clear",
+            } and not re.fullmatch(r"-[qvsxl]+|-r[a-zA-Z]+|--[\w-]+=.*", arg):
+                # An unknown option can consume the next apparent file as its value.
+                return set(), False
+            continue
+        path = _norm_repo_path(arg.partition("::")[0])
+        if (".." in PurePosixPath(path).parts or not _EXPLICIT_REPO_PATH_RE.fullmatch(path)
+                or not _TEST_FILE_RE.search(path)):
+            # Even one directory or glob broadens an otherwise exact selection.
+            return set(), False
+        paths.add(path)
+    # A path mentioned only as an option value cannot support filter-only proof.
+    return paths, filtered and not _EXPLICIT_REPO_PATH_RE.search(arguments)
+
+
 def _validation_covers_target(
     v: dict[str, Any],
     target: str,
@@ -1024,16 +1074,17 @@ def _validation_covers_target(
                     return False
         inv = v.get("invocation") or v.get("command")
         if isinstance(inv, str) and inv.strip():
-            inv_paths = [
-                m.group(1).replace("\\", "/").lstrip("./")
-                for m in _EXPLICIT_REPO_PATH_RE.finditer(inv)
-                if _TEST_FILE_RE.search(m.group(1))
-            ]
-            # A suite command alone cannot prove a named test. Preserve
-            # structured proof for explicitly filtered test assertions.
             pytest = _PYTEST_ENTRY_RE.match(inv)
-            if not inv_paths and pytest and not re.search(r"(?:^|\s)-[km]\s+\S", inv[pytest.end():]):
-                return False
+            if pytest:
+                inv_paths, filtered = _pytest_scope(inv[pytest.end():])
+                if not inv_paths and not filtered:
+                    return False
+            else:
+                inv_paths = {
+                    m.group(1).replace("\\", "/").lstrip("./")
+                    for m in _EXPLICIT_REPO_PATH_RE.finditer(inv)
+                    if _TEST_FILE_RE.search(m.group(1))
+                }
             target_norm = target.replace("\\", "/").lstrip("./")
             if inv_paths and target_norm not in inv_paths and not any(
                 p.endswith("/" + target_norm) or target_norm.endswith("/" + p) for p in inv_paths
@@ -4263,10 +4314,12 @@ def _test_execution_targets(step: dict[str, Any]) -> set[str | None]:
     if (_INSPECTION_ONLY_CMD_RE.search(cmd) or _is_format_only_validation(step)
             or _is_unrun_validation_step(step)):
         return set()
+    pytest = _PYTEST_ENTRY_RE.match(cmd)
+    if pytest:
+        paths, _ = _pytest_scope(cmd[pytest.end():])
+        return paths or {None}
     targets = {_norm_repo_path(t) for t in _step_targets(step)}
     paths = {t for t in _extract_request_targets(cmd)["all_targets"] if _TEST_FILE_RE.search(t)}
-    if _PYTEST_ENTRY_RE.match(cmd):
-        return paths or {None}
     if not (paths or any(_TEST_FILE_RE.search(t) for t in targets)
             or step.get("suite") or re.search(r"\b(?:pytest|unittest|tests?)\b", cmd, re.I)):
         return set()
