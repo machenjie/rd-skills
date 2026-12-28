@@ -366,15 +366,16 @@ class TaskReviewScenarios(unittest.TestCase):
                     overreach = dict(trace, steps=[*trace["steps"], extra])
                     self.assertIn("excluded", check_trace(ROOT, case, overreach, scope)[0])
                 else:
-                    # A diagnosis can rule out post-plan recovery work without selecting its Primary.
-                    alternative = "data-middleware-change-builder"
-                    entry = f"skills/{alternative}/SKILL.md"
-                    scope[0][entry] = "excluded"
-                    self.assertEqual([], check_trace(ROOT, case, trace, scope))
-                    self.assertEqual([], case["candidates"][alternative])
-                    remaining = {k: v for k, v in case["candidates"].items() if k != alternative}
-                    self.assertEqual([f"trace: outside reviewed Professional roots: {entry}"],
-                                     check_trace(ROOT, dict(case, candidates=remaining), trace, scope))
+                    # Excluding recovery or logging work grants neither an extra role nor its capabilities.
+                    for alternative in ("data-middleware-change-builder", "logging-design-gate"):
+                        with self.subTest(omitted_primary=alternative):
+                            entry = f"skills/{alternative}/SKILL.md"
+                            reviewed = [{**scope[0], entry: "excluded"}, scope[1]]
+                            self.assertEqual([], check_trace(ROOT, case, trace, reviewed))
+                            self.assertEqual([], case["candidates"][alternative])
+                            remaining = {k: v for k, v in case["candidates"].items() if k != alternative}
+                            self.assertEqual([f"trace: outside reviewed Professional roots: {entry}"],
+                                             check_trace(ROOT, dict(case, candidates=remaining), trace, reviewed))
                     self.assert_intake_use(case, trace, scope, ANALYSIS, consumer)
                     later = [(s["action"], s["path"].removeprefix(f"skills/{ANALYSIS}/"))
                              for s in trace["steps"] if s["point"] == 1]

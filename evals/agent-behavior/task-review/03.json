@@ -25,6 +25,7 @@
     "backend-change-builder": [],
     "data-middleware-change-builder": [],
     "incident-response-coordinator": [],
+    "logging-design-gate": [],
     "reliability-observability-gate": []
   }
 }
