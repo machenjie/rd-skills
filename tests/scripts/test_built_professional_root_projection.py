@@ -914,11 +914,23 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
                     self.assertIn(f"references/runtime/reference-records/{item.name}.json", jit)
                     self.assertIn("references/runtime/reference-records/<selected-layer3>.json", jit)
                     self.assertIn("Unresolved References: read these indexes directly", jit)
+                    self.assertIn(
+                        "Reuse valid indexes. Per owner read missing indexes unless lists are exact (including `[]`). "
+                        "Omitted/null stays unresolved. New owners inherit no `[]`.",
+                        jit,
+                    )
                     self.assertIn("Paths are relative to this Professional root", jit)
                     self.assertIn("Exact References: reuse bodies or read assigned Host paths", jit)
                     self.assertNotIn("read this selector", jit)
                     self.assertIn("Assigned workers follow the linked role prompt without redelegating", jit)
+                    self.assertNotIn("Read the matching role prompt first", jit)
+                    self.assertIn(
+                        "Standalone, match descriptions to goal and behavior owner before full entry or role reads. "
+                        "If unclear, check authorized source first. Then choose and switch",
+                        jit,
+                    )
                     self.assertIn("choose and switch this Skill's linked roles by goal and combine available Skills as needed", jit)
+                    self.assertIn("Read the chosen role. Fill the relevant prompt.", jit)
                     self.assertNotIn("choose and switch roles by goal", jit)
                     self.assertIn("Fill the relevant prompt", jit)
                     self.assertIn("Work here or delegate if authorized", jit)
