@@ -3181,6 +3181,68 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
             ):
                 summarize(packet=packet, invocation_cache=cache)
 
+    def test_full_rereview_blocks_reuse_only_the_exact_current_packet(self) -> None:
+        carry = PANEL.professional_carry
+        project = PANEL._professional_v3_full_rereview_input_blocks
+
+        def seal(fingerprint):
+            targets = professional_support._catalog()
+            bindings, snapshot = PANEL._professional_v3_binding_state(
+                targets, review_contract_fingerprint=fingerprint
+            )
+            packet = {
+                "review_contract_fingerprint": fingerprint,
+                "professional_targets": [
+                    {**target, "review_binding": snapshot["targets"][target["skill_id"]]}
+                    for target in targets
+                ],
+            }
+            # Isolate the denominator from inventory and review-plan validation.
+            state = {
+                "base_targets": targets, "bindings": bindings, "snapshot": snapshot,
+                "plan": {}, "review_bindings": snapshot["targets"],
+            }
+            with mock.patch.object(PANEL, "_professional_v3_packet_state", return_value=state):
+                return PANEL._professional_v3_canonical_packet_state(
+                    packet, supplied_state=None, validation_root=PANEL.ROOT,
+                    artifact_path=None, validate_baseline=False,
+                )
+
+        handle = seal(PANEL._professional_evidence_review_contract_fingerprint())
+        historical = seal(R11_REVIEW_CONTRACT_FINGERPRINT)
+        expected = project(handle.packet)
+        historical_expected = project(historical.packet)
+        with mock.patch.object(
+            carry, "_professional_review_bindings", wraps=carry._professional_review_bindings
+        ) as rebuild:
+            self.assertEqual(expected, project(handle.packet, canonical_state=handle))
+            rebuild.assert_not_called()
+            other = copy.deepcopy(handle.packet)
+            self.assertEqual(expected, project(other, canonical_state=handle))
+            rebuild.assert_called()
+            rebuild.reset_mock()
+            self.assertEqual(
+                historical_expected, project(historical.packet, canonical_state=historical)
+            )
+            rebuild.assert_called()
+
+        other["professional_targets"][0]["root"]["content"] += "\ntampered"
+        with self.assertRaisesRegex(carry.ProfessionalCarryForwardError, "line_count"):
+            project(other, canonical_state=handle)
+        independent = copy.deepcopy(handle.state["bindings"])
+        independent["a"]["content_fingerprint"] = "0" * 64
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "content_fingerprint"):
+            project(handle.packet, bindings=independent, canonical_state=handle)
+        with (
+            mock.patch.object(carry.importlib_metadata, "version", return_value="0"),
+            self.assertRaisesRegex(carry.ProfessionalCarryForwardError, "markdown-it-py"),
+        ):
+            project(handle.packet, canonical_state=handle)
+        binding = handle.state["bindings"]["a"]
+        dict.__setitem__(binding, "content_fingerprint", "0" * 64)
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "digest is stale"):
+            project(handle.packet, canonical_state=handle)
+
     def test_deduplicated_full_capsule_matches_full_rereview_proxy(self) -> None:
         packet = _protocol_packet()
         state = PANEL._professional_v3_packet_state(
@@ -4127,6 +4189,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
             record=record,
             packet=sealed_packet,
             state=sealed_state,
+            canonical_state=sealed_handle,
             invocation_cache=cache,
         )
         aggregate.assert_called_once()

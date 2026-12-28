@@ -11228,21 +11228,38 @@ def _professional_v3_full_rereview_input_blocks(
     packet: dict[str, Any],
     *,
     bindings: dict[str, dict[str, Any]] | None = None,
+    canonical_state: _ProfessionalV3CanonicalPacketState | None = None,
 ) -> list[dict[str, Any]]:
-    effective_bindings = bindings or professional_carry.professional_review_bindings(
-        packet["professional_targets"]
-    )
+    # Historical adaptations and independent projections must derive their
+    # own catalog. The sealed path rechecks both sources after each projection.
+    if (
+        bindings is None
+        and type(canonical_state) is _ProfessionalV3CanonicalPacketState
+        and packet is canonical_state.packet
+        and packet["review_contract_fingerprint"]
+        == panel_contracts.professional_review_contract_fingerprint()
+    ):
+        # Preserve the catalog's dependency error before capsule error wrapping.
+        professional_carry._check_markdown_dependencies()
+        effective_bindings = canonical_state.state["bindings"]
+    else:
+        canonical_state = None
+        effective_bindings = bindings or professional_carry.professional_review_bindings(
+            packet["professional_targets"]
+        )
     assigned = sorted(effective_bindings)
     discovery = _professional_v3_discovery_projection_from_packet(
         packet=packet,
         assigned_skill_ids=assigned,
         bindings=effective_bindings,
+        canonical_state=canonical_state,
     )
     final = _professional_v3_capsule_projection_from_packet(
         packet=packet,
         assigned_skill_ids=assigned,
         reviewer_added_requests_by_target=None,
         bindings=effective_bindings,
+        canonical_state=canonical_state,
     )
     return _professional_v3_effective_input_blocks(
         review_contract_fingerprint=packet["review_contract_fingerprint"],
@@ -13812,6 +13829,7 @@ def _professional_v3_validate_decision_projection(
     record: dict[str, Any],
     packet: dict[str, Any],
     state: dict[str, Any],
+    canonical_state: _ProfessionalV3CanonicalPacketState | None = None,
     invocation_cache: dict[str, Any] | None = None,
 ) -> None:
     """Cheap whole-record validation before any target-scoped origin load."""
@@ -14081,6 +14099,11 @@ def _professional_v3_validate_decision_projection(
         decisions=rows,
         packet=packet,
         decision_voters=voters,
+        canonical_state=(
+            canonical_state
+            if canonical_state is not None and state is canonical_state.state
+            else None
+        ),
         invocation_cache=invocation_cache,
     )
     if record.get("summary") != expected_summary:
@@ -14157,6 +14180,7 @@ def _load_professional_v3_fresh_origin_target(
             record=record,
             packet=packet,
             state=state,
+            canonical_state=canonical_state,
             invocation_cache=cache,
         )
         context = {
@@ -14398,6 +14422,7 @@ def _professional_v3_summary_from_rows(
     decisions: list[dict[str, Any]],
     packet: dict[str, Any],
     decision_voters: list[dict[str, Any]],
+    canonical_state: _ProfessionalV3CanonicalPacketState | None = None,
     invocation_cache: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     fresh_rows = [
@@ -14545,7 +14570,9 @@ def _professional_v3_summary_from_rows(
     else:
         sizes[projection_key] = PANEL_SIZE * sum(
             block["canonical_json_bytes_proxy"]
-            for block in _professional_v3_full_rereview_input_blocks(packet)
+            for block in _professional_v3_full_rereview_input_blocks(
+                packet, canonical_state=canonical_state
+            )
         )
     full_rereview_bytes = sizes[projection_key]
     input_ratio_ppm = (
@@ -14663,6 +14690,7 @@ def _professional_v3_decision_record(
     decision_voters: list[dict[str, Any]],
     decisions: list[dict[str, Any]],
     validation_mode: str = VALIDATION_MODE_CURRENT,
+    canonical_state: _ProfessionalV3CanonicalPacketState | None = None,
     invocation_cache: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     record = {
@@ -14684,6 +14712,7 @@ def _professional_v3_decision_record(
             decisions=decisions,
             packet=packet,
             decision_voters=decision_voters,
+            canonical_state=canonical_state,
             invocation_cache=invocation_cache,
         ),
         "limitations": [
@@ -14984,6 +15013,7 @@ def aggregate_professional_completeness_ballot_paths_v3(
         decision_voters=voter_rows,
         decisions=decisions,
         validation_mode=validation_mode,
+        canonical_state=canonical_state,
         invocation_cache=cache,
     )
 
@@ -15087,6 +15117,7 @@ def _validate_professional_completeness_decision_record_v3(
         record=record,
         packet=packet,
         state=_state,
+        canonical_state=canonical_state,
         invocation_cache=cache,
     )
     if packet_ref != record["packet"]:
