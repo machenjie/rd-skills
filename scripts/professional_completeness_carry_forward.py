@@ -1285,7 +1285,7 @@ def professional_adjacency_review_binding(
 ) -> dict[str, Any]:
     """Project only target-local selection authority used by currentness."""
 
-    context = professional_fresh_adjacency_review_context(target)
+    context = _validated_fresh_adjacency(target)
     selection = context["required_candidate_selection"]
     version = selection.get("version")
     if not isinstance(version, str) or not version.strip():
@@ -1303,7 +1303,7 @@ def professional_adjacency_review_binding(
         # A consumer joining or leaving is a change to the modifier's
         # relationship, even when its full material was never requested.
         binding["registry_neighbor_ids"] = target["routing_adjacency"].get("registry_declared_skills")
-    return _canonical_adjacency_review_binding(binding)
+    return copy.deepcopy(_canonical_adjacency_review_binding(binding))
 
 
 def _canonical_adjacency_review_binding(value: object) -> dict[str, Any]:
@@ -1344,6 +1344,18 @@ def professional_fresh_adjacency_review_context(
     target: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Project full ranking context for fresh review, never for currentness."""
+
+    adjacency = _validated_fresh_adjacency(target)
+    return {
+        field: copy.deepcopy(adjacency[field])
+        for field in sorted(_FRESH_ADJACENCY_CONTEXT_FIELDS)
+    }
+
+
+def _validated_fresh_adjacency(
+    target: Mapping[str, Any],
+) -> Mapping[str, Any]:
+    """Validate the full source adjacency for immediate read-only use."""
 
     adjacency = target.get("routing_adjacency")
     if not isinstance(adjacency, dict):
@@ -1394,10 +1406,7 @@ def professional_fresh_adjacency_review_context(
         raise ProfessionalCarryForwardError(
             "target adjacency lacks review-visible fields: " + ", ".join(missing)
         )
-    return {
-        field: copy.deepcopy(adjacency[field])
-        for field in sorted(_FRESH_ADJACENCY_CONTEXT_FIELDS)
-    }
+    return adjacency
 
 
 def _raise_invalid_candidate(label: str) -> str:
@@ -2596,7 +2605,7 @@ def _fresh_adjacency_contexts(
     bindings: Mapping[str, dict[str, Any]],
     review_targets: Sequence[dict[str, Any]],
 ) -> dict[str, dict[str, Any]]:
-    """Authenticate full fresh-review context outside carry/currentness state."""
+    """Build detached contexts owned by one capsule projection or validation."""
 
     target_index = _canonical_target_index(review_targets)
     if set(target_index) != set(bindings):
@@ -2633,7 +2642,7 @@ def _project_professional_discovery_capsule(
                 "review_unit_binding": binding[
                     "review_unit_binding"
                 ],
-                "adjacency": copy.deepcopy(adjacency_contexts[skill_id]),
+                "adjacency": adjacency_contexts[skill_id],
                 "required_candidate_material_manifest": [
                     {
                         "skill_id": candidate_id,
@@ -2925,7 +2934,7 @@ def _project_professional_review_capsule(
                 "review_unit_binding": binding[
                     "review_unit_binding"
                 ],
-                "adjacency": copy.deepcopy(adjacency_contexts[skill_id]),
+                "adjacency": adjacency_contexts[skill_id],
                 "candidate_material_manifest": manifest,
             }
         )

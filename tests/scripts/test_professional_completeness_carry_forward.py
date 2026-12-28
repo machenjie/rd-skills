@@ -1625,6 +1625,48 @@ class ProfessionalCarryForwardTests(unittest.TestCase):
         ):
             self.assertNotIn(forbidden, serialized)
 
+    def test_binding_validates_full_ranking_without_copying_it(self) -> None:
+        class SelectionVersion(str):
+            pass
+
+        target = self.targets[0]
+        ranking = target["routing_adjacency"]["full_catalog_ranking"]
+        selection = target["routing_adjacency"]["required_candidate_selection"]
+        selection["version"] = SelectionVersion(selection["version"])
+        with mock.patch.object(CARRY.copy, "deepcopy", wraps=copy.deepcopy) as clone:
+            binding = CARRY.professional_adjacency_review_binding(target)
+            self.assertEqual(self.bindings["a"]["adjacency"], binding)
+            self.assertIsNot(binding["selection_contract_version"], selection["version"])
+            self.assertFalse(
+                any(call.args[0] is ranking for call in clone.call_args_list)
+            )
+        ranking[1]["skill_id"] = ranking[0]["skill_id"]
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "ranking must contain unique"
+        ):
+            CARRY.professional_adjacency_review_binding(target)
+
+    def test_public_adjacency_and_capsules_own_independent_rankings(self) -> None:
+        target = self.targets[0]
+        context = CARRY.professional_fresh_adjacency_review_context(target)
+        views = [target["routing_adjacency"], context]
+        for project in (
+            CARRY.project_professional_discovery_capsule,
+            CARRY.project_professional_review_capsule,
+        ):
+            capsule = project(
+                bindings=self.bindings,
+                review_targets=self.targets,
+                assigned_fresh_target_ids=["a"],
+            )
+            views.append(capsule["targets"][0]["adjacency"])
+        for index, view in enumerate(views):
+            view["full_catalog_ranking"][0]["signals"]["owner"] = index
+        self.assertEqual(
+            list(range(len(views))),
+            [view["full_catalog_ranking"][0]["signals"]["owner"] for view in views],
+        )
+
     def test_catalog_intermediate_filter_change_does_not_stale_all_targets(self) -> None:
         changed = CARRY.professional_review_bindings(
             _catalog(document_filter_marker="changed-global-intermediate")
