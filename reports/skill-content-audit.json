@@ -741,7 +741,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "72ed977515f34761d0739fe6e9e998223f24408e0a4606dcd036db60472466b2",
+        "content_fingerprint": "93e57393d0e004f75336aac17243616e7dbb0850d85f7e63f564f668021d062b",
         "document_context": {
           "line_count": 24,
           "line_offset": 0,
@@ -792,7 +792,7 @@
             },
             {
               "line": 12,
-              "text": "- A named command does not settle selection. Reuse valid selectors. For unresolved inline selection read missing rules directly without a prefix probe. Where supported, filter `selection` by `task-agent` membership before display. Retain all metadata and the entire matching `profiles` group. Read the full selector if unsure. Skip `layer3/index.md` and `integrity-manifest.json`. For References, omitted, null or partial lists remain unresolved. Reuse valid indexes and read Primary and selected Layer 3 owner indexes only where unresolved and missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility per owner (zero to many pages). If a selected body is absent from context, read record.path verbatim after validating a safe relative path under its Professional root. Never splice installs. Pause dependent work on gaps."
+              "text": "- A named command does not settle selection. Reuse valid selectors. For unresolved inline selection read missing rules directly without a prefix probe. Where supported, show all metadata and only complete `selection` groups where `\"task-agent\" in group.profiles`. Read the full selector if unsure. Skip `layer3/index.md` and `integrity-manifest.json`. For References, omitted, null or partial lists remain unresolved. Reuse valid indexes and read Primary and selected Layer 3 owner indexes only where unresolved and missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility per owner (zero to many pages). If a selected body is absent from context, read record.path verbatim after validating a safe relative path under its Professional root. Never splice installs. Pause dependent work on gaps."
             },
             {
               "line": 13,
@@ -828,7 +828,7 @@
             },
             {
               "line": 21,
-              "text": "- After the final material edit, fresh targeted validation under current acceptance covers normal, invalid, boundary, forbidden and companion regression cases. Results include skips, retries, flakiness and limits. This Task owns companion regression. Start with its package methods, tests and materials, skipping same-name Layer 3 when sufficient. Supplement missing knowledge and proof on exposed gaps, pausing only dependent steps. Keep constraints near decisions, read relevant spans completely and stop once evidence suffices."
+              "text": "- After the final material edit, fresh targeted validation under current acceptance covers normal, invalid, boundary, forbidden and companion regression cases. Results include skips, retries, flakiness and limits. Task owns companion regression. Start with its package methods, tests and materials. A test request alone does not trigger same-name Layer 3. Apply matching selector rules when guarding a named prior failure mechanism. Fill knowledge and proof gaps before reliance, pausing only dependent steps. Keep constraints near decisions, read relevant spans completely and stop once evidence suffices."
             },
             {
               "line": 22,
@@ -843,8 +843,8 @@
               "text": "- Assigned workers do not dispatch. Self-checks are not independent review. External reads require Analysis. No daemon/database/task engines, private evidence storage or hidden protocols."
             }
           ],
-          "sha256": "72ed977515f34761d0739fe6e9e998223f24408e0a4606dcd036db60472466b2",
-          "text": "# Implement a change\n\nGoal \u2014 {{objective}}\nScope and permissions \u2014 {{scope}}\nSkill paths \u2014 {{skills}}\nEvidence \u2014 {{evidence}}\nChecks and result \u2014 {{result}}\n\n- When standalone, Main means this session and capsule means current context. Host direct use differs from contract `direct`. An unconfirmed entry is discovery only. Match visible descriptions to the deliverable and changed behavior owner before opening more packages. If unclear, locate the owner in source first within scope. Before selection and on new ownership evidence, confirm or replace the provisional Primary based on the affected invariant. Prefer its specific owner over callers or hosts. Incidental dependencies add knowledge only. Activate only the confirmed role. Use this Skill, combine visible Skills as needed and report gaps. Switch linked roles by goal and replace superseded mode rules. Reuse a held role body across entries only when verified current and identical in this installation.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve only authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts and impact. Wait for an authorized update before dependent work (notification grants no approval, return if unavailable). Skip bypassed selectors/indexes. Hand back role or authority overflows.\n- Bounded discovery may precede loading. Reuse supplied content. A path, summary, receipt or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. Read full bodies before use. Redo judgments and checks made before loading. Exact Layer 3 and References (including []) skip their respective selections only for covered owners and scope. New owners inherit no old []. New symptoms, recovery risks or consumers reopen affected selections, including prior [], before design, edits, checks or conclusions (locally standalone, via coordinator assigned).\n- A named command does not settle selection. Reuse valid selectors. For unresolved inline selection read missing rules directly without a prefix probe. Where supported, filter `selection` by `task-agent` membership before display. Retain all metadata and the entire matching `profiles` group. Read the full selector if unsure. Skip `layer3/index.md` and `integrity-manifest.json`. For References, omitted, null or partial lists remain unresolved. Reuse valid indexes and read Primary and selected Layer 3 owner indexes only where unresolved and missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility per owner (zero to many pages). If a selected body is absent from context, read record.path verbatim after validating a safe relative path under its Professional root. Never splice installs. Pause dependent work on gaps.\n- Follow Host precedence. Reuse supplied Instructions, resolving missing rules and authority per task and new module. Reuse applicable project Skills and checks within role, goal and permissions; otherwise use source and tools and report gaps. Distinguish goals, exclusions and protections from suggestions. Compare reuse or no change with the strongest alternative on maintenance and operational risk. Explain assumptions and deciding evidence.\n- Before edits verify owners through behavior, writers, registration/DI, factories and generators, checking actor, condition, timing, actual outcome and unchanged-interface behavior changes. Trace side effects to parameters, downstream effects and post-failure next operations across consumers, tests, config and generated outputs, avoiding broad scans.\n- Confirm module language/version, build, OS/runtime, conventions, invariants, dependency direction and interface/error contracts. Resolve conflicts before edits; pause only the affected part when authoritative business basis conflicts remain unresolved. Policy and contracts outrank precedent. Check whether past decisions, failures and fixes still apply.\n- Use one implementation language per module by ownership and build/deployment. Independent modules may differ. Legacy secondary languages stay read-only. No bypass via tests, helpers, temporary/embedded scripts, generators or artificial modules. Regenerate outputs from source. Judge declarations by function.\n- Before edits, on resume, handoff and completion check branch/base/HEAD, staged/unstaged/untracked/deleted files, new callers, build edges and key input contents even with unchanged status. Reread if history is unavailable. Preserve others' edits. Refresh only affected facts, decisions and checks. At resume, handoff, or closeout recover unresolved or invalidated items and lost material against active requirements. Re-evaluate before the next affected action or conclusion only when updates or evidence materially change deliverable, authority, mode, risk, knowledge, plan or proof. Keep still-valid materials. Routine locating or the same failure triggers no rerun.\n- Reuse first. Add behavior, structure or dependencies only for current requirements or repository evidence. Justify fallback, defaults, retries and compatibility at the owning boundary. Preserve existing obligations until proven obsolete. Avoid test-only APIs and unrelated refactoring.\n- Test competing causes against discriminating evidence and counterexamples; reassess challenges on evidence alone. Base repairs and regression checks on a verified mechanism and similar-pattern scan. Reproduce behavioral RED when safe. Setup/import/syntax failures prove no fix. Symptom relief proves no cause.\n- Self-check the actual diff for gaps, necessity, placement, duplication, actor/condition/timing/outcome effects and clear normal/failure paths. Reject weakening tests or safeguards, verifying original protection goal, change basis and substitute checks before changing assertions.\n- After the final material edit, fresh targeted validation under current acceptance covers normal, invalid, boundary, forbidden and companion regression cases. Results include skips, retries, flakiness and limits. This Task owns companion regression. Start with its package methods, tests and materials, skipping same-name Layer 3 when sufficient. Supplement missing knowledge and proof on exposed gaps, pausing only dependent steps. Keep constraints near decisions, read relevant spans completely and stop once evidence suffices.\n- Repair locally within scope. Failure alone grants no authority for reruns, fixes or independent Review. Reserve Analysis, records and Review for material needs. Redesign or re-review needs new evidence or unresolved judgment. Before retrying, recover goals, check Host status and resolve uncertain outcomes. After a failed same-path retry change approach or report the blocker regardless of renaming.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration. Expanding bounded search/read preserves authorized write scope. Discovering a need never expands permissions. Respect Host limits, check reachable effects and report observed blockers. On narrowing, replacement or withdrawal stop obsolete work. Check in-flight actions and late results. Discard invalidated references, conclusions and checks. Reapproval cannot legitimize past actions.\n- Assigned workers do not dispatch. Self-checks are not independent review. External reads require Analysis. No daemon/database/task engines, private evidence storage or hidden protocols.\n"
+          "sha256": "93e57393d0e004f75336aac17243616e7dbb0850d85f7e63f564f668021d062b",
+          "text": "# Implement a change\n\nGoal \u2014 {{objective}}\nScope and permissions \u2014 {{scope}}\nSkill paths \u2014 {{skills}}\nEvidence \u2014 {{evidence}}\nChecks and result \u2014 {{result}}\n\n- When standalone, Main means this session and capsule means current context. Host direct use differs from contract `direct`. An unconfirmed entry is discovery only. Match visible descriptions to the deliverable and changed behavior owner before opening more packages. If unclear, locate the owner in source first within scope. Before selection and on new ownership evidence, confirm or replace the provisional Primary based on the affected invariant. Prefer its specific owner over callers or hosts. Incidental dependencies add knowledge only. Activate only the confirmed role. Use this Skill, combine visible Skills as needed and report gaps. Switch linked roles by goal and replace superseded mode rules. Reuse a held role body across entries only when verified current and identical in this installation.\n- If assigned, inherit Primary, Layer 3 and Host paths without rerouting. Resolve only authorized open items without self-reassigning, global routing, or overwriting Briefs. Return selection-changing evidence to your coordinator with facts and impact. Wait for an authorized update before dependent work (notification grants no approval, return if unavailable). Skip bypassed selectors/indexes. Hand back role or authority overflows.\n- Bounded discovery may precede loading. Reuse supplied content. A path, summary, receipt or another Agent's read does not prove local body availability. Load missing assets when relevant without catalog preload. Read full bodies before use. Redo judgments and checks made before loading. Exact Layer 3 and References (including []) skip their respective selections only for covered owners and scope. New owners inherit no old []. New symptoms, recovery risks or consumers reopen affected selections, including prior [], before design, edits, checks or conclusions (locally standalone, via coordinator assigned).\n- A named command does not settle selection. Reuse valid selectors. For unresolved inline selection read missing rules directly without a prefix probe. Where supported, show all metadata and only complete `selection` groups where `\"task-agent\" in group.profiles`. Read the full selector if unsure. Skip `layer3/index.md` and `integrity-manifest.json`. For References, omitted, null or partial lists remain unresolved. Reuse valid indexes and read Primary and selected Layer 3 owner indexes only where unresolved and missing. Match required_by, load_when, do_not_load_when, required_output and context_admissibility per owner (zero to many pages). If a selected body is absent from context, read record.path verbatim after validating a safe relative path under its Professional root. Never splice installs. Pause dependent work on gaps.\n- Follow Host precedence. Reuse supplied Instructions, resolving missing rules and authority per task and new module. Reuse applicable project Skills and checks within role, goal and permissions; otherwise use source and tools and report gaps. Distinguish goals, exclusions and protections from suggestions. Compare reuse or no change with the strongest alternative on maintenance and operational risk. Explain assumptions and deciding evidence.\n- Before edits verify owners through behavior, writers, registration/DI, factories and generators, checking actor, condition, timing, actual outcome and unchanged-interface behavior changes. Trace side effects to parameters, downstream effects and post-failure next operations across consumers, tests, config and generated outputs, avoiding broad scans.\n- Confirm module language/version, build, OS/runtime, conventions, invariants, dependency direction and interface/error contracts. Resolve conflicts before edits; pause only the affected part when authoritative business basis conflicts remain unresolved. Policy and contracts outrank precedent. Check whether past decisions, failures and fixes still apply.\n- Use one implementation language per module by ownership and build/deployment. Independent modules may differ. Legacy secondary languages stay read-only. No bypass via tests, helpers, temporary/embedded scripts, generators or artificial modules. Regenerate outputs from source. Judge declarations by function.\n- Before edits, on resume, handoff and completion check branch/base/HEAD, staged/unstaged/untracked/deleted files, new callers, build edges and key input contents even with unchanged status. Reread if history is unavailable. Preserve others' edits. Refresh only affected facts, decisions and checks. At resume, handoff, or closeout recover unresolved or invalidated items and lost material against active requirements. Re-evaluate before the next affected action or conclusion only when updates or evidence materially change deliverable, authority, mode, risk, knowledge, plan or proof. Keep still-valid materials. Routine locating or the same failure triggers no rerun.\n- Reuse first. Add behavior, structure or dependencies only for current requirements or repository evidence. Justify fallback, defaults, retries and compatibility at the owning boundary. Preserve existing obligations until proven obsolete. Avoid test-only APIs and unrelated refactoring.\n- Test competing causes against discriminating evidence and counterexamples; reassess challenges on evidence alone. Base repairs and regression checks on a verified mechanism and similar-pattern scan. Reproduce behavioral RED when safe. Setup/import/syntax failures prove no fix. Symptom relief proves no cause.\n- Self-check the actual diff for gaps, necessity, placement, duplication, actor/condition/timing/outcome effects and clear normal/failure paths. Reject weakening tests or safeguards, verifying original protection goal, change basis and substitute checks before changing assertions.\n- After the final material edit, fresh targeted validation under current acceptance covers normal, invalid, boundary, forbidden and companion regression cases. Results include skips, retries, flakiness and limits. Task owns companion regression. Start with its package methods, tests and materials. A test request alone does not trigger same-name Layer 3. Apply matching selector rules when guarding a named prior failure mechanism. Fill knowledge and proof gaps before reliance, pausing only dependent steps. Keep constraints near decisions, read relevant spans completely and stop once evidence suffices.\n- Repair locally within scope. Failure alone grants no authority for reruns, fixes or independent Review. Reserve Analysis, records and Review for material needs. Redesign or re-review needs new evidence or unresolved judgment. Before retrying, recover goals, check Host status and resolve uncertain outcomes. After a failed same-path retry change approach or report the blocker regardless of renaming.\n- Apply Core Runtime Asset Resolution and Core Environment Risk Calibration. Expanding bounded search/read preserves authorized write scope. Discovering a need never expands permissions. Respect Host limits, check reachable effects and report observed blockers. On narrowing, replacement or withdrawal stop obsolete work. Check in-flight actions and late results. Discard invalidated references, conclusions and checks. Reapproval cannot legitimize past actions.\n- Assigned workers do not dispatch. Self-checks are not independent review. External reads require Analysis. No daemon/database/task engines, private evidence storage or hidden protocols.\n"
         },
         "document_id": "src/control-prompts/task-agent.md#control-prompt",
         "document_part": "control-prompt",
@@ -1336,7 +1336,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "0a21990150402767beb72d5d2d9409f5756d244cd114c7a3ef74a426d68503e8",
+        "content_fingerprint": "d63dc1843a6be96212ce3dee0f6124a8c90facc06db9b3fb0e4fe99fc3a5d224",
         "document_context": {
           "line_count": 91,
           "line_offset": 0,
@@ -1603,7 +1603,7 @@
             },
             {
               "line": 66,
-              "text": "| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and large-table work without a distributed pipeline | bigdata-product-extension |"
+              "text": "| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and single-database large-table work without a distributed pipeline, replay, or downstream consumer boundary | bigdata-product-extension |"
             },
             {
               "line": 67,
@@ -1706,8 +1706,8 @@
               "text": "| scientific computation, scientific computing, scientific model, numerical simulation, scientific solver with units, dimensions, conditioning, convergence, uncertainty, discretization, conservation, error oracle; excluding without a scientific model | scientific-computing-extension |"
             }
           ],
-          "sha256": "0a21990150402767beb72d5d2d9409f5756d244cd114c7a3ef74a426d68503e8",
-          "text": "# Professional Skill Router\nCurrent deliverable, changed behavior owner, and current permission determine Primary. Language, project domain, framework support, repository inventory, and unlocated files do not. A local implementation agent discovers owners and tests. Newly affected mechanisms justify incremental context or an ownership handoff.\nStandalone tests, validation strategy/infrastructure, and requested proof coverage or freshness belong to `quality-test-gate` only for that independent deliverable (Analysis=strategy, Task=write/run, Review=coverage/freshness). Production edits stay with the original Primary with non-conflicting writes. Companion regression stays with the original Task via its own package first, with no same-name Layer 3 if sufficient. If capability or authorization is truly insufficient, state the gap and pause only dependent steps. Integration owns real shared-contract or delivery boundaries between internal runtime components or external providers; merging AI task/worker outputs alone does not establish an integration boundary.\nRoute the expertise needed for the current request. Implementation requests start with a task-agent that can read, search, edit, and execute. Locating an owner, file, caller, or test needs bounded discovery, not a separate Analysis assignment. Use deeper Analysis when the user asks or current evidence reveals a question that can materially change implementation. Select one Primary Professional from the Professional registry. Only when Layer 3 selection is unresolved, use its generated selector: read an inline `references/runtime/selector.json` directly, or for sharded navigation open the declared matching shard else `complete.path`. In `diagnosis-only`, ordinary diagnosis uses the small shard; when an extra local mechanism is known or emerges, apply `references/runtime/selectors/complete.json` directly per Professional guidance while staying read-only. Select needed Layer 3 Skills for the current role only from positive evidence (every `when` group) with no `unless` anti-trigger exclusion plus `additional_layer3` as needed. Validate each selected item against the Professional, selected role, and reciprocal Domain authorization. Never truncate an invalid selection or preload the full Foundation/Domain catalog. Runtime paths resolve inside the Host-selected Professional root (compiled Layer 3 bodies at `references/layer3/<name>.md`). Build/package integrity remains an authoring concern.\nSelect knowledge that supports current design, implementation, or verification: confirming a proposed approach, checking invariants, identifying concrete failure modes, or resolving relevant uncertainty. Loading need not change the final decision; missing knowledge may be unknown before reading. Skip duplicate content already sufficiently covered by the current context, background associations, and unsupported future risks. Keywords alone do not trigger loading; claimed model familiarity does not waive a triggered critical professional check. Do not mechanically union related Skills for completeness. Consider known compatibility, concurrency, transaction, and recovery constraints before the affected design or edit. Defer only Reference detail needed by a later operation. Knowledge informs judgment; it creates no new business requirements, abstractions, dependencies, security controls, monitoring, or process obligations.\nFollow Core selection authority. `analyzed` Task/Review follows a valid Brief. Host direct use starts from a visible Professional entry. For `direct` Task/Review and initial Analysis, Main owns selection under the control prompt's assignment and Reference rules. A projection typo is corrected from the current selection. Same Primary and role still inspect problem and mode, switching mode and body cleanly without mixing old mode rules. Do not enumerate every knowledge need before execution or reroute without new evidence. Selection changes do not automatically require Analysis, redesign, or Review. Skill count never changes Primary, role, task decomposition, or Review. Multiple applicable Skills do not imply an owner conflict; resolve actual implementation-changing uncertainty. Authoring render budgets do not measure live Host capacity or authorize dropping required knowledge. Reading in batches does not remove prior Host context. For actual resource exhaustion, preserve critical constraints, use existing Host capabilities, and report the limitation. The table's Review column names useful expertise when independent review is selected. It creates no review obligation. Obey active review requirements and prohibitions. When not explicitly requested, start independent review only when allowed and current-object unresolved material risk cannot be ruled out by self-check. Review selects Primary and both layers independently from its own review target and risk (code diffs including tests still select Primary by the review target); never copy or merge Task lists. Clarify or narrow first when a review target is unclear. Ordinary failures, issues in other tasks, Skill count, task boundaries, file count, edit count, or completion are not review triggers. Safety expertise needs a reachable trust, sensitive-data, executable-input, privilege, destructive, production, or irreversible boundary. Words such as log, shell, path, mutable, or external do not establish that boundary. Repository tooling normally uses its existing owner and filesystem/process correctness knowledge. Choose project guidance for maintaining instructions or Skills that future project agents consume; following them or writing ordinary docs stays with the existing owner.\n| Task signal | Start role | Primary Professional Skill | Review expertise when selected |\n| --- | --- | --- | --- |\n| explicit standalone requirement clarification | analysis-agent | change-intake-compiler | ai-code-review-refactor |\n| explicit standalone acceptance definition | analysis-agent | acceptance-criteria-builder | ai-code-review-refactor |\n| browser SPA PWA or frontend component implementation excluding extension or mini-program host contracts | task-agent | frontend-change-builder | ai-code-review-refactor |\n| installed mobile desktop browser/IDE extension or mini-program host-contract implementation | task-agent | installed-client-change-builder | ai-code-review-refactor |\n| native runtime or local firmware implementation including timing repair | task-agent | backend-change-builder | ai-code-review-refactor |\n| infrastructure definition reusable module template or render implementation | task-agent | platform-infrastructure-change-builder | ai-code-review-refactor |\n| bounded local backend bug fix | task-agent | backend-change-builder | ai-code-review-refactor |\n| bounded backend feature with local owner discovery | task-agent | backend-change-builder | architecture-impact-reviewer |\n| bounded local backend repair | task-agent | backend-change-builder | ai-code-review-refactor |\n| bounded repository-owned generator plugin harness internal CLI monorepo automation or maintenance utility source change | task-agent | repository-tooling-change-builder | ai-code-review-refactor |\n| repository bootstrap toolchain build configuration dependency or Git collaboration implementation | task-agent | repository-tooling-change-builder | ai-code-review-refactor |\n| independently distributed library SDK internals public CLI or developer tool implementation with fixed public contract | task-agent | library-tool-product-builder | ai-code-review-refactor |\n| external technical facts version compatibility options or feasibility (`technical-investigation`) | analysis-agent | engineering-change-analysis | architecture-impact-reviewer |\n| source-backed engineering question (`source-backed-answer`) | analysis-agent | engineering-change-analysis | architecture-impact-reviewer |\n| failure diagnosis (`diagnosis-only`) | analysis-agent | engineering-change-analysis | reliability-observability-gate |\n| integration implementation with established dependencies | task-agent | integration-change-builder | ai-code-review-refactor |\n| explicit dependency-planning request with established decisions | analysis-agent | task-dag-planner | engineering-artifact-review |\n| explicit user-flow or interaction analysis | analysis-agent | experience-impact-modeler | ai-code-review-refactor |\n| explicit domain-rule or invariant analysis | analysis-agent | domain-impact-modeler | architecture-impact-reviewer |\n| explicit module ownership architecture artifact or architecture tradeoff analysis | analysis-agent | architecture-impact-reviewer | architecture-impact-reviewer |\n| public API or data-contract implementation | task-agent | data-api-contract-changer | architecture-impact-reviewer |\n| stateful database cache queue or migration implementation | task-agent | data-middleware-change-builder | delivery-release-gate |\n| internal runtime component or external provider shared-contract or delivery-boundary implementation | task-agent | integration-change-builder | ai-code-review-refactor |\n| explicit test-data or test-strategy analysis | analysis-agent | quality-test-gate | quality-test-gate |\n| standalone test or validation-infrastructure implementation or current proof execution | task-agent | quality-test-gate | ai-code-review-refactor |\n| explicit analysis of a proved reachable trust, privilege, permission, privacy, credential, secret, or authentication-authorization boundary | analysis-agent | security-privacy-gate | security-privacy-gate |\n| SSRF or URL-fetch security implementation | task-agent | security-privacy-gate | security-privacy-gate |\n| security implementation | task-agent | security-privacy-gate | security-privacy-gate |\n| cache stampede or cache-contention implementation | task-agent | reliability-observability-gate | reliability-observability-gate |\n| reliability implementation | task-agent | reliability-observability-gate | reliability-observability-gate |\n| explicit reliability or observability analysis | analysis-agent | reliability-observability-gate | reliability-observability-gate |\n| active multi-responder incident command mitigation coordination communications or handoff | analysis-agent | incident-response-coordinator | reliability-observability-gate |\n| logging implementation | task-agent | logging-design-gate | logging-design-gate |\n| release implementation | task-agent | delivery-release-gate | delivery-release-gate |\n| explicit release rollout or rollback plan analysis | analysis-agent | delivery-release-gate | delivery-release-gate |\n| create migrate or maintain project agent instructions or project Skills | task-agent | maintain-project-guidance | maintain-project-guidance |\n| audit project agent instructions or project Skills | review-agent | maintain-project-guidance | maintain-project-guidance |\n| documentation implementation | task-agent | change-documentation-gate | change-documentation-gate |\n| bounded fixed-commit or current-code snapshot audit | review-agent | ai-code-review-refactor | ai-code-review-refactor |\n| general diff review | review-agent | ai-code-review-refactor | ai-code-review-refactor |\n| explicit independent architecture artifact review | review-agent | architecture-impact-reviewer | architecture-impact-reviewer |\n| post-plan API schema or compatibility artifact analysis | analysis-agent | data-api-contract-changer | architecture-impact-reviewer |\n| post-plan data consistency or recovery artifact analysis | analysis-agent | data-middleware-change-builder | quality-test-gate |\n| post-plan integration handoff or contract artifact analysis | analysis-agent | integration-change-builder | ai-code-review-refactor |\n| explicit independent test proof or coverage review | review-agent | quality-test-gate | quality-test-gate |\n| explicit independent security or privacy review | review-agent | security-privacy-gate | security-privacy-gate |\n| explicit independent reliability or observability review | review-agent | reliability-observability-gate | reliability-observability-gate |\n| explicit independent logging design or redaction review | review-agent | logging-design-gate | logging-design-gate |\n| explicit independent release rollout migration or rollback review | review-agent | delivery-release-gate | delivery-release-gate |\n| explicit independent documentation accuracy or coverage review | review-agent | change-documentation-gate | change-documentation-gate |\n| ordinary Engineering Brief, Task Plan, acceptance, or contract artifact review | review-agent | engineering-artifact-review | engineering-artifact-review |\n| high-risk Engineering Brief review for critical path, architecture boundary, material risk, or multi-task design | review-agent | high-risk-design-review | high-risk-design-review |\n## Domain Modifiers\nAfter selecting the task owner, consider the named Domain through that Professional's generated selector when its mechanism is active. Primary and role remain with the task outcome and existing authorization. AI evaluation stays with quality; financial integration stays with integration; local firmware stays with implementation and OTA activation or rollback stays with delivery. Unchanged modules in a polyglot repository provide no loading evidence.\n\n| Active mechanism | Domain modifier |\n| --- | --- |\n| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and large-table work without a distributed pipeline | bigdata-product-extension |\n| device, firmware, edge, protocol, sensor, actuator, physical safety, or constrained runtime with recovery, activation, physical safety, timing, or hardware boundaries; excluding ordinary cloud work and APIs without device or firmware behavior | iot-embedded-extension |\n| kernel, driver, C, C++, Rust, memory, ABI, real-time, or systems concurrency with ownership, resource, deadline, or platform boundaries; excluding work with no systems boundary and C++ or Rust without a native ABI, OS, or resource boundary | low-level-systems-extension |\n| Android application lifecycle or platform accessibility behavior with application lifecycle, accessibility behavior, keystore, or exported component permission; excluding Web PWA backend infrastructure non-Android Kotlin-only or framework-only work without a confirmed Android target and store rollout signing authorization or release approval | android-platform-extension |\n| iOS/iPadOS with application lifecycle, keychain, voiceover, entitlement, or background session; excluding Web PWA backend infrastructure non-Apple-mobile Swift-only or framework-only work without a confirmed iOS/iPadOS target and store rollout signing authorization or release approval | ios-ipados-platform-extension |\n| Windows packaged desktop application with application identity; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |\n| Windows service with service lifecycle; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |\n| macOS installed application with application lifecycle; excluding Web PWA backend infrastructure non-macOS Swift-only or framework-only work without a confirmed macOS target and release signing notarization or rollout authorization | macos-platform-extension |\n| Linux graphical desktop with desktop session, portal permission, or keyring; excluding Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target and distribution rollout authorization or release approval | linux-desktop-platform-extension |\n| shared installed client with concrete platform targets; excluding framework name without repository build release or published-artifact target evidence and unknown target language-only Web PWA backend infrastructure or release authorization | cross-platform-client-extension |\n| cloud control plane with account authority, service quota, or multi-region failover; excluding unknown cloud scope provider-name-only local Kubernetes or generic backend work without cloud control-plane dependency and release authorization or production mutation | cloud-platform-extension |\n| payment, ledger, balance, settlement, trading, order, wallet, or money movement with accounting, reconciliation, fill, or settlement boundaries; excluding work with no monetary invariant and orders without funds, ledger, settlement, or execution state | payment-trading-extension |\n| blockchain, smart contract, wallet, key, chain transaction, or custody behavior with finality, recovery, authority, upgrade, or replay boundaries; excluding ordinary non-Web3 work and terminology without chain or custody behavior | web3-product-extension |\n| prompt, retrieval, embedding, ai data with permission, model context; excluding no ai surface and without a model decision | ai-product-extension |\n| model with delegated authority, consequential; excluding no ai surface and without a model decision | ai-product-extension |\n| rag with chunking, reranking, recall, grounded answer, retrieval quality, citation; excluding no ai surface and without a model decision | ai-product-extension |\n| llm with prefill, decode, kv cache, continuous batching, ttft, time to first token, token latency; excluding no ai surface and without a model decision | ai-product-extension |\n| model training, ml training, training pipeline with data split, label leakage, checkpoint recovery, distributed sampling, gradient accumulation, mixed precision, resume; excluding no ai surface and without a model decision | ai-product-extension |\n| evaluation with judge calibration, dataset contamination, provider regression; excluding no ai surface and without a model decision | ai-product-extension |\n| saas subscription, entitlement, billing event, usage correction, seat limit with grace, renewal, cancellation, effective time, duplicate, reordered, plan change, reconciliation; excluding without a subscription lifecycle | saas-product-extension |\n| browser extension, ide extension, mini program, mini-program, hosted application with manifest, message identity, background lifetime, host permission, activation, revocation, uninstall, host api; excluding without an extension host contract | hosted-app-extension |\n| inventory reservation, fulfillment, fulfilment, shipment, return merchandise with reservation, oversell, expiration, compensation, partial, duplicate, reordered, return, reconciliation; excluding without order or inventory state | commerce-fulfillment-extension |\n| webrtc, audio stream, video stream, media pipeline, realtime media with jitter, clock, timestamp, backpressure, latency, packet loss, av sync, a/v sync, keyframe; excluding without media timing | realtime-media-extension |\n| game simulation, game loop, game server, simulation tick, physics simulation with fixed timestep, authority, prediction, reconciliation, replay, rollback, deterministic, tick order; excluding without simulation state | game-simulation-extension |\n| webgpu, vulkan, metal, cuda, hip kernel, gpu, shader with device loss, synchronization, buffer layout, shader interface, resource lifetime, compile options, pipeline cache, command submission, memory visibility; excluding cpu-only computation and css-only rendering | graphics-compute-extension |\n| scientific computation, scientific computing, scientific model, numerical simulation, scientific solver with units, dimensions, conditioning, convergence, uncertainty, discretization, conservation, error oracle; excluding without a scientific model | scientific-computing-extension |\n"
+          "sha256": "d63dc1843a6be96212ce3dee0f6124a8c90facc06db9b3fb0e4fe99fc3a5d224",
+          "text": "# Professional Skill Router\nCurrent deliverable, changed behavior owner, and current permission determine Primary. Language, project domain, framework support, repository inventory, and unlocated files do not. A local implementation agent discovers owners and tests. Newly affected mechanisms justify incremental context or an ownership handoff.\nStandalone tests, validation strategy/infrastructure, and requested proof coverage or freshness belong to `quality-test-gate` only for that independent deliverable (Analysis=strategy, Task=write/run, Review=coverage/freshness). Production edits stay with the original Primary with non-conflicting writes. Companion regression stays with the original Task via its own package first, with no same-name Layer 3 if sufficient. If capability or authorization is truly insufficient, state the gap and pause only dependent steps. Integration owns real shared-contract or delivery boundaries between internal runtime components or external providers; merging AI task/worker outputs alone does not establish an integration boundary.\nRoute the expertise needed for the current request. Implementation requests start with a task-agent that can read, search, edit, and execute. Locating an owner, file, caller, or test needs bounded discovery, not a separate Analysis assignment. Use deeper Analysis when the user asks or current evidence reveals a question that can materially change implementation. Select one Primary Professional from the Professional registry. Only when Layer 3 selection is unresolved, use its generated selector: read an inline `references/runtime/selector.json` directly, or for sharded navigation open the declared matching shard else `complete.path`. In `diagnosis-only`, ordinary diagnosis uses the small shard; when an extra local mechanism is known or emerges, apply `references/runtime/selectors/complete.json` directly per Professional guidance while staying read-only. Select needed Layer 3 Skills for the current role only from positive evidence (every `when` group) with no `unless` anti-trigger exclusion plus `additional_layer3` as needed. Validate each selected item against the Professional, selected role, and reciprocal Domain authorization. Never truncate an invalid selection or preload the full Foundation/Domain catalog. Runtime paths resolve inside the Host-selected Professional root (compiled Layer 3 bodies at `references/layer3/<name>.md`). Build/package integrity remains an authoring concern.\nSelect knowledge that supports current design, implementation, or verification: confirming a proposed approach, checking invariants, identifying concrete failure modes, or resolving relevant uncertainty. Loading need not change the final decision; missing knowledge may be unknown before reading. Skip duplicate content already sufficiently covered by the current context, background associations, and unsupported future risks. Keywords alone do not trigger loading; claimed model familiarity does not waive a triggered critical professional check. Do not mechanically union related Skills for completeness. Consider known compatibility, concurrency, transaction, and recovery constraints before the affected design or edit. Defer only Reference detail needed by a later operation. Knowledge informs judgment; it creates no new business requirements, abstractions, dependencies, security controls, monitoring, or process obligations.\nFollow Core selection authority. `analyzed` Task/Review follows a valid Brief. Host direct use starts from a visible Professional entry. For `direct` Task/Review and initial Analysis, Main owns selection under the control prompt's assignment and Reference rules. A projection typo is corrected from the current selection. Same Primary and role still inspect problem and mode, switching mode and body cleanly without mixing old mode rules. Do not enumerate every knowledge need before execution or reroute without new evidence. Selection changes do not automatically require Analysis, redesign, or Review. Skill count never changes Primary, role, task decomposition, or Review. Multiple applicable Skills do not imply an owner conflict; resolve actual implementation-changing uncertainty. Authoring render budgets do not measure live Host capacity or authorize dropping required knowledge. Reading in batches does not remove prior Host context. For actual resource exhaustion, preserve critical constraints, use existing Host capabilities, and report the limitation. The table's Review column names useful expertise when independent review is selected. It creates no review obligation. Obey active review requirements and prohibitions. When not explicitly requested, start independent review only when allowed and current-object unresolved material risk cannot be ruled out by self-check. Review selects Primary and both layers independently from its own review target and risk (code diffs including tests still select Primary by the review target); never copy or merge Task lists. Clarify or narrow first when a review target is unclear. Ordinary failures, issues in other tasks, Skill count, task boundaries, file count, edit count, or completion are not review triggers. Safety expertise needs a reachable trust, sensitive-data, executable-input, privilege, destructive, production, or irreversible boundary. Words such as log, shell, path, mutable, or external do not establish that boundary. Repository tooling normally uses its existing owner and filesystem/process correctness knowledge. Choose project guidance for maintaining instructions or Skills that future project agents consume; following them or writing ordinary docs stays with the existing owner.\n| Task signal | Start role | Primary Professional Skill | Review expertise when selected |\n| --- | --- | --- | --- |\n| explicit standalone requirement clarification | analysis-agent | change-intake-compiler | ai-code-review-refactor |\n| explicit standalone acceptance definition | analysis-agent | acceptance-criteria-builder | ai-code-review-refactor |\n| browser SPA PWA or frontend component implementation excluding extension or mini-program host contracts | task-agent | frontend-change-builder | ai-code-review-refactor |\n| installed mobile desktop browser/IDE extension or mini-program host-contract implementation | task-agent | installed-client-change-builder | ai-code-review-refactor |\n| native runtime or local firmware implementation including timing repair | task-agent | backend-change-builder | ai-code-review-refactor |\n| infrastructure definition reusable module template or render implementation | task-agent | platform-infrastructure-change-builder | ai-code-review-refactor |\n| bounded local backend bug fix | task-agent | backend-change-builder | ai-code-review-refactor |\n| bounded backend feature with local owner discovery | task-agent | backend-change-builder | architecture-impact-reviewer |\n| bounded local backend repair | task-agent | backend-change-builder | ai-code-review-refactor |\n| bounded repository-owned generator plugin harness internal CLI monorepo automation or maintenance utility source change | task-agent | repository-tooling-change-builder | ai-code-review-refactor |\n| repository bootstrap toolchain build configuration dependency or Git collaboration implementation | task-agent | repository-tooling-change-builder | ai-code-review-refactor |\n| independently distributed library SDK internals public CLI or developer tool implementation with fixed public contract | task-agent | library-tool-product-builder | ai-code-review-refactor |\n| external technical facts version compatibility options or feasibility (`technical-investigation`) | analysis-agent | engineering-change-analysis | architecture-impact-reviewer |\n| source-backed engineering question (`source-backed-answer`) | analysis-agent | engineering-change-analysis | architecture-impact-reviewer |\n| failure diagnosis (`diagnosis-only`) | analysis-agent | engineering-change-analysis | reliability-observability-gate |\n| integration implementation with established dependencies | task-agent | integration-change-builder | ai-code-review-refactor |\n| explicit dependency-planning request with established decisions | analysis-agent | task-dag-planner | engineering-artifact-review |\n| explicit user-flow or interaction analysis | analysis-agent | experience-impact-modeler | ai-code-review-refactor |\n| explicit domain-rule or invariant analysis | analysis-agent | domain-impact-modeler | architecture-impact-reviewer |\n| explicit module ownership architecture artifact or architecture tradeoff analysis | analysis-agent | architecture-impact-reviewer | architecture-impact-reviewer |\n| public API or data-contract implementation | task-agent | data-api-contract-changer | architecture-impact-reviewer |\n| stateful database cache queue or migration implementation | task-agent | data-middleware-change-builder | delivery-release-gate |\n| internal runtime component or external provider shared-contract or delivery-boundary implementation | task-agent | integration-change-builder | ai-code-review-refactor |\n| explicit test-data or test-strategy analysis | analysis-agent | quality-test-gate | quality-test-gate |\n| standalone test or validation-infrastructure implementation or current proof execution | task-agent | quality-test-gate | ai-code-review-refactor |\n| explicit analysis of a proved reachable trust, privilege, permission, privacy, credential, secret, or authentication-authorization boundary | analysis-agent | security-privacy-gate | security-privacy-gate |\n| SSRF or URL-fetch security implementation | task-agent | security-privacy-gate | security-privacy-gate |\n| security implementation | task-agent | security-privacy-gate | security-privacy-gate |\n| cache stampede or cache-contention implementation | task-agent | reliability-observability-gate | reliability-observability-gate |\n| reliability implementation | task-agent | reliability-observability-gate | reliability-observability-gate |\n| explicit reliability or observability analysis | analysis-agent | reliability-observability-gate | reliability-observability-gate |\n| active multi-responder incident command mitigation coordination communications or handoff | analysis-agent | incident-response-coordinator | reliability-observability-gate |\n| logging implementation | task-agent | logging-design-gate | logging-design-gate |\n| release implementation | task-agent | delivery-release-gate | delivery-release-gate |\n| explicit release rollout or rollback plan analysis | analysis-agent | delivery-release-gate | delivery-release-gate |\n| create migrate or maintain project agent instructions or project Skills | task-agent | maintain-project-guidance | maintain-project-guidance |\n| audit project agent instructions or project Skills | review-agent | maintain-project-guidance | maintain-project-guidance |\n| documentation implementation | task-agent | change-documentation-gate | change-documentation-gate |\n| bounded fixed-commit or current-code snapshot audit | review-agent | ai-code-review-refactor | ai-code-review-refactor |\n| general diff review | review-agent | ai-code-review-refactor | ai-code-review-refactor |\n| explicit independent architecture artifact review | review-agent | architecture-impact-reviewer | architecture-impact-reviewer |\n| post-plan API schema or compatibility artifact analysis | analysis-agent | data-api-contract-changer | architecture-impact-reviewer |\n| post-plan data consistency or recovery artifact analysis | analysis-agent | data-middleware-change-builder | quality-test-gate |\n| post-plan integration handoff or contract artifact analysis | analysis-agent | integration-change-builder | ai-code-review-refactor |\n| explicit independent test proof or coverage review | review-agent | quality-test-gate | quality-test-gate |\n| explicit independent security or privacy review | review-agent | security-privacy-gate | security-privacy-gate |\n| explicit independent reliability or observability review | review-agent | reliability-observability-gate | reliability-observability-gate |\n| explicit independent logging design or redaction review | review-agent | logging-design-gate | logging-design-gate |\n| explicit independent release rollout migration or rollback review | review-agent | delivery-release-gate | delivery-release-gate |\n| explicit independent documentation accuracy or coverage review | review-agent | change-documentation-gate | change-documentation-gate |\n| ordinary Engineering Brief, Task Plan, acceptance, or contract artifact review | review-agent | engineering-artifact-review | engineering-artifact-review |\n| high-risk Engineering Brief review for critical path, architecture boundary, material risk, or multi-task design | review-agent | high-risk-design-review | high-risk-design-review |\n## Domain Modifiers\nAfter selecting the task owner, consider the named Domain through that Professional's generated selector when its mechanism is active. Primary and role remain with the task outcome and existing authorization. AI evaluation stays with quality; financial integration stays with integration; local firmware stays with implementation and OTA activation or rollback stays with delivery. Unchanged modules in a polyglot repository provide no loading evidence.\n\n| Active mechanism | Domain modifier |\n| --- | --- |\n| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and single-database large-table work without a distributed pipeline, replay, or downstream consumer boundary | bigdata-product-extension |\n| device, firmware, edge, protocol, sensor, actuator, physical safety, or constrained runtime with recovery, activation, physical safety, timing, or hardware boundaries; excluding ordinary cloud work and APIs without device or firmware behavior | iot-embedded-extension |\n| kernel, driver, C, C++, Rust, memory, ABI, real-time, or systems concurrency with ownership, resource, deadline, or platform boundaries; excluding work with no systems boundary and C++ or Rust without a native ABI, OS, or resource boundary | low-level-systems-extension |\n| Android application lifecycle or platform accessibility behavior with application lifecycle, accessibility behavior, keystore, or exported component permission; excluding Web PWA backend infrastructure non-Android Kotlin-only or framework-only work without a confirmed Android target and store rollout signing authorization or release approval | android-platform-extension |\n| iOS/iPadOS with application lifecycle, keychain, voiceover, entitlement, or background session; excluding Web PWA backend infrastructure non-Apple-mobile Swift-only or framework-only work without a confirmed iOS/iPadOS target and store rollout signing authorization or release approval | ios-ipados-platform-extension |\n| Windows packaged desktop application with application identity; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |\n| Windows service with service lifecycle; excluding Web PWA generic backend infrastructure non-Windows C#-only PowerShell-only or framework-only work without a confirmed Windows target and release signing or rollout authorization | windows-platform-extension |\n| macOS installed application with application lifecycle; excluding Web PWA backend infrastructure non-macOS Swift-only or framework-only work without a confirmed macOS target and release signing notarization or rollout authorization | macos-platform-extension |\n| Linux graphical desktop with desktop session, portal permission, or keyring; excluding Linux server service runtime Web PWA backend infrastructure language-only or framework-only work without a confirmed Linux desktop target and distribution rollout authorization or release approval | linux-desktop-platform-extension |\n| shared installed client with concrete platform targets; excluding framework name without repository build release or published-artifact target evidence and unknown target language-only Web PWA backend infrastructure or release authorization | cross-platform-client-extension |\n| cloud control plane with account authority, service quota, or multi-region failover; excluding unknown cloud scope provider-name-only local Kubernetes or generic backend work without cloud control-plane dependency and release authorization or production mutation | cloud-platform-extension |\n| payment, ledger, balance, settlement, trading, order, wallet, or money movement with accounting, reconciliation, fill, or settlement boundaries; excluding work with no monetary invariant and orders without funds, ledger, settlement, or execution state | payment-trading-extension |\n| blockchain, smart contract, wallet, key, chain transaction, or custody behavior with finality, recovery, authority, upgrade, or replay boundaries; excluding ordinary non-Web3 work and terminology without chain or custody behavior | web3-product-extension |\n| prompt, retrieval, embedding, ai data with permission, model context; excluding no ai surface and without a model decision | ai-product-extension |\n| model with delegated authority, consequential; excluding no ai surface and without a model decision | ai-product-extension |\n| rag with chunking, reranking, recall, grounded answer, retrieval quality, citation; excluding no ai surface and without a model decision | ai-product-extension |\n| llm with prefill, decode, kv cache, continuous batching, ttft, time to first token, token latency; excluding no ai surface and without a model decision | ai-product-extension |\n| model training, ml training, training pipeline with data split, label leakage, checkpoint recovery, distributed sampling, gradient accumulation, mixed precision, resume; excluding no ai surface and without a model decision | ai-product-extension |\n| evaluation with judge calibration, dataset contamination, provider regression; excluding no ai surface and without a model decision | ai-product-extension |\n| saas subscription, entitlement, billing event, usage correction, seat limit with grace, renewal, cancellation, effective time, duplicate, reordered, plan change, reconciliation; excluding without a subscription lifecycle | saas-product-extension |\n| browser extension, ide extension, mini program, mini-program, hosted application with manifest, message identity, background lifetime, host permission, activation, revocation, uninstall, host api; excluding without an extension host contract | hosted-app-extension |\n| inventory reservation, fulfillment, fulfilment, shipment, return merchandise with reservation, oversell, expiration, compensation, partial, duplicate, reordered, return, reconciliation; excluding without order or inventory state | commerce-fulfillment-extension |\n| webrtc, audio stream, video stream, media pipeline, realtime media with jitter, clock, timestamp, backpressure, latency, packet loss, av sync, a/v sync, keyframe; excluding without media timing | realtime-media-extension |\n| game simulation, game loop, game server, simulation tick, physics simulation with fixed timestep, authority, prediction, reconciliation, replay, rollback, deterministic, tick order; excluding without simulation state | game-simulation-extension |\n| webgpu, vulkan, metal, cuda, hip kernel, gpu, shader with device loss, synchronization, buffer layout, shader interface, resource lifetime, compile options, pipeline cache, command submission, memory visibility; excluding cpu-only computation and css-only rendering | graphics-compute-extension |\n| scientific computation, scientific computing, scientific model, numerical simulation, scientific solver with units, dimensions, conditioning, convergence, uncertainty, discretization, conservation, error oracle; excluding without a scientific model | scientific-computing-extension |\n"
         },
         "document_id": "src/control-skills/engineering-control-plane/references/professional-skill-router.md#reference",
         "document_part": "reference",
@@ -5519,7 +5519,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "16efc8fcd472031e4eb7eba4ecff699ffd04d6121fa8adb7878c4abcd8be55e8",
+        "content_fingerprint": "baffee46846311df530706b519c4230d33c1363879994dbece0a5dd216e2f893",
         "document_context": {
           "line_count": 59,
           "line_offset": 4,
@@ -5742,7 +5742,7 @@
             },
             {
               "line": 55,
-              "text": "| [consumer and schema contracts](references/consumer-and-schema-contracts.md) | targeted | distributed consumer, schema, grain, metric meaning, correction, or compatibility is open | the task changes one database table without a distributed pipeline or replay boundary | analysis-agent, task-agent, review-agent | boundary-decision, decision-record, residual-risk |"
+              "text": "| [consumer and schema contracts](references/consumer-and-schema-contracts.md) | targeted | distributed consumer, schema, grain, metric meaning, correction, or compatibility is open | the task changes one database table without a distributed pipeline, replay, or downstream consumer boundary | analysis-agent, task-agent, review-agent | boundary-decision, decision-record, residual-risk |"
             },
             {
               "line": 56,
@@ -5761,8 +5761,8 @@
               "text": "| [observability and privacy](references/observability-and-privacy.md) | targeted | pipeline signals or classified samples, logs, failed data, exports, retention, or deletion is open | no pipeline-observability or classified-data handling decision exists | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, residual-risk |"
             }
           ],
-          "sha256": "16efc8fcd472031e4eb7eba4ecff699ffd04d6121fa8adb7878c4abcd8be55e8",
-          "text": "\n# bigdata-product-extension\n\n## Role\n\nApply this focused Layer 3 Domain Skill to distributed pipeline decisions.\nProvide `analysis-agent`, `task-agent`, and `review-agent` with\ndistributed-schema, replay, lineage, quality, privacy, and cost constraints for\naffected pipelines and consumers.\n\n## When To Use\n\n- batch, stream, warehouse, data lake, distributed compute, schema evolution, or high-volume pipeline\n\n## Do Not Use\n\n- ordinary transactional persistence with no distributed data behavior\n- single-database large-table work without a distributed pipeline, replay, or downstream consumer boundary\n\n## Required Inputs\n\n- producers, consumers, schema ownership, volume, latency, replay, and retention boundaries\n- current storage/compute behavior, quality contract, classification policy, and validation evidence\n\n## Professional Decision Rules\n\n- Prove schema and active-consumer compatibility from the source-backed inventory; unknown consumers or semantic contracts block.\n- Define event identity/order, checkpoint, retry, replay/backfill/correction, and live-writer coexistence so recovery cannot duplicate, omit, or overwrite authoritative data.\n- Gate promotion on quality/classification invariants; assign failed-data recovery and preserve lineage/experiment correctness through named References.\n- Bound partition/storage/state/memory/compute/cost from representative skew/workload evidence, including recoverable metadata/checkpoints.\n\n## High-Value Gotchas\n\n- Schema appearance, averages, or file presence can hide semantic incompatibility, skew, duplicate replay, late data, or classified-data leakage.\n\n## Execution Checklist\n\n1. Identify affected producers, transformations, consumers, invariants, and replay window.\n2. Load each named Reference whose decision problem is active.\n3. Record mechanisms, negative paths, cost limits, proof limits, and residual risk.\n\n## Stop / Escalation Conditions\n\n- Stop when consumer inventory, replay identity, data classification, or a production data invariant is unknown.\n- Escalate irreversible backfills, regulated-data exposure, unbounded cost, and incompatible consumer transitions.\n\n## Output Contract\n\n- State the data invariant, required proof, selected mechanism, replay limits, and residual risk.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [consumer and schema contracts](references/consumer-and-schema-contracts.md) | targeted | distributed consumer, schema, grain, metric meaning, correction, or compatibility is open | the task changes one database table without a distributed pipeline or replay boundary | analysis-agent, task-agent, review-agent | boundary-decision, decision-record, residual-risk |\n| [pipeline replay and event identity](references/pipeline-replay-and-event-identity.md) | targeted | batch, stream, CDC, event-time, checkpoint, replay, backfill, or writer coexistence is open | no pipeline, replay, backfill, checkpoint, or writer-coexistence decision exists | analysis-agent, task-agent, review-agent | boundary-decision, decision-record, failure-decision, residual-risk |\n| [quality lineage and point in time correctness](references/quality-lineage-and-point-in-time-correctness.md) | targeted | quality, failed-data, lineage, point-in-time, leakage, or experiment semantics is open | no quality, lineage, point-in-time, leakage, or experiment decision exists | analysis-agent, task-agent, review-agent | decision-record, failure-decision, validation-plan, residual-risk |\n| [storage performance and recovery](references/storage-performance-and-recovery.md) | targeted | partition, storage, metadata, recovery, skew, state, memory, compute, or cost is open | no storage, recovery, resource, performance, or cost decision exists | analysis-agent, task-agent, review-agent | selected-approach, failure-decision, validation-plan, residual-risk |\n| [observability and privacy](references/observability-and-privacy.md) | targeted | pipeline signals or classified samples, logs, failed data, exports, retention, or deletion is open | no pipeline-observability or classified-data handling decision exists | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, residual-risk |"
+          "sha256": "baffee46846311df530706b519c4230d33c1363879994dbece0a5dd216e2f893",
+          "text": "\n# bigdata-product-extension\n\n## Role\n\nApply this focused Layer 3 Domain Skill to distributed pipeline decisions.\nProvide `analysis-agent`, `task-agent`, and `review-agent` with\ndistributed-schema, replay, lineage, quality, privacy, and cost constraints for\naffected pipelines and consumers.\n\n## When To Use\n\n- batch, stream, warehouse, data lake, distributed compute, schema evolution, or high-volume pipeline\n\n## Do Not Use\n\n- ordinary transactional persistence with no distributed data behavior\n- single-database large-table work without a distributed pipeline, replay, or downstream consumer boundary\n\n## Required Inputs\n\n- producers, consumers, schema ownership, volume, latency, replay, and retention boundaries\n- current storage/compute behavior, quality contract, classification policy, and validation evidence\n\n## Professional Decision Rules\n\n- Prove schema and active-consumer compatibility from the source-backed inventory; unknown consumers or semantic contracts block.\n- Define event identity/order, checkpoint, retry, replay/backfill/correction, and live-writer coexistence so recovery cannot duplicate, omit, or overwrite authoritative data.\n- Gate promotion on quality/classification invariants; assign failed-data recovery and preserve lineage/experiment correctness through named References.\n- Bound partition/storage/state/memory/compute/cost from representative skew/workload evidence, including recoverable metadata/checkpoints.\n\n## High-Value Gotchas\n\n- Schema appearance, averages, or file presence can hide semantic incompatibility, skew, duplicate replay, late data, or classified-data leakage.\n\n## Execution Checklist\n\n1. Identify affected producers, transformations, consumers, invariants, and replay window.\n2. Load each named Reference whose decision problem is active.\n3. Record mechanisms, negative paths, cost limits, proof limits, and residual risk.\n\n## Stop / Escalation Conditions\n\n- Stop when consumer inventory, replay identity, data classification, or a production data invariant is unknown.\n- Escalate irreversible backfills, regulated-data exposure, unbounded cost, and incompatible consumer transitions.\n\n## Output Contract\n\n- State the data invariant, required proof, selected mechanism, replay limits, and residual risk.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [consumer and schema contracts](references/consumer-and-schema-contracts.md) | targeted | distributed consumer, schema, grain, metric meaning, correction, or compatibility is open | the task changes one database table without a distributed pipeline, replay, or downstream consumer boundary | analysis-agent, task-agent, review-agent | boundary-decision, decision-record, residual-risk |\n| [pipeline replay and event identity](references/pipeline-replay-and-event-identity.md) | targeted | batch, stream, CDC, event-time, checkpoint, replay, backfill, or writer coexistence is open | no pipeline, replay, backfill, checkpoint, or writer-coexistence decision exists | analysis-agent, task-agent, review-agent | boundary-decision, decision-record, failure-decision, residual-risk |\n| [quality lineage and point in time correctness](references/quality-lineage-and-point-in-time-correctness.md) | targeted | quality, failed-data, lineage, point-in-time, leakage, or experiment semantics is open | no quality, lineage, point-in-time, leakage, or experiment decision exists | analysis-agent, task-agent, review-agent | decision-record, failure-decision, validation-plan, residual-risk |\n| [storage performance and recovery](references/storage-performance-and-recovery.md) | targeted | partition, storage, metadata, recovery, skew, state, memory, compute, or cost is open | no storage, recovery, resource, performance, or cost decision exists | analysis-agent, task-agent, review-agent | selected-approach, failure-decision, validation-plan, residual-risk |\n| [observability and privacy](references/observability-and-privacy.md) | targeted | pipeline signals or classified samples, logs, failed data, exports, retention, or deletion is open | no pipeline-observability or classified-data handling decision exists | analysis-agent, task-agent, review-agent | boundary-decision, validation-plan, residual-risk |"
         },
         "document_id": "src/domain-extensions/bigdata-product-extension/SKILL.md#body",
         "document_part": "body",
@@ -101525,7 +101525,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "e066e8dac9e43fd18dbda5ab6d293f53d3213e6db840f07b5aed531c0f7fc9e3",
+        "content_fingerprint": "721e10002d0795dce1b9ff4fe5cf03e56c0bbbe0af0ab9b7b220a7349e42d4e8",
         "document_context": {
           "line_count": 52,
           "line_offset": 4,
@@ -101628,7 +101628,7 @@
             },
             {
               "line": 25,
-              "text": "- Keep partial state and resources safe when futures are dropped at await points."
+              "text": "- Keep partial state and resources safe when dropping futures at await points. Do not rely on async cleanup from `Drop` or permit a second panic during unwinding."
             },
             {
               "line": 26,
@@ -101636,15 +101636,15 @@
             },
             {
               "line": 27,
-              "text": "- Define FFI representation, allocation, buffers, errors, callbacks, thread affinity, and unwind behavior."
+              "text": "- For atomic publication, trace possible reads-from edges and prove how memory orders and synchronization establish happens-before from payload writes to reads. A `Relaxed` flag alone cannot."
             },
             {
               "line": 28,
-              "text": "- Do not rely on async cleanup from `Drop` or permit a second panic during unwinding."
+              "text": "- Define FFI representation, allocation, buffers, errors, callbacks, thread affinity, and unwind behavior."
             },
             {
               "line": 29,
-              "text": "- Return the Rust safety decision with inspected language evidence, proof limits, and specialist routes even when no Reference loads."
+              "text": "- Return the Rust safety decision, inspected language evidence, proof limits, and specialist routes even without References."
             },
             {
               "line": 30,
@@ -101692,7 +101692,7 @@
             },
             {
               "line": 41,
-              "text": "- Route atomics and synchronization protocols to `concurrency-control`."
+              "text": "- Route synchronization protocol design to `concurrency-control` when authorized. Otherwise return unresolved decisions to Main."
             },
             {
               "line": 42,
@@ -101739,8 +101739,8 @@
               "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Rust change crosses ownership unsafe panic cancellation Send Sync or FFI boundary whose soundness remains unclear | Current Rust ownership contracts and focused safety checks settle the changed boundary | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |"
             }
           ],
-          "sha256": "e066e8dac9e43fd18dbda5ab6d293f53d3213e6db840f07b5aed531c0f7fc9e3",
-          "text": "\n# rust-professional-usage\n\n## Registry Trigger\n\n**Use when**\n\n- Inspect or change Rust ownership or lifetime, unsafe or FFI, panic or error behavior, async cancellation, or `Send`/`Sync` boundaries.\n- Compiler-enforced safety depends on a caller, runtime, foreign-code, or shutdown invariant in the current scope.\n\n**Do not use when**\n\n- The open decision is language/runtime selection, package policy, build mechanics, test strategy, or measured performance work.\n- No task-local Rust-specific ownership, unsafe, concurrency, panic, or foreign boundary requires inspection or change.\n\n## Skill Role\n\nProtect Rust ownership and lifetimes, unsafe contracts, panic and cancellation behavior, `Send`/`Sync` obligations, and FFI representation and ownership.\n\n## High-Value Rules\n\n- Model ownership, borrowing, mutation, and invalidation before adding clones, reference counting, or interior mutability.\n- Define unsafe aliasing, alignment, initialization, provenance, lifetime, and thread invariants behind the safe surface.\n- Define typed recoverable errors while preventing unwinding across incompatible FFI boundaries.\n- Keep partial state and resources safe when futures are dropped at await points.\n- Give spawned and blocking work owned completion, failure observation, and shutdown while deriving `Send` and `Sync` through captured fields and callbacks.\n- Define FFI representation, allocation, buffers, errors, callbacks, thread affinity, and unwind behavior.\n- Do not rely on async cleanup from `Drop` or permit a second panic during unwinding.\n- Return the Rust safety decision with inspected language evidence, proof limits, and specialist routes even when no Reference loads.\n\n## Anti-Patterns\n\n- Clone, `Arc`, `Mutex`, or interior mutability is added until the borrow checker accepts code while ownership remains unnamed.\n- A narrow unsafe operation is wrapped by a safe API that accepts states its safety contract did not validate.\n- Compile, lint, or one target-specific interpreter run is treated as proof for foreign callers, optimizer behavior, or supported architectures.\n- Detached tasks, blocking work, guards across await, or cancellation leave a protocol transition or resource lifetime without an owner.\n\n## Stop Conditions\n\n- Route language, package, build, test, performance, and public compatibility decisions to their specialist owners.\n- Route atomics and synchronization protocols to `concurrency-control`.\n- Route ABI, operating-system, allocator, interrupt, or hardware invariants to `low-level-systems-extension`.\n\n## Output Contract\n\n- Rust safety decision with ownership lifetime unsafe panic cancellation Send Sync FFI risks proof limits and specialist routes\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Rust change crosses ownership unsafe panic cancellation Send Sync or FFI boundary whose soundness remains unclear | Current Rust ownership contracts and focused safety checks settle the changed boundary | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |"
+          "sha256": "721e10002d0795dce1b9ff4fe5cf03e56c0bbbe0af0ab9b7b220a7349e42d4e8",
+          "text": "\n# rust-professional-usage\n\n## Registry Trigger\n\n**Use when**\n\n- Inspect or change Rust ownership or lifetime, unsafe or FFI, panic or error behavior, async cancellation, or `Send`/`Sync` boundaries.\n- Compiler-enforced safety depends on a caller, runtime, foreign-code, or shutdown invariant in the current scope.\n\n**Do not use when**\n\n- The open decision is language/runtime selection, package policy, build mechanics, test strategy, or measured performance work.\n- No task-local Rust-specific ownership, unsafe, concurrency, panic, or foreign boundary requires inspection or change.\n\n## Skill Role\n\nProtect Rust ownership and lifetimes, unsafe contracts, panic and cancellation behavior, `Send`/`Sync` obligations, and FFI representation and ownership.\n\n## High-Value Rules\n\n- Model ownership, borrowing, mutation, and invalidation before adding clones, reference counting, or interior mutability.\n- Define unsafe aliasing, alignment, initialization, provenance, lifetime, and thread invariants behind the safe surface.\n- Define typed recoverable errors while preventing unwinding across incompatible FFI boundaries.\n- Keep partial state and resources safe when dropping futures at await points. Do not rely on async cleanup from `Drop` or permit a second panic during unwinding.\n- Give spawned and blocking work owned completion, failure observation, and shutdown while deriving `Send` and `Sync` through captured fields and callbacks.\n- For atomic publication, trace possible reads-from edges and prove how memory orders and synchronization establish happens-before from payload writes to reads. A `Relaxed` flag alone cannot.\n- Define FFI representation, allocation, buffers, errors, callbacks, thread affinity, and unwind behavior.\n- Return the Rust safety decision, inspected language evidence, proof limits, and specialist routes even without References.\n\n## Anti-Patterns\n\n- Clone, `Arc`, `Mutex`, or interior mutability is added until the borrow checker accepts code while ownership remains unnamed.\n- A narrow unsafe operation is wrapped by a safe API that accepts states its safety contract did not validate.\n- Compile, lint, or one target-specific interpreter run is treated as proof for foreign callers, optimizer behavior, or supported architectures.\n- Detached tasks, blocking work, guards across await, or cancellation leave a protocol transition or resource lifetime without an owner.\n\n## Stop Conditions\n\n- Route language, package, build, test, performance, and public compatibility decisions to their specialist owners.\n- Route synchronization protocol design to `concurrency-control` when authorized. Otherwise return unresolved decisions to Main.\n- Route ABI, operating-system, allocator, interrupt, or hardware invariants to `low-level-systems-extension`.\n\n## Output Contract\n\n- Rust safety decision with ownership lifetime unsafe panic cancellation Send Sync FFI risks proof limits and specialist routes\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Rust change crosses ownership unsafe panic cancellation Send Sync or FFI boundary whose soundness remains unclear | Current Rust ownership contracts and focused safety checks settle the changed boundary | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |"
         },
         "document_id": "src/foundation/capabilities/rust-professional-usage/SKILL.md#body",
         "document_part": "body",
@@ -142145,7 +142145,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "4a0a6c149c8e264f7ecae6327901fa65a103ecfef91cd90ed274e967137b37ca",
+        "content_fingerprint": "7f1d1eddcf78e5ea7ccc5545b34fe56c492fb96c41c8982188bad7472442d709",
         "document_context": {
           "line_count": 70,
           "line_offset": 4,
@@ -142188,7 +142188,7 @@
             },
             {
               "line": 10,
-              "text": "- **Review mode (`review-agent`):** Judge coverage and freshness."
+              "text": "- **Review mode (`review-agent`):** Judge coverage and freshness. Before judging what results prove, read and apply each selected owner's `evidence-pattern` references when triggered, even after completing its checklist."
             },
             {
               "line": 11,
@@ -142424,15 +142424,15 @@
             },
             {
               "line": 69,
-              "text": "| [test output and gates](references/test-output-and-gates.md) | targeted | Migration, security, release, concurrency, multi-boundary proof, or artifact-provenance-only verification needs deeper calibration | A local targeted test is sufficient and no artifact-provenance check is required | analysis-agent, task-agent, review-agent | gate-decision, residual-risk |"
+              "text": "| [test output and gates](references/test-output-and-gates.md) | targeted | A named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk needs deeper calibration, or artifact-provenance verification is required | A local targeted test is sufficient and no artifact-provenance check is required | analysis-agent, task-agent, review-agent | gate-decision, residual-risk |"
             },
             {
               "line": 70,
               "text": "| [test structure boundaries](references/test-structure-boundaries.md) | targeted | Fixtures, mocks, golden data, shared helpers, private access, or test placement affect correctness | No test-structure decision exists | analysis-agent, task-agent, review-agent | validation-plan, proof-limit |"
             }
           ],
-          "sha256": "4a0a6c149c8e264f7ecae6327901fa65a103ecfef91cd90ed274e967137b37ca",
-          "text": "\n# quality-test-gate\n\n## Role\n\nMap acceptance and failure paths to proving signals.\n\n- **Analysis mode (`analysis-agent`):** Select the proof strategy.\n- **Task mode (`task-agent`):** Prove the changed mechanism with current existing-check results or a necessary test change.\n- **Review mode (`review-agent`):** Judge coverage and freshness.\n\n## When To Use\n\n- standalone test implementation or validation strategy\n- test fixtures, mocks, or validation infrastructure are the changed owner\n- explicit proof coverage or current validation, even without production edits\n\n## Do Not Use\n\n- tests or fresh validation are supporting obligations of a production implementation\n- validation already fresh and complete\n\n## Required Inputs\n\n- observable acceptance and non-goals\n- validation entry points material risks and execution constraints\n- **Analysis mode (`analysis-agent`):** current behavior, existing tests, and uncovered acceptance risks.\n- **Task mode (`task-agent`):** changed paths, behavior or failure hypothesis, and repository validation entry points. A recurrence test also needs the accepted prior failure mechanism.\n- **Review mode (`review-agent`):** changed behavior, supplied proof, and freshness marker.\n\n## Professional Decision Rules\n\n- Map each acceptance and material failure to one signal.\n- Select the lowest level exercising the real boundary.\n- Record stale, flaky, skipped, or partial evidence as limited.\n\n## High-Value Gotchas\n\n- A broad green suite can miss the changed mechanism.\n- A mock or stale result can prove the harness instead of current behavior.\n\n## Execution Checklist\n\n- **Analysis mode:** Map acceptance and material failure paths to test levels.\n- **Task mode:** Run applicable existing checks after the final material edit.\n- **Task mode:** Add or change the smallest proving test only when existing checks miss a material mechanism.\n- **Task mode:** Capture the current result and the behavior it proves.\n- **Review mode:** Judge changed-file, negative-path, and freshness coverage.\n- Record unproved scope with its owner and release consequence.\n\n## Stop / Escalation Conditions\n\n- Stop before production mutation or authority overrun.\n- Escalate unowned flaky, skipped, or partial evidence.\n- Flag uncovered changed files or acceptance.\n\n## Output Contract\n\n- **Analysis mode (`analysis-agent`):** validation strategy; acceptance-to-signal mapping; uncovered acceptance.\n- **Task mode (`task-agent`):** current check results and any necessary test change; covered behavior; remaining regression risk.\n- **Review mode (`review-agent`):** coverage verdict; uncovered changed behavior; stale or missing proof.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [checklist](references/checklist.md) | decision-checklist | Ordinary acceptance-to-test mapping needs a compact checklist | The root checklist already covers the bounded change | analysis-agent, task-agent, review-agent | checklist-result, validation-plan |\n| [index](references/index.md) | index | competing quality test gate references require dependency, conflict, or output-fragment selection | the quality test gate root or a task-named reference already resolves selection | analysis-agent, task-agent, review-agent | reference-selection |\n| [test output and gates](references/test-output-and-gates.md) | targeted | Migration, security, release, concurrency, multi-boundary proof, or artifact-provenance-only verification needs deeper calibration | A local targeted test is sufficient and no artifact-provenance check is required | analysis-agent, task-agent, review-agent | gate-decision, residual-risk |\n| [test structure boundaries](references/test-structure-boundaries.md) | targeted | Fixtures, mocks, golden data, shared helpers, private access, or test placement affect correctness | No test-structure decision exists | analysis-agent, task-agent, review-agent | validation-plan, proof-limit |"
+          "sha256": "7f1d1eddcf78e5ea7ccc5545b34fe56c492fb96c41c8982188bad7472442d709",
+          "text": "\n# quality-test-gate\n\n## Role\n\nMap acceptance and failure paths to proving signals.\n\n- **Analysis mode (`analysis-agent`):** Select the proof strategy.\n- **Task mode (`task-agent`):** Prove the changed mechanism with current existing-check results or a necessary test change.\n- **Review mode (`review-agent`):** Judge coverage and freshness. Before judging what results prove, read and apply each selected owner's `evidence-pattern` references when triggered, even after completing its checklist.\n\n## When To Use\n\n- standalone test implementation or validation strategy\n- test fixtures, mocks, or validation infrastructure are the changed owner\n- explicit proof coverage or current validation, even without production edits\n\n## Do Not Use\n\n- tests or fresh validation are supporting obligations of a production implementation\n- validation already fresh and complete\n\n## Required Inputs\n\n- observable acceptance and non-goals\n- validation entry points material risks and execution constraints\n- **Analysis mode (`analysis-agent`):** current behavior, existing tests, and uncovered acceptance risks.\n- **Task mode (`task-agent`):** changed paths, behavior or failure hypothesis, and repository validation entry points. A recurrence test also needs the accepted prior failure mechanism.\n- **Review mode (`review-agent`):** changed behavior, supplied proof, and freshness marker.\n\n## Professional Decision Rules\n\n- Map each acceptance and material failure to one signal.\n- Select the lowest level exercising the real boundary.\n- Record stale, flaky, skipped, or partial evidence as limited.\n\n## High-Value Gotchas\n\n- A broad green suite can miss the changed mechanism.\n- A mock or stale result can prove the harness instead of current behavior.\n\n## Execution Checklist\n\n- **Analysis mode:** Map acceptance and material failure paths to test levels.\n- **Task mode:** Run applicable existing checks after the final material edit.\n- **Task mode:** Add or change the smallest proving test only when existing checks miss a material mechanism.\n- **Task mode:** Capture the current result and the behavior it proves.\n- **Review mode:** Judge changed-file, negative-path, and freshness coverage.\n- Record unproved scope with its owner and release consequence.\n\n## Stop / Escalation Conditions\n\n- Stop before production mutation or authority overrun.\n- Escalate unowned flaky, skipped, or partial evidence.\n- Flag uncovered changed files or acceptance.\n\n## Output Contract\n\n- **Analysis mode (`analysis-agent`):** validation strategy; acceptance-to-signal mapping; uncovered acceptance.\n- **Task mode (`task-agent`):** current check results and any necessary test change; covered behavior; remaining regression risk.\n- **Review mode (`review-agent`):** coverage verdict; uncovered changed behavior; stale or missing proof.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [checklist](references/checklist.md) | decision-checklist | Ordinary acceptance-to-test mapping needs a compact checklist | The root checklist already covers the bounded change | analysis-agent, task-agent, review-agent | checklist-result, validation-plan |\n| [index](references/index.md) | index | competing quality test gate references require dependency, conflict, or output-fragment selection | the quality test gate root or a task-named reference already resolves selection | analysis-agent, task-agent, review-agent | reference-selection |\n| [test output and gates](references/test-output-and-gates.md) | targeted | A named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk needs deeper calibration, or artifact-provenance verification is required | A local targeted test is sufficient and no artifact-provenance check is required | analysis-agent, task-agent, review-agent | gate-decision, residual-risk |\n| [test structure boundaries](references/test-structure-boundaries.md) | targeted | Fixtures, mocks, golden data, shared helpers, private access, or test placement affect correctness | No test-structure decision exists | analysis-agent, task-agent, review-agent | validation-plan, proof-limit |"
         },
         "document_id": "src/professional-skills/quality-test-gate/SKILL.md#body",
         "document_part": "body",
@@ -142643,7 +142643,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "b389a4294be808df437ecbf9088612fc44948e13ae413c231fea24be2a5eab24",
+        "content_fingerprint": "5fac6b07ae124f7bd6e70ed6f1ea8f5bf277892c13d8ebd8040e69aa8dfb84f8",
         "document_context": {
           "line_count": 11,
           "line_offset": 0,
@@ -142686,15 +142686,15 @@
             },
             {
               "line": 10,
-              "text": "| [test-output-and-gates.md](test-output-and-gates.md) | Migration, security, release, concurrency, multi-boundary proof, or artifact-provenance-only verification needs deeper calibration. | A local targeted test is sufficient and no artifact-provenance check is required. |"
+              "text": "| [test-output-and-gates.md](test-output-and-gates.md) | A named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk needs deeper calibration, or artifact-provenance verification is required. | A local targeted test is sufficient and no artifact-provenance check is required. |"
             },
             {
               "line": 11,
               "text": "| [test-structure-boundaries.md](test-structure-boundaries.md) | Fixtures, mocks, golden data, shared helpers, private access, or test placement affect correctness. | No test-structure decision exists. |"
             }
           ],
-          "sha256": "b389a4294be808df437ecbf9088612fc44948e13ae413c231fea24be2a5eab24",
-          "text": "# Quality Test Gate Reference Index\n\nReference type: index\nLoad when: choosing among local references that could change the current validation decision.\nDo not load when: the root contract or a named reference already identifies the needed material.\n\n| Reference | Load when | Do not load when |\n| --- | --- | --- |\n| [checklist.md](checklist.md) | Ordinary acceptance-to-test mapping needs a compact checklist. | The root checklist already covers the bounded change. |\n| [test-output-and-gates.md](test-output-and-gates.md) | Migration, security, release, concurrency, multi-boundary proof, or artifact-provenance-only verification needs deeper calibration. | A local targeted test is sufficient and no artifact-provenance check is required. |\n| [test-structure-boundaries.md](test-structure-boundaries.md) | Fixtures, mocks, golden data, shared helpers, private access, or test placement affect correctness. | No test-structure decision exists. |\n"
+          "sha256": "5fac6b07ae124f7bd6e70ed6f1ea8f5bf277892c13d8ebd8040e69aa8dfb84f8",
+          "text": "# Quality Test Gate Reference Index\n\nReference type: index\nLoad when: choosing among local references that could change the current validation decision.\nDo not load when: the root contract or a named reference already identifies the needed material.\n\n| Reference | Load when | Do not load when |\n| --- | --- | --- |\n| [checklist.md](checklist.md) | Ordinary acceptance-to-test mapping needs a compact checklist. | The root checklist already covers the bounded change. |\n| [test-output-and-gates.md](test-output-and-gates.md) | A named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk needs deeper calibration, or artifact-provenance verification is required. | A local targeted test is sufficient and no artifact-provenance check is required. |\n| [test-structure-boundaries.md](test-structure-boundaries.md) | Fixtures, mocks, golden data, shared helpers, private access, or test placement affect correctness. | No test-structure decision exists. |\n"
         },
         "document_id": "src/professional-skills/quality-test-gate/references/index.md#reference",
         "document_part": "reference",
@@ -156759,7 +156759,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "e27361489052f583710c18b31bb96c674aa0497870092357998b5a1858eddca5"
+      "value": "678ae860aee924f0657ef91fd3bec5fa6bb4a1e1b37d4ac6e01fac33b23eafd5"
     },
     "summary": {
       "advisory_documents": 209,
@@ -156863,11 +156863,17 @@
       "status": "pass"
     },
     "formal_release": {
-      "blockers": [],
-      "status": "pass"
+      "blockers": [
+        {
+          "id": "semantic-decision-application-invalid",
+          "message": "semantic fixed detector contract is stale"
+        }
+      ],
+      "status": "blocked"
     },
     "limitations": [
-      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness."
+      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness.",
+      "Formal release remains blocked: semantic-decision-application-invalid: semantic fixed detector contract is stale"
     ],
     "schema_version": 1,
     "selected_gate": "authoring"
@@ -156976,7 +156982,7 @@
           "existing_indexed": 19,
           "indexed": 19,
           "indexed_lines": 217,
-          "indexed_tokens": 8801,
+          "indexed_tokens": 8813,
           "structural_advisory_references": 0
         },
         "mode-contract": {
@@ -156990,7 +156996,7 @@
           "existing_indexed": 218,
           "indexed": 218,
           "indexed_lines": 6889,
-          "indexed_tokens": 97782,
+          "indexed_tokens": 97792,
           "structural_advisory_references": 0
         },
         "template": {
@@ -157006,7 +157012,7 @@
           "existing_indexed": 7,
           "indexed": 7,
           "indexed_lines": 166,
-          "indexed_tokens": 4833,
+          "indexed_tokens": 4843,
           "missing": 0,
           "orphan": 0,
           "physical": 7,
@@ -157039,7 +157045,7 @@
           "existing_indexed": 122,
           "indexed": 122,
           "indexed_lines": 2951,
-          "indexed_tokens": 50781,
+          "indexed_tokens": 50793,
           "missing": 0,
           "orphan": 0,
           "physical": 122,
@@ -157074,7 +157080,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "ed2e9c23ecb6d2501cce4f37f7ced12958cbb3c610e157e53413c9f165515839"
+        "value": "c5e2dd9593a511271c054803bb71c956620382bf22faccb71ad20b1e7206baad"
       },
       "source_precedence": [
         "local",
@@ -157509,7 +157515,7 @@
         "owner": "engineering-control-plane",
         "path": "src/control-skills/engineering-control-plane/references/professional-skill-router.md",
         "reference_type": null,
-        "token_count": 3551
+        "token_count": 3561
       },
       {
         "advisory_kind": "template",
@@ -170913,7 +170919,7 @@
         "owner": "quality-test-gate",
         "path": "src/professional-skills/quality-test-gate/references/index.md",
         "reference_type": "index",
-        "token_count": 199
+        "token_count": 211
       },
       {
         "advisory_kind": "targeted",
@@ -170946,12 +170952,12 @@
                 "line": 829,
                 "path": "src/registry/professional-skills.yaml",
                 "source": "reference-index",
-                "value": "Migration, security, release, concurrency, multi-boundary proof, or artifact-provenance-only verification needs deeper calibration"
+                "value": "A named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk needs deeper calibration, or artifact-provenance verification is required"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "Migration, security, release, concurrency, multi-boundary proof, or artifact-provenance-only verification needs deeper calibration"
+            "value": "A named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk needs deeper calibration, or artifact-provenance verification is required"
           },
           "reference_type": {
             "evidence": [
@@ -227298,12 +227304,12 @@
                 "line": 162,
                 "path": "src/registry/domain-skills.yaml",
                 "source": "reference-index",
-                "value": "the task changes one database table without a distributed pipeline or replay boundary"
+                "value": "the task changes one database table without a distributed pipeline, replay, or downstream consumer boundary"
               }
             ],
             "source": "reference-index",
             "status": "resolved",
-            "value": "the task changes one database table without a distributed pipeline or replay boundary"
+            "value": "the task changes one database table without a distributed pipeline, replay, or downstream consumer boundary"
           },
           "load_when": {
             "evidence": [
@@ -300487,7 +300493,7 @@
       "detector_contract": {
         "algorithm": "sha256-canonical-json-v1",
         "contract_version": "reference-semantic-detector-contract-v1",
-        "value": "b7030b40908b2758b734ba91f0c1adbd51fb19ada8e5519418952145020a312c"
+        "value": "f2d8be9ffce1c98ddf06a5539296e4158e97cdcc4c7bb4922725732f83a4cc0b"
       },
       "disposition_contract": {
         "applied_count": 100,
@@ -303814,7 +303820,7 @@
       "existing_indexed_references": 663,
       "indexed_lines": 18095,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 308627,
+      "indexed_tokens": 308649,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -304062,15 +304068,15 @@
         "word_count": 601
       },
       {
-        "content_fingerprint": "72ed977515f34761d0739fe6e9e998223f24408e0a4606dcd036db60472466b2",
+        "content_fingerprint": "93e57393d0e004f75336aac17243616e7dbb0850d85f7e63f564f668021d062b",
         "document_id": "src/control-prompts/task-agent.md#control-prompt",
         "document_part": "control-prompt",
         "layer": "control-prompt",
         "line_count": 24,
         "owner": "task-agent",
         "path": "src/control-prompts/task-agent.md",
-        "token_count": 1364,
-        "word_count": 1013
+        "token_count": 1372,
+        "word_count": 1022
       },
       {
         "content_fingerprint": "ac1335a083f55b7043311032fb122861bae28fcfdbcfb656425efcb4adddd92a",
@@ -304171,7 +304177,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": null,
         "content_class_rationale": null,
-        "content_fingerprint": "16efc8fcd472031e4eb7eba4ecff699ffd04d6121fa8adb7878c4abcd8be55e8",
+        "content_fingerprint": "baffee46846311df530706b519c4230d33c1363879994dbece0a5dd216e2f893",
         "content_hard_tokens": 900,
         "content_hard_words": 600,
         "content_target_tokens": 800,
@@ -310231,7 +310237,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "e066e8dac9e43fd18dbda5ab6d293f53d3213e6db840f07b5aed531c0f7fc9e3",
+        "content_fingerprint": "721e10002d0795dce1b9ff4fe5cf03e56c0bbbe0af0ab9b7b220a7349e42d4e8",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -310241,12 +310247,12 @@
         "document_part": "body",
         "high_value_rule_count": 8,
         "high_value_rule_decision_count": 8,
-        "high_value_rule_sentence_max": 1,
+        "high_value_rule_sentence_max": 2,
         "high_value_rules_over_sentence_limit": 0,
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
         "line_count": 52,
-        "max_prose_line_words": 21,
+        "max_prose_line_words": 27,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
@@ -310255,9 +310261,9 @@
         "over_content_target_words": false,
         "owner": "rust-professional-usage",
         "path": "src/foundation/capabilities/rust-professional-usage/SKILL.md",
-        "token_count": 521,
+        "token_count": 560,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 370
+        "word_count": 399
       },
       {
         "content_fingerprint": "989651e47ebf74132ee16eba7ab2df4b20bba68494b6b904056604337e558cfe",
@@ -312519,7 +312525,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": null,
         "content_class_rationale": null,
-        "content_fingerprint": "4a0a6c149c8e264f7ecae6327901fa65a103ecfef91cd90ed274e967137b37ca",
+        "content_fingerprint": "7f1d1eddcf78e5ea7ccc5545b34fe56c492fb96c41c8982188bad7472442d709",
         "content_hard_tokens": 1000,
         "content_hard_words": 650,
         "content_target_tokens": 850,
@@ -312536,8 +312542,8 @@
         "over_content_target_words": false,
         "owner": "quality-test-gate",
         "path": "src/professional-skills/quality-test-gate/SKILL.md",
-        "token_count": 524,
-        "word_count": 372
+        "token_count": 551,
+        "word_count": 392
       },
       {
         "content_fingerprint": "cf9b75779b1efe18d0100a155e1c8b4c24ef48e7b4535e769b4bcf06f46a1e9f",
@@ -317863,7 +317869,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "450b6a8d6ddbf62b963fe74c4488dbfce4d1b8cc579bff87ee055724a99384b8"
+      "value": "6e4dba32fc2789ead038f066ce014776003d3da06aeac418c590e624ce204b2d"
     },
     "summary": {
       "agent_facing_root_documents": 414,
@@ -317974,19 +317980,22 @@
   },
   "schema_version": 10,
   "semantic_disposition_application": {
-    "applied_count": 141,
+    "applied_count": 0,
     "completed_rewrite_count": 0,
     "decision": {
       "path": "evals/expert-panel/semantic-disposition.json",
-      "sha256": "7681400b51b16db1eda1f6d1e2760fba3c041c29c780dd5827d57b483a4a5047"
+      "sha256": null
     },
     "decision_kind": "changeforge.semantic-disposition-attestation",
-    "error": null,
+    "error": {
+      "id": "semantic-decision-application-invalid",
+      "message": "semantic fixed detector contract is stale"
+    },
     "kind": "changeforge.semantic-disposition-application",
-    "review_id": "semantic-20261226-6e1ec697",
+    "review_id": null,
     "schema_version": 1,
-    "status": "current",
-    "target_count": 141
+    "status": "invalid",
+    "target_count": 0
   },
   "skill_detector": {
     "classification_values": [
@@ -317997,10 +318006,10 @@
     ],
     "detector_fingerprint": {
       "algorithm": "sha256",
-      "value": "046fc4b0e9fc05454ca97e40b4e47780c33de7192ae0e0f052310c16ee640904"
+      "value": "ca2ce9073165d382eea8829c5a68c1987d51f56391cb116a5edb40e5c650972e"
     },
     "detector_source_manifest": {
-      "aggregate_source_digest": "046fc4b0e9fc05454ca97e40b4e47780c33de7192ae0e0f052310c16ee640904",
+      "aggregate_source_digest": "ca2ce9073165d382eea8829c5a68c1987d51f56391cb116a5edb40e5c650972e",
       "contract_fields": {
         "finding_fields": [
           "family",
@@ -318060,7 +318069,7 @@
       "source_manifest": [
         {
           "path": "scripts/audit-skill-content.py",
-          "sha256": "4f50bdb29ae952ed79b72843589b34499cbd206bd97b3519e41fd0d558ba812c"
+          "sha256": "d1f3f975cbbcf8e8a472ef02a5bba00d18139ceb3d74d0b3a4277f8c9ddd56ce"
         },
         {
           "path": "scripts/validation_utils.py",
@@ -318068,7 +318077,7 @@
         },
         {
           "path": "scripts/routing_scenarios.py",
-          "sha256": "be945feb450f318e36c5314548c6cf7bbd03db1f7186bfe9f3f0dd5b1c895506"
+          "sha256": "2c10ae4a5ae9450b9cc7dd4f0508c9307192cbb623f317b6e06cc9d158d41eae"
         }
       ]
     },
@@ -320094,7 +320103,7 @@
           "line": 9,
           "match": "normalized-profile-pattern",
           "section": "Role",
-          "text": "- **Review mode (`review-agent`):** Judge coverage and freshness."
+          "text": "- **Review mode (`review-agent`):** Judge coverage and freshness. Before judging what results prove, read and apply each selected owner's `evidence-pattern` references when triggered, even after completing its checklist."
         },
         {
           "family": "profile-mode",
@@ -320164,10 +320173,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 524,
+      "token_count": 551,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 0,
-      "word_count": 372
+      "word_count": 392
     },
     {
       "actionability_applicable": false,
@@ -329701,7 +329710,7 @@
       "high_confidence_control_scaffold": false,
       "high_value_rule_count": 8,
       "high_value_rule_decision_count": 8,
-      "high_value_rule_sentence_max": 1,
+      "high_value_rule_sentence_max": 2,
       "high_value_rules_over_sentence_limit": 0,
       "high_value_rules_without_decision_semantics": 0,
       "kind": "foundation-capability",
@@ -329734,10 +329743,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 521,
+      "token_count": 560,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 6,
-      "word_count": 370
+      "word_count": 399
     },
     {
       "actionability_applicable": false,
