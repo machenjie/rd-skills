@@ -163,8 +163,9 @@ visibility and rollback.
 The source-read marker cannot establish a common cause.
 
 In direct [case 03](task-review/03.json), intake covers only plausible causes
-and whether existing records apply. The later single-request sequence shows
-that the second write's failure triggered rollback on B after A had committed.
+and whether existing records apply. In the reported sequence, A commits and
+the second write fails on B before B rolls back. Confirming the trigger
+requires a record linking the error handler to that rollback.
 The analyst uses the fresh read to test the all-or-nothing rule for that
 request and bound the remaining risk. The cause of the second failure stays
 open pending a comparison of existing records for failed and successful writes.
