@@ -144,9 +144,9 @@ class TaskReviewScenarios(unittest.TestCase):
                                           f"references/layer3/{flow}/references/benchmarks-and-patterns.md",
                                           f"references/layer3/{impact}.md", index(impact),
                                           f"references/layer3/{impact}/references/repository-impact-checklist.md"))]),
-            ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE,)),
+            ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE, consumer)),
                     obligations(ANALYSIS, *common, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
-                                consumer, timeline, excluded=(SHARD, *mechanism(OVERLAP)))]),
+                                timeline, excluded=(SHARD, consumer, *mechanism(OVERLAP)))]),
         ):
             with self.subTest(case_id=case_id):
                 case, trace = fixture(case_id)
@@ -179,11 +179,19 @@ class TaskReviewScenarios(unittest.TestCase):
                     self.assertLess(later.index(("revoke", SHARD)), later.index(("select", COMPLETE)))
                     for path in common:
                         self.assertEqual(["reuse", "apply"], [a for a, p in later if p == path])
-                    # The new proof and timeline questions use distinct held indexes.
-                    conclusion = later.index(("apply", mechanism(ATOMICITY)[1]))
-                    for owner, page in ((ANALYSIS, consumer), ("failure-diagnosis", timeline)):
+                    # Only the transaction owner supplies the rollback proof for this request.
+                    proof = mechanism(ATOMICITY)[1]
+                    conclusion = later.index(("apply", proof))
+                    self.assertLess(later.index(("apply", index(ANALYSIS))), conclusion)
+                    self.assertLess(later.index(("apply", timeline)), conclusion)
+                    for owner, page in ((ATOMICITY, proof), ("failure-diagnosis", timeline)):
                         self.assertLess(later.index(("apply", index(owner))), later.index(("select", page)))
-                        self.assertLess(later.index(("apply", page)), conclusion)
+                        path = f"skills/{ANALYSIS}/{page}"
+                        missing = [s for s in trace["steps"] if s["path"] != path]
+                        self.assertIn(path, check_trace(ROOT, case, dict(trace, steps=missing), scope)[0])
+                    extra = {"point": 1, "action": "select", "path": f"skills/{ANALYSIS}/{consumer}"}
+                    overreach = dict(trace, steps=[*trace["steps"], extra])
+                    self.assertIn("excluded", check_trace(ROOT, case, overreach, scope)[0])
                 # One open owner cannot borrow an earlier index, even with the full body.
                 owner = OVERLAP if case_id == "02" else ATOMICITY
                 trace["steps"] = [step for step in trace["steps"]
