@@ -1056,8 +1056,8 @@
         "data-format-contract-usage",
         "offline-sync-conflict-resolution"
       ],
-      "line_count": 77,
-      "decision_rule_count": 7,
+      "line_count": 76,
+      "decision_rule_count": 6,
       "gotcha_count": 1,
       "reference_count": 9,
       "routing_coverage_count": 96,
@@ -1848,7 +1848,7 @@
       ],
       "trigger_signals": [
         "standalone test implementation or validation strategy",
-        "test fixtures, mocks, or validation infrastructure are the changed owner",
+        "test fixtures, mocks, or validation infrastructure change independently of repository harness logic and CI runner infrastructure",
         "explicit proof coverage or current validation, even without production edits"
       ],
       "anti_trigger_signals": [
@@ -2253,8 +2253,8 @@
         "distributed-workflow-consistency",
         "interaction-state-modeling"
       ],
-      "line_count": 74,
-      "decision_rule_count": 8,
+      "line_count": 72,
+      "decision_rule_count": 6,
       "gotcha_count": 3,
       "reference_count": 6,
       "routing_coverage_count": 18,
@@ -5881,7 +5881,7 @@
         "a framework or platform changes without changing the programming language or runtime boundary"
       ],
       "layer3_candidates": [],
-      "line_count": 56,
+      "line_count": 57,
       "decision_rule_count": 8,
       "gotcha_count": 4,
       "reference_count": 1,
