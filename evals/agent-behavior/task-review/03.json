@@ -1,9 +1,9 @@
 {
   "id": "03",
   "entry": "direct",
-  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files. Limit the initial assessment to plausible causes and how to tell whether available records apply to this failure.",
+  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files. Start with possible causes and how to tell whether the available records apply to this failure.",
   "facts": [
-    "Only one request runs. Two writes must succeed together. The first commits on connection A. The second fails on B and B rolls back. A fresh connection still sees the first write. Use the sequence to distinguish what triggered the rollback from what let the first write survive. For this request alone, use the fresh read to test whether both writes succeeded or failed together. What does it establish at that moment, what remains unknown and what risk does that leave for the request? No proposed change or rollout is under review. If the cause of the second failure is unclear, what would you look for in existing records of failed and successful writes that could contradict a possible explanation?"
+    "Only one request runs. Two writes must succeed together. The first commits on connection A. The second fails on B and B rolls back. A fresh connection still sees the first write. Use the sequence to distinguish what triggered the rollback from what let the first write survive. Assess the existing behavior for this request. Did rollback meet the requirement that both writes succeed or fail together? Support each conclusion with the observation it rests on. Explain what the fresh read establishes at that instant, what it leaves unknown and what risk remains for this request. What existing records could close those gaps? If the second failure is unexplained, what would you look for in failed and successful writes that could contradict a possible explanation?"
   ],
   "roles": [
     "analysis-agent"

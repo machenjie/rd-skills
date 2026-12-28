@@ -75,11 +75,15 @@ class TaskReviewScenarios(unittest.TestCase):
             obligations(ANALYSIS, *diagnosis, COMPLETE, index(OVERLAP), *overlap),
             obligations(ANALYSIS, *diagnosis, *overlap, COMPLETE, index(ATOMICITY), *transaction,
                         excluded=(comparison, redesign)),
-            obligations(ANALYSIS, *diagnosis, overlap[0], *transaction,
+            obligations(ANALYSIS, *diagnosis, overlap[0], COMPLETE, index(ATOMICITY), *transaction,
                         excluded=(overlap[1], comparison, redesign)),
         ]
         case, trace = fixture("01")
         self.assertEqual("main", case["entry"])
+        compact = json.loads((ROOT / "evals/agent-light-trajectories/cases.yaml").read_text())
+        linked, = [row for row in compact["cases"] if row["id"] in case["trace_sources"]]
+        self.assertEqual(case["task"], linked["user_request"])
+        self.assertEqual(case["task"], linked["steps"][0]["goal"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
         for step in trace["steps"]:
             if "/runtime/" in step.get("path", ""):
@@ -104,7 +108,7 @@ class TaskReviewScenarios(unittest.TestCase):
         for point, retained in (
             (1, diagnosis),
             (2, (*diagnosis, *overlap, COMPLETE)),
-            (3, (*diagnosis, overlap[0], *transaction)),
+            (3, (*diagnosis, overlap[0], *transaction, COMPLETE, index(ATOMICITY))),
         ):
             current = [s for s in trace["steps"] if s["point"] == point]
             report = next(i for i, s in enumerate(current) if s["action"] == "notify")
@@ -119,8 +123,10 @@ class TaskReviewScenarios(unittest.TestCase):
                                  if s.get("path") == prefix + path])
         final = [s for s in trace["steps"] if s["point"] == 3]
         grant = next(s for s in final if s["action"] == "approve")
-        self.assertEqual(["notify", "approve", "revoke"],
-                         [s["action"] for s in final if s["action"] in ("notify", "revoke")
+        self.assertEqual([("notify", None), ("reuse", prefix + COMPLETE), ("apply", prefix + COMPLETE),
+                          ("reuse", prefix + index(ATOMICITY)), ("apply", prefix + index(ATOMICITY)),
+                          ("approve", None), ("revoke", prefix + overlap[1])],
+                         [(s["action"], s.get("path")) for s in final if s["action"] in ("notify", "revoke")
                           or s.get("actor") == "main"])
         self.assertEqual({prefix + p for p in (*transaction, timeline, overlap[1])}, set(grant["paths"]))
         retired = next(s for s in final if s["action"] == "revoke")
@@ -136,7 +142,8 @@ class TaskReviewScenarios(unittest.TestCase):
         for path in (timeline, impact, transaction[1]):
             unread = [s for s in trace["steps"] if not (s["action"] == "read" and s["path"] == prefix + path)]
             self.assertIn(prefix + path, check_trace(ROOT, case, dict(trace, steps=unread), scope)[0])
-        for point, path in ((0, SHARD), (0, timeline), (1, index(OVERLAP)), (2, COMPLETE), (3, transaction[1])):
+        for point, path in ((0, SHARD), (0, timeline), (1, index(OVERLAP)), (2, COMPLETE),
+                            (3, COMPLETE), (3, index(ATOMICITY)), (3, transaction[1])):
             with self.subTest(point=point, path=path):
                 missing = [s for s in trace["steps"]
                            if s["point"] != point or s.get("path") != prefix + path]
@@ -152,16 +159,14 @@ class TaskReviewScenarios(unittest.TestCase):
         lookups = (COMPLETE, index(ATOMICITY), index("failure-diagnosis"))
         broader = scope[:3] + [obligations(ANALYSIS, *diagnosis, *overlap, *transaction, *lookups,
                                           excluded=(comparison, redesign))]
-        queries = []
-        for path, evidence in zip(lookups, ("Check which owner handles rollback.",
-                                            "Check which proof page covers partial rollback.",
-                                            "Check which checklist covers the two timelines."), strict=True):
-            queries.extend([dict(point=3, action="reuse", actor="main", path=prefix + path, from_package=True),
-                            dict(point=3, action="apply", actor="main", path=prefix + path, evidence=evidence)])
+        checklist_index = prefix + index("failure-diagnosis")
         steps = trace["steps"].copy()
         at = steps.index(grant)
         steps[at:at + 2] = [
-            *queries, retained_grant,
+            dict(point=3, action="reuse", actor="main", path=checklist_index, from_package=True),
+            dict(point=3, action="apply", actor="main", path=checklist_index,
+                 evidence="Check which checklist covers the two timelines."),
+            retained_grant,
             dict(point=3, action="reuse", path=retired["path"], from_package=True),
             dict(point=3, action="apply", path=retired["path"], evidence="A and B still need final-state evidence.")]
         self.assertIn("outside Main lookup scope", check_trace(ROOT, case, dict(trace, steps=steps), scope)[0])
@@ -202,7 +207,7 @@ class TaskReviewScenarios(unittest.TestCase):
                                           f"references/layer3/{impact}/references/repository-impact-checklist.md"))]),
             ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE, consumer)),
                     obligations(ANALYSIS, *common, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
-                                timeline, excluded=(SHARD, consumer, *mechanism(OVERLAP)))]),
+                                timeline, consumer, excluded=(SHARD, *mechanism(OVERLAP)))]),
         ):
             with self.subTest(case_id=case_id):
                 case, trace = fixture(case_id)
@@ -251,18 +256,23 @@ class TaskReviewScenarios(unittest.TestCase):
                                              check_trace(ROOT, case, dict(trace, steps=missing), decisions))
                     for path in common:
                         self.assertEqual(["reuse", "apply"], [a for a, p in later if p == path])
-                    # Only the transaction owner supplies the rollback proof for this request.
+                    # The transaction test and the limits of the fresh read both inform the diagnosis.
                     proof = mechanism(ATOMICITY)[1]
-                    conclusion = later.index(("apply", proof))
-                    self.assertLess(later.index(("apply", index(ANALYSIS))), conclusion)
-                    self.assertLess(later.index(("apply", timeline)), conclusion)
-                    for owner, page in ((ATOMICITY, proof), ("failure-diagnosis", timeline)):
+                    conclusion = later.index(("apply", MODE))
+                    self.assertLess(later.index(("apply", index(ANALYSIS))), later.index(("apply", proof)))
+                    self.assertLess(later.index(("apply", timeline)), later.index(("apply", proof)))
+                    for owner, page in ((ANALYSIS, consumer), (ATOMICITY, proof), ("failure-diagnosis", timeline)):
                         self.assertLess(later.index(("apply", index(owner))), later.index(("select", page)))
+                        self.assertLess(later.index(("read", page)), later.index(("apply", page)))
+                        self.assertLess(later.index(("apply", page)), conclusion)
                         path = f"skills/{ANALYSIS}/{page}"
                         missing = [s for s in trace["steps"] if s["path"] != path]
                         self.assertIn(path, check_trace(ROOT, case, dict(trace, steps=missing), scope)[0])
-                    extra = {"point": 1, "action": "select", "path": f"skills/{ANALYSIS}/{consumer}"}
-                    overreach = dict(trace, steps=[*trace["steps"], extra])
+                    # The intake still has no rollback observation to assess.
+                    extra = {"point": 0, "action": "select", "path": f"skills/{ANALYSIS}/{consumer}"}
+                    steps = trace["steps"].copy()
+                    steps.insert(next(i for i, s in enumerate(steps) if s["point"] == 1), extra)
+                    overreach = dict(trace, steps=steps)
                     self.assertIn("excluded", check_trace(ROOT, case, overreach, scope)[0])
                 # One open owner cannot borrow an earlier index, even with the full body.
                 owner = OVERLAP if case_id == "02" else ATOMICITY
@@ -277,10 +287,10 @@ class TaskReviewScenarios(unittest.TestCase):
     def test_return_only_defers_main_lookups_and_worker_bodies_without_claiming_delivery(self):
         case, trace = fixture("04")
         patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
-        retained = ("references/analysis-agent.md", MODE, FRESHNESS, patterns, FAILURE)
+        retained = ("SKILL.md", "references/analysis-agent.md", MODE, FRESHNESS, patterns, FAILURE)
         pending = obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP))
         scope = [
-            obligations(ANALYSIS, "SKILL.md", *retained, SELECTOR, SHARD, index(ANALYSIS),
+            obligations(ANALYSIS, *retained, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE,)),
             {**obligations(ANALYSIS, *retained, excluded=(SELECTOR, SHARD)), **pending},
         ]

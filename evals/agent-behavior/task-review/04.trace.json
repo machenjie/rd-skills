@@ -28,6 +28,8 @@
     {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"},
     {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md","from_package": true},
     {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md","evidence": "Check which version and event window an incoming report can support."},
+    {"point": 1,"action": "reuse","path": "skills/engineering-change-analysis/SKILL.md","from_package": true},
+    {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/SKILL.md","evidence": "The two threads read the same version before either returned. This changes the scope of the assigned diagnosis. Keep the existing read-only assignment and return the new facts to Main before judging whether the rejection was correct."},
     {"point": 1,"action": "reuse","path": "skills/engineering-change-analysis/references/analysis-agent.md","from_package": true},
     {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/references/analysis-agent.md","evidence": "The overlapping writes raise a concurrency question outside my assignment. With no live notification channel, return the facts and requested scope update to Main without making a new selection."},
     {"point": 1,"action": "reuse","path": "skills/engineering-change-analysis/references/diagnosis-only.md","from_package": true},
