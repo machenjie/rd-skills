@@ -152,20 +152,23 @@ python3 scripts/task_route_review.py prepare --base "$BASE" --head "$HEAD_SHA" -
 
 Check the plan against task needs, including candidates absent from the
 recommendation. [01.json](task-review/01.json) binds the entry, task, ordered
-facts, roles, candidate owners and original trajectory ID. Its observations
-are constructed. The initial exact assignment includes the Primary evidence
-map to assess whether the write took effect. The analyst uses the diagnostic
+facts, roles, candidate owners and original trajectory ID. In this constructed
+case the store reports 4 before and after an attempt to write 9. The initial
+assignment includes the Primary evidence map to distinguish the two observed
+values from what happened between readings. The analyst uses the diagnostic
 checklist before comparing causes to outline the sequence and identify
 observations that could rule out each explanation. At each new observation
 the analyst reapplies the entry and role before reporting to Main. Main
 approves updates separately for overlapping requests, pre-commit visibility
-and a partial rollback. The last update confirms the existing checklist and
-transaction guidance for comparing the serial runs. The read-only task leaves
-the write contract and failure policy unchanged.
+and a partial rollback. The later records supply the version rule, the shared
+transaction on connection c and the first commit before a separate rollback.
+Main rechecks the selector and transaction index before approving the serial
+comparison. The read-only diagnosis tests the existing contract and leaves
+the cause of the second error open.
 
 The compact `diagnosis-concurrency-tx-midtask-notify` records a source read
-and combines Main's updates in one `notify`. Its `entry-known` counterpart
-receives the observations at dispatch and has no `notify`. Both read the
+and combines all three observations in one `notify`. Its `entry-known`
+counterpart receives the same facts at dispatch and has no `notify`. Both read the
 diagnostic checklist at intake and use the transaction evidence map to check
 visibility and rollback.
 The source-read marker cannot establish a common cause.

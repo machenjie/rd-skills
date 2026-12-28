@@ -1,11 +1,11 @@
 {
   "id": "01",
   "entry": "main",
-  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files. Outline the sequence first. Separate possible triggers from contributing conditions. What would refute each explanation? For one attempt, what can its result establish about the key's value? What evidence would show whether the write took effect? What remains unknown?",
+  "task": "Diagnose an intermittent write failure without editing files. The local store records k=4 immediately before and after a failed attempt to set k=9. Start with the sequence of events. Separate possible triggers from contributing conditions and say what would refute each explanation. What do the readings establish about this attempt, what evidence is still needed and what risk remains?",
   "facts": [
-    "Two requests A and B on separate threads enter write(k) before either returns. Both report expected version 7. A succeeds and B reports a version mismatch. The existing serial comparison finishes both writes. Assess whether B's result fits the write contract in force during these runs.",
-    "On an instrumented run A and B share connection c. B reads A's new value on c before A reaches commit. A separate observer on connection d still sees the old value.",
-    "In a separate serial replay with no overlapping request, the second write fails. After rollback a fresh connection sees the first write and no second write. Both writes were required to succeed or fail together. Reconstruct the order of events in each serial run and explain how to distinguish the possible causes of their different outcomes."
+    "The store accepts writes at the current version, increments it on success and rejects stale versions. A separate record shows threads A and B in one process overlapping in write(k), both expecting version 7. A succeeds and B reports a version mismatch. Both writes finish in a serial comparison. Does B's result fit the existing contract?",
+    "An instrumented trace places A and B in the same transaction on connection c. Pending writes are visible within that transaction alone. Before A commits, B sees A's new value on c while a separate observer on connection d sees the old value. Do those observations fit the store's rule?",
+    "Both serial writes must succeed or fail together. Rollback cancels pending writes in the active transaction. In a separate serial replay with no overlapping request, the store records a commit for the first write. The second write fails in the next transaction, which rolls back. A fresh connection sees only the first write. Reconstruct both serial timelines. What does the fresh read establish, and how would you distinguish possible causes of the different outcomes?"
   ],
   "roles": ["analysis-agent"],
   "exact": [

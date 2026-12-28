@@ -84,6 +84,14 @@ class TaskReviewScenarios(unittest.TestCase):
         linked, = [row for row in compact["cases"] if row["id"] in case["trace_sources"]]
         self.assertEqual(case["task"], linked["user_request"])
         self.assertEqual(case["task"], linked["steps"][0]["goal"])
+        known, = [row for row in compact["cases"] if row["id"] == "diagnosis-concurrency-tx-entry-known"]
+        update, = [step for step in linked["steps"] if step["action"] == "notify"]
+        self.assertEqual(" ".join(case["facts"]), update["request"])
+        self.assertEqual(" ".join([case["task"], *case["facts"]]), known["user_request"])
+        self.assertEqual(known["needed_sources"], linked["needed_sources"])
+        # The failed attempt precedes each separate observation and cannot supply its facts.
+        for fact in case["facts"]:
+            self.assertNotIn(fact, linked["steps"][0]["goal"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
         for step in trace["steps"]:
             if "/runtime/" in step.get("path", ""):
