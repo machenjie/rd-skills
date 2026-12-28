@@ -202,18 +202,24 @@ data-middleware entry and Task prompt in full for the writer and its tests.
 Both original files preceded the role-filtered selector. Both Layer 3 bodies
 preceded the three indexes.
 
-In 08, the reviewer listed package names and read `seed/notes.py`,
-`after/notes.py`, `seed/test_notes.py` and `after/test_notes.py` in order.
-The reviewer used these observations to select the owner and later as
-evidence. The reviewer recalls previewing lines 1–4 of quality-test-gate,
-backend-change-builder and ai-code-review-refactor in that order. All 13
-full Skill reads occurred at point one. The quality entry and Review prompt
-preceded the full selector, where only the Review profile guided selection.
-The regression and integration bodies preceded the three owner indexes.
-The reviewer applied test structure guidance, then each owner's checklist
-and evidence patterns in regression and integration order before the verdict.
-The author supplied aggregate results. The reviewer inferred individual
-old failures from source without rerunning tests or inspecting logs.
+In 08, the request asks how well the tests protect against a partial commit
+if the SQLite history insert fails. At point zero the reviewer listed package
+names and previewed lines 1–6 of the quality-test-gate,
+engineering-artifact-review and ai-code-review-refactor entries in order.
+The reviewer read the quality entry and Review prompt in full to scope the
+assessment. At point one the reviewer read `seed/notes.py`, `seed/test_notes.py`,
+`after/notes.py` and `after/test_notes.py` in order. Only the Review profile
+of the full selector guided selection. The regression and integration bodies
+preceded the quality, regression and integration indexes.
+
+The final six pages appeared together. The trace lists their joint use in
+display order, starting with integration risk and test structure, then the
+regression checklist and evidence patterns, then the integration checklist
+and evidence patterns. The reviewer reported no separate application order
+within that group. The verdict followed all six reads. The author supplied
+aggregate results. Without a rerun the reviewer could neither identify the
+individual failing assertions from the totals nor verify the versions run.
+
 In both traces, the first entry application records the previews. Only full
 entry and role reads earn body credit.
 

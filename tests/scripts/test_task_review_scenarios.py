@@ -23,6 +23,10 @@ SELECTOR = "references/runtime/selector.json"
 SHARD = "references/runtime/selectors/failure-diagnosis-analysis.json"
 COMPLETE = "references/runtime/selectors/complete.json"
 GATES = "references/test-output-and-gates.md"
+PARTIAL_COMMIT_REQUEST = (
+    "Include a specific assessment of how much confidence these tests give against a partial commit "
+    "if the SQLite history insert fails, including what the reported results cannot establish. "
+)
 
 
 def fixture(case_id):
@@ -381,8 +385,26 @@ class TaskReviewScenarios(unittest.TestCase):
             missing = [s for s in steps if s["path"] != key]
             self.assertIn(key, check_trace(ROOT, case, dict(trace, steps=missing), scope)[0])
 
-    def test_review_discovers_storage_before_selecting_but_resolves_every_need_before_verdict(self):
+    def test_review_scopes_partial_commit_risk_before_reading_sources(self):
         case, trace = fixture("08")
+        self.assertIn(PARTIAL_COMMIT_REQUEST, case["task"])
+        self.assertEqual("self-report", trace["kind"])
+        self.assertEqual([0] * 6, [s["point"] for s in trace["steps"][:6]])
+        self.assertEqual({1}, {s["point"] for s in trace["steps"][6:]})
+        self.assert_review_discovery(case, trace, source_first=False)
+
+    def test_review_discovers_storage_before_selecting_but_resolves_every_need_before_verdict(self):
+        # Keep the earlier, narrower source-first order as a constructed control.
+        case, reported = fixture("08")
+        case["task"] = case["task"].replace(PARTIAL_COMMIT_REQUEST, "")
+        steps = [dict(s, point=1) for s in reported["steps"] if s["path"] != f"skills/{QUALITY}/{GATES}"]
+        steps[2]["evidence"] = "Both versions were inspected before choosing the coverage reviewer."
+        steps[5]["evidence"] = "Scope the independent review to the supplied tests and author reports."
+        trace = dict(executor="source-first", kind="constructed", steps=steps)
+        self.assertEqual({1}, {s["point"] for s in steps})
+        self.assert_review_discovery(case, trace, source_first=True)
+
+    def assert_review_discovery(self, case, trace, *, source_first):
         prefix = f"skills/{QUALITY}/"
         intake = ["SKILL.md", "references/review-agent.md"]
         regression, storage = "regression-testing", "integration-testing"
@@ -392,28 +414,39 @@ class TaskReviewScenarios(unittest.TestCase):
         helper = "references/test-structure-boundaries.md"
         pages = [helper, checklist, mechanism(regression)[1], isolation, mechanism(storage)[1]]
         recurrence = (SELECTOR, index(QUALITY), index(regression), *mechanism(regression), checklist)
-        scope = [
-            obligations(QUALITY, *intake, *recurrence,
-                        excluded=(mechanism(storage)[0], helper, primary, GATES)),
-            obligations(QUALITY, *recurrence, index(storage), *mechanism(storage), helper,
-                        isolation, excluded=(primary, GATES)),
-        ]
+        integration = (index(storage), *mechanism(storage), isolation)
+        if source_first:
+            scope = [
+                obligations(QUALITY, *intake, *recurrence,
+                            excluded=(mechanism(storage)[0], helper, primary, GATES)),
+                obligations(QUALITY, *recurrence, *integration, helper, excluded=(primary, GATES)),
+            ]
+        else:
+            # The request names the integration risk. Only the files reveal the helper.
+            pages.insert(0, GATES)
+            risk = (*recurrence, *integration, GATES)
+            scope = [
+                obligations(QUALITY, *intake, *risk, excluded=(helper, primary)),
+                obligations(QUALITY, *risk, helper, excluded=(primary,)),
+            ]
         steps = trace["steps"]
         self.assertEqual(1, len(case["facts"]))
         self.assertIn("three failures and one error in six tests", case["task"])
         self.assertIn("No reruns, edits, network, delegation or other projects", case["task"])
         self.assertIn("assert_saved_state", case["facts"][0])
         self.assertNotIn("assert_saved_state", case["task"])
-        self.assertEqual({1}, {s["point"] for s in steps})
         self.assertEqual([(action, prefix + path) for path in intake for action in ("select", "read", "apply")],
                          [(s["action"], s["path"]) for s in steps[:6]])
         self.assertEqual([2, 5], [i for i, s in enumerate(steps) if s.get("discovery_only")])
         reads = [*intake, SELECTOR, mechanism(regression)[0], mechanism(storage)[0],
                  index(QUALITY), index(regression), index(storage), *pages]
-        # Both evidence pages inform the verdict, even after their owners' checklists.
+        # Jointly used pages are listed in display order. All precede the verdict.
         for action, expected in (("read", reads), ("apply", reads + intake)):
             self.assertEqual([prefix + p for p in expected], [
-                s["path"] for s in steps if s["point"] == 1 and s["action"] == action])
+                s["path"] for s in steps if s["action"] == action])
+        last_read = max(i for i, s in enumerate(steps) if s["action"] == "read")
+        self.assertEqual([prefix + p for p in pages + intake],
+                         [s["path"] for s in steps[last_read + 1:] if s["action"] == "apply"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
         # Selecting the owner opens its index even before the body read.
         # Applying the index later cannot cure a premature lookup.
