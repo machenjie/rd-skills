@@ -159,7 +159,7 @@ domain_skills:
       - path: "references/consumer-and-schema-contracts.md"
         type: targeted
         load_when: "distributed consumer, schema, grain, metric meaning, correction, or compatibility is open"
-        do_not_load_when: "the task changes one database table without a distributed pipeline or replay boundary"
+        do_not_load_when: "the task changes one database table without a distributed pipeline, replay, or downstream consumer boundary"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["boundary-decision", "decision-record", "residual-risk"]
       - path: "references/pipeline-replay-and-event-identity.md"
