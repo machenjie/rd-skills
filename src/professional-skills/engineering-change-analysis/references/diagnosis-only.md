@@ -2,7 +2,11 @@
 
 ## Analysis Requirements
 
-Stay read-only in `diagnosis-only`. Follow `SKILL.md` for mode switches and assigned or direct selection updates. Open selection uses `failure-diagnosis` by default or `references/runtime/selectors/complete.json` for additional mechanisms (retry, concurrency, transactions, platform boundaries).
+Open selection uses `failure-diagnosis` by default or `references/runtime/selectors/complete.json` for known additional mechanisms (retry, concurrency, transaction, platform boundaries).
+
+For emerging risks in direct use, add knowledge only via that selector. If assigned, report facts, impact and needed changes and await updates before changing selections.
+
+Stay read-only in `diagnosis-only`. When switching from `source-backed-answer` or another mode, drop old mode requirements.
 
 Trace the owning rule and relevant inputs, state transitions, side effects, failure handling and consumers.
 
