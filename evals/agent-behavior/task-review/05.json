@@ -14,11 +14,13 @@
       "regression-testing",
       "repository-context-map",
       "repository-impact-inspection",
-      "targeted-validation-selection"
+      "targeted-validation-selection",
+      "unit-testing"
     ],
     "ai-code-review-refactor": [
       "code-review"
     ],
-    "delivery-release-gate": []
+    "delivery-release-gate": [],
+    "engineering-artifact-review": []
   }
 }
