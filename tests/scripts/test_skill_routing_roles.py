@@ -2537,6 +2537,11 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 domain,
             ),
         )
+        bigdata = "bigdata-product-extension"
+        signal = next(cells[0] for cells in router_rows if cells[1] == bigdata)
+        for exclusion in domain[bigdata]["anti_trigger_signals"]:
+            self.assertIn(exclusion, signal.split("; excluding ")[1])
+
         missing_ai = [cells for cells in router_rows if len(cells) != 2 or cells[1] != "ai-product-extension"]
         self.assertTrue(
             any(
@@ -2860,6 +2865,46 @@ class SkillRoutingRoleTests(unittest.TestCase):
                 "http api behavior remains unchanged"
             ),
         )
+
+    def test_schema_evolution_can_affect_a_downstream_consumer_without_a_pipeline(self) -> None:
+        schema = "Analyze a warehouse table schema evolution changing grain"
+        change = f"{schema} for a downstream consumer reading it directly"
+        excluded = "without a distributed pipeline"
+        for prompt in (
+            f"{change}; no distributed pipeline or replay.",
+            f"{change}, no distributed pipeline or replay.",
+            f"{change}; {excluded}; API behavior remains unchanged.",
+            f"{change}; {excluded}; a separate service uses ordinary transactional persistence.",
+            f"{change}; {excluded} or replay.",
+            f"{change} {excluded}.",
+            f"{excluded}; {change}.",
+        ):
+            with self.subTest(prompt=prompt):
+                route = _route(prompt, task_id=self._testMethodName)
+                self.assertEqual("engineering-change-analysis", route["primary_skill"])
+                self.assertEqual(
+                    ["bigdata-product-extension", "repository-context-map"],
+                    route["layer3_skills"],
+                )
+
+        for prompt in (
+            f"{change}; {excluded}, replay, or downstream consumer boundary.",
+            f"{change} {excluded}; ordinary transactional persistence.",
+            f"Ordinary transactional persistence; {change}; {excluded}.",
+            f"{change} and no downstream consumer; {excluded}.",
+            f"No downstream consumer; {change}; {excluded}.",
+            f"{schema} for a partition, not a downstream consumer; {excluded}.",
+            f"{schema} with no downstream consumer; {excluded} or replay.",
+            f"{schema} excluding a downstream consumer; {excluded}.",
+            f"{schema} for an unaffected downstream consumer; {excluded}.",
+            f"{change}; the downstream consumer boundary is absent; {excluded}.",
+            f"{schema} for a partition; {excluded}; a separate downstream consumer.",
+            f"{schema} for a partition and document a downstream consumer; {excluded}.",
+            f"{change}; the downstream consumer remains unchanged; {excluded}.",
+            f"No downstream consumer boundary; {change}; {excluded}.",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual([], domain_route_families(prompt))
 
     def test_domain_assessment_survives_adjacent_unchanged_code(self) -> None:
         bridge = "Analyze the cross-chain bridge pause and upgrade authority"

@@ -1231,6 +1231,9 @@ def _synchronize_foundation_candidate(
         )
 
 
+_NO_DISTRIBUTED_PIPELINE = "without a distributed pipeline"
+
+
 _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
     "ai-product-extension": {
         "anti_atoms": (
@@ -1360,7 +1363,7 @@ _DOMAIN_ROUTE_SPEC_CATALOG: dict[str, dict[str, Any]] = {
     "bigdata-product-extension": {
         "anti_atoms": (
             "ordinary transactional persistence",
-            "without a distributed pipeline",
+            _NO_DISTRIBUTED_PIPELINE,
         ),
         "families": {
             "stream-cdc-replay": {
@@ -5174,6 +5177,25 @@ def _domain_adjacent_clause_suppressed(
     )
 
 
+def _direct_schema_consumer(nearby: tuple[str, ...]) -> bool:
+    """Require positive consumer evidence in the schema's own scope."""
+
+    scopes = [
+        scope
+        for part in nearby
+        for _, scope in _bounded_effect_scopes(part)
+        if _contains_signal(scope, "downstream consumer")
+    ]
+    return bool(scopes) and all(
+        _contains_signal(scope, "schema evolution")
+        and _contains_signal(_strip_negated_domain_fragments(scope), "downstream consumer")
+        and not _REVIEW_EXCLUSION_PHRASE_RE.search(scope)
+        and not _scope_is_unchanged(scope)
+        and not _negates_limiter(scope, "downstream consumer")
+        for scope in scopes
+    )
+
+
 def _domain_candidate_suppressed(
     clauses: tuple[str, ...],
     index: int,
@@ -5183,6 +5205,27 @@ def _domain_candidate_suppressed(
     contract: dict[str, Any] | None = None,
 ) -> bool:
     """Apply local and immediately adjacent anti evidence to one candidate."""
+
+    if (
+        domain == "bigdata-product-extension"
+        and _contains_signal(clauses[index], "schema evolution")
+        and _contains_signal(clauses[index], "downstream consumer")
+    ):
+        start = max(0, index - 1)
+        nearby = clauses[start:index + 2]
+        if any(
+            _contains_signal(part, "downstream consumer")
+            and (_explicit_absence_or_unchanged(part) or _contains_signal(part, "unaffected"))
+            for part in nearby
+        ):
+            return True
+        if _direct_schema_consumer(nearby):
+            # A direct consumer needs no pipeline. Keep longer exclusion lists intact.
+            clauses = tuple(
+                re.sub(rf"\b{_NO_DISTRIBUTED_PIPELINE}(?: or replay)?$", "", part).strip()
+                for part in nearby
+            )
+            index -= start
 
     if _domain_clause_suppressed(clauses[index], domain, spec):
         return True
