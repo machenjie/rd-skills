@@ -665,6 +665,68 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
                 baseline, self.module._root_semantic_detector_fingerprint()
             )
 
+    def test_detector_limits_normalization_but_checks_all_declarations(self) -> None:
+        source = (
+            "def _reference_semantic_candidates(): return helper()\n"
+            "def helper(): return VALUE\n"
+            "VALUE = 1\n"
+            "UNUSED = 2\n"
+            "def unused(): return UNUSED\n"
+        )
+
+        def project() -> dict:
+            return self.module._detector_repository_payload(
+                (self.module._reference_semantic_candidates,), contract_version="test"
+            )
+
+        with (
+            mock.patch.object(
+                self.module, "_DETECTOR_REPOSITORY_SOURCE_FILES", (("fixture", SCRIPT),)
+            ),
+            mock.patch.object(
+                self.module, "_detector_repository_source_text", return_value=source
+            ) as read,
+            mock.patch.object(
+                self.module, "_detector_ast_source", wraps=self.module._detector_ast_source
+            ) as normalize,
+        ):
+            symbols = project()["symbols"]
+            self.assertEqual(
+                {"fixture._reference_semantic_candidates", "fixture.helper", "fixture.VALUE"},
+                set(symbols),
+            )
+            self.assertEqual("VALUE = 1", symbols["fixture.VALUE"]["source"])
+            self.assertEqual(3, normalize.call_count)
+
+            unparse = self.module.ast.unparse
+
+            def reject_binding(node):
+                if isinstance(node, self.module.ast.Assign):
+                    raise ValueError("cannot project VALUE")
+                return unparse(node)
+
+            with (
+                mock.patch.object(self.module.ast, "unparse", reject_binding),
+                self.assertRaisesRegex(
+                    self.module.ValidationProblem, "detector source node cannot be projected"
+                ),
+            ):
+                project()
+
+            for malformed, error in (
+                (source + "UNUSED = 3", r"duplicate detector source symbol: fixture\.UNUSED"),
+                (source + "def broken(:", "cannot parse detector source"),
+                (
+                    source.replace("VALUE = 1", "VALUE = UNKNOWN"),
+                    r"unknown detector source symbol: fixture\.UNKNOWN",
+                ),
+            ):
+                with self.subTest(error=error), self.assertRaisesRegex(
+                    self.module.ValidationProblem, error
+                ):
+                    read.return_value = malformed
+                    project()
+
     def test_reachable_detector_source_walker_fails_closed(self) -> None:
         with mock.patch.object(
             self.module,
