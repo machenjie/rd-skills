@@ -30,7 +30,7 @@ Name facts after what became true and state exactly when truth begins. Command-l
 
 ## Evolution, Replay, And Proof
 
-Additive fields are compatible only when old consumers tolerate absence/defaults and new consumers tolerate old producers. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback.
+When adding fields, verify that old consumers tolerate unknown fields in new events or receive a compatible projection. Define and test how new consumers safely handle missing fields in older or replayed events, including any defaults. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback.
 
 Replay-safe projections may rebuild from durable history; irreversible consumers require a replay gate, dedupe, or a different repair path. Saga compensation is ordered, idempotent, reconcilable, and owned. Deletion, visibility, tenant, and privacy changes propagate within their current policy window.
 

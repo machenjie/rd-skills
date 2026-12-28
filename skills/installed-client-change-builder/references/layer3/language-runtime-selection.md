@@ -8,7 +8,7 @@ Select a language and runtime by workload fit, semantics, concurrency, memory, e
 
 ## High-Value Rules
 
-- Select one language per module; keep legacy secondary code read-only and bound multi-language splits to independent owners.
+- Select one implementation language per module by responsibility, ownership, build and delivery, keeping legacy secondary code read-only throughout migration. Approved migrations may coordinate edits across existing independently owned modules with per-module checks, consumer compatibility tests and an exit plan.
 - Compare candidates against hard latency, throughput, memory, startup, platform, safety, and support constraints; justify any new runtime against the baseline.
 - Compare type, error, numeric, and serialization semantics without treating compile-time types as external input validation.
 - Compare concurrency, scheduling, cancellation, backpressure, and blocking behavior against failure and shutdown paths.
@@ -28,3 +28,4 @@ Select a language and runtime by workload fit, semantics, concurrency, memory, e
 
 - Route stack choice to `technology-stack-selection`, tradeoffs to `solution-optimality-evaluation`, packages to `package-dependency-management`, idioms to `language-idiom-enforcement`, and safety to `language-performance-safety`.
 - Return unresolved selection when feasibility, measurements, platform support, ownership, coexistence, or exit authority lacks evidence.
+- Escalate unclear boundaries or authorization to module owners. Selection grants no migration authority.
