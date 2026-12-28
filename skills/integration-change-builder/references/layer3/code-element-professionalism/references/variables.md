@@ -16,4 +16,8 @@ This guide resolves local variable hazards that can change authority, state mean
 ## Proof And Routing
 
 Exercise applicable sentinel classes, assignment branches, capture schedules, alias mutation, reset, and isolation. Type and static checks leave domain equivalence, runtime alias ownership, and unexercised schedules outside their proof.
-Route signature or placement to `implementation-structure-design`, language ownership and capture rules to `language-idiom-enforcement`, races to `concurrency-control`, and lifecycle leaks to `reliability-observability-gate`.
+Return private signature decisions to the function owner for compatibility checks against affected callers.
+Route disputed reuse or placement within one owner to `implementation-structure-design`.
+Refer public API request and response shapes to the API owner.
+Route shared or exported module surfaces to `module-boundary-design` and SDK or library contracts to `sdk-library-contract-design`.
+Route language ownership and capture rules to `language-idiom-enforcement`, races to `concurrency-control`, and lifecycle leaks to `reliability-observability-gate`.
