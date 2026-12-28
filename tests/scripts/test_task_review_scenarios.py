@@ -75,7 +75,7 @@ class TaskReviewScenarios(unittest.TestCase):
             obligations(ANALYSIS, *diagnosis, COMPLETE, index(OVERLAP), *overlap),
             obligations(ANALYSIS, *diagnosis, *overlap, COMPLETE, index(ATOMICITY), *transaction,
                         excluded=(comparison, redesign)),
-            obligations(ANALYSIS, *diagnosis, COMPLETE, index(ATOMICITY), *transaction,
+            obligations(ANALYSIS, *diagnosis, *transaction,
                         excluded=(*overlap, comparison, redesign)),
         ]
         case, trace = fixture("01")
@@ -116,7 +116,7 @@ class TaskReviewScenarios(unittest.TestCase):
         for point, retained in (
             (1, diagnosis),
             (2, (*diagnosis, *overlap, COMPLETE)),
-            (3, (*diagnosis, *transaction, COMPLETE, index(ATOMICITY))),
+            (3, (*diagnosis, *transaction)),
         ):
             current = [s for s in trace["steps"] if s["point"] == point]
             report = next(i for i, s in enumerate(current) if s["action"] == "notify")
@@ -131,9 +131,8 @@ class TaskReviewScenarios(unittest.TestCase):
                                  if s.get("path") == prefix + path])
         final = [s for s in trace["steps"] if s["point"] == 3]
         grant = next(s for s in final if s["action"] == "approve")
-        self.assertEqual([("notify", None), ("reuse", prefix + COMPLETE), ("apply", prefix + COMPLETE),
-                          ("reuse", prefix + index(ATOMICITY)), ("apply", prefix + index(ATOMICITY)),
-                          ("approve", None), ("revoke", prefix + overlap[1]), ("revoke", prefix + overlap[0])],
+        self.assertEqual([("notify", None), ("approve", None),
+                          ("revoke", prefix + overlap[1]), ("revoke", prefix + overlap[0])],
                          [(s["action"], s.get("path")) for s in final if s["action"] in ("notify", "revoke")
                           or s.get("actor") == "main"])
         self.assertEqual({prefix + p for p in (*transaction, timeline, *overlap)}, set(grant["paths"]))
@@ -153,8 +152,8 @@ class TaskReviewScenarios(unittest.TestCase):
         for path in (timeline, impact, transaction[1]):
             unread = [s for s in trace["steps"] if not (s["action"] == "read" and s["path"] == prefix + path)]
             self.assertIn(prefix + path, check_trace(ROOT, case, dict(trace, steps=unread), scope)[0])
-        for point, path in ((0, SHARD), (0, timeline), (1, index(OVERLAP)), (2, COMPLETE),
-                            (3, COMPLETE), (3, index(ATOMICITY)), (3, transaction[1])):
+        for point, path in ((0, SHARD), (0, timeline), (1, COMPLETE), (1, index(OVERLAP)),
+                            (2, COMPLETE), (2, index(ATOMICITY)), (3, transaction[1])):
             with self.subTest(point=point, path=path):
                 missing = [s for s in trace["steps"]
                            if s["point"] != point or s.get("path") != prefix + path]
@@ -170,14 +169,22 @@ class TaskReviewScenarios(unittest.TestCase):
         lookups = (COMPLETE, index(ATOMICITY), index("failure-diagnosis"))
         broader = scope[:3] + [obligations(ANALYSIS, *diagnosis, *overlap, *transaction, *lookups,
                                           excluded=(comparison, redesign))]
-        checklist_index = prefix + index("failure-diagnosis")
+        queries = []
+        for path, evidence in zip(lookups, ("Check which owner handles rollback.",
+                                            "Check which proof page covers partial rollback.",
+                                            "Check which checklist covers the two timelines."), strict=True):
+            lookup = [dict(point=3, action="reuse", actor="main", path=prefix + path, from_package=True),
+                      dict(point=3, action="apply", actor="main", path=prefix + path, evidence=evidence)]
+            redundant = trace["steps"].copy()
+            at = redundant.index(grant)
+            redundant[at:at] = lookup
+            self.assertEqual([f"trace: outside Main lookup scope: {prefix}{path}"],
+                             check_trace(ROOT, case, dict(trace, steps=redundant), scope))
+            queries.extend(lookup)
         steps = trace["steps"].copy()
         at = steps.index(grant)
         steps[at:at + 3] = [
-            dict(point=3, action="reuse", actor="main", path=checklist_index, from_package=True),
-            dict(point=3, action="apply", actor="main", path=checklist_index,
-                 evidence="Check which checklist covers the two timelines."),
-            retained_grant,
+            *queries, retained_grant,
             dict(point=3, action="reuse", path=prefix + overlap[0], from_package=True),
             dict(point=3, action="apply", path=prefix + overlap[0], evidence="Check B's rejection against the version rule."),
             dict(point=3, action="reuse", path=prefix + overlap[1], from_package=True),

@@ -164,8 +164,9 @@ and a partial rollback. Both serial records use the same handler under an
 existing all-or-nothing guarantee. Each successful write commits separately.
 Both commit in the first record. In the replay the second write fails and
 only its transaction rolls back. The cause of that failure remains open.
-Main rechecks the selector and transaction index before approving this
-comparison and withdrawing the concurrency evidence page and owner body.
+Main resolves the transaction scope at the pre-commit observation. The same
+assignment covers the serial comparison, so Main confirms it and withdraws
+the concurrency evidence page and owner body.
 
 The compact `diagnosis-concurrency-tx-midtask-notify` records a source read
 and combines all three observations in one `notify`. Its `entry-known`
