@@ -20,6 +20,7 @@ from validation_utils import (
     CORE_CONTRACTS,
     DOMAIN_MODIFIER_ONLY_ROUTING_MODE,
     ValidationProblem,
+    _REVIEW_EXCLUSION_PHRASE_RE,
     domain_modifier_routing_authority,
     domain_routing_mode_map,
     foundation_runtime_matcher_authority,
@@ -4830,26 +4831,31 @@ def _project_guidance_role(text: str) -> str | None:
     return "task-agent" if requested else "review-agent"
 
 
+_ASSESSMENT_VERB = r"(?:analy[sz]e|assess|audit|inspect|review)"
+_ASSESSMENT_LIMIT = r"(?:only|solely|exclusively|just)"
+_DOCUMENTATION_OBJECT = r"(?:documentation|docs|guide)"
+_COPY_OR_DOCUMENTATION = rf"(?:copy|{_DOCUMENTATION_OBJECT}|help text|label(?!\s+leakage\b)|wording)"
+
+
 def _documentation_only(text: str) -> bool:
     """Recognize a copy or documentation action with no behavior change."""
 
     documentation_change = re.search(
         r"\b(?:edit|implement|migrate|reword|revise|update)\b.{0,120}\b"
-        r"(?:copy|documentation|docs|guide|help text|label(?!\s+leakage\b)|wording)\b",
+        rf"{_COPY_OR_DOCUMENTATION}\b",
         text,
     )
     documentation_inspection = re.search(
-        r"\b(?:(?:only|solely|exclusively|just)\s+"
-        r"(?:analyze|inspect|review)\b.{0,120}\b"
-        r"(?:documentation|docs|guide)\b|"
-        r"(?:analyze|inspect|review)\b.{0,120}\b"
-        r"(?:(?:documentation|docs|guide)\b.{0,80}\b"
-        r"(?:nam(?:e|es|ing)|only)\b|"
-        r"only\b.{0,80}\b(?:documentation|docs|guide)\b))",
+        rf"\b(?:{_ASSESSMENT_LIMIT}\s+{_ASSESSMENT_VERB}\b.{{0,120}}\b"
+        rf"{_DOCUMENTATION_OBJECT}\b|"
+        rf"{_ASSESSMENT_VERB}\b.{{0,120}}\b"
+        rf"(?:{_DOCUMENTATION_OBJECT}\b.{{0,80}}\b"
+        rf"(?:nam(?:e|es|ing)|{_ASSESSMENT_LIMIT})\b|"
+        rf"{_ASSESSMENT_LIMIT}\b.{{0,80}}\b{_DOCUMENTATION_OBJECT}\b))",
         text,
     )
     material_analysis = re.search(
-        r"\b(?:analyze|inspect|review)\b.{0,160}\b"
+        rf"\b{_ASSESSMENT_VERB}\b.{{0,160}}\b"
         r"(?:lifecycle|rendering|platform behaviou?r|constraints?)\b",
         text,
     )
@@ -5074,23 +5080,74 @@ def _domain_clause_suppressed(
     return anti_hit or _explicit_non_domain_change(candidate_clause)
 
 
-def _domain_subject_hit(clause: str, spec: dict[str, Any]) -> bool:
-    """Match Domain-owned nouns in an explicit adjacent unchanged clause."""
+def _domain_subject_signals(spec: dict[str, Any]) -> set[str]:
+    """Collect Domain-owned nouns for adjacent unchanged clauses."""
 
-    for contract in spec.get("families", {}).values():
-        signals = (
+    return {
+        signal
+        for contract in spec.get("families", {}).values()
+        for signal in (
             *contract.get("trigger_atoms", ()),
             *contract.get("domain_signals", ()),
             *contract.get("qualified_domain_signals", {}).keys(),
         )
-        if any(_contains_signal(clause, signal) for signal in signals):
-            return True
-    return False
+    }
+
+
+def _domain_code_only_unchanged(clause: str, subjects: set[str]) -> bool:
+    """Require a single code artifact, excluding behavior and compound subjects."""
+
+    artifact = re.fullmatch(
+        r"(?:the )?(?:deployed )?(?P<subject>.+?)(?P<code> (?:source )?code)? "
+        r"(?:is|remains) (?:unchanged|the[- ]same)",
+        clause,
+    )
+    if not artifact or artifact["subject"] not in subjects:
+        return False
+    # A smart contract is itself executable code.
+    return artifact["code"] is not None or artifact["subject"] in {
+        "smart contract", "smart-contract",
+    }
+
+
+def _domain_read_only_assessment(clause: str, contract: dict[str, Any]) -> bool:
+    """Keep only explicit assessments without a local implementation request."""
+
+    review = _review_request_intent(clause)["requested"]
+    if not review and not re.match(
+        rf"^(?:please )?(?:{_ASSESSMENT_LIMIT} )?{_ASSESSMENT_VERB}\b", clause
+    ):
+        return False
+    # An exclusion belongs to a review target. In a task, "ignore replay"
+    # can instead describe the behavior being implemented.
+    if review and _REVIEW_EXCLUSION_PHRASE_RE.search(clause):
+        clause = _strip_negated_domain_fragments(
+            _REVIEW_EXCLUSION_PHRASE_RE.sub(" ", clause)
+        )
+        if not _contract_domain_hit(clause, contract) or not any(
+            _contains_signal(clause, signal) for signal in contract["boundary_signals"]
+        ):
+            return False
+    if re.search(rf"\b(?:{_COPY_OR_DOCUMENTATION}|keywords?)\b", clause):
+        return False
+    # Preserve negation and coordination when mapping edits to the task grammar.
+    intent = _task_action_intent(
+        re.sub(r"\b(?:modify|edit|delete|remove)\b", "change", clause)
+    )
+    return not (
+        intent["implementation"]
+        or intent["implementation_ambiguous"]
+        or intent["preparation"]
+        or _scope_is_unchanged(clause)
+    )
 
 
 def _domain_adjacent_clause_suppressed(
     clause: str,
     spec: dict[str, Any],
+    *,
+    candidate: str,
+    contract: dict[str, Any] | None,
 ) -> bool:
     """Accept only Domain-specific anti evidence from an adjacent clause."""
 
@@ -5105,9 +5162,15 @@ def _domain_adjacent_clause_suppressed(
         for atom in spec.get("anti_atoms", ())
     ):
         return True
-    return (
-        _explicit_absence_or_unchanged(adjacent_evidence)
-        and _domain_subject_hit(adjacent_evidence, spec)
+    if not _explicit_absence_or_unchanged(adjacent_evidence):
+        return False
+    subjects = _domain_subject_signals(spec)
+    if not any(_contains_signal(adjacent_evidence, signal) for signal in subjects):
+        return False
+    return not (
+        contract is not None
+        and _domain_code_only_unchanged(adjacent_evidence, subjects)
+        and _domain_read_only_assessment(candidate, contract)
     )
 
 
@@ -5116,6 +5179,8 @@ def _domain_candidate_suppressed(
     index: int,
     domain: str,
     spec: dict[str, Any],
+    *,
+    contract: dict[str, Any] | None = None,
 ) -> bool:
     """Apply local and immediately adjacent anti evidence to one candidate."""
 
@@ -5127,7 +5192,9 @@ def _domain_candidate_suppressed(
         if 0 <= position < len(clauses)
     )
     return any(
-        _domain_adjacent_clause_suppressed(clauses[position], spec)
+        _domain_adjacent_clause_suppressed(
+            clauses[position], spec, candidate=clauses[index], contract=contract
+        )
         for position in adjacent
     )
 
@@ -5288,6 +5355,7 @@ def _eligible_domain_family_rows(
                         index,
                         domain,
                         spec,
+                        contract=contract,
                     )
                 ):
                     candidates.append((domain, family, clause))

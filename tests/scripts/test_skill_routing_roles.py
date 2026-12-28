@@ -2861,6 +2861,104 @@ class SkillRoutingRoleTests(unittest.TestCase):
             ),
         )
 
+    def test_domain_assessment_survives_adjacent_unchanged_code(self) -> None:
+        bridge = "Analyze the cross-chain bridge pause and upgrade authority"
+        web3 = "web3-product-extension"
+        cases = (
+            (bridge, "deployed code remains unchanged", web3, "contract-cross-chain"),
+            (bridge, "the smart contract remains unchanged", web3, "contract-cross-chain"),
+            (bridge, "the smart-contract code remains unchanged", web3, "contract-cross-chain"),
+            ("Only analyze the bridge upgrade authority", "the smart contract remains unchanged",
+             web3, "contract-cross-chain"),
+            ("Analyze the bridge upgrade and do not edit the smart contract",
+             "the smart contract remains unchanged", web3, "contract-cross-chain"),
+            ("Inspect blockchain wallet recovery and finality", "the smart contract remains the same",
+             web3, "chain-custody-finality"),
+            ("Analyze RAG tenant permission", "model code remains unchanged",
+             "ai-product-extension", "retrieval-data"),
+            ("Analyze payment wallet reconciliation", "ledger code remains unchanged",
+             "payment-trading-extension", "money-ledger-settlement"),
+            ("Analyze device protocol timing", "firmware code remains unchanged",
+             "iot-embedded-extension", "device-physical-runtime"),
+            ("Review a native Rust ABI ownership boundary", "kernel code remains unchanged",
+             "low-level-systems-extension", "abi-ffi-memory"),
+        )
+        for assessment, constraint, domain, family in cases:
+            for prompt in (f"{assessment}; {constraint}.", f"{constraint}; {assessment}."):
+                with self.subTest(prompt=prompt):
+                    self.assertEqual([(domain, family)], domain_route_families(prompt))
+                    route = _route(prompt, task_id=self._testMethodName)
+                    self.assertEqual("engineering-change-analysis", route["primary_skill"])
+                    self.assertEqual([domain, "repository-context-map"], route["layer3_skills"])
+
+    def test_unchanged_contract_preserves_independent_diff_review(self) -> None:
+        scope = "cross-chain bridge pause and upgrade authority"
+        for request, expected in (
+            (f"Review the diff for {scope}", ["web3-product-extension", "code-review"]),
+            (f"Independently review the diff for {scope}", ["web3-product-extension", "code-review"]),
+            (f"Review the diff for {scope} excluding tests", ["web3-product-extension", "code-review"]),
+            (f"Review the diff excluding {scope}", ["code-review"]),
+        ):
+            prompt = f"{request}; the smart contract remains unchanged."
+            with self.subTest(prompt=prompt):
+                route = _route(prompt, task_id=self._testMethodName)
+                self.assertEqual("review-agent", route["profile"])
+                self.assertEqual("ai-code-review-refactor", route["primary_skill"])
+                self.assertEqual(expected, route["layer3_skills"])
+
+        self.assertEqual(
+            [("web3-product-extension", "chain-custody-finality")],
+            domain_route_families(
+                "Review the diff for blockchain finality excluding cross-chain upgrade; "
+                "the smart contract remains unchanged."
+            ),
+        )
+
+    def test_behavior_verbs_do_not_exclude_domain_objects(self) -> None:
+        for prompt in (
+            "Implement a backend rule to ignore replay of cross-chain bridge events.",
+            "Analyze whether to ignore a replay of cross-chain bridge events.",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(
+                    [("web3-product-extension", "contract-cross-chain")],
+                    domain_route_families(prompt),
+                )
+                route = _route(prompt, task_id=self._testMethodName)
+                self.assertEqual("engineering-change-analysis", route["primary_skill"])
+
+    def test_unchanged_code_does_not_override_domain_exclusions(self) -> None:
+        bridge = "Analyze the cross-chain bridge pause and upgrade authority"
+        fixed = "the smart contract remains unchanged"
+        for prompt in (
+            f"{bridge}; smart contract behavior remains unchanged.",
+            f"{bridge}; smart contract upgrade authority remains unchanged.",
+            f"{bridge}; the smart contract is absent.",
+            f"{bridge} and {fixed}.",
+            f"{bridge} without chain or custody behavior; {fixed}.",
+            f"{fixed}; {bridge}; ordinary non-Web3 application work.",
+            f"Review only the cross-chain bridge pause documentation; {fixed}.",
+            f"Assess only the cross-chain bridge pause documentation; {fixed}.",
+            f"Audit the cross-chain bridge pause documentation; {fixed}.",
+            f"Only analyse the cross-chain bridge pause documentation; {fixed}.",
+            f"Analyze just the cross-chain bridge pause documentation; {fixed}.",
+            f"Inspect only the bridge upgrade label; {fixed}.",
+            f"Analyze only the bridge upgrade copy; {fixed}.",
+            f"Review the bridge upgrade wording only; {fixed}.",
+            f"Inspect the bridge upgrade keyword only; {fixed}.",
+            f"{bridge} and modify the smart contract; {fixed}.",
+            f"{bridge} and edit the smart contract; {fixed}.",
+            f"{bridge} and delete the smart contract; {fixed}.",
+            f"Implement a smart contract upgrade; {fixed}.",
+            f"Do not analyze a smart contract upgrade; {fixed}.",
+            f"Analyze the smart contract; {fixed}.",
+            "Analyze device protocol timing; firmware behavior remains unchanged.",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual([], domain_route_families(prompt))
+                route = _route(prompt, task_id=self._testMethodName)
+                self.assertEqual(["repository-context-map"], route["layer3_skills"])
+
     def test_adjacent_monetary_anti_preserves_other_domain_evidence(self) -> None:
         controls = {
             "ai-product-extension": (
