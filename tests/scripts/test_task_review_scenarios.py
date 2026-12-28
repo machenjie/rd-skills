@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -68,13 +69,14 @@ class TaskReviewScenarios(unittest.TestCase):
                      timeline, patterns)
         overlap = mechanism(OVERLAP)
         transaction = mechanism(ATOMICITY)
+        observability = "references/layer3/observability.md"
         prefix = f"skills/{ANALYSIS}/"
         scope = [
             obligations(ANALYSIS, *diagnosis, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE,)),
             obligations(ANALYSIS, *diagnosis, COMPLETE, index(OVERLAP), *overlap),
             obligations(ANALYSIS, *diagnosis, *overlap, COMPLETE, index(ATOMICITY), *transaction,
-                        excluded=(comparison, redesign)),
+                        excluded=(comparison, redesign, observability)),
             obligations(ANALYSIS, *diagnosis, *transaction,
                         excluded=(*overlap, comparison, redesign)),
         ]
@@ -93,7 +95,15 @@ class TaskReviewScenarios(unittest.TestCase):
         for fact in case["facts"]:
             self.assertNotIn(fact, linked["steps"][0]["goal"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
+        # Reviewers can exclude this delivered owner without granting it to the worker.
+        remaining = [name for name in case["candidates"][ANALYSIS] if name != "observability"]
+        incomplete = dict(case, candidates={**case["candidates"], ANALYSIS: remaining})
+        self.assertEqual([f"trace: invalid reviewed asset or owner: {prefix}{observability}"],
+                         check_trace(ROOT, incomplete, trace, scope))
+        self.assertNotIn(prefix + observability, case["exact"])
         for step in trace["steps"]:
+            self.assertNotEqual(prefix + observability, step.get("path"))
+            self.assertNotIn(prefix + observability, step.get("paths", []))
             if "/runtime/" in step.get("path", ""):
                 self.assertEqual("main", step.get("actor"))
             if step.get("path", "").endswith("/checklist.md"):
@@ -383,6 +393,14 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
         applied = [step["path"] for step in trace["steps"] if step["action"] == "apply"]
         prefix = f"skills/{ANALYSIS}/"
+        # Bind the initial checklist to the three serial calls, before any overlap is reported.
+        task = case["task"].casefold()
+        self.assertRegex(task, r"\b(one at a time|one after another|serial(?:ly)?|sequential(?:ly)?)\b")
+        observed = [(value, result) for result, value in re.findall(r"\b(success|failure)\b[^\d.,]*\b(\d+)\b", task)]
+        self.assertEqual([("4", "success"), ("9", "failure"), ("9", "success")], observed)
+        recorded, = [s["evidence"] for s in trace["steps"]
+                     if s["point"] == 0 and s["action"] == "apply" and s["path"] == prefix + timeline]
+        self.assertEqual(observed, re.findall(r"\b(\d+)\b[^\d.,]*\b(success|failure)\b", recorded.casefold()))
         self.assertCountEqual(case["exact"], [prefix + p for p in (MODE, consumer, FAILURE, timeline, patterns, FRESHNESS)])
         for owner, page in ((ANALYSIS, consumer), ("failure-diagnosis", timeline)):
             self.assert_intake_use(case, trace, scope, owner, page)
