@@ -19,9 +19,9 @@ Justify corrections without assuming downstream ownership.
 
 ## Anti-Patterns
 
-- Reporting triggers (deployment, request, operator action) without explaining enabling conditions.
-- Inferring cause from correlation, one successful retry, familiar failures or gaps in sampled logs.
-- Treating apparent fixes as proof without testing mechanism, counterfactual and residual uncertainty.
+- Report triggers (deployment, request, operator action) without explaining enabling conditions.
+- Treat correlation, a single successful retry, one familiar failure mode, or absence from sampled logs as causal proof.
+- Treat apparent fixes as proof without testing mechanism, counterfactual and residual uncertainty.
 
 ## Stop Conditions
 
