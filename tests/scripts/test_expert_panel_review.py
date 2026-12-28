@@ -3749,16 +3749,21 @@ Route current work to `candidate-a`.
 
             validate = PANEL._validate_professional_completeness_ballot_v2
 
-            def mutate_after_vote(*args, **kwargs):
-                result = validate(*args, **kwargs)
-                packet["professional_targets"][0]["root"]["content"] += "changed"
-                return result
+            material = packet["professional_targets"][0]["root"]
+            for field, replacement in (
+                ("line_count", float(material["line_count"])),
+                ("content", material["content"] + "changed"),
+            ):
+                def mutate_after_vote(*args, **kwargs):
+                    result = validate(*args, **kwargs)
+                    material[field] = replacement
+                    return result
 
-            with mock.patch.object(
-                PANEL, "_validate_professional_completeness_ballot_v2",
-                side_effect=mutate_after_vote,
-            ), self.assertRaisesRegex(PANEL.PanelReviewError, "packet changed"):
-                aggregate()
+                with self.subTest(field=field), mock.patch.dict(material), mock.patch.object(
+                    PANEL, "_validate_professional_completeness_ballot_v2",
+                    side_effect=mutate_after_vote,
+                ), self.assertRaisesRegex(PANEL.PanelReviewError, "packet changed"):
+                    aggregate()
         decision = record["professional_decisions"][0]
         self.assertEqual([], decision["domain_critical_defects"])
         self.assertEqual(

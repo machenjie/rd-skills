@@ -8421,6 +8421,35 @@ def _aggregate_professional_completeness_ballots_v1(
     }
 
 
+def _same_professional_packet_value(submitted: Any, checked: Any) -> bool:
+    """Compare JSON values without equating integers, booleans and floats."""
+
+    if submitted is checked:
+        return True
+    if type(submitted) is not type(checked):
+        return False
+    if isinstance(checked, dict):
+        if len(submitted) != len(checked):
+            return False
+        for key, value in checked.items():
+            if key not in submitted:
+                return False
+            current = submitted[key]
+            if current is not value and not _same_professional_packet_value(current, value):
+                return False
+        return True
+    if isinstance(checked, list):
+        if len(submitted) != len(checked):
+            return False
+        for current, value in zip(submitted, checked, strict=True):
+            if current is not value and not _same_professional_packet_value(current, value):
+                return False
+        return True
+    if isinstance(checked, float):
+        return submitted.hex() == checked.hex()
+    return submitted == checked
+
+
 def _aggregate_professional_completeness_ballots_v2(
     *,
     packet: dict[str, Any],
@@ -8445,7 +8474,7 @@ def _aggregate_professional_completeness_ballots_v2(
         if value.get("schema_version") != PROFESSIONAL_COMPLETENESS_SCHEMA_VERSION:
             # Keep the dispatcher's mismatch and unsupported-version errors.
             validate_ballot(packet, value, packet_sha256=packet_sha256)
-        if submitted_packet != packet:
+        if not _same_professional_packet_value(submitted_packet, packet):
             raise PanelReviewError("professional completeness packet changed during aggregation")
         # Path containment depends on the live filesystem, even when the
         # packet's embedded content and complete catalog ranking are fixed.
@@ -8461,7 +8490,7 @@ def _aggregate_professional_completeness_ballots_v2(
             packet, value, packet_sha256=packet_sha256, validate_packet_contract=False
         )
         validated.append((path, checked))
-    if submitted_packet != packet:
+    if not _same_professional_packet_value(submitted_packet, packet):
         raise PanelReviewError("professional completeness packet changed during aggregation")
     validated.sort(key=lambda item: item[1]["voter"]["voter_id"])
     voter_ids = [value["voter"]["voter_id"] for _path, value in validated]
