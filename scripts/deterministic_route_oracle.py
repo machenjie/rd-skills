@@ -5180,19 +5180,20 @@ def _domain_adjacent_clause_suppressed(
 def _direct_schema_consumer(nearby: tuple[str, ...]) -> bool:
     """Require positive consumer evidence in the schema's own scope."""
 
-    scopes = [
-        scope
+    consumers = [
+        (scope, mention.end())
         for part in nearby
         for _, scope in _bounded_effect_scopes(part)
-        if _contains_signal(scope, "downstream consumer")
+        for mention in _compiled_signal_pattern("downstream consumer").finditer(scope)
     ]
-    return bool(scopes) and all(
+    return bool(consumers) and all(
         _contains_signal(scope, "schema evolution")
-        and _contains_signal(_strip_negated_domain_fragments(scope), "downstream consumer")
+        # Check the noun before trailing detail can hide a preceding negation.
+        and _strip_negated_domain_fragments(scope[:end]).endswith("downstream consumer")
         and not _REVIEW_EXCLUSION_PHRASE_RE.search(scope)
         and not _scope_is_unchanged(scope)
         and not _negates_limiter(scope, "downstream consumer")
-        for scope in scopes
+        for scope, end in consumers
     )
 
 

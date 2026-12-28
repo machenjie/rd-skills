@@ -2895,6 +2895,7 @@ class SkillRoutingRoleTests(unittest.TestCase):
             f"No downstream consumer; {change}; {excluded}.",
             f"{schema} for a partition, not a downstream consumer; {excluded}.",
             f"{schema} with no downstream consumer; {excluded} or replay.",
+            f"{schema} with no downstream consumer reading it directly; {excluded} or replay.",
             f"{schema} excluding a downstream consumer; {excluded}.",
             f"{schema} for an unaffected downstream consumer; {excluded}.",
             f"{change}; the downstream consumer boundary is absent; {excluded}.",
