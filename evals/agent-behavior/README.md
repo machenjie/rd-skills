@@ -168,14 +168,22 @@ executor's self-report separate. The coverage reviewer received both versions
 and the author's results, without the author's Skill context or permission to
 rerun tests. Preserve the following order for the independent panel.
 
-- In 07, record the initial need before making the two `seed/` files available
-  for inspection at point zero. The implementer read both before choosing a
-  Skill or role. Entry previews do not count as full reads. Keep `after/`
-  and test outcomes out of the initial judgment.
-- In 08, the entry and role established scope before any Python preview.
-  Point one supplies only what the reviewer saw before the selector. Check
-  the later source excerpts, full reads and verdict against the trace and
-  versions after locking the judgments.
+- In 07, record the initial need before releasing the two `seed/` files for
+  inspection at point zero. Withhold `after/` and test outcomes until lock.
+- In 08, start with the original request. After recording the initial need,
+  limit orientation to the package names, file lengths and first five lines
+  of each file. At point one both versions are available in full.
+
+After locking the judgments, check the reported order against the files.
+In 07, the first full entry and Task prompt guided source discovery only.
+The implementer confirmed one Primary after reading both original files and
+previewing two descriptions, then compared and reused the held role. The
+trace records both package paths. The checker has no marker for a provisional
+entry with a fully read role at the same point. Review the application
+evidence to distinguish discovery from the confirmed implementation scope.
+In 08, the reviewer read the entry and role after orientation, then all four
+source files before the selector. Entry and source previews do not count as
+full reads.
 
 In each run directory, hash the bytes
 of `notes.py` followed by `test_notes.py` under `seed/` and then under `after/`.

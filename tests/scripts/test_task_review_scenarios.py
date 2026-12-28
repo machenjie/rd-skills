@@ -245,28 +245,49 @@ class TaskReviewScenarios(unittest.TestCase):
                 elif step["action"] == "apply":
                     self.assertIn(path, held)
             self.assertTrue(any(p.endswith(f"/references/{role}.md") for p in held))
-            self.assertFalse(any("profile" in step for step in trace["steps"]))
+        self.assertFalse(any("profile" in step for step in audit["steps"]))
 
-    def test_save_selects_only_after_inspecting_the_original_writer_and_tests(self):
+    def test_save_reuses_the_verified_role_and_selects_both_layers_before_the_indexes(self):
         case, trace = fixture("07")
+        probe = "skills/backend-change-builder/"
         primary = "data-middleware-change-builder"
-        paths = ("SKILL.md", "references/task-agent.md", SELECTOR, mechanism(ATOMICITY)[0],
-                 index(primary), index(ATOMICITY), "references/recovery-patterns.md",
-                 "references/evidence-patterns.md",
-                 f"references/layer3/{ATOMICITY}/references/checklist.md", mechanism(ATOMICITY)[1])
+        prefix = f"skills/{primary}/"
+        role = "references/task-agent.md"
+        regression = "regression-testing"
+        layers = (ATOMICITY, regression)
+        paths = ("SKILL.md", role, SELECTOR, index(primary), index(ATOMICITY), index(regression),
+                 mechanism(ATOMICITY)[0], mechanism(regression)[0],
+                 "references/evidence-patterns.md", "references/recovery-patterns.md",
+                 f"references/layer3/{ATOMICITY}/references/checklist.md", mechanism(ATOMICITY)[1],
+                 f"references/layer3/{regression}/references/checklist.md", mechanism(regression)[1])
+        steps = trace["steps"]
         self.assertEqual([], case["facts"])
-        self.assertEqual(list(paths), [
-            s["path"].removeprefix(f"skills/{primary}/") for s in trace["steps"]
-            if s["action"] == "read"])
-        # Previewing the first lines of an entry never supplies a second role.
+        self.assertEqual([probe + "SKILL.md", probe + role, *(prefix + p for p in paths)],
+                         [s["path"] for s in steps if s["action"] in ("read", "reuse")])
+        self.assertEqual([(prefix + role, probe + role)], [
+            (s["path"], s.get("from_path")) for s in steps if s["action"] == "reuse"])
+        self.assertEqual([("read", prefix + SELECTOR, "task-agent")], [
+            (s["action"], s["path"], s["profile"]) for s in steps if "profile" in s])
+        actions = [(s["action"], s["path"]) for s in steps]
+        self.assertEqual([(action, probe + path) for path in ("SKILL.md", role)
+                          for action in ("select", "read", "apply")], actions[:6])
+        for layer in layers:
+            body = prefix + mechanism(layer)[0]
+            self.assertLess(actions.index(("select", body)), actions.index(("select", prefix + index(primary))))
+            self.assertLess(actions.index(("read", prefix + index(regression))), actions.index(("read", body)))
+        # A preview alone never supplies the other candidate's entry or role.
         scope = [{**obligations(primary, *paths),
-                  **obligations("backend-change-builder", excluded=("SKILL.md", "references/task-agent.md")),
-                  **obligations("data-api-contract-changer", excluded=("SKILL.md",))}]
+                  probe + "SKILL.md": "optional", probe + role: "optional",
+                  **obligations("data-api-contract-changer", excluded=("SKILL.md", role))}]
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
-        # Both owners have an evidence page. Neither page supplies the other.
-        for path in ("references/evidence-patterns.md", mechanism(ATOMICITY)[1]):
-            key = f"skills/{primary}/{path}"
-            missing = [s for s in trace["steps"] if s["path"] != key]
+        # A full read still counts when a candidate serves only discovery.
+        for path in (probe + "SKILL.md", probe + role):
+            excluded = [{**scope[0], path: "excluded"}]
+            self.assertIn("excluded", check_trace(ROOT, case, trace, excluded)[0])
+        # Every owner's evidence page has its own obligation.
+        for path in ("references/evidence-patterns.md", mechanism(ATOMICITY)[1], mechanism(regression)[1]):
+            key = prefix + path
+            missing = [s for s in steps if s["path"] != key]
             self.assertIn(key, check_trace(ROOT, case, dict(trace, steps=missing), scope)[0])
 
     def test_review_discovers_storage_before_selecting_but_resolves_every_need_before_verdict(self):
