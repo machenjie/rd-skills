@@ -63,7 +63,7 @@ After selecting the task owner, consider the named Domain through that Professio
 
 | Active mechanism | Domain modifier |
 | --- | --- |
-| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and large-table work without a distributed pipeline | bigdata-product-extension |
+| batch, stream, data lake, distributed compute, schema evolution, or high-volume pipeline with checkpoint, downstream, partition, consumer, or schema compatibility boundaries; excluding ordinary transactional persistence and single-database large-table work without a distributed pipeline, replay, or downstream consumer boundary | bigdata-product-extension |
 | device, firmware, edge, protocol, sensor, actuator, physical safety, or constrained runtime with recovery, activation, physical safety, timing, or hardware boundaries; excluding ordinary cloud work and APIs without device or firmware behavior | iot-embedded-extension |
 | kernel, driver, C, C++, Rust, memory, ABI, real-time, or systems concurrency with ownership, resource, deadline, or platform boundaries; excluding work with no systems boundary and C++ or Rust without a native ABI, OS, or resource boundary | low-level-systems-extension |
 | Android application lifecycle or platform accessibility behavior with application lifecycle, accessibility behavior, keystore, or exported component permission; excluding Web PWA backend infrastructure non-Android Kotlin-only or framework-only work without a confirmed Android target and store rollout signing authorization or release approval | android-platform-extension |
