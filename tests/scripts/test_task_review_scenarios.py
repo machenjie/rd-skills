@@ -75,8 +75,8 @@ class TaskReviewScenarios(unittest.TestCase):
             obligations(ANALYSIS, *diagnosis, COMPLETE, index(OVERLAP), *overlap),
             obligations(ANALYSIS, *diagnosis, *overlap, COMPLETE, index(ATOMICITY), *transaction,
                         excluded=(comparison, redesign)),
-            obligations(ANALYSIS, *diagnosis, overlap[0], COMPLETE, index(ATOMICITY), *transaction,
-                        excluded=(overlap[1], comparison, redesign)),
+            obligations(ANALYSIS, *diagnosis, COMPLETE, index(ATOMICITY), *transaction,
+                        excluded=(*overlap, comparison, redesign)),
         ]
         case, trace = fixture("01")
         self.assertEqual("main", case["entry"])
@@ -116,7 +116,7 @@ class TaskReviewScenarios(unittest.TestCase):
         for point, retained in (
             (1, diagnosis),
             (2, (*diagnosis, *overlap, COMPLETE)),
-            (3, (*diagnosis, overlap[0], *transaction, COMPLETE, index(ATOMICITY))),
+            (3, (*diagnosis, *transaction, COMPLETE, index(ATOMICITY))),
         ):
             current = [s for s in trace["steps"] if s["point"] == point]
             report = next(i for i, s in enumerate(current) if s["action"] == "notify")
@@ -133,20 +133,23 @@ class TaskReviewScenarios(unittest.TestCase):
         grant = next(s for s in final if s["action"] == "approve")
         self.assertEqual([("notify", None), ("reuse", prefix + COMPLETE), ("apply", prefix + COMPLETE),
                           ("reuse", prefix + index(ATOMICITY)), ("apply", prefix + index(ATOMICITY)),
-                          ("approve", None), ("revoke", prefix + overlap[1])],
+                          ("approve", None), ("revoke", prefix + overlap[1]), ("revoke", prefix + overlap[0])],
                          [(s["action"], s.get("path")) for s in final if s["action"] in ("notify", "revoke")
                           or s.get("actor") == "main"])
-        self.assertEqual({prefix + p for p in (*transaction, timeline, overlap[1])}, set(grant["paths"]))
-        retired = next(s for s in final if s["action"] == "revoke")
-        self.assertEqual(prefix + overlap[1], retired["path"])
-        self.assertIs(final[final.index(grant) + 1], retired)
-        missing = [s for s in trace["steps"] if s is not retired]
-        self.assertEqual([f"trace: excluded or redundant selection at 3: {retired['path']}"],
-                         check_trace(ROOT, case, dict(trace, steps=missing), scope))
-        retained_grant = dict(grant, paths=[p for p in grant["paths"] if p != retired["path"]],
+        self.assertEqual({prefix + p for p in (*transaction, timeline, *overlap)}, set(grant["paths"]))
+        withdrawn = {prefix + p for p in overlap}
+        for offset, path in enumerate(reversed(overlap), start=1):
+            retired = final[final.index(grant) + offset]
+            self.assertEqual(("revoke", prefix + path), (retired["action"], retired["path"]))
+            self.assertEqual(["revoke"], [s["action"] for s in final if s.get("path") == retired["path"]])
+            missing = [s for s in trace["steps"] if s is not retired]
+            self.assertEqual([f"trace: excluded or redundant selection at 3: {retired['path']}"],
+                             check_trace(ROOT, case, dict(trace, steps=missing), scope))
+            partial = dict(grant, paths=[p for p in grant["paths"] if p != retired["path"]])
+            unauthorized = [partial if s is grant else s for s in trace["steps"]]
+            self.assertIn("unapproved revoke", check_trace(ROOT, case, dict(trace, steps=unauthorized), scope)[0])
+        retained_grant = dict(grant, paths=[p for p in grant["paths"] if p not in withdrawn],
                               evidence="Confirm timeline and rollback guidance. Retain overlap proof for A and B.")
-        unauthorized = [retained_grant if s is grant else s for s in trace["steps"]]
-        self.assertIn("unapproved revoke", check_trace(ROOT, case, dict(trace, steps=unauthorized), scope)[0])
         for path in (timeline, impact, transaction[1]):
             unread = [s for s in trace["steps"] if not (s["action"] == "read" and s["path"] == prefix + path)]
             self.assertIn(prefix + path, check_trace(ROOT, case, dict(trace, steps=unread), scope)[0])
@@ -170,16 +173,18 @@ class TaskReviewScenarios(unittest.TestCase):
         checklist_index = prefix + index("failure-diagnosis")
         steps = trace["steps"].copy()
         at = steps.index(grant)
-        steps[at:at + 2] = [
+        steps[at:at + 3] = [
             dict(point=3, action="reuse", actor="main", path=checklist_index, from_package=True),
             dict(point=3, action="apply", actor="main", path=checklist_index,
                  evidence="Check which checklist covers the two timelines."),
             retained_grant,
-            dict(point=3, action="reuse", path=retired["path"], from_package=True),
-            dict(point=3, action="apply", path=retired["path"], evidence="A and B still need final-state evidence.")]
+            dict(point=3, action="reuse", path=prefix + overlap[0], from_package=True),
+            dict(point=3, action="apply", path=prefix + overlap[0], evidence="Check B's rejection against the version rule."),
+            dict(point=3, action="reuse", path=prefix + overlap[1], from_package=True),
+            dict(point=3, action="apply", path=prefix + overlap[1], evidence="A and B still need final-state evidence.")]
         self.assertIn("outside Main lookup scope", check_trace(ROOT, case, dict(trace, steps=steps), scope)[0])
         self.assertEqual([], check_trace(ROOT, case, dict(trace, steps=steps), broader))
-        for path in (*lookups, overlap[1]):
+        for path in (*lookups, *overlap):
             missing = [s for s in steps if s["point"] != 3 or s.get("path") != prefix + path]
             self.assertTrue(check_trace(ROOT, case, dict(trace, steps=missing), broader))
         partial = dict(retained_grant, paths=[p for p in retained_grant["paths"] if p != prefix + timeline])

@@ -160,11 +160,12 @@ checklist before comparing causes to outline the sequence and identify
 observations that could rule out each explanation. At each new observation
 the analyst reapplies the entry and role before reporting to Main. Main
 approves updates separately for overlapping requests, pre-commit visibility
-and a partial rollback. The later records supply the version rule, the shared
-transaction on connection c and the first commit before a separate rollback.
-Main rechecks the selector and transaction index before approving the serial
-comparison. The read-only diagnosis tests the existing contract and leaves
-the cause of the second error open.
+and a partial rollback. Both serial records use the same handler under an
+existing all-or-nothing guarantee. Each successful write commits separately.
+Both commit in the first record. In the replay the second write fails and
+only its transaction rolls back. The cause of that failure remains open.
+Main rechecks the selector and transaction index before approving this
+comparison and withdrawing the concurrency evidence page and owner body.
 
 The compact `diagnosis-concurrency-tx-midtask-notify` records a source read
 and combines all three observations in one `notify`. Its `entry-known`
