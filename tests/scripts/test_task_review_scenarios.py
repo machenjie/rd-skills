@@ -330,15 +330,20 @@ class TaskReviewScenarios(unittest.TestCase):
 
     def test_review_discovers_storage_before_selecting_but_resolves_every_need_before_verdict(self):
         case, trace = fixture("08")
+        prefix = f"skills/{QUALITY}/"
+        intake = ["SKILL.md", "references/review-agent.md"]
         regression, storage = "regression-testing", "integration-testing"
+        primary = "references/checklist.md"
         checklist = f"references/layer3/{regression}/references/checklist.md"
+        isolation = f"references/layer3/{storage}/references/checklist.md"
         helper = "references/test-structure-boundaries.md"
+        pages = [primary, helper, checklist, mechanism(regression)[1], isolation, mechanism(storage)[1]]
         scope = [
-            obligations(QUALITY, "SKILL.md", "references/review-agent.md", SELECTOR,
+            obligations(QUALITY, *intake, SELECTOR, primary,
                         index(QUALITY), index(regression), *mechanism(regression), checklist,
-                        excluded=(mechanism(storage)[0], helper)),
-            obligations(QUALITY, index(storage), *mechanism(storage), helper, checklist,
-                        f"references/layer3/{storage}/references/checklist.md"),
+                        excluded=(mechanism(storage)[0], helper, GATES)),
+            obligations(QUALITY, *intake, index(storage), *mechanism(storage), helper, checklist,
+                        isolation, excluded=(GATES,)),
         ]
         steps = trace["steps"]
         self.assertEqual(1, len(case["facts"]))
@@ -346,15 +351,14 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertIn("No reruns, edits, network, delegation or other projects", case["task"])
         self.assertIn("assert_saved_state", case["facts"][0])
         self.assertNotIn("assert_saved_state", case["task"])
-        self.assertEqual(["SKILL.md", "references/review-agent.md"], [
-            s["path"].removeprefix(f"skills/{QUALITY}/") for s in steps
-            if s["point"] == 0 and s["action"] == "apply"])
-        self.assertEqual([SELECTOR, mechanism(regression)[0], mechanism(storage)[0],
-                          index(QUALITY), index(regression), index(storage), helper,
-                          checklist, mechanism(regression)[1],
-                          f"references/layer3/{storage}/references/checklist.md", mechanism(storage)[1]], [
-            s["path"].removeprefix(f"skills/{QUALITY}/") for s in steps
-            if s["point"] == 1 and s["action"] == "read"])
+        self.assertEqual([(action, prefix + path) for path in intake for action in ("select", "read", "apply")],
+                         [(s["action"], s["path"]) for s in steps if s["point"] == 0])
+        reads = [SELECTOR, mechanism(regression)[0], mechanism(storage)[0],
+                 index(QUALITY), index(regression), index(storage), *pages]
+        # Both evidence pages inform the verdict, even after their owners' checklists.
+        for action, expected in (("read", reads), ("apply", reads + intake)):
+            self.assertEqual([prefix + p for p in expected], [
+                s["path"] for s in steps if s["point"] == 1 and s["action"] == action])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
         # Selecting the owner opens its index even before the body read.
         # Applying the index later cannot cure a premature lookup.
@@ -367,10 +371,17 @@ class TaskReviewScenarios(unittest.TestCase):
 
         self.assertEqual([], check_trace(ROOT, case, move_lookup(owner + 1), scope))
         self.assertIn("unselected owner", " ".join(check_trace(ROOT, case, move_lookup(owner), scope)))
-        # The same checklist read serves both obligations. A missing evidence
-        # page cannot be excused by the later point's narrower list.
-        omitted = [s for s in steps if not s["path"].endswith(mechanism(regression)[1])]
-        self.assertIn("missing required", check_trace(ROOT, case, dict(trace, steps=omitted), scope)[0])
+        # A checklist cannot discharge another owner's obligation or replace proof.
+        for page in pages:
+            with self.subTest(missing=page):
+                omitted = [s for s in steps if s["path"] != prefix + page]
+                self.assertEqual([f"trace: missing required application at 1: {prefix}{page}"],
+                                 check_trace(ROOT, case, dict(trace, steps=omitted), scope))
+        for path in intake:
+            with self.subTest(missing_verdict=path):
+                omitted = [s for s in steps if not (s["point"] == 1 and s["path"] == prefix + path)]
+                self.assertIn("missing entry or role application after discovery",
+                              check_trace(ROOT, case, dict(trace, steps=omitted), scope)[0])
         for step in steps:
             step.pop("discovery_only", None)
         self.assertIn("missing required application at 0", check_trace(ROOT, case, trace, scope)[0])

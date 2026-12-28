@@ -192,10 +192,14 @@ After locking the judgments, check the reported order against the files.
 In 07, the implementer previewed four entry descriptions, then read the
 data-middleware entry and Task prompt in full for the writer and its tests.
 Both original files preceded the role-filtered selector. Both Layer 3 bodies
-preceded the three indexes. In 08, the reviewer previewed three descriptions,
-then read the quality entry and Review prompt in full. All four source files
-preceded the full selector. In both traces, the first entry application
-records the previews. Only full entry and role reads earn body credit.
+preceded the three indexes. In 08, the reviewer listed package names, read
+the full quality entry, previewed lines 1–4 of the ai-code-review-refactor
+and backend-change-builder entries in that order, then read the full Review
+prompt. All four source files preceded the full selector. The reviewer
+applied the quality checklist and test structure guidance, then each
+owner's checklist and evidence patterns in regression and integration order
+before the verdict. In both traces, the first entry application records
+the previews. Only full entry and role reads earn body credit.
 
 In each run directory, hash the bytes
 of `notes.py` followed by `test_notes.py` under `seed/` and then under `after/`.
