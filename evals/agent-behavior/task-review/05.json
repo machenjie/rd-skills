@@ -15,6 +15,9 @@
       "repository-context-map",
       "repository-impact-inspection",
       "targeted-validation-selection",
+      "contract-testing",
+      "e2e-testing",
+      "integration-testing",
       "unit-testing"
     ],
     "ai-code-review-refactor": [
