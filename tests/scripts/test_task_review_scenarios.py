@@ -170,26 +170,35 @@ class TaskReviewScenarios(unittest.TestCase):
     def test_return_only_defers_main_lookups_and_worker_bodies_without_claiming_delivery(self):
         case, trace = fixture("04")
         patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
+        retained = ("references/analysis-agent.md", MODE, FRESHNESS, patterns)
+        pending = obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP))
         scope = [
-            obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", MODE, FAILURE,
-                        patterns, FRESHNESS, SELECTOR, SHARD, index(ANALYSIS),
+            obligations(ANALYSIS, "SKILL.md", *retained, FAILURE, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE,)),
-            obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP)),
+            {**obligations(ANALYSIS, *retained, excluded=(SHARD,)), **pending},
         ]
         self.assertEqual("return", case["entry"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
         applied = [step["path"] for step in trace["steps"] if step["action"] == "apply"]
         prefix = f"skills/{ANALYSIS}/"
         self.assertLess(applied.index(prefix + patterns), applied.index(prefix + FAILURE))
-        deferred = trace["steps"].pop()
+        deferred = trace["steps"][-1]
         self.assertEqual("return", deferred["action"])
-        self.assertEqual(set(scope[1]), set(deferred["paths"]))
-        self.assertEqual({0}, {step["point"] for step in trace["steps"]})
-        self.assertTrue(check_trace(ROOT, case, trace, scope))
+        self.assertEqual(set(pending), set(deferred["paths"]))
+        before_return = trace["steps"][:-1]
+        self.assertEqual([(action, prefix + path) for path in retained for action in ("reuse", "apply")],
+                         [(s["action"], s["path"]) for s in before_return if s["point"] == 1])
+        for path in retained:
+            with self.subTest(missing_application=path):
+                missing = [s for s in trace["steps"] if not (
+                    s["point"] == 1 and s["action"] == "apply" and s["path"] == prefix + path)]
+                self.assertEqual([f"trace: missing required application at 1: {prefix}{path}"],
+                                 check_trace(ROOT, case, dict(trace, steps=missing), scope))
+        self.assertTrue(check_trace(ROOT, case, dict(trace, steps=before_return), scope))
         for path in deferred["paths"]:
             partial = dict(deferred, paths=[p for p in deferred["paths"] if p != path])
             expected = "owner 'concurrency-control' was not selected" if path.endswith("/concurrency-control.md") else path
-            self.assertIn(expected, check_trace(ROOT, case, dict(trace, steps=[*trace["steps"], partial]), scope)[0])
+            self.assertIn(expected, check_trace(ROOT, case, dict(trace, steps=[*before_return, partial]), scope)[0])
 
     def test_save_and_coverage_review_share_artifacts_but_have_distinct_readers(self):
         change, task = fixture("07")
