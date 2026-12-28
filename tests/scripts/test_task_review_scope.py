@@ -42,9 +42,11 @@ class TaskReviewScopeTest(unittest.TestCase):
             shutil.copyfile(ROOT / path, self.root / path)
 
     def git(self, *args):
+        # Finish automatic maintenance before cleanup removes this temporary repository.
         return subprocess.check_output(
             ["git", "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid",
-             "-c", "commit.gpgsign=false", *args], cwd=self.root, text=True,
+             "-c", "commit.gpgsign=false", "-c", "maintenance.autoDetach=false",
+             "-c", "gc.autoDetach=false", *args], cwd=self.root, text=True,
         ).strip()
 
     def commit(self):
