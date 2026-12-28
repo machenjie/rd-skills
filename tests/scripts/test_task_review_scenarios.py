@@ -102,14 +102,20 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertIn("unapproved", check_trace(ROOT, case, trace, scope)[0])
 
     def test_direct_known_overlap_and_later_serial_rollback(self):
+        flow = "data-side-effect-flow-tracing"
+        impact = "repository-impact-inspection"
+        timeline = "references/layer3/failure-diagnosis/references/checklist.md"
         common = ("SKILL.md", "references/analysis-agent.md", index(ANALYSIS),
                   MODE, FAILURE, index("failure-diagnosis"), FRESHNESS,
                   "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md")
         for case_id, scope in (
             ("02", [obligations(ANALYSIS, *common, COMPLETE, index(OVERLAP), *mechanism(OVERLAP),
-                                "references/evidence-patterns.md",
-                                "references/layer3/failure-diagnosis/references/checklist.md",
-                                excluded=(SELECTOR, SHARD, *mechanism(ATOMICITY)))]),
+                                "references/evidence-patterns.md", timeline, index(flow), *mechanism(flow),
+                                excluded=(SELECTOR, SHARD, *mechanism(ATOMICITY),
+                                          f"references/layer3/{flow}/references/checklist.md",
+                                          f"references/layer3/{flow}/references/benchmarks-and-patterns.md",
+                                          f"references/layer3/{impact}.md", index(impact),
+                                          f"references/layer3/{impact}/references/repository-impact-checklist.md"))]),
             ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE,)),
                     obligations(ANALYSIS, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
                                 excluded=mechanism(OVERLAP))]),
@@ -119,10 +125,27 @@ class TaskReviewScenarios(unittest.TestCase):
                 self.assertEqual("direct", case["entry"])
                 self.assertEqual([], check_trace(ROOT, case, trace, scope))
                 if case_id == "02":
-                    # The concurrency proof does not settle the consumer's contract.
-                    page = f"skills/{ANALYSIS}/references/evidence-patterns.md"
-                    without_consumer = [s for s in trace["steps"] if s["path"] != page]
-                    self.assertIn(page, check_trace(ROOT, case, dict(trace, steps=without_consumer), scope)[0])
+                    prefix = f"skills/{ANALYSIS}/"
+                    for candidate in (flow, impact):
+                        with self.subTest(omitted_candidate=candidate):
+                            remaining = [name for name in case["candidates"][ANALYSIS] if name != candidate]
+                            incomplete = dict(case, candidates={ANALYSIS: remaining})
+                            self.assertIn("invalid reviewed asset or owner", check_trace(ROOT, incomplete, trace, scope)[0])
+                    flow_body, flow_proof = mechanism(flow)
+                    consumer = "references/evidence-patterns.md"
+                    applied = [s["path"].removeprefix(prefix) for s in trace["steps"] if s["action"] == "apply"]
+                    self.assertLess(applied.index(timeline), applied.index(FAILURE))
+                    self.assertLess(applied.index(flow_proof), applied.index(flow_body))
+                    self.assertLess(applied.index(flow_body), applied.index(consumer))
+                    # A concurrency check alone cannot settle mutation order or caller impact.
+                    for page in (timeline, index(flow), flow_proof, consumer):
+                        with self.subTest(missing=page):
+                            steps = [s for s in trace["steps"] if s["path"] != prefix + page]
+                            self.assertIn(prefix + page, check_trace(ROOT, case, dict(trace, steps=steps), scope)[0])
+                    # A reviewed candidate can still be out of scope for the observed work.
+                    extra = {"point": 0, "action": "select", "path": prefix + f"references/layer3/{impact}.md"}
+                    overreach = dict(trace, steps=[*trace["steps"], extra])
+                    self.assertIn("excluded", check_trace(ROOT, case, overreach, scope)[0])
                 # One open owner cannot borrow an earlier index, even with the full body.
                 owner = OVERLAP if case_id == "02" else ATOMICITY
                 trace["steps"] = [step for step in trace["steps"]

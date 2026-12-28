@@ -10,6 +10,8 @@
     "engineering-change-analysis": [
       "failure-diagnosis",
       "concurrency-control",
+      "data-side-effect-flow-tracing",
+      "repository-impact-inspection",
       "transaction-consistency",
       "failure-contract-design",
       "idempotency-retry-design",
