@@ -306,7 +306,10 @@ before the first worker step for the initial exact grant, or between
 as for worker reads. Main can reuse its own prior lookup. Worker choices
 left open still need the worker's own lookups, and exact choices still need
 their bodies. In [04](task-review/04.trace.json) the terminal `return.paths`
-lists both pending Main lookups and both unread worker bodies.
+lists six pending items. Main must check the complete selector and concurrency
+index and reassess the two held indexes for the Primary and failure diagnosis.
+The worker's concurrency body and evidence page remain unread until Main
+authorizes the update. The return records no completed lookup or new grant.
 
 Under `<review_sha256>/`, save `check-1.json` through `check-3.json` with
 `review_sha256`, matching `voter_id`, `agent_id` and `points`. Each point

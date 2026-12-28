@@ -461,10 +461,12 @@ class TaskReviewScenarios(unittest.TestCase):
         conditional = f"skills/{ANALYSIS}/references/layer3/{OVERLAP}/references/benchmarks-and-patterns.md"
         retained = ("SKILL.md", "references/analysis-agent.md", MODE, FRESHNESS, patterns, timeline, FAILURE, consumer)
         pending = obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP))
+        reassess = obligations(ANALYSIS, index(ANALYSIS), index("failure-diagnosis"))
         scope = [
             obligations(ANALYSIS, *retained, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE, index(OVERLAP), *mechanism(OVERLAP))),
-            {**obligations(ANALYSIS, *retained, excluded=(SELECTOR, SHARD)), **pending, conditional: "excluded"},
+            {**obligations(ANALYSIS, *retained, excluded=(SELECTOR, SHARD)),
+             **pending, **reassess, conditional: "excluded"},
         ]
         self.assertEqual("return", case["entry"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
@@ -491,8 +493,15 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertLess(applied.index(prefix + FAILURE), applied.index(prefix + consumer))
         deferred = trace["steps"][-1]
         self.assertEqual("return", deferred["action"])
-        self.assertEqual(set(pending), set(deferred["paths"]))
+        self.assertCountEqual([*pending, *reassess], deferred["paths"])
         before_return = trace["steps"][:-1]
+        # Main holds the two original indexes. Neither has been reassessed at return.
+        for path in reassess:
+            self.assertEqual([(0, "main", "read"), (0, "main", "apply")],
+                             [(s["point"], s.get("actor"), s["action"]) for s in before_return
+                              if s.get("path") == path])
+        for term in ("Main", "reassess", "Primary", "failure-diagnosis", "pending"):
+            self.assertIn(term, deferred["evidence"])
         limits, = [s["evidence"] for s in before_return if s["point"] == 1
                    and s["action"] == "apply" and s["path"] == prefix + consumer]
         for term in ("version 7", "serial", "earlier", "final value"):
@@ -516,8 +525,9 @@ class TaskReviewScenarios(unittest.TestCase):
         # The earlier observation alone left the need for a control comparison open.
         # Asking Main about that optional page still cannot authorize or require it.
         original = dict(case, facts=[observation])
-        optional = [scope[0], {**scope[1], conditional: "optional"}]
-        inquiry = dict(deferred, evidence=(
+        optional = [scope[0], {**{p: v for p, v in scope[1].items() if p not in reassess},
+                               conditional: "optional"}]
+        inquiry = dict(deferred, paths=list(pending), evidence=(
             "Return to Main. Both threads read version 7 and only one conditional update succeeded. "
             "Main still needs to check the complete selector and concurrency index before updating the assignment. "
             "The concurrency body and evidence page remain unread. "
@@ -529,6 +539,9 @@ class TaskReviewScenarios(unittest.TestCase):
         for term in ("stale", "lost update"):
             self.assertIn(term, inquiry["evidence"].casefold())
         self.assertEqual([], check_trace(ROOT, original, dict(trace, steps=[*before_return, inquiry]), optional))
+        self.assertIn("invalid deferred scope", check_trace(ROOT, original, trace, optional)[0])
+        self.assertIn("missing required application at 1", check_trace(
+            ROOT, case, dict(trace, steps=[*before_return, inquiry]), scope)[0])
         forced_inquiry = dict(inquiry, paths=[*inquiry["paths"], conditional])
         self.assertIn("invalid deferred scope", check_trace(
             ROOT, original, dict(trace, steps=[*before_return, forced_inquiry]), optional)[0])
