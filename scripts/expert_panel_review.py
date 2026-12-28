@@ -11941,8 +11941,15 @@ def _professional_v3_packet_state_boundary() -> tuple[type, Any]:
             )
             return supplied_state
 
+        # Bind the catalog to the exact snapshot we will seal. Historical
+        # selectors carry comparison semantics that must survive validation.
+        snapshot = (
+            copy.deepcopy(packet)
+            if validation_mode == VALIDATION_MODE_HISTORICAL
+            else _professional_v3_freeze(packet)
+        )
         authoritative = _professional_v3_packet_state(
-            packet,
+            snapshot,
             validation_root=validation_root,
             artifact_path=artifact_path,
             validate_baseline=validate_baseline,
@@ -11959,21 +11966,29 @@ def _professional_v3_packet_state_boundary() -> tuple[type, Any]:
                     "schema-3 supplied packet state does not match the "
                     "authoritative packet-derived state"
                 )
-        sealed_packet = _professional_v3_freeze(packet)
+        sealed_packet = (
+            _professional_v3_freeze(snapshot)
+            if validation_mode == VALIDATION_MODE_HISTORICAL
+            else snapshot
+        )
         sealed_state = _professional_v3_freeze(authoritative)
         handle = object.__new__(_ProfessionalV3CanonicalPacketState)
         values = {
             "packet": sealed_packet,
             "state": sealed_state,
-            "packet_digest": _canonical_json_sha256(packet),
+            "packet_digest": _canonical_json_sha256(sealed_packet),
             "state_digest": _canonical_json_sha256(
-                _professional_v3_state_binding_projection(authoritative)
+                _professional_v3_state_binding_projection(sealed_state)
             ),
             "packet_identity": id(sealed_packet),
             "state_identity": id(sealed_state),
             "baseline_validated": validate_baseline,
             "seal": seal,
         }
+        # Equality catches list/tuple substitutions, the digest catches
+        # changes between numeric types that compare equal in Python.
+        if packet != snapshot or _canonical_json_sha256(packet) != values["packet_digest"]:
+            raise PanelReviewError("schema-3 packet changed during validation")
         for name, value in values.items():
             object.__setattr__(
                 handle,

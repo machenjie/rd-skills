@@ -3755,6 +3755,42 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                     packet_state=forged_state,
                 )
 
+    def test_discovery_rejects_caller_packet_changes_during_binding(self) -> None:
+        with mock.patch.multiple(
+            PANEL,
+            PROFESSIONAL_PACKAGE_COUNT=4,
+            PROFESSIONAL_CURRENT_LAYER_COUNTS={"professional": 1, "foundation": 2, "domain": 1},
+        ):
+            targets = professional_support._synthetic_schema3_professional_targets()
+            with mock.patch.object(PANEL, "_professional_package_targets", return_value=targets):
+                packet = PANEL.prepare_professional_completeness_packet_v3(
+                    review_id="schema3-issuance", created_on="2026-07-17",
+                )
+            prepare = functools.partial(
+                PANEL.prepare_professional_discovery_capsule_v3,
+                packet=packet, packet_sha256="a" * 64, voter_id="domain-one",
+                assigned_skill_ids=[targets[0]["skill_id"]], created_on="2026-07-17",
+            )
+            catalog = prepare()["discovery_projection"]["material_catalog"]
+            self.assertEqual(targets[0]["root"], catalog[0]["own_material"]["root"])
+
+            derive = PANEL._professional_v3_binding_state
+            root = packet["professional_targets"][0]["root"]
+
+            def change_caller(*args, **kwargs):
+                # The compatibility projection has already detached its targets.
+                root["content"] += "changed"
+                root["sha256"] = hashlib.sha256(root["content"].encode()).hexdigest()
+                return derive(*args, **kwargs)
+
+            with (
+                mock.patch.object(PANEL, "_professional_v3_binding_state", change_caller),
+                self.assertRaisesRegex(PANEL.PanelReviewError, "packet changed during validation"),
+            ):
+                prepare()
+            with self.assertRaisesRegex(PANEL.PanelReviewError, "review binding is stale"):
+                prepare()
+
     def test_frozen_capsule_sources_reject_instance_copy_overrides(self) -> None:
         frozen = PANEL._professional_v3_freeze({"values": ["verified"]})
         for source in (frozen, frozen["values"]):
