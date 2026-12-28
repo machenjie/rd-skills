@@ -138,6 +138,79 @@ class TraceTests(unittest.TestCase):
             with self.subTest(reason=reason):
                 self.assertIn(reason, check_trace(ROOT, case, dict(trace, steps=bad), decisions)[0])
 
+    def test_comparison_before_entry_preserves_initial_requirements_and_verdict_order(self):
+        index = "references/runtime/reference-records/quality-test-gate.json"
+        page = "references/checklist.md"
+        case, trace, points = exercise("quality-test-gate", "review-agent", [], [index, page])
+        case["artifact"] = dict(files=["example.py"], seed_sha256="a" * 64, after_sha256="b" * 64)
+        intake, current = points
+        entry, role = intake
+        lookup, checklist = current
+        intake[checklist] = current.pop(checklist)
+        opening, materials = trace["steps"][:6], trace["steps"][6:]
+        for step in opening:
+            if step["action"] == "apply":
+                step.update(discovery_only=True, evidence="Scope the review of the supplied example.py files.")
+        verdict = [dict(point=1, action="apply", path=path, evidence="Judge the updated assertions.")
+                   for path in (entry, role)]
+        # Either intake order must use the same required checklist before the verdict.
+        before = dict(trace, steps=opening + materials + verdict)
+        self.assertEqual([], check_trace(ROOT, case, before, points))
+        opening = [dict(s, point=1) for s in opening]
+        steps = opening + materials + verdict
+
+        def compare(events=steps, task=case, decisions=points):
+            return check_trace(ROOT, task, dict(trace, steps=events), decisions)
+
+        original = copy.deepcopy(points)
+        self.assertEqual([], compare())
+        self.assertEqual(original, points)
+        for key in (entry, role, checklist):
+            for disposition in ("excluded", "optional"):
+                conflict = [intake, {**current, key: disposition}]
+                self.assertIn("conflicting requirement", check_trace(ROOT, case, before, conflict)[0])
+                self.assertIn("conflicting requirement", compare(decisions=conflict)[0])
+        choice = checklist + "|" + checklist.replace(page, "references/test-structure-boundaries.md")
+        split = [intake, {**current, choice: "required"}]
+        self.assertIn("overlapping obligations", compare(decisions=split)[0])
+        for key in (entry, role):
+            optional = [{**intake, key: "optional"}, {**current, key: "required"}]
+            self.assertIn("only the initial entry and role", compare(decisions=optional)[0])
+        for change in (dict(entry="main"), dict(entry="return"), dict(exact=[entry]), dict(open=[lookup]),
+                       dict(handoff={"path": "direct"}), dict(artifact=None),
+                       dict(artifact={**case["artifact"], "seed_sha256": "invalid"})):
+            with self.subTest(change=change):
+                self.assertTrue(compare(task=dict(case, **change)))
+        for pos in range(len(opening)):
+            with self.subTest(omitted=pos):
+                self.assertTrue(compare(steps[:pos] + steps[pos + 1:]))
+        for pos, reason in ((2, "must open with the entry"), (5, "only the initial entry and role")):
+            partial = copy.deepcopy(steps)
+            del partial[pos]["discovery_only"]
+            self.assertIn("direct discovery", compare(partial)[0])
+            # A verdict marker cannot replace the missing scoping marker.
+            partial[-1]["discovery_only"] = True
+            self.assertIn(reason, compare(partial)[0])
+        for invalid, reason in (
+            ([], "missing required application at 0"),
+            (opening, "missing entry or role application"),
+            (steps[:-1], "missing entry or role application"),
+            ([dict(steps[0], point=0), *steps[1:]], "direct discovery"),
+            ([*steps[:2], dict(steps[2], discovery_only=1), *steps[3:]], "direct discovery"),
+            ([*steps[:2], dict(steps[2], exploratory=True), *steps[3:]], "only the initial entry and role"),
+            ([*steps[:2], steps[3], steps[2], *steps[4:]], "must open with the entry"),
+            ([*opening, *verdict, *materials], "late material"),
+            ([*opening, *materials[:3], *verdict], "missing required application at 1"),
+            ([*opening, *materials[3:], *materials[:3], *verdict], "late owner"),
+        ):
+            with self.subTest(reason=reason):
+                self.assertIn(reason, compare(invalid)[0])
+        case["candidates"]["ai-code-review-refactor"] = []
+        case["roles"].append("task-agent")
+        for other in ("skills/ai-code-review-refactor/SKILL.md", role.replace("review-agent", "task-agent")):
+            changed = [*opening, dict(action="select", path=other, point=1), *materials, *verdict]
+            self.assertIn("changed owner", compare(changed)[0])
+
     def test_deferred_obligation_must_be_delivered_and_authorized(self):
         case, trace, decisions = exercise(PRIMARY, "analysis-agent", START, [], entry="return", exact=START)
         missing = PREFIX + "references/nowhere.md"

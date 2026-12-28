@@ -381,13 +381,13 @@ class TaskReviewScenarios(unittest.TestCase):
         checklist = f"references/layer3/{regression}/references/checklist.md"
         isolation = f"references/layer3/{storage}/references/checklist.md"
         helper = "references/test-structure-boundaries.md"
-        pages = [primary, helper, checklist, mechanism(regression)[1], isolation, mechanism(storage)[1]]
+        pages = [helper, checklist, mechanism(regression)[1], isolation, mechanism(storage)[1]]
+        recurrence = (SELECTOR, index(QUALITY), index(regression), *mechanism(regression), checklist)
         scope = [
-            obligations(QUALITY, *intake, SELECTOR, primary,
-                        index(QUALITY), index(regression), *mechanism(regression), checklist,
-                        excluded=(mechanism(storage)[0], helper, GATES)),
-            obligations(QUALITY, *intake, index(storage), *mechanism(storage), helper, checklist,
-                        isolation, excluded=(GATES,)),
+            obligations(QUALITY, *intake, *recurrence,
+                        excluded=(mechanism(storage)[0], helper, primary, GATES)),
+            obligations(QUALITY, *recurrence, index(storage), *mechanism(storage), helper,
+                        isolation, excluded=(primary, GATES)),
         ]
         steps = trace["steps"]
         self.assertEqual(1, len(case["facts"]))
@@ -395,9 +395,11 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertIn("No reruns, edits, network, delegation or other projects", case["task"])
         self.assertIn("assert_saved_state", case["facts"][0])
         self.assertNotIn("assert_saved_state", case["task"])
+        self.assertEqual({1}, {s["point"] for s in steps})
         self.assertEqual([(action, prefix + path) for path in intake for action in ("select", "read", "apply")],
-                         [(s["action"], s["path"]) for s in steps if s["point"] == 0])
-        reads = [SELECTOR, mechanism(regression)[0], mechanism(storage)[0],
+                         [(s["action"], s["path"]) for s in steps[:6]])
+        self.assertEqual([2, 5], [i for i, s in enumerate(steps) if s.get("discovery_only")])
+        reads = [*intake, SELECTOR, mechanism(regression)[0], mechanism(storage)[0],
                  index(QUALITY), index(regression), index(storage), *pages]
         # Both evidence pages inform the verdict, even after their owners' checklists.
         for action, expected in (("read", reads), ("apply", reads + intake)):
@@ -423,9 +425,14 @@ class TaskReviewScenarios(unittest.TestCase):
                                  check_trace(ROOT, case, dict(trace, steps=omitted), scope))
         for path in intake:
             with self.subTest(missing_verdict=path):
-                omitted = [s for s in steps if not (s["point"] == 1 and s["path"] == prefix + path)]
+                omitted = [s for s in steps if not (s["action"] == "apply" and s["path"] == prefix + path
+                                                     and not s.get("discovery_only"))]
                 self.assertIn("missing entry or role application after discovery",
                               check_trace(ROOT, case, dict(trace, steps=omitted), scope)[0])
+        # A broader acceptance review would still have to use the Primary checklist.
+        broader = [{**point, prefix + primary: "required"} for point in scope]
+        self.assertEqual([f"trace: missing required application at 1: {prefix}{primary}"],
+                         check_trace(ROOT, case, trace, broader))
         for step in steps:
             step.pop("discovery_only", None)
         self.assertIn("missing required application at 0", check_trace(ROOT, case, trace, scope)[0])

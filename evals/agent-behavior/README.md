@@ -119,14 +119,22 @@ matching groups only, set `read.profile` to the current role, hash the full
 input and state the scope in the application evidence. Other roles cannot
 use that partial view. Skill and Reference bodies still require full reads.
 
-For bounded source comparison under direct entry, mark both initial entry
-and role applications with `discovery_only: true` only if they establish
-scope before any dependent judgment. Name the inspected files in the evidence.
-Reviewers must verify the case's ordered `artifact.files`, both version hashes
-and the reported sequence. The marker alone proves no source read. This
-requires an unassigned choice with only that pair at intake. At the very next
-point, apply every outstanding requirement and new requirement under the
-same Primary and role before applying the pair to a conclusion. An unchanged
+For a direct, unassigned comparison of two bound source versions, mark
+both opening entry and role applications with `discovery_only: true` only
+when they scope the assessment before any dependent judgment. The marker
+describes those Skill uses. Source observations can also support the verdict.
+Name the inspected files in the evidence. Reviewers must verify the ordered
+`artifact.files`, both version hashes and the reported sequence. The marker
+alone proves no source read.
+
+Keep Skill reads at the point where they occurred. If the reviewer scoped
+the work before inspecting the files, record only that pair at point zero.
+If the files came first, leave point zero empty and begin point one with
+`select`, `read`, and marked `apply` for the required entry, then the same
+three actions for its required role. In either order, every point-zero
+requirement carries forward, including the entry and role.
+At point one, apply all outstanding and new materials under the same Primary
+and role before applying the pair again to a conclusion. An unchanged
 obligation can use one application. A conflicting decision or a split choice
 blocks comparison. Unmarked traces continue to require point-local use.
 
@@ -192,14 +200,22 @@ After locking the judgments, check the reported order against the files.
 In 07, the implementer previewed four entry descriptions, then read the
 data-middleware entry and Task prompt in full for the writer and its tests.
 Both original files preceded the role-filtered selector. Both Layer 3 bodies
-preceded the three indexes. In 08, the reviewer listed package names, read
-the full quality entry, previewed lines 1–4 of the ai-code-review-refactor
-and backend-change-builder entries in that order, then read the full Review
-prompt. All four source files preceded the full selector. The reviewer
-applied the quality checklist and test structure guidance, then each
-owner's checklist and evidence patterns in regression and integration order
-before the verdict. In both traces, the first entry application records
-the previews. Only full entry and role reads earn body credit.
+preceded the three indexes.
+
+In 08, the reviewer listed package names and read `seed/notes.py`,
+`after/notes.py`, `seed/test_notes.py` and `after/test_notes.py` in order.
+The reviewer used these observations to select the owner and later as
+evidence. The reviewer recalls previewing lines 1–4 of quality-test-gate,
+backend-change-builder and ai-code-review-refactor in that order. All 13
+full Skill reads occurred at point one. The quality entry and Review prompt
+preceded the full selector, where only the Review profile guided selection.
+The regression and integration bodies preceded the three owner indexes.
+The reviewer applied test structure guidance, then each owner's checklist
+and evidence patterns in regression and integration order before the verdict.
+The author supplied aggregate results. The reviewer inferred individual
+old failures from source without rerunning tests or inspecting logs.
+In both traces, the first entry application records the previews. Only full
+entry and role reads earn body credit.
 
 In each run directory, hash the bytes
 of `notes.py` followed by `test_notes.py` under `seed/` and then under `after/`.

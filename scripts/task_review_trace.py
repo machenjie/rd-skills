@@ -268,9 +268,10 @@ def _after_source_discovery(case, groups, issues):
     marked = [s for group in groups for s in group if "discovery_only" in s]
     if not marked:
         return {}
+    scope_point = 0 if groups[0] else 1
     if (case["entry"] != "direct" or case.get("handoff") or case.get("exact") or case.get("open")
             or len(groups) < 2 or len(marked) != 2
-            or any(s["point"] or s["discovery_only"] is not True for s in marked)):
+            or any(s["point"] != scope_point or s["discovery_only"] is not True for s in marked)):
         raise ValueError("invalid direct discovery boundary")
     # The panel checks these bindings against the actual versions. The trace
     # checker has no access to the executor's source reads or verdict timing.
@@ -286,15 +287,26 @@ def _after_source_discovery(case, groups, issues):
     for field in ("seed_sha256", "after_sha256"):
         _lowercase_sha256(artifact[field], label=field)
 
+    initial, assessment = groups[:2]
+    primary, entry = _asset(case, marked[0]["path"])
+    if scope_point == 1:
+        # Source observations can precede owner selection. Keep both actual
+        # reads at point one and separate scoping from the later verdict.
+        owner, role = _asset(case, marked[1]["path"])
+        opening = [(action, s["path"]) for s in marked for action in ("select", "read", "apply")]
+        initial, assessment = assessment[:len(opening)], assessment[len(opening):]
+        if (entry["subtype"] != "entry" or owner != primary or not role["role"]
+                or [(s["action"], s.get("path")) for s in initial] != opening):
+            raise ValueError("source comparison must open with the entry and its role")
+
     # Normal selection checks still require a valid, read and applied pair.
     intake = {s["path"] for s in marked}
     if (len(intake) != 2 or any(issues.get(p) != "required" for p in intake)
-            or any(s["action"] not in ("select", "read", "apply") or s["path"] not in intake
-                   or (s["action"] == "apply" and "discovery_only" not in s) for s in groups[0])):
+            or any("exploratory" in s or s["action"] not in ("select", "read", "apply") or s["path"] not in intake
+                   or (s["action"] == "apply" and "discovery_only" not in s) for s in initial)):
         raise ValueError("discovery requires only the initial entry and role")
-    primary = _asset(case, marked[0]["path"])[0]
     used = set()
-    for step in groups[1]:
+    for step in assessment:
         if "exploratory" in step or step["action"] not in ("select", "read", "apply", "reuse"):
             raise ValueError("invalid continuation after discovery")
         path = step["path"]
@@ -306,7 +318,8 @@ def _after_source_discovery(case, groups, issues):
             raise ValueError("changed owner, role or late material after discovery")
     if used != intake:
         raise ValueError("missing entry or role application after discovery")
-    return {k: v for k, v in issues.items() if v == "required" and k not in intake}
+    # A later decision cannot downgrade even the pair used to scope the work.
+    return {k: v for k, v in issues.items() if v == "required"}
 
 
 def _read_body(root, trace, step, asset, roles):
@@ -444,7 +457,12 @@ def _compare(root, case, trace, decisions):
         if not point:
             deferred = _after_source_discovery(case, groups, issues)
             if deferred:
-                issues = {k: v for k, v in issues.items() if k not in deferred}
+                if not steps:
+                    # No Skill selection yet. Every requirement, including
+                    # the entry and role, is checked at the next point.
+                    continue
+                initial = {s["path"] for s in steps}
+                issues = {k: v for k, v in issues.items() if k not in deferred or k in initial}
         required = {p for p, value in issues.items() if value == "required"}
         main_required = {p for p, value in changes.items() if entry != "direct" and value == "required"
                          and p not in case.get("open", []) and _asset(case, p)[1]["kind"] == "selector_or_index"}
