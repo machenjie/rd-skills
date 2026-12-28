@@ -39804,9 +39804,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "84b5b786f233bc1470f6da54782c8587dd7993ec29c266a685369325851fb82f",
+        "content_fingerprint": "7f88f9a00951bf5c30106004199f650c296746324e5e1beeb4e5c45488f5c1ff",
         "document_context": {
-          "line_count": 19,
+          "line_count": 23,
           "line_offset": 0,
           "lines": [
             {
@@ -39883,11 +39883,27 @@
             },
             {
               "line": 19,
-              "text": "Route signature or placement to `implementation-structure-design`, language ownership and capture rules to `language-idiom-enforcement`, races to `concurrency-control`, and lifecycle leaks to `reliability-observability-gate`."
+              "text": "Return private signature decisions to the function owner for compatibility checks against affected callers."
+            },
+            {
+              "line": 20,
+              "text": "Route disputed reuse or placement within one owner to `implementation-structure-design`."
+            },
+            {
+              "line": 21,
+              "text": "Refer public API request and response shapes to the API owner."
+            },
+            {
+              "line": 22,
+              "text": "Route shared or exported module surfaces to `module-boundary-design` and SDK or library contracts to `sdk-library-contract-design`."
+            },
+            {
+              "line": 23,
+              "text": "Route language ownership and capture rules to `language-idiom-enforcement`, races to `concurrency-control`, and lifecycle leaks to `reliability-observability-gate`."
             }
           ],
-          "sha256": "84b5b786f233bc1470f6da54782c8587dd7993ec29c266a685369325851fb82f",
-          "text": "# Variable State And Lifetime\n\nThis guide resolves local variable hazards that can change authority, state meaning, resource ownership, transaction behavior, or isolation.\n\n## Variable Contract\n\n| Variable hazard | Decision to expose | Accident signature |\n| --- | --- | --- |\n| First valid value | Place the first assignment where the value becomes valid; an earlier declaration identifies the language or API constraint and the reachable assignment paths | Error, loop, retry, cancel, logging, cleanup, or response reads an unset placeholder |\n| State or sentinel | Distinguish absent, empty, false, zero, unknown, denied, expired, partial, error, and not-loaded when their behavior differs | A convenient default silently represents several domain states |\n| Scope or shadowing | Keep a readable lifetime and reader set; retained shadowing stays visibly separate from material error, tenant, permission, transaction, resource, context, or cursor values | A later commit, close, return, or log observes the wrong binding |\n| Mutation or concept identity | Give mutable state one owner and one semantic concept through time | An identifier becomes an object, response, or error, or several callbacks mutate it without ownership |\n| Capture, alias, or lifetime | Identify capture time and mode, alias mutability, and whether a handle or value outlives the local scope | Late loop capture, stale request context, race, use-after-close, or caller mutation leaks through an alias |\n| Global or module state | Identify construction, synchronization, reset, shutdown, reload/retry behavior, and test/request/user/tenant isolation | Mutable defaults, caches, registries, secrets, or context leak across identities or runs |\n\n## Proof And Routing\n\nExercise applicable sentinel classes, assignment branches, capture schedules, alias mutation, reset, and isolation. Type and static checks leave domain equivalence, runtime alias ownership, and unexercised schedules outside their proof.\nRoute signature or placement to `implementation-structure-design`, language ownership and capture rules to `language-idiom-enforcement`, races to `concurrency-control`, and lifecycle leaks to `reliability-observability-gate`.\n"
+          "sha256": "7f88f9a00951bf5c30106004199f650c296746324e5e1beeb4e5c45488f5c1ff",
+          "text": "# Variable State And Lifetime\n\nThis guide resolves local variable hazards that can change authority, state meaning, resource ownership, transaction behavior, or isolation.\n\n## Variable Contract\n\n| Variable hazard | Decision to expose | Accident signature |\n| --- | --- | --- |\n| First valid value | Place the first assignment where the value becomes valid; an earlier declaration identifies the language or API constraint and the reachable assignment paths | Error, loop, retry, cancel, logging, cleanup, or response reads an unset placeholder |\n| State or sentinel | Distinguish absent, empty, false, zero, unknown, denied, expired, partial, error, and not-loaded when their behavior differs | A convenient default silently represents several domain states |\n| Scope or shadowing | Keep a readable lifetime and reader set; retained shadowing stays visibly separate from material error, tenant, permission, transaction, resource, context, or cursor values | A later commit, close, return, or log observes the wrong binding |\n| Mutation or concept identity | Give mutable state one owner and one semantic concept through time | An identifier becomes an object, response, or error, or several callbacks mutate it without ownership |\n| Capture, alias, or lifetime | Identify capture time and mode, alias mutability, and whether a handle or value outlives the local scope | Late loop capture, stale request context, race, use-after-close, or caller mutation leaks through an alias |\n| Global or module state | Identify construction, synchronization, reset, shutdown, reload/retry behavior, and test/request/user/tenant isolation | Mutable defaults, caches, registries, secrets, or context leak across identities or runs |\n\n## Proof And Routing\n\nExercise applicable sentinel classes, assignment branches, capture schedules, alias mutation, reset, and isolation. Type and static checks leave domain equivalence, runtime alias ownership, and unexercised schedules outside their proof.\nReturn private signature decisions to the function owner for compatibility checks against affected callers.\nRoute disputed reuse or placement within one owner to `implementation-structure-design`.\nRefer public API request and response shapes to the API owner.\nRoute shared or exported module surfaces to `module-boundary-design` and SDK or library contracts to `sdk-library-contract-design`.\nRoute language ownership and capture rules to `language-idiom-enforcement`, races to `concurrency-control`, and lifecycle leaks to `reliability-observability-gate`.\n"
         },
         "document_id": "src/foundation/capabilities/code-element-professionalism/references/variables.md#reference",
         "document_part": "reference",
@@ -156763,7 +156779,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "cb52ca6fd33a0b312a47ca5025c2398b49afcb17b5e91948644494b6f6c1ba09"
+      "value": "f4306cd3bab44d4a8eecb2f2a4d0cf0fff9bee758f875476c2f2dad385746fe7"
     },
     "summary": {
       "advisory_documents": 209,
@@ -156993,8 +157009,8 @@
         "targeted": {
           "existing_indexed": 218,
           "indexed": 218,
-          "indexed_lines": 6889,
-          "indexed_tokens": 97792,
+          "indexed_lines": 6893,
+          "indexed_tokens": 97849,
           "structural_advisory_references": 0
         },
         "template": {
@@ -157031,8 +157047,8 @@
         "foundation": {
           "existing_indexed": 411,
           "indexed": 411,
-          "indexed_lines": 11649,
-          "indexed_tokens": 216784,
+          "indexed_lines": 11653,
+          "indexed_tokens": 216841,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -157078,7 +157094,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "6bed8c0532dec3a58ce5bbf6b33dc62c66f65c30dfa95bb1366aaf1700bf8f93"
+        "value": "65b9f284c0f1dac132490f8db6d69b7e964404dbbcf3c1102441809434443ca3"
       },
       "source_precedence": [
         "local",
@@ -181694,12 +181710,12 @@
         "invalid_decision_section_headings": [],
         "kind": "targeted",
         "layer": "foundation",
-        "line_count": 19,
+        "line_count": 23,
         "max_decision_section_item_count": 0,
         "owner": "code-element-professionalism",
         "path": "src/foundation/capabilities/code-element-professionalism/references/variables.md",
         "reference_type": null,
-        "token_count": 425
+        "token_count": 482
       },
       {
         "advisory_kind": "decision-checklist",
@@ -303750,9 +303766,9 @@
       "effective_required_output": 663,
       "exactly_one_h1": 663,
       "existing_indexed_references": 663,
-      "indexed_lines": 18095,
+      "indexed_lines": 18099,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 308670,
+      "indexed_tokens": 308727,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
