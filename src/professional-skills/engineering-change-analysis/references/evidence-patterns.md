@@ -1,14 +1,16 @@
 # Change Impact Evidence Patterns
 
-Use this reference when impact closure depends on changed-surface-to-validation mapping, same-pattern scan proof, consumer evidence, rollback limits, graph/report freshness, or proof limits. Keep `SKILL.md` for selection and output rules; load this file only for concrete evidence closure.
+Use only for evidence closure under `SKILL.md` selection and output rules.
 
 ## Evidence Map
 
-- **Local fix scope:** record pattern signature, searched paths, command output or report, related occurrences, and local-only or broad-fix decision.
-- **Contract or consumer impact:** record old/new shape, named consumers, compatibility class, generated-client or fixture effect, migration/deprecation note, and unverified consumer risk.
-- **Data or stateful impact:** record mutated state, migration/backfill path, rollback or forward-fix evidence, old/new version skew, and release gate owner.
-- **Security or permission impact:** record auth boundary, allowed and denied paths, audit/log expectation, sensitive data classification, and security gate handoff.
-- **Docs/tests/release impact:** record affected tests, fixtures, docs, runbooks, changelog, CI/release artifacts, validator command, and stale evidence status.
+Record by impact.
+
+- Local fix — pattern signature, paths searched, command output or report, matches, local or broad fix decision.
+- Contract/consumer — old/new shapes, named consumers, compatibility class, generated client/fixture effects, migration/deprecation, unverified consumer risks.
+- Data/state — mutations, migration/backfill path, version skew, rollback or forward fix evidence, release gate owner.
+- Security/permissions — auth boundary, allowed/denied paths, audit/log expectations, sensitive data classification, security gate handoff.
+- Docs/tests/release — affected tests, fixtures, docs, runbooks, changelog, CI/release artifacts, validator command, stale evidence status.
 
 ## Validation Map
 
@@ -28,7 +30,4 @@ changed_surface_to_validation_map:
 
 ## Closure Checks
 
-- Do not classify a surface as not impacted without named evidence or rationale.
-- Treat dependency graphs, generated reports, and prior summaries as selectors until current source and validators confirm them.
-- Separate static scan evidence from runtime traffic, production data, unknown consumer, and live rollback evidence.
-- Re-run or downgrade validation when source, fixtures, docs, generated artifacts, or reports change after the scan.
+Justify no impact with named evidence or rationale. Treat dependency graphs, reports and summaries as leads until current source and validators confirm them. Static scans cannot prove runtime traffic, production data, unknown consumer behavior or live rollback. Revalidate or downgrade after source, fixture, docs, generated artifact or report changes.
