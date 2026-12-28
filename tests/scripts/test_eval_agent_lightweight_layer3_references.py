@@ -3113,27 +3113,31 @@ class Layer3ReferenceTests(unittest.TestCase):
         ):
             with self.subTest(owner_skip=skip_lbl):
                 c_sk = _strip_hints(mn)
-                for st in c_sk['steps']:
-                    if st.get('action') == 'notify':
-                        st['layer3_references_by_owner'].update({'concurrency-control': None, 'transaction-consistency': None})
-                        st['supplied_bodies'] = {path: body for path, body in st['supplied_bodies'].items()
-                                                 if '/failure-diagnosis/' in path}
-                        st.pop('add_layer3_references', None)
-                c_sk['steps'] = [
-                    s for s in c_sk['steps']
-                    if s.get('path') not in {
-                        'references/layer3/concurrency-control/references/evidence-patterns.md',
-                        'references/layer3/transaction-consistency/references/evidence-patterns.md',
-                    }
-                ]
+                notify, = [s for s in c_sk['steps'] if s['action'] == 'notify']
+                pages = []
+                for owner in ('concurrency-control', 'transaction-consistency'):
+                    # Keep the owner body. Its absence produces the same missing-read error.
+                    pages.extend(notify['layer3_references_by_owner'][owner])
+                    notify['layer3_references_by_owner'][owner] = None
+                for path in pages:
+                    notify['supplied_bodies'].pop(path)
                 ans_idx = next(i for i, s in enumerate(c_sk['steps']) if s.get('action') == 'answer')
-                c_sk['steps'][ans_idx:ans_idx] = [
+                indexes = [
                     {'action': 'read', 'agent_id': 'analyst', 'path': 'references/runtime/reference-records/concurrency-control.json', 'current': True, 'from_package': True, **skip_extra},
                     {'action': 'read', 'agent_id': 'analyst', 'path': 'references/runtime/reference-records/transaction-consistency.json', 'current': True, 'from_package': True, **skip_extra},
                 ]
+                c_sk['steps'][ans_idx:ans_idx] = indexes
                 errs_sk = EVAL.evaluate_case(c_sk)[1]
                 self.assertIn('missing-required-reference-read', errs_sk)
                 self.assertIn('unresolved-selection-completed', errs_sk)
+                # With identical index decisions, reading just the withheld pages resolves both errors.
+                restored = copy.deepcopy(c_sk)
+                before_answer = ans_idx + len(indexes)
+                restored['steps'][before_answer:before_answer] = [
+                    {'action': 'read', 'agent_id': 'analyst', 'path': path, 'current': True, 'from_package': True}
+                    for path in pages
+                ]
+                self.assertEqual([], EVAL.evaluate_case(restored)[1])
 
         # 3. Repro-clarification-only answer after reading source does NOT force evidence-freshness.md;
         #    causal attribution DOES require evidence-freshness.md.
