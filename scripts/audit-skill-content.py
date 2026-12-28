@@ -7074,10 +7074,9 @@ class _DetectorDocstringStripper(ast.NodeTransformer):
         return self._strip(node)
 
 
-def _detector_ast_source(source: str, node: ast.AST) -> str:
+def _detector_ast_source(node: ast.AST) -> str:
     """Return portable normalized behavior AST without comments or docstrings."""
 
-    del source
     normalized = _DetectorDocstringStripper().visit(deepcopy(node))
     if not isinstance(normalized, ast.AST):
         raise ValidationProblem("detector source node cannot be normalized")
@@ -7140,6 +7139,8 @@ def _detector_compound_binding_names(node: ast.AST) -> list[str]:
 
 
 def _detector_source_catalog() -> dict[str, dict[str, object]]:
+    """Check all declarations up front. Normalize only symbols reached by the walker."""
+
     catalog: dict[str, dict[str, object]] = {}
     seen_paths: dict[Path, str] = {}
     for namespace, path in _DETECTOR_REPOSITORY_SOURCE_FILES:
@@ -7174,7 +7175,6 @@ def _detector_source_catalog() -> dict[str, dict[str, object]]:
                 symbols[node.name] = {
                     "kind": "class" if isinstance(node, ast.ClassDef) else "function",
                     "node": node,
-                    "source": _detector_ast_source(source, node),
                 }
                 continue
             assignment_names = _detector_assignment_names(node)
@@ -7189,7 +7189,6 @@ def _detector_source_catalog() -> dict[str, dict[str, object]]:
                 symbols[name] = {
                     "kind": "binding",
                     "node": node,
-                    "source": _detector_ast_source(source, node),
                 }
             if isinstance(node, ast.Import):
                 for alias in node.names:
@@ -7709,7 +7708,7 @@ def _detector_repository_payload(
                 f"reachable detector symbol is missing: {symbol_id}"
             )
         node = symbol.get("node")
-        source = symbol.get("source")
+        source = _detector_ast_source(node) if isinstance(node, ast.AST) else None
         kind = symbol.get("kind")
         if (
             not isinstance(node, ast.AST)
