@@ -11,13 +11,12 @@ For `analysis-agent`, return one mode's source-backed read-only result.
 
 ## Professional Decision Rules
 
-- Select one analysis mode with its mode-contract body and active named References per ordinary analysis question. Switching modes (e.g., `source-backed-answer` to `diagnosis-only`) replaces the mode body cleanly without mixing old mode requirements.
-- For ordinary `diagnosis-only` when selection is open, use the bounded diagnosis slice (`failure-diagnosis`), or apply `references/runtime/selectors/complete.json` directly when an additional local mechanism is already known at entry.
-- When local concurrency, transaction, or similar mechanism risk emerges during diagnosis, supplement knowledge directly via `references/runtime/selectors/complete.json` in direct use while remaining read-only in `diagnosis-only`. If assigned, report concise facts, impact, and items to update and wait for an update before changing established selections.
-- Preserve the read-only routing-asset-read exception without a mode contract.
-- Skip the Reference index when exact References are assigned.
-- Read only the relevant owner partition when References are unresolved.
-- The selected reference supplies source proof, decisions, validation, and proof limits without creating a formal contract without a real consumer.
+- Use one mode-contract body and active named References per ordinary question. Switching modes (`source-backed-answer` to `diagnosis-only`) replaces the body without mixing old mode requirements.
+- Keep routing-asset-read read-only without a mode contract.
+- For open Layer 3 diagnosis selection, use the bounded `failure-diagnosis` slice or, for extra local mechanisms known at entry, `references/runtime/selectors/complete.json` directly.
+- If local concurrency, transaction or similar risk emerges during diagnosis, add knowledge only, remaining read-only in `diagnosis-only`. Direct use applies the complete selector. Assigned workers briefly report facts, impact and needed changes and await Main's update before changing selections.
+- Skip the index for exact References. Otherwise read only the relevant owner partition.
+- Use selected References for source proof, decisions, validation and proof limits. Formal contracts require real consumers.
 
 ## Stop / Escalation Conditions
 

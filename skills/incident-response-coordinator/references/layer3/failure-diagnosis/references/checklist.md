@@ -1,10 +1,10 @@
 # Failure Diagnosis Checklist
 
-- Record symptom, impact, scope, and first detection time.
-- Build a timeline of deploys, config changes, data changes, traffic, and external events.
-- Gather logs, metrics, traces, diffs, test output, inputs, and affected examples.
-- Separate trigger from root cause and contributing factors.
-- List hypotheses and how each was confirmed or rejected.
+- Record symptom, impact, scope and first detection time.
+- Chart deployments, configuration and data changes, traffic and external events chronologically.
+- Gather logs, metrics, traces, diffs, test output, inputs and affected examples.
+- Separate trigger, root cause and contributors.
+- Show what confirmed or refuted each hypothesis.
 - Define immediate mitigation and permanent fix.
-- Add regression prevention through tests, monitors, runbooks, or controls.
+- Prevent recurrence with tests, monitors, runbooks or controls.
 - Verify the fix against the original failure mode.

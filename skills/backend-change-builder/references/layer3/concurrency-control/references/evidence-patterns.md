@@ -1,22 +1,18 @@
 # Concurrency Control Evidence Patterns
 
-Use this reference for overlap, contention, lock or lease evidence, or progress after a deadlock repair. A single-owner repair may require replaying a known serial schedule. It also covers graph-memory freshness and validation of changed concurrency behavior.
+- Validate changes against shared resources, actors, invariants and overlap scenarios. Record the mechanism, rejected alternatives, concurrent test command and residual interleaving risk.
+- Prove duplicate prevention with overlap and replay outcomes at the chosen atomic, conditional or deduplication boundary. Document any idempotency record's key scope, storage, payload conflicts and retention.
+- Test overlapping workers against actual concurrency limits and ordering. Check local pool admission, scheduling and completion. For brokers, check claim or partition ownership, lag, redelivery effects and terminal disposition as applicable.
+- For distributed leases or leaders, verify provider guarantees, TTL, release, timeouts and fencing token source. Test stale-token rejection and report any advisory-only risk.
 
-## Evidence Map
-- **Shared-resource invariant:** prove resource, actors, invariant, overlap scenario, mechanism, rejected alternatives, concurrent test command, artifact, exit code, and residual interleaving risk.
-- **Duplicate effect prevention:** prove the selected atomic, conditional, or deduplication boundary and concurrent/replay outcomes.
-- **Idempotency record, when selected:** include its key scope, storage, relevant payload conflict, and retention contract.
-- **Worker parallelism or ordering:** exercise overlapping work against the actual concurrency limit and ordering contract. For a local pool, inspect admission, scheduling and completion. For broker-backed work, check claim or partition ownership, lag, redelivery effects and terminal disposition where applicable.
-- **Distributed lease or leader:** prove provider guarantee, TTL/release, fencing token source, stale-token rejection test, timeout behavior, and advisory-only residual risk when applicable.
-- **Deadlock repair:** reconstruct the wait cycle and explain how the change breaks it. When lock ordering breaks the cycle, trace the common order across participating paths.
-- **Try-lock repair:** trace release of the held lock when the next nonblocking acquisition fails. Show that retries under contention make progress or reach the specified terminal outcome.
-- **Single-owner repair:** show the owner can finish without waiting on work queued behind itself.
-- **Deadlock regression:** replay the formerly failing schedule and verify both completion and the protected invariant.
-- **Contention:** compare wait times or throughput under comparable load. For deadlock or contention repairs, record the same-pattern scan and a recurrence signal.
+## Repairs
+- Trace the wait cycle and how the repair breaks it. Replay the deadlock schedule, even if serial, verifying completion and the invariant.
+- Trace the common order across paths for ordered locking.
+- If the next try-lock fails, trace release of the held lock. Verify contended retries make progress or reach the specified terminal outcome.
+- Prove a single owner finishes without awaiting work queued behind itself.
+- For contention, compare waits or throughput under similar load. Record a same-pattern scan and recurrence signal for contention or deadlock repairs.
 
-## Evidence Rules
-- For an accepted concurrency claim, name the current command or validator and what it proves and does not prove.
-- Include the output or report artifact and exit code when produced.
-- State evidence freshness when time or later edits affect validity.
-- Recommend a next step when work remains.
-- Serial-only tests, stale prior evidence, repository inspection proximity, or plausible lock choice do not prove overlap safety without current source and concurrent, stress, race-detector, or redelivery evidence.
+## Evidence
+- Report the current command or validator, proof and limits. Include any output or report artifact and exit code.
+- State evidence and graph-memory freshness when edits or age matter. Recommend remaining steps.
+- Overlap safety needs current source plus concurrent, stress, race-detector or redelivery evidence. Serial tests, stale results, nearby code inspection and plausible locks cannot substitute.
