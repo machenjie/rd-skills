@@ -69,7 +69,8 @@ class TaskReviewScenarios(unittest.TestCase):
                      timeline, patterns)
         overlap = mechanism(OVERLAP)
         transaction = mechanism(ATOMICITY)
-        reopened = (COMPLETE, index(ATOMICITY))
+        reopened = (COMPLETE, index(ATOMICITY), index("failure-diagnosis"))
+        environment = "references/layer3/failure-diagnosis/references/development-environment-differential.md"
         observability = "references/layer3/observability.md"
         prefix = f"skills/{ANALYSIS}/"
         scope = [
@@ -79,7 +80,7 @@ class TaskReviewScenarios(unittest.TestCase):
             obligations(ANALYSIS, *diagnosis, *overlap, COMPLETE, index(ATOMICITY), *transaction,
                         excluded=(comparison, redesign, observability)),
             obligations(ANALYSIS, *diagnosis, *transaction, *reopened,
-                        excluded=(*overlap, comparison, redesign)),
+                        excluded=(*overlap, comparison, redesign, environment)),
         ]
         case, trace = fixture("01")
         self.assertEqual("main", case["entry"])
@@ -207,26 +208,31 @@ class TaskReviewScenarios(unittest.TestCase):
                 s["point"] == point and s["action"] == "apply" and s["path"] == prefix + path)]
             self.assertEqual([f"trace: missing required application at {point}: {prefix}{path}"],
                              check_trace(ROOT, case, dict(trace, steps=missing), scope))
-        # A broader question could also reopen the diagnostic index and retain the overlap proof.
-        lookups = (*reopened, index("failure-diagnosis"))
-        broader = scope[:3] + [obligations(ANALYSIS, *diagnosis, *overlap, *transaction, *lookups,
-                                          excluded=(comparison, redesign))]
+        # Reuse the diagnostic index only when the narrowed question reopens that choice.
         path = prefix + index("failure-diagnosis")
-        queries = [dict(point=3, action="reuse", actor="main", path=path, from_package=True),
-                   dict(point=3, action="apply", actor="main", path=path,
-                        evidence="Check which checklist covers the two timelines.")]
+        settled = scope[:3] + [{p: v for p, v in scope[3].items() if p != path}]
+        omitted = [s for s in trace["steps"] if s["point"] != 3 or s.get("path") != path]
+        self.assertEqual([], check_trace(ROOT, case, dict(trace, steps=omitted), settled))
+        self.assertEqual([f"trace: missing or late owner lookup: {path}"],
+                         check_trace(ROOT, case, dict(trace, steps=omitted), scope))
+        self.assertEqual([f"trace: outside Main lookup scope: {path}"], check_trace(ROOT, case, trace, settled))
+        diagnosis_check, = [s["evidence"] for s in final if s.get("path") == path and s["action"] == "apply"]
+        for term in ("timeline", "hypotheses", "freshness", "environment"):
+            self.assertIn(term, diagnosis_check.casefold())
+        self.assertNotIn(prefix + environment, [s.get("path") for s in trace["steps"]])
+        # A broader question can keep the overlap proof alongside the serial comparison.
+        broader = scope[:3] + [obligations(ANALYSIS, *diagnosis, *overlap, *transaction, *reopened,
+                                          excluded=(comparison, redesign, environment))]
         steps = trace["steps"].copy()
         at = steps.index(grant)
-        redundant = steps[:at] + queries + steps[at:]
-        self.assertEqual([f"trace: outside Main lookup scope: {path}"],
-                         check_trace(ROOT, case, dict(trace, steps=redundant), scope))
         steps[at:at + 3] = [
-            *queries, retained_grant,
+            retained_grant,
             dict(point=3, action="reuse", path=prefix + overlap[0], from_package=True),
             dict(point=3, action="apply", path=prefix + overlap[0], evidence="Check B's rejection against the version rule."),
             dict(point=3, action="reuse", path=prefix + overlap[1], from_package=True),
             dict(point=3, action="apply", path=prefix + overlap[1], evidence="A and B still need final-state evidence.")]
-        self.assertIn("outside Main lookup scope", check_trace(ROOT, case, dict(trace, steps=steps), scope)[0])
+        self.assertIn("outside Main lookup scope", check_trace(ROOT, case, dict(trace, steps=steps), settled)[0])
+        self.assertIn("excluded", check_trace(ROOT, case, dict(trace, steps=steps), scope)[0])
         extra_question = "Keep investigating the overlap and compare these two serial runs."
         alternative = dict(case, facts=[*case["facts"][:2], case["facts"][-1].replace(narrowing, extra_question)])
         evidence = {
@@ -240,7 +246,7 @@ class TaskReviewScenarios(unittest.TestCase):
             if s["point"] == 3 and s["action"] in ("apply", "notify") and key in evidence:
                 steps[i] = dict(s, evidence=evidence[key])
         self.assertEqual([], check_trace(ROOT, alternative, dict(trace, steps=steps), broader))
-        for path in (*lookups, *overlap):
+        for path in (*reopened, *overlap):
             missing = [s for s in steps if s["point"] != 3 or s.get("path") != prefix + path]
             self.assertTrue(check_trace(ROOT, alternative, dict(trace, steps=missing), broader))
         partial = dict(retained_grant, paths=[p for p in retained_grant["paths"] if p != prefix + timeline])
@@ -430,12 +436,13 @@ class TaskReviewScenarios(unittest.TestCase):
         patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
         timeline = "references/layer3/failure-diagnosis/references/checklist.md"
         consumer = "references/evidence-patterns.md"
-        retained = ("SKILL.md", "references/analysis-agent.md", MODE, FRESHNESS, patterns, timeline, FAILURE)
+        conditional = f"skills/{ANALYSIS}/references/layer3/{OVERLAP}/references/benchmarks-and-patterns.md"
+        retained = ("SKILL.md", "references/analysis-agent.md", MODE, FRESHNESS, patterns, timeline, FAILURE, consumer)
         pending = obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP))
         scope = [
-            obligations(ANALYSIS, *retained, consumer, SELECTOR, SHARD, index(ANALYSIS),
+            obligations(ANALYSIS, *retained, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE, index(OVERLAP), *mechanism(OVERLAP))),
-            {**obligations(ANALYSIS, *retained, excluded=(SELECTOR, SHARD)), **pending},
+            {**obligations(ANALYSIS, *retained, excluded=(SELECTOR, SHARD)), **pending, conditional: "optional"},
         ]
         self.assertEqual("return", case["entry"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
@@ -464,6 +471,21 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertEqual("return", deferred["action"])
         self.assertEqual(set(pending), set(deferred["paths"]))
         before_return = trace["steps"][:-1]
+        limits, = [s["evidence"] for s in before_return if s["point"] == 1
+                   and s["action"] == "apply" and s["path"] == prefix + consumer]
+        for term in ("version 7", "serial", "earlier", "final value"):
+            self.assertIn(term, limits.casefold())
+        self.assertIn(conditional, deferred["evidence"])
+        self.assertRegex(deferred["evidence"], r"Main[^.]*whether")
+        for term in ("stale", "lost update"):
+            self.assertIn(term, deferred["evidence"].casefold())
+        self.assertNotIn(conditional, [s.get("path") for s in before_return])
+        forced = dict(deferred, paths=[*deferred["paths"], conditional])
+        self.assertIn("invalid deferred scope",
+                      check_trace(ROOT, case, dict(trace, steps=[*before_return, forced]), scope)[0])
+        unauthorized = dict(point=1, action="select", path=conditional)
+        self.assertIn("unapproved", check_trace(
+            ROOT, case, dict(trace, steps=[*before_return, unauthorized, deferred]), scope)[0])
         self.assertEqual([(action, prefix + path) for path in retained for action in ("reuse", "apply")],
                          [(s["action"], s["path"]) for s in before_return if s["point"] == 1])
         for path in retained:
