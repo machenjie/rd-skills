@@ -176,16 +176,25 @@ visibility and rollback.
 The source-read marker cannot establish a common cause.
 
 In direct [case 03](task-review/03.json), intake covers only plausible causes
-and whether existing records apply. In the reported sequence, A commits and
+and whether existing records apply. The filename and symptom cannot tie a
+record to this failure. The analyst uses the Primary evidence map to bound
+that first answer and reuses it when the sequence arrives. A commits and
 the second write fails on B before B rolls back. Confirming the trigger
 requires a record linking the error handler to that rollback.
 The analyst uses the fresh read to test the all-or-nothing rule for that
 request and bound the remaining risk. The cause of the second failure stays
 open pending a comparison of existing records for failed and successful writes.
 
+In [case 04](task-review/04.json), three separate calls to the same key
+establish a sequence of reported outcomes. Main checks the Primary and
+diagnostic indexes before assigning the evidence map and checklist. The
+analyst explains the limits of that record, then reuses the checklist to
+order new observations from two threads. The return-only Host pauses
+before any judgment about the overlapping calls.
+
 Compare direct overlap with an explicit question about caller impact and
-final state (02), a return-only Host (04), PR coverage and artifact provenance
-without reruns (05), and local test execution (06).
+final state (02), PR coverage and artifact provenance without reruns (05),
+and local test execution (06).
 The [lightweight trajectories](../agent-light-trajectories/cases.yaml) also
 exercise revoke-preserve and reapprove-same-name.
 

@@ -209,6 +209,60 @@ class TaskReviewScenarios(unittest.TestCase):
         approval["paths"].append(prefix + comparison)
         self.assertIn("excluded", check_trace(ROOT, case, trace, scope)[0])
 
+    def assert_intake_use(self, case, trace, scope, owner, page):
+        prefix = f"skills/{ANALYSIS}/"
+        path = prefix + page
+        intake = [(s["action"], s["path"]) for s in trace["steps"] if s["point"] == 0]
+        self.assertEqual(["select", "read", "apply"], [a for a, p in intake if p == path])
+        self.assertLess(intake.index(("apply", prefix + index(owner))), intake.index(("select", path)))
+        read, use = (intake.index((a, path)) for a in ("read", "apply"))
+        self.assertLess(intake.index(("apply", prefix + FRESHNESS)), use)
+        missing = trace["steps"].copy()
+        missing.pop(use)
+        late = trace["steps"].copy()
+        late[read], late[use] = late[use], late[read]
+        for steps in (missing, late):
+            self.assertEqual([f"trace: missing read/application or late use at 0: {[path]}"],
+                             check_trace(ROOT, case, dict(trace, steps=steps), scope))
+
+    def test_symptom_alone_needs_no_chronology_or_proof_closure(self):
+        prefix = f"skills/{ANALYSIS}/"
+        timeline = "references/layer3/failure-diagnosis/references/checklist.md"
+        consumer = "references/evidence-patterns.md"
+        patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
+        exact = [prefix + p for p in (MODE, FAILURE, patterns, FRESHNESS)]
+        evidence = {
+            index(ANALYSIS): "Use diagnosis-only for the unexplained symptom.",
+            index("failure-diagnosis"): "Compare hypotheses and check record freshness. No sequence is known.",
+            "SKILL.md": "Analyze possible causes without changing files.",
+            FRESHNESS: "Check which version and event window an incoming report can support.",
+            patterns: "Identify a prediction and a possible refutation for each candidate cause.",
+            FAILURE: "Compare matched writes for input differences and transient state. The cause is unknown.",
+        }
+        scope = [obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", SELECTOR, SHARD,
+                             index(ANALYSIS), index("failure-diagnosis"), MODE, FAILURE, patterns, FRESHNESS,
+                             excluded=(consumer, timeline, COMPLETE))]
+        for case_id, error in (("03", "excluded"), ("04", "unapproved")):
+            case, trace = fixture(case_id)
+            thin = dict(case, facts=[],
+                        task="Diagnose the intermittent write failure in src/tx_store.py without editing files.")
+            if case["entry"] == "return":
+                thin["exact"] = exact
+            steps = []
+            for s in trace["steps"]:
+                if s["point"] != 0:
+                    break
+                path = s["path"].removeprefix(prefix)
+                if path in (consumer, timeline):
+                    continue
+                if s["action"] == "apply" and path in evidence:
+                    s = dict(s, evidence=evidence[path])
+                steps.append(s)
+            self.assertEqual([], check_trace(ROOT, thin, dict(trace, steps=steps), scope))
+            for page in (timeline, consumer):
+                extra = dict(point=0, action="select", path=prefix + page)
+                self.assertIn(error, check_trace(ROOT, thin, dict(trace, steps=[*steps, extra]), scope)[0])
+
     def test_direct_known_overlap_and_later_serial_rollback(self):
         flow = "data-side-effect-flow-tracing"
         impact = "repository-impact-inspection"
@@ -225,7 +279,9 @@ class TaskReviewScenarios(unittest.TestCase):
                                           f"references/layer3/{flow}/references/benchmarks-and-patterns.md",
                                           f"references/layer3/{impact}.md", index(impact),
                                           f"references/layer3/{impact}/references/repository-impact-checklist.md"))]),
-            ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE, consumer)),
+            ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, consumer,
+                                excluded=(COMPLETE, timeline, index(ATOMICITY), *mechanism(ATOMICITY),
+                                          *mechanism(OVERLAP))),
                     obligations(ANALYSIS, *common, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
                                 timeline, consumer, excluded=(SHARD, *mechanism(OVERLAP)))]),
         ):
@@ -255,6 +311,7 @@ class TaskReviewScenarios(unittest.TestCase):
                     overreach = dict(trace, steps=[*trace["steps"], extra])
                     self.assertIn("excluded", check_trace(ROOT, case, overreach, scope)[0])
                 else:
+                    self.assert_intake_use(case, trace, scope, ANALYSIS, consumer)
                     later = [(s["action"], s["path"].removeprefix(f"skills/{ANALYSIS}/"))
                              for s in trace["steps"] if s["point"] == 1]
                     self.assertLess(later.index(("revoke", SHARD)), later.index(("select", COMPLETE)))
@@ -274,7 +331,7 @@ class TaskReviewScenarios(unittest.TestCase):
                             missing = [s for s in steps if not (s["action"] == "revoke" and s["path"] == path)]
                             self.assertEqual([f"trace: excluded or redundant selection at 1: {path}"],
                                              check_trace(ROOT, case, dict(trace, steps=missing), decisions))
-                    for path in common:
+                    for path in (*common, consumer):
                         self.assertEqual(["reuse", "apply"], [a for a, p in later if p == path])
                     # The transaction test and the limits of the fresh read both inform the diagnosis.
                     proof = mechanism(ATOMICITY)[1]
@@ -282,18 +339,24 @@ class TaskReviewScenarios(unittest.TestCase):
                     self.assertLess(later.index(("apply", index(ANALYSIS))), later.index(("apply", proof)))
                     self.assertLess(later.index(("apply", timeline)), later.index(("apply", proof)))
                     for owner, page in ((ANALYSIS, consumer), (ATOMICITY, proof), ("failure-diagnosis", timeline)):
-                        self.assertLess(later.index(("apply", index(owner))), later.index(("select", page)))
-                        self.assertLess(later.index(("read", page)), later.index(("apply", page)))
+                        start, load = ("reuse", "reuse") if page == consumer else ("select", "read")
+                        self.assertLess(later.index(("apply", index(owner))), later.index((start, page)))
+                        self.assertLess(later.index((load, page)), later.index(("apply", page)))
                         self.assertLess(later.index(("apply", page)), conclusion)
                         path = f"skills/{ANALYSIS}/{page}"
                         missing = [s for s in trace["steps"] if s["path"] != path]
                         self.assertIn(path, check_trace(ROOT, case, dict(trace, steps=missing), scope)[0])
+                    path = f"skills/{ANALYSIS}/{consumer}"
+                    missing = [s for s in trace["steps"] if not (
+                        s["point"] == 1 and s["action"] == "apply" and s["path"] == path)]
+                    self.assertEqual([f"trace: missing required application at 1: {path}"],
+                                     check_trace(ROOT, case, dict(trace, steps=missing), scope))
                     # The intake still has no rollback observation to assess.
-                    extra = {"point": 0, "action": "select", "path": f"skills/{ANALYSIS}/{consumer}"}
-                    steps = trace["steps"].copy()
-                    steps.insert(next(i for i, s in enumerate(steps) if s["point"] == 1), extra)
-                    overreach = dict(trace, steps=steps)
-                    self.assertIn("excluded", check_trace(ROOT, case, overreach, scope)[0])
+                    for page in (COMPLETE, timeline, index(ATOMICITY), *mechanism(ATOMICITY)):
+                        extra = {"point": 0, "action": "select", "path": f"skills/{ANALYSIS}/{page}"}
+                        steps = trace["steps"].copy()
+                        steps.insert(next(i for i, s in enumerate(steps) if s["point"] == 1), extra)
+                        self.assertIn("excluded", check_trace(ROOT, case, dict(trace, steps=steps), scope)[0])
                 # One open owner cannot borrow an earlier index, even with the full body.
                 owner = OVERLAP if case_id == "02" else ATOMICITY
                 trace["steps"] = [step for step in trace["steps"]
@@ -307,18 +370,30 @@ class TaskReviewScenarios(unittest.TestCase):
     def test_return_only_defers_main_lookups_and_worker_bodies_without_claiming_delivery(self):
         case, trace = fixture("04")
         patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
-        retained = ("SKILL.md", "references/analysis-agent.md", MODE, FRESHNESS, patterns, FAILURE)
+        timeline = "references/layer3/failure-diagnosis/references/checklist.md"
+        consumer = "references/evidence-patterns.md"
+        retained = ("SKILL.md", "references/analysis-agent.md", MODE, FRESHNESS, patterns, timeline, FAILURE)
         pending = obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP))
         scope = [
-            obligations(ANALYSIS, *retained, SELECTOR, SHARD, index(ANALYSIS),
-                        index("failure-diagnosis"), excluded=(COMPLETE,)),
+            obligations(ANALYSIS, *retained, consumer, SELECTOR, SHARD, index(ANALYSIS),
+                        index("failure-diagnosis"), excluded=(COMPLETE, index(OVERLAP), *mechanism(OVERLAP))),
             {**obligations(ANALYSIS, *retained, excluded=(SELECTOR, SHARD)), **pending},
         ]
         self.assertEqual("return", case["entry"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
         applied = [step["path"] for step in trace["steps"] if step["action"] == "apply"]
         prefix = f"skills/{ANALYSIS}/"
+        self.assertCountEqual(case["exact"], [prefix + p for p in (MODE, consumer, FAILURE, timeline, patterns, FRESHNESS)])
+        for owner, page in ((ANALYSIS, consumer), ("failure-diagnosis", timeline)):
+            self.assert_intake_use(case, trace, scope, owner, page)
+            grant = [p for p in case["exact"] if p != prefix + page]
+            self.assertIn("unapproved", check_trace(ROOT, dict(case, exact=grant), trace, scope)[0])
+            missing = [s for s in trace["steps"] if not (
+                s.get("actor") == "main" and s["action"] == "apply" and s["path"] == prefix + index(owner))]
+            self.assertIn("missing Main lookup application", check_trace(ROOT, case, dict(trace, steps=missing), scope)[0])
+        self.assertLess(applied.index(prefix + timeline), applied.index(prefix + patterns))
         self.assertLess(applied.index(prefix + patterns), applied.index(prefix + FAILURE))
+        self.assertLess(applied.index(prefix + FAILURE), applied.index(prefix + consumer))
         deferred = trace["steps"][-1]
         self.assertEqual("return", deferred["action"])
         self.assertEqual(set(pending), set(deferred["paths"]))
@@ -333,6 +408,11 @@ class TaskReviewScenarios(unittest.TestCase):
                                  check_trace(ROOT, case, dict(trace, steps=missing), scope))
         self.assertTrue(check_trace(ROOT, case, dict(trace, steps=before_return), scope))
         for path in deferred["paths"]:
+            extra = dict(point=1, action="select", path=path)
+            premature = dict(trace, steps=[*before_return, extra, deferred])
+            self.assertIn("unapproved", check_trace(ROOT, case, premature, scope)[0])
+            continued = dict(trace, steps=[*trace["steps"], extra])
+            self.assertIn("continuation after return", check_trace(ROOT, case, continued, scope)[0])
             partial = dict(deferred, paths=[p for p in deferred["paths"] if p != path])
             expected = "owner 'concurrency-control' was not selected" if path.endswith("/concurrency-control.md") else path
             self.assertIn(expected, check_trace(ROOT, case, dict(trace, steps=[*before_return, partial]), scope)[0])

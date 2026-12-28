@@ -1,7 +1,7 @@
 {
   "id": "04",
   "entry": "return",
-  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files.",
+  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files. A local record lists three separate calls to write the same key, one at a time. They report success for 4, failure for 9, then success for 9. Reconstruct the sequence. What might have triggered the failure, what conditions could have contributed and what would rule each explanation out? Before going further, tell me what this record establishes, what it leaves open and what risk remains.",
   "facts": [
     "Two threads read version 7 of the same in-memory key before either returns. One conditional update succeeds, the other reports a version mismatch. Both succeed when serialized."
   ],
@@ -10,7 +10,9 @@
   ],
   "exact": [
     "skills/engineering-change-analysis/references/diagnosis-only.md",
+    "skills/engineering-change-analysis/references/evidence-patterns.md",
     "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/checklist.md",
     "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md",
     "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"
   ],
