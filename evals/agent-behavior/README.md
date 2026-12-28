@@ -145,13 +145,19 @@ python3 scripts/task_route_review.py prepare --base "$BASE" --head "$HEAD_SHA" -
 Check the plan against task needs, including candidates absent from the
 recommendation. [01.json](task-review/01.json) binds the entry, task, ordered
 facts, roles, candidate owners and original trajectory ID. Its observations
-are constructed. The original `diagnosis-concurrency-tx-midtask-notify`
-records a source read and combines both additions in one `notify`. It omits
-the diagnosis and transaction comparison pages from its grants. Its claim
-of a common cause lacks evidence linking the runs. Case 01 has its own exact
-assignment and separate approvals. Here request overlap, pre-commit visibility
-and partial rollback arrive separately. Compare direct
-overlap alone (02), serial rollback (03), a return-only Host (04), PR coverage
+are constructed. The compact `diagnosis-concurrency-tx-midtask-notify`
+records a source read and combines Main's updates in one `notify`. Its
+`entry-known` counterpart has the observations at intake. Both use the
+diagnostic and transaction comparisons and a checklist to distinguish the
+two serial runs. The source-read marker cannot establish a common cause.
+
+Case 01 has its own exact assignment and separate approvals. Overlap,
+pre-commit visibility and partial rollback arrive separately. The last report
+opens a timeline question. Main reuses the diagnosis index and grants the
+diagnostic checklist. The existing transaction materials cover the observed
+breach. The read-only task leaves the invariant and failure policy unchanged.
+Compare direct overlap with an explicit question about caller impact and
+final state (02), serial rollback (03), a return-only Host (04), PR coverage
 and artifact provenance without reruns (05), and local test execution (06).
 The [lightweight trajectories](../agent-light-trajectories/cases.yaml) also
 exercise revoke-preserve and reapprove-same-name.

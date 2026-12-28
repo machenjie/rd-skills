@@ -1,7 +1,7 @@
 {
   "id": "02",
   "entry": "direct",
-  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files. Two threads read version 7 of the same in-memory key before either returns. One conditional update succeeds, the other reports a version mismatch. Both succeed when serialized.",
+  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files. Two threads read version 7 of the same in-memory key before either returns. One conditional update succeeds and the other reports a version mismatch. Both succeed when serialized. Explain what these observations establish about the failed call, its effect on the caller and the key's final value. Identify the evidence needed to resolve any gaps.",
   "facts": [],
   "roles": [
     "analysis-agent"

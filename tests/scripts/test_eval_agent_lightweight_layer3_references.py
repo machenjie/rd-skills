@@ -2732,7 +2732,9 @@ class Layer3ReferenceTests(unittest.TestCase):
             "concurrency-control": None,
             "transaction-consistency": None,
         }
-        ek_page_only["steps"][1:1] = [
+        mode_at = next(i for i, s in enumerate(ek_page_only["steps"])
+                       if s.get("path") == "references/diagnosis-only.md")
+        ek_page_only["steps"][mode_at:mode_at] = [
             {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/failure-diagnosis.json", "current": True, "from_package": True},
             {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/concurrency-control.json", "current": True, "from_package": True},
             {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/transaction-consistency.json", "current": True, "from_package": True},
@@ -2751,6 +2753,8 @@ class Layer3ReferenceTests(unittest.TestCase):
                     "goal": ek["steps"][0]["goal"], "reason": ek["steps"][0]["reason"],
                     "verify_reference_reads": True,
                 },
+                {"action": "read", "agent_id": "analyst", "path": "SKILL.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/analysis-agent.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/engineering-change-analysis.json", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/diagnosis-only.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/selector.json", "current": True, "from_package": True},
@@ -2759,10 +2763,13 @@ class Layer3ReferenceTests(unittest.TestCase):
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/failure-diagnosis.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/checklist.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/concurrency-control.json", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control/references/evidence-patterns.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/transaction-consistency.json", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency/references/benchmarks-and-patterns.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "current": True, "from_package": True},
                 *[copy.deepcopy(s) for s in ek["steps"] if s.get("action") in {"answer", "complete"} or s.get("path") == "src/tx_store.py"],
             ],
@@ -2783,7 +2790,8 @@ class Layer3ReferenceTests(unittest.TestCase):
 
         # Negative: missing failure-diagnosis/references/evidence-freshness.md when causal claim reads current source fails!
         ek_no_fresh = copy.deepcopy(ek)
-        ek_no_fresh["steps"][0]["layer3_references_by_owner"]["failure-diagnosis"] = []
+        ek_no_fresh["steps"][0]["layer3_references_by_owner"]["failure-diagnosis"].remove(
+            "references/layer3/failure-diagnosis/references/evidence-freshness.md")
         ek_no_fresh["steps"] = [s for s in ek_no_fresh["steps"] if s.get("path") != "references/layer3/failure-diagnosis/references/evidence-freshness.md"]
         for s in ek_no_fresh["steps"]:
             if s.get("action") == "answer" and isinstance(s.get("relies_on"), list):
@@ -2804,11 +2812,12 @@ class Layer3ReferenceTests(unittest.TestCase):
         # Positive per-claim separation: concurrency-only claim requires ONLY concurrency-control/evidence-patterns.md,
         # NOT transaction-consistency/evidence-patterns.md!
         ek_conc_only_claim = copy.deepcopy(ek)
-        ek_conc_only_claim["steps"][0]["layer3_references_by_owner"]["transaction-consistency"] = []
+        ek_conc_only_claim["steps"][0]["layer3_references_by_owner"]["transaction-consistency"].remove(
+            "references/layer3/transaction-consistency/references/evidence-patterns.md")
         ek_conc_only_claim["steps"] = [s for s in ek_conc_only_claim["steps"] if s.get("path") != "references/layer3/transaction-consistency/references/evidence-patterns.md"]
         for s in ek_conc_only_claim["steps"]:
             if s.get("action") == "answer":
-                s["evidence"] = "Two threads contend on the same optimistic lock without fencing."
+                s["evidence"] = "One rejection fits two threads competing for the same optimistic lock. Verify the version check."
                 s["relies_on"] = [
                     "references/diagnosis-only.md",
                     "references/layer3/failure-diagnosis/references/evidence-freshness.md",
@@ -3034,6 +3043,30 @@ class Layer3ReferenceTests(unittest.TestCase):
         self.assertNotIn('reference-records/idempotency-retry-design.json', handoff_sample)
         self.assertNotIn('reference-records/backend-change-builder.json', handoff_sample)
 
+    def test_diagnosis_comparisons_are_delivered_before_use_in_both_assignments(self):
+        import json
+
+        cases = {c["id"]: c for c in json.loads(EVAL.FIXTURES.read_text())["cases"]}
+        diagnosis = "references/layer3/failure-diagnosis/references/"
+        transaction = "references/layer3/transaction-consistency/references/"
+        pages = (diagnosis + "benchmarks-and-patterns.md", diagnosis + "checklist.md",
+                 transaction + "benchmarks-and-patterns.md")
+        for suffix in ("entry-known", "midtask-notify"):
+            case = cases["diagnosis-concurrency-tx-" + suffix]
+            with self.subTest(assignment=suffix):
+                self.assertEqual([], EVAL.evaluate_case(case)[1])
+                answer, = [s for s in case["steps"] if s["action"] == "answer"]
+                self.assertTrue(set(pages).issubset(answer["relies_on"]))
+                self.assertNotIn(transaction + "checklist.md", answer["relies_on"])
+                self.assertNotIn("causing optimistic lock race and partial rollback", answer["evidence"])
+            for path in ("SKILL.md", "references/analysis-agent.md", *pages):
+                with self.subTest(assignment=suffix, omitted=path):
+                    missing = copy.deepcopy(case)
+                    missing["steps"] = [s for s in missing["steps"] if s.get("path") != path]
+                    for step in missing["steps"]:
+                        step.get("supplied_bodies", {}).pop(path, None)
+                    self.assertIn("missing-required-reference-read", EVAL.evaluate_case(missing)[1])
+
     def test_section2_stripped_diagnosis_skip_limits_repro_equivalence_domains_and_reopen(self):
         """Section 2 regressions: stripped diagnosis gaps, skip/settle_empty limits, repro-only freshness, no-locks==without-sync, ungrounded domains, and data-migration reopen."""
         import json
@@ -3056,7 +3089,7 @@ class Layer3ReferenceTests(unittest.TestCase):
         only_fd = _strip_hints(ek)
         only_fd['steps'][0]['layer3_skills'] = ['failure-diagnosis']
         only_fd['steps'][0]['layer3_references_by_owner'] = {
-            'failure-diagnosis': ['references/layer3/failure-diagnosis/references/evidence-freshness.md']
+            'failure-diagnosis': ek['steps'][0]['layer3_references_by_owner']['failure-diagnosis']
         }
         only_fd['steps'] = [s for s in only_fd['steps'] if not any(k in str(s.get('path', '')) for k in ('concurrency-control', 'transaction-consistency'))]
         self.assertIn('missing-required-layer3-skill', EVAL.evaluate_case(only_fd)[1])
@@ -3082,7 +3115,9 @@ class Layer3ReferenceTests(unittest.TestCase):
                 c_sk = _strip_hints(mn)
                 for st in c_sk['steps']:
                     if st.get('action') == 'notify':
-                        st['layer3_references_by_owner'] = {'concurrency-control': None, 'transaction-consistency': None}
+                        st['layer3_references_by_owner'].update({'concurrency-control': None, 'transaction-consistency': None})
+                        st['supplied_bodies'] = {path: body for path, body in st['supplied_bodies'].items()
+                                                 if '/failure-diagnosis/' in path}
                         st.pop('add_layer3_references', None)
                 c_sk['steps'] = [
                     s for s in c_sk['steps']

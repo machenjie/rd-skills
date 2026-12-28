@@ -13,13 +13,13 @@
     {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/runtime/selectors/complete.json","evidence": "The cause is open and writers overlap on one key. There is no atomic multi-write or rollback question."},
     {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/runtime/reference-records/engineering-change-analysis.json"},
     {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/runtime/reference-records/engineering-change-analysis.json","from_package": true},
-    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/runtime/reference-records/engineering-change-analysis.json","evidence": "Use diagnosis only. The index also names proof limits as a reason to consult the evidence map. Check which claims about the failed writer and its caller the supplied outcomes support."},
+    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/runtime/reference-records/engineering-change-analysis.json","evidence": "Use diagnosis only. The request also needs a separate assessment of caller impact and the final state. Select the evidence map to distinguish the writer's result from evidence at its consumer."},
     {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/diagnosis-only.md"},
     {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/diagnosis-only.md","from_package": true},
     {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/diagnosis-only.md","evidence": "Separate observations, possible causes and the smallest non-mutating next check."},
     {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/evidence-patterns.md"},
     {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/evidence-patterns.md","from_package": true},
-    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/evidence-patterns.md","evidence": "Use only the evidence map's proof limits here. The reported outcomes establish that one caller saw a mismatch. Without the caller contract, stored final state or inspected source, its downstream impact is unknown. The page addresses impact closure and supplies no authority to plan a change."},
+    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/evidence-patterns.md","evidence": "One conditional update reported a version mismatch. That result alone cannot show whether the caller received or handled the conflict. Inspect the return path, the caller's error handling and a matching caller trace. The final value and version of the key are unobserved. Compare the successful write's intended value with an existing snapshot taken after both calls."},
     {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md"},
     {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md","from_package": true},
     {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md","evidence": "Compare the failing path to a successful write before attributing cause."},
@@ -43,6 +43,6 @@
     {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/runtime/reference-records/concurrency-control.json","evidence": "Verify the overlapping schedule. No lock choice, version reuse or retry policy is at issue."},
     {"point": 0,"action": "select","path": "skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md"},
     {"point": 0,"action": "read","path": "skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md","from_package": true},
-    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md","evidence": "One failed conditional update fits collision detection. Verify the final version and allowed conflict outcome before calling the rejection a defect."}
+    {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/concurrency-control/references/evidence-patterns.md","evidence": "The outcome fits a version check that allows one writer to consume version 7. Verify the actual predicate and version advance, and look for any mutation by the rejected writer. Serialized success cannot prove overlap safety. Without the current implementation, conflict contract and final state, a defect remains unproved."}
   ]
 }

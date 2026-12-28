@@ -52,13 +52,16 @@ class TaskReviewScenarios(unittest.TestCase):
     def test_main_diagnosis_expands_by_observation_and_reuses_transaction_guidance(self):
         patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
         comparison = "references/layer3/transaction-consistency/references/benchmarks-and-patterns.md"
+        timeline = "references/layer3/failure-diagnosis/references/checklist.md"
+        redesign = "references/layer3/transaction-consistency/references/checklist.md"
         scope = [
             obligations(ANALYSIS, "SKILL.md", "references/analysis-agent.md", MODE, FAILURE,
                         FRESHNESS, patterns, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE,)),
             obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP)),
             obligations(ANALYSIS, COMPLETE, index(ATOMICITY), comparison, *mechanism(ATOMICITY)),
-            obligations(ANALYSIS, comparison, *mechanism(ATOMICITY)),
+            obligations(ANALYSIS, comparison, *mechanism(ATOMICITY),
+                        index("failure-diagnosis"), timeline, excluded=(redesign,)),
         ]
         case, trace = fixture("01")
         self.assertEqual("main", case["entry"])
@@ -66,7 +69,8 @@ class TaskReviewScenarios(unittest.TestCase):
         for step in trace["steps"]:
             if "/runtime/" in step.get("path", ""):
                 self.assertEqual("main", step.get("actor"))
-            self.assertFalse(step.get("path", "").endswith("/checklist.md"))
+            if step.get("path", "").endswith("/checklist.md"):
+                self.assertEqual((3, f"skills/{ANALYSIS}/{timeline}"), (step["point"], step["path"]))
         first = [step["path"] for step in trace["steps"]
                  if step["point"] == 0 and step["action"] == "apply"]
         prefix = f"skills/{ANALYSIS}/"
@@ -74,14 +78,23 @@ class TaskReviewScenarios(unittest.TestCase):
         second = [step["path"] for step in trace["steps"]
                   if step["point"] == 2 and step["action"] == "apply"]
         self.assertLess(second.index(prefix + comparison), second.index(prefix + mechanism(ATOMICITY)[0]))
+        final = [step for step in trace["steps"] if step["point"] == 3]
+        self.assertEqual(["notify", "reuse", "apply", "approve", "select", "read", "apply"],
+                         [s["action"] for s in final[:7]])
+        self.assertEqual([prefix + timeline], final[3]["paths"])
+        self.assertEqual(prefix + timeline, final[6]["path"])
         for path in (*mechanism(ATOMICITY), comparison, FRESHNESS, FAILURE, MODE):
             self.assertEqual(["reuse", "apply"], [step["action"] for step in trace["steps"]
                              if step["point"] == 3 and step.get("path") == prefix + path])
-        for point, path in ((0, SHARD), (1, index(OVERLAP)), (2, COMPLETE), (3, comparison)):
+        for point, path in ((0, SHARD), (1, index(OVERLAP)), (2, COMPLETE), (3, comparison),
+                            (3, index("failure-diagnosis")), (3, timeline)):
             with self.subTest(point=point, path=path):
                 missing = [s for s in trace["steps"]
                            if s["point"] != point or s.get("path") != prefix + path]
                 self.assertTrue(check_trace(ROOT, case, dict(trace, steps=missing), scope))
+        # A prior diagnosis grant cannot cover a newly requested page on its own.
+        without_update = [s for s in trace["steps"] if s["point"] != 3] + final[4:]
+        self.assertIn("unapproved", check_trace(ROOT, case, dict(trace, steps=without_update), scope)[0])
         # Approval of the owner and proof map alone cannot authorize comparison.
         approval = next(step for step in trace["steps"]
                         if step["point"] == 2 and step["action"] == "approve")
@@ -105,6 +118,11 @@ class TaskReviewScenarios(unittest.TestCase):
                 case, trace = fixture(case_id)
                 self.assertEqual("direct", case["entry"])
                 self.assertEqual([], check_trace(ROOT, case, trace, scope))
+                if case_id == "02":
+                    # The concurrency proof does not settle the consumer's contract.
+                    page = f"skills/{ANALYSIS}/references/evidence-patterns.md"
+                    without_consumer = [s for s in trace["steps"] if s["path"] != page]
+                    self.assertIn(page, check_trace(ROOT, case, dict(trace, steps=without_consumer), scope)[0])
                 # One open owner cannot borrow an earlier index, even with the full body.
                 owner = OVERLAP if case_id == "02" else ATOMICITY
                 trace["steps"] = [step for step in trace["steps"]

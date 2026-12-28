@@ -9045,7 +9045,8 @@ class RenderedContextBudgetTests(unittest.TestCase):
         # Missing failure-diagnosis/references/evidence-freshness.md rejected -> CANNOT claim savings vs m_ek!
         ek_no_fresh = copy.deepcopy(ek)
         ek_no_fresh["id"] = "sec5-ek-no-freshness"
-        ek_no_fresh["steps"][0]["layer3_references_by_owner"]["failure-diagnosis"] = []
+        ek_no_fresh["steps"][0]["layer3_references_by_owner"]["failure-diagnosis"].remove(
+            "references/layer3/failure-diagnosis/references/evidence-freshness.md")
         ek_no_fresh["steps"] = [s for s in ek_no_fresh["steps"] if s.get("path") != "references/layer3/failure-diagnosis/references/evidence-freshness.md"]
         for s in ek_no_fresh["steps"]:
             if s.get("action") == "answer":
