@@ -1444,6 +1444,30 @@ class ProfessionalCarryForwardTests(unittest.TestCase):
             project(material)
         self.assertEqual(expected, project(material))
 
+    def test_binding_hash_reads_shared_markdown_without_copying_or_exporting_it(self) -> None:
+        text = "# Shared\n"
+        shared = dict.fromkeys(SKILL_IDS, text)
+        targets = _catalog(roots=shared, references=shared)
+        document = CARRY.professional_markdown_currentness_projection(text)
+        with mock.patch.object(CARRY.copy, "deepcopy", wraps=copy.deepcopy) as clone:
+            bindings = CARRY._professional_review_bindings(
+                targets, projections={text: document}
+            )
+            self.assertFalse(
+                any(call.args[0] is document for call in clone.call_args_list)
+            )
+        for target in targets:
+            projected = CARRY._candidate_currentness_projection(
+                target, projections={text: document}
+            )
+            self.assertEqual(
+                _sha(projected), bindings[target["skill_id"]]["package_material_binding"]
+            )
+            projected["materials"]["root"]["markdown"].clear()
+            self.assertEqual(
+                document, projected["materials"]["indexed_references"][0]["markdown"]
+            )
+
     def test_failed_binding_cannot_supply_projections_to_next_call(self) -> None:
         malformed = copy.deepcopy(self.targets)
         malformed[-1]["routing_adjacency"]["full_catalog_count"] = 0
@@ -1645,6 +1669,75 @@ class ProfessionalCarryForwardTests(unittest.TestCase):
             CARRY.ProfessionalCarryForwardError, "ranking must contain unique"
         ):
             CARRY.professional_adjacency_review_binding(target)
+
+    def test_capsules_validate_unassigned_rankings_without_copying_them(self) -> None:
+        for project in (
+            CARRY.project_professional_discovery_capsule,
+            CARRY.project_professional_review_capsule,
+        ):
+            targets = _catalog()
+            ranking = targets[-1]["routing_adjacency"]["full_catalog_ranking"]
+            args = {
+                "bindings": self.bindings,
+                "review_targets": targets,
+                "assigned_fresh_target_ids": ["b"],
+            }
+            with self.subTest(project=project.__name__):
+                with mock.patch.object(CARRY.copy, "deepcopy", wraps=copy.deepcopy) as clone:
+                    capsule = project(**args)
+                    self.assertFalse(
+                        any(call.args[0] is ranking for call in clone.call_args_list)
+                    )
+                self.assertEqual(["b"], [row["skill_id"] for row in capsule["targets"]])
+                ranking[1]["skill_id"] = ranking[0]["skill_id"]
+                with self.assertRaisesRegex(
+                    CARRY.ProfessionalCarryForwardError, "ranking must contain unique"
+                ):
+                    project(**args)
+
+    def test_final_capsule_keeps_assignment_validation_after_context_capture(self) -> None:
+        def project(ids):
+            return CARRY.project_professional_review_capsule(
+                bindings=self.bindings,
+                review_targets=self.targets,
+                assigned_fresh_target_ids=ids,
+            )
+
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "must contain Skill IDs"
+        ):
+            project([[]])
+
+        class SingleRead(list):
+            def __iter__(self):
+                if getattr(self, "consumed", False):
+                    raise AssertionError("assignment read twice")
+                self.consumed = True
+                return super().__iter__()
+
+        self.assertEqual(project(["b"]), project(SingleRead(["b"])))
+
+    def test_capsule_rechecks_source_ranking_after_projection(self) -> None:
+        for project in (
+            CARRY.project_professional_discovery_capsule,
+            CARRY.project_professional_review_capsule,
+        ):
+            targets = _catalog()
+            inner = getattr(CARRY, "_" + project.__name__)
+
+            def project_then_change_source(**kwargs):
+                capsule = inner(**kwargs)
+                targets[0]["routing_adjacency"]["full_catalog_ranking"][0]["rank"] += 1
+                return capsule
+
+            with self.subTest(project=project.__name__), mock.patch.object(
+                CARRY, inner.__name__, side_effect=project_then_change_source
+            ), self.assertRaisesRegex(CARRY.ProfessionalCarryForwardError, "stale"):
+                project(
+                    bindings=self.bindings,
+                    review_targets=targets,
+                    assigned_fresh_target_ids=["a"],
+                )
 
     def test_public_adjacency_and_capsules_own_independent_rankings(self) -> None:
         target = self.targets[0]
