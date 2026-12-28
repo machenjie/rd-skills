@@ -17,7 +17,7 @@
     "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"
   ],
   "candidates": {
-    "engineering-change-analysis": ["failure-diagnosis", "concurrency-control", "transaction-consistency", "idempotency-retry-design", "python-professional-usage", "version-compatibility", "data-side-effect-flow-tracing", "failure-contract-design", "release-rollback", "api-contract-design"]
+    "engineering-change-analysis": ["failure-diagnosis", "concurrency-control", "transaction-consistency", "idempotency-retry-design", "python-professional-usage", "version-compatibility", "data-side-effect-flow-tracing", "failure-contract-design", "release-rollback", "api-contract-design", "observability"]
   },
   "trace_sources": ["diagnosis-concurrency-tx-midtask-notify"]
 }
