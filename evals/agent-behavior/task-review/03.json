@@ -14,9 +14,14 @@
       "concurrency-control",
       "transaction-consistency",
       "data-side-effect-flow-tracing",
+      "test-strategy",
       "failure-contract-design",
       "idempotency-retry-design",
       "python-professional-usage"
-    ]
+    ],
+    "ai-code-review-refactor": [],
+    "backend-change-builder": [],
+    "incident-response-coordinator": [],
+    "reliability-observability-gate": []
   }
 }
