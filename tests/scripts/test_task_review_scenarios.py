@@ -305,6 +305,8 @@ class TaskReviewScenarios(unittest.TestCase):
     def test_save_and_coverage_review_share_artifacts_but_have_distinct_readers(self):
         change, task = fixture("07")
         review, audit = fixture("08")
+        self.assertEqual([], change["candidates"]["ai-code-review-refactor"])
+        self.assertEqual([], review["candidates"]["data-middleware-change-builder"])
         self.assertEqual(change["artifact"], review["artifact"])
         artifact = change["artifact"]
         self.assertEqual(artifact["files"], ["notes.py", "test_notes.py"])
@@ -358,6 +360,7 @@ class TaskReviewScenarios(unittest.TestCase):
         # A description preview cannot supply a role, even if the bytes match.
         scope = [{**obligations(primary, *paths),
                   probe + "SKILL.md": "excluded", probe + role: "excluded",
+                  **obligations("ai-code-review-refactor", excluded=("SKILL.md",)),
                   **obligations("data-api-contract-changer", excluded=("SKILL.md", role))}]
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
         borrowed = steps.copy()
@@ -439,6 +442,7 @@ class TaskReviewScenarios(unittest.TestCase):
                 obligations(QUALITY, *intake, *risk, excluded=(helper, primary)),
                 obligations(QUALITY, *risk, helper, excluded=(primary,)),
             ]
+        scope[0].update(obligations("data-middleware-change-builder", excluded=("SKILL.md",)))
         steps = trace["steps"]
         self.assertEqual(1, len(case["facts"]))
         self.assertIn("three failures and one error in six tests", case["task"])
