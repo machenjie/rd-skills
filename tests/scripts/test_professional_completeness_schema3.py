@@ -3637,6 +3637,100 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                     packet_state=forged_state,
                 )
 
+    def test_frozen_capsule_sources_reject_instance_copy_overrides(self) -> None:
+        frozen = PANEL._professional_v3_freeze({"values": ["verified"]})
+        for source in (frozen, frozen["values"]):
+            with self.subTest(container=type(source).__name__), self.assertRaises(
+                AttributeError
+            ):
+                source.__deepcopy__ = lambda memo: "changed"
+        self.assertEqual({"values": ["verified"]}, copy.deepcopy(frozen))
+
+    def test_sealed_capsules_match_independent_catalog_validation(self) -> None:
+        handle = PANEL._professional_v3_canonical_packet_state(
+            _protocol_packet(), supplied_state=None, validation_root=PANEL.ROOT,
+            artifact_path=None, validate_baseline=False,
+        )
+        packet = handle.packet
+        bindings = handle.state["bindings"]
+        assigned = sorted(bindings)[:1]
+        carry = PANEL.professional_carry
+        with tempfile.TemporaryDirectory() as raw, mock.patch.object(
+            carry, "_professional_review_bindings", wraps=carry._professional_review_bindings
+        ) as rebuild:
+            discovery, _, _, _, final, _ = _materialize_empty_capsule_chain(
+                validation_root=Path(raw), packet=packet, packet_sha256="a" * 64,
+                state=handle, voter_id="domain-one", skill_ids=assigned,
+            )
+            rebuild.assert_not_called()
+        for project, result in (
+            (carry.project_professional_discovery_capsule, discovery["discovery_projection"]),
+            (carry.project_professional_review_capsule, final["review_projection"]),
+        ):
+            with self.subTest(projection=project.__name__):
+                expected = project(
+                    bindings=bindings, review_targets=packet["professional_targets"],
+                    assigned_fresh_target_ids=assigned,
+                )
+                self.assertEqual(
+                    carry.canonical_json_bytes(expected), carry.canonical_json_bytes(result)
+                )
+                result["targets"][0]["adjacency"]["full_catalog_ranking"].clear()
+                result["material_catalog"][0]["own_material"]["root"].clear()
+
+        def project_discovery(*, baseline: bool = False) -> dict:
+            return PANEL.prepare_professional_discovery_capsule_v3(
+                packet=packet, packet_sha256="a" * 64, voter_id="domain-two",
+                assigned_skill_ids=assigned, created_on="2026-07-17",
+                validate_packet_plan=baseline, packet_state=handle,
+            )["discovery_projection"]
+
+        subsequent = project_discovery()
+        self.assertTrue(subsequent["targets"][0]["adjacency"]["full_catalog_ranking"])
+        self.assertTrue(subsequent["material_catalog"][0]["own_material"]["root"])
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "lacks baseline validation"):
+            project_discovery(baseline=True)
+        with (
+            mock.patch.object(carry.importlib_metadata, "version", return_value="0"),
+            self.assertRaisesRegex(PANEL.PanelReviewError, "markdown-it-py"),
+        ):
+            project_discovery()
+
+        # Exercise forced nested changes even when the packet object is identical.
+        target = packet["professional_targets"][-1]
+        binding = bindings[target["skill_id"]]
+        for row, field, replacement, message in (
+            (target["root"], "content", "changed", "belongs to another packet"),
+            (binding, "content_fingerprint", "0" * 64, "digest is stale"),
+            (target, "indexed_references", tuple(target["indexed_references"]), "sources changed"),
+            (binding, "registry", dict(binding["registry"]), "sources changed"),
+            (binding, "registry", object(), "sources changed"),
+        ):
+            with self.subTest(field=field):
+                previous = row[field]
+                try:
+                    dict.__setitem__(row, field, replacement)
+                    with self.assertRaisesRegex(PANEL.PanelReviewError, message):
+                        project_discovery()
+                finally:
+                    dict.__setitem__(row, field, previous)
+
+        material = binding["own_material"]["root"]
+        original_project = carry._project_professional_discovery_capsule
+
+        def mutate_after_projection(**kwargs: object) -> dict:
+            result = original_project(**kwargs)
+            dict.__setitem__(material, "content", "changed during projection")
+            return result
+
+        with (
+            mock.patch.object(
+                carry, "_project_professional_discovery_capsule", mutate_after_projection
+            ),
+            self.assertRaisesRegex(PANEL.PanelReviewError, "digest is stale"),
+        ):
+            project_discovery()
+
     def test_canonical_packet_state_handle_is_immutable_and_packet_bound(self) -> None:
         packet = _protocol_packet()
         raw_state = PANEL._professional_v3_packet_state(

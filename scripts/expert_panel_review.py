@@ -11712,6 +11712,8 @@ def _professional_v3_packet_state(
 class _ProfessionalV3FrozenDict(dict):
     """Read-compatible recursively frozen dictionary."""
 
+    __slots__ = ()
+
     @staticmethod
     def _immutable(*_args: object, **_kwargs: object) -> None:
         raise TypeError("schema-3 canonical packet state is immutable")
@@ -11734,6 +11736,8 @@ class _ProfessionalV3FrozenDict(dict):
 
 class _ProfessionalV3FrozenList(list):
     """Read-compatible recursively frozen list."""
+
+    __slots__ = ()
 
     @staticmethod
     def _immutable(*_args: object, **_kwargs: object) -> None:
@@ -11792,6 +11796,19 @@ def _professional_v3_state_binding_projection(
     }
 
 
+def _professional_v3_frozen_json(value: object) -> bool:
+    """Canonical JSON alone cannot distinguish a frozen list from a tuple."""
+
+    if type(value) is _ProfessionalV3FrozenDict:
+        return all(
+            type(key) is str and _professional_v3_frozen_json(item)
+            for key, item in value.items()
+        )
+    if type(value) is _ProfessionalV3FrozenList:
+        return all(_professional_v3_frozen_json(item) for item in value)
+    return type(value) in (str, int, float, bool, type(None))
+
+
 def _professional_v3_packet_state_boundary() -> tuple[type, Any]:
     """Create the only issuer and verifier for immutable state handles."""
 
@@ -11844,8 +11861,10 @@ def _professional_v3_packet_state_boundary() -> tuple[type, Any]:
                 raise PanelReviewError(
                     "schema-3 canonical packet state lacks baseline validation"
                 )
-            if packet is self.__packet:
-                return
+            if packet is not self.__packet:
+                self._verify_digests(packet)
+
+        def _verify_digests(self, packet: dict[str, Any]) -> None:
             if _canonical_json_sha256(packet) != self.__packet_digest:
                 raise PanelReviewError(
                     "schema-3 canonical packet state belongs to another packet"
@@ -11856,6 +11875,28 @@ def _professional_v3_packet_state_boundary() -> tuple[type, Any]:
                 raise PanelReviewError(
                     "schema-3 canonical packet state digest is stale"
                 )
+
+        def _verify_capsule_sources(self) -> None:
+            # Even an identity hit must reject forced mutation through dict/list
+            # base methods. JSON hashes cover values but not types or key order.
+            try:
+                self._verify_digests(self.__packet)
+            except PanelReviewError:
+                raise
+            except (TypeError, ValueError, KeyError, RecursionError) as exc:
+                raise PanelReviewError("schema-3 sealed capsule sources changed") from exc
+            bindings = self.__state["bindings"]
+            if (
+                not _professional_v3_frozen_json(self.__packet["professional_targets"])
+                or not _professional_v3_frozen_json(bindings)
+                or list(bindings) != sorted(bindings)
+                or any(
+                    list(row["dependency_material_bindings"])
+                    != row["adjacency"]["required_candidate_ids"]
+                    for row in bindings.values()
+                )
+            ):
+                raise PanelReviewError("schema-3 sealed capsule sources changed")
 
     def canonical_packet_state(
         packet: dict[str, Any],
@@ -11950,6 +11991,46 @@ def _professional_v3_fresh_target_ids(packet: dict[str, Any]) -> list[str]:
     ]
 
 
+def _professional_v3_project_capsule(
+    project: Callable[..., dict[str, Any]],
+    *,
+    packet: dict[str, Any],
+    bindings: dict[str, dict[str, Any]] | None,
+    canonical_state: _ProfessionalV3CanonicalPacketState | None,
+    **assignment: Any,
+) -> dict[str, Any]:
+    """Only a sealed current packet can reuse its packet-derived catalog."""
+
+    targets = packet["professional_targets"]
+    if canonical_state is None:
+        return project(
+            projections={},
+            bindings=bindings or professional_carry.professional_review_bindings(targets),
+            review_targets=targets,
+            **assignment,
+        )
+    if (
+        type(canonical_state) is not _ProfessionalV3CanonicalPacketState
+        or packet is not canonical_state.packet
+        or bindings is not canonical_state.state["bindings"]
+    ):
+        raise PanelReviewError("schema-3 capsule sources do not match canonical state")
+    canonical_state._validate_binding(packet, require_baseline=False)
+    try:
+        # Historical projections still require the original compatibility checks.
+        checks = (
+            professional_carry._VerifiedCapsuleSources(bindings, targets)
+            if packet["review_contract_fingerprint"]
+            == panel_contracts.professional_review_contract_fingerprint()
+            else {}
+        )
+        return project(
+            projections=checks, bindings=bindings, review_targets=targets, **assignment
+        )
+    finally:
+        canonical_state._verify_capsule_sources()
+
+
 def _professional_v3_capsule_projection_from_packet(
     *,
     packet: dict[str, Any],
@@ -11958,18 +12039,16 @@ def _professional_v3_capsule_projection_from_packet(
         dict[str, list[dict[str, Any]]] | None
     ),
     bindings: dict[str, dict[str, Any]] | None = None,
+    canonical_state: _ProfessionalV3CanonicalPacketState | None = None,
 ) -> dict[str, Any]:
     """Delegate the sole capsule projection algorithm to the carry helper."""
 
     try:
-        effective_bindings = bindings or (
-            professional_carry.professional_review_bindings(
-                packet["professional_targets"]
-            )
-        )
-        return professional_carry.project_professional_review_capsule(
-            bindings=effective_bindings,
-            review_targets=packet["professional_targets"],
+        return _professional_v3_project_capsule(
+            professional_carry._prepare_review_capsule,
+            packet=packet,
+            bindings=bindings,
+            canonical_state=canonical_state,
             assigned_fresh_target_ids=assigned_skill_ids,
             reviewer_added_requests_by_target=(
                 reviewer_added_requests_by_target
@@ -11986,16 +12065,14 @@ def _professional_v3_discovery_projection_from_packet(
     packet: dict[str, Any],
     assigned_skill_ids: list[str],
     bindings: dict[str, dict[str, Any]] | None = None,
+    canonical_state: _ProfessionalV3CanonicalPacketState | None = None,
 ) -> dict[str, Any]:
     try:
-        effective_bindings = bindings or (
-            professional_carry.professional_review_bindings(
-                packet["professional_targets"]
-            )
-        )
-        return professional_carry.project_professional_discovery_capsule(
-            bindings=effective_bindings,
-            review_targets=packet["professional_targets"],
+        return _professional_v3_project_capsule(
+            professional_carry._prepare_discovery_capsule,
+            packet=packet,
+            bindings=bindings,
+            canonical_state=canonical_state,
             assigned_fresh_target_ids=assigned_skill_ids,
         )
     except professional_carry.ProfessionalCarryForwardError as exc:
@@ -12109,6 +12186,7 @@ def prepare_professional_discovery_capsule_v3(
         packet=packet,
         assigned_skill_ids=normalized_ids,
         bindings=state["bindings"],
+        canonical_state=canonical_state,
     )
     return {
         "schema_version": PROFESSIONAL_COMPLETENESS_INCREMENTAL_SCHEMA_VERSION,
@@ -12530,7 +12608,7 @@ def _professional_v3_final_capsule_value(
     discovery_ref: dict[str, str],
     request_ref: dict[str, str],
     request: dict[str, Any],
-    bindings: dict[str, dict[str, Any]],
+    canonical_state: _ProfessionalV3CanonicalPacketState,
     created_on: str,
 ) -> dict[str, Any]:
     request_inputs = _candidate_request_inputs(request)
@@ -12561,7 +12639,8 @@ def _professional_v3_final_capsule_value(
         packet=packet,
         assigned_skill_ids=request["assigned_fresh_target_ids"],
         reviewer_added_requests_by_target=request_rows_by_target,
-        bindings=bindings,
+        bindings=canonical_state.state["bindings"],
+        canonical_state=canonical_state,
     )
     return {
         "schema_version": PROFESSIONAL_COMPLETENESS_INCREMENTAL_SCHEMA_VERSION,
@@ -12606,7 +12685,6 @@ def prepare_professional_review_capsule_v3(
         validate_baseline=validate_packet_plan,
     )
     packet = canonical_state.packet
-    state = canonical_state.state
     _lowercase_sha256(packet_sha256, label="capsule.packet_sha256")
     voter_id = _non_blank(voter_id, label="capsule.voter_id")
     if VOTER_ID_PATTERN.fullmatch(voter_id) is None:
@@ -12647,7 +12725,7 @@ def prepare_professional_review_capsule_v3(
         discovery_ref=discovery_ref,
         request_ref=request_ref,
         request=request,
-        bindings=state["bindings"],
+        canonical_state=canonical_state,
         created_on=created_on,
     )
 
@@ -12673,7 +12751,6 @@ def validate_professional_review_capsule_v3(
         forbidden_paths=forbidden_paths,
     )
     packet = canonical_state.packet
-    state = canonical_state.state
     voter_id = _professional_v3_validate_artifact_envelope(
         packet=packet,
         value=capsule,
@@ -12705,7 +12782,7 @@ def validate_professional_review_capsule_v3(
         discovery_ref=discovery_ref,
         request_ref=request_ref,
         request=request,
-        bindings=state["bindings"],
+        canonical_state=canonical_state,
         created_on=capsule.get("created_on"),
     )
     if capsule != expected:

@@ -16,7 +16,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, NamedTuple, Sequence
 
 import expert_panel_contracts as panel_contracts
 
@@ -2583,13 +2583,28 @@ def _candidate_boundary_projection_from_binding(
     }
 
 
+class _VerifiedCapsuleSources(NamedTuple):
+    """One sealed packet's targets and their already validated bindings."""
+
+    bindings: Mapping[str, dict[str, Any]]
+    review_targets: Sequence[dict[str, Any]]
+
+
+_CapsuleChecks = _MarkdownProjections | _VerifiedCapsuleSources
+
+
 def _normalize_assigned_targets(
     *,
-    projections: _MarkdownProjections,
+    projections: _CapsuleChecks,
     bindings: Mapping[str, dict[str, Any]],
     assigned_fresh_target_ids: Sequence[str],
 ) -> list[str]:
-    _validate_binding_catalog(bindings, projections=projections)
+    if isinstance(projections, _VerifiedCapsuleSources):
+        _check_markdown_dependencies()
+        if bindings is not projections.bindings:
+            raise ProfessionalCarryForwardError("sealed capsule bindings changed")
+    else:
+        _validate_binding_catalog(bindings, projections=projections)
     if not isinstance(assigned_fresh_target_ids, Sequence) or isinstance(
         assigned_fresh_target_ids, (str, bytes)
     ):
@@ -2620,7 +2635,7 @@ def _normalize_assigned_targets(
 
 def _fresh_adjacency_contexts(
     *,
-    projections: _MarkdownProjections,
+    projections: _CapsuleChecks,
     bindings: Mapping[str, dict[str, Any]],
     review_targets: Sequence[dict[str, Any]],
     assigned_fresh_target_ids: Sequence[str],
@@ -2632,7 +2647,10 @@ def _fresh_adjacency_contexts(
         raise ProfessionalCarryForwardError(
             "fresh review target coverage is stale"
         )
-    if _professional_review_bindings(
+    if isinstance(projections, _VerifiedCapsuleSources):
+        if review_targets is not projections.review_targets:
+            raise ProfessionalCarryForwardError("sealed capsule targets changed")
+    elif _professional_review_bindings(
         list(target_index.values()), projections=projections
     ) != bindings:
         raise ProfessionalCarryForwardError(
@@ -2710,7 +2728,21 @@ def project_professional_discovery_capsule(
 ) -> dict[str, Any]:
     """Project the immutable first-stage discovery input for one reviewer."""
 
-    projections: _MarkdownProjections = {}
+    return _prepare_discovery_capsule(
+        projections={},
+        bindings=bindings,
+        review_targets=review_targets,
+        assigned_fresh_target_ids=assigned_fresh_target_ids,
+    )
+
+
+def _prepare_discovery_capsule(
+    *,
+    projections: _CapsuleChecks,
+    bindings: Mapping[str, dict[str, Any]],
+    review_targets: Sequence[dict[str, Any]],
+    assigned_fresh_target_ids: Sequence[str],
+) -> dict[str, Any]:
     assigned = _normalize_assigned_targets(
         projections=projections,
         bindings=bindings,
@@ -2758,7 +2790,7 @@ def validate_professional_discovery_capsule(
 def _validate_professional_discovery_capsule(
     capsule: object,
     *,
-    projections: _MarkdownProjections,
+    projections: _CapsuleChecks,
     bindings: Mapping[str, dict[str, Any]],
     review_targets: Sequence[dict[str, Any]],
     assigned_fresh_target_ids: Sequence[str],
@@ -2834,7 +2866,7 @@ def _validate_professional_discovery_capsule(
 
 def _normalize_capsule_inputs(
     *,
-    projections: _MarkdownProjections,
+    projections: _CapsuleChecks,
     bindings: Mapping[str, dict[str, Any]],
     adjacency_contexts: Mapping[str, dict[str, Any]],
     assigned_fresh_target_ids: Sequence[str],
@@ -2997,7 +3029,25 @@ def project_professional_review_capsule(
 ) -> dict[str, Any]:
     """Project one exact final capsule from validated request rows."""
 
-    projections: _MarkdownProjections = {}
+    return _prepare_review_capsule(
+        projections={},
+        bindings=bindings,
+        review_targets=review_targets,
+        assigned_fresh_target_ids=assigned_fresh_target_ids,
+        reviewer_added_requests_by_target=reviewer_added_requests_by_target,
+    )
+
+
+def _prepare_review_capsule(
+    *,
+    projections: _CapsuleChecks,
+    bindings: Mapping[str, dict[str, Any]],
+    review_targets: Sequence[dict[str, Any]],
+    assigned_fresh_target_ids: Sequence[str],
+    reviewer_added_requests_by_target: (
+        Mapping[str, Sequence[Mapping[str, Any]]] | None
+    ),
+) -> dict[str, Any]:
     adjacency_contexts = _fresh_adjacency_contexts(
         projections=projections,
         bindings=bindings,
@@ -3088,7 +3138,7 @@ def validate_professional_review_capsule(
 def _validate_professional_review_capsule(
     capsule: object,
     *,
-    projections: _MarkdownProjections,
+    projections: _CapsuleChecks,
     bindings: Mapping[str, dict[str, Any]],
     review_targets: Sequence[dict[str, Any]],
     assigned_fresh_target_ids: Sequence[str],
