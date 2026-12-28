@@ -4273,12 +4273,6 @@ def _professional_schema3_review_cost(
         sizes=required_source_block_sizes,
         occurrences=required_source_block_occurrences,
     )
-    full_rereview_bytes = expert_panel.PANEL_SIZE * sum(
-        block["canonical_json_bytes_proxy"]
-        for block in expert_panel._professional_v3_full_rereview_input_blocks(
-            packet
-        )
-    )
     all_skill_ids = sorted(bindings)
     full_discovery_projection = (
         expert_panel._professional_v3_discovery_projection_from_packet(
@@ -4294,6 +4288,17 @@ def _professional_schema3_review_cost(
             reviewer_added_requests_by_target=None,
             bindings=bindings,
         )
+    )
+    # Both denominators describe the same validated, request-free full review.
+    full_blocks = expert_panel._professional_v3_effective_input_blocks(
+        review_contract_fingerprint=packet["review_contract_fingerprint"],
+        discovery_projection=full_discovery_projection,
+        assigned_skill_ids=all_skill_ids,
+        reviewer_added_requests=[],
+        final_projection=full_final_projection,
+    )
+    full_rereview_bytes = expert_panel.PANEL_SIZE * sum(
+        block["canonical_json_bytes_proxy"] for block in full_blocks
     )
     full_source_blocks = _professional_review_source_material_blocks(
         full_discovery_projection, full_final_projection
