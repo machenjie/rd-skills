@@ -3,9 +3,9 @@
   "entry": "main",
   "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files.",
   "facts": [
-    "Two requests A and B on separate threads enter write(k) before either returns. Both report expected version 7. A succeeds and B reports a version mismatch. The existing serial comparison finishes both writes.",
+    "Two requests A and B on separate threads enter write(k) before either returns. Both report expected version 7. A succeeds and B reports a version mismatch. The existing serial comparison finishes both writes. Assess whether B's result fits the existing write contract. Choosing how to coordinate the writers is outside this diagnosis.",
     "On an instrumented run A and B share connection c. B reads A's new value on c before A reaches commit. A separate observer on connection d still sees the old value.",
-    "In a separate serial replay with no overlapping request, the second write fails. After rollback a fresh connection sees the first write and no second write. Both writes were required to succeed or fail together."
+    "In a separate serial replay with no overlapping request, the second write fails. After rollback a fresh connection sees the first write and no second write. Both writes were required to succeed or fail together. Reconstruct the order of events in each serial run and explain how to distinguish the possible causes of their different outcomes."
   ],
   "roles": ["analysis-agent"],
   "exact": [
