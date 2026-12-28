@@ -35,8 +35,8 @@ For `analysis-agent`, return one mode's source-backed read-only result.
 
 - Use one mode-contract body and active named References per ordinary question. Switching modes (`source-backed-answer` to `diagnosis-only`) replaces the body without mixing old mode requirements.
 - Keep routing-asset-read read-only without a mode contract.
-- For open Layer 3 selection in diagnosis, use the bounded `failure-diagnosis` slice. If another local mechanism is known at entry, apply `references/runtime/selectors/complete.json` directly instead.
-- If local concurrency, transaction or similar risk emerges during diagnosis, add knowledge only, remaining read-only in `diagnosis-only`. In direct use, apply that complete selector. If assigned, briefly report facts, impact and needed changes, then await Main's update before changing selections.
+- For open Layer 3 diagnosis selection, use the bounded `failure-diagnosis` slice or, for extra local mechanisms known at entry, `references/runtime/selectors/complete.json` directly.
+- If local concurrency, transaction or similar risk emerges during diagnosis, add knowledge only, remaining read-only in `diagnosis-only`. Direct use applies the complete selector. Assigned workers briefly report facts, impact and needed changes and await Main's update before changing selections.
 - Skip the index for exact References. Otherwise read only the relevant owner partition.
 - Use selected References for source proof, decisions, validation and proof limits. Formal contracts require real consumers.
 
