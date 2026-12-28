@@ -826,7 +826,7 @@ professional_skills:
         required_output: ["reference-selection"]
       - path: "references/test-output-and-gates.md"
         type: "targeted"
-        load_when: "Migration, security, release, concurrency, multi-boundary proof, or artifact-provenance-only verification needs deeper calibration"
+        load_when: "A named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk needs deeper calibration, or artifact-provenance verification is required"
         do_not_load_when: "A local targeted test is sufficient and no artifact-provenance check is required"
         required_by: ["analysis-agent", "task-agent", "review-agent"]
         required_output: ["gate-decision", "residual-risk"]
