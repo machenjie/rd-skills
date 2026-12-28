@@ -1166,7 +1166,7 @@ def _synthetic_schema3_professional_targets(
 def _synthetic_schema3_professional_decision(
     *, mutate_registered_selection: bool = False
 ):
-    """Materialize one minimal 188-package decision without checked-in history."""
+    """Materialize one full-inventory decision without checked-in history."""
 
     with (
         mock.patch.object(
@@ -1212,6 +1212,9 @@ def _synthetic_schema3_professional_decision(
             ),
             "limitations": PANEL._professional_v3_packet_limitations(),
         }
+        # The packet owns its target copies. Drop the source catalog before
+        # validating and freezing the packet for the three capsule chains.
+        del targets, bindings, snapshot
         validation_mode = (
             PANEL.VALIDATION_MODE_HISTORICAL
             if mutate_registered_selection
@@ -1266,14 +1269,13 @@ def _synthetic_schema3_professional_decision(
                 review_contract_fingerprint=review_contract,
                 baseline_state=None,
             )
-        state = PANEL._professional_v3_packet_state(
-            packet,
-            validation_root=ROOT,
-            artifact_path=None,
-            validate_baseline=False,
-            validation_mode=validation_mode,
-        )
-        if mutate_registered_selection:
+            state = PANEL._professional_v3_packet_state(
+                packet,
+                validation_root=ROOT,
+                artifact_path=None,
+                validate_baseline=False,
+                validation_mode=validation_mode,
+            )
             yield {
                 "validation_root": ROOT,
                 "packet": packet,
@@ -1282,12 +1284,13 @@ def _synthetic_schema3_professional_decision(
             return
         canonical_state = PANEL._professional_v3_canonical_packet_state(
             packet,
-            supplied_state=state,
+            supplied_state=None,
             validation_root=Path(raw),
             artifact_path=None,
             validate_baseline=False,
+            validation_mode=validation_mode,
         )
-        skill_ids = sorted(state["bindings"])
+        skill_ids = sorted(canonical_state.state["bindings"])
         projected = PANEL._professional_v2_projection_from_v3(
             packet, validation_mode=validation_mode
         )
@@ -1348,7 +1351,11 @@ def _synthetic_schema3_professional_decision(
             ballot_path.parent.mkdir(parents=True, exist_ok=True)
             write_json(ballot_path, ballot)
             ballots.append((ballot_path, ballot))
+            del _discovery, _request, capsule, scoped_materials
 
+        # Aggregation and record validation derive their own packet state.
+        # Do not keep the setup copies alive during those passes or the yield.
+        del canonical_state, projected
         decision = PANEL.aggregate_ballots(
             packet=packet,
             packet_path=packet_path,

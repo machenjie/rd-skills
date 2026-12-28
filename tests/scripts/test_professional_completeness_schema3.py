@@ -2918,13 +2918,15 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
             )
 
     def test_reviewer_added_candidate_chain_rejects_forged_or_stale_requests(self) -> None:
-        packet = _protocol_packet()
-        state = PANEL._professional_v3_packet_state(
-            packet,
+        # Only the requests and final capsule change across these checks.
+        canonical_state = PANEL._professional_v3_canonical_packet_state(
+            _protocol_packet(),
+            supplied_state=None,
             validation_root=PANEL.ROOT,
             artifact_path=None,
             validate_baseline=False,
         )
+        packet = canonical_state.packet
         target = next(
             row
             for row in packet["professional_targets"]
@@ -2960,7 +2962,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                 created_on="2026-07-17",
                 validation_root=validation_root,
                 validate_packet_plan=False,
-                packet_state=state,
+                packet_state=canonical_state,
             )
             discovery_path = (
                 round_root / "discovery-capsules" / "domain-one.json"
@@ -2983,7 +2985,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                 created_on="2026-07-17",
                 validation_root=validation_root,
                 validate_packet_plan=False,
-                packet_state=state,
+                packet_state=canonical_state,
             )
             self.assertEqual(
                 reason, request["reviewer_added_requests"][0]["discovery_reason"]
@@ -3002,7 +3004,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                     packet_sha256="a" * 64,
                     validation_root=validation_root,
                     validate_packet_plan=False,
-                    packet_state=state,
+                    packet_state=canonical_state,
                 )[0],
             )
             request_path = round_root / "candidate-requests" / "domain-one.json"
@@ -3017,7 +3019,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                 created_on="2026-07-17",
                 validation_root=validation_root,
                 validate_packet_plan=False,
-                packet_state=state,
+                packet_state=canonical_state,
             )
             added_manifest = next(
                 row
@@ -3071,7 +3073,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                         packet_sha256="a" * 64,
                         validation_root=validation_root,
                         validate_packet_plan=False,
-                        packet_state=state,
+                        packet_state=canonical_state,
                     )
 
             stale_final = copy.deepcopy(capsule)
@@ -3083,7 +3085,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                     packet_sha256="a" * 64,
                     validation_root=validation_root,
                     validate_packet_plan=False,
-                    packet_state=state,
+                    packet_state=canonical_state,
                 )
 
         with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
