@@ -3127,6 +3127,60 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                 validate_baseline=False,
             )
 
+    def test_full_rereview_denominator_reuse_is_bound_to_projection_inputs(self) -> None:
+        packet = {
+            "review_contract_fingerprint": (
+                PANEL._professional_evidence_review_contract_fingerprint()
+            ),
+            "professional_targets": professional_support._catalog(),
+        }
+        accepted = "accepted-current-professional-completeness"
+        rows = [
+            {
+                "provenance": {"mode": "carried-forward", "origin_depth": 1},
+                "evidence_metrics": {"criterion_result_count": 30},
+                "winning_disposition": accepted,
+                "ordinary_criterion_disposition": accepted,
+                "final_disposition": accepted,
+            }
+            for _ in packet["professional_targets"]
+        ]
+        summarize = functools.partial(
+            PANEL._professional_v3_summary_from_rows,
+            decisions=rows,
+            decision_voters=[],
+        )
+        expected = summarize(packet=packet)
+        cache = PANEL._professional_v3_invocation_cache()
+        with mock.patch.object(
+            PANEL,
+            "_professional_v3_full_rereview_input_blocks",
+            wraps=PANEL._professional_v3_full_rereview_input_blocks,
+        ) as project:
+            for value in (packet, PANEL._professional_v3_freeze(packet)):
+                self.assertEqual(
+                    expected, summarize(packet=value, invocation_cache=cache)
+                )
+            project.assert_called_once()
+            with mock.patch.object(
+                PANEL.professional_carry.importlib_metadata,
+                "version",
+                return_value="unexpected",
+            ), self.assertRaisesRegex(
+                PANEL.professional_carry.ProfessionalCarryForwardError, "markdown-it-py"
+            ):
+                summarize(packet=packet, invocation_cache=cache)
+            with self.assertRaisesRegex(PANEL.PanelReviewError, "voter fields"):
+                summarize(packet=packet, invocation_cache=cache, decision_voters=[{}])
+            packet["review_contract_fingerprint"] = R11_REVIEW_CONTRACT_FINGERPRINT
+            summarize(packet=packet, invocation_cache=cache)
+            self.assertEqual(2, project.call_count)
+            packet["professional_targets"][0]["root"]["content"] += "\ntampered"
+            with self.assertRaisesRegex(
+                PANEL.professional_carry.ProfessionalCarryForwardError, "line_count"
+            ):
+                summarize(packet=packet, invocation_cache=cache)
+
     def test_deduplicated_full_capsule_matches_full_rereview_proxy(self) -> None:
         packet = _protocol_packet()
         state = PANEL._professional_v3_packet_state(
@@ -4073,6 +4127,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
             record=record,
             packet=sealed_packet,
             state=sealed_state,
+            invocation_cache=cache,
         )
         aggregate.assert_called_once()
         self.assertIs(aggregate.call_args.kwargs["packet"], sealed_packet)

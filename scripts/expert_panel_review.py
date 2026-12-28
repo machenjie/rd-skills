@@ -3715,6 +3715,7 @@ def _professional_v3_invocation_cache() -> dict[str, Any]:
         "path_artifacts": {},
         "baselines": {},
         "canonical_sizes": {},
+        "full_rereview_bytes": {},
         "origin_rounds": {},
         "origin_targets": {},
         "packet_states": {},
@@ -13811,6 +13812,7 @@ def _professional_v3_validate_decision_projection(
     record: dict[str, Any],
     packet: dict[str, Any],
     state: dict[str, Any],
+    invocation_cache: dict[str, Any] | None = None,
 ) -> None:
     """Cheap whole-record validation before any target-scoped origin load."""
 
@@ -14079,6 +14081,7 @@ def _professional_v3_validate_decision_projection(
         decisions=rows,
         packet=packet,
         decision_voters=voters,
+        invocation_cache=invocation_cache,
     )
     if record.get("summary") != expected_summary:
         raise PanelReviewError("schema-3 decision summary is stale")
@@ -14154,6 +14157,7 @@ def _load_professional_v3_fresh_origin_target(
             record=record,
             packet=packet,
             state=state,
+            invocation_cache=cache,
         )
         context = {
             "origin_path": origin_path,
@@ -14394,6 +14398,7 @@ def _professional_v3_summary_from_rows(
     decisions: list[dict[str, Any]],
     packet: dict[str, Any],
     decision_voters: list[dict[str, Any]],
+    invocation_cache: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     fresh_rows = [
         row for row in decisions if row["provenance"].get("mode") == "fresh"
@@ -14525,10 +14530,24 @@ def _professional_v3_summary_from_rows(
         block_sizes[digest] * min(count, PANEL_SIZE)
         for digest, count in block_occurrences.items()
     )
-    full_blocks = _professional_v3_full_rereview_input_blocks(packet)
-    full_rereview_bytes = PANEL_SIZE * sum(
-        block["canonical_json_bytes_proxy"] for block in full_blocks
-    )
+    # Only the full-review denominator is independent of decisions and voters.
+    # Bind it to the actual projection inputs, including historical adaptations.
+    if invocation_cache is None:
+        sizes, projection_key = {}, None
+    else:
+        sizes = invocation_cache["full_rereview_bytes"]
+        projection_key = (
+            packet["review_contract_fingerprint"],
+            _canonical_json_sha256(packet["professional_targets"]),
+        )
+    if projection_key in sizes:
+        professional_carry._check_markdown_dependencies()
+    else:
+        sizes[projection_key] = PANEL_SIZE * sum(
+            block["canonical_json_bytes_proxy"]
+            for block in _professional_v3_full_rereview_input_blocks(packet)
+        )
+    full_rereview_bytes = sizes[projection_key]
     input_ratio_ppm = (
         capsule_bytes * 1_000_000 // full_rereview_bytes
         if full_rereview_bytes
@@ -14644,6 +14663,7 @@ def _professional_v3_decision_record(
     decision_voters: list[dict[str, Any]],
     decisions: list[dict[str, Any]],
     validation_mode: str = VALIDATION_MODE_CURRENT,
+    invocation_cache: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     record = {
         "schema_version": PROFESSIONAL_COMPLETENESS_INCREMENTAL_SCHEMA_VERSION,
@@ -14664,6 +14684,7 @@ def _professional_v3_decision_record(
             decisions=decisions,
             packet=packet,
             decision_voters=decision_voters,
+            invocation_cache=invocation_cache,
         ),
         "limitations": [
             "Fresh evidence is derived only from validated target-scoped capsules; carried rows contain no new votes and point directly to a validated depth-zero fresh origin.",
@@ -14963,6 +14984,7 @@ def aggregate_professional_completeness_ballot_paths_v3(
         decision_voters=voter_rows,
         decisions=decisions,
         validation_mode=validation_mode,
+        invocation_cache=cache,
     )
 
 
@@ -15065,6 +15087,7 @@ def _validate_professional_completeness_decision_record_v3(
         record=record,
         packet=packet,
         state=_state,
+        invocation_cache=cache,
     )
     if packet_ref != record["packet"]:
         raise PanelReviewError("schema-3 decision packet reference is stale")
