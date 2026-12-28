@@ -12,6 +12,7 @@
       "concurrency-control",
       "data-side-effect-flow-tracing",
       "repository-impact-inspection",
+      "test-strategy",
       "transaction-consistency",
       "failure-contract-design",
       "idempotency-retry-design",
