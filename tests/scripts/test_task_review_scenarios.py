@@ -247,7 +247,7 @@ class TaskReviewScenarios(unittest.TestCase):
             self.assertTrue(any(p.endswith(f"/references/{role}.md") for p in held))
         self.assertFalse(any("profile" in step for step in audit["steps"]))
 
-    def test_save_reuses_the_verified_role_and_selects_both_layers_before_the_indexes(self):
+    def test_save_reads_one_role_and_both_layer_bodies_before_the_indexes(self):
         case, trace = fixture("07")
         probe = "skills/backend-change-builder/"
         primary = "data-middleware-change-builder"
@@ -255,35 +255,47 @@ class TaskReviewScenarios(unittest.TestCase):
         role = "references/task-agent.md"
         regression = "regression-testing"
         layers = (ATOMICITY, regression)
-        paths = ("SKILL.md", role, SELECTOR, index(primary), index(ATOMICITY), index(regression),
-                 mechanism(ATOMICITY)[0], mechanism(regression)[0],
-                 "references/evidence-patterns.md", "references/recovery-patterns.md",
+        paths = ("SKILL.md", role, SELECTOR, mechanism(ATOMICITY)[0], mechanism(regression)[0],
+                 index(primary), index(ATOMICITY), index(regression),
+                 "references/recovery-patterns.md", "references/evidence-patterns.md",
                  f"references/layer3/{ATOMICITY}/references/checklist.md", mechanism(ATOMICITY)[1],
                  f"references/layer3/{regression}/references/checklist.md", mechanism(regression)[1])
         steps = trace["steps"]
         self.assertEqual([], case["facts"])
-        self.assertEqual([probe + "SKILL.md", probe + role, *(prefix + p for p in paths)],
-                         [s["path"] for s in steps if s["action"] in ("read", "reuse")])
-        self.assertEqual([(prefix + role, probe + role)], [
-            (s["path"], s.get("from_path")) for s in steps if s["action"] == "reuse"])
+        self.assertEqual([prefix + p for p in paths], [s["path"] for s in steps if s["action"] == "read"])
+        self.assertFalse(any(s["action"] == "reuse" for s in steps))
         self.assertEqual([("read", prefix + SELECTOR, "task-agent")], [
             (s["action"], s["path"], s["profile"]) for s in steps if "profile" in s])
         actions = [(s["action"], s["path"]) for s in steps]
-        self.assertEqual([(action, probe + path) for path in ("SKILL.md", role)
+        self.assertEqual([(action, prefix + path) for path in ("SKILL.md", role)
                           for action in ("select", "read", "apply")], actions[:6])
         for layer in layers:
             body = prefix + mechanism(layer)[0]
-            self.assertLess(actions.index(("select", body)), actions.index(("select", prefix + index(primary))))
-            self.assertLess(actions.index(("read", prefix + index(regression))), actions.index(("read", body)))
-        # A preview alone never supplies the other candidate's entry or role.
+            self.assertLess(actions.index(("read", body)), actions.index(("select", prefix + index(primary))))
+        # A description preview cannot supply a role, even if the bytes match.
         scope = [{**obligations(primary, *paths),
-                  probe + "SKILL.md": "optional", probe + role: "optional",
+                  probe + "SKILL.md": "excluded", probe + role: "excluded",
                   **obligations("data-api-contract-changer", excluded=("SKILL.md", role))}]
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
-        # A full read still counts when a candidate serves only discovery.
+        borrowed = steps.copy()
+        borrowed[4] = dict(steps[4], action="reuse", from_path=probe + role)
+        self.assertIn("role reuse", check_trace(ROOT, case, dict(trace, steps=borrowed), scope)[0])
+        missing = [s for s in steps if s["path"] != prefix + SELECTOR]
+        self.assertIn("missing selector", check_trace(ROOT, case, dict(trace, steps=missing), scope)[0])
+        # A constructed provisional read still counts against both exclusions.
+        provisional = []
         for path in (probe + "SKILL.md", probe + role):
-            excluded = [{**scope[0], path: "excluded"}]
-            self.assertIn("excluded", check_trace(ROOT, case, trace, excluded)[0])
+            provisional.extend([
+                dict(point=0, action="select", path=path),
+                dict(point=0, action="read", path=path, from_package=True),
+                dict(point=0, action="apply", path=path, evidence="Locate the writer before confirming ownership."),
+            ])
+        sample = dict(executor="subject", kind="constructed", steps=provisional + borrowed)
+        allowed = {**scope[0], probe + "SKILL.md": "optional", probe + role: "optional"}
+        self.assertEqual([], check_trace(ROOT, case, sample, [allowed]))
+        for path in (probe + "SKILL.md", probe + role):
+            excluded = [{**allowed, path: "excluded"}]
+            self.assertIn("excluded", check_trace(ROOT, case, sample, excluded)[0])
         # Every owner's evidence page has its own obligation.
         for path in ("references/evidence-patterns.md", mechanism(ATOMICITY)[1], mechanism(regression)[1]):
             key = prefix + path
@@ -303,6 +315,11 @@ class TaskReviewScenarios(unittest.TestCase):
                         f"references/layer3/{storage}/references/checklist.md"),
         ]
         steps = trace["steps"]
+        self.assertEqual(1, len(case["facts"]))
+        self.assertIn("three failures and one error in six tests", case["task"])
+        self.assertIn("No reruns, edits, network, delegation or other projects", case["task"])
+        self.assertIn("assert_saved_state", case["facts"][0])
+        self.assertNotIn("assert_saved_state", case["task"])
         self.assertEqual(["SKILL.md", "references/review-agent.md"], [
             s["path"].removeprefix(f"skills/{QUALITY}/") for s in steps
             if s["point"] == 0 and s["action"] == "apply"])

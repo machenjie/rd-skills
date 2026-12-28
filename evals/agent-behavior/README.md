@@ -170,20 +170,18 @@ rerun tests. Preserve the following order for the independent panel.
 
 - In 07, record the initial need before releasing the two `seed/` files for
   inspection at point zero. Withhold `after/` and test outcomes until lock.
-- In 08, start with the original request. After recording the initial need,
-  limit orientation to the package names, file lengths and first five lines
-  of each file. At point one both versions are available in full.
+- In 08, start with the original request and record the initial need. At
+  point zero allow Skill discovery only. Withhold all project files until
+  point one, then release both versions in full.
 
 After locking the judgments, check the reported order against the files.
-In 07, the first full entry and Task prompt guided source discovery only.
-The implementer confirmed one Primary after reading both original files and
-previewing two descriptions, then compared and reused the held role. The
-trace records both package paths. The checker has no marker for a provisional
-entry with a fully read role at the same point. Review the application
-evidence to distinguish discovery from the confirmed implementation scope.
-In 08, the reviewer read the entry and role after orientation, then all four
-source files before the selector. Entry and source previews do not count as
-full reads.
+In 07, the implementer previewed four entry descriptions, then read the
+data-middleware entry and Task prompt in full for the writer and its tests.
+Both original files preceded the role-filtered selector. Both Layer 3 bodies
+preceded the three indexes. In 08, the reviewer previewed three descriptions,
+then read the quality entry and Review prompt in full. All four source files
+preceded the full selector. In both traces, the first entry application
+records the previews. Only full entry and role reads earn body credit.
 
 In each run directory, hash the bytes
 of `notes.py` followed by `test_notes.py` under `seed/` and then under `after/`.

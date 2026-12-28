@@ -34,14 +34,18 @@
       "distributed-workflow-consistency",
       "failure-contract-design",
       "idempotency-retry-design",
-      "release-rollback"
+      "release-rollback",
+      "minimal-correct-implementation",
+      "repository-impact-inspection"
     ],
     "library-tool-product-builder": [
       "python-professional-usage",
       "regression-testing"
     ],
     "quality-test-gate": [
-      "regression-testing"
+      "regression-testing",
+      "integration-testing",
+      "test-data-management"
     ],
     "installed-client-change-builder": [],
     "data-api-contract-changer": [],
@@ -53,6 +57,6 @@
       "test_notes.py"
     ],
     "seed_sha256": "ec7c9fa647cdccb1ec4f7686a6a633d2a7965a172390719b97977c20ae2d4e28",
-    "after_sha256": "445fde832e7b67fd5193a44519f1575e3ac0f3332cad3dfa3f6a27cce2065d21"
+    "after_sha256": "a8b90e938f6e0abbd19a2dd8c6d7865ed525a9a29188e4106017a202aaac2ded"
   }
 }
