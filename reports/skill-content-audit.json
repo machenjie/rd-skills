@@ -241085,23 +241085,23 @@
           "candidate_id": "0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653",
           "content_fingerprint": "6b1d0a459ba1082f34d9ba3c4d72a1fa77b6e741dd283ef6665ace49b0c61085",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Evidence classification within each selected reference | semantic-boundary: When grading integration, idiom, shell or state evidence. | semantic-contract: Evidence quality for integration tests, idioms, CLI use and state ownership (evidence-patterns.md across 4 packages).",
+            "authority_or_condition": "s16a: The quality sections classify proof within their own capability. | s16b: Quality examples in the four evidence guides.",
             "candidate_id": "0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653",
-            "decision_owner": "semantic-behavior: Reference maintainers for integration-testing, language-idiom-enforcement, shell-cli-professional-usage, state-management-design | semantic-boundary: Reference maintainers for integration-testing, language-idiom-enforcement, shell-cli-professional-usage, state-management-design | semantic-contract: Evidence Reference maintainers for integration-testing, language-idiom-enforcement, shell-cli-professional-usage, state-management-design",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "6b1d0a459ba1082f34d9ba3c4d72a1fa77b6e741dd283ef6665ace49b0c61085",
               "fingerprint": "6ac8006518699ac108061fa917ddba4d98f894340e6920e95cebd529f2e3dc56",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The same evidence labels distinguish mock fidelity, language conventions, shell execution and protected state using different failure examples. | semantic-boundary: Four owners share evidence labels while calibrated seams, local idioms, shell arguments and logout state require distinct proof. | semantic-contract: Four evidence grades distinguish a mocked seam, unsupported language idiom, unsafe shell invocation and stale client state differently. Reusing the headings preserves those distinctions.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: Common evidence labels organize distinct checks on real seams, local idioms, shell arguments and state invalidation. The substance differs across all four owners. | s16b: Shared labels separate mock fidelity, idiom drift, unsafe shell output and state ownership with distinct local checks.; dissenting_rationales=s16c: The quality labels organize different judgments about doubles, idioms, command effects and state expiry across four owners."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Keep local invalid examples beside the four labels. | semantic-boundary: Retain separate invalidity examples for each owner. | semantic-contract: Check each grade against its own failure case before reusing a label.",
+            "mitigation": "s16a: Keep the local invalid evidence examples under each label. | s16b: Keep the local invalid cases attached to their labels.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The same evidence labels distinguish mock fidelity, language conventions, shell execution and protected state using different failure examples. | semantic-boundary: Four owners share evidence labels while calibrated seams, local idioms, shell arguments and logout state require distinct proof. | semantic-contract: Four evidence grades distinguish a mocked seam, unsupported language idiom, unsafe shell invocation and stale client state differently. Reusing the headings preserves those distinctions.",
-            "record_fingerprint": "e9f7aa5a5fed13a341c64bd4d57e4875713efea1da040dff53891dd5e900a72b",
+            "reason": "s16a: Common evidence labels organize distinct checks on real seams, local idioms, shell arguments and state invalidation. The substance differs across all four owners. | s16b: Shared labels separate mock fidelity, idiom drift, unsafe shell output and state ownership with distinct local checks.",
+            "record_fingerprint": "a5733f779417de9a03c31967477bca03ccdc42f4c9d8dc54e02135928383ac81",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -241117,7 +241117,7 @@
           "evidence_fingerprint": "6ac8006518699ac108061fa917ddba4d98f894340e6920e95cebd529f2e3dc56",
           "finding": "templated_block_candidate",
           "fingerprint": "acf011ba5515589a7e071c8c4a153591921efc557e45252157742fa6898d627a",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "group",
           "occurrence_count": 4,
           "occurrences": [
@@ -241205,23 +241205,23 @@
           "candidate_id": "316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250",
           "content_fingerprint": "617dc448bdd789a67454ee61f3c61afd993cda2a8b402316f243ee77c2e279bc",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Claim-to-evidence maps in four independently loaded references | semantic-boundary: Claim assessment across the four evidence maps. | semantic-contract: Four owner-specific evidence maps using the same claim schema (evidence-patterns.md across 4 packages).",
+            "authority_or_condition": "s16a: Each map connects a local claim to evidence and the cost of missing proof. | s16b: Each package supplies concrete claim and risk pairs.",
             "candidate_id": "316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250",
-            "decision_owner": "semantic-behavior: Reference maintainers for dto-schema-design, error-code-design, layered-architecture-design, project-initialization | semantic-boundary: Reference maintainers for dto-schema-design, error-code-design, layered-architecture-design, project-initialization | semantic-contract: Evidence Reference maintainers for dto-schema-design, error-code-design, layered-architecture-design, project-initialization",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "617dc448bdd789a67454ee61f3c61afd993cda2a8b402316f243ee77c2e279bc",
               "fingerprint": "61f4489faa8faf734e45ed11d1a9b55df375166fb28ea6ef1a4094051103389d",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The repeated columns compare strong and weak proof while the rows distinguish DTO mapping, error translation, import boundaries and bootstrap behavior. | semantic-boundary: Shared evidence columns allow distinct tests for field leakage, error branching, imports and bootstrap reproducibility. | semantic-contract: A common risk column exposes different defects in DTO mapping, transport errors, layer direction and project bootstrap. The evidence rows carry separate technical obligations.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: A common four-column layout supports different judgments about mapper inputs, error contracts, dependency direction and clean bootstrap. The actual evidence requirements are distinct. | s16b: The common table header organizes different proof obligations for field mapping, stable errors, layer boundaries and bootstrapping.; dissenting_rationales=s16c: The shared claim table connects distinct consequences to DTO mapping, error translation, layering and project bootstrap."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Preserve separate examples and the risk of each missing proof. | semantic-boundary: Preserve separate risk and proof examples per surface. | semantic-contract: Keep checks for parser behavior, error branching, imports and clean setup independently testable.",
+            "mitigation": "s16a: Preserve domain-specific examples when updating the shared headings. | s16b: Use the row corresponding to the affected claim.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The repeated columns compare strong and weak proof while the rows distinguish DTO mapping, error translation, import boundaries and bootstrap behavior. | semantic-boundary: Shared evidence columns allow distinct tests for field leakage, error branching, imports and bootstrap reproducibility. | semantic-contract: A common risk column exposes different defects in DTO mapping, transport errors, layer direction and project bootstrap. The evidence rows carry separate technical obligations.",
-            "record_fingerprint": "0dd869adf1e7dcb238893b8f5fd6d56fb9a6ab4cb32d43d69042e1f829394255",
+            "reason": "s16a: A common four-column layout supports different judgments about mapper inputs, error contracts, dependency direction and clean bootstrap. The actual evidence requirements are distinct. | s16b: The common table header organizes different proof obligations for field mapping, stable errors, layer boundaries and bootstrapping.",
+            "record_fingerprint": "e241e95c9329f81aeb323402bfc5e79660513c551379bed0cd919f00e98de4bf",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -241237,7 +241237,7 @@
           "evidence_fingerprint": "61f4489faa8faf734e45ed11d1a9b55df375166fb28ea6ef1a4094051103389d",
           "finding": "templated_block_candidate",
           "fingerprint": "99d51422c5d545bb58d7fc8bf4554f3bcf373466816c13e26cb4031666b3bd4a",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "group",
           "occurrence_count": 4,
           "occurrences": [
@@ -241325,23 +241325,23 @@
           "candidate_id": "9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674",
           "content_fingerprint": "13496b38c28352928fff55fa4af08dfe49104cbb58df1eb1533d6361828545ab",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Evidence records for configuration and version compatibility | semantic-boundary: Runtime policy and version compatibility maps. | semantic-contract: Configuration and version compatibility evidence maps (evidence-patterns.md across 2 packages).",
+            "authority_or_condition": "s16a: The two evidence record sets assess runtime policy and compatibility respectively. | s16b: Rows distinguish configuration authority from consumer compatibility.",
             "candidate_id": "9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674",
-            "decision_owner": "semantic-behavior: Reference maintainers for configuration-runtime-policy, version-compatibility | semantic-boundary: Reference maintainers for configuration-runtime-policy, version-compatibility | semantic-contract: Evidence Reference maintainers for configuration-runtime-policy, version-compatibility",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "13496b38c28352928fff55fa4af08dfe49104cbb58df1eb1533d6361828545ab",
               "fingerprint": "5655bc1638e03d770243f0d3ffb8f451f098827284110376d44bf2a6e8d975ff",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The common claim and limit columns distinguish configuration defaults and rollout from compatibility replay and reader-writer checks. | semantic-boundary: Typed defaults and version rollback have distinct evidence needs despite matching columns for claims and limits. | semantic-contract: Both tables distinguish support from inference limits, while runtime precedence and rollout differ materially from reader compatibility and retirement.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The three headings recur, but configuration precedence and flag removal require different records from consumer replay and SDK retirement. The limits differ accordingly. | s16b: The two evidence tables give different checks for flag rollout and mixed-version compatibility despite similar headings.; dissenting_rationales=s16c: Configuration ownership and contract compatibility use the same evidence headings for different decisions about flags, readers and rollout."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Maintain different evidence requirements for default safety and version skew. | semantic-boundary: Separate unexercised flag variants from unrepresented client versions. | semantic-contract: Review configuration read paths separately from consumer replay and migration checks.",
+            "mitigation": "s16a: Preserve the topic-specific failure and freshness limits in each row. | s16b: Retain the separate limits on deployment skew and cleanup.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The common claim and limit columns distinguish configuration defaults and rollout from compatibility replay and reader-writer checks. | semantic-boundary: Typed defaults and version rollback have distinct evidence needs despite matching columns for claims and limits. | semantic-contract: Both tables distinguish support from inference limits, while runtime precedence and rollout differ materially from reader compatibility and retirement.",
-            "record_fingerprint": "08eb458472944a6b29d8dd4ae8f4844ffa203c19022fd82c99dc30d8adb960d6",
+            "reason": "s16a: The three headings recur, but configuration precedence and flag removal require different records from consumer replay and SDK retirement. The limits differ accordingly. | s16b: The two evidence tables give different checks for flag rollout and mixed-version compatibility despite similar headings.",
+            "record_fingerprint": "12f5e95b49f243cf3ebbbecda54c883c318db377775187bc3dbf30bd5e32896d",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -241357,7 +241357,7 @@
           "evidence_fingerprint": "5655bc1638e03d770243f0d3ffb8f451f098827284110376d44bf2a6e8d975ff",
           "finding": "templated_block_candidate",
           "fingerprint": "6db538ff31e0110309a75aaca35063ce47e17eba35dfb4d566c4f5fac4afc955",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "group",
           "occurrence_count": 2,
           "occurrences": [
@@ -241417,23 +241417,23 @@
           "candidate_id": "aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e",
           "content_fingerprint": "a21330b347c378456adcfa15f9223be16a87610517fdac86cb584e14ee9b8a02",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Routing navigation and Skill authoring evidence tables | semantic-boundary: Navigation and skill-authoring evidence tables. | semantic-contract: Routing and Skill authoring claim tables (evidence-patterns.md across 2 packages).",
+            "authority_or_condition": "s16a: Each evidence map binds proof limits to its own routing or authoring task. | s16b: The two guides tie their proof limits to different affected surfaces.",
             "candidate_id": "aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e",
-            "decision_owner": "semantic-behavior: Reference maintainers for routing-navigation-design, skill-authoring-expert | semantic-boundary: Reference maintainers for routing-navigation-design, skill-authoring-expert | semantic-contract: Evidence Reference maintainers for routing-navigation-design, skill-authoring-expert",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "a21330b347c378456adcfa15f9223be16a87610517fdac86cb584e14ee9b8a02",
               "fingerprint": "d6a8218918ef7d58a86e8ab5e60eeef3cbb528163f40b634c2dc443f25270d7a",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: Navigation uses actual guard and redirect evidence while authoring uses loading and route checks. A shared limits column prevents different overclaims. | semantic-boundary: Route guards require denial evidence while skill trigger changes require routing cases, even under identical headings. | semantic-contract: Both schemas expose inference limits, but router aliases need navigation evidence while Skill references need loading and trigger evidence.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The shared table headings organize substantially different claims about guard behavior and deep links on one side and Skill triggers and build visibility on the other. | s16b: Common evidence columns support separate checks for navigation aliases and for reference discoverability.; dissenting_rationales=s16c: Navigation and Skill authoring share a claim layout while applying different checks to redirects and reference loading."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Preserve the separate consumer and trigger limits for the two surfaces. | semantic-boundary: Retain owner-specific counterexamples and coverage gaps. | semantic-contract: Preserve distinct redirect and trigger probes when changing the shared headings.",
+            "mitigation": "s16a: Retain concrete coverage limits for selectable redirects and reference loading. | s16b: Preserve redirect denial and routing trigger cases separately.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: Navigation uses actual guard and redirect evidence while authoring uses loading and route checks. A shared limits column prevents different overclaims. | semantic-boundary: Route guards require denial evidence while skill trigger changes require routing cases, even under identical headings. | semantic-contract: Both schemas expose inference limits, but router aliases need navigation evidence while Skill references need loading and trigger evidence.",
-            "record_fingerprint": "7c29c67ba33b3c0c4360a61f4da593102b49f4ef7485ff1ca01ffb2dbe6e2691",
+            "reason": "s16a: The shared table headings organize substantially different claims about guard behavior and deep links on one side and Skill triggers and build visibility on the other. | s16b: Common evidence columns support separate checks for navigation aliases and for reference discoverability.",
+            "record_fingerprint": "0d6005c7debcdfa791dc878093ff0dffd8a5495bcfe109bbd25b5ba49ac35113",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -241449,7 +241449,7 @@
           "evidence_fingerprint": "d6a8218918ef7d58a86e8ab5e60eeef3cbb528163f40b634c2dc443f25270d7a",
           "finding": "templated_block_candidate",
           "fingerprint": "82302447a46aff33844e035bc61d84d893547e9492d415a538f923fd294d9795",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "group",
           "occurrence_count": 2,
           "occurrences": [
@@ -241509,23 +241509,23 @@
           "candidate_id": "be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40",
           "content_fingerprint": "4385c91398f38c1ab1b29d1dfaca3392274af837c390711dfd118b6e4e20499c",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Evidence quality across DTO, error and test-data references | semantic-boundary: Evidence grading for DTO, error handling and test fixtures. | semantic-contract: Quality labels used by schema, error and test-data owners (evidence-patterns.md across 3 packages).",
+            "authority_or_condition": "s16a: These source sections classify evidence for different kinds of engineering claims. | s16b: Each guide classifies evidence relative to its own claim.",
             "candidate_id": "be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40",
-            "decision_owner": "semantic-behavior: Reference maintainers for dto-schema-design, error-code-design, test-data-management | semantic-boundary: Reference maintainers for dto-schema-design, error-code-design, test-data-management | semantic-contract: Evidence Reference maintainers for dto-schema-design, error-code-design, test-data-management",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "4385c91398f38c1ab1b29d1dfaca3392274af837c390711dfd118b6e4e20499c",
               "fingerprint": "adf0ad8e25fd1a95675a0568d1cfcb3a52d3b8e8b627aff893f55639cc259bb4",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The four shared quality labels classify different defects, including stale DTOs, localized error branching and unsafe test data resets. | semantic-boundary: The three label sets distinguish different invalid evidence such as stale DTOs, localized error branching and unsafe shared resets. | semantic-contract: Common grades surface distinct invalid evidence such as a stale generated DTO, message-based branching and an unguarded shared fixture reset.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The same four labels mark distinct examples of invalid proof, including stale DTOs, localized error branching and uncontrolled shared resets. | s16b: Similar strength labels describe distinct defects in DTO fixtures, translated errors and test isolation.; dissenting_rationales=s16c: Common quality headings classify distinct evidence about schema fields, error contracts and isolated test data."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Evaluate examples against their own source surface before applying a label. | semantic-boundary: Preserve the invalid examples tied to each boundary. | semantic-contract: Retain specific invalidation examples and check freshness for each evidence type.",
+            "mitigation": "s16a: Maintain concrete invalid cases appropriate to each owner. | s16b: Retain the concrete examples of invalid evidence.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The four shared quality labels classify different defects, including stale DTOs, localized error branching and unsafe test data resets. | semantic-boundary: The three label sets distinguish different invalid evidence such as stale DTOs, localized error branching and unsafe shared resets. | semantic-contract: Common grades surface distinct invalid evidence such as a stale generated DTO, message-based branching and an unguarded shared fixture reset.",
-            "record_fingerprint": "0f73991569889dfcaaf5c846c4d2cd99cc0abc46c46e0667c291609d774f1f88",
+            "reason": "s16a: The same four labels mark distinct examples of invalid proof, including stale DTOs, localized error branching and uncontrolled shared resets. | s16b: Similar strength labels describe distinct defects in DTO fixtures, translated errors and test isolation.",
+            "record_fingerprint": "56aee3698b1942cd95ea11d68f6b0fa4e067682aa4a0ee67a36940bc71a4e0a4",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -241541,7 +241541,7 @@
           "evidence_fingerprint": "adf0ad8e25fd1a95675a0568d1cfcb3a52d3b8e8b627aff893f55639cc259bb4",
           "finding": "templated_block_candidate",
           "fingerprint": "c278852aa384c792393de3a798455e525312df908a1a942ca8d5574c6c57c971",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "group",
           "occurrence_count": 3,
           "occurrences": [
@@ -241615,23 +241615,23 @@
           "candidate_id": "e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162",
           "content_fingerprint": "96ef7ea754ade85d16b158e6ca4ae25cfccf00a99c51367a90e2563064274488",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Ten reference tables organized around the local claim and its proof boundaries | semantic-boundary: Claim-level verification in each selected evidence map. | semantic-contract: Ten targeted evidence tables with claim-specific minimum proof (evidence-patterns.md across 10 packages).",
+            "authority_or_condition": "s16a: Each claim has local minimum evidence and an explicit excluded inference particular to that source. | s16b: The ten tables define their own claims and limits, including distinct publication and documentation checks.",
             "candidate_id": "e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162",
-            "decision_owner": "semantic-behavior: Reference maintainers for cleanup-deletion-governance, cli-daemon-interface-design, code-review, controller-api-implementation, documentation-generation, package-dependency-management, page-component-decomposition, requirement-clarification, user-role-identification, change-documentation-gate | semantic-boundary: Reference maintainers for change-documentation-gate, cleanup-deletion-governance, cli-daemon-interface-design, code-review, controller-api-implementation, documentation-generation, package-dependency-management, page-component-decomposition, requirement-clarification, user-role-identification | semantic-contract: Evidence Reference maintainers for cleanup-deletion-governance, cli-daemon-interface-design, code-review, controller-api-implementation, documentation-generation, package-dependency-management, page-component-decomposition, requirement-clarification, user-role-identification, change-documentation-gate",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "96ef7ea754ade85d16b158e6ca4ae25cfccf00a99c51367a90e2563064274488",
               "fingerprint": "d24c151d187191ec89d24886f0f143182901e0a7a465146ad9215933994e93bd",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The shared proof and exclusion columns express distinct limits for deletion, CLI, review, controller, documentation generation, package, component, clarification, actor and documentation gate checks. For example, finding no callers differs from showing parseable CLI output. | semantic-boundary: Ten evidence maps reuse columns to bound specific claims from deletion searches and CLI output through role inventories and documentation. | semantic-contract: The shared evidence and limits columns preserve separate tests for callers, CLI parsing, review findings, controller behavior, generated docs, dependency identity, component ownership, clarification, actors and audience changes.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The ten maps share a layout while their tests range from removal callers and CLI parsing to controller delegation, document accuracy, package resolution, component effects, clarification authority and actor visibility. The review and documentation gates retain their own decision limits. | s16b: The shared four columns hold specific evidence from caller searches and CLI parsing through review, transport, docs, dependencies, components, requirements and role authority.; dissenting_rationales=s16c: Ten maps use a common distinction between supported conclusions and remaining uncertainty for separate owner decisions."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Keep row-specific evidence and exclusions with each owner's claim. | semantic-boundary: Keep each inference attached to its local proof and exclusions. | semantic-contract: Review the claim and excluded inferences locally, especially the difference between generated output freshness and reader adoption.",
+            "mitigation": "s16a: Keep those distinct proof boundaries when editing the common table layout. | s16b: Keep the local tests and unproved cases with each claim.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The shared proof and exclusion columns express distinct limits for deletion, CLI, review, controller, documentation generation, package, component, clarification, actor and documentation gate checks. For example, finding no callers differs from showing parseable CLI output. | semantic-boundary: Ten evidence maps reuse columns to bound specific claims from deletion searches and CLI output through role inventories and documentation. | semantic-contract: The shared evidence and limits columns preserve separate tests for callers, CLI parsing, review findings, controller behavior, generated docs, dependency identity, component ownership, clarification, actors and audience changes.",
-            "record_fingerprint": "b6520851b0fe657f427da3b99a3be04e691c33c5e7cfefc577e93861071f684a",
+            "reason": "s16a: The ten maps share a layout while their tests range from removal callers and CLI parsing to controller delegation, document accuracy, package resolution, component effects, clarification authority and actor visibility. The review and documentation gates retain their own decision limits. | s16b: The shared four columns hold specific evidence from caller searches and CLI parsing through review, transport, docs, dependencies, components, requirements and role authority.",
+            "record_fingerprint": "b017aeca8020ff25dc5fbb853c5061724cadfcfe2a72799463a6ae8ac9ca1b49",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -241647,7 +241647,7 @@
           "evidence_fingerprint": "d24c151d187191ec89d24886f0f143182901e0a7a465146ad9215933994e93bd",
           "finding": "templated_block_candidate",
           "fingerprint": "58a3033f645fd258bd7f8bb40ecae9db0945aa488f19eb48af6c5134af5ada44",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "group",
           "occurrence_count": 10,
           "occurrences": [
@@ -251947,23 +251947,23 @@
           "candidate_id": "319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0",
           "content_fingerprint": "0aebb22a2431a856e45d971d014bd3eafe2c316838f37436169f339f63b9e4e3",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "senior-clarity: The lockfile integrity row distinguishes structure from reproducibility. | senior-operability: The row compares lock structure verification with a reproducible install.",
+            "authority_or_condition": "s16a: The dependency map binds each result to the inspected file or actual install environment. | s16c: Dependency evidence distinguishes a verifier from a frozen install.",
             "candidate_id": "319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0",
-            "decision_owner": "senior-clarity: dependency-vulnerability-scanning maintainer | senior-operability: Dependency verification owner",
-            "disposition": "false-positive",
+            "decision_owner": "s16a: s16a | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "0aebb22a2431a856e45d971d014bd3eafe2c316838f37436169f339f63b9e4e3",
               "fingerprint": "33480fc22ef86e1b783087aefe13cd779a3820300541d4c9305e4873594c6049",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=senior-clarity,senior-operability; dissenting_voters=senior-semantics; supporting_rationales=senior-clarity: Only marks the limit of static lock inspection. The neighboring clause separately identifies frozen install evidence. | senior-operability: The word limits a static verifier\u2019s reach. The adjacent frozen install carries a separate environment-specific claim.; dissenting_rationales=senior-semantics: A static lockfile inspection supports claims about inspected structure. Installation reproducibility needs the separate environment and frozen install result."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16a,s16c; dissenting_voters=s16b; supporting_rationales=s16a: A lockfile verifier can confirm structure while a frozen install additionally exercises resolution in a specific environment. Keeping those claims separate prevents overclaiming reproduction. | s16c: Lock inspection supports a structural claim while reproducibility depends on the environment used to install.; dissenting_rationales=s16b: The lockfile row contrasts two levels of proof without dictating an installation policy."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Report the installation environment and avoid extrapolation to other mirrors. | senior-operability: Identify the verifier, package manager and tested environment when reporting integrity.",
+            "mitigation": "s16a: Report the verifier and install statuses separately. | s16c: Include the package manager and environment in the claim.",
             "path": "src/foundation/capabilities/dependency-vulnerability-scanning/references/evidence-patterns.md",
             "priority": "P1",
-            "reason": "senior-clarity: Only marks the limit of static lock inspection. The neighboring clause separately identifies frozen install evidence. | senior-operability: The word limits a static verifier\u2019s reach. The adjacent frozen install carries a separate environment-specific claim.",
-            "record_fingerprint": "5ea43dc7d4f00e2471d1387d14f2a6c2389e52ab84fc706c25effb54a58207fd",
+            "reason": "s16a: A lockfile verifier can confirm structure while a frozen install additionally exercises resolution in a specific environment. Keeping those claims separate prevents overclaiming reproduction. | s16c: Lock inspection supports a structural claim while reproducibility depends on the environment used to install.",
+            "record_fingerprint": "3a2c794b777003766c666d899060cf82903ada702c1123d2d4625478c965182d",
             "review_after": null,
             "skill_owner": "dependency-vulnerability-scanning",
             "source_selector": {
@@ -251984,7 +251984,7 @@
           "evidence_fingerprint": "33480fc22ef86e1b783087aefe13cd779a3820300541d4c9305e4873594c6049",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "b94541170ecbef31289afee15737d6abd5e2e8a866799da1e55d22e61aaf4bf5",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -252175,23 +252175,23 @@
           "candidate_id": "32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e",
           "content_fingerprint": "37803c6e760d7febc30b4e2c16451490bd268a7737d55aeb194fbddaba8383cd",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "senior-clarity: Version and inference limits warn that platform lifecycles differ. | senior-operability: The guide compares lifecycle assumptions across platform versions. | senior-semantics: The version limits section distinguishes SDK, deployment and application models.",
+            "authority_or_condition": "s16b: Platform documentation alone leaves deployment and session details open. | s16c: The SDK, operating system and application model determine event delivery.",
             "candidate_id": "32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e",
-            "decision_owner": "senior-clarity: client-lifecycle-state-restoration maintainer | senior-operability: Client lifecycle maintainer | senior-semantics: senior-semantics",
-            "disposition": "false-positive",
+            "decision_owner": "s16b: s16b | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "37803c6e760d7febc30b4e2c16451490bd268a7737d55aeb194fbddaba8383cd",
               "fingerprint": "2ab20d86a0376a706634dcf7008b7d07bda3c3fa92ff4702725899b9e7499755",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: Every occurs inside a rejected assumption about common client notifications. | senior-operability: The warning explicitly contests a universal event sequence across clients and lists circumstances that can invalidate snapshots. | senior-semantics: The sentence rejects a universal lifecycle inference across clients. The flagged quantifier belongs to that rejected assumption.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16b,s16c; dissenting_voters=s16a; supporting_rationales=s16b: Restoration callbacks and snapshot validity depend on the application model and current identity. | s16c: A platform lifecycle description cannot establish uniform callbacks across different supported clients.; dissenting_rationales=s16a: The universal claim is explicitly rejected. Lifecycle callbacks differ across clients and preserved snapshots may outlive their authorized scope."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Check which background and termination callbacks the target actually receives. | senior-operability: Check restoration after account changes and termination on each claimed platform. | senior-semantics: Verify background and termination behavior for the supported target before relying on it.",
+            "mitigation": "s16b: Verify termination behavior for the selected client. | s16c: Verify restoration against the specific target.",
             "path": "src/foundation/capabilities/client-lifecycle-state-restoration/references/restoration-boundaries.md",
             "priority": "P1",
-            "reason": "senior-clarity: Every occurs inside a rejected assumption about common client notifications. | senior-operability: The warning explicitly contests a universal event sequence across clients and lists circumstances that can invalidate snapshots. | senior-semantics: The sentence rejects a universal lifecycle inference across clients. The flagged quantifier belongs to that rejected assumption.",
-            "record_fingerprint": "c158664905404f24a26230d392cdf42e93a161805d78a5beffd0f1de35af1165",
+            "reason": "s16b: Restoration callbacks and snapshot validity depend on the application model and current identity. | s16c: A platform lifecycle description cannot establish uniform callbacks across different supported clients.",
+            "record_fingerprint": "f27dc631c4d7f4384f72120399d7024e954620ede695e644693d2581559843f6",
             "review_after": null,
             "skill_owner": "client-lifecycle-state-restoration",
             "source_selector": {
@@ -252211,7 +252211,7 @@
           "evidence_fingerprint": "2ab20d86a0376a706634dcf7008b7d07bda3c3fa92ff4702725899b9e7499755",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "2be1ee2dc6531d910fa7be4c8c91a09b0c27c0217b7c012123482249b635861a",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -255502,23 +255502,23 @@
           "candidate_id": "3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c",
           "content_fingerprint": "09bbfd685e09df7ba94a2d5300b9948c4940f96e948869f4346f04e1a9105214",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "senior-clarity: The route advice rejects two ways of overstating actor coverage. | senior-operability: Actor identity and authority are being derived from trusted policy and actual entry points. | senior-semantics: This inventory covers authority-bearing roles, trust and visibility decisions.",
+            "authority_or_condition": "s16b: Role discovery spans the actual entry points and authority of each actor. | s16c: Actor inventory relies on current entry points and scoped policy paths.",
             "candidate_id": "3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c",
-            "decision_owner": "senior-clarity: user-role-identification maintainer | senior-operability: Actor inventory owner | senior-semantics: senior-semantics",
-            "disposition": "false-positive",
+            "decision_owner": "s16b: s16b | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "09bbfd685e09df7ba94a2d5300b9948c4940f96e948869f4346f04e1a9105214",
               "fingerprint": "2a397d58a5987d627871b9bcf7ac7873c11c6e5e04a62ee3853eb492ee388d5d",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: All appears in a denied coverage inference and in a quoted vague actor label. | senior-operability: One occurrence denies exhaustive discovery from graph proximity. The other quotes an ambiguous actor label in a list of unsafe assumptions. | senior-semantics: One occurrence rejects extrapolation from repository proximity. The other quotes an underspecified actor group as a counterexample.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16b,s16c; dissenting_voters=s16a; supporting_rationales=s16b: A partial graph and generic actor labels can both hide materially distinct permissions. | s16c: Discovery cannot enumerate all actors by proximity, and a generic user label loses the identity needed for authorization.; dissenting_rationales=s16a: The graph sentence denies exhaustive coverage and the quoted phrase illustrates an actor description lacking policy detail. Neither asserts that a repository reveals every user."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Inspect entry points and separate service, support and external actors. | senior-operability: Identify explicit public or restricted scopes and list uninspected entry points. | senior-semantics: Verify actual entry points and state the scope of any public audience explicitly.",
+            "mitigation": "s16b: List uninspected paths and separate external callers. | s16c: Describe uncovered surfaces and hand predicates to the permission owner.",
             "path": "src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md",
             "priority": "P1",
-            "reason": "senior-clarity: All appears in a denied coverage inference and in a quoted vague actor label. | senior-operability: One occurrence denies exhaustive discovery from graph proximity. The other quotes an ambiguous actor label in a list of unsafe assumptions. | senior-semantics: One occurrence rejects extrapolation from repository proximity. The other quotes an underspecified actor group as a counterexample.",
-            "record_fingerprint": "1ea5717b2a74f214808f16783b2fb74842d44df1ed5b6eb0facd27e9c5e77952",
+            "reason": "s16b: A partial graph and generic actor labels can both hide materially distinct permissions. | s16c: Discovery cannot enumerate all actors by proximity, and a generic user label loses the identity needed for authorization.",
+            "record_fingerprint": "5de192f5488b0065ca3fbbab7a2047f4ec7cf9c8cdfcd79e423a823582028dc7",
             "review_after": null,
             "skill_owner": "user-role-identification",
             "source_selector": {
@@ -255541,7 +255541,7 @@
           "evidence_fingerprint": "2a397d58a5987d627871b9bcf7ac7873c11c6e5e04a62ee3853eb492ee388d5d",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "4691be4fbfb4392e6f94f46a2cb845cc72449d1aa2783f8b091088a68489e305",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation",
           "occurrence_count": 2,
           "occurrences": [
@@ -267303,23 +267303,23 @@
           "candidate_id": "6deb3b51ebe8840c2c17c0a1a3eb3958b2235002ddb607614ba472e5caf5f1c1",
           "content_fingerprint": "87bbda4dffd9146e8607d938bfa03871526970d5d056ade70852e41214ecc4dd",
           "detector_status": "candidate",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "sem-evidence-proof-21: Declarative epistemic proof-limit statement under ## Source Limits in shared-and-target-ownership-contracts.md explaining that upstream framework support pages cannot establish a repository's published or supported target matrix. | sem-policy-scope-21: The unconditional_absolute_candidate detector matched 'never' inside a declarative epistemic proof-limit statement under Source Limits explaining what external framework pages cannot establish, rather than an unconditional prescriptive rule. | sem-rule-context-21: Detector matched 'never' inside a declarative epistemic proof-limit statement under ## Source Limits ('Framework availability never proves a published or supported target') rather than an imperative directive.",
+            "authority_or_condition": "s16a: Actual release and support records are authoritative for the target matrix. | s16c: The framework sources disclaim project-specific release information.",
             "candidate_id": "6deb3b51ebe8840c2c17c0a1a3eb3958b2235002ddb607614ba472e5caf5f1c1",
-            "decision_owner": "sem-evidence-proof-21: Cross-Platform Client Owner | sem-policy-scope-21: Cross-platform client domain owner | sem-rule-context-21: Cross-platform client owner",
-            "disposition": "false-positive",
+            "decision_owner": "s16a: s16a | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "87bbda4dffd9146e8607d938bfa03871526970d5d056ade70852e41214ecc4dd",
               "fingerprint": "39f3d0a82ebb4d290378e68c309ccc40fa72401d3addb08c10d81f155f1c6c90",
-              "rationale": "panel=semantic-20261221-683511a8; decision_sha256=fd107796e6819b492afa06c01b16a39a56b1d83f1c65fb256a35ab744cda36e9; target_id=reference:6deb3b51ebe8840c2c17c0a1a3eb3958b2235002ddb607614ba472e5caf5f1c1; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-evidence-proof-21,sem-policy-scope-21,sem-rule-context-21; dissenting_voters=none; supporting_rationales=sem-evidence-proof-21: 'Framework availability never proves a published or supported target' is a declarative source-limit statement defining an epistemic boundary rather than an unconditional behavioral mandate. | sem-policy-scope-21: Line 43 of shared-and-target-ownership-contracts.md ('Framework availability never proves a published or supported target') is a descriptive epistemic non-entailment statement under Source Limits, not an unconditional operational mandate. | sem-rule-context-21: Under Source Limits, the sentence states an epistemic proof limit\u2014that upstream framework support never proves a repository publishes or supports a target\u2014rather than asserting an unconditional rule.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:6deb3b51ebe8840c2c17c0a1a3eb3958b2235002ddb607614ba472e5caf5f1c1; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16a,s16c; dissenting_voters=s16b; supporting_rationales=s16a: Framework support establishes technical possibility without evidence that this product publishes or maintains a particular client. | s16c: Framework support establishes feasibility while product support depends on release decisions.; dissenting_rationales=s16b: Framework availability is explicitly identified as insufficient evidence for a release assertion."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-evidence-proof-21: Inspect repository build, CI, and release configurations directly rather than citing upstream framework platform-support docs as proof of shipped targets. | sem-policy-scope-21: Preserve the Source Limits disclaimer in shared-and-target-ownership-contracts.md so reviews treat framework platform support tables as feasibility references rather than proof of repository target shipment. | sem-rule-context-21: Keep Source Limits explicit that upstream framework support matrices cannot substitute for repository build, release, and publication evidence.",
+            "mitigation": "s16a: Locate the published artifact and its support commitment before making that claim. | s16c: Consult the product target and artifact matrix.",
             "path": "src/domain-extensions/cross-platform-client-extension/references/shared-and-target-ownership-contracts.md",
             "priority": "P1",
-            "reason": "sem-evidence-proof-21: 'Framework availability never proves a published or supported target' is a declarative source-limit statement defining an epistemic boundary rather than an unconditional behavioral mandate. | sem-policy-scope-21: Line 43 of shared-and-target-ownership-contracts.md ('Framework availability never proves a published or supported target') is a descriptive epistemic non-entailment statement under Source Limits, not an unconditional operational mandate. | sem-rule-context-21: Under Source Limits, the sentence states an epistemic proof limit\u2014that upstream framework support never proves a repository publishes or supports a target\u2014rather than asserting an unconditional rule.",
-            "record_fingerprint": "80d9832a62ffbdd06aa8c93bbcac551a6f5ed2add9459510e4e8290e759bee6c",
+            "reason": "s16a: Framework support establishes technical possibility without evidence that this product publishes or maintains a particular client. | s16c: Framework support establishes feasibility while product support depends on release decisions.",
+            "record_fingerprint": "84b4370e297656c33e49441c33ffba31538c1d266b2ed847e4dd4cd15665bc8c",
             "review_after": null,
             "skill_owner": "cross-platform-client-extension",
             "source_selector": {
@@ -267339,7 +267339,7 @@
           "evidence_fingerprint": "39f3d0a82ebb4d290378e68c309ccc40fa72401d3addb08c10d81f155f1c6c90",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "350fa56591ae200dfb800cdada7ced287278fbf1bc38d22a4e741bbdd4501ff3",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "domain",
           "occurrence_count": 1,
           "occurrences": [
@@ -271612,23 +271612,23 @@
           "candidate_id": "7fc06dd99f47279c5884df037e9f4ece2be1bf200878f046d82187970108b00a",
           "content_fingerprint": "01fa046c5bd0fa18b4a71e446bff6f85fd1311c2a4bfbd98975d90582fd1f6f9",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Short-lived wiring for an isolated domain object or single-use resource | semantic-contract: Choice of lifetime for a non-shareable instance (benchmarks-and-patterns.md lines 23).",
+            "authority_or_condition": "s16a: The lifecycle matrix applies a factory scope to a resource with an established isolation need. | s16b: The lifespan table describes a nonshareable instance. | s16c: The lifecycle matrix describes a condition for selecting a factory scope.",
             "candidate_id": "7fc06dd99f47279c5884df037e9f4ece2be1bf200878f046d82187970108b00a",
-            "decision_owner": "semantic-behavior: dependency-wiring-lifecycle | semantic-contract: dependency-wiring-lifecycle",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "01fa046c5bd0fa18b4a71e446bff6f85fd1311c2a4bfbd98975d90582fd1f6f9",
               "fingerprint": "98c9e17a1975c895beecf2adbc4de14ca11ab63a3327cd76ca1508090acf37fd",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:7fc06dd99f47279c5884df037e9f4ece2be1bf200878f046d82187970108b00a; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: The matrix describes resources already known to be non-shareable and uses that lifetime to justify a factory and cleanup owner. | semantic-contract: The short-lived scope is selected for one-off resources whose identity or lifetime excludes sharing. Other matrix rows permit different scopes.; dissenting_rationales=semantic-boundary: Non-shareability identifies a short-lived resource class within a lifecycle selection matrix."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:7fc06dd99f47279c5884df037e9f4ece2be1bf200878f046d82187970108b00a; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: Nonsharing is the condition describing the short-lived resource in this row. It is not a universal restriction on all domain objects. | s16b: The qualifier identifies which resources fit a short lifetime and leaves shareable objects outside that case. | s16c: Nonshareability identifies the kind of resource suited to a short lifetime.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "semantic-behavior: Verify disposal and prevent retention by longer-lived dependencies. | semantic-contract: Inspect factory ownership, teardown and retention to catch unintended global reuse.",
+            "mitigation": "s16a: Check that such a resource is released and absent from global retention. | s16b: Verify the factory releases it without global retention. | s16c: Confirm actual isolation and disposal needs before choosing the scope.",
             "path": "src/foundation/capabilities/dependency-wiring-lifecycle/references/benchmarks-and-patterns.md",
             "priority": "P1",
-            "reason": "semantic-behavior: The matrix describes resources already known to be non-shareable and uses that lifetime to justify a factory and cleanup owner. | semantic-contract: The short-lived scope is selected for one-off resources whose identity or lifetime excludes sharing. Other matrix rows permit different scopes.",
-            "record_fingerprint": "684d9ed0be1d901083a5b4e99a276ad9763ccf4a473602a68b58b08ee5bf54ee",
+            "reason": "s16a: Nonsharing is the condition describing the short-lived resource in this row. It is not a universal restriction on all domain objects. | s16b: The qualifier identifies which resources fit a short lifetime and leaves shareable objects outside that case. | s16c: Nonshareability identifies the kind of resource suited to a short lifetime.",
+            "record_fingerprint": "5a472a2ef9a639b452cb4b6c13b54f5768fbb9a5f2a1922818753418625b7542",
             "review_after": null,
             "skill_owner": "dependency-wiring-lifecycle",
             "source_selector": {
@@ -271649,7 +271649,7 @@
           "evidence_fingerprint": "98c9e17a1975c895beecf2adbc4de14ca11ab63a3327cd76ca1508090acf37fd",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "f72f03c0fed95825b6c3532abbcefe429f3516d419466f7ec3145077232a9d4f",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -300501,21 +300501,21 @@
         "configured_count": 100,
         "entries": [
           {
-            "authority_or_condition": "semantic-behavior: Evidence classification within each selected reference | semantic-boundary: When grading integration, idiom, shell or state evidence. | semantic-contract: Evidence quality for integration tests, idioms, CLI use and state ownership (evidence-patterns.md across 4 packages).",
+            "authority_or_condition": "s16a: The quality sections classify proof within their own capability. | s16b: Quality examples in the four evidence guides.",
             "candidate_id": "0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653",
-            "decision_owner": "semantic-behavior: Reference maintainers for integration-testing, language-idiom-enforcement, shell-cli-professional-usage, state-management-design | semantic-boundary: Reference maintainers for integration-testing, language-idiom-enforcement, shell-cli-professional-usage, state-management-design | semantic-contract: Evidence Reference maintainers for integration-testing, language-idiom-enforcement, shell-cli-professional-usage, state-management-design",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "6b1d0a459ba1082f34d9ba3c4d72a1fa77b6e741dd283ef6665ace49b0c61085",
               "fingerprint": "6ac8006518699ac108061fa917ddba4d98f894340e6920e95cebd529f2e3dc56",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The same evidence labels distinguish mock fidelity, language conventions, shell execution and protected state using different failure examples. | semantic-boundary: Four owners share evidence labels while calibrated seams, local idioms, shell arguments and logout state require distinct proof. | semantic-contract: Four evidence grades distinguish a mocked seam, unsupported language idiom, unsafe shell invocation and stale client state differently. Reusing the headings preserves those distinctions.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:0205d4d9050ed937334895a2d455c356007728f5e4eab142cced92d51e6e7653; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: Common evidence labels organize distinct checks on real seams, local idioms, shell arguments and state invalidation. The substance differs across all four owners. | s16b: Shared labels separate mock fidelity, idiom drift, unsafe shell output and state ownership with distinct local checks.; dissenting_rationales=s16c: The quality labels organize different judgments about doubles, idioms, command effects and state expiry across four owners."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Keep local invalid examples beside the four labels. | semantic-boundary: Retain separate invalidity examples for each owner. | semantic-contract: Check each grade against its own failure case before reusing a label.",
+            "mitigation": "s16a: Keep the local invalid evidence examples under each label. | s16b: Keep the local invalid cases attached to their labels.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The same evidence labels distinguish mock fidelity, language conventions, shell execution and protected state using different failure examples. | semantic-boundary: Four owners share evidence labels while calibrated seams, local idioms, shell arguments and logout state require distinct proof. | semantic-contract: Four evidence grades distinguish a mocked seam, unsupported language idiom, unsafe shell invocation and stale client state differently. Reusing the headings preserves those distinctions.",
-            "record_fingerprint": "e9f7aa5a5fed13a341c64bd4d57e4875713efea1da040dff53891dd5e900a72b",
+            "reason": "s16a: Common evidence labels organize distinct checks on real seams, local idioms, shell arguments and state invalidation. The substance differs across all four owners. | s16b: Shared labels separate mock fidelity, idiom drift, unsafe shell output and state ownership with distinct local checks.",
+            "record_fingerprint": "a5733f779417de9a03c31967477bca03ccdc42f4c9d8dc54e02135928383ac81",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -300914,21 +300914,21 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Claim-to-evidence maps in four independently loaded references | semantic-boundary: Claim assessment across the four evidence maps. | semantic-contract: Four owner-specific evidence maps using the same claim schema (evidence-patterns.md across 4 packages).",
+            "authority_or_condition": "s16a: Each map connects a local claim to evidence and the cost of missing proof. | s16b: Each package supplies concrete claim and risk pairs.",
             "candidate_id": "316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250",
-            "decision_owner": "semantic-behavior: Reference maintainers for dto-schema-design, error-code-design, layered-architecture-design, project-initialization | semantic-boundary: Reference maintainers for dto-schema-design, error-code-design, layered-architecture-design, project-initialization | semantic-contract: Evidence Reference maintainers for dto-schema-design, error-code-design, layered-architecture-design, project-initialization",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "617dc448bdd789a67454ee61f3c61afd993cda2a8b402316f243ee77c2e279bc",
               "fingerprint": "61f4489faa8faf734e45ed11d1a9b55df375166fb28ea6ef1a4094051103389d",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The repeated columns compare strong and weak proof while the rows distinguish DTO mapping, error translation, import boundaries and bootstrap behavior. | semantic-boundary: Shared evidence columns allow distinct tests for field leakage, error branching, imports and bootstrap reproducibility. | semantic-contract: A common risk column exposes different defects in DTO mapping, transport errors, layer direction and project bootstrap. The evidence rows carry separate technical obligations.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:316c2131c9a849dfaa62be74fde5dd25989aae78ccd63afe434e71f45fd44250; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: A common four-column layout supports different judgments about mapper inputs, error contracts, dependency direction and clean bootstrap. The actual evidence requirements are distinct. | s16b: The common table header organizes different proof obligations for field mapping, stable errors, layer boundaries and bootstrapping.; dissenting_rationales=s16c: The shared claim table connects distinct consequences to DTO mapping, error translation, layering and project bootstrap."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Preserve separate examples and the risk of each missing proof. | semantic-boundary: Preserve separate risk and proof examples per surface. | semantic-contract: Keep checks for parser behavior, error branching, imports and clean setup independently testable.",
+            "mitigation": "s16a: Preserve domain-specific examples when updating the shared headings. | s16b: Use the row corresponding to the affected claim.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The repeated columns compare strong and weak proof while the rows distinguish DTO mapping, error translation, import boundaries and bootstrap behavior. | semantic-boundary: Shared evidence columns allow distinct tests for field leakage, error branching, imports and bootstrap reproducibility. | semantic-contract: A common risk column exposes different defects in DTO mapping, transport errors, layer direction and project bootstrap. The evidence rows carry separate technical obligations.",
-            "record_fingerprint": "0dd869adf1e7dcb238893b8f5fd6d56fb9a6ab4cb32d43d69042e1f829394255",
+            "reason": "s16a: A common four-column layout supports different judgments about mapper inputs, error contracts, dependency direction and clean bootstrap. The actual evidence requirements are distinct. | s16b: The common table header organizes different proof obligations for field mapping, stable errors, layer boundaries and bootstrapping.",
+            "record_fingerprint": "e241e95c9329f81aeb323402bfc5e79660513c551379bed0cd919f00e98de4bf",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -300941,21 +300941,21 @@
             }
           },
           {
-            "authority_or_condition": "senior-clarity: The lockfile integrity row distinguishes structure from reproducibility. | senior-operability: The row compares lock structure verification with a reproducible install.",
+            "authority_or_condition": "s16a: The dependency map binds each result to the inspected file or actual install environment. | s16c: Dependency evidence distinguishes a verifier from a frozen install.",
             "candidate_id": "319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0",
-            "decision_owner": "senior-clarity: dependency-vulnerability-scanning maintainer | senior-operability: Dependency verification owner",
-            "disposition": "false-positive",
+            "decision_owner": "s16a: s16a | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "0aebb22a2431a856e45d971d014bd3eafe2c316838f37436169f339f63b9e4e3",
               "fingerprint": "33480fc22ef86e1b783087aefe13cd779a3820300541d4c9305e4873594c6049",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=senior-clarity,senior-operability; dissenting_voters=senior-semantics; supporting_rationales=senior-clarity: Only marks the limit of static lock inspection. The neighboring clause separately identifies frozen install evidence. | senior-operability: The word limits a static verifier\u2019s reach. The adjacent frozen install carries a separate environment-specific claim.; dissenting_rationales=senior-semantics: A static lockfile inspection supports claims about inspected structure. Installation reproducibility needs the separate environment and frozen install result."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:319cbb5ba57d2409b6a942c6784a199769bc1e805e7e9c270b71abffa58719a0; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16a,s16c; dissenting_voters=s16b; supporting_rationales=s16a: A lockfile verifier can confirm structure while a frozen install additionally exercises resolution in a specific environment. Keeping those claims separate prevents overclaiming reproduction. | s16c: Lock inspection supports a structural claim while reproducibility depends on the environment used to install.; dissenting_rationales=s16b: The lockfile row contrasts two levels of proof without dictating an installation policy."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Report the installation environment and avoid extrapolation to other mirrors. | senior-operability: Identify the verifier, package manager and tested environment when reporting integrity.",
+            "mitigation": "s16a: Report the verifier and install statuses separately. | s16c: Include the package manager and environment in the claim.",
             "path": "src/foundation/capabilities/dependency-vulnerability-scanning/references/evidence-patterns.md",
             "priority": "P1",
-            "reason": "senior-clarity: Only marks the limit of static lock inspection. The neighboring clause separately identifies frozen install evidence. | senior-operability: The word limits a static verifier\u2019s reach. The adjacent frozen install carries a separate environment-specific claim.",
-            "record_fingerprint": "5ea43dc7d4f00e2471d1387d14f2a6c2389e52ab84fc706c25effb54a58207fd",
+            "reason": "s16a: A lockfile verifier can confirm structure while a frozen install additionally exercises resolution in a specific environment. Keeping those claims separate prevents overclaiming reproduction. | s16c: Lock inspection supports a structural claim while reproducibility depends on the environment used to install.",
+            "record_fingerprint": "3a2c794b777003766c666d899060cf82903ada702c1123d2d4625478c965182d",
             "review_after": null,
             "skill_owner": "dependency-vulnerability-scanning",
             "source_selector": {
@@ -300974,21 +300974,21 @@
             }
           },
           {
-            "authority_or_condition": "senior-clarity: Version and inference limits warn that platform lifecycles differ. | senior-operability: The guide compares lifecycle assumptions across platform versions. | senior-semantics: The version limits section distinguishes SDK, deployment and application models.",
+            "authority_or_condition": "s16b: Platform documentation alone leaves deployment and session details open. | s16c: The SDK, operating system and application model determine event delivery.",
             "candidate_id": "32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e",
-            "decision_owner": "senior-clarity: client-lifecycle-state-restoration maintainer | senior-operability: Client lifecycle maintainer | senior-semantics: senior-semantics",
-            "disposition": "false-positive",
+            "decision_owner": "s16b: s16b | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "37803c6e760d7febc30b4e2c16451490bd268a7737d55aeb194fbddaba8383cd",
               "fingerprint": "2ab20d86a0376a706634dcf7008b7d07bda3c3fa92ff4702725899b9e7499755",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: Every occurs inside a rejected assumption about common client notifications. | senior-operability: The warning explicitly contests a universal event sequence across clients and lists circumstances that can invalidate snapshots. | senior-semantics: The sentence rejects a universal lifecycle inference across clients. The flagged quantifier belongs to that rejected assumption.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:32e0fd3f5f1820f3d040627e7a2e172326fa24d18af9039d297fa1db11cf366e; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16b,s16c; dissenting_voters=s16a; supporting_rationales=s16b: Restoration callbacks and snapshot validity depend on the application model and current identity. | s16c: A platform lifecycle description cannot establish uniform callbacks across different supported clients.; dissenting_rationales=s16a: The universal claim is explicitly rejected. Lifecycle callbacks differ across clients and preserved snapshots may outlive their authorized scope."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Check which background and termination callbacks the target actually receives. | senior-operability: Check restoration after account changes and termination on each claimed platform. | senior-semantics: Verify background and termination behavior for the supported target before relying on it.",
+            "mitigation": "s16b: Verify termination behavior for the selected client. | s16c: Verify restoration against the specific target.",
             "path": "src/foundation/capabilities/client-lifecycle-state-restoration/references/restoration-boundaries.md",
             "priority": "P1",
-            "reason": "senior-clarity: Every occurs inside a rejected assumption about common client notifications. | senior-operability: The warning explicitly contests a universal event sequence across clients and lists circumstances that can invalidate snapshots. | senior-semantics: The sentence rejects a universal lifecycle inference across clients. The flagged quantifier belongs to that rejected assumption.",
-            "record_fingerprint": "c158664905404f24a26230d392cdf42e93a161805d78a5beffd0f1de35af1165",
+            "reason": "s16b: Restoration callbacks and snapshot validity depend on the application model and current identity. | s16c: A platform lifecycle description cannot establish uniform callbacks across different supported clients.",
+            "record_fingerprint": "f27dc631c4d7f4384f72120399d7024e954620ede695e644693d2581559843f6",
             "review_after": null,
             "skill_owner": "client-lifecycle-state-restoration",
             "source_selector": {
@@ -301167,21 +301167,21 @@
             }
           },
           {
-            "authority_or_condition": "senior-clarity: The route advice rejects two ways of overstating actor coverage. | senior-operability: Actor identity and authority are being derived from trusted policy and actual entry points. | senior-semantics: This inventory covers authority-bearing roles, trust and visibility decisions.",
+            "authority_or_condition": "s16b: Role discovery spans the actual entry points and authority of each actor. | s16c: Actor inventory relies on current entry points and scoped policy paths.",
             "candidate_id": "3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c",
-            "decision_owner": "senior-clarity: user-role-identification maintainer | senior-operability: Actor inventory owner | senior-semantics: senior-semantics",
-            "disposition": "false-positive",
+            "decision_owner": "s16b: s16b | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "09bbfd685e09df7ba94a2d5300b9948c4940f96e948869f4346f04e1a9105214",
               "fingerprint": "2a397d58a5987d627871b9bcf7ac7873c11c6e5e04a62ee3853eb492ee388d5d",
-              "rationale": "panel=semantic-20261215-2b0bbda6; decision_sha256=0b9951a7b7d2ee1eb768ca032b304604c8e1e69498f649a7c9a35cdf52ab8348; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=senior-clarity,senior-operability,senior-semantics; dissenting_voters=none; supporting_rationales=senior-clarity: All appears in a denied coverage inference and in a quoted vague actor label. | senior-operability: One occurrence denies exhaustive discovery from graph proximity. The other quotes an ambiguous actor label in a list of unsafe assumptions. | senior-semantics: One occurrence rejects extrapolation from repository proximity. The other quotes an underspecified actor group as a counterexample.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16b,s16c; dissenting_voters=s16a; supporting_rationales=s16b: A partial graph and generic actor labels can both hide materially distinct permissions. | s16c: Discovery cannot enumerate all actors by proximity, and a generic user label loses the identity needed for authorization.; dissenting_rationales=s16a: The graph sentence denies exhaustive coverage and the quoted phrase illustrates an actor description lacking policy detail. Neither asserts that a repository reveals every user."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "senior-clarity: Inspect entry points and separate service, support and external actors. | senior-operability: Identify explicit public or restricted scopes and list uninspected entry points. | senior-semantics: Verify actual entry points and state the scope of any public audience explicitly.",
+            "mitigation": "s16b: List uninspected paths and separate external callers. | s16c: Describe uncovered surfaces and hand predicates to the permission owner.",
             "path": "src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md",
             "priority": "P1",
-            "reason": "senior-clarity: All appears in a denied coverage inference and in a quoted vague actor label. | senior-operability: One occurrence denies exhaustive discovery from graph proximity. The other quotes an ambiguous actor label in a list of unsafe assumptions. | senior-semantics: One occurrence rejects extrapolation from repository proximity. The other quotes an underspecified actor group as a counterexample.",
-            "record_fingerprint": "1ea5717b2a74f214808f16783b2fb74842d44df1ed5b6eb0facd27e9c5e77952",
+            "reason": "s16b: A partial graph and generic actor labels can both hide materially distinct permissions. | s16c: Discovery cannot enumerate all actors by proximity, and a generic user label loses the identity needed for authorization.",
+            "record_fingerprint": "5de192f5488b0065ca3fbbab7a2047f4ec7cf9c8cdfcd79e423a823582028dc7",
             "review_after": null,
             "skill_owner": "user-role-identification",
             "source_selector": {
@@ -301935,21 +301935,21 @@
             }
           },
           {
-            "authority_or_condition": "sem-evidence-proof-21: Declarative epistemic proof-limit statement under ## Source Limits in shared-and-target-ownership-contracts.md explaining that upstream framework support pages cannot establish a repository's published or supported target matrix. | sem-policy-scope-21: The unconditional_absolute_candidate detector matched 'never' inside a declarative epistemic proof-limit statement under Source Limits explaining what external framework pages cannot establish, rather than an unconditional prescriptive rule. | sem-rule-context-21: Detector matched 'never' inside a declarative epistemic proof-limit statement under ## Source Limits ('Framework availability never proves a published or supported target') rather than an imperative directive.",
+            "authority_or_condition": "s16a: Actual release and support records are authoritative for the target matrix. | s16c: The framework sources disclaim project-specific release information.",
             "candidate_id": "6deb3b51ebe8840c2c17c0a1a3eb3958b2235002ddb607614ba472e5caf5f1c1",
-            "decision_owner": "sem-evidence-proof-21: Cross-Platform Client Owner | sem-policy-scope-21: Cross-platform client domain owner | sem-rule-context-21: Cross-platform client owner",
-            "disposition": "false-positive",
+            "decision_owner": "s16a: s16a | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "evidence": {
               "content_fingerprint": "87bbda4dffd9146e8607d938bfa03871526970d5d056ade70852e41214ecc4dd",
               "fingerprint": "39f3d0a82ebb4d290378e68c309ccc40fa72401d3addb08c10d81f155f1c6c90",
-              "rationale": "panel=semantic-20261221-683511a8; decision_sha256=fd107796e6819b492afa06c01b16a39a56b1d83f1c65fb256a35ab744cda36e9; target_id=reference:6deb3b51ebe8840c2c17c0a1a3eb3958b2235002ddb607614ba472e5caf5f1c1; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-evidence-proof-21,sem-policy-scope-21,sem-rule-context-21; dissenting_voters=none; supporting_rationales=sem-evidence-proof-21: 'Framework availability never proves a published or supported target' is a declarative source-limit statement defining an epistemic boundary rather than an unconditional behavioral mandate. | sem-policy-scope-21: Line 43 of shared-and-target-ownership-contracts.md ('Framework availability never proves a published or supported target') is a descriptive epistemic non-entailment statement under Source Limits, not an unconditional operational mandate. | sem-rule-context-21: Under Source Limits, the sentence states an epistemic proof limit\u2014that upstream framework support never proves a repository publishes or supports a target\u2014rather than asserting an unconditional rule.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:6deb3b51ebe8840c2c17c0a1a3eb3958b2235002ddb607614ba472e5caf5f1c1; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16a,s16c; dissenting_voters=s16b; supporting_rationales=s16a: Framework support establishes technical possibility without evidence that this product publishes or maintains a particular client. | s16c: Framework support establishes feasibility while product support depends on release decisions.; dissenting_rationales=s16b: Framework availability is explicitly identified as insufficient evidence for a release assertion."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "sem-evidence-proof-21: Inspect repository build, CI, and release configurations directly rather than citing upstream framework platform-support docs as proof of shipped targets. | sem-policy-scope-21: Preserve the Source Limits disclaimer in shared-and-target-ownership-contracts.md so reviews treat framework platform support tables as feasibility references rather than proof of repository target shipment. | sem-rule-context-21: Keep Source Limits explicit that upstream framework support matrices cannot substitute for repository build, release, and publication evidence.",
+            "mitigation": "s16a: Locate the published artifact and its support commitment before making that claim. | s16c: Consult the product target and artifact matrix.",
             "path": "src/domain-extensions/cross-platform-client-extension/references/shared-and-target-ownership-contracts.md",
             "priority": "P1",
-            "reason": "sem-evidence-proof-21: 'Framework availability never proves a published or supported target' is a declarative source-limit statement defining an epistemic boundary rather than an unconditional behavioral mandate. | sem-policy-scope-21: Line 43 of shared-and-target-ownership-contracts.md ('Framework availability never proves a published or supported target') is a descriptive epistemic non-entailment statement under Source Limits, not an unconditional operational mandate. | sem-rule-context-21: Under Source Limits, the sentence states an epistemic proof limit\u2014that upstream framework support never proves a repository publishes or supports a target\u2014rather than asserting an unconditional rule.",
-            "record_fingerprint": "80d9832a62ffbdd06aa8c93bbcac551a6f5ed2add9459510e4e8290e759bee6c",
+            "reason": "s16a: Framework support establishes technical possibility without evidence that this product publishes or maintains a particular client. | s16c: Framework support establishes feasibility while product support depends on release decisions.",
+            "record_fingerprint": "84b4370e297656c33e49441c33ffba31538c1d266b2ed847e4dd4cd15665bc8c",
             "review_after": null,
             "skill_owner": "cross-platform-client-extension",
             "source_selector": {
@@ -302128,21 +302128,21 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Short-lived wiring for an isolated domain object or single-use resource | semantic-contract: Choice of lifetime for a non-shareable instance (benchmarks-and-patterns.md lines 23).",
+            "authority_or_condition": "s16a: The lifecycle matrix applies a factory scope to a resource with an established isolation need. | s16b: The lifespan table describes a nonshareable instance. | s16c: The lifecycle matrix describes a condition for selecting a factory scope.",
             "candidate_id": "7fc06dd99f47279c5884df037e9f4ece2be1bf200878f046d82187970108b00a",
-            "decision_owner": "semantic-behavior: dependency-wiring-lifecycle | semantic-contract: dependency-wiring-lifecycle",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "01fa046c5bd0fa18b4a71e446bff6f85fd1311c2a4bfbd98975d90582fd1f6f9",
               "fingerprint": "98c9e17a1975c895beecf2adbc4de14ca11ab63a3327cd76ca1508090acf37fd",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:7fc06dd99f47279c5884df037e9f4ece2be1bf200878f046d82187970108b00a; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: The matrix describes resources already known to be non-shareable and uses that lifetime to justify a factory and cleanup owner. | semantic-contract: The short-lived scope is selected for one-off resources whose identity or lifetime excludes sharing. Other matrix rows permit different scopes.; dissenting_rationales=semantic-boundary: Non-shareability identifies a short-lived resource class within a lifecycle selection matrix."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:7fc06dd99f47279c5884df037e9f4ece2be1bf200878f046d82187970108b00a; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: Nonsharing is the condition describing the short-lived resource in this row. It is not a universal restriction on all domain objects. | s16b: The qualifier identifies which resources fit a short lifetime and leaves shareable objects outside that case. | s16c: Nonshareability identifies the kind of resource suited to a short lifetime.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "semantic-behavior: Verify disposal and prevent retention by longer-lived dependencies. | semantic-contract: Inspect factory ownership, teardown and retention to catch unintended global reuse.",
+            "mitigation": "s16a: Check that such a resource is released and absent from global retention. | s16b: Verify the factory releases it without global retention. | s16c: Confirm actual isolation and disposal needs before choosing the scope.",
             "path": "src/foundation/capabilities/dependency-wiring-lifecycle/references/benchmarks-and-patterns.md",
             "priority": "P1",
-            "reason": "semantic-behavior: The matrix describes resources already known to be non-shareable and uses that lifetime to justify a factory and cleanup owner. | semantic-contract: The short-lived scope is selected for one-off resources whose identity or lifetime excludes sharing. Other matrix rows permit different scopes.",
-            "record_fingerprint": "684d9ed0be1d901083a5b4e99a276ad9763ccf4a473602a68b58b08ee5bf54ee",
+            "reason": "s16a: Nonsharing is the condition describing the short-lived resource in this row. It is not a universal restriction on all domain objects. | s16b: The qualifier identifies which resources fit a short lifetime and leaves shareable objects outside that case. | s16c: Nonshareability identifies the kind of resource suited to a short lifetime.",
+            "record_fingerprint": "5a472a2ef9a639b452cb4b6c13b54f5768fbb9a5f2a1922818753418625b7542",
             "review_after": null,
             "skill_owner": "dependency-wiring-lifecycle",
             "source_selector": {
@@ -302290,21 +302290,21 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Evidence records for configuration and version compatibility | semantic-boundary: Runtime policy and version compatibility maps. | semantic-contract: Configuration and version compatibility evidence maps (evidence-patterns.md across 2 packages).",
+            "authority_or_condition": "s16a: The two evidence record sets assess runtime policy and compatibility respectively. | s16b: Rows distinguish configuration authority from consumer compatibility.",
             "candidate_id": "9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674",
-            "decision_owner": "semantic-behavior: Reference maintainers for configuration-runtime-policy, version-compatibility | semantic-boundary: Reference maintainers for configuration-runtime-policy, version-compatibility | semantic-contract: Evidence Reference maintainers for configuration-runtime-policy, version-compatibility",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "13496b38c28352928fff55fa4af08dfe49104cbb58df1eb1533d6361828545ab",
               "fingerprint": "5655bc1638e03d770243f0d3ffb8f451f098827284110376d44bf2a6e8d975ff",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The common claim and limit columns distinguish configuration defaults and rollout from compatibility replay and reader-writer checks. | semantic-boundary: Typed defaults and version rollback have distinct evidence needs despite matching columns for claims and limits. | semantic-contract: Both tables distinguish support from inference limits, while runtime precedence and rollout differ materially from reader compatibility and retirement.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:9de8c104569fffcc09d3afa7b8ee9464eb85a41fdc2e1e022798d2feca04e674; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The three headings recur, but configuration precedence and flag removal require different records from consumer replay and SDK retirement. The limits differ accordingly. | s16b: The two evidence tables give different checks for flag rollout and mixed-version compatibility despite similar headings.; dissenting_rationales=s16c: Configuration ownership and contract compatibility use the same evidence headings for different decisions about flags, readers and rollout."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Maintain different evidence requirements for default safety and version skew. | semantic-boundary: Separate unexercised flag variants from unrepresented client versions. | semantic-contract: Review configuration read paths separately from consumer replay and migration checks.",
+            "mitigation": "s16a: Preserve the topic-specific failure and freshness limits in each row. | s16b: Retain the separate limits on deployment skew and cleanup.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The common claim and limit columns distinguish configuration defaults and rollout from compatibility replay and reader-writer checks. | semantic-boundary: Typed defaults and version rollback have distinct evidence needs despite matching columns for claims and limits. | semantic-contract: Both tables distinguish support from inference limits, while runtime precedence and rollout differ materially from reader compatibility and retirement.",
-            "record_fingerprint": "08eb458472944a6b29d8dd4ae8f4844ffa203c19022fd82c99dc30d8adb960d6",
+            "reason": "s16a: The three headings recur, but configuration precedence and flag removal require different records from consumer replay and SDK retirement. The limits differ accordingly. | s16b: The two evidence tables give different checks for flag rollout and mixed-version compatibility despite similar headings.",
+            "record_fingerprint": "12f5e95b49f243cf3ebbbecda54c883c318db377775187bc3dbf30bd5e32896d",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -302477,21 +302477,21 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Routing navigation and Skill authoring evidence tables | semantic-boundary: Navigation and skill-authoring evidence tables. | semantic-contract: Routing and Skill authoring claim tables (evidence-patterns.md across 2 packages).",
+            "authority_or_condition": "s16a: Each evidence map binds proof limits to its own routing or authoring task. | s16b: The two guides tie their proof limits to different affected surfaces.",
             "candidate_id": "aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e",
-            "decision_owner": "semantic-behavior: Reference maintainers for routing-navigation-design, skill-authoring-expert | semantic-boundary: Reference maintainers for routing-navigation-design, skill-authoring-expert | semantic-contract: Evidence Reference maintainers for routing-navigation-design, skill-authoring-expert",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "a21330b347c378456adcfa15f9223be16a87610517fdac86cb584e14ee9b8a02",
               "fingerprint": "d6a8218918ef7d58a86e8ab5e60eeef3cbb528163f40b634c2dc443f25270d7a",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: Navigation uses actual guard and redirect evidence while authoring uses loading and route checks. A shared limits column prevents different overclaims. | semantic-boundary: Route guards require denial evidence while skill trigger changes require routing cases, even under identical headings. | semantic-contract: Both schemas expose inference limits, but router aliases need navigation evidence while Skill references need loading and trigger evidence.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:aa316957ab8626aafc1133c41757d2d4f727c1dfd118b1ea479d6a78dcd0499e; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The shared table headings organize substantially different claims about guard behavior and deep links on one side and Skill triggers and build visibility on the other. | s16b: Common evidence columns support separate checks for navigation aliases and for reference discoverability.; dissenting_rationales=s16c: Navigation and Skill authoring share a claim layout while applying different checks to redirects and reference loading."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Preserve the separate consumer and trigger limits for the two surfaces. | semantic-boundary: Retain owner-specific counterexamples and coverage gaps. | semantic-contract: Preserve distinct redirect and trigger probes when changing the shared headings.",
+            "mitigation": "s16a: Retain concrete coverage limits for selectable redirects and reference loading. | s16b: Preserve redirect denial and routing trigger cases separately.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: Navigation uses actual guard and redirect evidence while authoring uses loading and route checks. A shared limits column prevents different overclaims. | semantic-boundary: Route guards require denial evidence while skill trigger changes require routing cases, even under identical headings. | semantic-contract: Both schemas expose inference limits, but router aliases need navigation evidence while Skill references need loading and trigger evidence.",
-            "record_fingerprint": "7c29c67ba33b3c0c4360a61f4da593102b49f4ef7485ff1ca01ffb2dbe6e2691",
+            "reason": "s16a: The shared table headings organize substantially different claims about guard behavior and deep links on one side and Skill triggers and build visibility on the other. | s16b: Common evidence columns support separate checks for navigation aliases and for reference discoverability.",
+            "record_fingerprint": "0d6005c7debcdfa791dc878093ff0dffd8a5495bcfe109bbd25b5ba49ac35113",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -302700,21 +302700,21 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Evidence quality across DTO, error and test-data references | semantic-boundary: Evidence grading for DTO, error handling and test fixtures. | semantic-contract: Quality labels used by schema, error and test-data owners (evidence-patterns.md across 3 packages).",
+            "authority_or_condition": "s16a: These source sections classify evidence for different kinds of engineering claims. | s16b: Each guide classifies evidence relative to its own claim.",
             "candidate_id": "be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40",
-            "decision_owner": "semantic-behavior: Reference maintainers for dto-schema-design, error-code-design, test-data-management | semantic-boundary: Reference maintainers for dto-schema-design, error-code-design, test-data-management | semantic-contract: Evidence Reference maintainers for dto-schema-design, error-code-design, test-data-management",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "4385c91398f38c1ab1b29d1dfaca3392274af837c390711dfd118b6e4e20499c",
               "fingerprint": "adf0ad8e25fd1a95675a0568d1cfcb3a52d3b8e8b627aff893f55639cc259bb4",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The four shared quality labels classify different defects, including stale DTOs, localized error branching and unsafe test data resets. | semantic-boundary: The three label sets distinguish different invalid evidence such as stale DTOs, localized error branching and unsafe shared resets. | semantic-contract: Common grades surface distinct invalid evidence such as a stale generated DTO, message-based branching and an unguarded shared fixture reset.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:be4b3e19758d07abb15f1abe1ba6992c02e5abf1c608fa6a5ba73d4fadd90c40; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The same four labels mark distinct examples of invalid proof, including stale DTOs, localized error branching and uncontrolled shared resets. | s16b: Similar strength labels describe distinct defects in DTO fixtures, translated errors and test isolation.; dissenting_rationales=s16c: Common quality headings classify distinct evidence about schema fields, error contracts and isolated test data."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Evaluate examples against their own source surface before applying a label. | semantic-boundary: Preserve the invalid examples tied to each boundary. | semantic-contract: Retain specific invalidation examples and check freshness for each evidence type.",
+            "mitigation": "s16a: Maintain concrete invalid cases appropriate to each owner. | s16b: Retain the concrete examples of invalid evidence.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The four shared quality labels classify different defects, including stale DTOs, localized error branching and unsafe test data resets. | semantic-boundary: The three label sets distinguish different invalid evidence such as stale DTOs, localized error branching and unsafe shared resets. | semantic-contract: Common grades surface distinct invalid evidence such as a stale generated DTO, message-based branching and an unguarded shared fixture reset.",
-            "record_fingerprint": "0f73991569889dfcaaf5c846c4d2cd99cc0abc46c46e0667c291609d774f1f88",
+            "reason": "s16a: The same four labels mark distinct examples of invalid proof, including stale DTOs, localized error branching and uncontrolled shared resets. | s16b: Similar strength labels describe distinct defects in DTO fixtures, translated errors and test isolation.",
+            "record_fingerprint": "56aee3698b1942cd95ea11d68f6b0fa4e067682aa4a0ee67a36940bc71a4e0a4",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -303208,21 +303208,21 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Ten reference tables organized around the local claim and its proof boundaries | semantic-boundary: Claim-level verification in each selected evidence map. | semantic-contract: Ten targeted evidence tables with claim-specific minimum proof (evidence-patterns.md across 10 packages).",
+            "authority_or_condition": "s16a: Each claim has local minimum evidence and an explicit excluded inference particular to that source. | s16b: The ten tables define their own claims and limits, including distinct publication and documentation checks.",
             "candidate_id": "e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162",
-            "decision_owner": "semantic-behavior: Reference maintainers for cleanup-deletion-governance, cli-daemon-interface-design, code-review, controller-api-implementation, documentation-generation, package-dependency-management, page-component-decomposition, requirement-clarification, user-role-identification, change-documentation-gate | semantic-boundary: Reference maintainers for change-documentation-gate, cleanup-deletion-governance, cli-daemon-interface-design, code-review, controller-api-implementation, documentation-generation, package-dependency-management, page-component-decomposition, requirement-clarification, user-role-identification | semantic-contract: Evidence Reference maintainers for cleanup-deletion-governance, cli-daemon-interface-design, code-review, controller-api-implementation, documentation-generation, package-dependency-management, page-component-decomposition, requirement-clarification, user-role-identification, change-documentation-gate",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "96ef7ea754ade85d16b158e6ca4ae25cfccf00a99c51367a90e2563064274488",
               "fingerprint": "d24c151d187191ec89d24886f0f143182901e0a7a465146ad9215933994e93bd",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The shared proof and exclusion columns express distinct limits for deletion, CLI, review, controller, documentation generation, package, component, clarification, actor and documentation gate checks. For example, finding no callers differs from showing parseable CLI output. | semantic-boundary: Ten evidence maps reuse columns to bound specific claims from deletion searches and CLI output through role inventories and documentation. | semantic-contract: The shared evidence and limits columns preserve separate tests for callers, CLI parsing, review findings, controller behavior, generated docs, dependency identity, component ownership, clarification, actors and audience changes.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:e28f94ab52362c2b7ed22945b577e96a391e6f3dd6a0cf2ea87fbb82c069b162; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The ten maps share a layout while their tests range from removal callers and CLI parsing to controller delegation, document accuracy, package resolution, component effects, clarification authority and actor visibility. The review and documentation gates retain their own decision limits. | s16b: The shared four columns hold specific evidence from caller searches and CLI parsing through review, transport, docs, dependencies, components, requirements and role authority.; dissenting_rationales=s16c: Ten maps use a common distinction between supported conclusions and remaining uncertainty for separate owner decisions."
             },
             "finding": "templated_block_candidate",
-            "mitigation": "semantic-behavior: Keep row-specific evidence and exclusions with each owner's claim. | semantic-boundary: Keep each inference attached to its local proof and exclusions. | semantic-contract: Review the claim and excluded inferences locally, especially the difference between generated output freshness and reader adoption.",
+            "mitigation": "s16a: Keep those distinct proof boundaries when editing the common table layout. | s16b: Keep the local tests and unproved cases with each claim.",
             "path": "group",
             "priority": "P1",
-            "reason": "semantic-behavior: The shared proof and exclusion columns express distinct limits for deletion, CLI, review, controller, documentation generation, package, component, clarification, actor and documentation gate checks. For example, finding no callers differs from showing parseable CLI output. | semantic-boundary: Ten evidence maps reuse columns to bound specific claims from deletion searches and CLI output through role inventories and documentation. | semantic-contract: The shared evidence and limits columns preserve separate tests for callers, CLI parsing, review findings, controller behavior, generated docs, dependency identity, component ownership, clarification, actors and audience changes.",
-            "record_fingerprint": "b6520851b0fe657f427da3b99a3be04e691c33c5e7cfefc577e93861071f684a",
+            "reason": "s16a: The ten maps share a layout while their tests range from removal callers and CLI parsing to controller delegation, document accuracy, package resolution, component effects, clarification authority and actor visibility. The review and documentation gates retain their own decision limits. | s16b: The shared four columns hold specific evidence from caller searches and CLI parsing through review, transport, docs, dependencies, components, requirements and role authority.",
+            "record_fingerprint": "b017aeca8020ff25dc5fbb853c5061724cadfcfe2a72799463a6ae8ac9ca1b49",
             "review_after": null,
             "skill_owner": "group",
             "source_selector": {
@@ -303743,7 +303743,7 @@
           },
           "templated_block_candidate": {
             "detector_downgraded": 0,
-            "false_positive": 0,
+            "false_positive": 6,
             "needs_confirmation": 0,
             "p0_unresolved": 0,
             "p1_unresolved": 0,
@@ -303754,11 +303754,11 @@
             "time_bounded_exception": 0,
             "unresolved": 0,
             "untriaged": 0,
-            "valid_contextual_rule": 6
+            "valid_contextual_rule": 0
           },
           "unconditional_absolute_candidate": {
             "detector_downgraded": 649,
-            "false_positive": 22,
+            "false_positive": 19,
             "needs_confirmation": 0,
             "p0_unresolved": 0,
             "p1_unresolved": 0,
@@ -303769,11 +303769,11 @@
             "time_bounded_exception": 0,
             "unresolved": 0,
             "untriaged": 0,
-            "valid_contextual_rule": 71
+            "valid_contextual_rule": 74
           }
         },
         "detector_downgraded_candidates": 649,
-        "false_positive_candidates": 22,
+        "false_positive_candidates": 25,
         "group_metrics": {
           "exact_normalized_duplicate_block": {
             "groups": 0,
@@ -303802,7 +303802,7 @@
         "time_bounded_exception_candidates": 0,
         "unresolved_candidates": 0,
         "untriaged_candidates": 0,
-        "valid_contextual_rule_candidates": 78
+        "valid_contextual_rule_candidates": 75
       }
     },
     "summary": {
@@ -313126,24 +313126,24 @@
         {
           "candidate_id": "74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59",
           "context_fingerprint": "58e8d03d70a2da18d852fa01163d0c19f9f7809e3fa02f99bb42694d33ad124f",
-          "disposition": "false-positive",
+          "disposition": "valid-contextual-rule",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: A confirmed Kubernetes workload or gateway boundary changes. | semantic-contract-scope-v1: Kubernetes-only modifier with explicit anti-triggers | semantic-evidence-reviewer-03: Kubernetes gateway scope and confirmed runtime boundary (SKILL.md L46)",
+            "authority_or_condition": "s16a: The Kubernetes gateway scope supplies the platform context. | s16c: The gateway capability addresses a Kubernetes workload or routing decision.",
             "candidate_id": "74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59",
-            "decision_owner": "sem-action-conditions-01: Cluster runtime owner | semantic-contract-scope-v1: Cluster workload owner | semantic-evidence-reviewer-03: Cluster runtime owner",
-            "disposition": "false-positive",
+            "decision_owner": "s16a: s16a | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "58e8d03d70a2da18d852fa01163d0c19f9f7809e3fa02f99bb42694d33ad124f",
               "occurrence_fingerprint": "8733c75eb6cf81e5e6a52f359432e22e572d3e6fd33d7456f65f0fcd9babe758",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Kubernetes names the capability's already-selected runtime rather than prescribing a vendor tool for other platforms. (src/foundation/capabilities/kubernetes-gateway/SKILL.md:46) | semantic-contract-scope-v1: Kubernetes names the selected capability's workload platform and output boundary. | semantic-evidence-reviewer-03: Kubernetes names the already selected cluster domain, and the root excludes image-only and non-cluster work.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16a,s16c; dissenting_voters=s16b; supporting_rationales=s16a: The named platform is intrinsic to this gateway's assigned runtime decision. Its output concerns existing Kubernetes workloads and effective state. | s16c: Naming Kubernetes fixes the runtime under assessment after the specialist has been selected.; dissenting_rationales=s16b: Kubernetes names the scope of this runtime specialty without selecting a platform for other projects."
             },
             "finding": "fixed_vendor_tool_candidate",
-            "mitigation": "sem-action-conditions-01: Constrain the returned decision to affected runtime behavior and effective-state evidence. | semantic-contract-scope-v1: Check platform applicability before loading the capability. | semantic-evidence-reviewer-03: Apply evidence to the affected cluster boundary.",
+            "mitigation": "s16a: Verify the actual workload target and deployment evidence before reporting. | s16c: Verify the affected runtime behavior within that platform.",
             "path": "src/foundation/capabilities/kubernetes-gateway/SKILL.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Kubernetes names the capability's already-selected runtime rather than prescribing a vendor tool for other platforms. (src/foundation/capabilities/kubernetes-gateway/SKILL.md:46) | semantic-contract-scope-v1: Kubernetes names the selected capability's workload platform and output boundary. | semantic-evidence-reviewer-03: Kubernetes names the already selected cluster domain, and the root excludes image-only and non-cluster work.",
-            "record_fingerprint": "91981f5a0215c5072ca5ed1ab4ad81570cb99ad48e67916df7c09b33daded01f",
+            "reason": "s16a: The named platform is intrinsic to this gateway's assigned runtime decision. Its output concerns existing Kubernetes workloads and effective state. | s16c: Naming Kubernetes fixes the runtime under assessment after the specialist has been selected.",
+            "record_fingerprint": "5ba337e58a30a86785c5bbfcd3b42f2cfeb0e7856e22656af01437586346618d",
             "review_after": null,
             "skill_owner": "kubernetes-gateway",
             "source_selector": {
@@ -313162,7 +313162,7 @@
           "document_part": "body",
           "finding": "fixed_vendor_tool_candidate",
           "fingerprint": "46dad68a52fbbf6d0139c7308d312764071e96c9e74fde1ff721b25aeb5e6441",
-          "governance_status": "resolved-false-positive",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation-capability",
           "occurrence_count": 1,
           "occurrence_fingerprint": "8733c75eb6cf81e5e6a52f359432e22e572d3e6fd33d7456f65f0fcd9babe758",
@@ -313213,24 +313213,24 @@
         {
           "candidate_id": "b1aa869f029be60ea2aad18bb3e0fbde136ae03277b5e0124bce4665b7e982d0",
           "context_fingerprint": "ef7ca622e3d66a15314811b36370e397feb882b0a195423023ea36bb5ba78e57",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Android artifact and device evidence for the active family | semantic-contract: An Android application with a confirmed platform change (SKILL.md lines 48).",
+            "authority_or_condition": "s16a: The evidence record follows confirmation of the actual target and active families. | s16b: Current evidence must fit the confirmed Android target. | s16c: A confirmed Android decision is being checked against current evidence.",
             "candidate_id": "b1aa869f029be60ea2aad18bb3e0fbde136ae03277b5e0124bce4665b7e982d0",
-            "decision_owner": "semantic-behavior: android-platform-extension | semantic-contract: android-platform-extension",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "ef7ca622e3d66a15314811b36370e397feb882b0a195423023ea36bb5ba78e57",
               "occurrence_fingerprint": "bd66d64192cbed335245389e71a0b4ee0d1aa6bbad2d8c141a6a404e24efe7ef",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:b1aa869f029be60ea2aad18bb3e0fbde136ae03277b5e0124bce4665b7e982d0; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: A debug result on one Android device may miss process loss, revoked permissions and other form factors. Current artifact validation needs explicit limits. | semantic-contract: Current artifact and device evidence bound what can be inferred about Android behavior across deployment and lifecycle conditions.; dissenting_rationales=semantic-boundary: An existing Android artifact and device are the subjects of validation whose limits are reported."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:b1aa869f029be60ea2aad18bb3e0fbde136ae03277b5e0124bce4665b7e982d0; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: The Android checklist requests a current account of package and device evidence. It does not prescribe making an extra artifact. | s16b: The Android checklist reports validation of an existing build and device, with no independent artifact mandate. | s16c: Recording the current Android artifact and device scope does not require generating another artifact.; dissenting_rationales=none"
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Identify the tested build and device and qualify unsupported form factors. | semantic-contract: Associate results with the tested build and device configuration and state unsupported inferences.",
+            "mitigation": "s16a: Name the examined build and separate its evidence from device coverage. | s16b: Disclose unsupported inferences and missing hardware evidence. | s16c: Make device limits and missing coverage explicit.",
             "path": "src/domain-extensions/android-platform-extension/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: A debug result on one Android device may miss process loss, revoked permissions and other form factors. Current artifact validation needs explicit limits. | semantic-contract: Current artifact and device evidence bound what can be inferred about Android behavior across deployment and lifecycle conditions.",
-            "record_fingerprint": "f489c26cfb331eafc1bf292b6d35f86fdb7bcde1c6d8007ed0a1ed123f428f84",
+            "reason": "s16a: The Android checklist requests a current account of package and device evidence. It does not prescribe making an extra artifact. | s16b: The Android checklist reports validation of an existing build and device, with no independent artifact mandate. | s16c: Recording the current Android artifact and device scope does not require generating another artifact.",
+            "record_fingerprint": "96aa3ba26327bcadc477c34308ab1e213a36218c210593f8ddc8a8454329dc7f",
             "review_after": null,
             "skill_owner": "android-platform-extension",
             "source_selector": {
@@ -313249,7 +313249,7 @@
           "document_part": "body",
           "finding": "mandatory_artifact_candidate",
           "fingerprint": "896704a82c74a723e4340ba973dcaa360fadfd07d1bd969cea9d1166a9bc44c9",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "domain-extension",
           "occurrence_count": 1,
           "occurrence_fingerprint": "bd66d64192cbed335245389e71a0b4ee0d1aa6bbad2d8c141a6a404e24efe7ef",
@@ -313300,24 +313300,24 @@
         {
           "candidate_id": "9a8553cdc862b8c069eb6bac6e8627d44c532e8cd9f45e18e7963c06742e7380",
           "context_fingerprint": "24366ab237d32b04d8503d733303d20d6d25853ab0861dc797821c087cb4fdbe",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Confirmed iOS or iPadOS change with a selected evidence requirement | semantic-contract: A confirmed iOS or iPadOS platform change (SKILL.md lines 49).",
+            "authority_or_condition": "s16a: The iOS checklist concerns active platform decisions and available validation. | s16b: The active iOS decision determines necessary archive or hardware proof. | s16c: The checklist records evidence for active mobile platform families.",
             "candidate_id": "9a8553cdc862b8c069eb6bac6e8627d44c532e8cd9f45e18e7963c06742e7380",
-            "decision_owner": "semantic-behavior: ios-ipados-platform-extension | semantic-contract: ios-ipados-platform-extension",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "24366ab237d32b04d8503d733303d20d6d25853ab0861dc797821c087cb4fdbe",
               "occurrence_fingerprint": "625a5f40cbcf8f975502ebc000d6035b79e9f55d89aab950c0217bb0f1e948c4",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:9a8553cdc862b8c069eb6bac6e8627d44c532e8cd9f45e18e7963c06742e7380; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: One simulator or device cannot establish archive identity or behavior across all lifecycle states. The platform output needs the artifact and device context. | semantic-contract: A device observation and artifact inspection support different claims for iOS lifecycle, entitlement or distribution behavior.; dissenting_rationales=semantic-boundary: Device and artifact identify the scope of the observed iOS validation without specifying a separate output file."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:9a8553cdc862b8c069eb6bac6e8627d44c532e8cd9f45e18e7963c06742e7380; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: Artifact and device name the subjects of the evidence. Reporting proof limits does not impose an additional distribution artifact. | s16b: Artifact and device checks are evidence categories in a platform checklist, without a mandatory new document. | s16c: Artifact and device identify what the iOS validation examined.; dissenting_rationales=none"
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Record the tested archive or device and state unsupported lifecycle claims. | semantic-contract: Report the inspected package and device scope and distinguish simulator-only observations.",
+            "mitigation": "s16a: Distinguish build inspection from device observations in the result. | s16b: Identify what device behavior remains unknown. | s16c: Separate package observations from behavior exercised on devices.",
             "path": "src/domain-extensions/ios-ipados-platform-extension/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: One simulator or device cannot establish archive identity or behavior across all lifecycle states. The platform output needs the artifact and device context. | semantic-contract: A device observation and artifact inspection support different claims for iOS lifecycle, entitlement or distribution behavior.",
-            "record_fingerprint": "f06afbcc0222671012b333652fea52e341f4b16869d7aaf275c22781cd3f347b",
+            "reason": "s16a: Artifact and device name the subjects of the evidence. Reporting proof limits does not impose an additional distribution artifact. | s16b: Artifact and device checks are evidence categories in a platform checklist, without a mandatory new document. | s16c: Artifact and device identify what the iOS validation examined.",
+            "record_fingerprint": "5522a8f49f86dcbda00fde6338645f2ce603ed530935b584ccd58cea82a1b2e0",
             "review_after": null,
             "skill_owner": "ios-ipados-platform-extension",
             "source_selector": {
@@ -313336,7 +313336,7 @@
           "document_part": "body",
           "finding": "mandatory_artifact_candidate",
           "fingerprint": "ab9ecbe758b89091ffb4984e5145c9614bf6ebe17a1f94492b36e9dfab26ace3",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "domain-extension",
           "occurrence_count": 1,
           "occurrence_fingerprint": "625a5f40cbcf8f975502ebc000d6035b79e9f55d89aab950c0217bb0f1e948c4",
@@ -313387,24 +313387,24 @@
         {
           "candidate_id": "11729d5eb6d68b7df488f79d57bc5c5cb8232e56271bab7acd679eb9a4f7402d",
           "context_fingerprint": "257ed9e0bc8df737fb470c149c3c266f6f4dbbd996b505de25e47e5bba477ca6",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Confirmed macOS installed application and active decision family | semantic-contract: Confirmed macOS application behavior (SKILL.md lines 47).",
+            "authority_or_condition": "s16a: The record describes available validation and its limits for the confirmed target. | s16b: Scope follows the confirmed environment and required hardware evidence. | s16c: The execution step records scope and limits for a confirmed installed application.",
             "candidate_id": "11729d5eb6d68b7df488f79d57bc5c5cb8232e56271bab7acd679eb9a4f7402d",
-            "decision_owner": "semantic-behavior: macos-platform-extension | semantic-contract: macos-platform-extension",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "257ed9e0bc8df737fb470c149c3c266f6f4dbbd996b505de25e47e5bba477ca6",
               "occurrence_fingerprint": "51a408b1ebbe4167209b950df52b0bb41975543d8f9286d390e3365fdf81e9ae",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:11729d5eb6d68b7df488f79d57bc5c5cb8232e56271bab7acd679eb9a4f7402d; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: A signed application alone leaves nested executables and installed behavior unverified. The macOS output needs artifact and environment evidence with those limits. | semantic-contract: A macOS platform claim depends on the artifact and environment inspected. The checklist explicitly asks for limits on inferences from that validation.; dissenting_rationales=semantic-boundary: The macOS checklist records the scope of validation performed on an artifact and its environment without prescribing a new deliverable."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:11729d5eb6d68b7df488f79d57bc5c5cb8232e56271bab7acd679eb9a4f7402d; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: The checklist asks what macOS artifact and environment checks establish. It specifies no new deliverable or required artifact format. | s16b: The macOS checklist asks what validation established and what remains unproved without prescribing a new artifact. | s16c: Artifact identifies the macOS build being assessed and its environment, with no new report prescribed.; dissenting_rationales=none"
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Identify the inspected bundle and environment and disclose untested helpers or architectures. | semantic-contract: Identify the build and environment checked and disclose unverified hardware or distribution behavior.",
+            "mitigation": "s16a: Identify the examined bundle and disclose unverified environments. | s16b: Stop when required hardware results are unavailable. | s16c: Distinguish nested code and installed behavior from main app inspection.",
             "path": "src/domain-extensions/macos-platform-extension/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: A signed application alone leaves nested executables and installed behavior unverified. The macOS output needs artifact and environment evidence with those limits. | semantic-contract: A macOS platform claim depends on the artifact and environment inspected. The checklist explicitly asks for limits on inferences from that validation.",
-            "record_fingerprint": "8e5603689bd00c539e74a9607bca1adb8b7c84b73aa93a4c6ea4b79644197ddb",
+            "reason": "s16a: The checklist asks what macOS artifact and environment checks establish. It specifies no new deliverable or required artifact format. | s16b: The macOS checklist asks what validation established and what remains unproved without prescribing a new artifact. | s16c: Artifact identifies the macOS build being assessed and its environment, with no new report prescribed.",
+            "record_fingerprint": "549d2f83f32f1f3ed051abde4a9fe136311e96bd1b644d5051363e9ea71396a3",
             "review_after": null,
             "skill_owner": "macos-platform-extension",
             "source_selector": {
@@ -313423,7 +313423,7 @@
           "document_part": "body",
           "finding": "mandatory_artifact_candidate",
           "fingerprint": "7640e1ec2b8fa62800381b591fa5bf5a42da97f52c293f6600477e6e2425f0e8",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "domain-extension",
           "occurrence_count": 1,
           "occurrence_fingerprint": "51a408b1ebbe4167209b950df52b0bb41975543d8f9286d390e3365fdf81e9ae",
@@ -313474,24 +313474,24 @@
         {
           "candidate_id": "4237a77ead39977bacdb3fd91226ef3a8b44b71f4b70f8447e8016821e28cb76",
           "context_fingerprint": "76b207c60298b9401fa360b5c6f28fa48a2ae7c363f443614d066f24adecdbd7",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Confirmed Windows target and in-scope execution family | semantic-contract: Confirmed Windows desktop or service behavior (SKILL.md lines 47).",
+            "authority_or_condition": "s16a: The execution checklist concerns a confirmed Windows target and available host evidence. | s16b: The checklist applies to a confirmed target and owner. | s16c: A confirmed Windows target determines the relevant host checks.",
             "candidate_id": "4237a77ead39977bacdb3fd91226ef3a8b44b71f4b70f8447e8016821e28cb76",
-            "decision_owner": "semantic-behavior: windows-platform-extension | semantic-contract: windows-platform-extension",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "76b207c60298b9401fa360b5c6f28fa48a2ae7c363f443614d066f24adecdbd7",
               "occurrence_fingerprint": "e3b7c0d8680c93170c7fa8a4fee1623c6b2b202fed4db107e4fe3cf619f26db5",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:4237a77ead39977bacdb3fd91226ef3a8b44b71f4b70f8447e8016821e28cb76; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: A successful debug launch cannot confirm installed identity, dependent binaries or service context. The Windows claim needs its artifact and host basis. | semantic-contract: An artifact result obtained on one Windows host cannot establish behavior across service identities and installation contexts.; dissenting_rationales=semantic-boundary: Artifact and host identify the objects of Windows validation, with uncertainty included in the record."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:4237a77ead39977bacdb3fd91226ef3a8b44b71f4b70f8447e8016821e28cb76; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: The word artifact identifies the Windows package being validated. The requested record describes coverage and excluded conclusions without mandating a new file. | s16b: Recording the reach of host and artifact checks does not prescribe an additional Windows deliverable. | s16c: The Windows checklist asks which artifact and host were verified, without demanding a new deliverable.; dissenting_rationales=none"
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Specify the tested architecture and host and record unsupported inferences. | semantic-contract: Name the inspected artifact and host and disclose untested accounts, sessions or deployment modes.",
+            "mitigation": "s16a: Separate package inspection from results obtained on the target host. | s16b: State missing host evidence without implying it ran. | s16c: State which host configurations remain unverified.",
             "path": "src/domain-extensions/windows-platform-extension/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: A successful debug launch cannot confirm installed identity, dependent binaries or service context. The Windows claim needs its artifact and host basis. | semantic-contract: An artifact result obtained on one Windows host cannot establish behavior across service identities and installation contexts.",
-            "record_fingerprint": "294ece6e53a341d33581db73bffbf8578dfa2bfd3143cfe73ef8d34636bfd438",
+            "reason": "s16a: The word artifact identifies the Windows package being validated. The requested record describes coverage and excluded conclusions without mandating a new file. | s16b: Recording the reach of host and artifact checks does not prescribe an additional Windows deliverable. | s16c: The Windows checklist asks which artifact and host were verified, without demanding a new deliverable.",
+            "record_fingerprint": "d1634d37a1113d9d70319b17f1281e2642b34e3832c38e664999a3b091308fa8",
             "review_after": null,
             "skill_owner": "windows-platform-extension",
             "source_selector": {
@@ -313510,7 +313510,7 @@
           "document_part": "body",
           "finding": "mandatory_artifact_candidate",
           "fingerprint": "e0ce650f6b6c342f66392b97a5e3eefc9b6b1a5b4547ee30699bb981f5620862",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "domain-extension",
           "occurrence_count": 1,
           "occurrence_fingerprint": "e3b7c0d8680c93170c7fa8a4fee1623c6b2b202fed4db107e4fe3cf619f26db5",
@@ -313822,24 +313822,24 @@
         {
           "candidate_id": "9544d7f8d33d135ff15333fd547f9cfe2f3ce9bbdbd506a1491d3f8b17a37d56",
           "context_fingerprint": "449f763dc983f25f965831382cdd6dc99d3928aa0524a778089555bf7af9f0be",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Implementation verification on the declared installed or hosted client target | semantic-contract: Verification of a changed installed application or host extension (SKILL.md lines 46).",
+            "authority_or_condition": "s16a: Installed-client evidence identifies observed behavior and the device or host limits of the exercise. | s16b: Reporting follows a check on a declared client target.",
             "candidate_id": "9544d7f8d33d135ff15333fd547f9cfe2f3ce9bbdbd506a1491d3f8b17a37d56",
-            "decision_owner": "semantic-behavior: installed-client-change-builder | semantic-contract: installed-client-change-builder",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "449f763dc983f25f965831382cdd6dc99d3928aa0524a778089555bf7af9f0be",
               "occurrence_fingerprint": "eada203277fcfb0512f62c6c168b73cfe3b8a8b97e95e04e153ee71a212dc772",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:9544d7f8d33d135ff15333fd547f9cfe2f3ce9bbdbd506a1491d3f8b17a37d56; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: Packaged registration and host grants may differ from development behavior. Recording the target artifact and version bounds the observed result. | semantic-contract: The installed artifact and target version identify what was exercised. Untested host behavior remains explicit in the same record.; dissenting_rationales=semantic-boundary: The target and artifact identify the subject of an observed client result without mandating creation of a new package."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:9544d7f8d33d135ff15333fd547f9cfe2f3ce9bbdbd506a1491d3f8b17a37d56; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The artifact identifies what was exercised together with the version and target. The record does not require producing a separate package or report. | s16b: The artifact identifies the installed build exercised, with no requirement to produce an extra evidence file.; dissenting_rationales=s16c: An observed result needs the identity of the client artifact and host to support a target-specific claim."
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Report untested host behavior and distinguish a development run from packaged execution. | semantic-contract: Associate the observed result with the tested build and state missing host or device coverage.",
+            "mitigation": "s16a: Reference the tested build and explicitly label any untested host behavior. | s16b: Include the observed version and untested host behavior.",
             "path": "src/professional-skills/installed-client-change-builder/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: Packaged registration and host grants may differ from development behavior. Recording the target artifact and version bounds the observed result. | semantic-contract: The installed artifact and target version identify what was exercised. Untested host behavior remains explicit in the same record.",
-            "record_fingerprint": "c512fc65ae00eea679a41dbd6ac1376c58d3c3153fdd9bda3d635fdfac57abc6",
+            "reason": "s16a: The artifact identifies what was exercised together with the version and target. The record does not require producing a separate package or report. | s16b: The artifact identifies the installed build exercised, with no requirement to produce an extra evidence file.",
+            "record_fingerprint": "23adf4cba9eba4fb7d6c211f1e67fb41f5a76dc406a88ea22e0df659785c82ce",
             "review_after": null,
             "skill_owner": "installed-client-change-builder",
             "source_selector": {
@@ -313858,7 +313858,7 @@
           "document_part": "body",
           "finding": "mandatory_artifact_candidate",
           "fingerprint": "27fb92f68cead8df684abb24186ff783b46c634aa2d0230880a2eb0d66704de3",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "professional-skill",
           "occurrence_count": 1,
           "occurrence_fingerprint": "eada203277fcfb0512f62c6c168b73cfe3b8a8b97e95e04e153ee71a212dc772",
@@ -316431,22 +316431,22 @@
         "configured_count": 41,
         "entries": [
           {
-            "authority_or_condition": "semantic-behavior: Confirmed macOS installed application and active decision family | semantic-contract: Confirmed macOS application behavior (SKILL.md lines 47).",
+            "authority_or_condition": "s16a: The record describes available validation and its limits for the confirmed target. | s16b: Scope follows the confirmed environment and required hardware evidence. | s16c: The execution step records scope and limits for a confirmed installed application.",
             "candidate_id": "11729d5eb6d68b7df488f79d57bc5c5cb8232e56271bab7acd679eb9a4f7402d",
-            "decision_owner": "semantic-behavior: macos-platform-extension | semantic-contract: macos-platform-extension",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "257ed9e0bc8df737fb470c149c3c266f6f4dbbd996b505de25e47e5bba477ca6",
               "occurrence_fingerprint": "51a408b1ebbe4167209b950df52b0bb41975543d8f9286d390e3365fdf81e9ae",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:11729d5eb6d68b7df488f79d57bc5c5cb8232e56271bab7acd679eb9a4f7402d; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: A signed application alone leaves nested executables and installed behavior unverified. The macOS output needs artifact and environment evidence with those limits. | semantic-contract: A macOS platform claim depends on the artifact and environment inspected. The checklist explicitly asks for limits on inferences from that validation.; dissenting_rationales=semantic-boundary: The macOS checklist records the scope of validation performed on an artifact and its environment without prescribing a new deliverable."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:11729d5eb6d68b7df488f79d57bc5c5cb8232e56271bab7acd679eb9a4f7402d; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: The checklist asks what macOS artifact and environment checks establish. It specifies no new deliverable or required artifact format. | s16b: The macOS checklist asks what validation established and what remains unproved without prescribing a new artifact. | s16c: Artifact identifies the macOS build being assessed and its environment, with no new report prescribed.; dissenting_rationales=none"
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Identify the inspected bundle and environment and disclose untested helpers or architectures. | semantic-contract: Identify the build and environment checked and disclose unverified hardware or distribution behavior.",
+            "mitigation": "s16a: Identify the examined bundle and disclose unverified environments. | s16b: Stop when required hardware results are unavailable. | s16c: Distinguish nested code and installed behavior from main app inspection.",
             "path": "src/domain-extensions/macos-platform-extension/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: A signed application alone leaves nested executables and installed behavior unverified. The macOS output needs artifact and environment evidence with those limits. | semantic-contract: A macOS platform claim depends on the artifact and environment inspected. The checklist explicitly asks for limits on inferences from that validation.",
-            "record_fingerprint": "8e5603689bd00c539e74a9607bca1adb8b7c84b73aa93a4c6ea4b79644197ddb",
+            "reason": "s16a: The checklist asks what macOS artifact and environment checks establish. It specifies no new deliverable or required artifact format. | s16b: The macOS checklist asks what validation established and what remains unproved without prescribing a new artifact. | s16c: Artifact identifies the macOS build being assessed and its environment, with no new report prescribed.",
+            "record_fingerprint": "549d2f83f32f1f3ed051abde4a9fe136311e96bd1b644d5051363e9ea71396a3",
             "review_after": null,
             "skill_owner": "macos-platform-extension",
             "source_selector": {
@@ -316687,22 +316687,22 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Confirmed Windows target and in-scope execution family | semantic-contract: Confirmed Windows desktop or service behavior (SKILL.md lines 47).",
+            "authority_or_condition": "s16a: The execution checklist concerns a confirmed Windows target and available host evidence. | s16b: The checklist applies to a confirmed target and owner. | s16c: A confirmed Windows target determines the relevant host checks.",
             "candidate_id": "4237a77ead39977bacdb3fd91226ef3a8b44b71f4b70f8447e8016821e28cb76",
-            "decision_owner": "semantic-behavior: windows-platform-extension | semantic-contract: windows-platform-extension",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "76b207c60298b9401fa360b5c6f28fa48a2ae7c363f443614d066f24adecdbd7",
               "occurrence_fingerprint": "e3b7c0d8680c93170c7fa8a4fee1623c6b2b202fed4db107e4fe3cf619f26db5",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:4237a77ead39977bacdb3fd91226ef3a8b44b71f4b70f8447e8016821e28cb76; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: A successful debug launch cannot confirm installed identity, dependent binaries or service context. The Windows claim needs its artifact and host basis. | semantic-contract: An artifact result obtained on one Windows host cannot establish behavior across service identities and installation contexts.; dissenting_rationales=semantic-boundary: Artifact and host identify the objects of Windows validation, with uncertainty included in the record."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:4237a77ead39977bacdb3fd91226ef3a8b44b71f4b70f8447e8016821e28cb76; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: The word artifact identifies the Windows package being validated. The requested record describes coverage and excluded conclusions without mandating a new file. | s16b: Recording the reach of host and artifact checks does not prescribe an additional Windows deliverable. | s16c: The Windows checklist asks which artifact and host were verified, without demanding a new deliverable.; dissenting_rationales=none"
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Specify the tested architecture and host and record unsupported inferences. | semantic-contract: Name the inspected artifact and host and disclose untested accounts, sessions or deployment modes.",
+            "mitigation": "s16a: Separate package inspection from results obtained on the target host. | s16b: State missing host evidence without implying it ran. | s16c: State which host configurations remain unverified.",
             "path": "src/domain-extensions/windows-platform-extension/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: A successful debug launch cannot confirm installed identity, dependent binaries or service context. The Windows claim needs its artifact and host basis. | semantic-contract: An artifact result obtained on one Windows host cannot establish behavior across service identities and installation contexts.",
-            "record_fingerprint": "294ece6e53a341d33581db73bffbf8578dfa2bfd3143cfe73ef8d34636bfd438",
+            "reason": "s16a: The word artifact identifies the Windows package being validated. The requested record describes coverage and excluded conclusions without mandating a new file. | s16b: Recording the reach of host and artifact checks does not prescribe an additional Windows deliverable. | s16c: The Windows checklist asks which artifact and host were verified, without demanding a new deliverable.",
+            "record_fingerprint": "d1634d37a1113d9d70319b17f1281e2642b34e3832c38e664999a3b091308fa8",
             "review_after": null,
             "skill_owner": "windows-platform-extension",
             "source_selector": {
@@ -316879,22 +316879,22 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: A confirmed Kubernetes workload or gateway boundary changes. | semantic-contract-scope-v1: Kubernetes-only modifier with explicit anti-triggers | semantic-evidence-reviewer-03: Kubernetes gateway scope and confirmed runtime boundary (SKILL.md L46)",
+            "authority_or_condition": "s16a: The Kubernetes gateway scope supplies the platform context. | s16c: The gateway capability addresses a Kubernetes workload or routing decision.",
             "candidate_id": "74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59",
-            "decision_owner": "sem-action-conditions-01: Cluster runtime owner | semantic-contract-scope-v1: Cluster workload owner | semantic-evidence-reviewer-03: Cluster runtime owner",
-            "disposition": "false-positive",
+            "decision_owner": "s16a: s16a | s16c: s16c",
+            "disposition": "valid-contextual-rule",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "58e8d03d70a2da18d852fa01163d0c19f9f7809e3fa02f99bb42694d33ad124f",
               "occurrence_fingerprint": "8733c75eb6cf81e5e6a52f359432e22e572d3e6fd33d7456f65f0fcd9babe758",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Kubernetes names the capability's already-selected runtime rather than prescribing a vendor tool for other platforms. (src/foundation/capabilities/kubernetes-gateway/SKILL.md:46) | semantic-contract-scope-v1: Kubernetes names the selected capability's workload platform and output boundary. | semantic-evidence-reviewer-03: Kubernetes names the already selected cluster domain, and the root excludes image-only and non-cluster work.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16a,s16c; dissenting_voters=s16b; supporting_rationales=s16a: The named platform is intrinsic to this gateway's assigned runtime decision. Its output concerns existing Kubernetes workloads and effective state. | s16c: Naming Kubernetes fixes the runtime under assessment after the specialist has been selected.; dissenting_rationales=s16b: Kubernetes names the scope of this runtime specialty without selecting a platform for other projects."
             },
             "finding": "fixed_vendor_tool_candidate",
-            "mitigation": "sem-action-conditions-01: Constrain the returned decision to affected runtime behavior and effective-state evidence. | semantic-contract-scope-v1: Check platform applicability before loading the capability. | semantic-evidence-reviewer-03: Apply evidence to the affected cluster boundary.",
+            "mitigation": "s16a: Verify the actual workload target and deployment evidence before reporting. | s16c: Verify the affected runtime behavior within that platform.",
             "path": "src/foundation/capabilities/kubernetes-gateway/SKILL.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Kubernetes names the capability's already-selected runtime rather than prescribing a vendor tool for other platforms. (src/foundation/capabilities/kubernetes-gateway/SKILL.md:46) | semantic-contract-scope-v1: Kubernetes names the selected capability's workload platform and output boundary. | semantic-evidence-reviewer-03: Kubernetes names the already selected cluster domain, and the root excludes image-only and non-cluster work.",
-            "record_fingerprint": "91981f5a0215c5072ca5ed1ab4ad81570cb99ad48e67916df7c09b33daded01f",
+            "reason": "s16a: The named platform is intrinsic to this gateway's assigned runtime decision. Its output concerns existing Kubernetes workloads and effective state. | s16c: Naming Kubernetes fixes the runtime under assessment after the specialist has been selected.",
+            "record_fingerprint": "5ba337e58a30a86785c5bbfcd3b42f2cfeb0e7856e22656af01437586346618d",
             "review_after": null,
             "skill_owner": "kubernetes-gateway",
             "source_selector": {
@@ -317071,22 +317071,22 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Implementation verification on the declared installed or hosted client target | semantic-contract: Verification of a changed installed application or host extension (SKILL.md lines 46).",
+            "authority_or_condition": "s16a: Installed-client evidence identifies observed behavior and the device or host limits of the exercise. | s16b: Reporting follows a check on a declared client target.",
             "candidate_id": "9544d7f8d33d135ff15333fd547f9cfe2f3ce9bbdbd506a1491d3f8b17a37d56",
-            "decision_owner": "semantic-behavior: installed-client-change-builder | semantic-contract: installed-client-change-builder",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "449f763dc983f25f965831382cdd6dc99d3928aa0524a778089555bf7af9f0be",
               "occurrence_fingerprint": "eada203277fcfb0512f62c6c168b73cfe3b8a8b97e95e04e153ee71a212dc772",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:9544d7f8d33d135ff15333fd547f9cfe2f3ce9bbdbd506a1491d3f8b17a37d56; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: Packaged registration and host grants may differ from development behavior. Recording the target artifact and version bounds the observed result. | semantic-contract: The installed artifact and target version identify what was exercised. Untested host behavior remains explicit in the same record.; dissenting_rationales=semantic-boundary: The target and artifact identify the subject of an observed client result without mandating creation of a new package."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:9544d7f8d33d135ff15333fd547f9cfe2f3ce9bbdbd506a1491d3f8b17a37d56; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s16a,s16b; dissenting_voters=s16c; supporting_rationales=s16a: The artifact identifies what was exercised together with the version and target. The record does not require producing a separate package or report. | s16b: The artifact identifies the installed build exercised, with no requirement to produce an extra evidence file.; dissenting_rationales=s16c: An observed result needs the identity of the client artifact and host to support a target-specific claim."
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Report untested host behavior and distinguish a development run from packaged execution. | semantic-contract: Associate the observed result with the tested build and state missing host or device coverage.",
+            "mitigation": "s16a: Reference the tested build and explicitly label any untested host behavior. | s16b: Include the observed version and untested host behavior.",
             "path": "src/professional-skills/installed-client-change-builder/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: Packaged registration and host grants may differ from development behavior. Recording the target artifact and version bounds the observed result. | semantic-contract: The installed artifact and target version identify what was exercised. Untested host behavior remains explicit in the same record.",
-            "record_fingerprint": "c512fc65ae00eea679a41dbd6ac1376c58d3c3153fdd9bda3d635fdfac57abc6",
+            "reason": "s16a: The artifact identifies what was exercised together with the version and target. The record does not require producing a separate package or report. | s16b: The artifact identifies the installed build exercised, with no requirement to produce an extra evidence file.",
+            "record_fingerprint": "23adf4cba9eba4fb7d6c211f1e67fb41f5a76dc406a88ea22e0df659785c82ce",
             "review_after": null,
             "skill_owner": "installed-client-change-builder",
             "source_selector": {
@@ -317135,22 +317135,22 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Confirmed iOS or iPadOS change with a selected evidence requirement | semantic-contract: A confirmed iOS or iPadOS platform change (SKILL.md lines 49).",
+            "authority_or_condition": "s16a: The iOS checklist concerns active platform decisions and available validation. | s16b: The active iOS decision determines necessary archive or hardware proof. | s16c: The checklist records evidence for active mobile platform families.",
             "candidate_id": "9a8553cdc862b8c069eb6bac6e8627d44c532e8cd9f45e18e7963c06742e7380",
-            "decision_owner": "semantic-behavior: ios-ipados-platform-extension | semantic-contract: ios-ipados-platform-extension",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "24366ab237d32b04d8503d733303d20d6d25853ab0861dc797821c087cb4fdbe",
               "occurrence_fingerprint": "625a5f40cbcf8f975502ebc000d6035b79e9f55d89aab950c0217bb0f1e948c4",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:9a8553cdc862b8c069eb6bac6e8627d44c532e8cd9f45e18e7963c06742e7380; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: One simulator or device cannot establish archive identity or behavior across all lifecycle states. The platform output needs the artifact and device context. | semantic-contract: A device observation and artifact inspection support different claims for iOS lifecycle, entitlement or distribution behavior.; dissenting_rationales=semantic-boundary: Device and artifact identify the scope of the observed iOS validation without specifying a separate output file."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:9a8553cdc862b8c069eb6bac6e8627d44c532e8cd9f45e18e7963c06742e7380; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: Artifact and device name the subjects of the evidence. Reporting proof limits does not impose an additional distribution artifact. | s16b: Artifact and device checks are evidence categories in a platform checklist, without a mandatory new document. | s16c: Artifact and device identify what the iOS validation examined.; dissenting_rationales=none"
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Record the tested archive or device and state unsupported lifecycle claims. | semantic-contract: Report the inspected package and device scope and distinguish simulator-only observations.",
+            "mitigation": "s16a: Distinguish build inspection from device observations in the result. | s16b: Identify what device behavior remains unknown. | s16c: Separate package observations from behavior exercised on devices.",
             "path": "src/domain-extensions/ios-ipados-platform-extension/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: One simulator or device cannot establish archive identity or behavior across all lifecycle states. The platform output needs the artifact and device context. | semantic-contract: A device observation and artifact inspection support different claims for iOS lifecycle, entitlement or distribution behavior.",
-            "record_fingerprint": "f06afbcc0222671012b333652fea52e341f4b16869d7aaf275c22781cd3f347b",
+            "reason": "s16a: Artifact and device name the subjects of the evidence. Reporting proof limits does not impose an additional distribution artifact. | s16b: Artifact and device checks are evidence categories in a platform checklist, without a mandatory new document. | s16c: Artifact and device identify what the iOS validation examined.",
+            "record_fingerprint": "5522a8f49f86dcbda00fde6338645f2ce603ed530935b584ccd58cea82a1b2e0",
             "review_after": null,
             "skill_owner": "ios-ipados-platform-extension",
             "source_selector": {
@@ -317295,22 +317295,22 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Android artifact and device evidence for the active family | semantic-contract: An Android application with a confirmed platform change (SKILL.md lines 48).",
+            "authority_or_condition": "s16a: The evidence record follows confirmation of the actual target and active families. | s16b: Current evidence must fit the confirmed Android target. | s16c: A confirmed Android decision is being checked against current evidence.",
             "candidate_id": "b1aa869f029be60ea2aad18bb3e0fbde136ae03277b5e0124bce4665b7e982d0",
-            "decision_owner": "semantic-behavior: android-platform-extension | semantic-contract: android-platform-extension",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s16a: s16a | s16b: s16b | s16c: s16c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "ef7ca622e3d66a15314811b36370e397feb882b0a195423023ea36bb5ba78e57",
               "occurrence_fingerprint": "bd66d64192cbed335245389e71a0b4ee0d1aa6bbad2d8c141a6a404e24efe7ef",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=root:b1aa869f029be60ea2aad18bb3e0fbde136ae03277b5e0124bce4665b7e982d0; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=semantic-behavior,semantic-contract; dissenting_voters=semantic-boundary; supporting_rationales=semantic-behavior: A debug result on one Android device may miss process loss, revoked permissions and other form factors. Current artifact validation needs explicit limits. | semantic-contract: Current artifact and device evidence bound what can be inferred about Android behavior across deployment and lifecycle conditions.; dissenting_rationales=semantic-boundary: An existing Android artifact and device are the subjects of validation whose limits are reported."
+              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:b1aa869f029be60ea2aad18bb3e0fbde136ae03277b5e0124bce4665b7e982d0; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s16a,s16b,s16c; dissenting_voters=none; supporting_rationales=s16a: The Android checklist requests a current account of package and device evidence. It does not prescribe making an extra artifact. | s16b: The Android checklist reports validation of an existing build and device, with no independent artifact mandate. | s16c: Recording the current Android artifact and device scope does not require generating another artifact.; dissenting_rationales=none"
             },
             "finding": "mandatory_artifact_candidate",
-            "mitigation": "semantic-behavior: Identify the tested build and device and qualify unsupported form factors. | semantic-contract: Associate results with the tested build and device configuration and state unsupported inferences.",
+            "mitigation": "s16a: Name the examined build and separate its evidence from device coverage. | s16b: Disclose unsupported inferences and missing hardware evidence. | s16c: Make device limits and missing coverage explicit.",
             "path": "src/domain-extensions/android-platform-extension/SKILL.md",
             "priority": "P1",
-            "reason": "semantic-behavior: A debug result on one Android device may miss process loss, revoked permissions and other form factors. Current artifact validation needs explicit limits. | semantic-contract: Current artifact and device evidence bound what can be inferred about Android behavior across deployment and lifecycle conditions.",
-            "record_fingerprint": "f489c26cfb331eafc1bf292b6d35f86fdb7bcde1c6d8007ed0a1ed123f428f84",
+            "reason": "s16a: The Android checklist requests a current account of package and device evidence. It does not prescribe making an extra artifact. | s16b: The Android checklist reports validation of an existing build and device, with no independent artifact mandate. | s16c: Recording the current Android artifact and device scope does not require generating another artifact.",
+            "record_fingerprint": "96aa3ba26327bcadc477c34308ab1e213a36218c210593f8ddc8a8454329dc7f",
             "review_after": null,
             "skill_owner": "android-platform-extension",
             "source_selector": {
