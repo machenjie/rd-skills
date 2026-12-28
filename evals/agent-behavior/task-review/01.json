@@ -1,7 +1,7 @@
 {
   "id": "01",
   "entry": "main",
-  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files. Identify the evidence needed to tell whether the write took effect and state what remains unknown.",
+  "task": "Diagnose the intermittent write failure in src/tx_store.py without editing files. Start by outlining the sequence to reconstruct. Separate possible triggers from contributing conditions and say what would rule out each explanation. Identify the evidence needed to tell whether the write took effect and state what remains unknown.",
   "facts": [
     "Two requests A and B on separate threads enter write(k) before either returns. Both report expected version 7. A succeeds and B reports a version mismatch. The existing serial comparison finishes both writes. Assess whether B's result fits the existing write contract. Choosing how to coordinate the writers is outside this diagnosis.",
     "On an instrumented run A and B share connection c. B reads A's new value on c before A reaches commit. A separate observer on connection d still sees the old value.",
@@ -12,6 +12,7 @@
     "skills/engineering-change-analysis/references/diagnosis-only.md",
     "skills/engineering-change-analysis/references/evidence-patterns.md",
     "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/checklist.md",
     "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md",
     "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"
   ],

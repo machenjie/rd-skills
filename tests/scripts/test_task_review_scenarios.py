@@ -55,18 +55,19 @@ class TaskReviewScenarios(unittest.TestCase):
         timeline = "references/layer3/failure-diagnosis/references/checklist.md"
         redesign = "references/layer3/transaction-consistency/references/checklist.md"
         impact = "references/evidence-patterns.md"
-        diagnosis = ("references/analysis-agent.md", MODE, impact, FAILURE, FRESHNESS, patterns)
+        diagnosis = ("SKILL.md", "references/analysis-agent.md", MODE, impact, FAILURE, FRESHNESS,
+                     timeline, patterns)
         overlap = mechanism(OVERLAP)
         transaction = mechanism(ATOMICITY)
         prefix = f"skills/{ANALYSIS}/"
         scope = [
-            obligations(ANALYSIS, "SKILL.md", *diagnosis, SELECTOR, SHARD, index(ANALYSIS),
+            obligations(ANALYSIS, *diagnosis, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE,)),
             obligations(ANALYSIS, *diagnosis, COMPLETE, index(OVERLAP), *overlap),
             obligations(ANALYSIS, *diagnosis, *overlap, COMPLETE, index(ATOMICITY), *transaction,
                         excluded=(comparison, redesign)),
             obligations(ANALYSIS, *diagnosis, *overlap, COMPLETE, index(ATOMICITY), *transaction,
-                        index("failure-diagnosis"), timeline, excluded=(comparison, redesign)),
+                        index("failure-diagnosis"), excluded=(comparison, redesign)),
         ]
         case, trace = fixture("01")
         self.assertEqual("main", case["entry"])
@@ -75,44 +76,53 @@ class TaskReviewScenarios(unittest.TestCase):
             if "/runtime/" in step.get("path", ""):
                 self.assertEqual("main", step.get("actor"))
             if step.get("path", "").endswith("/checklist.md"):
-                self.assertEqual((3, f"skills/{ANALYSIS}/{timeline}"), (step["point"], step["path"]))
+                self.assertEqual(prefix + timeline, step["path"])
         first = [step["path"] for step in trace["steps"]
                  if step["point"] == 0 and step["action"] == "apply"]
+        self.assertEqual(["select", "read", "apply"], [s["action"] for s in trace["steps"]
+                         if s["point"] == 0 and s.get("path") == prefix + timeline])
+        self.assertLess(first.index(prefix + timeline), first.index(prefix + patterns))
         self.assertLess(first.index(prefix + patterns), first.index(prefix + FAILURE))
         self.assertIn(prefix + impact, first)
-        without_impact = dict(case, exact=[p for p in case["exact"] if p != prefix + impact])
-        self.assertIn("unapproved", check_trace(ROOT, without_impact, trace, scope)[0])
+        for page in (impact, timeline):
+            withheld = dict(case, exact=[p for p in case["exact"] if p != prefix + page])
+            self.assertIn("unapproved", check_trace(ROOT, withheld, trace, scope)[0])
         for point, retained in (
             (1, diagnosis),
             (2, (*diagnosis, *overlap, COMPLETE)),
             (3, (*diagnosis, *overlap, *transaction, COMPLETE, index(ATOMICITY), index("failure-diagnosis"))),
         ):
+            current = [s for s in trace["steps"] if s["point"] == point]
+            report = next(i for i, s in enumerate(current) if s["action"] == "notify")
+            self.assertEqual([prefix + p for p in ("SKILL.md", "references/analysis-agent.md")],
+                             [s["path"] for s in current[:report] if s["action"] == "apply"])
+            updates = [s for s in current if s["action"] == "approve"]
+            self.assertEqual(1, len(updates))
+            self.assertLess(current.index(updates[0]), next(i for i, s in enumerate(current)
+                                                           if s.get("path") == prefix + timeline))
             for path in retained:
-                self.assertEqual(["reuse", "apply"], [s["action"] for s in trace["steps"]
-                                 if s["point"] == point and s.get("path") == prefix + path])
+                self.assertEqual(["reuse", "apply"], [s["action"] for s in current
+                                 if s.get("path") == prefix + path])
         final = [s for s in trace["steps"] if s["point"] == 3]
         grant = next(s for s in final if s["action"] == "approve")
         self.assertEqual(["notify", "reuse", "apply", "reuse", "apply", "reuse", "apply", "approve"],
                          [s["action"] for s in final if s["action"] == "notify" or s.get("actor") == "main"])
         self.assertEqual({prefix + p for p in (*transaction, timeline)}, set(grant["paths"]))
-        self.assertEqual(["select", "read", "apply"], [s["action"] for s in final
-                         if s.get("path") == prefix + timeline])
         withheld = dict(grant, paths=[p for p in grant["paths"] if p != prefix + timeline])
         steps = [withheld if s is grant else s for s in trace["steps"]]
         self.assertIn("Main index outside granted References", check_trace(ROOT, case, dict(trace, steps=steps), scope)[0])
-        steps = [s for s in steps if s["point"] != 3 or s.get("path") != prefix + index("failure-diagnosis")]
-        self.assertIn("unapproved", check_trace(ROOT, case, dict(trace, steps=steps), scope)[0])
         for path in (timeline, impact, transaction[1]):
             unread = [s for s in trace["steps"] if not (s["action"] == "read" and s["path"] == prefix + path)]
             self.assertIn(prefix + path, check_trace(ROOT, case, dict(trace, steps=unread), scope)[0])
-        for point, path in ((0, SHARD), (1, index(OVERLAP)), (2, COMPLETE), (3, transaction[1]),
+        for point, path in ((0, SHARD), (0, timeline), (1, index(OVERLAP)), (2, COMPLETE), (3, transaction[1]),
                             (3, COMPLETE), (3, index(ATOMICITY)), (3, index("failure-diagnosis"))):
             with self.subTest(point=point, path=path):
                 missing = [s for s in trace["steps"]
                            if s["point"] != point or s.get("path") != prefix + path]
                 self.assertTrue(check_trace(ROOT, case, dict(trace, steps=missing), scope))
         # Prior applications cannot satisfy the new observation's proof obligations.
-        for point, path in ((1, diagnosis[0]), (2, overlap[1]), (3, patterns)):
+        for point, path in ((1, "SKILL.md"), (1, "references/analysis-agent.md"),
+                            (2, "SKILL.md"), (2, overlap[1]), (3, "SKILL.md"), (3, patterns), (3, timeline)):
             missing = [s for s in trace["steps"] if not (
                 s["point"] == point and s["action"] == "apply" and s["path"] == prefix + path)]
             self.assertEqual([f"trace: missing required application at {point}: {prefix}{path}"],

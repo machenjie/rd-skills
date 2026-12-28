@@ -2763,8 +2763,8 @@ class Layer3ReferenceTests(unittest.TestCase):
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/failure-diagnosis.json", "current": True, "from_package": True},
-                {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/checklist.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/failure-diagnosis/references/evidence-freshness.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/concurrency-control.json", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control/references/evidence-patterns.md", "current": True, "from_package": True},
@@ -3060,11 +3060,18 @@ class Layer3ReferenceTests(unittest.TestCase):
                 self.assertTrue(set(pages).issubset(answer["relies_on"]))
                 self.assertEqual(["references/diagnosis-only.md", impact],
                                  case["steps"][0]["professional_references"])
+                timeline = diagnosis + "checklist.md"
+                self.assertIn(timeline, case["steps"][0]["layer3_references_by_owner"]["failure-diagnosis"])
+                reads = [s["path"] for s in case["steps"] if s["action"] == "read"]
+                self.assertEqual(1, reads.count(timeline))
+                self.assertLess(reads.index(timeline), reads.index(diagnosis + "benchmarks-and-patterns.md"))
+                self.assertLess(reads.index(timeline), reads.index("src/tx_store.py"))
                 updates = [s for s in case["steps"] if s["action"] == "notify"]
                 if suffix == "midtask-notify":
                     update, = updates
                     self.assertEqual(("main", "analyst"), (update["sender"], update["agent_id"]))
                     self.assertNotIn(impact, update["supplied_bodies"])
+                    self.assertNotIn(timeline, update["supplied_bodies"])
                     self.assertLess(case["steps"].index(update), case["steps"].index(answer))
                     self_grant = copy.deepcopy(case)
                     next(s for s in self_grant["steps"] if s["action"] == "notify")["sender"] = "analyst"

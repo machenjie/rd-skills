@@ -146,24 +146,28 @@ Check the plan against task needs, including candidates absent from the
 recommendation. [01.json](task-review/01.json) binds the entry, task, ordered
 facts, roles, candidate owners and original trajectory ID. Its observations
 are constructed. The initial exact assignment includes the Primary evidence
-map because the task asks how to tell whether the write took effect. Main
-approves updates separately as the analyst reports overlapping requests,
-pre-commit visibility and a partial rollback. On the last report, Main reuses
-the diagnosis index and grants the diagnostic checklist. The read-only task
-leaves the write contract and failure policy unchanged.
+map to assess whether the write took effect. The analyst uses the diagnostic
+checklist before comparing causes to outline the sequence and identify
+observations that could rule out each explanation. At each new observation
+the analyst reapplies the entry and role before reporting to Main. Main
+approves updates separately for overlapping requests, pre-commit visibility
+and a partial rollback. The last update confirms the existing checklist and
+transaction guidance for comparing the serial runs. The read-only task leaves
+the write contract and failure policy unchanged.
 
 The compact `diagnosis-concurrency-tx-midtask-notify` records a source read
 and combines Main's updates in one `notify`. Its `entry-known` counterpart
-receives the observations at dispatch and has no `notify`. Both use diagnostic
-patterns to compare possible causes, the checklist to reconstruct the two
-serial runs and the transaction evidence map to check visibility and rollback.
+receives the observations at dispatch and has no `notify`. Both read the
+diagnostic checklist at intake and use the transaction evidence map to check
+visibility and rollback.
 The source-read marker cannot establish a common cause.
 
 In direct [case 03](task-review/03.json), intake covers only plausible causes
 and whether existing records apply. The later single-request sequence shows
 that the second write's failure triggered rollback on B after A had committed.
-The analyst then checks what a fresh read proves about the surviving write and
-what evidence could rule out a proposed cause of the second failure.
+The analyst uses the fresh read to test the all-or-nothing rule for that
+request and bound the remaining risk. The cause of the second failure stays
+open pending a comparison of existing records for failed and successful writes.
 
 Compare direct overlap with an explicit question about caller impact and
 final state (02), a return-only Host (04), PR coverage and artifact provenance
