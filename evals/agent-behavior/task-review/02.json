@@ -20,6 +20,9 @@
       "python-professional-usage",
       "repository-context-map",
       "low-level-systems-extension"
-    ]
+    ],
+    "ai-code-review-refactor": [],
+    "backend-change-builder": [],
+    "incident-response-coordinator": []
   }
 }
