@@ -8428,6 +8428,10 @@ def _aggregate_professional_completeness_ballots_v2(
     ballot_values: list[tuple[Path, dict[str, Any]]],
     decided_on: str,
 ) -> dict[str, Any]:
+    # Validate and consume one private snapshot. A caller may still hold
+    # aliases to the original targets while the reviewer pool is iterated.
+    submitted_packet = packet
+    packet = copy.deepcopy(submitted_packet)
     _validate_professional_completeness_packet_v2(packet)
     _iso_date(decided_on, label="decided_on")
     if len(ballot_values) < PANEL_SIZE:
@@ -8436,10 +8440,29 @@ def _aggregate_professional_completeness_ballots_v2(
             f"{PANEL_SIZE} ballots"
         )
     packet_sha256 = _sha256(packet_path)
-    validated = [
-        (path, validate_ballot(packet, value, packet_sha256=packet_sha256))
-        for path, value in ballot_values
-    ]
+    validated = []
+    for path, value in ballot_values:
+        if value.get("schema_version") != PROFESSIONAL_COMPLETENESS_SCHEMA_VERSION:
+            # Keep the dispatcher's mismatch and unsupported-version errors.
+            validate_ballot(packet, value, packet_sha256=packet_sha256)
+        if submitted_packet != packet:
+            raise PanelReviewError("professional completeness packet changed during aggregation")
+        # Path containment depends on the live filesystem, even when the
+        # packet's embedded content and complete catalog ranking are fixed.
+        for index, target in enumerate(packet["professional_targets"]):
+            label = f"professional_targets[{index}]"
+            _canonical_relative_path(target["root"]["path"], label=f"{label}.root.path")
+            for ref_index, reference in enumerate(target["indexed_references"]):
+                _canonical_relative_path(
+                    reference["path"], label=f"{label}.indexed_references[{ref_index}].path"
+                )
+            _canonical_relative_path(target["registry"]["path"], label=f"{label}.registry.path")
+        checked = _validate_professional_completeness_ballot_v2(
+            packet, value, packet_sha256=packet_sha256, validate_packet_contract=False
+        )
+        validated.append((path, checked))
+    if submitted_packet != packet:
+        raise PanelReviewError("professional completeness packet changed during aggregation")
     validated.sort(key=lambda item: item[1]["voter"]["voter_id"])
     voter_ids = [value["voter"]["voter_id"] for _path, value in validated]
     agent_ids = [value["voter"]["agent_id"] for _path, value in validated]

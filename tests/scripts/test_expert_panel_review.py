@@ -2720,10 +2720,14 @@ Route current work to `candidate-a`.
             _write_json(packet_path, packet)
             digest = hashlib.sha256(packet_path.read_bytes()).hexdigest()
             ballot = _professional_ballot(packet, digest, voter=1)
-            PANEL.validate_ballot(packet, ballot, packet_sha256=digest)
-
-            ballot["professional_votes"].pop()
-            PANEL.validate_ballot(packet, ballot, packet_sha256=digest)
+            with mock.patch.object(
+                PANEL, "_validate_professional_completeness_packet_v2",
+                wraps=PANEL._validate_professional_completeness_packet_v2,
+            ) as validate_packet:
+                PANEL.validate_ballot(packet, ballot, packet_sha256=digest)
+                ballot["professional_votes"].pop()
+                PANEL.validate_ballot(packet, ballot, packet_sha256=digest)
+            self.assertEqual(2, validate_packet.call_count)
 
             ballot["professional_votes"] = []
             with self.assertRaisesRegex(PANEL.PanelReviewError, "non-empty"):
@@ -3716,12 +3720,45 @@ Route current work to `candidate-a`.
                 path = root / f"architecture-defect-{index}.json"
                 _write_json(path, ballot)
                 ballot_values.append((path, ballot))
-            record = PANEL.aggregate_ballots(
-                packet=packet,
-                packet_path=packet_path,
-                ballot_values=ballot_values,
-                decided_on="2026-07-16",
-            )
+            def aggregate() -> dict:
+                return PANEL.aggregate_ballots(
+                    packet=packet,
+                    packet_path=packet_path,
+                    ballot_values=ballot_values,
+                    decided_on="2026-07-16",
+                )
+
+            with mock.patch.object(
+                PANEL, "_validate_professional_completeness_packet_v2",
+                wraps=PANEL._validate_professional_completeness_packet_v2,
+            ) as validate_packet, mock.patch.object(
+                PANEL, "_validate_professional_completeness_ballot_v2",
+                wraps=PANEL._validate_professional_completeness_ballot_v2,
+            ) as validate_ballot:
+                record = aggregate()
+            self.assertEqual(1, validate_packet.call_count)
+            self.assertEqual(3, validate_ballot.call_count)
+
+            with mock.patch.dict(ballots[-1], schema_version=3):
+                with self.assertRaisesRegex(PANEL.PanelReviewError, "schema does not match"):
+                    aggregate()
+
+            with mock.patch.dict(ballots[-1], packet_sha256="0" * 64):
+                with self.assertRaisesRegex(PANEL.PanelReviewError, "packet_sha256 is stale"):
+                    aggregate()
+
+            validate = PANEL._validate_professional_completeness_ballot_v2
+
+            def mutate_after_vote(*args, **kwargs):
+                result = validate(*args, **kwargs)
+                packet["professional_targets"][0]["root"]["content"] += "changed"
+                return result
+
+            with mock.patch.object(
+                PANEL, "_validate_professional_completeness_ballot_v2",
+                side_effect=mutate_after_vote,
+            ), self.assertRaisesRegex(PANEL.PanelReviewError, "packet changed"):
+                aggregate()
         decision = record["professional_decisions"][0]
         self.assertEqual([], decision["domain_critical_defects"])
         self.assertEqual(
