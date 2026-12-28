@@ -1695,6 +1695,41 @@ class ProfessionalCarryForwardTests(unittest.TestCase):
                 ):
                     project(**args)
 
+    def test_sealed_capsules_recheck_all_rankings_but_copy_only_for_output(self) -> None:
+        targets = PANEL._professional_v3_freeze(self.targets)
+        bindings = PANEL._professional_v3_freeze(self.bindings)
+        ranking = targets[0]["routing_adjacency"]["full_catalog_ranking"]
+        requests = {"a": [self._request("a", "b")]}
+        for prepare, extra in (
+            (CARRY._prepare_discovery_capsule, {}),
+            (CARRY._prepare_review_capsule, {"reviewer_added_requests_by_target": requests}),
+        ):
+            with (
+                self.subTest(prepare=prepare.__name__),
+                mock.patch.object(CARRY.copy, "deepcopy", wraps=copy.deepcopy) as clone,
+                mock.patch.object(
+                    CARRY, "_validated_fresh_adjacency",
+                    wraps=CARRY._validated_fresh_adjacency,
+                ) as validate,
+            ):
+                capsule = prepare(
+                    projections=CARRY._VerifiedCapsuleSources(bindings, targets),
+                    bindings=bindings,
+                    review_targets=targets,
+                    assigned_fresh_target_ids=["a"],
+                    **extra,
+                )
+                self.assertEqual(
+                    1, sum(call.args[0] is ranking for call in clone.call_args_list)
+                )
+                self.assertEqual(
+                    list(targets) * 2, [call.args[0] for call in validate.call_args_list]
+                )
+                published = capsule["targets"][0]["adjacency"]["full_catalog_ranking"]
+                self.assertEqual(ranking, published)
+                published[0]["signals"]["owner"] = "reviewer"
+                self.assertNotIn("owner", ranking[0]["signals"])
+
     def test_final_capsule_keeps_assignment_validation_after_context_capture(self) -> None:
         def project(ids):
             return CARRY.project_professional_review_capsule(

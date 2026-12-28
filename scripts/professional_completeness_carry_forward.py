@@ -1360,9 +1360,15 @@ def professional_fresh_adjacency_review_context(
 ) -> dict[str, Any]:
     """Project full ranking context for fresh review, never for currentness."""
 
+    return _fresh_adjacency_context(target, detach=True)
+
+
+def _fresh_adjacency_context(
+    target: Mapping[str, Any], *, detach: bool
+) -> dict[str, Any]:
     adjacency = _validated_fresh_adjacency(target)
     return {
-        field: copy.deepcopy(adjacency[field])
+        field: copy.deepcopy(adjacency[field]) if detach else adjacency[field]
         for field in sorted(_FRESH_ADJACENCY_CONTEXT_FIELDS)
     }
 
@@ -2639,8 +2645,9 @@ def _fresh_adjacency_contexts(
     bindings: Mapping[str, dict[str, Any]],
     review_targets: Sequence[dict[str, Any]],
     assigned_fresh_target_ids: Sequence[str],
+    for_comparison: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Validate every ranking, detaching only contexts needed by this capsule."""
+    """Validate every ranking and project only the assigned contexts."""
 
     target_index = _canonical_target_index(review_targets)
     if set(target_index) != set(bindings):
@@ -2664,10 +2671,13 @@ def _fresh_adjacency_contexts(
         and all(type(item) is str for item in assigned_fresh_target_ids)
         else target_index.keys()
     )
+    # Only the transient expected capsule can read frozen fields in place.
+    # Rebuild it from the sealed source, independent of the mutable result.
+    detach = not (for_comparison and isinstance(projections, _VerifiedCapsuleSources))
     contexts = {}
     for skill_id, target in target_index.items():
         if skill_id in selected:
-            contexts[skill_id] = professional_fresh_adjacency_review_context(target)
+            contexts[skill_id] = _fresh_adjacency_context(target, detach=detach)
         else:
             _validated_fresh_adjacency(target)
     return contexts
@@ -2805,6 +2815,7 @@ def _validate_professional_discovery_capsule(
         bindings=bindings,
         review_targets=review_targets,
         assigned_fresh_target_ids=assigned,
+        for_comparison=True,
     )
     if not isinstance(capsule, dict) or set(capsule) != _DISCOVERY_CAPSULE_FIELDS:
         raise ProfessionalCarryForwardError(
@@ -3151,6 +3162,7 @@ def _validate_professional_review_capsule(
         bindings=bindings,
         review_targets=review_targets,
         assigned_fresh_target_ids=assigned_fresh_target_ids,
+        for_comparison=True,
     )
     assigned, reviewer_added = _normalize_capsule_inputs(
         projections=projections,
