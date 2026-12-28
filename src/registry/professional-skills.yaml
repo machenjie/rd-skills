@@ -798,7 +798,7 @@ professional_skills:
     required_expertise_tags: ["foundation-quality-testing"]
     path: "src/professional-skills/quality-test-gate"
     role_support: ["analysis-agent", "task-agent", "review-agent"]
-    trigger_signals: ["standalone test implementation or validation strategy", "test fixtures, mocks, or validation infrastructure are the changed owner", "explicit proof coverage or current validation, even without production edits"]
+    trigger_signals: ["standalone test implementation or validation strategy", "test fixtures, mocks, or validation infrastructure change independently of repository harness logic and CI runner infrastructure", "explicit proof coverage or current validation, even without production edits"]
     anti_trigger_signals: ["tests or fresh validation are supporting obligations of a production implementation", "validation already fresh and complete"]
     required_inputs: ["observable acceptance and non-goals", "validation entry points material risks and execution constraints"]
     required_inputs_by_role:

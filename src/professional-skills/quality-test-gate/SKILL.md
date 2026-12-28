@@ -16,7 +16,7 @@ Map acceptance and failure paths to proving signals.
 ## When To Use
 
 - standalone test implementation or validation strategy
-- test fixtures, mocks, or validation infrastructure are the changed owner
+- test fixtures, mocks, or validation infrastructure change independently of repository harness logic and CI runner infrastructure
 - explicit proof coverage or current validation, even without production edits
 
 ## Do Not Use
