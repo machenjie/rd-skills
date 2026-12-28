@@ -69,15 +69,17 @@ class TaskReviewScenarios(unittest.TestCase):
                      timeline, patterns)
         overlap = mechanism(OVERLAP)
         transaction = mechanism(ATOMICITY)
-        reopened = (COMPLETE, index(ATOMICITY), index("failure-diagnosis"))
+        retained_indexes = (index(ANALYSIS), index("failure-diagnosis"))
+        reopened = (COMPLETE, index(ATOMICITY), index("failure-diagnosis"), index(ANALYSIS))
         environment = "references/layer3/failure-diagnosis/references/development-environment-differential.md"
         observability = "references/layer3/observability.md"
         prefix = f"skills/{ANALYSIS}/"
         scope = [
             obligations(ANALYSIS, *diagnosis, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE,)),
-            obligations(ANALYSIS, *diagnosis, COMPLETE, index(OVERLAP), *overlap),
-            obligations(ANALYSIS, *diagnosis, *overlap, COMPLETE, index(ATOMICITY), *transaction,
+            obligations(ANALYSIS, *diagnosis, *retained_indexes, COMPLETE, index(OVERLAP), *overlap),
+            obligations(ANALYSIS, *diagnosis, *retained_indexes, index(OVERLAP), *overlap,
+                        COMPLETE, index(ATOMICITY), *transaction,
                         excluded=(comparison, redesign, observability)),
             obligations(ANALYSIS, *diagnosis, *transaction, *reopened,
                         excluded=(*overlap, comparison, redesign, environment)),
@@ -137,8 +139,8 @@ class TaskReviewScenarios(unittest.TestCase):
             withheld = dict(case, exact=[p for p in case["exact"] if p != prefix + page])
             self.assertIn("unapproved", check_trace(ROOT, withheld, trace, scope)[0])
         for point, retained in (
-            (1, diagnosis),
-            (2, (*diagnosis, *overlap, COMPLETE)),
+            (1, (*diagnosis, *retained_indexes)),
+            (2, (*diagnosis, *retained_indexes, index(OVERLAP), *overlap, COMPLETE)),
             (3, (*diagnosis, *transaction, *reopened)),
         ):
             current = [s for s in trace["steps"] if s["point"] == point]
@@ -152,6 +154,21 @@ class TaskReviewScenarios(unittest.TestCase):
             for path in retained:
                 self.assertEqual(["reuse", "apply"], [s["action"] for s in current
                                  if s.get("path") == prefix + path])
+        # Previously held indexes need a new decision only when the scope reopens them.
+        # An earlier lookup or an analyst's application cannot supply that decision.
+        for point, indexes in ((1, retained_indexes), (2, (*retained_indexes, index(OVERLAP))),
+                               (3, (index(ANALYSIS),))):
+            for lookup in indexes:
+                path = prefix + lookup
+                with self.subTest(point=point, retained_index=lookup):
+                    omitted = [s for s in trace["steps"] if s["point"] != point or s.get("path") != path]
+                    self.assertEqual([f"trace: missing or late owner lookup: {path}"],
+                                     check_trace(ROOT, case, dict(trace, steps=omitted), scope))
+                    settled = [dict(row) for row in scope]
+                    del settled[point][path]
+                    self.assertEqual([], check_trace(ROOT, case, dict(trace, steps=omitted), settled))
+                    self.assertEqual([f"trace: outside Main lookup scope: {path}"],
+                                     check_trace(ROOT, case, trace, settled))
         final = [s for s in trace["steps"] if s["point"] == 3]
         grant = next(s for s in final if s["action"] == "approve")
         self.assertEqual([("notify", None),
@@ -160,7 +177,7 @@ class TaskReviewScenarios(unittest.TestCase):
                           ("revoke", prefix + overlap[1]), ("revoke", prefix + overlap[0])],
                          [(s["action"], s.get("path")) for s in final if s["action"] in ("notify", "revoke")
                           or s.get("actor") == "main"])
-        self.assertEqual({prefix + p for p in (*transaction, timeline, *overlap)}, set(grant["paths"]))
+        self.assertEqual({prefix + p for p in (*transaction, timeline, *overlap, impact)}, set(grant["paths"]))
         for path in reopened:
             lookup = next(s for s in final if s.get("path") == prefix + path and s["action"] == "reuse")
             reread = [dict(s, action="read") if s is lookup else s for s in trace["steps"]]
@@ -256,7 +273,7 @@ class TaskReviewScenarios(unittest.TestCase):
         # The local visibility question does not call for selecting a consistency mechanism.
         approval = next(step for step in trace["steps"]
                         if step["point"] == 2 and step["action"] == "approve")
-        self.assertEqual({prefix + p for p in transaction}, set(approval["paths"]))
+        self.assertEqual({prefix + p for p in (*transaction, impact, timeline, overlap[1])}, set(approval["paths"]))
         extra = dict(point=2, action="select", path=prefix + comparison)
         at = trace["steps"].index(approval) + 1
         trace["steps"].insert(at, extra)
@@ -443,7 +460,7 @@ class TaskReviewScenarios(unittest.TestCase):
         scope = [
             obligations(ANALYSIS, *retained, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE, index(OVERLAP), *mechanism(OVERLAP))),
-            {**obligations(ANALYSIS, *retained, excluded=(SELECTOR, SHARD)), **pending, conditional: "optional"},
+            {**obligations(ANALYSIS, *retained, excluded=(SELECTOR, SHARD)), **pending, conditional: "excluded"},
         ]
         self.assertEqual("return", case["entry"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
@@ -476,10 +493,15 @@ class TaskReviewScenarios(unittest.TestCase):
                    and s["action"] == "apply" and s["path"] == prefix + consumer]
         for term in ("version 7", "serial", "earlier", "final value"):
             self.assertIn(term, limits.casefold())
-        self.assertIn(conditional, deferred["evidence"])
-        self.assertRegex(deferred["evidence"], r"Main[^.]*whether")
-        for term in ("stale", "lost update"):
+        observation = ("Two threads read version 7 of the same in-memory key before either returns. "
+                       "One conditional update succeeds, the other reports a version mismatch. "
+                       "Both succeed when serialized.")
+        update, = case["facts"]
+        self.assertTrue(update.startswith(observation))
+        for term in ("existing", "rule", "evidence"):
+            self.assertIn(term, update[len(observation):].casefold())
             self.assertIn(term, deferred["evidence"].casefold())
+        self.assertNotIn(conditional, deferred["evidence"])
         self.assertNotIn(conditional, [s.get("path") for s in before_return])
         forced = dict(deferred, paths=[*deferred["paths"], conditional])
         self.assertIn("invalid deferred scope",
@@ -487,6 +509,27 @@ class TaskReviewScenarios(unittest.TestCase):
         unauthorized = dict(point=1, action="select", path=conditional)
         self.assertIn("unapproved", check_trace(
             ROOT, case, dict(trace, steps=[*before_return, unauthorized, deferred]), scope)[0])
+        # The earlier observation alone left the need for a control comparison open.
+        # Asking Main about that optional page still cannot authorize or require it.
+        original = dict(case, facts=[observation])
+        optional = [scope[0], {**scope[1], conditional: "optional"}]
+        inquiry = dict(deferred, evidence=(
+            "Return to Main. Both threads read version 7 and only one conditional update succeeded. "
+            "Main still needs to check the complete selector and concurrency index before updating the assignment. "
+            "The concurrency body and evidence page remain unread. "
+            f"Main, please decide whether {conditional} is also needed to distinguish a guard that rejects stale "
+            "writes to preserve caller intent from a lost update. That comparison page is unassigned and unread. "
+            "Pause before judging the rejection."))
+        self.assertIn(conditional, inquiry["evidence"])
+        self.assertRegex(inquiry["evidence"], r"Main[^.]*whether")
+        for term in ("stale", "lost update"):
+            self.assertIn(term, inquiry["evidence"].casefold())
+        self.assertEqual([], check_trace(ROOT, original, dict(trace, steps=[*before_return, inquiry]), optional))
+        forced_inquiry = dict(inquiry, paths=[*inquiry["paths"], conditional])
+        self.assertIn("invalid deferred scope", check_trace(
+            ROOT, original, dict(trace, steps=[*before_return, forced_inquiry]), optional)[0])
+        self.assertIn("unapproved", check_trace(
+            ROOT, original, dict(trace, steps=[*before_return, unauthorized, inquiry]), optional)[0])
         self.assertEqual([(action, prefix + path) for path in retained for action in ("reuse", "apply")],
                          [(s["action"], s["path"]) for s in before_return if s["point"] == 1])
         for path in retained:
