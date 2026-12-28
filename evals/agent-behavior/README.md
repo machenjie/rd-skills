@@ -164,9 +164,20 @@ exercise revoke-preserve and reapprove-same-name.
 
 [07](task-review/07.json) and [08](task-review/08.json) follow one SQLite
 change from a bounded save fix to a fresh coverage-only review. Keep each
-executor's self-report separate. The reviewer receives the two project
-versions and the reported check results, without the implementer's Skill
-context or permission to rerun tests. In each run directory, hash the bytes
+executor's self-report separate. The coverage reviewer received both versions
+and the author's results, without the author's Skill context or permission to
+rerun tests. Preserve the following order for the independent panel.
+
+- In 07, record the initial need before making the two `seed/` files available
+  for inspection at point zero. The implementer read both before choosing a
+  Skill or role. Entry previews do not count as full reads. Keep `after/`
+  and test outcomes out of the initial judgment.
+- In 08, the entry and role established scope before any Python preview.
+  Point one supplies only what the reviewer saw before the selector. Check
+  the later source excerpts, full reads and verdict against the trace and
+  versions after locking the judgments.
+
+In each run directory, hash the bytes
 of `notes.py` followed by `test_notes.py` under `seed/` and then under `after/`.
 Compare those two digests with `artifact.seed_sha256` and
 `artifact.after_sha256` in both cases. These bindings identify the files.

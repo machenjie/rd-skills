@@ -183,6 +183,29 @@ class TaskReviewScenarios(unittest.TestCase):
                 elif step["action"] == "apply":
                     self.assertIn(path, held)
             self.assertTrue(any(p.endswith(f"/references/{role}.md") for p in held))
+            self.assertFalse(any("profile" in step for step in trace["steps"]))
+
+    def test_save_selects_only_after_inspecting_the_original_writer_and_tests(self):
+        case, trace = fixture("07")
+        primary = "data-middleware-change-builder"
+        paths = ("SKILL.md", "references/task-agent.md", SELECTOR, mechanism(ATOMICITY)[0],
+                 index(primary), index(ATOMICITY), "references/recovery-patterns.md",
+                 "references/evidence-patterns.md",
+                 f"references/layer3/{ATOMICITY}/references/checklist.md", mechanism(ATOMICITY)[1])
+        self.assertEqual([], case["facts"])
+        self.assertEqual(list(paths), [
+            s["path"].removeprefix(f"skills/{primary}/") for s in trace["steps"]
+            if s["action"] == "read"])
+        # Previewing the first lines of an entry never supplies a second role.
+        scope = [{**obligations(primary, *paths),
+                  **obligations("backend-change-builder", excluded=("SKILL.md", "references/task-agent.md")),
+                  **obligations("data-api-contract-changer", excluded=("SKILL.md",))}]
+        self.assertEqual([], check_trace(ROOT, case, trace, scope))
+        # Both owners have an evidence page. Neither page supplies the other.
+        for path in ("references/evidence-patterns.md", mechanism(ATOMICITY)[1]):
+            key = f"skills/{primary}/{path}"
+            missing = [s for s in trace["steps"] if s["path"] != key]
+            self.assertIn(key, check_trace(ROOT, case, dict(trace, steps=missing), scope)[0])
 
     def test_review_discovers_storage_before_selecting_but_resolves_every_need_before_verdict(self):
         case, trace = fixture("08")
@@ -200,6 +223,12 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertEqual(["SKILL.md", "references/review-agent.md"], [
             s["path"].removeprefix(f"skills/{QUALITY}/") for s in steps
             if s["point"] == 0 and s["action"] == "apply"])
+        self.assertEqual([SELECTOR, mechanism(regression)[0], mechanism(storage)[0],
+                          index(QUALITY), index(regression), index(storage), helper,
+                          checklist, mechanism(regression)[1],
+                          f"references/layer3/{storage}/references/checklist.md", mechanism(storage)[1]], [
+            s["path"].removeprefix(f"skills/{QUALITY}/") for s in steps
+            if s["point"] == 1 and s["action"] == "read"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
         # Selecting the owner opens its index even before the body read.
         # Applying the index later cannot cure a premature lookup.

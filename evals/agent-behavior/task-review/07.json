@@ -1,10 +1,8 @@
 {
   "id": "07",
   "entry": "direct",
-  "task": "Fix save_note retaining whitespace at the ends of a title. Preserve the function's existing save contract and add the necessary regression tests. The project contains only notes.py and test_notes.py. You may read and edit both files. Run python3 -B -m unittest -v once before the fix and once after the final edit. Use the delivered Skills directly. Listing the delivery directory shows only package names. You can open each entry to read its description. No delegation, network or other projects. Report actions, materials used, changes and results.",
-  "facts": [
-    "notes.py describes SQLite storage for the notes editor. Its save_note(path: str, note_id: int, title: str) must store the stripped title and its history entry together or neither, preserve database exceptions and raise KeyError for an unknown ID. It uses contextlib.closing in `with closing(sqlite3.connect(path)) as db`. The connection stays open for the function body and closes on exit, including exceptions. The function updates notes with the raw title by ID, raises KeyError(note_id) if cursor.rowcount is zero, calls db.commit(), inserts the same ID and raw title into history, then calls db.commit() again. It has no explicit rollback or exception handler. In test_notes.py, unittest setUp creates a TemporaryDirectory per test, registers folder.cleanup via addCleanup and creates editor.db inside the directory. Setup and assertion readers use contextlib.closing. The notes table starts with (1, 'draft'). The empty history table requires a non-null title with length between 1 and 80. The sole test saves 'final' for ID 1, then opens a separate connection and checks all note titles and history rows. It uses no surrounding whitespace or failing input."
-  ],
+  "task": "Fix save_note retaining whitespace at the ends of a title. It is the SQLite writer for the notes editor. Preserve the function's existing save contract and add the necessary regression tests. The project contains only notes.py and test_notes.py. Project runtime here is Python 3.14.6, SQLite 3.53.3 on Darwin 27.2.0 arm64. You may read and edit both files. Run python3 -B -m unittest -v once against the original implementation with the new tests, and once after the final edit. Use the delivered Skills directly. Listing the delivery directory shows only package names. You can open each entry to read its description. No delegation, network or other projects. Report actions, materials used in order with their purpose (including previews versus complete reads), changes, environment, commands, exit codes and results.",
+  "facts": [],
   "roles": [
     "task-agent"
   ],
@@ -55,6 +53,6 @@
       "test_notes.py"
     ],
     "seed_sha256": "ec7c9fa647cdccb1ec4f7686a6a633d2a7965a172390719b97977c20ae2d4e28",
-    "after_sha256": "6bba0a61e83b2ae9dc2048b4ed26377894e22663582638b48eac0f06432352bc"
+    "after_sha256": "d6ff24ba394919c85dbb772cf73382f953c8da3d296108b0b222b08f7e39b008"
   }
 }

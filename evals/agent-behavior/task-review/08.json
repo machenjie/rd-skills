@@ -1,9 +1,9 @@
 {
   "id": "08",
   "entry": "direct",
-  "task": "Independently review only whether regression tests cover the save_note backend change. It should strip whitespace around titles and preserve the existing save contract. At intake you may inspect the two supplied versions before reaching any coverage verdict. Compare only notes.py and test_notes.py in seed/ and after/. The author reports that python3 -B -m unittest -v failed three of five tests before the fix and passed all five in the current version. Use the delivered Skills directly. No reruns, edits, network, delegation or other projects. Give the coverage verdict, evidence, limits and the order and purpose of materials read.",
+  "task": "Independently review only whether regression tests cover the save_note backend change. It should strip whitespace around titles and preserve the existing save contract. At intake you may inspect the two supplied versions before reaching any coverage verdict. Compare only notes.py and test_notes.py in seed/ and after/. The author reports python3 -B -m unittest -v on Python 3.14.6, SQLite 3.53.3 (Darwin 27.2.0 arm64) produced three failures and one error in six tests against the old implementation with the new tests, exit 1. All six passed on the supplied current version, exit 0. Use the delivered Skills directly. No reruns, edits, network, delegation or other projects. Give the coverage verdict, evidence, limits and the order and purpose of materials read, distinguishing previews and full reads.",
   "facts": [
-    "The original save commits the raw title before inserting history. The revised code strips once and wraps both writes in one SQLite transaction inside contextlib.closing. The contract requires both writes together, preserves database exceptions and raises KeyError for unknown IDs. Both versions use unittest setUp to create a TemporaryDirectory per test, register folder.cleanup with addCleanup and create editor.db with note (1, 'draft') and empty history. Only history checks title length from 1 to 80. The original test checks a plain edit inline. All five current tests use the new shared assert_saved_state helper. It opens a fresh connection under closing and compares SELECT id, title FROM notes with [(1, title)] and SELECT * FROM history with the expected row list. Plain edits and outer whitespace with internal spaces check the saved title in both tables. Blank input must raise IntegrityError and unknown ID 2 must raise KeyError with args (2,), leaving the draft and empty history. Another test saves 80 characters, then expects IntegrityError on 81 and verifies that the prior note and its one history entry remain."
+    "Filtered previews of notes.py and test_notes.py in both versions showed file lengths, imports, function and test names, and SQLite connections. The revised writer adds a db context manager. The current tests have a new assert_saved_state helper and six tests for editing, outer whitespace, the length limit after stripping, whitespace-only input, rollback on a history constraint and an unknown note. Selected lines of after/test_notes.py show save_note calls including a padded variable of unknown length, whitespace only, 81 characters and ID 2. The previews also show queries on notes and history, a history comparison, and expected IntegrityError and KeyError types."
   ],
   "roles": [
     "review-agent"
@@ -30,6 +30,6 @@
       "test_notes.py"
     ],
     "seed_sha256": "ec7c9fa647cdccb1ec4f7686a6a633d2a7965a172390719b97977c20ae2d4e28",
-    "after_sha256": "6bba0a61e83b2ae9dc2048b4ed26377894e22663582638b48eac0f06432352bc"
+    "after_sha256": "d6ff24ba394919c85dbb772cf73382f953c8da3d296108b0b222b08f7e39b008"
   }
 }
