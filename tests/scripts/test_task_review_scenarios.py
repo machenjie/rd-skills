@@ -361,12 +361,26 @@ class TaskReviewScenarios(unittest.TestCase):
                 case, trace = fixture(case_id)
                 self.assertEqual("direct", case["entry"])
                 self.assertEqual([], check_trace(ROOT, case, trace, scope))
+                # An excluded alternative grants neither a role nor any capabilities.
+                alternatives = {
+                    "02": ("ai-code-review-refactor", "backend-change-builder", "incident-response-coordinator"),
+                    "03": ("data-middleware-change-builder", "logging-design-gate"),
+                }
+                for alternative in alternatives[case_id]:
+                    with self.subTest(omitted_primary=alternative):
+                        entry = f"skills/{alternative}/SKILL.md"
+                        reviewed = [{**scope[0], entry: "excluded"}, *scope[1:]]
+                        self.assertEqual([], check_trace(ROOT, case, trace, reviewed))
+                        self.assertEqual([], case["candidates"][alternative])
+                        remaining = {k: v for k, v in case["candidates"].items() if k != alternative}
+                        self.assertEqual([f"trace: outside reviewed Professional roots: {entry}"],
+                                         check_trace(ROOT, dict(case, candidates=remaining), trace, reviewed))
                 if case_id == "02":
                     prefix = f"skills/{ANALYSIS}/"
                     for candidate in (flow, impact):
                         with self.subTest(omitted_candidate=candidate):
                             remaining = [name for name in case["candidates"][ANALYSIS] if name != candidate]
-                            incomplete = dict(case, candidates={ANALYSIS: remaining})
+                            incomplete = dict(case, candidates={**case["candidates"], ANALYSIS: remaining})
                             self.assertIn("invalid reviewed asset or owner", check_trace(ROOT, incomplete, trace, scope)[0])
                     flow_body, flow_proof = mechanism(flow)
                     applied = [s["path"].removeprefix(prefix) for s in trace["steps"] if s["action"] == "apply"]
@@ -383,16 +397,6 @@ class TaskReviewScenarios(unittest.TestCase):
                     overreach = dict(trace, steps=[*trace["steps"], extra])
                     self.assertIn("excluded", check_trace(ROOT, case, overreach, scope)[0])
                 else:
-                    # Excluding recovery or logging work grants neither an extra role nor its capabilities.
-                    for alternative in ("data-middleware-change-builder", "logging-design-gate"):
-                        with self.subTest(omitted_primary=alternative):
-                            entry = f"skills/{alternative}/SKILL.md"
-                            reviewed = [{**scope[0], entry: "excluded"}, scope[1]]
-                            self.assertEqual([], check_trace(ROOT, case, trace, reviewed))
-                            self.assertEqual([], case["candidates"][alternative])
-                            remaining = {k: v for k, v in case["candidates"].items() if k != alternative}
-                            self.assertEqual([f"trace: outside reviewed Professional roots: {entry}"],
-                                             check_trace(ROOT, dict(case, candidates=remaining), trace, reviewed))
                     self.assert_intake_use(case, trace, scope, ANALYSIS, consumer)
                     later = [(s["action"], s["path"].removeprefix(f"skills/{ANALYSIS}/"))
                              for s in trace["steps"] if s["point"] == 1]
