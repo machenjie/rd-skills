@@ -805,11 +805,13 @@ class AuditSkillContentDeterminismTests(unittest.TestCase):
         self.assertEqual(8, report["schema_version"])
         self.assertEqual(contract, report["detector_contract"])
 
-        # This detector binds the "Start role" header, router declaration
-        # (including guidance creation and review), and registry parser.
+        # This detector binds the "Start role" header, registry parser, and
+        # router declarations for guidance creation and review. The big-data
+        # row excludes single-database large-table work without a distributed
+        # pipeline, replay, or downstream consumer boundary.
         baseline = contract["value"]
         self.assertEqual(
-            "b7030b40908b2758b734ba91f0c1adbd51fb19ada8e5519418952145020a312c",
+            "f2d8be9ffce1c98ddf06a5539296e4158e97cdcc4c7bb4922725732f83a4cc0b",
             baseline,
         )
         source_reader = self.module._detector_repository_source_text
