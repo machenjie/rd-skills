@@ -17,7 +17,9 @@
       "transaction-consistency",
       "failure-contract-design",
       "idempotency-retry-design",
-      "python-professional-usage"
+      "python-professional-usage",
+      "repository-context-map",
+      "low-level-systems-extension"
     ]
   }
 }
