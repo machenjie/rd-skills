@@ -1332,6 +1332,105 @@ class ProfessionalCarryForwardTests(unittest.TestCase):
         self.assertIn('"markdown-it-py==4.2.0"', pyproject)
         self.assertIn('"mdurl==0.1.2"', pyproject)
 
+    def test_markdown_reparses_only_after_authenticated_marker_removal(self) -> None:
+        retained = "Review\ninput.\n"
+        marked = "Review\n<!-- BEGIN CHANGEFORGE source -->\ninput.\n"
+        expected = CARRY.professional_markdown_currentness_projection(retained)
+        with mock.patch.object(
+            CARRY,
+            "_parse_professional_markdown",
+            wraps=CARRY._parse_professional_markdown,
+        ) as parse:
+            self.assertEqual(
+                expected, CARRY.professional_markdown_currentness_projection(marked)
+            )
+            self.assertEqual(
+                [mock.call(marked), mock.call(retained)], parse.call_args_list
+            )
+
+        reference = "[rule]: /input\n"
+        with mock.patch.object(
+            CARRY,
+            "_parse_professional_markdown",
+            wraps=CARRY._parse_professional_markdown,
+        ) as parse:
+            self.assertEqual(
+                [{"type": "opaque-document", "value": reference}],
+                CARRY.professional_markdown_currentness_projection(reference),
+            )
+            parse.assert_called_once_with(reference)
+
+    def test_capsule_reuses_only_identical_markdown_within_one_call(self) -> None:
+        targets = _catalog(
+            roots={"a": "# shared\n", "b": "# shared\n", "c": "# shared \n"}
+        )
+        bindings = CARRY.professional_review_bindings(targets)
+        texts = {
+            material["content"]
+            for target in targets
+            for material in [target["root"], *target["indexed_references"]]
+        }
+        for project in (
+            CARRY.project_professional_discovery_capsule,
+            CARRY.project_professional_review_capsule,
+        ):
+            with self.subTest(project=project.__name__), mock.patch.object(
+                CARRY,
+                "_parse_professional_markdown",
+                wraps=CARRY._parse_professional_markdown,
+            ) as parse:
+                project(
+                    bindings=bindings,
+                    review_targets=targets,
+                    assigned_fresh_target_ids=["a"],
+                )
+                self.assertCountEqual(
+                    [mock.call(text) for text in texts], parse.call_args_list
+                )
+
+    def test_reused_projection_rechecks_record_and_parser_and_isolates_copies(self) -> None:
+        material = self.targets[0]["root"]
+        expected = CARRY.professional_material_currentness_projection(
+            material, label="root"
+        )
+        projections = {}
+
+        def project(record):
+            return CARRY._material_currentness_projection(
+                record, label="root", projections=projections
+            )
+
+        project(material)["markdown"][0]["children"].clear()
+        self.assertEqual(expected, project(material))
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "sha256 must bind content"
+        ):
+            project({**material, "sha256": "0" * 64})
+        with mock.patch.object(
+            CARRY.importlib_metadata, "version", return_value="unexpected"
+        ), self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "markdown-it-py==4.2.0"
+        ):
+            project(material)
+        self.assertEqual(expected, project(material))
+
+    def test_failed_binding_cannot_supply_projections_to_next_call(self) -> None:
+        malformed = copy.deepcopy(self.targets)
+        malformed[-1]["routing_adjacency"]["full_catalog_count"] = 0
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "full catalog count"
+        ):
+            CARRY.professional_review_bindings(malformed)
+        with mock.patch.object(
+            CARRY,
+            "_parse_professional_markdown",
+            wraps=CARRY._parse_professional_markdown,
+        ) as parse:
+            self.assertEqual(
+                self.bindings, CARRY.professional_review_bindings(self.targets)
+            )
+            self.assertEqual(2 * len(self.targets), parse.call_count)
+
     def test_markdown_parser_distribution_mismatch_fails_closed(self) -> None:
         actual = {
             "markdown-it-py": "4.2.0",
