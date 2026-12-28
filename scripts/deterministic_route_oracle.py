@@ -7870,6 +7870,18 @@ def _explicit_test_strategy_analysis_intent(
     return True
 
 
+_TEST_INFRASTRUCTURE_TARGET_RE = re.compile(
+    r"^(?:(?:the|our|a|an) )?"
+    r"(?:(?:test|validation) infrastructure by (?:fixing|repairing|changing|updating|modifying) "
+    r"(?:only )?(?:(?:the|our|a|an) )?)?"
+    r"(?:(?P<runner>ci runner(?: infrastructure)?)(?: (?:change|source|configuration|definitions?))?|"
+    r"(?:test discovery in (?:the )?)?repository(?:[- ]owned)? "
+    r"(?:(?:test|validation) )?(?:(?:discovery(?: and)?|infrastructure) )?harness"
+    r"(?: (?:discovery|exit(?: (?:behaviou?r|codes?|status|handling))?|logic|orchestration|oracle))?)"
+    r"(?=$| (?:in|inside|within|for|of|on|with|without|by|using|and|to)\b)"
+)
+
+
 def _is_test_validation_task_object(value: str) -> bool:
     # A proof requirement introduced by "with" does not own the object being
     # implemented; "tests with fixtures" still has tests as its direct object.
@@ -7883,6 +7895,10 @@ def _is_test_validation_task_object(value: str) -> bool:
         return False
     if _BARE_TEST_DIRECT_OBJECT_RE.match(direct_object.strip()):
         return True
+    # A changed harness or CI runner may sit inside validation infrastructure.
+    # Anchor on the target so tests for that same harness still own their proof.
+    if _TEST_INFRASTRUCTURE_TARGET_RE.match(direct_object.strip()):
+        return False
     return any(
         _contains_signal(direct_object, signal)
         for signal in _TEST_VALIDATION_TASK_OBJECT_SIGNALS
@@ -10200,10 +10216,30 @@ def _classify_professional_families(
         anti=public_contract_change or "repository-internal" in effect_value,
         evidence=("distributed-library-tool",),
     )
-    repository_subject = (bool(_LANGUAGE_CLI_RE.search(effect_value)) and not library_subject) or (
-        "repository" in effect_value
+    changed_action_ids = {action.action_id for action in parsed.task_actions.actions
+                          if action.polarity == EFFECT_CHANGED}
+    # The harness using a changed CI runner may be incidental. Inspect each
+    # changed action and its coordinated objects before excluding that mention.
+    runner_change = False
+    repository_value = effect_value
+    if "ci runner" in effect_value:
+        repository_scopes: list[str] = []
+        for item in parsed.task_actions.objects:
+            if item.parent_action_id not in changed_action_ids or item.role == "test-object":
+                continue
+            subject = parsed.task_actions.normalized_text[slice(*item.span.normalized)]
+            for scope in _active_knowledge_scopes(subject):
+                target = _TEST_INFRASTRUCTURE_TARGET_RE.match(scope)
+                if target and target.group("runner"):
+                    runner_change = True
+                else:
+                    repository_scopes.append(scope)
+        if runner_change:
+            repository_value = " ; ".join(repository_scopes)
+    repository_subject = (bool(_LANGUAGE_CLI_RE.search(repository_value)) and not library_subject) or (
+        "repository" in repository_value
         and any(
-            signal in effect_value
+            signal in repository_value
             for signal in (
                 "generator",
                 "compiler",
@@ -10237,7 +10273,7 @@ def _classify_professional_families(
         ),
         evidence=("repository-developer-tool",),
     )
-    infrastructure_subject = any(
+    infrastructure_subject = runner_change or any(
         signal in effect_value
         for signal in (
             "terraform",
@@ -10269,8 +10305,6 @@ def _classify_professional_families(
         ),
         evidence=("infrastructure-definition",),
     )
-    changed_action_ids = {action.action_id for action in parsed.task_actions.actions
-                          if action.polarity == EFFECT_CHANGED}
     testing_subject = any(item.role == "test-object"
                           and item.parent_action_id in changed_action_ids
                           for item in parsed.task_actions.objects)
