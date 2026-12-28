@@ -397,9 +397,19 @@ class TaskReviewScenarios(unittest.TestCase):
         # Keep the earlier, narrower source-first order as a constructed control.
         case, reported = fixture("08")
         case["task"] = case["task"].replace(PARTIAL_COMMIT_REQUEST, "")
-        steps = [dict(s, point=1) for s in reported["steps"] if s["path"] != f"skills/{QUALITY}/{GATES}"]
-        steps[2]["evidence"] = "Both versions were inspected before choosing the coverage reviewer."
-        steps[5]["evidence"] = "Scope the independent review to the supplied tests and author reports."
+        prefix = f"skills/{QUALITY}/"
+        steps = [dict(s, point=1) for s in reported["steps"] if s["path"] != prefix + GATES]
+        # Adapt both uses of the entry and the lookups that depend on the original request.
+        evidence = {
+            ("SKILL.md", True): "Both versions were inspected before choosing the coverage reviewer.",
+            (SELECTOR, False): "The Review profile covers recurrence and the SQLite boundary seen in the files.",
+            (index(QUALITY), False): "The fixture and new assertion helper call for test structure guidance.",
+            ("SKILL.md", False): "The tests cover title trimming and the observed premature commit.",
+        }
+        for step in steps:
+            if step["action"] == "apply":
+                key = step["path"].removeprefix(prefix), step.get("discovery_only", False)
+                step["evidence"] = evidence.get(key, step["evidence"])
         trace = dict(executor="source-first", kind="constructed", steps=steps)
         self.assertEqual({1}, {s["point"] for s in steps})
         self.assert_review_discovery(case, trace, source_first=True)
