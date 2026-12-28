@@ -156583,30 +156583,21 @@
   },
   "gate_status": {
     "authoring": {
-      "blockers": [
-        {
-          "id": "root-content-surface-invalid",
-          "message": "root-content deterministic surface validation failed; common_errors=0; failing_surfaces=foundation"
-        }
-      ],
-      "status": "fail"
+      "blockers": [],
+      "status": "pass"
     },
     "formal_release": {
       "blockers": [
         {
-          "id": "authoring-gate-not-pass",
-          "message": "formal release requires the deterministic authoring gate to pass"
-        },
-        {
           "id": "semantic-decision-application-invalid",
-          "message": "semantic attestation application entries are stale"
+          "message": "semantic fixed attestation disposition mismatch"
         }
       ],
       "status": "blocked"
     },
     "limitations": [
       "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness.",
-      "Formal release remains blocked: semantic-decision-application-invalid: semantic attestation application entries are stale"
+      "Formal release remains blocked: semantic-decision-application-invalid: semantic fixed attestation disposition mismatch"
     ],
     "schema_version": 1,
     "selected_gate": "authoring"
@@ -254990,23 +254981,23 @@
           "candidate_id": "3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c",
           "content_fingerprint": "09bbfd685e09df7ba94a2d5300b9948c4940f96e948869f4346f04e1a9105214",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "s16b: Role discovery spans the actual entry points and authority of each actor. | s16c: Actor inventory relies on current entry points and scoped policy paths.",
+            "authority_or_condition": "s26a: Actor identification requires concrete scoped entry and policy evidence. | s26b: The role inventory requires actual entry and policy evidence. | s26c: Neither occurrence directs exhaustive role discovery beyond the inspected surfaces.",
             "candidate_id": "3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c",
-            "decision_owner": "s16b: s16b | s16c: s16c",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s26a: s26a | s26b: user-role-identification maintainers | s26c: s26c",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "09bbfd685e09df7ba94a2d5300b9948c4940f96e948869f4346f04e1a9105214",
               "fingerprint": "2a397d58a5987d627871b9bcf7ac7873c11c6e5e04a62ee3853eb492ee388d5d",
-              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16b,s16c; dissenting_voters=s16a; supporting_rationales=s16b: A partial graph and generic actor labels can both hide materially distinct permissions. | s16c: Discovery cannot enumerate all actors by proximity, and a generic user label loses the identity needed for authorization.; dissenting_rationales=s16a: The graph sentence denies exhaustive coverage and the quoted phrase illustrates an actor description lacking policy detail. Neither asserts that a repository reveals every user."
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s26a,s26b,s26c; dissenting_voters=none; supporting_rationales=s26a: One occurrence limits what a graph proves and the other quotes a vague actor category to reject. | s26b: Graph proximity and the quoted catchall actor label are both challenged as incomplete. | s26c: The words about completeness qualify an inference and quote an overly broad actor label.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "s16b: List uninspected paths and separate external callers. | s16c: Describe uncovered surfaces and hand predicates to the permission owner.",
+            "mitigation": "s26a: Describe identified actors and disclose routes still uninspected. | s26b: Identify actors and disclose unexplored paths. | s26c: List uninspected routes and distinguish concrete caller roles.",
             "path": "src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md",
             "priority": "P1",
-            "reason": "s16b: A partial graph and generic actor labels can both hide materially distinct permissions. | s16c: Discovery cannot enumerate all actors by proximity, and a generic user label loses the identity needed for authorization.",
-            "record_fingerprint": "5de192f5488b0065ca3fbbab7a2047f4ec7cf9c8cdfcd79e423a823582028dc7",
+            "reason": "s26a: One occurrence limits what a graph proves and the other quotes a vague actor category to reject. | s26b: Graph proximity and the quoted catchall actor label are both challenged as incomplete. | s26c: The words about completeness qualify an inference and quote an overly broad actor label.",
+            "record_fingerprint": "26294132fe3e3d37d52e6b3c8d7c71655db8fe3768fce6d07677f1e705cad07c",
             "review_after": null,
             "skill_owner": "user-role-identification",
             "source_selector": {
@@ -255029,7 +255020,7 @@
           "evidence_fingerprint": "2a397d58a5987d627871b9bcf7ac7873c11c6e5e04a62ee3853eb492ee388d5d",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "4691be4fbfb4392e6f94f46a2cb845cc72449d1aa2783f8b091088a68489e305",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation",
           "occurrence_count": 2,
           "occurrences": [
@@ -261070,23 +261061,23 @@
           "candidate_id": "585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15",
           "content_fingerprint": "186ecb61a17533f4da85d3b21c0fbee62637ade00b9f3a0a7a92d8fb2c72f8c5",
           "detector_status": "candidate",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "semantic-behavior: Yarn 4.14.1 audit scope in the command map | semantic-boundary: Yarn 4.14.1 audit when the intended workspace set is known. | semantic-contract: Yarn 4.14.1 audit evidence in the ecosystem command map (ecosystem-command-map.md lines 15).",
+            "authority_or_condition": "s26b: The command map ties recursive and workspace flags to distinct scopes. | s26c: The command table distinguishes workspace breadth from dependency depth.",
             "candidate_id": "585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15",
-            "decision_owner": "semantic-behavior: package-dependency-management | semantic-boundary: package-dependency-management maintainer | semantic-contract: package-dependency-management",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s26b: package-dependency-management maintainers | s26c: s26c",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "186ecb61a17533f4da85d3b21c0fbee62637ade00b9f3a0a7a92d8fb2c72f8c5",
               "fingerprint": "449935ad3f1a054cf240e896868a8642f679be96fd6c926f4a71ab2d2ab054e7",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The Yarn row distinguishes the active workspace default from transitive and cross-workspace scans. The flag selection follows the requested coverage. | semantic-boundary: Workspace coverage and transitive audit coverage are separate choices in the Yarn command row. | semantic-contract: The exact Yarn command options distinguish active workspace, transitive and multi-workspace coverage. The requested dependency graph determines which flags matter.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s26b,s26c; dissenting_voters=s26a; supporting_rationales=s26b: The token names a Yarn audit option for selecting workspaces. | s26c: The matched word identifies a Yarn switch and describes the workspace set selected by it.; dissenting_rationales=s26a: Workspace breadth and transitive depth are separate audit dimensions in the pinned Yarn row."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "semantic-behavior: Record selected workspaces and whether transitive checks ran. | semantic-boundary: Confirm selected workspaces before expanding scope with command flags. | semantic-contract: Confirm the package manager version and compare scanned workspaces and transitives with the declared scope.",
+            "mitigation": "s26b: Choose flags for the intended dependency coverage. | s26c: Choose each audit flag according to the intended scope.",
             "path": "src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md",
             "priority": "P1",
-            "reason": "semantic-behavior: The Yarn row distinguishes the active workspace default from transitive and cross-workspace scans. The flag selection follows the requested coverage. | semantic-boundary: Workspace coverage and transitive audit coverage are separate choices in the Yarn command row. | semantic-contract: The exact Yarn command options distinguish active workspace, transitive and multi-workspace coverage. The requested dependency graph determines which flags matter.",
-            "record_fingerprint": "4adfec3cf524331cfea6655dbcbc86a8fc44d6c3bebe2d449897eea85bde818b",
+            "reason": "s26b: The token names a Yarn audit option for selecting workspaces. | s26c: The matched word identifies a Yarn switch and describes the workspace set selected by it.",
+            "record_fingerprint": "1e45ee484bcdfe66a99f4e2ebfe0d7499f3bc3c46eaa45b047379a82f7c522e4",
             "review_after": null,
             "skill_owner": "package-dependency-management",
             "source_selector": {
@@ -261107,7 +261098,7 @@
           "evidence_fingerprint": "449935ad3f1a054cf240e896868a8642f679be96fd6c926f4a71ab2d2ab054e7",
           "finding": "unconditional_absolute_candidate",
           "fingerprint": "88c64f251c330e87fdd51f719ed59a9d61d0f3f1dedcd4dd6f08cda01e896728",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation",
           "occurrence_count": 1,
           "occurrences": [
@@ -300541,21 +300532,21 @@
             }
           },
           {
-            "authority_or_condition": "s16b: Role discovery spans the actual entry points and authority of each actor. | s16c: Actor inventory relies on current entry points and scoped policy paths.",
+            "authority_or_condition": "s26a: Actor identification requires concrete scoped entry and policy evidence. | s26b: The role inventory requires actual entry and policy evidence. | s26c: Neither occurrence directs exhaustive role discovery beyond the inspected surfaces.",
             "candidate_id": "3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c",
-            "decision_owner": "s16b: s16b | s16c: s16c",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s26a: s26a | s26b: user-role-identification maintainers | s26c: s26c",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "09bbfd685e09df7ba94a2d5300b9948c4940f96e948869f4346f04e1a9105214",
               "fingerprint": "2a397d58a5987d627871b9bcf7ac7873c11c6e5e04a62ee3853eb492ee388d5d",
-              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16b,s16c; dissenting_voters=s16a; supporting_rationales=s16b: A partial graph and generic actor labels can both hide materially distinct permissions. | s16c: Discovery cannot enumerate all actors by proximity, and a generic user label loses the identity needed for authorization.; dissenting_rationales=s16a: The graph sentence denies exhaustive coverage and the quoted phrase illustrates an actor description lacking policy detail. Neither asserts that a repository reveals every user."
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=reference:3f2e0caa88bd9327d69e38085047e68e0396205c24ce0ba9c988c2b6a1b0fd5c; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s26a,s26b,s26c; dissenting_voters=none; supporting_rationales=s26a: One occurrence limits what a graph proves and the other quotes a vague actor category to reject. | s26b: Graph proximity and the quoted catchall actor label are both challenged as incomplete. | s26c: The words about completeness qualify an inference and quote an overly broad actor label.; dissenting_rationales=none"
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "s16b: List uninspected paths and separate external callers. | s16c: Describe uncovered surfaces and hand predicates to the permission owner.",
+            "mitigation": "s26a: Describe identified actors and disclose routes still uninspected. | s26b: Identify actors and disclose unexplored paths. | s26c: List uninspected routes and distinguish concrete caller roles.",
             "path": "src/foundation/capabilities/user-role-identification/references/benchmarks-and-patterns.md",
             "priority": "P1",
-            "reason": "s16b: A partial graph and generic actor labels can both hide materially distinct permissions. | s16c: Discovery cannot enumerate all actors by proximity, and a generic user label loses the identity needed for authorization.",
-            "record_fingerprint": "5de192f5488b0065ca3fbbab7a2047f4ec7cf9c8cdfcd79e423a823582028dc7",
+            "reason": "s26a: One occurrence limits what a graph proves and the other quotes a vague actor category to reject. | s26b: Graph proximity and the quoted catchall actor label are both challenged as incomplete. | s26c: The words about completeness qualify an inference and quote an overly broad actor label.",
+            "record_fingerprint": "26294132fe3e3d37d52e6b3c8d7c71655db8fe3768fce6d07677f1e705cad07c",
             "review_after": null,
             "skill_owner": "user-role-identification",
             "source_selector": {
@@ -301019,21 +301010,21 @@
             }
           },
           {
-            "authority_or_condition": "semantic-behavior: Yarn 4.14.1 audit scope in the command map | semantic-boundary: Yarn 4.14.1 audit when the intended workspace set is known. | semantic-contract: Yarn 4.14.1 audit evidence in the ecosystem command map (ecosystem-command-map.md lines 15).",
+            "authority_or_condition": "s26b: The command map ties recursive and workspace flags to distinct scopes. | s26c: The command table distinguishes workspace breadth from dependency depth.",
             "candidate_id": "585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15",
-            "decision_owner": "semantic-behavior: package-dependency-management | semantic-boundary: package-dependency-management maintainer | semantic-contract: package-dependency-management",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s26b: package-dependency-management maintainers | s26c: s26c",
+            "disposition": "false-positive",
             "evidence": {
               "content_fingerprint": "186ecb61a17533f4da85d3b21c0fbee62637ade00b9f3a0a7a92d8fb2c72f8c5",
               "fingerprint": "449935ad3f1a054cf240e896868a8642f679be96fd6c926f4a71ab2d2ab054e7",
-              "rationale": "panel=semantic-20261226-6e1ec697; decision_sha256=3f43f726ebf89f1e74ad5255258b6c617da6dcc9c0218ff26b82110a7394b400; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=semantic-behavior,semantic-boundary,semantic-contract; dissenting_voters=none; supporting_rationales=semantic-behavior: The Yarn row distinguishes the active workspace default from transitive and cross-workspace scans. The flag selection follows the requested coverage. | semantic-boundary: Workspace coverage and transitive audit coverage are separate choices in the Yarn command row. | semantic-contract: The exact Yarn command options distinguish active workspace, transitive and multi-workspace coverage. The requested dependency graph determines which flags matter.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=reference:585081fe26b5d95be6d4ab67155409d6573b22709125efcb40580b251b068b15; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s26b,s26c; dissenting_voters=s26a; supporting_rationales=s26b: The token names a Yarn audit option for selecting workspaces. | s26c: The matched word identifies a Yarn switch and describes the workspace set selected by it.; dissenting_rationales=s26a: Workspace breadth and transitive depth are separate audit dimensions in the pinned Yarn row."
             },
             "finding": "unconditional_absolute_candidate",
-            "mitigation": "semantic-behavior: Record selected workspaces and whether transitive checks ran. | semantic-boundary: Confirm selected workspaces before expanding scope with command flags. | semantic-contract: Confirm the package manager version and compare scanned workspaces and transitives with the declared scope.",
+            "mitigation": "s26b: Choose flags for the intended dependency coverage. | s26c: Choose each audit flag according to the intended scope.",
             "path": "src/foundation/capabilities/package-dependency-management/references/ecosystem-command-map.md",
             "priority": "P1",
-            "reason": "semantic-behavior: The Yarn row distinguishes the active workspace default from transitive and cross-workspace scans. The flag selection follows the requested coverage. | semantic-boundary: Workspace coverage and transitive audit coverage are separate choices in the Yarn command row. | semantic-contract: The exact Yarn command options distinguish active workspace, transitive and multi-workspace coverage. The requested dependency graph determines which flags matter.",
-            "record_fingerprint": "4adfec3cf524331cfea6655dbcbc86a8fc44d6c3bebe2d449897eea85bde818b",
+            "reason": "s26b: The token names a Yarn audit option for selecting workspaces. | s26c: The matched word identifies a Yarn switch and describes the workspace set selected by it.",
+            "record_fingerprint": "1e45ee484bcdfe66a99f4e2ebfe0d7499f3bc3c46eaa45b047379a82f7c522e4",
             "review_after": null,
             "skill_owner": "package-dependency-management",
             "source_selector": {
@@ -303132,7 +303123,7 @@
           },
           "unconditional_absolute_candidate": {
             "detector_downgraded": 645,
-            "false_positive": 19,
+            "false_positive": 21,
             "needs_confirmation": 0,
             "p0_unresolved": 0,
             "p1_unresolved": 0,
@@ -303143,11 +303134,11 @@
             "time_bounded_exception": 0,
             "unresolved": 0,
             "untriaged": 0,
-            "valid_contextual_rule": 74
+            "valid_contextual_rule": 72
           }
         },
         "detector_downgraded_candidates": 645,
-        "false_positive_candidates": 25,
+        "false_positive_candidates": 27,
         "group_metrics": {
           "exact_normalized_duplicate_block": {
             "groups": 0,
@@ -303176,7 +303167,7 @@
         "time_bounded_exception_candidates": 0,
         "unresolved_candidates": 0,
         "untriaged_candidates": 0,
-        "valid_contextual_rule_candidates": 75
+        "valid_contextual_rule_candidates": 73
       }
     },
     "summary": {
@@ -312133,12 +312124,43 @@
         {
           "candidate_id": "4ab2850f370f195e24dbf0242d4aa043fcfb636411e15b76a45eb086a0bf14fb",
           "context_fingerprint": "9e677f1092fe73d743dc8ce61bf3acd1a3bb3b1dffdbf292e03cdea89f3e9e11",
-          "disposition": null,
-          "disposition_record": null,
+          "disposition": "false-positive",
+          "disposition_record": {
+            "authority_or_condition": "s26a: The anti-patterns concern confusing correlation or intermittent recovery with causal proof. | s26b: No numerical pass condition is introduced by the example. | s26c: The phrases occur among diagnosis anti-patterns.",
+            "candidate_id": "4ab2850f370f195e24dbf0242d4aa043fcfb636411e15b76a45eb086a0bf14fb",
+            "decision_owner": "s26a: s26a | s26b: failure-diagnosis maintainers | s26c: s26c",
+            "disposition": "false-positive",
+            "document_part": "body",
+            "evidence": {
+              "context_fingerprint": "9e677f1092fe73d743dc8ce61bf3acd1a3bb3b1dffdbf292e03cdea89f3e9e11",
+              "occurrence_fingerprint": "f53134abf397dc6a475924e2a60c6b6ca1cd7302b9e3d83798693bc82f859ba6",
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=root:4ab2850f370f195e24dbf0242d4aa043fcfb636411e15b76a45eb086a0bf14fb; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s26a,s26b,s26c; dissenting_voters=none; supporting_rationales=s26a: One successful retry or a familiar symptom exemplifies insufficient causal support rather than a diagnostic threshold. | s26b: The anti-pattern describes inadequate causal evidence from an isolated retry. | s26c: A single retry and a familiar failure mode illustrate weak causal reasoning.; dissenting_rationales=none"
+            },
+            "finding": "fixed_duration_threshold_status_candidate",
+            "mitigation": "s26a: Seek a mechanism and an observation distinguishing plausible alternatives. | s26b: Seek a reproducible mechanism and contrary observations. | s26c: Test the proposed mechanism against alternative explanations.",
+            "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
+            "priority": "P1",
+            "reason": "s26a: One successful retry or a familiar symptom exemplifies insufficient causal support rather than a diagnostic threshold. | s26b: The anti-pattern describes inadequate causal evidence from an isolated retry. | s26c: A single retry and a familiar failure mode illustrate weak causal reasoning.",
+            "record_fingerprint": "23846d84fa658206cd01d1500aabfb108e6078faf7728511173b30f5f6bec699",
+            "review_after": null,
+            "skill_owner": "failure-diagnosis",
+            "source_selector": {
+              "document_part": "body",
+              "finding": "fixed_duration_threshold_status_candidate",
+              "owner": "failure-diagnosis",
+              "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
+              "rule_identity": "fixed_duration_threshold_status_candidate",
+              "selector_kind": "source-rule",
+              "selector_version": "root-semantic-source-selector-v3",
+              "semantic_section": [
+                "heading:anti-patterns"
+              ]
+            }
+          },
           "document_part": "body",
           "finding": "fixed_duration_threshold_status_candidate",
           "fingerprint": "0df1b69c0dc1a43ba56cd40ab9aa307da993437e391659dfaa40c3ed7d6a7fc7",
-          "governance_status": "needs-confirmation",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation-capability",
           "occurrence_count": 1,
           "occurrence_fingerprint": "f53134abf397dc6a475924e2a60c6b6ca1cd7302b9e3d83798693bc82f859ba6",
@@ -312165,7 +312187,7 @@
           "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
           "preview": "Treat correlation, a single successful retry, one familiar failure mode",
           "priority": "P1",
-          "resolved": false,
+          "resolved": true,
           "signals": [
             "fixed-count"
           ],
@@ -312184,7 +312206,7 @@
           },
           "tokens": 12,
           "total_tokens": 12,
-          "unresolved": true
+          "unresolved": false
         },
         {
           "candidate_id": "c0a4f2a17cfed71321935dedec70bea1f201bd9515fa06dcbf544e1385602f31",
@@ -312469,24 +312491,24 @@
         {
           "candidate_id": "74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59",
           "context_fingerprint": "58e8d03d70a2da18d852fa01163d0c19f9f7809e3fa02f99bb42694d33ad124f",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "s16a: The Kubernetes gateway scope supplies the platform context. | s16c: The gateway capability addresses a Kubernetes workload or routing decision.",
+            "authority_or_condition": "s26a: The registry excludes image-only, pipeline-only and non-cluster changes. | s26b: The output contract covers workload and effective cluster state.",
             "candidate_id": "74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59",
-            "decision_owner": "s16a: s16a | s16c: s16c",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s26a: s26a | s26b: kubernetes-gateway maintainers",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "58e8d03d70a2da18d852fa01163d0c19f9f7809e3fa02f99bb42694d33ad124f",
               "occurrence_fingerprint": "8733c75eb6cf81e5e6a52f359432e22e572d3e6fd33d7456f65f0fcd9babe758",
-              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16a,s16c; dissenting_voters=s16b; supporting_rationales=s16a: The named platform is intrinsic to this gateway's assigned runtime decision. Its output concerns existing Kubernetes workloads and effective state. | s16c: Naming Kubernetes fixes the runtime under assessment after the specialist has been selected.; dissenting_rationales=s16b: Kubernetes names the scope of this runtime specialty without selecting a platform for other projects."
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=root:74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s26a,s26b; dissenting_voters=s26c; supporting_rationales=s26a: Kubernetes names the existing runtime under examination without selecting it as a general deployment solution. | s26b: Kubernetes names the runtime already under consideration by this specialist.; dissenting_rationales=s26c: Kubernetes is the declared runtime boundary of this specialized decision."
             },
             "finding": "fixed_vendor_tool_candidate",
-            "mitigation": "s16a: Verify the actual workload target and deployment evidence before reporting. | s16c: Verify the affected runtime behavior within that platform.",
+            "mitigation": "s26a: Keep the decision restricted to the affected cluster workload and its effective state. | s26b: Apply this route to Kubernetes runtime questions.",
             "path": "src/foundation/capabilities/kubernetes-gateway/SKILL.md",
             "priority": "P1",
-            "reason": "s16a: The named platform is intrinsic to this gateway's assigned runtime decision. Its output concerns existing Kubernetes workloads and effective state. | s16c: Naming Kubernetes fixes the runtime under assessment after the specialist has been selected.",
-            "record_fingerprint": "5ba337e58a30a86785c5bbfcd3b42f2cfeb0e7856e22656af01437586346618d",
+            "reason": "s26a: Kubernetes names the existing runtime under examination without selecting it as a general deployment solution. | s26b: Kubernetes names the runtime already under consideration by this specialist.",
+            "record_fingerprint": "f52b8e92b14d321762d45d2f534b01d3afe681fb3f1a9cfde66e24189702b07f",
             "review_after": null,
             "skill_owner": "kubernetes-gateway",
             "source_selector": {
@@ -312505,7 +312527,7 @@
           "document_part": "body",
           "finding": "fixed_vendor_tool_candidate",
           "fingerprint": "46dad68a52fbbf6d0139c7308d312764071e96c9e74fde1ff721b25aeb5e6441",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation-capability",
           "occurrence_count": 1,
           "occurrence_fingerprint": "8733c75eb6cf81e5e6a52f359432e22e572d3e6fd33d7456f65f0fcd9babe758",
@@ -314142,24 +314164,24 @@
         {
           "candidate_id": "238a668d4ff823d1c87b9cef96e7a4e5b6e5df59781eb4b67429ff8114c0aef7",
           "context_fingerprint": "8a76e310167b9090465044055ea239a4b82b4057ff72c94650580fbfafa17f58",
-          "disposition": "valid-contextual-rule",
+          "disposition": "false-positive",
           "disposition_record": {
-            "authority_or_condition": "sem-action-conditions-01: CI policy decides which checks protect a revision or target. | semantic-contract-scope-v1: Required CI check on a protected target | semantic-evidence-reviewer-03: CI checks for an identified protected target (SKILL.md L24)",
+            "authority_or_condition": "s26b: Trigger, target and bypass authority characterize existing or proposed checks. | s26c: The protected target and workflow determine which checks are required.",
             "candidate_id": "238a668d4ff823d1c87b9cef96e7a4e5b6e5df59781eb4b67429ff8114c0aef7",
-            "decision_owner": "sem-action-conditions-01: CI policy owner | semantic-contract-scope-v1: Pipeline owner | semantic-evidence-reviewer-03: CI owner",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s26b: ci-cd maintainers | s26c: s26c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "8a76e310167b9090465044055ea239a4b82b4057ff72c94650580fbfafa17f58",
               "occurrence_fingerprint": "d7cc1d3c591400c8057251e79f584f00e96b07e0ac71da4153a7e505202c9293",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:238a668d4ff823d1c87b9cef96e7a4e5b6e5df59781eb4b67429ff8114c0aef7; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Check definitions depend on trigger, protected target and bypass authority, while a green result alone lacks enforcement evidence. (src/foundation/capabilities/ci-cd/SKILL.md:24) | semantic-contract-scope-v1: A green job alone does not establish which trigger, target, or bypass policy the provider enforces. | semantic-evidence-reviewer-03: Branch protection and CI commands differ, so trigger, target and bypass authority qualify any required-check assertion.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=root:238a668d4ff823d1c87b9cef96e7a4e5b6e5df59781eb4b67429ff8114c0aef7; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s26b,s26c; dissenting_voters=s26a; supporting_rationales=s26b: Required checks are the subject of a pipeline policy description. | s26c: Retry and bypass authority describe properties of required CI checks without prescribing a retry mechanism.; dissenting_rationales=s26a: A passing CI run alone does not establish how a protected target handles omitted or bypassed checks."
             },
             "finding": "unconditional_mechanism_candidate",
-            "mitigation": "sem-action-conditions-01: Verify branch or provider enforcement separately from the job result. | semantic-contract-scope-v1: Identify trigger, permitted bypass and evidence of enforcement. | semantic-evidence-reviewer-03: Verify configured enforcement separately from green execution.",
+            "mitigation": "s26b: Confirm provider enforcement separately. | s26c: Distinguish workflow success from provider enforcement.",
             "path": "src/foundation/capabilities/ci-cd/SKILL.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Check definitions depend on trigger, protected target and bypass authority, while a green result alone lacks enforcement evidence. (src/foundation/capabilities/ci-cd/SKILL.md:24) | semantic-contract-scope-v1: A green job alone does not establish which trigger, target, or bypass policy the provider enforces. | semantic-evidence-reviewer-03: Branch protection and CI commands differ, so trigger, target and bypass authority qualify any required-check assertion.",
-            "record_fingerprint": "2c0b5a1a3e25cd2354af1e64912a3bdf12a7d24602c4ea87cfa227bc9fa5c8e3",
+            "reason": "s26b: Required checks are the subject of a pipeline policy description. | s26c: Retry and bypass authority describe properties of required CI checks without prescribing a retry mechanism.",
+            "record_fingerprint": "e04cc1ebd04c113da289ba1c514ce9f392630cdc9931c013b2e9e24bfbdbf6a0",
             "review_after": null,
             "skill_owner": "ci-cd",
             "source_selector": {
@@ -314178,7 +314200,7 @@
           "document_part": "body",
           "finding": "unconditional_mechanism_candidate",
           "fingerprint": "269c792d76c1aba15126fb7a54b3926d385f5a394748fe07e6752412210f45cd",
-          "governance_status": "resolved-valid-contextual-rule",
+          "governance_status": "resolved-false-positive",
           "layer": "foundation-capability",
           "occurrence_count": 1,
           "occurrence_fingerprint": "d7cc1d3c591400c8057251e79f584f00e96b07e0ac71da4153a7e505202c9293",
@@ -314498,12 +314520,43 @@
         {
           "candidate_id": "d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5",
           "context_fingerprint": "6cb527f6b2071db85d24f46daf4a736aecab723c287696944661efd3c012d158",
-          "disposition": null,
-          "disposition_record": null,
+          "disposition": "valid-contextual-rule",
+          "disposition_record": {
+            "authority_or_condition": "s26a: Stale evidence, unresolved paths or ownership outside the current scope activate this handoff. | s26b: Evidence is stale, the path unresolved or ownership external. | s26c: The causal investigation has an unresolved path or an unavailable evidence owner.",
+            "candidate_id": "d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5",
+            "decision_owner": "s26a: s26a | s26b: failure-diagnosis maintainers | s26c: s26c",
+            "disposition": "valid-contextual-rule",
+            "document_part": "body",
+            "evidence": {
+              "context_fingerprint": "6cb527f6b2071db85d24f46daf4a736aecab723c287696944661efd3c012d158",
+              "occurrence_fingerprint": "f53134abf397dc6a475924e2a60c6b6ca1cd7302b9e3d83798693bc82f859ba6",
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=root:d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=s26a,s26b,s26c; dissenting_voters=none; supporting_rationales=s26a: A diagnosis can stall if stale or inaccessible evidence has neither an observer nor a defined next observation. | s26b: Unresolved diagnosis needs a named next observer and a specific missing fact. | s26c: Stale evidence or external ownership can leave the mechanism unresolved without a named follow-up observation.; dissenting_rationales=none"
+            },
+            "finding": "unconditional_mechanism_candidate",
+            "mitigation": "s26a: Assign the open observation and qualify conclusions until evidence arrives. | s26b: Handoff the remaining observation with its scope. | s26c: Specify who can obtain the missing fact and what it should establish.",
+            "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
+            "priority": "P1",
+            "reason": "s26a: A diagnosis can stall if stale or inaccessible evidence has neither an observer nor a defined next observation. | s26b: Unresolved diagnosis needs a named next observer and a specific missing fact. | s26c: Stale evidence or external ownership can leave the mechanism unresolved without a named follow-up observation.",
+            "record_fingerprint": "4bdce03426b24945961966eae3e85e5e9c6bd262f6fc7c89434c3bd7470fb300",
+            "review_after": null,
+            "skill_owner": "failure-diagnosis",
+            "source_selector": {
+              "document_part": "body",
+              "finding": "unconditional_mechanism_candidate",
+              "owner": "failure-diagnosis",
+              "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
+              "rule_identity": "unconditional_mechanism_candidate",
+              "selector_kind": "source-rule",
+              "selector_version": "root-semantic-source-selector-v3",
+              "semantic_section": [
+                "heading:high-value rules"
+              ]
+            }
+          },
           "document_part": "body",
           "finding": "unconditional_mechanism_candidate",
           "fingerprint": "9ff6785afe543d2a3009306092aed9e87b626a65d698e72c66ee2e7eb4df3cdc",
-          "governance_status": "needs-confirmation",
+          "governance_status": "resolved-valid-contextual-rule",
           "layer": "foundation-capability",
           "occurrence_count": 1,
           "occurrence_fingerprint": "f53134abf397dc6a475924e2a60c6b6ca1cd7302b9e3d83798693bc82f859ba6",
@@ -314531,7 +314584,7 @@
           "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
           "preview": "For stale evidence, unresolved paths or external ownership, identify the next observer and what they must establish.",
           "priority": "P1",
-          "resolved": false,
+          "resolved": true,
           "signals": [
             "mechanism",
             "must"
@@ -314551,7 +314604,7 @@
           },
           "tokens": 20,
           "total_tokens": 20,
-          "unresolved": true
+          "unresolved": false
         },
         {
           "candidate_id": "97c284f26aa379d0a07ebd53e36068ecd73309c577d450c71efffae58df9e3c2",
@@ -315719,7 +315772,7 @@
         "value": "33c4d167a2575b05b890ce28e303a209e0894aa19578af3e69b19ecf2933390e"
       },
       "disposition_contract": {
-        "applied_count": 39,
+        "applied_count": 41,
         "common_errors": [],
         "configured_count": 41,
         "entries": [
@@ -315820,22 +315873,22 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: CI policy decides which checks protect a revision or target. | semantic-contract-scope-v1: Required CI check on a protected target | semantic-evidence-reviewer-03: CI checks for an identified protected target (SKILL.md L24)",
+            "authority_or_condition": "s26b: Trigger, target and bypass authority characterize existing or proposed checks. | s26c: The protected target and workflow determine which checks are required.",
             "candidate_id": "238a668d4ff823d1c87b9cef96e7a4e5b6e5df59781eb4b67429ff8114c0aef7",
-            "decision_owner": "sem-action-conditions-01: CI policy owner | semantic-contract-scope-v1: Pipeline owner | semantic-evidence-reviewer-03: CI owner",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s26b: ci-cd maintainers | s26c: s26c",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "8a76e310167b9090465044055ea239a4b82b4057ff72c94650580fbfafa17f58",
               "occurrence_fingerprint": "d7cc1d3c591400c8057251e79f584f00e96b07e0ac71da4153a7e505202c9293",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:238a668d4ff823d1c87b9cef96e7a4e5b6e5df59781eb4b67429ff8114c0aef7; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Check definitions depend on trigger, protected target and bypass authority, while a green result alone lacks enforcement evidence. (src/foundation/capabilities/ci-cd/SKILL.md:24) | semantic-contract-scope-v1: A green job alone does not establish which trigger, target, or bypass policy the provider enforces. | semantic-evidence-reviewer-03: Branch protection and CI commands differ, so trigger, target and bypass authority qualify any required-check assertion.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=root:238a668d4ff823d1c87b9cef96e7a4e5b6e5df59781eb4b67429ff8114c0aef7; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s26b,s26c; dissenting_voters=s26a; supporting_rationales=s26b: Required checks are the subject of a pipeline policy description. | s26c: Retry and bypass authority describe properties of required CI checks without prescribing a retry mechanism.; dissenting_rationales=s26a: A passing CI run alone does not establish how a protected target handles omitted or bypassed checks."
             },
             "finding": "unconditional_mechanism_candidate",
-            "mitigation": "sem-action-conditions-01: Verify branch or provider enforcement separately from the job result. | semantic-contract-scope-v1: Identify trigger, permitted bypass and evidence of enforcement. | semantic-evidence-reviewer-03: Verify configured enforcement separately from green execution.",
+            "mitigation": "s26b: Confirm provider enforcement separately. | s26c: Distinguish workflow success from provider enforcement.",
             "path": "src/foundation/capabilities/ci-cd/SKILL.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Check definitions depend on trigger, protected target and bypass authority, while a green result alone lacks enforcement evidence. (src/foundation/capabilities/ci-cd/SKILL.md:24) | semantic-contract-scope-v1: A green job alone does not establish which trigger, target, or bypass policy the provider enforces. | semantic-evidence-reviewer-03: Branch protection and CI commands differ, so trigger, target and bypass authority qualify any required-check assertion.",
-            "record_fingerprint": "2c0b5a1a3e25cd2354af1e64912a3bdf12a7d24602c4ea87cfa227bc9fa5c8e3",
+            "reason": "s26b: Required checks are the subject of a pipeline policy description. | s26c: Retry and bypass authority describe properties of required CI checks without prescribing a retry mechanism.",
+            "record_fingerprint": "e04cc1ebd04c113da289ba1c514ce9f392630cdc9931c013b2e9e24bfbdbf6a0",
             "review_after": null,
             "skill_owner": "ci-cd",
             "source_selector": {
@@ -316044,22 +316097,22 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: An investigator offers correlation, a familiar symptom, a retry or missing sampled logs as causal evidence. | semantic-contract-scope-v1: Failure diagnosis anti-patterns and the scoped detection condition | semantic-evidence-reviewer-03: Anti-Patterns in failure-diagnosis/SKILL.md line 36",
+            "authority_or_condition": "s26a: The anti-patterns concern confusing correlation or intermittent recovery with causal proof. | s26b: No numerical pass condition is introduced by the example. | s26c: The phrases occur among diagnosis anti-patterns.",
             "candidate_id": "4ab2850f370f195e24dbf0242d4aa043fcfb636411e15b76a45eb086a0bf14fb",
-            "decision_owner": "sem-action-conditions-01: Failure diagnosis reviewer | semantic-contract-scope-v1: Failure analyst | semantic-evidence-reviewer-03: Diagnosis owner",
+            "decision_owner": "s26a: s26a | s26b: failure-diagnosis maintainers | s26c: s26c",
             "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
-              "context_fingerprint": "e96ccc89bcd1bf56e740891921ee60c6fa27181c25c346d7b74d13104e67c9a8",
+              "context_fingerprint": "9e677f1092fe73d743dc8ce61bf3acd1a3bb3b1dffdbf292e03cdea89f3e9e11",
               "occurrence_fingerprint": "f53134abf397dc6a475924e2a60c6b6ca1cd7302b9e3d83798693bc82f859ba6",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:4ab2850f370f195e24dbf0242d4aa043fcfb636411e15b76a45eb086a0bf14fb; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: The single successful retry occurs in the Anti-Patterns section of failure-diagnosis/SKILL.md line 36. It exemplifies insufficient causal proof and supplies no count threshold for diagnosing failure. | semantic-contract-scope-v1: The anti-pattern rejects a causal conclusion based on one retry or sampled silence. The preceding guidance explains when the sampling method could detect the missing signal. | semantic-evidence-reviewer-03: A single successful retry is one of several explicitly rejected substitutes for causal proof. The count describes an anti-pattern rather than an operational threshold.; dissenting_rationales=none"
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=root:4ab2850f370f195e24dbf0242d4aa043fcfb636411e15b76a45eb086a0bf14fb; winning_disposition=false-positive; winning_votes=3; vote_counts=false-positive:3,rewrite:0,time-bounded-exception:0,valid-contextual-rule:0; supporting_voters=s26a,s26b,s26c; dissenting_voters=none; supporting_rationales=s26a: One successful retry or a familiar symptom exemplifies insufficient causal support rather than a diagnostic threshold. | s26b: The anti-pattern describes inadequate causal evidence from an isolated retry. | s26c: A single retry and a familiar failure mode illustrate weak causal reasoning.; dissenting_rationales=none"
             },
             "finding": "fixed_duration_threshold_status_candidate",
-            "mitigation": "sem-action-conditions-01: Identify the enabling mechanism and challenge it against a discriminating observation. | semantic-contract-scope-v1: Check detection coverage in the affected scope before drawing a negative inference. | semantic-evidence-reviewer-03: Check whether the observation discriminates among plausible causes.",
+            "mitigation": "s26a: Seek a mechanism and an observation distinguishing plausible alternatives. | s26b: Seek a reproducible mechanism and contrary observations. | s26c: Test the proposed mechanism against alternative explanations.",
             "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: The single successful retry occurs in the Anti-Patterns section of failure-diagnosis/SKILL.md line 36. It exemplifies insufficient causal proof and supplies no count threshold for diagnosing failure. | semantic-contract-scope-v1: The anti-pattern rejects a causal conclusion based on one retry or sampled silence. The preceding guidance explains when the sampling method could detect the missing signal. | semantic-evidence-reviewer-03: A single successful retry is one of several explicitly rejected substitutes for causal proof. The count describes an anti-pattern rather than an operational threshold.",
-            "record_fingerprint": "3a5d9ae0381c6589c1f191cbff1238b3d775c258936d9795434c0dfd80204030",
+            "reason": "s26a: One successful retry or a familiar symptom exemplifies insufficient causal support rather than a diagnostic threshold. | s26b: The anti-pattern describes inadequate causal evidence from an isolated retry. | s26c: A single retry and a familiar failure mode illustrate weak causal reasoning.",
+            "record_fingerprint": "23846d84fa658206cd01d1500aabfb108e6078faf7728511173b30f5f6bec699",
             "review_after": null,
             "skill_owner": "failure-diagnosis",
             "source_selector": {
@@ -316172,22 +316225,22 @@
             }
           },
           {
-            "authority_or_condition": "s16a: The Kubernetes gateway scope supplies the platform context. | s16c: The gateway capability addresses a Kubernetes workload or routing decision.",
+            "authority_or_condition": "s26a: The registry excludes image-only, pipeline-only and non-cluster changes. | s26b: The output contract covers workload and effective cluster state.",
             "candidate_id": "74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59",
-            "decision_owner": "s16a: s16a | s16c: s16c",
-            "disposition": "valid-contextual-rule",
+            "decision_owner": "s26a: s26a | s26b: kubernetes-gateway maintainers",
+            "disposition": "false-positive",
             "document_part": "body",
             "evidence": {
               "context_fingerprint": "58e8d03d70a2da18d852fa01163d0c19f9f7809e3fa02f99bb42694d33ad124f",
               "occurrence_fingerprint": "8733c75eb6cf81e5e6a52f359432e22e572d3e6fd33d7456f65f0fcd9babe758",
-              "rationale": "panel=semantic-20261228-c9cd5419; decision_sha256=eb4c153308f12c0298f5e450c9a547263ef91245d2258f019351e16c03a59f18; target_id=root:74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59; winning_disposition=valid-contextual-rule; winning_votes=2; vote_counts=false-positive:1,rewrite:0,time-bounded-exception:0,valid-contextual-rule:2; supporting_voters=s16a,s16c; dissenting_voters=s16b; supporting_rationales=s16a: The named platform is intrinsic to this gateway's assigned runtime decision. Its output concerns existing Kubernetes workloads and effective state. | s16c: Naming Kubernetes fixes the runtime under assessment after the specialist has been selected.; dissenting_rationales=s16b: Kubernetes names the scope of this runtime specialty without selecting a platform for other projects."
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=root:74efdd76f7bfbd102b01b0e5894732ac71e837cce3ac794dc9dde9e129ac8a59; winning_disposition=false-positive; winning_votes=2; vote_counts=false-positive:2,rewrite:0,time-bounded-exception:0,valid-contextual-rule:1; supporting_voters=s26a,s26b; dissenting_voters=s26c; supporting_rationales=s26a: Kubernetes names the existing runtime under examination without selecting it as a general deployment solution. | s26b: Kubernetes names the runtime already under consideration by this specialist.; dissenting_rationales=s26c: Kubernetes is the declared runtime boundary of this specialized decision."
             },
             "finding": "fixed_vendor_tool_candidate",
-            "mitigation": "s16a: Verify the actual workload target and deployment evidence before reporting. | s16c: Verify the affected runtime behavior within that platform.",
+            "mitigation": "s26a: Keep the decision restricted to the affected cluster workload and its effective state. | s26b: Apply this route to Kubernetes runtime questions.",
             "path": "src/foundation/capabilities/kubernetes-gateway/SKILL.md",
             "priority": "P1",
-            "reason": "s16a: The named platform is intrinsic to this gateway's assigned runtime decision. Its output concerns existing Kubernetes workloads and effective state. | s16c: Naming Kubernetes fixes the runtime under assessment after the specialist has been selected.",
-            "record_fingerprint": "5ba337e58a30a86785c5bbfcd3b42f2cfeb0e7856e22656af01437586346618d",
+            "reason": "s26a: Kubernetes names the existing runtime under examination without selecting it as a general deployment solution. | s26b: Kubernetes names the runtime already under consideration by this specialist.",
+            "record_fingerprint": "f52b8e92b14d321762d45d2f534b01d3afe681fb3f1a9cfde66e24189702b07f",
             "review_after": null,
             "skill_owner": "kubernetes-gateway",
             "source_selector": {
@@ -316844,22 +316897,22 @@
             }
           },
           {
-            "authority_or_condition": "sem-action-conditions-01: A bounded failure needs causal explanation, particularly when reproduction is unsafe or evidence conflicts. | semantic-contract-scope-v1: Failure diagnosis high-value rules for competing hypotheses, unavailable reproduction, and evidence freshness | semantic-evidence-reviewer-03: Failure diagnosis decisions and evidence boundaries at failure-diagnosis/SKILL.md lines 26, 28 and 31",
+            "authority_or_condition": "s26a: Stale evidence, unresolved paths or ownership outside the current scope activate this handoff. | s26b: Evidence is stale, the path unresolved or ownership external. | s26c: The causal investigation has an unresolved path or an unavailable evidence owner.",
             "candidate_id": "d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5",
-            "decision_owner": "sem-action-conditions-01: Failure diagnosis owner | semantic-contract-scope-v1: Diagnostic owner | semantic-evidence-reviewer-03: Diagnosis owner",
+            "decision_owner": "s26a: s26a | s26b: failure-diagnosis maintainers | s26c: s26c",
             "disposition": "valid-contextual-rule",
             "document_part": "body",
             "evidence": {
-              "context_fingerprint": "4674f4ad505ce3b36e896e1641f145dd28f5aa6e60e0a72ef8a8275e509d05ea",
-              "occurrence_fingerprint": "606b4ae354ec1eb8cf00fac4d106851966da2143c114ab2254c84a1610b09c70",
-              "rationale": "panel=semantic-20261203-followup-d8e1e68c; decision_sha256=41156ebe6a889b785cb216e015725fe216baca97b43f34e29f17110471e3f6c2; target_id=root:d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=sem-action-conditions-01,semantic-contract-scope-v1,semantic-evidence-reviewer-03; dissenting_voters=none; supporting_rationales=sem-action-conditions-01: Lines 26, 28 and 31 of failure-diagnosis/SKILL.md pair plausible explanations with discriminating observations, permit causal evidence when reproduction is unsafe, and bind conclusions to the relevant observation and version. | semantic-contract-scope-v1: Plausible mechanisms call for discriminating predictions. Unsafe reproduction calls for a causal chain, while stale or externally owned observations require an owner and a statement of what would resolve uncertainty. | semantic-evidence-reviewer-03: Hypotheses need observations capable of distinguishing causes. Unsafe reproduction can be replaced by a causal evidence chain, and unresolved explanations retain the observation owner and provenance.; dissenting_rationales=none"
+              "context_fingerprint": "6cb527f6b2071db85d24f46daf4a736aecab723c287696944661efd3c012d158",
+              "occurrence_fingerprint": "f53134abf397dc6a475924e2a60c6b6ca1cd7302b9e3d83798693bc82f859ba6",
+              "rationale": "panel=semantic-20261228-8ce48d52; decision_sha256=3b4f59c47d9679e5448594b0887930f79418864270ad7508f3bef21e4ba09907; target_id=root:d414a70f778a3597ae0a7f3c10c506b2cbdb139a0f0b43361667272913c43cf5; winning_disposition=valid-contextual-rule; winning_votes=3; vote_counts=false-positive:0,rewrite:0,time-bounded-exception:0,valid-contextual-rule:3; supporting_voters=s26a,s26b,s26c; dissenting_voters=none; supporting_rationales=s26a: A diagnosis can stall if stale or inaccessible evidence has neither an observer nor a defined next observation. | s26b: Unresolved diagnosis needs a named next observer and a specific missing fact. | s26c: Stale evidence or external ownership can leave the mechanism unresolved without a named follow-up observation.; dissenting_rationales=none"
             },
             "finding": "unconditional_mechanism_candidate",
-            "mitigation": "sem-action-conditions-01: Seek counter-evidence, record alternative explanations and source identity, and name the observation needed for unresolved causes. | semantic-contract-scope-v1: Compare predictions with incident-bound observations and record the remaining uncertainty and next evidence owner. | semantic-evidence-reviewer-03: Check detection capability, contrary evidence and freshness before accepting the proposed mechanism.",
+            "mitigation": "s26a: Assign the open observation and qualify conclusions until evidence arrives. | s26b: Handoff the remaining observation with its scope. | s26c: Specify who can obtain the missing fact and what it should establish.",
             "path": "src/foundation/capabilities/failure-diagnosis/SKILL.md",
             "priority": "P1",
-            "reason": "sem-action-conditions-01: Lines 26, 28 and 31 of failure-diagnosis/SKILL.md pair plausible explanations with discriminating observations, permit causal evidence when reproduction is unsafe, and bind conclusions to the relevant observation and version. | semantic-contract-scope-v1: Plausible mechanisms call for discriminating predictions. Unsafe reproduction calls for a causal chain, while stale or externally owned observations require an owner and a statement of what would resolve uncertainty. | semantic-evidence-reviewer-03: Hypotheses need observations capable of distinguishing causes. Unsafe reproduction can be replaced by a causal evidence chain, and unresolved explanations retain the observation owner and provenance.",
-            "record_fingerprint": "9ae0c30238ad604bfcc6c1534fec128413af98b6ad04dfd059fcf1fcbc441154",
+            "reason": "s26a: A diagnosis can stall if stale or inaccessible evidence has neither an observer nor a defined next observation. | s26b: Unresolved diagnosis needs a named next observer and a specific missing fact. | s26c: Stale evidence or external ownership can leave the mechanism unresolved without a named follow-up observation.",
+            "record_fingerprint": "4bdce03426b24945961966eae3e85e5e9c6bd262f6fc7c89434c3bd7470fb300",
             "review_after": null,
             "skill_owner": "failure-diagnosis",
             "source_selector": {
@@ -317078,14 +317131,14 @@
             "untriaged": 0
           },
           "fixed_duration_threshold_status_candidate": {
-            "needs_confirmation": 1,
+            "needs_confirmation": 0,
             "p0_unresolved": 0,
-            "p1_unresolved": 1,
+            "p1_unresolved": 0,
             "p2_unresolved": 0,
             "raw": 4,
-            "resolved": 3,
+            "resolved": 4,
             "rewrite": 0,
-            "unresolved": 1,
+            "unresolved": 0,
             "untriaged": 0
           },
           "fixed_vendor_tool_candidate": {
@@ -317133,29 +317186,29 @@
             "untriaged": 0
           },
           "unconditional_mechanism_candidate": {
-            "needs_confirmation": 1,
+            "needs_confirmation": 0,
             "p0_unresolved": 0,
-            "p1_unresolved": 1,
+            "p1_unresolved": 0,
             "p2_unresolved": 0,
             "raw": 28,
-            "resolved": 27,
+            "resolved": 28,
             "rewrite": 0,
-            "unresolved": 1,
+            "unresolved": 0,
             "untriaged": 0
           }
         },
-        "needs_confirmation_candidates": 2,
+        "needs_confirmation_candidates": 0,
         "p0_unresolved_candidates": 0,
-        "p1_unresolved_candidates": 2,
+        "p1_unresolved_candidates": 0,
         "p2_unresolved_candidates": 0,
         "raw_candidates": 41,
-        "resolved_candidates": 39,
+        "resolved_candidates": 41,
         "rewrite_candidates": 0,
         "strict_unresolved": {
-          "fixed_number_candidates": 1,
-          "p0_p1_candidates": 2
+          "fixed_number_candidates": 0,
+          "p0_p1_candidates": 0
         },
-        "unresolved_candidates": 2,
+        "unresolved_candidates": 0,
         "untriaged_candidates": 0
       }
     },
@@ -317200,14 +317253,14 @@
       "professional_over_target_tokens": 0,
       "professional_over_target_words": 0,
       "professional_skills": 27,
-      "semantic_disposition_applied": 39,
+      "semantic_disposition_applied": 41,
       "semantic_disposition_configured": 41,
       "semantic_disposition_errors": 0,
-      "semantic_fixed_number_unresolved": 1,
-      "semantic_needs_confirmation_candidates": 2,
-      "semantic_p0_p1_unresolved": 2,
+      "semantic_fixed_number_unresolved": 0,
+      "semantic_needs_confirmation_candidates": 0,
+      "semantic_p0_p1_unresolved": 0,
       "semantic_raw_candidates": 41,
-      "semantic_unresolved_candidates": 2
+      "semantic_unresolved_candidates": 0
     },
     "surface_validation": {
       "common_errors": [],
@@ -317247,18 +317300,15 @@
           "status": "pass"
         },
         "foundation": {
-          "disposition_applied_count": 22,
+          "disposition_applied_count": 24,
           "disposition_configured_count": 24,
           "document_count": 157,
-          "errors": [
-            "root P0/P1 unresolved semantic candidate(s): 2",
-            "root fixed-number unresolved semantic candidate(s): 1"
-          ],
+          "errors": [],
           "semantic_candidate_count": 24,
-          "semantic_fixed_number_unresolved_count": 1,
-          "semantic_p0_p1_unresolved_count": 2,
-          "semantic_unresolved_count": 2,
-          "status": "fail"
+          "semantic_fixed_number_unresolved_count": 0,
+          "semantic_p0_p1_unresolved_count": 0,
+          "semantic_unresolved_count": 0,
+          "status": "pass"
         },
         "professional": {
           "disposition_applied_count": 7,
@@ -317285,7 +317335,7 @@
     "decision_kind": "changeforge.semantic-disposition-attestation",
     "error": {
       "id": "semantic-decision-application-invalid",
-      "message": "semantic attestation application entries are stale"
+      "message": "semantic fixed attestation disposition mismatch"
     },
     "kind": "changeforge.semantic-disposition-application",
     "review_id": null,
