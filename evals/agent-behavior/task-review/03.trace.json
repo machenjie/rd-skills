@@ -34,11 +34,10 @@
     {"point": 0,"action": "apply","path": "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md","evidence": "Limit the comparison to the observed run until source revision and configuration are confirmed."},
 
     {"point": 1,"action": "reuse","path": "skills/engineering-change-analysis/SKILL.md","from_package": true},
-    {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/SKILL.md","evidence": "The new commit and rollback report raises a local transaction question. Retire the ordinary diagnosis shard and its navigation index. Use the complete selector directly."},
+    {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/SKILL.md","evidence": "The new commit and rollback report raises a local transaction question. Retire the ordinary diagnosis shard. Use the complete selector directly."},
     {"point": 1,"action": "reuse","path": "skills/engineering-change-analysis/references/analysis-agent.md","from_package": true},
     {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/references/analysis-agent.md","evidence": "Reassess the affected choices locally. Use only the supplied observation, with no edits, replay or datastore probe."},
     {"point": 1,"action": "revoke","path": "skills/engineering-change-analysis/references/runtime/selectors/failure-diagnosis-analysis.json"},
-    {"point": 1,"action": "revoke","path": "skills/engineering-change-analysis/references/runtime/selector.json"},
     {"point": 1,"action": "select","path": "skills/engineering-change-analysis/references/runtime/selectors/complete.json"},
     {"point": 1,"action": "read","path": "skills/engineering-change-analysis/references/runtime/selectors/complete.json","from_package": true},
     {"point": 1,"action": "apply","path": "skills/engineering-change-analysis/references/runtime/selectors/complete.json","evidence": "Keep failure diagnosis and add transaction consistency for the two writes that must succeed together. One request runs and no overlap or retry race is reported."},

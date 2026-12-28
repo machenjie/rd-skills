@@ -193,7 +193,7 @@ class TaskReviewScenarios(unittest.TestCase):
                                           f"references/layer3/{impact}/references/repository-impact-checklist.md"))]),
             ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE, consumer)),
                     obligations(ANALYSIS, *common, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
-                                timeline, excluded=(SELECTOR, SHARD, consumer, *mechanism(OVERLAP)))]),
+                                timeline, excluded=(SHARD, consumer, *mechanism(OVERLAP)))]),
         ):
             with self.subTest(case_id=case_id):
                 case, trace = fixture(case_id)
@@ -223,14 +223,23 @@ class TaskReviewScenarios(unittest.TestCase):
                 else:
                     later = [(s["action"], s["path"].removeprefix(f"skills/{ANALYSIS}/"))
                              for s in trace["steps"] if s["point"] == 1]
-                    for retired in (SHARD, SELECTOR):
-                        with self.subTest(missing_revocation=retired):
-                            self.assertLess(later.index(("revoke", retired)), later.index(("select", COMPLETE)))
+                    self.assertLess(later.index(("revoke", SHARD)), later.index(("select", COMPLETE)))
+                    self.assertNotIn(SELECTOR, [path for _, path in later])
+                    # Only an explicit exclusion retires the held navigation index along with the shard.
+                    selector = f"skills/{ANALYSIS}/{SELECTOR}"
+                    excluded = [scope[0], {**scope[1], selector: "excluded"}]
+                    both = trace["steps"].copy()
+                    at = next(i for i, step in enumerate(both) if step["action"] == "revoke")
+                    both.insert(at + 1, dict(point=1, action="revoke", path=selector))
+                    self.assertIn("invalid revoke", check_trace(ROOT, case, dict(trace, steps=both), scope)[0])
+                    self.assertEqual([], check_trace(ROOT, case, dict(trace, steps=both), excluded))
+                    for steps, decisions, retired in ((trace["steps"], scope, SHARD),
+                                                      (both, excluded, SHARD), (both, excluded, SELECTOR)):
+                        with self.subTest(missing_revocation=retired, selector_excluded=selector in decisions[1]):
                             path = f"skills/{ANALYSIS}/{retired}"
-                            missing = [s for s in trace["steps"] if not (
-                                s["action"] == "revoke" and s["path"] == path)]
+                            missing = [s for s in steps if not (s["action"] == "revoke" and s["path"] == path)]
                             self.assertEqual([f"trace: excluded or redundant selection at 1: {path}"],
-                                             check_trace(ROOT, case, dict(trace, steps=missing), scope))
+                                             check_trace(ROOT, case, dict(trace, steps=missing), decisions))
                     for path in common:
                         self.assertEqual(["reuse", "apply"], [a for a, p in later if p == path])
                     # Only the transaction owner supplies the rollback proof for this request.
