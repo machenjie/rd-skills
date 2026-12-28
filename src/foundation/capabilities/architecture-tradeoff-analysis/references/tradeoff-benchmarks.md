@@ -13,6 +13,6 @@ Load this reference when feasible options need a comparison method and current e
 
 Start with qualitative comparison. Use numeric scoring only when feasible options share an evidence-backed scale and the result remains interpretable under uncertainty. Define the scale before comparison. Show sensitivity. Do not invent weights, placeholder values, or totals to make an already preferred option appear objective.
 
-A disqualified option remains outside preference comparison until evidence shows the hard constraint no longer applies. If hard constraints leave one feasible path, report the constraint result and proof limits instead of manufacturing a tradeoff matrix.
+Return a disqualified option to preference comparison only after fresh evidence shows it meets every applicable hard constraint. If hard constraints leave one feasible path, report the constraint result and proof limits instead of manufacturing a tradeoff matrix.
 
 Proof scope: these patterns do not establish feasibility, ownership, graph completeness, exit execution, security, reliability, cost accuracy, or release readiness. Require fresh evidence from each owning boundary before approving the decision.

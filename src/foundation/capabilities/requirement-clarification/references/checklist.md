@@ -3,7 +3,7 @@
 - Select the mode: ambiguity triage, authority decision gap, stakeholder conflict, evidence freshness check, partial proceed decision, or bug/incident intake.
 - Record request source, exact requested behavior, stakeholder source, and any solution-first framing.
 - Separate verified current facts from interpretations, stakeholder claims, repository inspection leads, prior task evidence, previous execution results, and guesses.
-- Inspect current source/docs/tests/generated artifacts/reports when prior source or task evidence evidence is used; mark stale or unverified evidence explicitly.
+- Inspect current source/docs/tests/generated artifacts/reports when prior source or task evidence is used. Mark stale or unverified evidence explicitly.
 - Classify each gap as blocking, non-blocking, safe engineering assumption, explicit stakeholder assumption, unsafe assumption rejected, or verified fact.
 - Treat auth, tenant, money, compliance, data loss, migration, rollback, public contract, privacy, and irreversible decisions as blocking unless authority approves a bounded safe default.
 - For a blocking unknown, record the exact question, blocked decision or acceptance item, required answer or decision shape, and accountable authority or explicit missing owner. Add category when it changes routing, plus a resume trigger for deferred or partial proceeds. Name a downstream Skill or owner when resolution crosses ownership.
