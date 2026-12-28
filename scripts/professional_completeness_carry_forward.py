@@ -1649,6 +1649,8 @@ def _validate_binding_catalog(
             "professional bindings must be Skill-sorted"
         )
     historical_content = isinstance(bindings, _HistoricalContentBindingCatalog)
+    if projections is None:
+        projections = {}
     candidate_fingerprints: dict[str, str] = {}
     for key, binding in bindings.items():
         expected_fields = (

@@ -1388,6 +1388,36 @@ class ProfessionalCarryForwardTests(unittest.TestCase):
                     [mock.call(text) for text in texts], parse.call_args_list
                 )
 
+    def test_standalone_catalog_checks_reuse_only_within_each_validation(self) -> None:
+        shared = {skill: "# Shared\n" for skill in SKILL_IDS}
+        bindings = CARRY.professional_review_bindings(
+            _catalog(roots=shared, references=shared)
+        )
+        with mock.patch.object(
+            CARRY,
+            "_parse_professional_markdown",
+            wraps=CARRY._parse_professional_markdown,
+        ) as parse:
+            CARRY.professional_carry_snapshot(
+                bindings, review_contract_fingerprint=CONTRACT_FINGERPRINT
+            )
+            parse.assert_called_once_with("# Shared\n")
+            parse.reset_mock()
+            CARRY.plan_exact_professional_carry_forward(
+                current_bindings=bindings,
+                review_contract_fingerprint=CONTRACT_FINGERPRINT,
+                prior_snapshot=None,
+                prior_decision_dependencies=None,
+            )
+            parse.assert_called_once_with("# Shared\n")
+        bindings["d"]["package_material_binding"] = "0" * 64
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "package_material_binding is stale"
+        ):
+            CARRY.professional_carry_snapshot(
+                bindings, review_contract_fingerprint=CONTRACT_FINGERPRINT
+            )
+
     def test_reused_projection_rechecks_record_and_parser_and_isolates_copies(self) -> None:
         material = self.targets[0]["root"]
         expected = CARRY.professional_material_currentness_projection(
