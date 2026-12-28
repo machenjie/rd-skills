@@ -5504,30 +5504,23 @@ def _budget_governance_report(
             "token_distribution"
         ]
 
-    maxima: dict[str, dict[str, Any] | None] = {
-        "main": max(
-            main_contexts,
-            key=lambda measurement: measurement["total_tokens"],
-            default=None,
-        ),
-        "utility": max(
-            (
-                measurement
-                for measurement in dispatch_measurements
-                if measurement["budget_class"] == "utility"
-            ),
-            key=lambda measurement: measurement["total_tokens"],
-            default=None,
-        ),
-        **admissible_context_compositions["max_by_budget_class"],
-    }
+    # Complete fixture dispatches can exceed the admissible frontier. Check
+    # both without adding fixture rows to the calibration population.
+    maxima = {"main": populations["main"]["max"]}
+    admissible_maxima = admissible_context_compositions["max_by_budget_class"]
+    for budget_class, maximum in admissible_maxima.items():
+        if maximum is not None:
+            maxima[budget_class] = maximum.get("total_tokens", maximum.get("tokens"))
+    for measurement in dispatch_measurements:
+        budget_class = measurement["budget_class"]
+        previous = maxima.get(budget_class)
+        if previous is None or measurement["total_tokens"] > previous:
+            maxima[budget_class] = measurement["total_tokens"]
+
     advisories: list[dict[str, Any]] = []
     hard_overages: list[dict[str, Any]] = []
     for budget_class in CONTEXT_BUDGET_LIMITS:
-        maximum = maxima.get(budget_class)
-        if maximum is None:
-            continue
-        tokens = maximum.get("total_tokens", maximum.get("tokens"))
+        tokens = maxima.get(budget_class)
         if not isinstance(tokens, int):
             continue
         limit = CONTEXT_BUDGET_LIMITS[budget_class]

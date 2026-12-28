@@ -1236,14 +1236,11 @@ class RenderedContextBudgetTests(unittest.TestCase):
             ],
         )
 
-    def test_calibration_keeps_above_hard_candidates_without_changing_selection(self) -> None:
-        tokens_by_class = {
-            budget_class: 1 for budget_class in EVAL.CONTEXT_BUDGET_LIMITS
-        }
-        tokens_by_class["task"] = (
-            EVAL.CONTEXT_BUDGET_LIMITS["task"]["hard_ceiling"] + 1
-        )
-        admissible = {
+    @staticmethod
+    def _single_candidate_compositions(
+        tokens_by_class: dict[str, int],
+    ) -> dict[str, object]:
+        return {
             "dominance_frontier": {
                 "mapping_digest": "0" * 64,
                 "mapping_row_count": len(EVAL.ADMISSIBLE_BUDGET_CLASSES),
@@ -1261,6 +1258,69 @@ class RenderedContextBudgetTests(unittest.TestCase):
                 for budget_class in EVAL.ADMISSIBLE_BUDGET_CLASSES
             },
         }
+
+    def test_governance_checks_complete_dispatch_and_admissible_maxima(self) -> None:
+        tokens_by_class = {key: 1 for key in EVAL.ADMISSIBLE_BUDGET_CLASSES}
+        tokens_by_class["analysis"] = 4951
+
+        def report(mode: str, dispatch: list[dict[str, object]]) -> dict[str, object]:
+            return EVAL._budget_governance_report(
+                mode=mode,
+                main_contexts=[],
+                dispatch_measurements=dispatch,
+                admissible_context_compositions=self._single_candidate_compositions(
+                    tokens_by_class
+                ),
+            )
+
+        baseline = report("calibration", [])
+        for tokens in (4999, 5000, 5001):
+            with self.subTest(tokens=tokens):
+                dispatch = [
+                    {"budget_class": "analysis", "total_tokens": value}
+                    for value in (1, tokens, 2)
+                ]
+                expected = [] if tokens <= 5000 else [{
+                    "budget_class": "analysis",
+                    "tokens": 5001,
+                    "hard_ceiling": 5000,
+                    "overage_tokens": 1,
+                }]
+                calibration = report("calibration", dispatch)
+                conformance = report("conformance", dispatch)
+                self.assertEqual([], calibration["conformance_failures"])
+                self.assertEqual(expected, calibration["hard_ceiling_overages"])
+                self.assertEqual(expected, conformance["conformance_failures"])
+                self.assertEqual(baseline["distributions"], calibration["distributions"])
+                self.assertEqual(
+                    baseline["selection_contract"], calibration["selection_contract"]
+                )
+                self.assertEqual(tokens, conformance["growth_advisories"][0]["tokens"])
+
+        tokens_by_class.update(analysis=5001, review=4016)
+        combined = report(
+            "conformance",
+            [
+                {"budget_class": "review", "total_tokens": 4001},
+                {"budget_class": "analysis", "total_tokens": 6116},
+            ],
+        )
+        self.assertEqual(
+            [("analysis", 6116), ("review", 4016)],
+            [
+                (row["budget_class"], row["tokens"])
+                for row in combined["conformance_failures"]
+            ],
+        )
+
+    def test_calibration_keeps_above_hard_candidates_without_changing_selection(self) -> None:
+        tokens_by_class = {
+            budget_class: 1 for budget_class in EVAL.CONTEXT_BUDGET_LIMITS
+        }
+        tokens_by_class["task"] = (
+            EVAL.CONTEXT_BUDGET_LIMITS["task"]["hard_ceiling"] + 1
+        )
+        admissible = self._single_candidate_compositions(tokens_by_class)
         kwargs = {
             "main_contexts": [
                 {
