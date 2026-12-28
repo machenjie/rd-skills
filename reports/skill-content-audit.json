@@ -144,7 +144,7 @@
         "compound_bullets": 0,
         "documents": 412,
         "hard_fail_sentences": 0,
-        "review_as_complex_sentences": 166,
+        "review_as_complex_sentences": 165,
         "tighten_sentences": 0
       },
       "professional-reference": {
@@ -24256,9 +24256,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "fb27f2ed70efb00657dea365571c08a8b1fa7f9321c52d56141803835b1dfac3",
+        "content_fingerprint": "7d9c11a8f8d1b029f4b924321432166545ff1cacb18375862b3938039e27c824",
         "document_context": {
-          "line_count": 34,
+          "line_count": 37,
           "line_offset": 0,
           "lines": [
             {
@@ -24323,83 +24323,95 @@
             },
             {
               "line": 16,
-              "text": "- Version and authenticate named-pipe or single-instance messages; constrain"
+              "text": "- Version and authenticate named-pipe or single-instance messages."
             },
             {
               "line": 17,
-              "text": "  endpoints and reject cross-session, stale, oversized, or malformed input."
+              "text": "- Constrain endpoints and reject stale, oversized, or malformed input."
             },
             {
               "line": 18,
-              "text": "- Resolve DLLs only from explicit trusted locations with verified module path"
+              "text": "- Reject cross-session IPC unless the accepted service handoff explicitly"
             },
             {
               "line": 19,
-              "text": "  and architecture."
+              "text": "  authorizes the service and user principals, source and target sessions,"
             },
             {
               "line": 20,
-              "text": ""
+              "text": "  and requested operation."
             },
             {
               "line": 21,
-              "text": "## Primary Sources"
+              "text": "- Resolve DLLs only from explicit trusted locations with verified module path"
             },
             {
               "line": 22,
-              "text": ""
+              "text": "  and architecture."
             },
             {
               "line": 23,
-              "text": "- [User Account Control](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/)"
+              "text": ""
             },
             {
               "line": 24,
-              "text": "- [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation)"
+              "text": "## Primary Sources"
             },
             {
               "line": 25,
-              "text": "- [CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)"
+              "text": ""
             },
             {
               "line": 26,
-              "text": "- [Credentials Management](https://learn.microsoft.com/en-us/windows/win32/secauthn/credentials-management)"
+              "text": "- [User Account Control](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/)"
             },
             {
               "line": 27,
-              "text": "- [Named Pipes](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes)"
+              "text": "- [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation)"
             },
             {
               "line": 28,
-              "text": "- [DLL security](https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-security)"
+              "text": "- [CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)"
             },
             {
               "line": 29,
-              "text": ""
+              "text": "- [Credentials Management](https://learn.microsoft.com/en-us/windows/win32/secauthn/credentials-management)"
             },
             {
               "line": 30,
-              "text": "## Source Limits"
+              "text": "- [Named Pipes](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes)"
             },
             {
               "line": 31,
-              "text": ""
+              "text": "- [DLL security](https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-security)"
             },
             {
               "line": 32,
-              "text": "These rolling pages do not establish repository threat boundaries, ACLs,"
+              "text": ""
             },
             {
               "line": 33,
-              "text": "capabilities, recovery policy, enterprise controls, loaded dependency paths,"
+              "text": "## Source Limits"
             },
             {
               "line": 34,
+              "text": ""
+            },
+            {
+              "line": 35,
+              "text": "These rolling pages do not establish repository threat boundaries, ACLs,"
+            },
+            {
+              "line": 36,
+              "text": "capabilities, recovery policy, enterprise controls, loaded dependency paths,"
+            },
+            {
+              "line": 37,
               "text": "or penetration evidence."
             }
           ],
-          "sha256": "fb27f2ed70efb00657dea365571c08a8b1fa7f9321c52d56141803835b1dfac3",
-          "text": "# Security, IPC, and Loading Contracts\n\nLoad this Reference only when UAC, AppContainer, DPAPI, Credential Manager,\nnamed pipes, single-instance IPC, or DLL loading changes the decision.\n\nOfficial Microsoft Learn pages below were accessed on 2026-07-24.\n\n## Trust Decision\n\n- Record caller and server principals, integrity levels, sessions, package\n  identities, elevation state, container capabilities, and authorization checks.\n- Prefer least privilege; separate elevation from identity and never treat an\n  administrator token as application-level authorization.\n- Bind DPAPI or Credential Manager data to user/machine scope, account lifecycle,\n  migration, logout, password reset, unavailable profile, and recovery.\n- Version and authenticate named-pipe or single-instance messages; constrain\n  endpoints and reject cross-session, stale, oversized, or malformed input.\n- Resolve DLLs only from explicit trusted locations with verified module path\n  and architecture.\n\n## Primary Sources\n\n- [User Account Control](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/)\n- [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation)\n- [CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)\n- [Credentials Management](https://learn.microsoft.com/en-us/windows/win32/secauthn/credentials-management)\n- [Named Pipes](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes)\n- [DLL security](https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-security)\n\n## Source Limits\n\nThese rolling pages do not establish repository threat boundaries, ACLs,\ncapabilities, recovery policy, enterprise controls, loaded dependency paths,\nor penetration evidence.\n"
+          "sha256": "7d9c11a8f8d1b029f4b924321432166545ff1cacb18375862b3938039e27c824",
+          "text": "# Security, IPC, and Loading Contracts\n\nLoad this Reference only when UAC, AppContainer, DPAPI, Credential Manager,\nnamed pipes, single-instance IPC, or DLL loading changes the decision.\n\nOfficial Microsoft Learn pages below were accessed on 2026-07-24.\n\n## Trust Decision\n\n- Record caller and server principals, integrity levels, sessions, package\n  identities, elevation state, container capabilities, and authorization checks.\n- Prefer least privilege; separate elevation from identity and never treat an\n  administrator token as application-level authorization.\n- Bind DPAPI or Credential Manager data to user/machine scope, account lifecycle,\n  migration, logout, password reset, unavailable profile, and recovery.\n- Version and authenticate named-pipe or single-instance messages.\n- Constrain endpoints and reject stale, oversized, or malformed input.\n- Reject cross-session IPC unless the accepted service handoff explicitly\n  authorizes the service and user principals, source and target sessions,\n  and requested operation.\n- Resolve DLLs only from explicit trusted locations with verified module path\n  and architecture.\n\n## Primary Sources\n\n- [User Account Control](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/)\n- [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation)\n- [CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata)\n- [Credentials Management](https://learn.microsoft.com/en-us/windows/win32/secauthn/credentials-management)\n- [Named Pipes](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes)\n- [DLL security](https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-security)\n\n## Source Limits\n\nThese rolling pages do not establish repository threat boundaries, ACLs,\ncapabilities, recovery policy, enterprise controls, loaded dependency paths,\nor penetration evidence.\n"
         },
         "document_id": "src/domain-extensions/windows-platform-extension/references/security-ipc-and-loading-contracts.md#reference",
         "document_part": "reference",
@@ -29855,7 +29867,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "d2cb517651b2082d64bd7b6155d2be874956bf0f097fc61ede1b17377ef00bb1",
+        "content_fingerprint": "6be5133202d82d4c85fe5e58150b47549caab97c4a5d53baaada2f573e9ea27d",
         "document_context": {
           "line_count": 18,
           "line_offset": 0,
@@ -29922,7 +29934,7 @@
             },
             {
               "line": 16,
-              "text": "A disqualified option remains outside preference comparison until evidence shows the hard constraint no longer applies. If hard constraints leave one feasible path, report the constraint result and proof limits instead of manufacturing a tradeoff matrix."
+              "text": "Return a disqualified option to preference comparison only after fresh evidence shows it meets every applicable hard constraint. If hard constraints leave one feasible path, report the constraint result and proof limits instead of manufacturing a tradeoff matrix."
             },
             {
               "line": 17,
@@ -29933,8 +29945,8 @@
               "text": "Proof scope: these patterns do not establish feasibility, ownership, graph completeness, exit execution, security, reliability, cost accuracy, or release readiness. Require fresh evidence from each owning boundary before approving the decision."
             }
           ],
-          "sha256": "d2cb517651b2082d64bd7b6155d2be874956bf0f097fc61ede1b17377ef00bb1",
-          "text": "# Architecture Tradeoff Comparison Patterns\n\nLoad this reference when feasible options need a comparison method and current evidence does not already determine the choice. It supplies mechanism-neutral comparison shapes, not a framework catalog.\n\n| Comparison element | Qualitative form | Conditional numeric form |\n| --- | --- | --- |\n| Hard constraint | Feasible, disqualified, or unresolved with authority and evidence | Use a measured boundary only when the constraint itself is numeric; never average a failure into a total |\n| Preference | Better, worse, similar, or uncertain under the named outcome | Use a common scale only when its meaning, source, and direction are shared across feasible options |\n| Material consequence | Benefit, cost, risk, obligation, or future option created/closed | Quantify only when current measurement or an explicit model supplies comparable units and uncertainty |\n| Reversibility and exit | Easier/harder to unwind; dependencies and retained obligations | Estimate ranges only when scope, assumptions, authority, and validation basis are stated |\n| Evidence strength | Observed, authoritative, modeled, assumed, or unavailable | Do not convert evidence quality into false arithmetic precision |\n| Assumption sensitivity | Selection stable, unstable, or unresolved under plausible change | Show whether supported input ranges change feasibility or the selected option |\n\nStart with qualitative comparison. Use numeric scoring only when feasible options share an evidence-backed scale and the result remains interpretable under uncertainty. Define the scale before comparison. Show sensitivity. Do not invent weights, placeholder values, or totals to make an already preferred option appear objective.\n\nA disqualified option remains outside preference comparison until evidence shows the hard constraint no longer applies. If hard constraints leave one feasible path, report the constraint result and proof limits instead of manufacturing a tradeoff matrix.\n\nProof scope: these patterns do not establish feasibility, ownership, graph completeness, exit execution, security, reliability, cost accuracy, or release readiness. Require fresh evidence from each owning boundary before approving the decision.\n"
+          "sha256": "6be5133202d82d4c85fe5e58150b47549caab97c4a5d53baaada2f573e9ea27d",
+          "text": "# Architecture Tradeoff Comparison Patterns\n\nLoad this reference when feasible options need a comparison method and current evidence does not already determine the choice. It supplies mechanism-neutral comparison shapes, not a framework catalog.\n\n| Comparison element | Qualitative form | Conditional numeric form |\n| --- | --- | --- |\n| Hard constraint | Feasible, disqualified, or unresolved with authority and evidence | Use a measured boundary only when the constraint itself is numeric; never average a failure into a total |\n| Preference | Better, worse, similar, or uncertain under the named outcome | Use a common scale only when its meaning, source, and direction are shared across feasible options |\n| Material consequence | Benefit, cost, risk, obligation, or future option created/closed | Quantify only when current measurement or an explicit model supplies comparable units and uncertainty |\n| Reversibility and exit | Easier/harder to unwind; dependencies and retained obligations | Estimate ranges only when scope, assumptions, authority, and validation basis are stated |\n| Evidence strength | Observed, authoritative, modeled, assumed, or unavailable | Do not convert evidence quality into false arithmetic precision |\n| Assumption sensitivity | Selection stable, unstable, or unresolved under plausible change | Show whether supported input ranges change feasibility or the selected option |\n\nStart with qualitative comparison. Use numeric scoring only when feasible options share an evidence-backed scale and the result remains interpretable under uncertainty. Define the scale before comparison. Show sensitivity. Do not invent weights, placeholder values, or totals to make an already preferred option appear objective.\n\nReturn a disqualified option to preference comparison only after fresh evidence shows it meets every applicable hard constraint. If hard constraints leave one feasible path, report the constraint result and proof limits instead of manufacturing a tradeoff matrix.\n\nProof scope: these patterns do not establish feasibility, ownership, graph completeness, exit execution, security, reliability, cost accuracy, or release readiness. Require fresh evidence from each owning boundary before approving the decision.\n"
         },
         "document_id": "src/foundation/capabilities/architecture-tradeoff-analysis/references/tradeoff-benchmarks.md#reference",
         "document_part": "reference",
@@ -54372,9 +54384,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "61030628e45bd83905b8a67c64641017d45dc3ddc41c0af28d84cdad74394538",
+        "content_fingerprint": "832cc95b1d9e08d15c9cccffbdb0e090d1c2c186312ba128bc470c53d5ab8a7f",
         "document_context": {
-          "line_count": 47,
+          "line_count": 52,
           "line_offset": 0,
           "lines": [
             {
@@ -54491,83 +54503,103 @@
             },
             {
               "line": 29,
-              "text": "- Classify transient, rate/quota, poison-schema, duplicate, delayed/out-of-order, and unknown-outcome failures. Each applicable class gets bounded retry or immediate quarantine, an owned terminal state/DLQ, safe diagnostics, and a controlled replay path."
+              "text": "- Classify transient, rate/quota, poison-schema, duplicate, delayed/out-of-order, and unknown-outcome failures."
             },
             {
               "line": 30,
-              "text": ""
+              "text": "- For each applicable class, allow bounded retry only with evidence that repeating the work is safe. Otherwise choose no retry."
             },
             {
               "line": 31,
-              "text": "## Evolution, Replay, And Proof"
+              "text": "- Reconcile unknown outcomes by effect identity before repeating an effect."
             },
             {
               "line": 32,
-              "text": ""
+              "text": "- Pause dependent work when a required predecessor is missing and define how to resume safely."
             },
             {
               "line": 33,
-              "text": "When adding fields, verify that old consumers tolerate unknown fields in new events or receive a compatible projection. Define and test how new consumers safely handle missing fields in older or replayed events, including any defaults. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback."
+              "text": "- Specify an owned terminal disposition and safe diagnostics for each applicable class. Recorded duplicate suppression can be terminal when the durable effect is confirmed."
             },
             {
               "line": 34,
-              "text": ""
+              "text": "- If repair is needed, select a safe recovery path such as controlled replay or manual repair."
             },
             {
               "line": 35,
-              "text": "Replay-safe projections may rebuild from durable history; irreversible consumers require a replay gate, dedupe, or a different repair path. Saga compensation is ordered, idempotent, reconcilable, and owned. Deletion, visibility, tenant, and privacy changes propagate within their current policy window."
+              "text": ""
             },
             {
               "line": 36,
-              "text": ""
+              "text": "## Evolution, Replay, And Proof"
             },
             {
               "line": 37,
-              "text": "Source and contract inspection do not prove broker acknowledgement, live ordering, production lag, consumer completeness, provider side effects, or replay at scale. State which producer/schema/consumer paths and runtime behaviors remain unverified."
+              "text": ""
             },
             {
               "line": 38,
-              "text": ""
+              "text": "When adding fields, verify that old consumers tolerate unknown fields in new events or receive a compatible projection. Define and test how new consumers safely handle missing fields in older or replayed events, including any defaults. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback."
             },
             {
               "line": 39,
-              "text": "Reject event-before-commit, command-shaped events, and unowned outbox or DLQ paths."
-            },
-            {
-              "line": 40,
-              "text": "Reject callback-dependent mutable payloads and schema edits without consumer evidence."
-            },
-            {
-              "line": 41,
-              "text": "Reject irreversible-effect replay without a gate and sensitive data copied \u201cfor convenience.\u201d"
-            },
-            {
-              "line": 42,
               "text": ""
             },
             {
+              "line": 40,
+              "text": "Replay-safe projections may rebuild from durable history; irreversible consumers require a replay gate, dedupe, or a different repair path. Saga compensation is ordered, idempotent, reconcilable, and owned. Deletion, visibility, tenant, and privacy changes propagate within their current policy window."
+            },
+            {
+              "line": 41,
+              "text": ""
+            },
+            {
+              "line": 42,
+              "text": "Source and contract inspection do not prove broker acknowledgement, live ordering, production lag, consumer completeness, provider side effects, or replay at scale. State which producer/schema/consumer paths and runtime behaviors remain unverified."
+            },
+            {
               "line": 43,
-              "text": "Route lifecycle legality to `state-machine-modeling`."
+              "text": ""
             },
             {
               "line": 44,
-              "text": "Route topology and backpressure to `event-driven-architecture` or `message-queue-design`."
+              "text": "Reject event-before-commit, command-shaped events, and unowned outbox or DLQ paths."
             },
             {
               "line": 45,
-              "text": "Route commit and compensation to `transaction-consistency` and schema rollout to `version-compatibility`."
+              "text": "Reject callback-dependent mutable payloads and schema edits without consumer evidence."
             },
             {
               "line": 46,
-              "text": "Route privacy to `security-privacy-gate`."
+              "text": "Reject irreversible-effect replay without a gate and sensitive data copied \u201cfor convenience.\u201d"
             },
             {
               "line": 47,
+              "text": ""
+            },
+            {
+              "line": 48,
+              "text": "Route lifecycle legality to `state-machine-modeling`."
+            },
+            {
+              "line": 49,
+              "text": "Route topology and backpressure to `event-driven-architecture` or `message-queue-design`."
+            },
+            {
+              "line": 50,
+              "text": "Route commit and compensation to `transaction-consistency` and schema rollout to `version-compatibility`."
+            },
+            {
+              "line": 51,
+              "text": "Route privacy to `security-privacy-gate`."
+            },
+            {
+              "line": 52,
               "text": "Route operational lag and replay proof to `reliability-observability-gate`."
             }
           ],
-          "sha256": "61030628e45bd83905b8a67c64641017d45dc3ddc41c0af28d84cdad74394538",
-          "text": "# Domain Event Modeling Benchmarks And Patterns\n\nLoad this reference when a durable fact, producer commit boundary, event schema, consumer/replay behavior, or payload policy changes. Do not load it for commands, transient internal notifications, or broker topology with no domain fact decision.\n\n## Event Classification\n\n| Class | Use when | Required owner/proof |\n| --- | --- | --- |\n| Domain event | A meaningful fact inside one bounded context becomes true. | Aggregate/context owner, fact boundary, durable history need, and internal consumers. |\n| Integration event | A stable fact crosses a bounded-context or external contract. | Public schema/version owner, consumer inventory, compatibility and retirement. |\n| Notification event | A fact triggers user/operator communication. | Source fact, minimized payload, delivery/retry owner, and privacy rules. |\n| Audit record | Actor/action/subject evidence has append-only retention/access obligations. | Audit authority, immutability, access, retention, and correction semantics. |\n| Analytics event | Measurement is not domain state authority. | Metric/grain owner, consent/minimization, dedupe, and deletion behavior. |\n| CDC record | Committed storage change is the intended integration input. | Connector/offset/schema/tombstone owner and mapping from row change to meaning. |\n| Workflow/Saga event | A durable step or compensation fact coordinates long work. | Correlation, timeout, compensation, stuck detection, and version owner. |\n\nName facts after what became true and state exactly when truth begins. Command-like names express intent, not an event. A derived fact names its source fact and transformation owner.\n\n## Commit, Delivery, And Consumer Contract\n\n- When state and publication must agree, persist an outbox or equivalent durable handoff in the state transaction.\n- Consider CDC only when its offset, mapping, tombstone, and replay ownership fit.\n- Require equally strong failure and recovery evidence for direct publish.\n- The envelope carries stable event identity, source/type/schema reference, occurred time, subject/aggregate identity, tenant/routing scope when required, and correlation/causation context. Include only facts consumers need; exclude credentials, unnecessary PII, unbounded arrays, and mutable snapshots used as a substitute for a fact.\n- Dedupe consumers at the durable side-effect boundary.\n- Choose event identity, aggregate sequence, workflow step, or a natural unique business key from the current invariant.\n- Do not treat broker \u201cexactly once\u201d as exactly-once payment, email, webhook, file, or ledger effects.\n- Define the ordering boundary\u2014aggregate, tenant, workflow, or none\u2014and connect it to partition or message-group key and consumer concurrency. Global ordering remains a costly candidate rather than a default.\n- Classify transient, rate/quota, poison-schema, duplicate, delayed/out-of-order, and unknown-outcome failures. Each applicable class gets bounded retry or immediate quarantine, an owned terminal state/DLQ, safe diagnostics, and a controlled replay path.\n\n## Evolution, Replay, And Proof\n\nWhen adding fields, verify that old consumers tolerate unknown fields in new events or receive a compatible projection. Define and test how new consumers safely handle missing fields in older or replayed events, including any defaults. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback.\n\nReplay-safe projections may rebuild from durable history; irreversible consumers require a replay gate, dedupe, or a different repair path. Saga compensation is ordered, idempotent, reconcilable, and owned. Deletion, visibility, tenant, and privacy changes propagate within their current policy window.\n\nSource and contract inspection do not prove broker acknowledgement, live ordering, production lag, consumer completeness, provider side effects, or replay at scale. State which producer/schema/consumer paths and runtime behaviors remain unverified.\n\nReject event-before-commit, command-shaped events, and unowned outbox or DLQ paths.\nReject callback-dependent mutable payloads and schema edits without consumer evidence.\nReject irreversible-effect replay without a gate and sensitive data copied \u201cfor convenience.\u201d\n\nRoute lifecycle legality to `state-machine-modeling`.\nRoute topology and backpressure to `event-driven-architecture` or `message-queue-design`.\nRoute commit and compensation to `transaction-consistency` and schema rollout to `version-compatibility`.\nRoute privacy to `security-privacy-gate`.\nRoute operational lag and replay proof to `reliability-observability-gate`.\n"
+          "sha256": "832cc95b1d9e08d15c9cccffbdb0e090d1c2c186312ba128bc470c53d5ab8a7f",
+          "text": "# Domain Event Modeling Benchmarks And Patterns\n\nLoad this reference when a durable fact, producer commit boundary, event schema, consumer/replay behavior, or payload policy changes. Do not load it for commands, transient internal notifications, or broker topology with no domain fact decision.\n\n## Event Classification\n\n| Class | Use when | Required owner/proof |\n| --- | --- | --- |\n| Domain event | A meaningful fact inside one bounded context becomes true. | Aggregate/context owner, fact boundary, durable history need, and internal consumers. |\n| Integration event | A stable fact crosses a bounded-context or external contract. | Public schema/version owner, consumer inventory, compatibility and retirement. |\n| Notification event | A fact triggers user/operator communication. | Source fact, minimized payload, delivery/retry owner, and privacy rules. |\n| Audit record | Actor/action/subject evidence has append-only retention/access obligations. | Audit authority, immutability, access, retention, and correction semantics. |\n| Analytics event | Measurement is not domain state authority. | Metric/grain owner, consent/minimization, dedupe, and deletion behavior. |\n| CDC record | Committed storage change is the intended integration input. | Connector/offset/schema/tombstone owner and mapping from row change to meaning. |\n| Workflow/Saga event | A durable step or compensation fact coordinates long work. | Correlation, timeout, compensation, stuck detection, and version owner. |\n\nName facts after what became true and state exactly when truth begins. Command-like names express intent, not an event. A derived fact names its source fact and transformation owner.\n\n## Commit, Delivery, And Consumer Contract\n\n- When state and publication must agree, persist an outbox or equivalent durable handoff in the state transaction.\n- Consider CDC only when its offset, mapping, tombstone, and replay ownership fit.\n- Require equally strong failure and recovery evidence for direct publish.\n- The envelope carries stable event identity, source/type/schema reference, occurred time, subject/aggregate identity, tenant/routing scope when required, and correlation/causation context. Include only facts consumers need; exclude credentials, unnecessary PII, unbounded arrays, and mutable snapshots used as a substitute for a fact.\n- Dedupe consumers at the durable side-effect boundary.\n- Choose event identity, aggregate sequence, workflow step, or a natural unique business key from the current invariant.\n- Do not treat broker \u201cexactly once\u201d as exactly-once payment, email, webhook, file, or ledger effects.\n- Define the ordering boundary\u2014aggregate, tenant, workflow, or none\u2014and connect it to partition or message-group key and consumer concurrency. Global ordering remains a costly candidate rather than a default.\n- Classify transient, rate/quota, poison-schema, duplicate, delayed/out-of-order, and unknown-outcome failures.\n- For each applicable class, allow bounded retry only with evidence that repeating the work is safe. Otherwise choose no retry.\n- Reconcile unknown outcomes by effect identity before repeating an effect.\n- Pause dependent work when a required predecessor is missing and define how to resume safely.\n- Specify an owned terminal disposition and safe diagnostics for each applicable class. Recorded duplicate suppression can be terminal when the durable effect is confirmed.\n- If repair is needed, select a safe recovery path such as controlled replay or manual repair.\n\n## Evolution, Replay, And Proof\n\nWhen adding fields, verify that old consumers tolerate unknown fields in new events or receive a compatible projection. Define and test how new consumers safely handle missing fields in older or replayed events, including any defaults. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback.\n\nReplay-safe projections may rebuild from durable history; irreversible consumers require a replay gate, dedupe, or a different repair path. Saga compensation is ordered, idempotent, reconcilable, and owned. Deletion, visibility, tenant, and privacy changes propagate within their current policy window.\n\nSource and contract inspection do not prove broker acknowledgement, live ordering, production lag, consumer completeness, provider side effects, or replay at scale. State which producer/schema/consumer paths and runtime behaviors remain unverified.\n\nReject event-before-commit, command-shaped events, and unowned outbox or DLQ paths.\nReject callback-dependent mutable payloads and schema edits without consumer evidence.\nReject irreversible-effect replay without a gate and sensitive data copied \u201cfor convenience.\u201d\n\nRoute lifecycle legality to `state-machine-modeling`.\nRoute topology and backpressure to `event-driven-architecture` or `message-queue-design`.\nRoute commit and compensation to `transaction-consistency` and schema rollout to `version-compatibility`.\nRoute privacy to `security-privacy-gate`.\nRoute operational lag and replay proof to `reliability-observability-gate`.\n"
         },
         "document_id": "src/foundation/capabilities/domain-event-modeling/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -67885,7 +67917,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "6b61a38ba17709cdb31d6623c098c8916b37e0afd0dfe58dd28a9114b9a62a8f",
+        "content_fingerprint": "6d73b973fa422ce7cee17d485a44f6a89ca9eaedc266391045c64c36ce5418a8",
         "document_context": {
           "line_count": 53,
           "line_offset": 4,
@@ -68000,7 +68032,7 @@
             },
             {
               "line": 28,
-              "text": "- **Verify rollout and removal fallback.** Compare pre/post plans and workload signals, bound capacity claims, and specify rollback or index removal steps."
+              "text": "- **Verify rollout and removal fallback.** Compare pre/post workload signals and available plans, bound capacity claims, and specify rollback or index removal steps."
             },
             {
               "line": 29,
@@ -68040,7 +68072,7 @@
             },
             {
               "line": 38,
-              "text": "- Escalate when beneficiary query, objective, safe engine plan, or bounded telemetry is missing."
+              "text": "- Escalate if the beneficiary query or objective is missing, or if neither a safe engine plan nor bounded telemetry is available."
             },
             {
               "line": 39,
@@ -68103,8 +68135,8 @@
               "text": "| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Optimization claims need current plans, volumes, and benchmark results | No query plan, volume, capacity, or benchmark optimization claim is being approved | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
             }
           ],
-          "sha256": "6b61a38ba17709cdb31d6623c098c8916b37e0afd0dfe58dd28a9114b9a62a8f",
-          "text": "\n# indexing-query-optimization\n\n## Registry Trigger\n\n**Use when**\n\n- optimize indexes query plans pagination filters sorting and read paths\n\n**Do not use when**\n\n- no task-local indexing query optimization decision is required\n- SQL predicate, NULL, precision, constraint, or dialect semantics change without a query-plan, index, or write-cost decision (use `sql-professional-usage`)\n\n## Skill Role\n\nDefine beneficiary-query identity, plan evidence, distribution, index choice, pagination stability, write cost, rollout comparison, and proof limits. Exclude data-model redesign and production capacity claims.\n\n## High-Value Rules\n\n- **Map the beneficiary query.** Justify any read-path index using predicates, joins, sorting, pagination, tenant scope, frequency, and measured latency or resource cost.\n- **Select engine-specific plan evidence.** Bind engine version, documented plan command, representative parameters, statistics freshness, and estimated, executed, or telemetry evidence class.\n- **Bound unsafe plan execution.** Fall back to estimated plans or bounded telemetry with explicit proof limits when execution risks locks, side effects, or load.\n- **Match index order to access semantics.** Derive leading keys, equality/range order, sorting, covering columns, selectivity, null handling, and partial filters from the query family.\n- **Account for write and lifecycle cost.** Compare insert/update amplification, storage, cache pressure, online build/lock behavior, replication, maintenance, and removal ownership.\n- **Make pagination stable under concurrent change.** Define deterministic ordering, tie breakers, cursor semantics, and duplicate/omission handling during concurrent writes.\n- **Challenge plan stability across skew.** Validate cardinality skew, hot tenants, parameter sensitivity, stale statistics, range extremes, cold cache, and engine variations.\n- **Verify rollout and removal fallback.** Compare pre/post plans and workload signals, bound capacity claims, and specify rollback or index removal steps.\n\n## Anti-Patterns\n\n- Add a read-path index without a named beneficiary query, objective, and supporting plan or telemetry evidence.\n- Tune for one sampled parameter while ignoring skew, parameter sensitivity, write cost, and competing queries.\n- Use offset pagination or unstable sorting where concurrent writes silently duplicate or omit rows.\n\n## Stop Conditions\n\n- Escalate when beneficiary query, objective, safe engine plan, or bounded telemetry is missing.\n- Before retiring an index, confirm with the relational owner which constraints and concurrent writes rely on it.\n- Escalate when write cost threatens critical paths, online build/rollback is unsafe, pagination identity is ambiguous, or capacity claims exceed tested evidence.\n- Do not claim measured runtime improvement from estimated plans or telemetry that cannot isolate the change.\n\n## Output Contract\n\n- query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Index type, pagination, plan, or write-cost choices compete | No material query plan or access pattern changes | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Optimization affects selectivity, ordering, writes, builds, or N-plus-one behavior | The query has no measurable resource or latency risk | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Optimization claims need current plans, volumes, and benchmark results | No query plan, volume, capacity, or benchmark optimization claim is being approved | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
+          "sha256": "6d73b973fa422ce7cee17d485a44f6a89ca9eaedc266391045c64c36ce5418a8",
+          "text": "\n# indexing-query-optimization\n\n## Registry Trigger\n\n**Use when**\n\n- optimize indexes query plans pagination filters sorting and read paths\n\n**Do not use when**\n\n- no task-local indexing query optimization decision is required\n- SQL predicate, NULL, precision, constraint, or dialect semantics change without a query-plan, index, or write-cost decision (use `sql-professional-usage`)\n\n## Skill Role\n\nDefine beneficiary-query identity, plan evidence, distribution, index choice, pagination stability, write cost, rollout comparison, and proof limits. Exclude data-model redesign and production capacity claims.\n\n## High-Value Rules\n\n- **Map the beneficiary query.** Justify any read-path index using predicates, joins, sorting, pagination, tenant scope, frequency, and measured latency or resource cost.\n- **Select engine-specific plan evidence.** Bind engine version, documented plan command, representative parameters, statistics freshness, and estimated, executed, or telemetry evidence class.\n- **Bound unsafe plan execution.** Fall back to estimated plans or bounded telemetry with explicit proof limits when execution risks locks, side effects, or load.\n- **Match index order to access semantics.** Derive leading keys, equality/range order, sorting, covering columns, selectivity, null handling, and partial filters from the query family.\n- **Account for write and lifecycle cost.** Compare insert/update amplification, storage, cache pressure, online build/lock behavior, replication, maintenance, and removal ownership.\n- **Make pagination stable under concurrent change.** Define deterministic ordering, tie breakers, cursor semantics, and duplicate/omission handling during concurrent writes.\n- **Challenge plan stability across skew.** Validate cardinality skew, hot tenants, parameter sensitivity, stale statistics, range extremes, cold cache, and engine variations.\n- **Verify rollout and removal fallback.** Compare pre/post workload signals and available plans, bound capacity claims, and specify rollback or index removal steps.\n\n## Anti-Patterns\n\n- Add a read-path index without a named beneficiary query, objective, and supporting plan or telemetry evidence.\n- Tune for one sampled parameter while ignoring skew, parameter sensitivity, write cost, and competing queries.\n- Use offset pagination or unstable sorting where concurrent writes silently duplicate or omit rows.\n\n## Stop Conditions\n\n- Escalate if the beneficiary query or objective is missing, or if neither a safe engine plan nor bounded telemetry is available.\n- Before retiring an index, confirm with the relational owner which constraints and concurrent writes rely on it.\n- Escalate when write cost threatens critical paths, online build/rollback is unsafe, pagination identity is ambiguous, or capacity claims exceed tested evidence.\n- Do not claim measured runtime improvement from estimated plans or telemetry that cannot isolate the change.\n\n## Output Contract\n\n- query optimization decision with beneficiary query, plan and distribution evidence, index or query rationale, pagination semantics, write and lifecycle cost, rollout comparison, proof limits, and residual owners\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Index type, pagination, plan, or write-cost choices compete | No material query plan or access pattern changes | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |\n| [checklist](references/checklist.md) | decision-checklist | Optimization affects selectivity, ordering, writes, builds, or N-plus-one behavior | The query has no measurable resource or latency risk | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Optimization claims need current plans, volumes, and benchmark results | No query plan, volume, capacity, or benchmark optimization claim is being approved | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |"
         },
         "document_id": "src/foundation/capabilities/indexing-query-optimization/SKILL.md#body",
         "document_part": "body",
@@ -68156,7 +68188,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "bc3c4b45916bdb0f5d1735b4661654a2bc2ddeff38bca8979028531759f245e6",
+        "content_fingerprint": "9132ccf2ffa2b2b94ab33ef59d486362009e0f3b79b515762c505d9fa87e592d",
         "document_context": {
           "line_count": 60,
           "line_offset": 0,
@@ -68299,7 +68331,7 @@
             },
             {
               "line": 35,
-              "text": "- Confirm the new plan uses the intended access path for the named query."
+              "text": "- If a plan is available, confirm it selects the intended path for the named query. Otherwise mark the plan choice unverified."
             },
             {
               "line": 36,
@@ -68351,7 +68383,7 @@
             },
             {
               "line": 48,
-              "text": "- Slow-query repair: map the proposed index to the normalized query and compare its before/after access and sort plans. A latency or resource gain needs comparable execution measurements or attributable workload telemetry."
+              "text": "- Slow-query repair: map the proposed index to the normalized query and compare its before/after access and sort plans when available. A latency or resource gain needs comparable execution measurements or attributable workload telemetry."
             },
             {
               "line": 49,
@@ -68402,8 +68434,8 @@
               "text": "- Blocking index build on a hot production table without lock evidence."
             }
           ],
-          "sha256": "bc3c4b45916bdb0f5d1735b4661654a2bc2ddeff38bca8979028531759f245e6",
-          "text": "# Indexing Query Optimization Benchmarks And Patterns\nUse this reference when the capability output needs more detail than the `SKILL.md` body can carry efficiently. Keep the main skill body focused on routing, evidence, and quality gates.\n## Benchmark Anchors\n- PostgreSQL: `EXPLAIN (ANALYZE, BUFFERS)`, `pg_stat_statements`, `pg_indexes`, and `pg_stat_user_indexes` for plan, normalized slow-query, and index-usage evidence.\n- MySQL: `EXPLAIN FORMAT=JSON`, slow query logs, and `performance_schema` for key selection, row estimates, filesort, temporary table, and runtime wait evidence.\n- Use The Index, Luke and SQL Performance Explained: composite index rules, range-condition limits, keyset pagination, and index-only scan reasoning.\n- Designing Data-Intensive Applications: B-tree, LSM-tree, write amplification, compaction, and storage-engine tradeoffs.\n- Percona tooling: `pt-query-digest` for MySQL slow-query aggregation and recurring-query prioritization.\n- Production migration practice: online/concurrent index builds, invalid-index cleanup, lock-duration review, and rollback/disable path.\n## Index Type Selection Matrix\n| Query or data pattern | Recommended index | Evidence required | Watchouts |\n| --- | --- | --- | --- |\n| Equality plus range or sort | Composite B-tree | Predicate order, selectivity, sort direction, plan scan type | Range predicates can stop use of later columns for filtering/sort. |\n| Covering read path | B-tree plus `INCLUDE` where supported | SELECT columns, heap fetch count, index size | Covering too many columns bloats writes and cache. |\n| Sparse active subset | Partial B-tree with `WHERE` condition | The named query predicate implies the partial condition for supported parameter shapes | Predicate mismatch makes the partial index invisible. |\n| Case-insensitive or normalized lookup | Functional index on the exact query expression | Query and index use the same expression and declare the field's equality and ordering semantics | Use when expression plus collation, locale, case, and accent behavior implements those semantics; preserve exact identity for opaque fields. |\n| Time-series append-only scan | BRIN or partition-local B-tree | Physical ordering correlation, range selectivity | BRIN is weak when physical order does not match filter order. |\n| JSONB or array containment | GIN | Operator evidence such as `@>`, `?`, `?|`, `?&` | High build cost and write cost; avoid for incidental JSON fields. |\n| Full-text search | GIN on `tsvector`, or search engine handoff | Ranking/relevance requirement and query operator | Route to `search-analytics-design` when relevance/faceting is primary. |\n| Geospatial lookup | GiST/SP-GiST where supported | Operator and selectivity, e.g. bounding box or distance | Requires geospatial extension and domain-specific validation. |\n## Query Plan Analysis Checklist\nBefore proposing an index, select the current engine/version and its documented plan command. Record whether the selected mode estimates or executes the statement; a command named `EXPLAIN` is not assumed safe across engines or statement classes. Use representative parameters and execute within an approved data, side-effect, lock, and resource boundary. PostgreSQL can provide an estimated plan with `EXPLAIN (FORMAT TEXT)`. Add `ANALYZE, BUFFERS` only when actual execution is safe. MySQL can provide an estimate with `EXPLAIN FORMAT=JSON`. Use execution analysis only when the documented version and safety boundary permit it.\n\nWhen execution is unsafe or unavailable, retain whichever evidence is available: the estimated plan, bounded normalized-query telemetry, or both. Record why execution was not performed. Mark actual rows, runtime, buffer/cache behavior, waits, and side effects as unverified where applicable. Then check these available signals:\n- The engine-specific access or scan operator fits the target table and predicate selectivity.\n- A full scan on a large table with a selective predicate is explained or rejected.\n- Nested-loop or repeated inner access is checked for N+1 behavior or a missing foreign-key index.\n- Sort, filesort, or the engine-equivalent operation is checked against the desired index order.\n- Estimated and observed rows are compared when execution evidence is available; severe mismatch triggers the selected engine's statistics review or refresh path.\n- Bitmap/recheck or analogous engine-specific work is assessed when the selected plan exposes it.\n- Available buffer, cache, IO, scanned-row, and execution-time evidence is compared before and after.\n- Production or representative data volume is named; dev/empty-table plans are marked not verified.\nAfter adding an index:\n- Re-run the same selected engine/version plan mode with the same parameters and representative data, or repeat the same bounded telemetry comparison when plan execution remains unavailable.\n- Confirm the new plan uses the intended access path for the named query.\n- Compare applicable estimated or observed rows, access and sort behavior, runtime, buffer/cache or IO, and scanned rows; label unobserved runtime effects explicitly.\n- Monitor usage with `pg_stat_user_indexes`, equivalent MySQL usage data, or application query telemetry.\n- Confirm that the low-use observation window represents the workload.\n- Before retiring the index, identify the uniqueness rules, partial predicates, and dependent constraints with the relational owner.\n## Pagination Comparison\n| Method | Query pattern | Performance at depth | Stability | Use when |\n| --- | --- | --- | --- | --- |\n| Offset | `LIMIT 20 OFFSET N` | O(N), degrades as page depth grows | Unstable under inserts/deletes | Small tables or required page-number navigation. |\n| Keyset or seek | `WHERE (ts, id) < ($last_ts, $last_id)` | O(log N) with matching index | Deterministic order requires a tie-breaker; cross-page consistency also needs immutable ordering keys, a snapshot/as-of boundary, or explicit update/dedup/refresh semantics | Large tables, infinite scroll, API cursors. |\n| Keyset-backed opaque cursor | Opaque token carries accepted keyset state; other opaque cursors may encode offset or snapshot state | Depends on the actual predicate and index, not token opacity | Inherits the underlying keyset and mutation/snapshot contract; opacity and a tie-breaker alone do not prevent repeated or omitted rows | Public APIs that should hide physical columns. |\n| Deferred join | Join full rows after selecting ordered ids | Compare plans and row fetches at the same depth and workload. Narrow keys can defer wide-row fetches, but a covered projection may gain only extra lookups. | Still unstable under writes | Legacy page-number UX when keyset is not feasible. |\n## Evidence Patterns\n- Slow-query repair: map the proposed index to the normalized query and compare its before/after access and sort plans. A latency or resource gain needs comparable execution measurements or attributable workload telemetry.\n- New read path: repository method or SQL builder is inspected, query predicates and sort order are stable, index plan is justified, and pagination semantics are compatible with callers.\n- Index drop: check read usage, undocumented callers, recovery and monitoring. Before retiring a unique index, prove replacement enforcement covers the same keys and predicate throughout cutover, including rejection of a concurrent conflicting write.\n- For an N+1 repair, trace query counts per request before and after applying eager loading or batching at the ORM call site. Justify any remaining index proposal with evidence from its query.\n- Write-heavy table: read benefit is compared with write rate, storage growth, maintenance/vacuum overhead, build risk, and SLO budget.\n## Anti-Patterns To Reject\n- Index on every filterable column with no named query.\n- Index proposed from a plan on a 100-row dev table while production has millions of rows.\n- Offset pagination on deep pages with no table-size disclosure.\n- Leading index keys chosen from cardinality alone without showing how predicates, ordering, engine behavior, and workload justify the access path.\n- N+1 query fan-out treated as an index-only issue.\n- Dropping an index after a short or non-representative quiet period.\n- Blocking index build on a hot production table without lock evidence.\n"
+          "sha256": "9132ccf2ffa2b2b94ab33ef59d486362009e0f3b79b515762c505d9fa87e592d",
+          "text": "# Indexing Query Optimization Benchmarks And Patterns\nUse this reference when the capability output needs more detail than the `SKILL.md` body can carry efficiently. Keep the main skill body focused on routing, evidence, and quality gates.\n## Benchmark Anchors\n- PostgreSQL: `EXPLAIN (ANALYZE, BUFFERS)`, `pg_stat_statements`, `pg_indexes`, and `pg_stat_user_indexes` for plan, normalized slow-query, and index-usage evidence.\n- MySQL: `EXPLAIN FORMAT=JSON`, slow query logs, and `performance_schema` for key selection, row estimates, filesort, temporary table, and runtime wait evidence.\n- Use The Index, Luke and SQL Performance Explained: composite index rules, range-condition limits, keyset pagination, and index-only scan reasoning.\n- Designing Data-Intensive Applications: B-tree, LSM-tree, write amplification, compaction, and storage-engine tradeoffs.\n- Percona tooling: `pt-query-digest` for MySQL slow-query aggregation and recurring-query prioritization.\n- Production migration practice: online/concurrent index builds, invalid-index cleanup, lock-duration review, and rollback/disable path.\n## Index Type Selection Matrix\n| Query or data pattern | Recommended index | Evidence required | Watchouts |\n| --- | --- | --- | --- |\n| Equality plus range or sort | Composite B-tree | Predicate order, selectivity, sort direction, plan scan type | Range predicates can stop use of later columns for filtering/sort. |\n| Covering read path | B-tree plus `INCLUDE` where supported | SELECT columns, heap fetch count, index size | Covering too many columns bloats writes and cache. |\n| Sparse active subset | Partial B-tree with `WHERE` condition | The named query predicate implies the partial condition for supported parameter shapes | Predicate mismatch makes the partial index invisible. |\n| Case-insensitive or normalized lookup | Functional index on the exact query expression | Query and index use the same expression and declare the field's equality and ordering semantics | Use when expression plus collation, locale, case, and accent behavior implements those semantics; preserve exact identity for opaque fields. |\n| Time-series append-only scan | BRIN or partition-local B-tree | Physical ordering correlation, range selectivity | BRIN is weak when physical order does not match filter order. |\n| JSONB or array containment | GIN | Operator evidence such as `@>`, `?`, `?|`, `?&` | High build cost and write cost; avoid for incidental JSON fields. |\n| Full-text search | GIN on `tsvector`, or search engine handoff | Ranking/relevance requirement and query operator | Route to `search-analytics-design` when relevance/faceting is primary. |\n| Geospatial lookup | GiST/SP-GiST where supported | Operator and selectivity, e.g. bounding box or distance | Requires geospatial extension and domain-specific validation. |\n## Query Plan Analysis Checklist\nBefore proposing an index, select the current engine/version and its documented plan command. Record whether the selected mode estimates or executes the statement; a command named `EXPLAIN` is not assumed safe across engines or statement classes. Use representative parameters and execute within an approved data, side-effect, lock, and resource boundary. PostgreSQL can provide an estimated plan with `EXPLAIN (FORMAT TEXT)`. Add `ANALYZE, BUFFERS` only when actual execution is safe. MySQL can provide an estimate with `EXPLAIN FORMAT=JSON`. Use execution analysis only when the documented version and safety boundary permit it.\n\nWhen execution is unsafe or unavailable, retain whichever evidence is available: the estimated plan, bounded normalized-query telemetry, or both. Record why execution was not performed. Mark actual rows, runtime, buffer/cache behavior, waits, and side effects as unverified where applicable. Then check these available signals:\n- The engine-specific access or scan operator fits the target table and predicate selectivity.\n- A full scan on a large table with a selective predicate is explained or rejected.\n- Nested-loop or repeated inner access is checked for N+1 behavior or a missing foreign-key index.\n- Sort, filesort, or the engine-equivalent operation is checked against the desired index order.\n- Estimated and observed rows are compared when execution evidence is available; severe mismatch triggers the selected engine's statistics review or refresh path.\n- Bitmap/recheck or analogous engine-specific work is assessed when the selected plan exposes it.\n- Available buffer, cache, IO, scanned-row, and execution-time evidence is compared before and after.\n- Production or representative data volume is named; dev/empty-table plans are marked not verified.\nAfter adding an index:\n- Re-run the same selected engine/version plan mode with the same parameters and representative data, or repeat the same bounded telemetry comparison when plan execution remains unavailable.\n- If a plan is available, confirm it selects the intended path for the named query. Otherwise mark the plan choice unverified.\n- Compare applicable estimated or observed rows, access and sort behavior, runtime, buffer/cache or IO, and scanned rows; label unobserved runtime effects explicitly.\n- Monitor usage with `pg_stat_user_indexes`, equivalent MySQL usage data, or application query telemetry.\n- Confirm that the low-use observation window represents the workload.\n- Before retiring the index, identify the uniqueness rules, partial predicates, and dependent constraints with the relational owner.\n## Pagination Comparison\n| Method | Query pattern | Performance at depth | Stability | Use when |\n| --- | --- | --- | --- | --- |\n| Offset | `LIMIT 20 OFFSET N` | O(N), degrades as page depth grows | Unstable under inserts/deletes | Small tables or required page-number navigation. |\n| Keyset or seek | `WHERE (ts, id) < ($last_ts, $last_id)` | O(log N) with matching index | Deterministic order requires a tie-breaker; cross-page consistency also needs immutable ordering keys, a snapshot/as-of boundary, or explicit update/dedup/refresh semantics | Large tables, infinite scroll, API cursors. |\n| Keyset-backed opaque cursor | Opaque token carries accepted keyset state; other opaque cursors may encode offset or snapshot state | Depends on the actual predicate and index, not token opacity | Inherits the underlying keyset and mutation/snapshot contract; opacity and a tie-breaker alone do not prevent repeated or omitted rows | Public APIs that should hide physical columns. |\n| Deferred join | Join full rows after selecting ordered ids | Compare plans and row fetches at the same depth and workload. Narrow keys can defer wide-row fetches, but a covered projection may gain only extra lookups. | Still unstable under writes | Legacy page-number UX when keyset is not feasible. |\n## Evidence Patterns\n- Slow-query repair: map the proposed index to the normalized query and compare its before/after access and sort plans when available. A latency or resource gain needs comparable execution measurements or attributable workload telemetry.\n- New read path: repository method or SQL builder is inspected, query predicates and sort order are stable, index plan is justified, and pagination semantics are compatible with callers.\n- Index drop: check read usage, undocumented callers, recovery and monitoring. Before retiring a unique index, prove replacement enforcement covers the same keys and predicate throughout cutover, including rejection of a concurrent conflicting write.\n- For an N+1 repair, trace query counts per request before and after applying eager loading or batching at the ORM call site. Justify any remaining index proposal with evidence from its query.\n- Write-heavy table: read benefit is compared with write rate, storage growth, maintenance/vacuum overhead, build risk, and SLO budget.\n## Anti-Patterns To Reject\n- Index on every filterable column with no named query.\n- Index proposed from a plan on a 100-row dev table while production has millions of rows.\n- Offset pagination on deep pages with no table-size disclosure.\n- Leading index keys chosen from cardinality alone without showing how predicates, ordering, engine behavior, and workload justify the access path.\n- N+1 query fan-out treated as an index-only issue.\n- Dropping an index after a short or non-representative quiet period.\n- Blocking index build on a hot production table without lock evidence.\n"
         },
         "document_id": "src/foundation/capabilities/indexing-query-optimization/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -68494,9 +68526,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "db4956dd4848f416ba7a49a07ac296637037cd61ec1378f8acd4784f6d6fe83b",
+        "content_fingerprint": "51b16b570139275bad0b3d26766d90c2567228c4f336762ef4335692d4ffbe82",
         "document_context": {
-          "line_count": 35,
+          "line_count": 36,
           "line_offset": 0,
           "lines": [
             {
@@ -68581,67 +68613,71 @@
             },
             {
               "line": 21,
-              "text": "- Treat repository inspection, prior task evidence, prior agent runs, issue history, slow-query dashboards, and old validation reports as discovery inputs until current source and plan evidence confirm them."
+              "text": "- Use repository inspection, prior task evidence, prior agent runs, issue history, slow-query dashboards, and old validation reports for discovery."
             },
             {
               "line": 22,
-              "text": "- Accept a prior query or index claim only while current SQL or ORM shape and schema or index definitions still match. That match also covers table size, statistics, deployment path, and validation command. Examples include \"index exists\", \"query is covered\", \"offset is acceptable\", \"N+1 was fixed\", and \"build is online\"."
+              "text": "- Confirm each claim against current source and the relevant plan or telemetry evidence."
             },
             {
               "line": 23,
-              "text": "- Mark evidence stale after edits to repositories, query builders, generated SQL, schemas, indexes, or migrations. Fixture volume, validators, reports, builds, telemetry queries, or pagination edits also stale it."
+              "text": "- Accept a prior query or index claim only while current SQL or ORM shape and schema or index definitions still match. That match also covers table size, statistics, deployment path, and validation command. Examples include \"index exists\", \"query is covered\", \"offset is acceptable\", \"N+1 was fixed\", and \"build is online\"."
             },
             {
               "line": 24,
-              "text": "- Record inspected and skipped query surfaces: repository call sites, raw SQL, ORM scopes, reports, background jobs, dashboards, generated clients, external consumers, and manual analytics surfaces."
+              "text": "- Mark evidence stale after edits to repositories, query builders, generated SQL, schemas, indexes, or migrations. Fixture volume, validators, reports, builds, telemetry queries, or pagination edits also stale it."
             },
             {
               "line": 25,
-              "text": "- For each final optimization claim, cite a current command, plan, telemetry query, benchmark artifact, source path, or owner approval."
+              "text": "- Record inspected and skipped query surfaces: repository call sites, raw SQL, ORM scopes, reports, background jobs, dashboards, generated clients, external consumers, and manual analytics surfaces."
             },
             {
               "line": 26,
-              "text": "- Otherwise, mark the claim unverified and name the unexercised data shape, environment, or residual risk."
+              "text": "- For each final optimization claim, cite a current command, plan, telemetry query, benchmark artifact, source path, or owner approval."
             },
             {
               "line": 27,
-              "text": ""
+              "text": "- Otherwise, mark the claim unverified and name the unexercised data shape, environment, or residual risk."
             },
             {
               "line": 28,
-              "text": "- If local database plan or benchmark command, record dataset, schema version, parameters, cleanup, and absence of production credentials."
+              "text": ""
             },
             {
               "line": 29,
-              "text": ""
+              "text": "- If local database plan or benchmark command, record dataset, schema version, parameters, cleanup, and absence of production credentials."
             },
             {
               "line": 30,
-              "text": "For production DB plans, index builds/drops, telemetry exports, deploys, or rollback commands:"
-            },
-            {
-              "line": 31,
               "text": ""
             },
             {
+              "line": 31,
+              "text": "For production DB plans, index builds/drops, telemetry exports, deploys, or rollback commands:"
+            },
+            {
               "line": 32,
-              "text": "- Require permission and an owner."
+              "text": ""
             },
             {
               "line": 33,
-              "text": "- Require a dry-run when available."
+              "text": "- Require permission and an owner."
             },
             {
               "line": 34,
-              "text": "- Require a stop condition and a rollback/forward-fix path."
+              "text": "- Require a dry-run when available."
             },
             {
               "line": 35,
+              "text": "- Require a stop condition and a rollback/forward-fix path."
+            },
+            {
+              "line": 36,
               "text": "- Require a redaction rule."
             }
           ],
-          "sha256": "db4956dd4848f416ba7a49a07ac296637037cd61ec1378f8acd4784f6d6fe83b",
-          "text": "# Indexing Query Optimization Evidence Patterns\n\nUse this reference when query/index closure depends on prior task evidence, repository inspection, observable action sequence, validation freshness, tool permission boundaries, or production evidence limits. Keep it as an evidence map, not a second indexing tutorial.\n\n## Changed-Query-To-Validation Map\n\n| Query or index claim | Minimum evidence | What it proves | What it does not prove |\n| --- | --- | --- | --- |\n| Target query is current | SQL text or ORM builder, repository/service call site, schema/index definitions, parameters, and caller frequency inspected | The optimization targets the inspected read path | Hidden ad hoc SQL, reporting jobs, or generated queries are covered |\n| Plan bottleneck is real | Representative `EXPLAIN` or engine plan plus row counts, buffer/read signals, sort/join details, and data volume | The inspected plan explains the observed slow path | Peak production contention, cache warmth, or every parameter distribution is proven |\n| Proposed index serves one named query | Index columns, order, partial condition, include columns, and named query are mapped together | The index has a concrete read beneficiary | The index is worth keeping after traffic changes |\n| Composite order is justified | Equality/range/sort predicates, selectivity or cardinality, stable tie-breaker, and rejected column orders | The selected order matches the inspected access pattern | Future filters or alternate sort orders are optimal |\n| Pagination is bounded | Table size, ordering columns, cursor/tie-breaker contract, and depth behavior are stated | The selected pagination strategy avoids the inspected deep-scan failure | Client compatibility or all UI/API semantics are safe |\n| Write cost is acceptable | Write rate, index count, storage growth, maintenance/vacuum cost, and read frequency/SLO budget | The read benefit has been weighed against inspected write pressure | Production write spikes or long-term storage cost are fully known |\n| Build/drop path is safe enough to propose | Selected online/concurrent or authorized offline method, lock and availability behavior, recovery or disable path, observation window, and owner | The change has a bounded release path for the inspected table | Real production lock contention or operator response is guaranteed |\n| Removing an integrity-bearing index preserves writes | Catalog constraints and unique predicates, relational owner, uninterrupted replacement enforcement, and a concurrent duplicate-write probe | The replacement rejects conflicting writes within the covered predicate | Read-scan counts prove uniqueness or permit retirement |\n| Validation is fresh | Command, working directory or environment, exit code, report/artifact path, and final-edit freshness | Evidence was produced after the material query/index change | Later source, fixture, report, or build edits are covered |\n\n## Current Evidence And Freshness\n\n- Treat repository inspection, prior task evidence, prior agent runs, issue history, slow-query dashboards, and old validation reports as discovery inputs until current source and plan evidence confirm them.\n- Accept a prior query or index claim only while current SQL or ORM shape and schema or index definitions still match. That match also covers table size, statistics, deployment path, and validation command. Examples include \"index exists\", \"query is covered\", \"offset is acceptable\", \"N+1 was fixed\", and \"build is online\".\n- Mark evidence stale after edits to repositories, query builders, generated SQL, schemas, indexes, or migrations. Fixture volume, validators, reports, builds, telemetry queries, or pagination edits also stale it.\n- Record inspected and skipped query surfaces: repository call sites, raw SQL, ORM scopes, reports, background jobs, dashboards, generated clients, external consumers, and manual analytics surfaces.\n- For each final optimization claim, cite a current command, plan, telemetry query, benchmark artifact, source path, or owner approval.\n- Otherwise, mark the claim unverified and name the unexercised data shape, environment, or residual risk.\n\n- If local database plan or benchmark command, record dataset, schema version, parameters, cleanup, and absence of production credentials.\n\nFor production DB plans, index builds/drops, telemetry exports, deploys, or rollback commands:\n\n- Require permission and an owner.\n- Require a dry-run when available.\n- Require a stop condition and a rollback/forward-fix path.\n- Require a redaction rule.\n"
+          "sha256": "51b16b570139275bad0b3d26766d90c2567228c4f336762ef4335692d4ffbe82",
+          "text": "# Indexing Query Optimization Evidence Patterns\n\nUse this reference when query/index closure depends on prior task evidence, repository inspection, observable action sequence, validation freshness, tool permission boundaries, or production evidence limits. Keep it as an evidence map, not a second indexing tutorial.\n\n## Changed-Query-To-Validation Map\n\n| Query or index claim | Minimum evidence | What it proves | What it does not prove |\n| --- | --- | --- | --- |\n| Target query is current | SQL text or ORM builder, repository/service call site, schema/index definitions, parameters, and caller frequency inspected | The optimization targets the inspected read path | Hidden ad hoc SQL, reporting jobs, or generated queries are covered |\n| Plan bottleneck is real | Representative `EXPLAIN` or engine plan plus row counts, buffer/read signals, sort/join details, and data volume | The inspected plan explains the observed slow path | Peak production contention, cache warmth, or every parameter distribution is proven |\n| Proposed index serves one named query | Index columns, order, partial condition, include columns, and named query are mapped together | The index has a concrete read beneficiary | The index is worth keeping after traffic changes |\n| Composite order is justified | Equality/range/sort predicates, selectivity or cardinality, stable tie-breaker, and rejected column orders | The selected order matches the inspected access pattern | Future filters or alternate sort orders are optimal |\n| Pagination is bounded | Table size, ordering columns, cursor/tie-breaker contract, and depth behavior are stated | The selected pagination strategy avoids the inspected deep-scan failure | Client compatibility or all UI/API semantics are safe |\n| Write cost is acceptable | Write rate, index count, storage growth, maintenance/vacuum cost, and read frequency/SLO budget | The read benefit has been weighed against inspected write pressure | Production write spikes or long-term storage cost are fully known |\n| Build/drop path is safe enough to propose | Selected online/concurrent or authorized offline method, lock and availability behavior, recovery or disable path, observation window, and owner | The change has a bounded release path for the inspected table | Real production lock contention or operator response is guaranteed |\n| Removing an integrity-bearing index preserves writes | Catalog constraints and unique predicates, relational owner, uninterrupted replacement enforcement, and a concurrent duplicate-write probe | The replacement rejects conflicting writes within the covered predicate | Read-scan counts prove uniqueness or permit retirement |\n| Validation is fresh | Command, working directory or environment, exit code, report/artifact path, and final-edit freshness | Evidence was produced after the material query/index change | Later source, fixture, report, or build edits are covered |\n\n## Current Evidence And Freshness\n\n- Use repository inspection, prior task evidence, prior agent runs, issue history, slow-query dashboards, and old validation reports for discovery.\n- Confirm each claim against current source and the relevant plan or telemetry evidence.\n- Accept a prior query or index claim only while current SQL or ORM shape and schema or index definitions still match. That match also covers table size, statistics, deployment path, and validation command. Examples include \"index exists\", \"query is covered\", \"offset is acceptable\", \"N+1 was fixed\", and \"build is online\".\n- Mark evidence stale after edits to repositories, query builders, generated SQL, schemas, indexes, or migrations. Fixture volume, validators, reports, builds, telemetry queries, or pagination edits also stale it.\n- Record inspected and skipped query surfaces: repository call sites, raw SQL, ORM scopes, reports, background jobs, dashboards, generated clients, external consumers, and manual analytics surfaces.\n- For each final optimization claim, cite a current command, plan, telemetry query, benchmark artifact, source path, or owner approval.\n- Otherwise, mark the claim unverified and name the unexercised data shape, environment, or residual risk.\n\n- If local database plan or benchmark command, record dataset, schema version, parameters, cleanup, and absence of production credentials.\n\nFor production DB plans, index builds/drops, telemetry exports, deploys, or rollback commands:\n\n- Require permission and an owner.\n- Require a dry-run when available.\n- Require a stop condition and a rollback/forward-fix path.\n- Require a redaction rule.\n"
         },
         "document_id": "src/foundation/capabilities/indexing-query-optimization/references/evidence-patterns.md#reference",
         "document_part": "reference",
@@ -68650,7 +68686,7 @@
         "line_offset": 0,
         "owner": "indexing-query-optimization",
         "path": "src/foundation/capabilities/indexing-query-optimization/references/evidence-patterns.md",
-        "review_as_complex_count": 3,
+        "review_as_complex_count": 2,
         "source_selector": {
           "kind": "whole-file",
           "path": "src/foundation/capabilities/indexing-query-optimization/references/evidence-patterns.md"
@@ -99373,7 +99409,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "ea928a308effa2382ed921cb601180d0be68c28530a0becca6d9f48383d471f9",
+        "content_fingerprint": "38da3c28cafc94c6bd84f7ee8f4547fdd17f597ae24fa07a22928bab1d58d3b7",
         "document_context": {
           "line_count": 17,
           "line_offset": 0,
@@ -99400,7 +99436,7 @@
             },
             {
               "line": 6,
-              "text": "- Inspect current source/docs/tests/generated artifacts/reports when prior source or task evidence evidence is used; mark stale or unverified evidence explicitly."
+              "text": "- Inspect current source/docs/tests/generated artifacts/reports when prior source or task evidence is used. Mark stale or unverified evidence explicitly."
             },
             {
               "line": 7,
@@ -99447,8 +99483,8 @@
               "text": "- Record handoff capability, evidence limits, rollback/reversal note for assumptions, residual-risk owner, and final validation freshness."
             }
           ],
-          "sha256": "ea928a308effa2382ed921cb601180d0be68c28530a0becca6d9f48383d471f9",
-          "text": "# Requirement Clarification Checklist\n\n- Select the mode: ambiguity triage, authority decision gap, stakeholder conflict, evidence freshness check, partial proceed decision, or bug/incident intake.\n- Record request source, exact requested behavior, stakeholder source, and any solution-first framing.\n- Separate verified current facts from interpretations, stakeholder claims, repository inspection leads, prior task evidence, previous execution results, and guesses.\n- Inspect current source/docs/tests/generated artifacts/reports when prior source or task evidence evidence is used; mark stale or unverified evidence explicitly.\n- Classify each gap as blocking, non-blocking, safe engineering assumption, explicit stakeholder assumption, unsafe assumption rejected, or verified fact.\n- Treat auth, tenant, money, compliance, data loss, migration, rollback, public contract, privacy, and irreversible decisions as blocking unless authority approves a bounded safe default.\n- For a blocking unknown, record the exact question, blocked decision or acceptance item, required answer or decision shape, and accountable authority or explicit missing owner. Add category when it changes routing, plus a resume trigger for deferred or partial proceeds. Name a downstream Skill or owner when resolution crosses ownership.\n- Before classifying an unknown as non-blocking, define a bounded safe default, isolation method, follow-up owner, expiration/reopening trigger, and validation/not-present check. Otherwise it is classified as blocking.\n- Before classifying an assumption as safe for the current slice, document reversibility, supporting repository convention, and testability. Document why it does not decide product, security, legal, or other owner-held authority. Otherwise route it as an unresolved gap.\n- For every stakeholder assumption, record source, verification needed, and what breaks if it is false.\n- When clarification rejects an unsafe task-local assumption, retain the tempting shortcut, unacceptable risk, and exact evidence or owner response needed to reopen it.\n- Decide `block`, `proceed`, or `partial proceed`; justify the decision with evidence, not preference.\n- If partially proceeding, record surfaces that can proceed, surfaces that must wait, forbidden assumptions or artifacts, plus the review boundary.\n- Map each question, assumption, evidence claim, safe default, and forbidden scope item to validation, review check, owner response, or residual risk.\n- Record handoff capability, evidence limits, rollback/reversal note for assumptions, residual-risk owner, and final validation freshness.\n"
+          "sha256": "38da3c28cafc94c6bd84f7ee8f4547fdd17f597ae24fa07a22928bab1d58d3b7",
+          "text": "# Requirement Clarification Checklist\n\n- Select the mode: ambiguity triage, authority decision gap, stakeholder conflict, evidence freshness check, partial proceed decision, or bug/incident intake.\n- Record request source, exact requested behavior, stakeholder source, and any solution-first framing.\n- Separate verified current facts from interpretations, stakeholder claims, repository inspection leads, prior task evidence, previous execution results, and guesses.\n- Inspect current source/docs/tests/generated artifacts/reports when prior source or task evidence is used. Mark stale or unverified evidence explicitly.\n- Classify each gap as blocking, non-blocking, safe engineering assumption, explicit stakeholder assumption, unsafe assumption rejected, or verified fact.\n- Treat auth, tenant, money, compliance, data loss, migration, rollback, public contract, privacy, and irreversible decisions as blocking unless authority approves a bounded safe default.\n- For a blocking unknown, record the exact question, blocked decision or acceptance item, required answer or decision shape, and accountable authority or explicit missing owner. Add category when it changes routing, plus a resume trigger for deferred or partial proceeds. Name a downstream Skill or owner when resolution crosses ownership.\n- Before classifying an unknown as non-blocking, define a bounded safe default, isolation method, follow-up owner, expiration/reopening trigger, and validation/not-present check. Otherwise it is classified as blocking.\n- Before classifying an assumption as safe for the current slice, document reversibility, supporting repository convention, and testability. Document why it does not decide product, security, legal, or other owner-held authority. Otherwise route it as an unresolved gap.\n- For every stakeholder assumption, record source, verification needed, and what breaks if it is false.\n- When clarification rejects an unsafe task-local assumption, retain the tempting shortcut, unacceptable risk, and exact evidence or owner response needed to reopen it.\n- Decide `block`, `proceed`, or `partial proceed`; justify the decision with evidence, not preference.\n- If partially proceeding, record surfaces that can proceed, surfaces that must wait, forbidden assumptions or artifacts, plus the review boundary.\n- Map each question, assumption, evidence claim, safe default, and forbidden scope item to validation, review check, owner response, or residual risk.\n- Record handoff capability, evidence limits, rollback/reversal note for assumptions, residual-risk owner, and final validation freshness.\n"
         },
         "document_id": "src/foundation/capabilities/requirement-clarification/references/checklist.md#reference",
         "document_part": "reference",
@@ -131561,7 +131597,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "3108720365be9bb3668540d85fc68100b914874826ac0efe9c9f5dd1a2535698",
+        "content_fingerprint": "b0541d4e7b602d7b03a708bc537dc39d79c9853bf3e045eead603ea5cc262e52",
         "document_context": {
           "line_count": 72,
           "line_offset": 4,
@@ -131700,7 +131736,7 @@
             },
             {
               "line": 34,
-              "text": "- For open Layer 3 diagnosis selection, use the bounded `failure-diagnosis` slice or, for extra local mechanisms known at entry, `references/runtime/selectors/complete.json` directly."
+              "text": "- When diagnosis modifier selection is open, use the bounded `failure-diagnosis` slice or, for extra local mechanisms known at entry, `references/runtime/selectors/complete.json` directly."
             },
             {
               "line": 35,
@@ -131855,8 +131891,8 @@
               "text": "| [feasibility experiment design](references/feasibility-experiment-design.md) | targeted | A technical uncertainty needs a falsifiable bounded experiment | Existing evidence resolves the question without an experiment | analysis-agent | decision-record, validation-plan, proof-limit |"
             }
           ],
-          "sha256": "3108720365be9bb3668540d85fc68100b914874826ac0efe9c9f5dd1a2535698",
-          "text": "\n# engineering-change-analysis\n\n## Role\n\nFor `analysis-agent`, return one mode's source-backed read-only result.\n\n## When To Use\n\n- implementation-preparation when the user requests design or evidence leaves an important implementation decision unresolved\n- diagnosis-only for verified cause analysis\n- source-backed-answer for a repository-dependent engineering question\n- technical-investigation for external facts, version compatibility, options, or feasibility\n\n## Do Not Use\n\n- implementation whose remaining unknowns are local owner, file, test, or caller discovery\n- question fully answered by supplied facts\n- accepted Engineering Brief already exists and the user explicitly requests one narrow artifact analysis\n- module-boundary placement decision\n- dependency-direction placement decision\n\n## Required Inputs\n\n- selected mode\n- question, constraints, candidates, and available evidence\n- repository evidence only when the question depends on a repository\n- proof boundary\n\n## Professional Decision Rules\n\n- Use one mode-contract body and active named References per ordinary question. Switching modes (`source-backed-answer` to `diagnosis-only`) replaces the body without mixing old mode requirements.\n- Keep routing-asset-read read-only without a mode contract.\n- For open Layer 3 diagnosis selection, use the bounded `failure-diagnosis` slice or, for extra local mechanisms known at entry, `references/runtime/selectors/complete.json` directly.\n- If local concurrency, transaction or similar risk emerges during diagnosis, add knowledge only, remaining read-only in `diagnosis-only`. Direct use applies the complete selector. Assigned workers briefly report facts, impact and needed changes and await Main's update before changing selections.\n- Skip the index for exact References. Otherwise read only the relevant owner partition.\n- Use selected References for source proof, decisions, validation and proof limits. Formal contracts require real consumers.\n\n## High-Value Gotchas\n\n- Prior reports and nearby code are not current source ownership proof.\n\n## Execution Checklist\n\n1. Choose the analysis mode.\n2. Separate source fact, supported inference, and unknown.\n3. Prove repository ownership when the question depends on code.\n4. Use target-version primary sources for external technical claims.\n5. Treat earlier reports and generated graphs as selectors until current source confirms their claims.\n6. Return the selected mode contract's result with validation and explicit Proof Limits.\n\n## Stop / Escalation Conditions\n\n- After Core evidence closure, stop only when a mode conflict, user-owned choice, or gap invalidates the result.\n\n## Output Contract\n\n- Return the selected mode result with source evidence and Proof Limits.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [checklist](references/checklist.md) | decision-checklist | A bounded review needs a concrete surface inventory across product, UX, domain, API, data, frontend, backend, integrations, security, tests, release, observability, and docs | Evidence freshness, consumer proof, or performance blast radius is the core risk | analysis-agent | checklist-result, residual-risk |\n| [diagnosis only](references/diagnosis-only.md) | mode-contract | engineering change analysis selects diagnosis-only | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Closure depends on changed-surface-to-validation mapping, same-pattern scan proof, consumer evidence, rollback limits, graph/report freshness, or proof limits | Only high-level routing is needed and evidence is not being closed | analysis-agent | evidence-record, proof-limit, residual-risk |\n| [implementation preparation](references/implementation-preparation.md) | mode-contract | engineering change analysis selects implementation-preparation | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |\n| [index](references/index.md) | index | competing engineering change analysis references require dependency, conflict, or output-fragment selection | the engineering change analysis root or a task-named reference already resolves selection | analysis-agent | reference-selection |\n| [solution optimality](references/solution-optimality.md) | targeted | Performance/resource blast radius may include CPU, memory, network, disk, lock contention, throughput, or latency | No performance-sensitive path or resource tradeoff is material | analysis-agent | selected-approach, residual-risk |\n| [source backed answer](references/source-backed-answer.md) | mode-contract | engineering change analysis selects source-backed-answer | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |\n| [technical investigation](references/technical-investigation.md) | mode-contract | engineering change analysis selects technical-investigation | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |\n| [feasibility experiment design](references/feasibility-experiment-design.md) | targeted | A technical uncertainty needs a falsifiable bounded experiment | Existing evidence resolves the question without an experiment | analysis-agent | decision-record, validation-plan, proof-limit |"
+          "sha256": "b0541d4e7b602d7b03a708bc537dc39d79c9853bf3e045eead603ea5cc262e52",
+          "text": "\n# engineering-change-analysis\n\n## Role\n\nFor `analysis-agent`, return one mode's source-backed read-only result.\n\n## When To Use\n\n- implementation-preparation when the user requests design or evidence leaves an important implementation decision unresolved\n- diagnosis-only for verified cause analysis\n- source-backed-answer for a repository-dependent engineering question\n- technical-investigation for external facts, version compatibility, options, or feasibility\n\n## Do Not Use\n\n- implementation whose remaining unknowns are local owner, file, test, or caller discovery\n- question fully answered by supplied facts\n- accepted Engineering Brief already exists and the user explicitly requests one narrow artifact analysis\n- module-boundary placement decision\n- dependency-direction placement decision\n\n## Required Inputs\n\n- selected mode\n- question, constraints, candidates, and available evidence\n- repository evidence only when the question depends on a repository\n- proof boundary\n\n## Professional Decision Rules\n\n- Use one mode-contract body and active named References per ordinary question. Switching modes (`source-backed-answer` to `diagnosis-only`) replaces the body without mixing old mode requirements.\n- Keep routing-asset-read read-only without a mode contract.\n- When diagnosis modifier selection is open, use the bounded `failure-diagnosis` slice or, for extra local mechanisms known at entry, `references/runtime/selectors/complete.json` directly.\n- If local concurrency, transaction or similar risk emerges during diagnosis, add knowledge only, remaining read-only in `diagnosis-only`. Direct use applies the complete selector. Assigned workers briefly report facts, impact and needed changes and await Main's update before changing selections.\n- Skip the index for exact References. Otherwise read only the relevant owner partition.\n- Use selected References for source proof, decisions, validation and proof limits. Formal contracts require real consumers.\n\n## High-Value Gotchas\n\n- Prior reports and nearby code are not current source ownership proof.\n\n## Execution Checklist\n\n1. Choose the analysis mode.\n2. Separate source fact, supported inference, and unknown.\n3. Prove repository ownership when the question depends on code.\n4. Use target-version primary sources for external technical claims.\n5. Treat earlier reports and generated graphs as selectors until current source confirms their claims.\n6. Return the selected mode contract's result with validation and explicit Proof Limits.\n\n## Stop / Escalation Conditions\n\n- After Core evidence closure, stop only when a mode conflict, user-owned choice, or gap invalidates the result.\n\n## Output Contract\n\n- Return the selected mode result with source evidence and Proof Limits.\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [checklist](references/checklist.md) | decision-checklist | A bounded review needs a concrete surface inventory across product, UX, domain, API, data, frontend, backend, integrations, security, tests, release, observability, and docs | Evidence freshness, consumer proof, or performance blast radius is the core risk | analysis-agent | checklist-result, residual-risk |\n| [diagnosis only](references/diagnosis-only.md) | mode-contract | engineering change analysis selects diagnosis-only | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |\n| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Closure depends on changed-surface-to-validation mapping, same-pattern scan proof, consumer evidence, rollback limits, graph/report freshness, or proof limits | Only high-level routing is needed and evidence is not being closed | analysis-agent | evidence-record, proof-limit, residual-risk |\n| [implementation preparation](references/implementation-preparation.md) | mode-contract | engineering change analysis selects implementation-preparation | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |\n| [index](references/index.md) | index | competing engineering change analysis references require dependency, conflict, or output-fragment selection | the engineering change analysis root or a task-named reference already resolves selection | analysis-agent | reference-selection |\n| [solution optimality](references/solution-optimality.md) | targeted | Performance/resource blast radius may include CPU, memory, network, disk, lock contention, throughput, or latency | No performance-sensitive path or resource tradeoff is material | analysis-agent | selected-approach, residual-risk |\n| [source backed answer](references/source-backed-answer.md) | mode-contract | engineering change analysis selects source-backed-answer | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |\n| [technical investigation](references/technical-investigation.md) | mode-contract | engineering change analysis selects technical-investigation | engineering change analysis is executing another mode | analysis-agent | mode-result, proof-limit |\n| [feasibility experiment design](references/feasibility-experiment-design.md) | targeted | A technical uncertainty needs a falsifiable bounded experiment | Existing evidence resolves the question without an experiment | analysis-agent | decision-record, validation-plan, proof-limit |"
         },
         "document_id": "src/professional-skills/engineering-change-analysis/SKILL.md#body",
         "document_part": "body",
@@ -150932,7 +150968,7 @@
         "source_span": {
           "end_column": 214,
           "end_line": 45,
-          "end_offset": 3119,
+          "end_offset": 3162,
           "lines": [
             {
               "line": 45,
@@ -150942,7 +150978,7 @@
           "sha256": "a60a4b0f63705e6f932b3538ebceedd9a60b66383ac179f889372b95b1436687",
           "start_column": 3,
           "start_line": 45,
-          "start_offset": 2908
+          "start_offset": 2951
         },
         "words": 27
       },
@@ -150988,7 +151024,7 @@
         "source_span": {
           "end_column": 187,
           "end_line": 49,
-          "end_offset": 7140,
+          "end_offset": 7208,
           "lines": [
             {
               "line": 49,
@@ -150998,7 +151034,7 @@
           "sha256": "aaecdd1bff8aa733c938ab27c99eacebd5e42039c469b3cbd0b42ba1c0d17949",
           "start_column": 3,
           "start_line": 49,
-          "start_offset": 6956
+          "start_offset": 7024
         },
         "words": 28
       },
@@ -151034,55 +151070,27 @@
         "band": "review-as-complex",
         "decisions": null,
         "document_id": "src/foundation/capabilities/indexing-query-optimization/references/evidence-patterns.md#reference",
-        "finding_id": "c3ea5176d3b35b6e6853cd443054c5c29960efd65c822ab85befb16a6818c5ce",
-        "kind": "sentence-length",
-        "line": 21,
-        "preview": "Treat repository inspection, prior task evidence, prior agent runs, issue history, slow-query dashboards, and old validation reports as discovery inputs until current source and pl",
-        "sentence": "Treat repository inspection, prior task evidence, prior agent runs, issue history, slow-query dashboards, and old validation reports as discovery inputs until current source and plan evidence confirm them.",
-        "sentence_fingerprint": "ad981fc7fe7f605e0fccd1d1cec78ff910096d5b7548570b14412e2232a7acac",
-        "severity": "advisory",
-        "source_span": {
-          "end_column": 208,
-          "end_line": 21,
-          "end_offset": 3168,
-          "lines": [
-            {
-              "line": 21,
-              "text": "- Treat repository inspection, prior task evidence, prior agent runs, issue history, slow-query dashboards, and old validation reports as discovery inputs until current source and plan evidence confirm them."
-            }
-          ],
-          "sha256": "b5a640164773f8362d9c3215e8c7eebd8518380a9d5cfd9ab96aacf1d4bc1086",
-          "start_column": 3,
-          "start_line": 21,
-          "start_offset": 2963
-        },
-        "words": 28
-      },
-      {
-        "band": "review-as-complex",
-        "decisions": null,
-        "document_id": "src/foundation/capabilities/indexing-query-optimization/references/evidence-patterns.md#reference",
         "finding_id": "34244889c500933119e46c47c7194c7df5c6b303b01a7b1eb506f474951c6e7b",
         "kind": "sentence-length",
-        "line": 24,
+        "line": 25,
         "preview": "Record inspected and skipped query surfaces: repository call sites, raw SQL, ORM scopes, reports, background jobs, dashboards, generated clients, external consumers, and manual ana",
         "sentence": "Record inspected and skipped query surfaces: repository call sites, raw SQL, ORM scopes, reports, background jobs, dashboards, generated clients, external consumers, and manual analytics surfaces.",
         "sentence_fingerprint": "fdc9d6bacf2fc0b36a477b8242ded03c96971f7739cec1c8f612642131ccbbdc",
         "severity": "advisory",
         "source_span": {
           "end_column": 199,
-          "end_line": 24,
-          "end_offset": 3905,
+          "end_line": 25,
+          "end_offset": 3934,
           "lines": [
             {
-              "line": 24,
+              "line": 25,
               "text": "- Record inspected and skipped query surfaces: repository call sites, raw SQL, ORM scopes, reports, background jobs, dashboards, generated clients, external consumers, and manual analytics surfaces."
             }
           ],
           "sha256": "72c999a073a8aaea1e4282f88005e8d078ccfab029d6c79e1d11b212946d8464",
           "start_column": 3,
-          "start_line": 24,
-          "start_offset": 3709
+          "start_line": 25,
+          "start_offset": 3738
         },
         "words": 25
       },
@@ -153508,7 +153516,7 @@
         "source_span": {
           "end_column": 178,
           "end_line": 9,
-          "end_offset": 1151,
+          "end_offset": 1142,
           "lines": [
             {
               "line": 9,
@@ -153518,7 +153526,7 @@
           "sha256": "456ea1e72aad54a975ff47556f91a96dc90d4c0271b5c65a0ea0ca57bdda5a9d",
           "start_column": 3,
           "start_line": 9,
-          "start_offset": 976
+          "start_offset": 967
         },
         "words": 25
       },
@@ -156483,17 +156491,17 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "cad171848ae772d6cfba10b8b3828c392c3fa86fcd6136d2b24d2900b04ba6ab"
+      "value": "7607985e09561d6128fdb16d0f25eca73440d1b5e09028a3e237dd856d0d48fb"
     },
     "summary": {
       "advisory_documents": 205,
-      "advisory_sentences": 342,
+      "advisory_sentences": 341,
       "blocker_findings": 0,
       "compound_bullets": 0,
       "documents": 1078,
       "hard_fail_sentences": 0,
       "hard_gate_ready": true,
-      "review_as_complex_sentences": 342,
+      "review_as_complex_sentences": 341,
       "tighten_sentences": 0
     }
   },
@@ -156587,11 +156595,17 @@
       "status": "pass"
     },
     "formal_release": {
-      "blockers": [],
-      "status": "pass"
+      "blockers": [
+        {
+          "id": "semantic-decision-application-invalid",
+          "message": "semantic application fixed attestation is invalid: Semantic candidate binding is stale"
+        }
+      ],
+      "status": "blocked"
     },
     "limitations": [
-      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness."
+      "The authoring gate validates deterministic source content and does not attest semantic disposition application currentness.",
+      "Formal release remains blocked: semantic-decision-application-invalid: semantic application fixed attestation is invalid: Semantic candidate binding is stale"
     ],
     "schema_version": 1,
     "selected_gate": "authoring"
@@ -156678,22 +156692,22 @@
         "benchmark-pattern": {
           "existing_indexed": 114,
           "indexed": 114,
-          "indexed_lines": 3813,
-          "indexed_tokens": 75728,
+          "indexed_lines": 3818,
+          "indexed_tokens": 75816,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
           "existing_indexed": 133,
           "indexed": 133,
           "indexed_lines": 2171,
-          "indexed_tokens": 37900,
+          "indexed_tokens": 37899,
           "structural_advisory_references": 0
         },
         "evidence-pattern": {
           "existing_indexed": 166,
           "indexed": 166,
-          "indexed_lines": 4674,
-          "indexed_tokens": 84085,
+          "indexed_lines": 4675,
+          "indexed_tokens": 84091,
           "structural_advisory_references": 0
         },
         "index": {
@@ -156713,8 +156727,8 @@
         "targeted": {
           "existing_indexed": 218,
           "indexed": 218,
-          "indexed_lines": 6893,
-          "indexed_tokens": 97849,
+          "indexed_lines": 6896,
+          "indexed_tokens": 97878,
           "structural_advisory_references": 0
         },
         "template": {
@@ -156740,8 +156754,8 @@
         "domain": {
           "existing_indexed": 123,
           "indexed": 123,
-          "indexed_lines": 3329,
-          "indexed_tokens": 36250,
+          "indexed_lines": 3332,
+          "indexed_tokens": 36279,
           "missing": 0,
           "orphan": 0,
           "physical": 123,
@@ -156751,8 +156765,8 @@
         "foundation": {
           "existing_indexed": 411,
           "indexed": 411,
-          "indexed_lines": 11640,
-          "indexed_tokens": 216305,
+          "indexed_lines": 11646,
+          "indexed_tokens": 216398,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -156798,7 +156812,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "770dc48cc20650d1807d2e5a9702877cedc206581eb89cb349c8f9567bbcc83b"
+        "value": "b50ea99e77662ea3c7f9e0d671bb91e9e57021cae07ea1dc519a4ec1211fc670"
       },
       "source_precedence": [
         "local",
@@ -176135,7 +176149,7 @@
         "owner": "architecture-tradeoff-analysis",
         "path": "src/foundation/capabilities/architecture-tradeoff-analysis/references/tradeoff-benchmarks.md",
         "reference_type": null,
-        "token_count": 390
+        "token_count": 392
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -189212,7 +189226,7 @@
           },
           {
             "level": 2,
-            "line": 31,
+            "line": 36,
             "title": "Evolution, Replay, And Proof"
           }
         ],
@@ -189222,12 +189236,12 @@
         "invalid_decision_section_headings": [],
         "kind": "benchmark-pattern",
         "layer": "foundation",
-        "line_count": 47,
+        "line_count": 52,
         "max_decision_section_item_count": 0,
         "owner": "domain-event-modeling",
         "path": "src/foundation/capabilities/domain-event-modeling/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 926
+        "token_count": 999
       },
       {
         "advisory_kind": "decision-checklist",
@@ -196477,7 +196491,7 @@
         "owner": "indexing-query-optimization",
         "path": "src/foundation/capabilities/indexing-query-optimization/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 1684
+        "token_count": 1697
       },
       {
         "advisory_kind": "decision-checklist",
@@ -196700,12 +196714,12 @@
         "invalid_decision_section_headings": [],
         "kind": "evidence-pattern",
         "layer": "foundation",
-        "line_count": 35,
+        "line_count": 36,
         "max_decision_section_item_count": 0,
         "owner": "indexing-query-optimization",
         "path": "src/foundation/capabilities/indexing-query-optimization/references/evidence-patterns.md",
         "reference_type": null,
-        "token_count": 857
+        "token_count": 863
       },
       {
         "advisory_kind": "benchmark-pattern",
@@ -212537,7 +212551,7 @@
         "owner": "requirement-clarification",
         "path": "src/foundation/capabilities/requirement-clarification/references/checklist.md",
         "reference_type": null,
-        "token_count": 476
+        "token_count": 475
       },
       {
         "advisory_kind": "evidence-pattern",
@@ -240313,19 +240327,19 @@
             "title": "Trust Decision"
           }
         ],
-        "decision_item_count": 5,
-        "decision_list_item_count": 5,
+        "decision_item_count": 7,
+        "decision_list_item_count": 7,
         "decision_sections": [
           {
             "canonical_heading": "root:trust decision",
-            "decision_item_count": 5,
+            "decision_item_count": 7,
             "heading": "Trust Decision",
             "heading_lines": [
               8
             ],
             "level": 2,
             "line": 8,
-            "list_item_count": 5,
+            "list_item_count": 7,
             "table_item_count": 0
           }
         ],
@@ -240415,12 +240429,12 @@
           },
           {
             "level": 2,
-            "line": 21,
+            "line": 24,
             "title": "Primary Sources"
           },
           {
             "level": 2,
-            "line": 30,
+            "line": 33,
             "title": "Source Limits"
           }
         ],
@@ -240430,12 +240444,12 @@
         "invalid_decision_section_headings": [],
         "kind": "targeted",
         "layer": "domain",
-        "line_count": 34,
-        "max_decision_section_item_count": 5,
+        "line_count": 37,
+        "max_decision_section_item_count": 7,
         "owner": "windows-platform-extension",
         "path": "src/domain-extensions/windows-platform-extension/references/security-ipc-and-loading-contracts.md",
         "reference_type": null,
-        "token_count": 377
+        "token_count": 406
       },
       {
         "advisory_kind": "evidence-pattern",
@@ -243103,20 +243117,21 @@
         },
         {
           "candidate_id": "0b33b169f82b466ead69ceb183b1712d9c5e3fd18e7b7a4a2e1c28ad0a84992f",
-          "content_fingerprint": "28afde5c6cc7098bc5831387a93e7fa167628a54cb4168b04b586b0e055af469",
+          "content_fingerprint": "c2644a5f174127bf918925a3e9735e5511f7aa1ccbc54657fa8769c5757143cd",
           "detector_status": "downgraded",
           "disposition": null,
           "disposition_record": null,
           "downgrade_reasons": [
             "preceding_conditional_language",
-            "same_sentence_conditional_language"
+            "same_sentence_conditional_language",
+            "scoped_only_restriction"
           ],
-          "evidence_fingerprint": "f6014bf84a6c9925295ff865f9f412b82634aea0cd31b9743fb4087f2e9340e1",
+          "evidence_fingerprint": "82e38e0bc9cb40458f6222182fb1fb9461925535e575db906104542dd75526e0",
           "finding": "unconditional_absolute_candidate",
-          "fingerprint": "cdc8b30e7d33523a44e694a1a82e89d68d80eda83d73fa7758fbf2898e98225f",
+          "fingerprint": "7c6a54988c7136cf8a702d4d299a70d4dbee1a8281ae9df9896f51bc4806d166",
           "governance_status": "detector-downgraded",
           "layer": "foundation",
-          "occurrence_count": 3,
+          "occurrence_count": 4,
           "occurrences": [
             {
               "content_fingerprint": "70a5d7fa4150d57cef5a89e911697265421e466dd36da5ac23b2d8ee07db9873",
@@ -243184,6 +243199,28 @@
                 "only"
               ],
               "tokens": 28
+            },
+            {
+              "content_fingerprint": "4a0d4fc0fb91061a1b8470230522cb7baac2d7fef30f4765b4710957495e50a0",
+              "detector_status": "downgraded",
+              "downgrade_reason": "scoped_only_restriction",
+              "layer": "foundation",
+              "lines": {
+                "end": 30,
+                "start": 30
+              },
+              "owner": "domain-event-modeling",
+              "path": "src/foundation/capabilities/domain-event-modeling/references/benchmarks-and-patterns.md",
+              "preview": "For each applicable class, allow bounded retry only with evidence that repeating the work is safe.",
+              "semantic_contexts": [
+                "heading:commit, delivery, and consumer contract",
+                "reference-kind:benchmark-pattern",
+                "unit-kind:list-item"
+              ],
+              "signals": [
+                "only"
+              ],
+              "tokens": 18
             }
           ],
           "owner": "domain-event-modeling",
@@ -243211,7 +243248,7 @@
             ]
           },
           "tokens": 21,
-          "total_tokens": 66,
+          "total_tokens": 84,
           "unresolved": false
         },
         {
@@ -261551,19 +261588,20 @@
         },
         {
           "candidate_id": "59ed13ea98b09df629197ac9efed405389286d2ef2d1b4ed978bcdcd2eaabb05",
-          "content_fingerprint": "9b8b6fedf20faea7301c43a644164df2d5d3ea45d3a70c2023ec57b89592fe48",
+          "content_fingerprint": "fab79cbb5773dfb2fe3c577d55fb926a6a593ee6336d180928d992e05e92f238",
           "detector_status": "downgraded",
           "disposition": null,
           "disposition_record": null,
           "downgrade_reasons": [
-            "same_sentence_conditional_language"
+            "same_sentence_conditional_language",
+            "scoped_only_restriction"
           ],
-          "evidence_fingerprint": "0d0bbece7c2d2525717a7243a3b75db79a05c072562ced8bab6236ab51cfad56",
+          "evidence_fingerprint": "cd96ab9018512ee6bed71d18e1ea54b5fa14f98b13fd111da6c745bba8c70a9e",
           "finding": "unconditional_absolute_candidate",
-          "fingerprint": "515251b9fd6faf440493177b7c1ca77d53ffd3a95626bae3f48ec5e710ca557d",
+          "fingerprint": "28e7d96071f56169a7e35d500c14fd9ed1ea68bc23cb5d8b7e8df805103d8e1c",
           "governance_status": "detector-downgraded",
           "layer": "foundation",
-          "occurrence_count": 1,
+          "occurrence_count": 2,
           "occurrences": [
             {
               "content_fingerprint": "83ad39b6afe6d065ce362ebdb9a0611fea8a8a66a9347c1280113b3140f2cc8b",
@@ -261585,6 +261623,28 @@
                 "only"
               ],
               "tokens": 21
+            },
+            {
+              "content_fingerprint": "3aeb85bcb8bf27387a7b9136947ec06987401e8ffdad28c1681eeb43f6810013",
+              "detector_status": "downgraded",
+              "downgrade_reason": "scoped_only_restriction",
+              "layer": "foundation",
+              "lines": {
+                "end": 16,
+                "start": 16
+              },
+              "owner": "architecture-tradeoff-analysis",
+              "path": "src/foundation/capabilities/architecture-tradeoff-analysis/references/tradeoff-benchmarks.md",
+              "preview": "Return a disqualified option to preference comparison only after fresh evidence shows it meets every applicable hard constraint.",
+              "semantic_contexts": [
+                "reference-kind:benchmark-pattern",
+                "unit-kind:paragraph"
+              ],
+              "signals": [
+                "every",
+                "only"
+              ],
+              "tokens": 20
             }
           ],
           "owner": "architecture-tradeoff-analysis",
@@ -261594,6 +261654,7 @@
           "resolved": false,
           "scope": "src/foundation/capabilities/architecture-tradeoff-analysis/references/tradeoff-benchmarks.md",
           "signals": [
+            "every",
             "only"
           ],
           "skill_owner": "architecture-tradeoff-analysis",
@@ -261610,7 +261671,7 @@
             ]
           },
           "tokens": 21,
-          "total_tokens": 21,
+          "total_tokens": 41,
           "unresolved": false
         },
         {
@@ -266572,8 +266633,8 @@
               "downgrade_reason": "scoped_only_restriction",
               "layer": "domain",
               "lines": {
-                "end": 19,
-                "start": 18
+                "end": 22,
+                "start": 21
               },
               "owner": "windows-platform-extension",
               "path": "src/domain-extensions/windows-platform-extension/references/security-ipc-and-loading-contracts.md",
@@ -284108,8 +284169,8 @@
               "downgrade_reason": "scoped_only_restriction",
               "layer": "foundation",
               "lines": {
-                "end": 22,
-                "start": 22
+                "end": 23,
+                "start": 23
               },
               "owner": "indexing-query-optimization",
               "path": "src/foundation/capabilities/indexing-query-optimization/references/evidence-patterns.md",
@@ -303177,9 +303238,9 @@
       "effective_required_output": 663,
       "exactly_one_h1": 663,
       "existing_indexed_references": 663,
-      "indexed_lines": 18070,
+      "indexed_lines": 18079,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 307906,
+      "indexed_tokens": 308028,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -307176,7 +307237,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "6b61a38ba17709cdb31d6623c098c8916b37e0afd0dfe58dd28a9114b9a62a8f",
+        "content_fingerprint": "6d73b973fa422ce7cee17d485a44f6a89ca9eaedc266391045c64c36ce5418a8",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -307200,9 +307261,9 @@
         "over_content_target_words": true,
         "owner": "indexing-query-optimization",
         "path": "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
-        "token_count": 583,
+        "token_count": 590,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 415
+        "word_count": 424
       },
       {
         "content_fingerprint": "3da26e2e001c6b14d590480ee67d6ac405d7b23e92b4d6eecf83e5ddc488c312",
@@ -311488,7 +311549,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": null,
         "content_class_rationale": null,
-        "content_fingerprint": "3108720365be9bb3668540d85fc68100b914874826ac0efe9c9f5dd1a2535698",
+        "content_fingerprint": "b0541d4e7b602d7b03a708bc537dc39d79c9853bf3e045eead603ea5cc262e52",
         "content_hard_tokens": 1000,
         "content_hard_words": 650,
         "content_target_tokens": 850,
@@ -311505,7 +311566,7 @@
         "over_content_target_words": false,
         "owner": "engineering-change-analysis",
         "path": "src/professional-skills/engineering-change-analysis/SKILL.md",
-        "token_count": 512,
+        "token_count": 511,
         "word_count": 374
       },
       {
@@ -317209,7 +317270,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "da419a0fd46579d295a0b5c311f69eacdd7c586365529464753a19891bea3de2"
+      "value": "de00b7257158849aec76fca1bd31bf7d86d2be43923148e1dabc1afa26a0a838"
     },
     "summary": {
       "agent_facing_root_documents": 414,
@@ -317320,19 +317381,22 @@
   },
   "schema_version": 10,
   "semantic_disposition_application": {
-    "applied_count": 141,
+    "applied_count": 0,
     "completed_rewrite_count": 0,
     "decision": {
       "path": "evals/expert-panel/semantic-disposition.json",
-      "sha256": "71e2200f1fa6c77395ee25e95d78d000d835a1bfb66670f408cafd3ff35c0437"
+      "sha256": null
     },
     "decision_kind": "changeforge.semantic-disposition-attestation",
-    "error": null,
+    "error": {
+      "id": "semantic-decision-application-invalid",
+      "message": "semantic application fixed attestation is invalid: Semantic candidate binding is stale"
+    },
     "kind": "changeforge.semantic-disposition-application",
-    "review_id": "semantic-20261228-8ce48d52",
+    "review_id": null,
     "schema_version": 1,
-    "status": "current",
-    "target_count": 141
+    "status": "invalid",
+    "target_count": 0
   },
   "skill_detector": {
     "classification_values": [
@@ -318553,7 +318617,7 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 512,
+      "token_count": 511,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 0,
       "word_count": 374
@@ -324951,7 +325015,7 @@
       "description_findings": [],
       "description_length": 180,
       "findings": [
-        "governed body 415 words exceeds target 400"
+        "governed body 424 words exceeds target 400"
       ],
       "front_loaded_action_score": 40,
       "generic_control_phrase_count": 0,
@@ -324997,10 +325061,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Review density and retain the current body only with explicit expert disposition.",
       "table_count": 1,
-      "token_count": 583,
+      "token_count": 590,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 2,
-      "word_count": 415
+      "word_count": 424
     },
     {
       "actionability_applicable": false,
