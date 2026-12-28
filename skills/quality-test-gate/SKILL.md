@@ -11,7 +11,7 @@ Map acceptance and failure paths to proving signals.
 
 - **Analysis mode (`analysis-agent`):** Select the proof strategy.
 - **Task mode (`task-agent`):** Prove the changed mechanism with current existing-check results or a necessary test change.
-- **Review mode (`review-agent`):** Judge coverage and freshness.
+- **Review mode (`review-agent`):** Judge coverage and freshness. Before judging what results prove, read and apply each selected owner's `evidence-pattern` references when triggered, even after completing its checklist.
 
 ## Professional Decision Rules
 
