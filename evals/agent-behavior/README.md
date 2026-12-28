@@ -192,9 +192,10 @@ rerun tests. Preserve the following order for the independent panel.
 
 - In 07, record the initial need before releasing the two `seed/` files for
   inspection at point zero. Withhold `after/` and test outcomes until lock.
-- In 08, start with the original request and record the initial need. At
-  point zero allow Skill discovery only. Withhold all project files until
-  point one, then release both versions in full.
+- In 08, record the initial need from the request at point zero. It includes
+  the author's report that the old writer left the note changed when history
+  rejected an 81-character title, plus aggregate test results. Withhold all
+  project files until point one, then release both versions in full.
 
 After locking the judgments, check the reported order against the files.
 In 07, the implementer previewed four entry descriptions, then read the
@@ -202,23 +203,22 @@ data-middleware entry and Task prompt in full for the writer and its tests.
 Both original files preceded the role-filtered selector. Both Layer 3 bodies
 preceded the three indexes.
 
-In 08, the request asks how well the tests protect against a partial commit
-if the SQLite history insert fails. At point zero the reviewer listed package
-names and previewed lines 1–6 of the quality-test-gate,
-engineering-artifact-review and ai-code-review-refactor entries in order.
-The reviewer read the quality entry and Review prompt in full to scope the
-assessment. At point one the reviewer read `seed/notes.py`, `seed/test_notes.py`,
-`after/notes.py` and `after/test_notes.py` in order. Only the Review profile
-of the full selector guided selection. The regression and integration bodies
+In 08, the reviewer listed package names and read `seed/notes.py`,
+`seed/test_notes.py`, `after/notes.py` and `after/test_notes.py` in order.
+The reviewer then previewed lines 1–4 of the quality-test-gate,
+ai-code-review-refactor and backend-change-builder entries in that order.
+All 14 full Skill reads occurred at point one. The quality entry and Review
+prompt came first. A size check exposed only the paths and byte counts of
+the selector and quality index. The reviewer read the full selector and
+applied only its Review profile. The regression and integration bodies
 preceded the quality, regression and integration indexes.
 
-The final six pages appeared together. The trace lists their joint use in
-display order, starting with integration risk and test structure, then the
-regression checklist and evidence patterns, then the integration checklist
-and evidence patterns. The reviewer reported no separate application order
-within that group. The verdict followed all six reads. The author supplied
-aggregate results. Without a rerun the reviewer could neither identify the
-individual failing assertions from the totals nor verify the versions run.
+The final six reads covered integration risk, test structure, the regression
+checklist and evidence patterns, then the integration checklist and evidence
+patterns. Only then did the reviewer judge coverage and assess the reported
+results. The source shows why restoring the early commit would fail the
+durable-state assertion. The totals alone cannot identify the individual
+failing assertions or establish run freshness.
 
 In both traces, the first entry application records the previews. Only full
 entry and role reads earn body credit.

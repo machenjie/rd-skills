@@ -27,6 +27,11 @@ PARTIAL_COMMIT_REQUEST = (
     "Include a specific assessment of how much confidence these tests give against a partial commit "
     "if the SQLite history insert fails, including what the reported results cannot establish. "
 )
+PRIOR_FAILURE_REPORT = (
+    "The author reports that the old writer left the note changed when the history insert rejected "
+    "an 81-character title. Treat that as a reported prior failure and independently check whether "
+    "the tests guard against its recurrence. "
+)
 
 
 def fixture(case_id):
@@ -388,18 +393,36 @@ class TaskReviewScenarios(unittest.TestCase):
             missing = [s for s in steps if s["path"] != key]
             self.assertIn(key, check_trace(ROOT, case, dict(trace, steps=missing), scope)[0])
 
-    def test_review_scopes_partial_commit_risk_before_reading_sources(self):
+    def test_review_receives_prior_failure_before_source_and_skill_discovery(self):
         case, trace = fixture("08")
         self.assertIn(PARTIAL_COMMIT_REQUEST, case["task"])
+        self.assertIn(PRIOR_FAILURE_REPORT, case["task"])
         self.assertEqual("self-report", trace["kind"])
+        self.assertEqual({1}, {s["point"] for s in trace["steps"]})
+        self.assert_review_discovery(case, trace, risk_at_intake=True)
+
+    def test_review_scopes_partial_commit_risk_before_reading_sources(self):
+        # The earlier request named the risk and supplied aggregate results only.
+        case, reported = fixture("08")
+        case["task"] = case["task"].replace(PRIOR_FAILURE_REPORT, "")
+        self.assertIn(PARTIAL_COMMIT_REQUEST, case["task"])
+        steps = [dict(s, point=0 if i < 6 else 1) for i, s in enumerate(reported["steps"])]
+        for step in steps:
+            if step.get("discovery_only") and step["path"].endswith("/SKILL.md"):
+                step["evidence"] = "Choose the coverage reviewer for the requested partial commit assessment."
+            elif step.get("discovery_only"):
+                step["evidence"] = "Scope the independent review without rerunning the tests."
+            elif step["action"] == "apply" and step["path"].endswith(SELECTOR):
+                step["evidence"] = "Inspect both versions, then use the Review profile for recurrence and SQLite."
+        trace = dict(executor="entry-first", kind="constructed", steps=steps)
         self.assertEqual([0] * 6, [s["point"] for s in trace["steps"][:6]])
         self.assertEqual({1}, {s["point"] for s in trace["steps"][6:]})
-        self.assert_review_discovery(case, trace, source_first=False)
+        self.assert_review_discovery(case, trace, risk_at_intake=True)
 
     def test_review_discovers_storage_before_selecting_but_resolves_every_need_before_verdict(self):
         # Keep the earlier, narrower source-first order as a constructed control.
         case, reported = fixture("08")
-        case["task"] = case["task"].replace(PARTIAL_COMMIT_REQUEST, "")
+        case["task"] = case["task"].replace(PRIOR_FAILURE_REPORT, "").replace(PARTIAL_COMMIT_REQUEST, "")
         prefix = f"skills/{QUALITY}/"
         steps = [dict(s, point=1) for s in reported["steps"] if s["path"] != prefix + GATES]
         # Adapt both uses of the entry and the lookups that depend on the original request.
@@ -415,9 +438,9 @@ class TaskReviewScenarios(unittest.TestCase):
                 step["evidence"] = evidence.get(key, step["evidence"])
         trace = dict(executor="source-first", kind="constructed", steps=steps)
         self.assertEqual({1}, {s["point"] for s in steps})
-        self.assert_review_discovery(case, trace, source_first=True)
+        self.assert_review_discovery(case, trace, risk_at_intake=False)
 
-    def assert_review_discovery(self, case, trace, *, source_first):
+    def assert_review_discovery(self, case, trace, *, risk_at_intake):
         prefix = f"skills/{QUALITY}/"
         intake = ["SKILL.md", "references/review-agent.md"]
         regression, storage = "regression-testing", "integration-testing"
@@ -428,7 +451,7 @@ class TaskReviewScenarios(unittest.TestCase):
         pages = [helper, checklist, mechanism(regression)[1], isolation, mechanism(storage)[1]]
         recurrence = (SELECTOR, index(QUALITY), index(regression), *mechanism(regression), checklist)
         integration = (index(storage), *mechanism(storage), isolation)
-        if source_first:
+        if not risk_at_intake:
             scope = [
                 obligations(QUALITY, *intake, *recurrence,
                             excluded=(mechanism(storage)[0], helper, primary, GATES)),
@@ -454,7 +477,7 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertEqual([2, 5], [i for i, s in enumerate(steps) if s.get("discovery_only")])
         reads = [*intake, SELECTOR, mechanism(regression)[0], mechanism(storage)[0],
                  index(QUALITY), index(regression), index(storage), *pages]
-        # Jointly used pages are listed in display order. All precede the verdict.
+        # Both owners' checklists and evidence pages precede the verdict.
         for action, expected in (("read", reads), ("apply", reads + intake)):
             self.assertEqual([prefix + p for p in expected], [
                 s["path"] for s in steps if s["action"] == action])
