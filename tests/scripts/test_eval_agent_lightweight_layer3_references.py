@@ -2771,6 +2771,7 @@ class Layer3ReferenceTests(unittest.TestCase):
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/transaction-consistency.json", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency/references/benchmarks-and-patterns.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "current": True, "from_package": True},
+                {"action": "read", "agent_id": "analyst", "path": "references/evidence-patterns.md", "current": True, "from_package": True},
                 *[copy.deepcopy(s) for s in ek["steps"] if s.get("action") in {"answer", "complete"} or s.get("path") == "src/tx_store.py"],
             ],
         }
@@ -3049,14 +3050,24 @@ class Layer3ReferenceTests(unittest.TestCase):
         cases = {c["id"]: c for c in json.loads(EVAL.FIXTURES.read_text())["cases"]}
         diagnosis = "references/layer3/failure-diagnosis/references/"
         transaction = "references/layer3/transaction-consistency/references/"
+        impact = "references/evidence-patterns.md"
         pages = (diagnosis + "benchmarks-and-patterns.md", diagnosis + "checklist.md",
-                 transaction + "benchmarks-and-patterns.md")
+                 transaction + "benchmarks-and-patterns.md", impact)
         for suffix in ("entry-known", "midtask-notify"):
             case = cases["diagnosis-concurrency-tx-" + suffix]
             with self.subTest(assignment=suffix):
                 self.assertEqual([], EVAL.evaluate_case(case)[1])
                 answer, = [s for s in case["steps"] if s["action"] == "answer"]
                 self.assertTrue(set(pages).issubset(answer["relies_on"]))
+                update, = [s for s in case["steps"] if s["action"] == "notify"]
+                self.assertEqual(("main", "analyst"), (update["sender"], update["agent_id"]))
+                self.assertEqual(["references/diagnosis-only.md"], case["steps"][0]["professional_references"])
+                self.assertEqual([impact], update["add_professional_references"])
+                self.assertTrue(update["supplied_bodies"][impact]["from_package"])
+                self.assertLess(case["steps"].index(update), case["steps"].index(answer))
+                self_grant = copy.deepcopy(case)
+                next(s for s in self_grant["steps"] if s["action"] == "notify")["sender"] = "analyst"
+                self.assertIn("worker-self-reassigned", EVAL.evaluate_case(self_grant)[1])
                 self.assertNotIn(transaction + "checklist.md", answer["relies_on"])
                 self.assertNotIn("causing optimistic lock race and partial rollback", answer["evidence"])
             for path in ("SKILL.md", "references/analysis-agent.md", *pages):
