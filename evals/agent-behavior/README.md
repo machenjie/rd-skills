@@ -164,9 +164,12 @@ and a partial rollback. Both serial records use the same handler under an
 existing all-or-nothing guarantee. Each successful write commits separately.
 Both commit in the first record. In the replay the second write fails and
 only its transaction rolls back. The cause of that failure remains open.
-Main resolves the transaction scope at the pre-commit observation. The same
-assignment covers the serial comparison, so Main confirms it and withdraws
-the concurrency evidence page and owner body.
+The user stops the overlap investigation and limits the remaining diagnosis
+to the two serial runs. After the analyst reports this change, Main reuses
+the complete selector and transaction index to check which guidance still
+applies. The earlier visibility evidence cannot establish what survived
+rollback. Main retains the transaction evidence map for that question and
+approves withdrawal of the concurrency evidence page and owner body.
 
 The compact `diagnosis-concurrency-tx-midtask-notify` records a source read
 and combines all three observations in one `notify`. Its `entry-known`
