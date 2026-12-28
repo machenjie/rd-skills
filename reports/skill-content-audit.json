@@ -68188,7 +68188,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "9132ccf2ffa2b2b94ab33ef59d486362009e0f3b79b515762c505d9fa87e592d",
+        "content_fingerprint": "2e191ce9285dae0599e84cf8fda525769cda36f4a196f046d566f07122eb6fd3",
         "document_context": {
           "line_count": 60,
           "line_offset": 0,
@@ -68263,7 +68263,7 @@
             },
             {
               "line": 18,
-              "text": "| JSONB or array containment | GIN | Operator evidence such as `@>`, `?`, `?|`, `?&` | High build cost and write cost; avoid for incidental JSON fields. |"
+              "text": "| JSONB or array containment, JSONB existence | GIN | Match the operator class. Arrays and JSONB support `@>` for containment. JSONB existence checks (`?`, `?\\|`, `?&`) need `jsonb_ops`. | High build cost and write cost; avoid for incidental JSON fields. |"
             },
             {
               "line": 19,
@@ -68271,7 +68271,7 @@
             },
             {
               "line": 20,
-              "text": "| Geospatial lookup | GiST/SP-GiST where supported | Operator and selectivity, e.g. bounding box or distance | Requires geospatial extension and domain-specific validation. |"
+              "text": "| Planar or geospatial lookup | GiST/SP-GiST where supported | Check selectivity and operator class. PostgreSQL's built-in GiST `point_ops` supports `<@ (point, box)` for containment and `<-> (point, point)` for nearest-neighbor ordering. | Validate the coordinate system, units and distance model. Verify any extension the chosen type or operation requires. |"
             },
             {
               "line": 21,
@@ -68434,8 +68434,8 @@
               "text": "- Blocking index build on a hot production table without lock evidence."
             }
           ],
-          "sha256": "9132ccf2ffa2b2b94ab33ef59d486362009e0f3b79b515762c505d9fa87e592d",
-          "text": "# Indexing Query Optimization Benchmarks And Patterns\nUse this reference when the capability output needs more detail than the `SKILL.md` body can carry efficiently. Keep the main skill body focused on routing, evidence, and quality gates.\n## Benchmark Anchors\n- PostgreSQL: `EXPLAIN (ANALYZE, BUFFERS)`, `pg_stat_statements`, `pg_indexes`, and `pg_stat_user_indexes` for plan, normalized slow-query, and index-usage evidence.\n- MySQL: `EXPLAIN FORMAT=JSON`, slow query logs, and `performance_schema` for key selection, row estimates, filesort, temporary table, and runtime wait evidence.\n- Use The Index, Luke and SQL Performance Explained: composite index rules, range-condition limits, keyset pagination, and index-only scan reasoning.\n- Designing Data-Intensive Applications: B-tree, LSM-tree, write amplification, compaction, and storage-engine tradeoffs.\n- Percona tooling: `pt-query-digest` for MySQL slow-query aggregation and recurring-query prioritization.\n- Production migration practice: online/concurrent index builds, invalid-index cleanup, lock-duration review, and rollback/disable path.\n## Index Type Selection Matrix\n| Query or data pattern | Recommended index | Evidence required | Watchouts |\n| --- | --- | --- | --- |\n| Equality plus range or sort | Composite B-tree | Predicate order, selectivity, sort direction, plan scan type | Range predicates can stop use of later columns for filtering/sort. |\n| Covering read path | B-tree plus `INCLUDE` where supported | SELECT columns, heap fetch count, index size | Covering too many columns bloats writes and cache. |\n| Sparse active subset | Partial B-tree with `WHERE` condition | The named query predicate implies the partial condition for supported parameter shapes | Predicate mismatch makes the partial index invisible. |\n| Case-insensitive or normalized lookup | Functional index on the exact query expression | Query and index use the same expression and declare the field's equality and ordering semantics | Use when expression plus collation, locale, case, and accent behavior implements those semantics; preserve exact identity for opaque fields. |\n| Time-series append-only scan | BRIN or partition-local B-tree | Physical ordering correlation, range selectivity | BRIN is weak when physical order does not match filter order. |\n| JSONB or array containment | GIN | Operator evidence such as `@>`, `?`, `?|`, `?&` | High build cost and write cost; avoid for incidental JSON fields. |\n| Full-text search | GIN on `tsvector`, or search engine handoff | Ranking/relevance requirement and query operator | Route to `search-analytics-design` when relevance/faceting is primary. |\n| Geospatial lookup | GiST/SP-GiST where supported | Operator and selectivity, e.g. bounding box or distance | Requires geospatial extension and domain-specific validation. |\n## Query Plan Analysis Checklist\nBefore proposing an index, select the current engine/version and its documented plan command. Record whether the selected mode estimates or executes the statement; a command named `EXPLAIN` is not assumed safe across engines or statement classes. Use representative parameters and execute within an approved data, side-effect, lock, and resource boundary. PostgreSQL can provide an estimated plan with `EXPLAIN (FORMAT TEXT)`. Add `ANALYZE, BUFFERS` only when actual execution is safe. MySQL can provide an estimate with `EXPLAIN FORMAT=JSON`. Use execution analysis only when the documented version and safety boundary permit it.\n\nWhen execution is unsafe or unavailable, retain whichever evidence is available: the estimated plan, bounded normalized-query telemetry, or both. Record why execution was not performed. Mark actual rows, runtime, buffer/cache behavior, waits, and side effects as unverified where applicable. Then check these available signals:\n- The engine-specific access or scan operator fits the target table and predicate selectivity.\n- A full scan on a large table with a selective predicate is explained or rejected.\n- Nested-loop or repeated inner access is checked for N+1 behavior or a missing foreign-key index.\n- Sort, filesort, or the engine-equivalent operation is checked against the desired index order.\n- Estimated and observed rows are compared when execution evidence is available; severe mismatch triggers the selected engine's statistics review or refresh path.\n- Bitmap/recheck or analogous engine-specific work is assessed when the selected plan exposes it.\n- Available buffer, cache, IO, scanned-row, and execution-time evidence is compared before and after.\n- Production or representative data volume is named; dev/empty-table plans are marked not verified.\nAfter adding an index:\n- Re-run the same selected engine/version plan mode with the same parameters and representative data, or repeat the same bounded telemetry comparison when plan execution remains unavailable.\n- If a plan is available, confirm it selects the intended path for the named query. Otherwise mark the plan choice unverified.\n- Compare applicable estimated or observed rows, access and sort behavior, runtime, buffer/cache or IO, and scanned rows; label unobserved runtime effects explicitly.\n- Monitor usage with `pg_stat_user_indexes`, equivalent MySQL usage data, or application query telemetry.\n- Confirm that the low-use observation window represents the workload.\n- Before retiring the index, identify the uniqueness rules, partial predicates, and dependent constraints with the relational owner.\n## Pagination Comparison\n| Method | Query pattern | Performance at depth | Stability | Use when |\n| --- | --- | --- | --- | --- |\n| Offset | `LIMIT 20 OFFSET N` | O(N), degrades as page depth grows | Unstable under inserts/deletes | Small tables or required page-number navigation. |\n| Keyset or seek | `WHERE (ts, id) < ($last_ts, $last_id)` | O(log N) with matching index | Deterministic order requires a tie-breaker; cross-page consistency also needs immutable ordering keys, a snapshot/as-of boundary, or explicit update/dedup/refresh semantics | Large tables, infinite scroll, API cursors. |\n| Keyset-backed opaque cursor | Opaque token carries accepted keyset state; other opaque cursors may encode offset or snapshot state | Depends on the actual predicate and index, not token opacity | Inherits the underlying keyset and mutation/snapshot contract; opacity and a tie-breaker alone do not prevent repeated or omitted rows | Public APIs that should hide physical columns. |\n| Deferred join | Join full rows after selecting ordered ids | Compare plans and row fetches at the same depth and workload. Narrow keys can defer wide-row fetches, but a covered projection may gain only extra lookups. | Still unstable under writes | Legacy page-number UX when keyset is not feasible. |\n## Evidence Patterns\n- Slow-query repair: map the proposed index to the normalized query and compare its before/after access and sort plans when available. A latency or resource gain needs comparable execution measurements or attributable workload telemetry.\n- New read path: repository method or SQL builder is inspected, query predicates and sort order are stable, index plan is justified, and pagination semantics are compatible with callers.\n- Index drop: check read usage, undocumented callers, recovery and monitoring. Before retiring a unique index, prove replacement enforcement covers the same keys and predicate throughout cutover, including rejection of a concurrent conflicting write.\n- For an N+1 repair, trace query counts per request before and after applying eager loading or batching at the ORM call site. Justify any remaining index proposal with evidence from its query.\n- Write-heavy table: read benefit is compared with write rate, storage growth, maintenance/vacuum overhead, build risk, and SLO budget.\n## Anti-Patterns To Reject\n- Index on every filterable column with no named query.\n- Index proposed from a plan on a 100-row dev table while production has millions of rows.\n- Offset pagination on deep pages with no table-size disclosure.\n- Leading index keys chosen from cardinality alone without showing how predicates, ordering, engine behavior, and workload justify the access path.\n- N+1 query fan-out treated as an index-only issue.\n- Dropping an index after a short or non-representative quiet period.\n- Blocking index build on a hot production table without lock evidence.\n"
+          "sha256": "2e191ce9285dae0599e84cf8fda525769cda36f4a196f046d566f07122eb6fd3",
+          "text": "# Indexing Query Optimization Benchmarks And Patterns\nUse this reference when the capability output needs more detail than the `SKILL.md` body can carry efficiently. Keep the main skill body focused on routing, evidence, and quality gates.\n## Benchmark Anchors\n- PostgreSQL: `EXPLAIN (ANALYZE, BUFFERS)`, `pg_stat_statements`, `pg_indexes`, and `pg_stat_user_indexes` for plan, normalized slow-query, and index-usage evidence.\n- MySQL: `EXPLAIN FORMAT=JSON`, slow query logs, and `performance_schema` for key selection, row estimates, filesort, temporary table, and runtime wait evidence.\n- Use The Index, Luke and SQL Performance Explained: composite index rules, range-condition limits, keyset pagination, and index-only scan reasoning.\n- Designing Data-Intensive Applications: B-tree, LSM-tree, write amplification, compaction, and storage-engine tradeoffs.\n- Percona tooling: `pt-query-digest` for MySQL slow-query aggregation and recurring-query prioritization.\n- Production migration practice: online/concurrent index builds, invalid-index cleanup, lock-duration review, and rollback/disable path.\n## Index Type Selection Matrix\n| Query or data pattern | Recommended index | Evidence required | Watchouts |\n| --- | --- | --- | --- |\n| Equality plus range or sort | Composite B-tree | Predicate order, selectivity, sort direction, plan scan type | Range predicates can stop use of later columns for filtering/sort. |\n| Covering read path | B-tree plus `INCLUDE` where supported | SELECT columns, heap fetch count, index size | Covering too many columns bloats writes and cache. |\n| Sparse active subset | Partial B-tree with `WHERE` condition | The named query predicate implies the partial condition for supported parameter shapes | Predicate mismatch makes the partial index invisible. |\n| Case-insensitive or normalized lookup | Functional index on the exact query expression | Query and index use the same expression and declare the field's equality and ordering semantics | Use when expression plus collation, locale, case, and accent behavior implements those semantics; preserve exact identity for opaque fields. |\n| Time-series append-only scan | BRIN or partition-local B-tree | Physical ordering correlation, range selectivity | BRIN is weak when physical order does not match filter order. |\n| JSONB or array containment, JSONB existence | GIN | Match the operator class. Arrays and JSONB support `@>` for containment. JSONB existence checks (`?`, `?\\|`, `?&`) need `jsonb_ops`. | High build cost and write cost; avoid for incidental JSON fields. |\n| Full-text search | GIN on `tsvector`, or search engine handoff | Ranking/relevance requirement and query operator | Route to `search-analytics-design` when relevance/faceting is primary. |\n| Planar or geospatial lookup | GiST/SP-GiST where supported | Check selectivity and operator class. PostgreSQL's built-in GiST `point_ops` supports `<@ (point, box)` for containment and `<-> (point, point)` for nearest-neighbor ordering. | Validate the coordinate system, units and distance model. Verify any extension the chosen type or operation requires. |\n## Query Plan Analysis Checklist\nBefore proposing an index, select the current engine/version and its documented plan command. Record whether the selected mode estimates or executes the statement; a command named `EXPLAIN` is not assumed safe across engines or statement classes. Use representative parameters and execute within an approved data, side-effect, lock, and resource boundary. PostgreSQL can provide an estimated plan with `EXPLAIN (FORMAT TEXT)`. Add `ANALYZE, BUFFERS` only when actual execution is safe. MySQL can provide an estimate with `EXPLAIN FORMAT=JSON`. Use execution analysis only when the documented version and safety boundary permit it.\n\nWhen execution is unsafe or unavailable, retain whichever evidence is available: the estimated plan, bounded normalized-query telemetry, or both. Record why execution was not performed. Mark actual rows, runtime, buffer/cache behavior, waits, and side effects as unverified where applicable. Then check these available signals:\n- The engine-specific access or scan operator fits the target table and predicate selectivity.\n- A full scan on a large table with a selective predicate is explained or rejected.\n- Nested-loop or repeated inner access is checked for N+1 behavior or a missing foreign-key index.\n- Sort, filesort, or the engine-equivalent operation is checked against the desired index order.\n- Estimated and observed rows are compared when execution evidence is available; severe mismatch triggers the selected engine's statistics review or refresh path.\n- Bitmap/recheck or analogous engine-specific work is assessed when the selected plan exposes it.\n- Available buffer, cache, IO, scanned-row, and execution-time evidence is compared before and after.\n- Production or representative data volume is named; dev/empty-table plans are marked not verified.\nAfter adding an index:\n- Re-run the same selected engine/version plan mode with the same parameters and representative data, or repeat the same bounded telemetry comparison when plan execution remains unavailable.\n- If a plan is available, confirm it selects the intended path for the named query. Otherwise mark the plan choice unverified.\n- Compare applicable estimated or observed rows, access and sort behavior, runtime, buffer/cache or IO, and scanned rows; label unobserved runtime effects explicitly.\n- Monitor usage with `pg_stat_user_indexes`, equivalent MySQL usage data, or application query telemetry.\n- Confirm that the low-use observation window represents the workload.\n- Before retiring the index, identify the uniqueness rules, partial predicates, and dependent constraints with the relational owner.\n## Pagination Comparison\n| Method | Query pattern | Performance at depth | Stability | Use when |\n| --- | --- | --- | --- | --- |\n| Offset | `LIMIT 20 OFFSET N` | O(N), degrades as page depth grows | Unstable under inserts/deletes | Small tables or required page-number navigation. |\n| Keyset or seek | `WHERE (ts, id) < ($last_ts, $last_id)` | O(log N) with matching index | Deterministic order requires a tie-breaker; cross-page consistency also needs immutable ordering keys, a snapshot/as-of boundary, or explicit update/dedup/refresh semantics | Large tables, infinite scroll, API cursors. |\n| Keyset-backed opaque cursor | Opaque token carries accepted keyset state; other opaque cursors may encode offset or snapshot state | Depends on the actual predicate and index, not token opacity | Inherits the underlying keyset and mutation/snapshot contract; opacity and a tie-breaker alone do not prevent repeated or omitted rows | Public APIs that should hide physical columns. |\n| Deferred join | Join full rows after selecting ordered ids | Compare plans and row fetches at the same depth and workload. Narrow keys can defer wide-row fetches, but a covered projection may gain only extra lookups. | Still unstable under writes | Legacy page-number UX when keyset is not feasible. |\n## Evidence Patterns\n- Slow-query repair: map the proposed index to the normalized query and compare its before/after access and sort plans when available. A latency or resource gain needs comparable execution measurements or attributable workload telemetry.\n- New read path: repository method or SQL builder is inspected, query predicates and sort order are stable, index plan is justified, and pagination semantics are compatible with callers.\n- Index drop: check read usage, undocumented callers, recovery and monitoring. Before retiring a unique index, prove replacement enforcement covers the same keys and predicate throughout cutover, including rejection of a concurrent conflicting write.\n- For an N+1 repair, trace query counts per request before and after applying eager loading or batching at the ORM call site. Justify any remaining index proposal with evidence from its query.\n- Write-heavy table: read benefit is compared with write rate, storage growth, maintenance/vacuum overhead, build risk, and SLO budget.\n## Anti-Patterns To Reject\n- Index on every filterable column with no named query.\n- Index proposed from a plan on a 100-row dev table while production has millions of rows.\n- Offset pagination on deep pages with no table-size disclosure.\n- Leading index keys chosen from cardinality alone without showing how predicates, ordering, engine behavior, and workload justify the access path.\n- N+1 query fan-out treated as an index-only issue.\n- Dropping an index after a short or non-representative quiet period.\n- Blocking index build on a hot production table without lock evidence.\n"
         },
         "document_id": "src/foundation/capabilities/indexing-query-optimization/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -126069,9 +126069,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "2094d3c15c9eaf7eaeff086af5499a07c098ef7547dd30ae65c5d47f1e2185ff",
+        "content_fingerprint": "21d5b93df46770aa5075531d81f269506ea30d86eda406462b384d928f7b034a",
         "document_context": {
-          "line_count": 31,
+          "line_count": 32,
           "line_offset": 0,
           "lines": [
             {
@@ -126160,47 +126160,51 @@
             },
             {
               "line": 22,
-              "text": ""
+              "text": "| AI-generated backend code materially affects the changed path. | Check generated behavior against caller contracts and API versions in use. Scan for the same assumptions. Test success and reachable failure at the affected boundary. Record untested paths and residual risk. | Refer unresolved contracts to their owner. Leave independent review to a separate reviewer. |"
             },
             {
               "line": 23,
-              "text": "## Mode And Proof Boundary"
+              "text": ""
             },
             {
               "line": 24,
-              "text": ""
+              "text": "## Mode And Proof Boundary"
             },
             {
               "line": 25,
-              "text": "The implementer records the triggered decisions in its implementation result."
-            },
-            {
-              "line": 26,
-              "text": "It runs mapped validation after the final edit."
-            },
-            {
-              "line": 27,
-              "text": "When independent review has a concrete reason, provide the current diff and fresh evidence."
-            },
-            {
-              "line": 28,
-              "text": "Source search does not prove unknown entry points, deployed policy, broker or provider behavior, production replay, external consumers, or audit immutability."
-            },
-            {
-              "line": 29,
-              "text": "Name those limits instead of loading every nearby capability."
-            },
-            {
-              "line": 30,
               "text": ""
             },
             {
+              "line": 26,
+              "text": "The implementer records the triggered decisions in its implementation result."
+            },
+            {
+              "line": 27,
+              "text": "It runs mapped validation after the final edit."
+            },
+            {
+              "line": 28,
+              "text": "When independent review has a concrete reason, provide the current diff and fresh evidence."
+            },
+            {
+              "line": 29,
+              "text": "Source search does not prove unknown entry points, deployed policy, broker or provider behavior, production replay, external consumers, or audit immutability."
+            },
+            {
+              "line": 30,
+              "text": "Name those limits instead of loading every nearby capability."
+            },
+            {
               "line": 31,
+              "text": ""
+            },
+            {
+              "line": 32,
               "text": "Stop implementation when a triggered owner, invariant, compatibility policy, failure/repair path, or safe validation remains implicit. Do not turn this trigger catalog into a mandatory full-backend checklist."
             }
           ],
-          "sha256": "2094d3c15c9eaf7eaeff086af5499a07c098ef7547dd30ae65c5d47f1e2185ff",
-          "text": "# Backend Proactive Professional Triggers\n\nScope: backend implementation and accepted repair.\nLoad only when a changed backend path contains one of the signals below.\nA review input may cite the trigger.\nThis reference does not authorize self-review or broaden the accepted task scope.\n\n## Hidden-Risk Escalators\n\nWhen the change affects untrusted input, identity, resource scope, or tenant scope, preserve validation and server-side authorization before disclosure or mutation.\n\n| Signal in the changed path | Required decision and evidence | Capability boundary when triggered |\n| --- | --- | --- |\n| Resource, owner, account, user, or tenant identifier is resolved without an authoritative scope predicate. | Trace caller identity through every scoped access found; prove server-side owner/tenant/policy enforcement plus allowed and denied cases. Scan the same credible access pattern and disclose unsearched surfaces. | Authorization, permission-boundary, and security/privacy judgment; add recurrence proof for a verified bug. |\n| Retry, redelivery, webhook, scheduled work, or external callback can repeat a side effect. | Name the logical operation and test its duplicate effect and returned result. Natural idempotence or a conditional write may suffice. Use durable deduplication or result retention when the contract requires it. Bound safe retries or disable retry. For message or job delivery, also define acknowledgement, terminal handling and safe replay. | Idempotency and reliability judgment, plus queue or job lifecycle for delivery. |\n| Multiple writes, state-plus-event publication, or an external call can partially complete. | Name the atomic boundary and commit/effect order; prove rollback, compensation, Saga, reconciliation, or explicit partial-success behavior through a failure case. | Transaction, side-effect flow, domain-invariant, and contract/data compatibility judgment. |\n| Catch/default fallback converts failure to null, empty, false, a default object, or apparent success. | Define whether fallback is approved product behavior or a typed failure; preserve correlation and a safe diagnostic signal, client outcome, and negative test. | Failure-contract, diagnostic-signal, observability, and negative-test judgment. |\n| Business vocabulary or policy is placed in `utils`, `common`, `helpers`, or another shared bucket. | Identify the semantic owner and search existing reuse. Keep placement owner-internal only while the module boundary remains fixed. Prove visibility, consumers, test owner, and deletion path. Resolve affected ownership, public-surface and dependency decisions before dependent edits. | Use architecture expertise when current evidence leaves an important boundary decision unresolved. |\n| Public DTO, enum, error/status, pagination/filter/sort, event/webhook, or generated-client shape changes. | Inventory consumers and old/new behavior; prove compatibility, generated artifacts, contract tests, migration/deprecation, docs, rollout, and rollback as applicable. | Data/API contract, version compatibility, consumer-impact, contract-test, and documentation judgment. |\n| Worker/consumer/job chain lacks an explicit claim, ack/commit, retry/terminal, replay, progress, or failure signal. | Define validate/claim/dedupe/effect/status/ack order, shutdown/cancel behavior, lag/failure visibility, and operator replay/quarantine; prove a forced failure and duplicate. | Async-job, message-delivery, idempotency, and reliability judgment. |\n| Permission, money, ledger, billing, subscription, transfer, delete/export, admin, or other sensitive mutation is irreversible or hard to repair. | Prove actor/action/scope authorization, required reauthentication/approval/confirmation, audit integrity, reconciliation or rollback/compensation, explicit irreversibility acceptance, and release owner. | Security/privacy, permission-boundary, release approval, and affected-user documentation judgment. |\n\n## Mode And Proof Boundary\n\nThe implementer records the triggered decisions in its implementation result.\nIt runs mapped validation after the final edit.\nWhen independent review has a concrete reason, provide the current diff and fresh evidence.\nSource search does not prove unknown entry points, deployed policy, broker or provider behavior, production replay, external consumers, or audit immutability.\nName those limits instead of loading every nearby capability.\n\nStop implementation when a triggered owner, invariant, compatibility policy, failure/repair path, or safe validation remains implicit. Do not turn this trigger catalog into a mandatory full-backend checklist.\n"
+          "sha256": "21d5b93df46770aa5075531d81f269506ea30d86eda406462b384d928f7b034a",
+          "text": "# Backend Proactive Professional Triggers\n\nScope: backend implementation and accepted repair.\nLoad only when a changed backend path contains one of the signals below.\nA review input may cite the trigger.\nThis reference does not authorize self-review or broaden the accepted task scope.\n\n## Hidden-Risk Escalators\n\nWhen the change affects untrusted input, identity, resource scope, or tenant scope, preserve validation and server-side authorization before disclosure or mutation.\n\n| Signal in the changed path | Required decision and evidence | Capability boundary when triggered |\n| --- | --- | --- |\n| Resource, owner, account, user, or tenant identifier is resolved without an authoritative scope predicate. | Trace caller identity through every scoped access found; prove server-side owner/tenant/policy enforcement plus allowed and denied cases. Scan the same credible access pattern and disclose unsearched surfaces. | Authorization, permission-boundary, and security/privacy judgment; add recurrence proof for a verified bug. |\n| Retry, redelivery, webhook, scheduled work, or external callback can repeat a side effect. | Name the logical operation and test its duplicate effect and returned result. Natural idempotence or a conditional write may suffice. Use durable deduplication or result retention when the contract requires it. Bound safe retries or disable retry. For message or job delivery, also define acknowledgement, terminal handling and safe replay. | Idempotency and reliability judgment, plus queue or job lifecycle for delivery. |\n| Multiple writes, state-plus-event publication, or an external call can partially complete. | Name the atomic boundary and commit/effect order; prove rollback, compensation, Saga, reconciliation, or explicit partial-success behavior through a failure case. | Transaction, side-effect flow, domain-invariant, and contract/data compatibility judgment. |\n| Catch/default fallback converts failure to null, empty, false, a default object, or apparent success. | Define whether fallback is approved product behavior or a typed failure; preserve correlation and a safe diagnostic signal, client outcome, and negative test. | Failure-contract, diagnostic-signal, observability, and negative-test judgment. |\n| Business vocabulary or policy is placed in `utils`, `common`, `helpers`, or another shared bucket. | Identify the semantic owner and search existing reuse. Keep placement owner-internal only while the module boundary remains fixed. Prove visibility, consumers, test owner, and deletion path. Resolve affected ownership, public-surface and dependency decisions before dependent edits. | Use architecture expertise when current evidence leaves an important boundary decision unresolved. |\n| Public DTO, enum, error/status, pagination/filter/sort, event/webhook, or generated-client shape changes. | Inventory consumers and old/new behavior; prove compatibility, generated artifacts, contract tests, migration/deprecation, docs, rollout, and rollback as applicable. | Data/API contract, version compatibility, consumer-impact, contract-test, and documentation judgment. |\n| Worker/consumer/job chain lacks an explicit claim, ack/commit, retry/terminal, replay, progress, or failure signal. | Define validate/claim/dedupe/effect/status/ack order, shutdown/cancel behavior, lag/failure visibility, and operator replay/quarantine; prove a forced failure and duplicate. | Async-job, message-delivery, idempotency, and reliability judgment. |\n| Permission, money, ledger, billing, subscription, transfer, delete/export, admin, or other sensitive mutation is irreversible or hard to repair. | Prove actor/action/scope authorization, required reauthentication/approval/confirmation, audit integrity, reconciliation or rollback/compensation, explicit irreversibility acceptance, and release owner. | Security/privacy, permission-boundary, release approval, and affected-user documentation judgment. |\n| AI-generated backend code materially affects the changed path. | Check generated behavior against caller contracts and API versions in use. Scan for the same assumptions. Test success and reachable failure at the affected boundary. Record untested paths and residual risk. | Refer unresolved contracts to their owner. Leave independent review to a separate reviewer. |\n\n## Mode And Proof Boundary\n\nThe implementer records the triggered decisions in its implementation result.\nIt runs mapped validation after the final edit.\nWhen independent review has a concrete reason, provide the current diff and fresh evidence.\nSource search does not prove unknown entry points, deployed policy, broker or provider behavior, production replay, external consumers, or audit immutability.\nName those limits instead of loading every nearby capability.\n\nStop implementation when a triggered owner, invariant, compatibility policy, failure/repair path, or safe validation remains implicit. Do not turn this trigger catalog into a mandatory full-backend checklist.\n"
         },
         "document_id": "src/professional-skills/backend-change-builder/references/proactive-triggers.md#reference",
         "document_part": "reference",
@@ -150996,7 +151000,7 @@
         "source_span": {
           "end_column": 191,
           "end_line": 34,
-          "end_offset": 4873,
+          "end_offset": 5161,
           "lines": [
             {
               "line": 34,
@@ -151006,7 +151010,7 @@
           "sha256": "e33fe847912b1d14250cf9943da581cf411791dfff175d18d5f7190582bc5784",
           "start_column": 3,
           "start_line": 34,
-          "start_offset": 4685
+          "start_offset": 4973
         },
         "words": 26
       },
@@ -151024,7 +151028,7 @@
         "source_span": {
           "end_column": 187,
           "end_line": 49,
-          "end_offset": 7208,
+          "end_offset": 7496,
           "lines": [
             {
               "line": 49,
@@ -151034,7 +151038,7 @@
           "sha256": "aaecdd1bff8aa733c938ab27c99eacebd5e42039c469b3cbd0b42ba1c0d17949",
           "start_column": 3,
           "start_line": 49,
-          "start_offset": 7024
+          "start_offset": 7312
         },
         "words": 28
       },
@@ -156491,7 +156495,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "7607985e09561d6128fdb16d0f25eca73440d1b5e09028a3e237dd856d0d48fb"
+      "value": "359f3e15cc1821583fc6af6e3c7e2f9e5d0a36455e0efe1611199943f6ab35dc"
     },
     "summary": {
       "advisory_documents": 205,
@@ -156687,7 +156691,7 @@
           "existing_indexed": 114,
           "indexed": 114,
           "indexed_lines": 3818,
-          "indexed_tokens": 75816,
+          "indexed_tokens": 75883,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
@@ -156721,8 +156725,8 @@
         "targeted": {
           "existing_indexed": 218,
           "indexed": 218,
-          "indexed_lines": 6896,
-          "indexed_tokens": 97878,
+          "indexed_lines": 6897,
+          "indexed_tokens": 97943,
           "structural_advisory_references": 0
         },
         "template": {
@@ -156760,7 +156764,7 @@
           "existing_indexed": 411,
           "indexed": 411,
           "indexed_lines": 11646,
-          "indexed_tokens": 216398,
+          "indexed_tokens": 216465,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -156770,8 +156774,8 @@
         "professional": {
           "existing_indexed": 122,
           "indexed": 122,
-          "indexed_lines": 2935,
-          "indexed_tokens": 50508,
+          "indexed_lines": 2936,
+          "indexed_tokens": 50573,
           "missing": 0,
           "orphan": 0,
           "physical": 122,
@@ -156806,7 +156810,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "b50ea99e77662ea3c7f9e0d671bb91e9e57021cae07ea1dc519a4ec1211fc670"
+        "value": "0bc9da9b766384bd6fc5d5eb2ab99726fecda67f207dd278bdc06092df4116e1"
       },
       "source_precedence": [
         "local",
@@ -160000,7 +160004,7 @@
           },
           {
             "level": 2,
-            "line": 23,
+            "line": 24,
             "title": "Mode And Proof Boundary"
           }
         ],
@@ -160010,12 +160014,12 @@
         "invalid_decision_section_headings": [],
         "kind": "targeted",
         "layer": "professional",
-        "line_count": 31,
+        "line_count": 32,
         "max_decision_section_item_count": 0,
         "owner": "backend-change-builder",
         "path": "src/professional-skills/backend-change-builder/references/proactive-triggers.md",
         "reference_type": null,
-        "token_count": 865
+        "token_count": 930
       },
       {
         "advisory_kind": "mode-contract",
@@ -196485,7 +196489,7 @@
         "owner": "indexing-query-optimization",
         "path": "src/foundation/capabilities/indexing-query-optimization/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 1697
+        "token_count": 1764
       },
       {
         "advisory_kind": "decision-checklist",
@@ -274876,8 +274880,8 @@
               "downgrade_reason": "preceding_conditional_language",
               "layer": "professional",
               "lines": {
-                "end": 29,
-                "start": 29
+                "end": 30,
+                "start": 30
               },
               "owner": "backend-change-builder",
               "path": "src/professional-skills/backend-change-builder/references/proactive-triggers.md",
@@ -274900,8 +274904,8 @@
               "downgrade_reason": "preceding_conditional_language",
               "layer": "professional",
               "lines": {
-                "end": 31,
-                "start": 31
+                "end": 32,
+                "start": 32
               },
               "owner": "backend-change-builder",
               "path": "src/professional-skills/backend-change-builder/references/proactive-triggers.md",
@@ -303232,9 +303236,9 @@
       "effective_required_output": 663,
       "exactly_one_h1": 663,
       "existing_indexed_references": 663,
-      "indexed_lines": 18079,
+      "indexed_lines": 18080,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 308028,
+      "indexed_tokens": 308160,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
