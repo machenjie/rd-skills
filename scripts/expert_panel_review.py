@@ -9694,6 +9694,7 @@ def _validate_professional_completeness_decision_record(
                 validation_root=validation_root,
                 forbidden_paths={canonical_record_path},
                 validate_baseline=True,
+                issue_canonical_state=True,
                 invocation_cache=cache,
                 validation_mode=validation_mode,
             )
@@ -11563,7 +11564,6 @@ def _professional_v3_packet_state(
     )
     packet_contract_fingerprint = packet["review_contract_fingerprint"]
     expected_contract_fingerprint = packet_contract_fingerprint
-    raw_targets = packet["professional_targets"]
     _validate_professional_completeness_packet_v2(
         projected,
         validation_mode=validation_mode,
@@ -11577,7 +11577,11 @@ def _professional_v3_packet_state(
             else PROFESSIONAL_HISTORICAL_NEGATIVE_ROUTE_MATCH_VERSION
         ),
     )
-    base_targets = _professional_v3_base_targets(raw_targets)
+    # The compatibility projection owns detached base targets. Remove its
+    # sole added field only after validating the complete schema-2 packet.
+    base_targets = projected["professional_targets"]
+    for target in base_targets:
+        del target["package_fingerprint"]
     bindings, snapshot = _professional_v3_binding_state(
         base_targets,
         review_contract_fingerprint=expected_contract_fingerprint,
@@ -13761,9 +13765,13 @@ def _professional_v3_load_packet_for_decision(
     validation_root: Path,
     forbidden_paths: set[Path],
     validate_baseline: bool,
+    issue_canonical_state: bool = False,
     invocation_cache: dict[str, Any] | None = None,
     validation_mode: str = VALIDATION_MODE_CURRENT,
-) -> tuple[Path, dict[str, str], dict[str, Any], dict[str, Any]]:
+) -> tuple[
+    Path, dict[str, str], dict[str, Any],
+    dict[str, Any] | _ProfessionalV3CanonicalPacketState,
+]:
     cache = invocation_cache or _professional_v3_invocation_cache()
     packet_path, packet_ref, packet = (
         _professional_v3_cached_json_artifact(
@@ -13786,7 +13794,27 @@ def _professional_v3_load_packet_for_decision(
         tuple(sorted(path.resolve().as_posix() for path in forbidden_paths)),
     )
     state = cache["packet_states"].get(state_key)
-    if state is None:
+    plan = packet.get("review_plan")
+    # A public decision without a predecessor needs only one derivation.
+    # Return the seal directly to this caller, never through the cache.
+    # Keep the separate baseline reads and raw-state comparison otherwise.
+    if (
+        state is None
+        and issue_canonical_state
+        and isinstance(plan, dict)
+        and plan.get("baseline") is None
+    ):
+        state = _professional_v3_canonical_packet_state(
+            packet,
+            supplied_state=None,
+            validation_root=validation_root,
+            artifact_path=packet_path,
+            validate_baseline=validate_baseline,
+            forbidden_paths=forbidden_paths,
+            invocation_cache=cache,
+            validation_mode=validation_mode,
+        )
+    elif state is None:
         state = _professional_v3_packet_state(
             packet,
             validation_root=validation_root,

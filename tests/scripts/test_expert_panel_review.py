@@ -2177,9 +2177,16 @@ Route current work to `candidate-a`.
         changed = copy.deepcopy(packet)
         target = changed["professional_targets"][0]
         target["registry_authority"]["activation"] = "changed activation"
-        with self.assertRaisesRegex(
-            PANEL.PanelReviewError,
-            "review binding is stale",
+        with (
+            mock.patch.object(
+                PANEL,
+                "_professional_v3_base_targets",
+                wraps=PANEL._professional_v3_base_targets,
+            ) as copy_targets,
+            self.assertRaisesRegex(
+                PANEL.PanelReviewError,
+                "review binding is stale",
+            ),
         ):
             PANEL._professional_v3_packet_state(
                 changed,
@@ -2187,6 +2194,7 @@ Route current work to `candidate-a`.
                 artifact_path=None,
                 validate_baseline=False,
             )
+        self.assertEqual(1, copy_targets.call_count)
 
         mismatched = copy.deepcopy(packet)
         reference_target = next(
@@ -3294,15 +3302,29 @@ Route current work to `candidate-a`.
                         record_path=decision_path,
                         validation_root=validation_root,
                     )
-                self.assertEqual(
-                    decision,
-                    PANEL.validate_decision_record(
+                with mock.patch.object(
+                    PANEL,
+                    "_professional_v3_packet_state",
+                    wraps=PANEL._professional_v3_packet_state,
+                ) as build_state:
+                    self.assertEqual(
                         decision,
-                        record_path=decision_path,
-                        validation_root=validation_root,
-                        validation_mode="historical",
-                    ),
+                        PANEL.validate_decision_record(
+                            decision,
+                            record_path=decision_path,
+                            validation_root=validation_root,
+                            validation_mode="historical",
+                        ),
+                    )
+                self.assertEqual(1, build_state.call_count)
+                self.assertTrue(build_state.call_args.kwargs["validate_baseline"])
+                self.assertEqual(
+                    "historical", build_state.call_args.kwargs["validation_mode"]
                 )
+                self.assertEqual(
+                    0, len(build_state.call_args.kwargs["invocation_cache"]["packet_states"])
+                )
+                build_state.reset_mock()
 
             tampered_depth = copy.deepcopy(decision)
             target = tampered_depth["professional_decisions"][0]
