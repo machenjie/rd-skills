@@ -156,7 +156,7 @@ class TaskReviewScenarios(unittest.TestCase):
                                           f"references/layer3/{impact}/references/repository-impact-checklist.md"))]),
             ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE, consumer)),
                     obligations(ANALYSIS, *common, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
-                                timeline, excluded=(SHARD, consumer, *mechanism(OVERLAP)))]),
+                                timeline, excluded=(SELECTOR, SHARD, consumer, *mechanism(OVERLAP)))]),
         ):
             with self.subTest(case_id=case_id):
                 case, trace = fixture(case_id)
@@ -186,7 +186,14 @@ class TaskReviewScenarios(unittest.TestCase):
                 else:
                     later = [(s["action"], s["path"].removeprefix(f"skills/{ANALYSIS}/"))
                              for s in trace["steps"] if s["point"] == 1]
-                    self.assertLess(later.index(("revoke", SHARD)), later.index(("select", COMPLETE)))
+                    for retired in (SHARD, SELECTOR):
+                        with self.subTest(missing_revocation=retired):
+                            self.assertLess(later.index(("revoke", retired)), later.index(("select", COMPLETE)))
+                            path = f"skills/{ANALYSIS}/{retired}"
+                            missing = [s for s in trace["steps"] if not (
+                                s["action"] == "revoke" and s["path"] == path)]
+                            self.assertEqual([f"trace: excluded or redundant selection at 1: {path}"],
+                                             check_trace(ROOT, case, dict(trace, steps=missing), scope))
                     for path in common:
                         self.assertEqual(["reuse", "apply"], [a for a, p in later if p == path])
                     # Only the transaction owner supplies the rollback proof for this request.
@@ -215,12 +222,12 @@ class TaskReviewScenarios(unittest.TestCase):
     def test_return_only_defers_main_lookups_and_worker_bodies_without_claiming_delivery(self):
         case, trace = fixture("04")
         patterns = "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md"
-        retained = ("references/analysis-agent.md", MODE, FRESHNESS, patterns)
+        retained = ("references/analysis-agent.md", MODE, FRESHNESS, patterns, FAILURE)
         pending = obligations(ANALYSIS, COMPLETE, index(OVERLAP), *mechanism(OVERLAP))
         scope = [
-            obligations(ANALYSIS, "SKILL.md", *retained, FAILURE, SELECTOR, SHARD, index(ANALYSIS),
+            obligations(ANALYSIS, "SKILL.md", *retained, SELECTOR, SHARD, index(ANALYSIS),
                         index("failure-diagnosis"), excluded=(COMPLETE,)),
-            {**obligations(ANALYSIS, *retained, excluded=(SHARD,)), **pending},
+            {**obligations(ANALYSIS, *retained, excluded=(SELECTOR, SHARD)), **pending},
         ]
         self.assertEqual("return", case["entry"])
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
