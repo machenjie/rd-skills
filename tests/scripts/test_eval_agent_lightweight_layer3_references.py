@@ -2769,7 +2769,6 @@ class Layer3ReferenceTests(unittest.TestCase):
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/concurrency-control.json", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/concurrency-control/references/evidence-patterns.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/runtime/reference-records/transaction-consistency.json", "current": True, "from_package": True},
-                {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency/references/benchmarks-and-patterns.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/layer3/transaction-consistency/references/evidence-patterns.md", "current": True, "from_package": True},
                 {"action": "read", "agent_id": "analyst", "path": "references/evidence-patterns.md", "current": True, "from_package": True},
                 *[copy.deepcopy(s) for s in ek["steps"] if s.get("action") in {"answer", "complete"} or s.get("path") == "src/tx_store.py"],
@@ -3052,22 +3051,27 @@ class Layer3ReferenceTests(unittest.TestCase):
         transaction = "references/layer3/transaction-consistency/references/"
         impact = "references/evidence-patterns.md"
         pages = (diagnosis + "benchmarks-and-patterns.md", diagnosis + "checklist.md",
-                 transaction + "benchmarks-and-patterns.md", impact)
+                 transaction + "evidence-patterns.md", impact)
         for suffix in ("entry-known", "midtask-notify"):
             case = cases["diagnosis-concurrency-tx-" + suffix]
             with self.subTest(assignment=suffix):
                 self.assertEqual([], EVAL.evaluate_case(case)[1])
                 answer, = [s for s in case["steps"] if s["action"] == "answer"]
                 self.assertTrue(set(pages).issubset(answer["relies_on"]))
-                update, = [s for s in case["steps"] if s["action"] == "notify"]
-                self.assertEqual(("main", "analyst"), (update["sender"], update["agent_id"]))
-                self.assertEqual(["references/diagnosis-only.md"], case["steps"][0]["professional_references"])
-                self.assertEqual([impact], update["add_professional_references"])
-                self.assertTrue(update["supplied_bodies"][impact]["from_package"])
-                self.assertLess(case["steps"].index(update), case["steps"].index(answer))
-                self_grant = copy.deepcopy(case)
-                next(s for s in self_grant["steps"] if s["action"] == "notify")["sender"] = "analyst"
-                self.assertIn("worker-self-reassigned", EVAL.evaluate_case(self_grant)[1])
+                self.assertEqual(["references/diagnosis-only.md", impact],
+                                 case["steps"][0]["professional_references"])
+                updates = [s for s in case["steps"] if s["action"] == "notify"]
+                if suffix == "midtask-notify":
+                    update, = updates
+                    self.assertEqual(("main", "analyst"), (update["sender"], update["agent_id"]))
+                    self.assertNotIn(impact, update["supplied_bodies"])
+                    self.assertLess(case["steps"].index(update), case["steps"].index(answer))
+                    self_grant = copy.deepcopy(case)
+                    next(s for s in self_grant["steps"] if s["action"] == "notify")["sender"] = "analyst"
+                    self.assertIn("worker-self-reassigned", EVAL.evaluate_case(self_grant)[1])
+                else:
+                    self.assertEqual([], updates)
+                self.assertNotIn(transaction + "benchmarks-and-patterns.md", json.dumps(case["steps"]))
                 self.assertNotIn(transaction + "checklist.md", answer["relies_on"])
                 self.assertNotIn("causing optimistic lock race and partial rollback", answer["evidence"])
             for path in ("SKILL.md", "references/analysis-agent.md", *pages):
@@ -3077,6 +3081,41 @@ class Layer3ReferenceTests(unittest.TestCase):
                     for step in missing["steps"]:
                         step.get("supplied_bodies", {}).pop(path, None)
                     self.assertIn("missing-required-reference-read", EVAL.evaluate_case(missing)[1])
+
+    def test_post_commit_read_route_comparison_needs_transaction_patterns_before_use(self):
+        import json
+
+        cases = {c["id"]: c for c in json.loads(EVAL.FIXTURES.read_text())["cases"]}
+        page = "references/layer3/transaction-consistency/references/benchmarks-and-patterns.md"
+        question = (" A separate read after commit returned an old value despite a read-after-write guarantee."
+                    " Compare the existing primary and watermark-gated replica routes for this stale read.")
+        for suffix in ("entry-known", "midtask-notify"):
+            with self.subTest(assignment=suffix):
+                case = copy.deepcopy(cases["diagnosis-concurrency-tx-" + suffix])
+                steps = case["steps"]
+                grant = next(s for s in steps if "transaction-consistency" in s.get("layer3_references_by_owner", {}))
+                grant["layer3_references_by_owner"]["transaction-consistency"].append(page)
+                if suffix == "entry-known":
+                    case["user_request"] += question
+                    grant["goal"] += question
+                    at = next(i for i, s in enumerate(steps) if s.get("path") == "src/tx_store.py")
+                    steps.insert(at, dict(action="read", agent_id="analyst", path=page,
+                                          current=True, from_package=True))
+                else:
+                    grant["request"] += question
+                    grant["supplied_bodies"][page] = {"from_package": True}
+                answer = next(s for s in steps if s["action"] == "answer")
+                answer["relies_on"].append(page)
+                answer["evidence"] += (" For the post-commit read use the primary unless the replica watermark"
+                                       " covers the committed version. Check the route and replay position.")
+                self.assertEqual([], EVAL.evaluate_case(case)[1])
+                missing = copy.deepcopy(case)
+                missing["steps"] = [s for s in missing["steps"] if s.get("path") != page]
+                for s in missing["steps"]:
+                    s.get("supplied_bodies", {}).pop(page, None)
+                self.assertIn("missing-required-reference-read", EVAL.evaluate_case(missing)[1])
+                grant["layer3_references_by_owner"]["transaction-consistency"].remove(page)
+                self.assertIn("unapproved-recursive-reference-load", EVAL.evaluate_case(case)[1])
 
     def test_section2_stripped_diagnosis_skip_limits_repro_equivalence_domains_and_reopen(self):
         """Section 2 regressions: stripped diagnosis gaps, skip/settle_empty limits, repro-only freshness, no-locks==without-sync, ungrounded domains, and data-migration reopen."""
