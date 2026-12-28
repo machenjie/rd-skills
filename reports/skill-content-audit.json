@@ -54360,7 +54360,7 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "54ea38df153d7d5ee95e922d3c89ada128c2200004fafc9834b4bb179df7fb30",
+        "content_fingerprint": "61030628e45bd83905b8a67c64641017d45dc3ddc41c0af28d84cdad74394538",
         "document_context": {
           "line_count": 47,
           "line_offset": 0,
@@ -54495,7 +54495,7 @@
             },
             {
               "line": 33,
-              "text": "Additive fields are compatible only when old consumers tolerate absence/defaults and new consumers tolerate old producers. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback."
+              "text": "When adding fields, verify that old consumers tolerate unknown fields in new events or receive a compatible projection. Define and test how new consumers safely handle missing fields in older or replayed events, including any defaults. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback."
             },
             {
               "line": 34,
@@ -54554,8 +54554,8 @@
               "text": "Route operational lag and replay proof to `reliability-observability-gate`."
             }
           ],
-          "sha256": "54ea38df153d7d5ee95e922d3c89ada128c2200004fafc9834b4bb179df7fb30",
-          "text": "# Domain Event Modeling Benchmarks And Patterns\n\nLoad this reference when a durable fact, producer commit boundary, event schema, consumer/replay behavior, or payload policy changes. Do not load it for commands, transient internal notifications, or broker topology with no domain fact decision.\n\n## Event Classification\n\n| Class | Use when | Required owner/proof |\n| --- | --- | --- |\n| Domain event | A meaningful fact inside one bounded context becomes true. | Aggregate/context owner, fact boundary, durable history need, and internal consumers. |\n| Integration event | A stable fact crosses a bounded-context or external contract. | Public schema/version owner, consumer inventory, compatibility and retirement. |\n| Notification event | A fact triggers user/operator communication. | Source fact, minimized payload, delivery/retry owner, and privacy rules. |\n| Audit record | Actor/action/subject evidence has append-only retention/access obligations. | Audit authority, immutability, access, retention, and correction semantics. |\n| Analytics event | Measurement is not domain state authority. | Metric/grain owner, consent/minimization, dedupe, and deletion behavior. |\n| CDC record | Committed storage change is the intended integration input. | Connector/offset/schema/tombstone owner and mapping from row change to meaning. |\n| Workflow/Saga event | A durable step or compensation fact coordinates long work. | Correlation, timeout, compensation, stuck detection, and version owner. |\n\nName facts after what became true and state exactly when truth begins. Command-like names express intent, not an event. A derived fact names its source fact and transformation owner.\n\n## Commit, Delivery, And Consumer Contract\n\n- When state and publication must agree, persist an outbox or equivalent durable handoff in the state transaction.\n- Consider CDC only when its offset, mapping, tombstone, and replay ownership fit.\n- Require equally strong failure and recovery evidence for direct publish.\n- The envelope carries stable event identity, source/type/schema reference, occurred time, subject/aggregate identity, tenant/routing scope when required, and correlation/causation context. Include only facts consumers need; exclude credentials, unnecessary PII, unbounded arrays, and mutable snapshots used as a substitute for a fact.\n- Dedupe consumers at the durable side-effect boundary.\n- Choose event identity, aggregate sequence, workflow step, or a natural unique business key from the current invariant.\n- Do not treat broker \u201cexactly once\u201d as exactly-once payment, email, webhook, file, or ledger effects.\n- Define the ordering boundary\u2014aggregate, tenant, workflow, or none\u2014and connect it to partition or message-group key and consumer concurrency. Global ordering remains a costly candidate rather than a default.\n- Classify transient, rate/quota, poison-schema, duplicate, delayed/out-of-order, and unknown-outcome failures. Each applicable class gets bounded retry or immediate quarantine, an owned terminal state/DLQ, safe diagnostics, and a controlled replay path.\n\n## Evolution, Replay, And Proof\n\nAdditive fields are compatible only when old consumers tolerate absence/defaults and new consumers tolerate old producers. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback.\n\nReplay-safe projections may rebuild from durable history; irreversible consumers require a replay gate, dedupe, or a different repair path. Saga compensation is ordered, idempotent, reconcilable, and owned. Deletion, visibility, tenant, and privacy changes propagate within their current policy window.\n\nSource and contract inspection do not prove broker acknowledgement, live ordering, production lag, consumer completeness, provider side effects, or replay at scale. State which producer/schema/consumer paths and runtime behaviors remain unverified.\n\nReject event-before-commit, command-shaped events, and unowned outbox or DLQ paths.\nReject callback-dependent mutable payloads and schema edits without consumer evidence.\nReject irreversible-effect replay without a gate and sensitive data copied \u201cfor convenience.\u201d\n\nRoute lifecycle legality to `state-machine-modeling`.\nRoute topology and backpressure to `event-driven-architecture` or `message-queue-design`.\nRoute commit and compensation to `transaction-consistency` and schema rollout to `version-compatibility`.\nRoute privacy to `security-privacy-gate`.\nRoute operational lag and replay proof to `reliability-observability-gate`.\n"
+          "sha256": "61030628e45bd83905b8a67c64641017d45dc3ddc41c0af28d84cdad74394538",
+          "text": "# Domain Event Modeling Benchmarks And Patterns\n\nLoad this reference when a durable fact, producer commit boundary, event schema, consumer/replay behavior, or payload policy changes. Do not load it for commands, transient internal notifications, or broker topology with no domain fact decision.\n\n## Event Classification\n\n| Class | Use when | Required owner/proof |\n| --- | --- | --- |\n| Domain event | A meaningful fact inside one bounded context becomes true. | Aggregate/context owner, fact boundary, durable history need, and internal consumers. |\n| Integration event | A stable fact crosses a bounded-context or external contract. | Public schema/version owner, consumer inventory, compatibility and retirement. |\n| Notification event | A fact triggers user/operator communication. | Source fact, minimized payload, delivery/retry owner, and privacy rules. |\n| Audit record | Actor/action/subject evidence has append-only retention/access obligations. | Audit authority, immutability, access, retention, and correction semantics. |\n| Analytics event | Measurement is not domain state authority. | Metric/grain owner, consent/minimization, dedupe, and deletion behavior. |\n| CDC record | Committed storage change is the intended integration input. | Connector/offset/schema/tombstone owner and mapping from row change to meaning. |\n| Workflow/Saga event | A durable step or compensation fact coordinates long work. | Correlation, timeout, compensation, stuck detection, and version owner. |\n\nName facts after what became true and state exactly when truth begins. Command-like names express intent, not an event. A derived fact names its source fact and transformation owner.\n\n## Commit, Delivery, And Consumer Contract\n\n- When state and publication must agree, persist an outbox or equivalent durable handoff in the state transaction.\n- Consider CDC only when its offset, mapping, tombstone, and replay ownership fit.\n- Require equally strong failure and recovery evidence for direct publish.\n- The envelope carries stable event identity, source/type/schema reference, occurred time, subject/aggregate identity, tenant/routing scope when required, and correlation/causation context. Include only facts consumers need; exclude credentials, unnecessary PII, unbounded arrays, and mutable snapshots used as a substitute for a fact.\n- Dedupe consumers at the durable side-effect boundary.\n- Choose event identity, aggregate sequence, workflow step, or a natural unique business key from the current invariant.\n- Do not treat broker \u201cexactly once\u201d as exactly-once payment, email, webhook, file, or ledger effects.\n- Define the ordering boundary\u2014aggregate, tenant, workflow, or none\u2014and connect it to partition or message-group key and consumer concurrency. Global ordering remains a costly candidate rather than a default.\n- Classify transient, rate/quota, poison-schema, duplicate, delayed/out-of-order, and unknown-outcome failures. Each applicable class gets bounded retry or immediate quarantine, an owned terminal state/DLQ, safe diagnostics, and a controlled replay path.\n\n## Evolution, Replay, And Proof\n\nWhen adding fields, verify that old consumers tolerate unknown fields in new events or receive a compatible projection. Define and test how new consumers safely handle missing fields in older or replayed events, including any defaults. Required/removed/renamed/type/semantic changes need a current compatibility strategy such as dual read/write, a new event type/version, consumer migration, or an explicitly accepted break. Verify mixed producer/consumer versions, generated artifacts, replay/backfill, and rollback.\n\nReplay-safe projections may rebuild from durable history; irreversible consumers require a replay gate, dedupe, or a different repair path. Saga compensation is ordered, idempotent, reconcilable, and owned. Deletion, visibility, tenant, and privacy changes propagate within their current policy window.\n\nSource and contract inspection do not prove broker acknowledgement, live ordering, production lag, consumer completeness, provider side effects, or replay at scale. State which producer/schema/consumer paths and runtime behaviors remain unverified.\n\nReject event-before-commit, command-shaped events, and unowned outbox or DLQ paths.\nReject callback-dependent mutable payloads and schema edits without consumer evidence.\nReject irreversible-effect replay without a gate and sensitive data copied \u201cfor convenience.\u201d\n\nRoute lifecycle legality to `state-machine-modeling`.\nRoute topology and backpressure to `event-driven-architecture` or `message-queue-design`.\nRoute commit and compensation to `transaction-consistency` and schema rollout to `version-compatibility`.\nRoute privacy to `security-privacy-gate`.\nRoute operational lag and replay proof to `reliability-observability-gate`.\n"
         },
         "document_id": "src/foundation/capabilities/domain-event-modeling/references/benchmarks-and-patterns.md#reference",
         "document_part": "reference",
@@ -75755,9 +75755,9 @@
       {
         "check_bullets": true,
         "compound_bullet_count": 0,
-        "content_fingerprint": "771fd694fdc077091b175d4c85c0fc7a4d6096b2c0a4e3edde375873a3a5442b",
+        "content_fingerprint": "ccfec1eda4a3e28617c96655ea902773db1a69e73c9383ae9bf3cb90edd9bb15",
         "document_context": {
-          "line_count": 52,
+          "line_count": 53,
           "line_offset": 4,
           "lines": [
             {
@@ -75846,7 +75846,7 @@
             },
             {
               "line": 22,
-              "text": "- Select one language per module; keep legacy secondary code read-only and bound multi-language splits to independent owners."
+              "text": "- Select one implementation language per module by responsibility, ownership, build and delivery, keeping legacy secondary code read-only throughout migration. Approved migrations may coordinate edits across existing independently owned modules with per-module checks, consumer compatibility tests and an exit plan."
             },
             {
               "line": 23,
@@ -75926,51 +75926,55 @@
             },
             {
               "line": 42,
-              "text": ""
+              "text": "- Escalate unclear boundaries or authorization to module owners. Selection grants no migration authority."
             },
             {
               "line": 43,
-              "text": "## Output Contract"
+              "text": ""
             },
             {
               "line": 44,
-              "text": ""
+              "text": "## Output Contract"
             },
             {
               "line": 45,
-              "text": "- language-runtime decision with selected and rejected candidates, hard-constraint evidence, semantic/concurrency/memory fit, ecosystem, and deployment/migration/exit plan"
+              "text": ""
             },
             {
               "line": 46,
-              "text": "- cross-runtime FFI/coexistence obligations, specialist routes, proof limits, residual risk, and unresolved owner"
+              "text": "- language-runtime decision with selected and rejected candidates, hard-constraint evidence, semantic/concurrency/memory fit, ecosystem, and deployment/migration/exit plan"
             },
             {
               "line": 47,
-              "text": ""
+              "text": "- cross-runtime FFI/coexistence obligations, specialist routes, proof limits, residual risk, and unresolved owner"
             },
             {
               "line": 48,
-              "text": "## Targeted References"
-            },
-            {
-              "line": 49,
               "text": ""
             },
             {
+              "line": 49,
+              "text": "## Targeted References"
+            },
+            {
               "line": 50,
-              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
+              "text": ""
             },
             {
               "line": 51,
-              "text": "|---|---|---|---|---|---|"
+              "text": "| Path | Type | Load when | Do not load when | Required by | Required output |"
             },
             {
               "line": 52,
+              "text": "|---|---|---|---|---|---|"
+            },
+            {
+              "line": 53,
               "text": "| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing language-runtime candidates differ in semantics concurrency memory deployment ecosystem FFI lifecycle or exit behavior | The language runtime is fixed and no runtime boundary or migration decision changes | task-agent, review-agent | option-comparison, selected-approach |"
             }
           ],
-          "sha256": "771fd694fdc077091b175d4c85c0fc7a4d6096b2c0a4e3edde375873a3a5442b",
-          "text": "\n# language-runtime-selection\n\n## Registry Trigger\n\n**Use when**\n\n- Selecting or adding a programming language or runtime can change workload fit, type and error semantics, concurrency, memory behavior, deployment, or interoperability.\n- More than one repository-supported runtime remains feasible, or a new runtime is proposed to satisfy a hard constraint.\n\n**Do not use when**\n\n- The language/runtime is fixed and the open question is idiomatic usage, performance tuning, tests, packages, build mechanics, or configuration.\n- The task changes a framework or platform without changing the programming language or runtime boundary.\n\n## Skill Role\n\nSelect a language and runtime by workload fit, semantics, concurrency, memory, ecosystem, deployment, FFI, and exit risk. Exclude stack selection.\n\n## High-Value Rules\n\n- Select one language per module; keep legacy secondary code read-only and bound multi-language splits to independent owners.\n- Compare candidates against hard latency, throughput, memory, startup, platform, safety, and support constraints; justify any new runtime against the baseline.\n- Compare type, error, numeric, and serialization semantics without treating compile-time types as external input validation.\n- Compare concurrency, scheduling, cancellation, backpressure, and blocking behavior against failure and shutdown paths.\n- Compare memory management, cleanup, startup cost, footprint, and crash recovery on target platforms.\n- Verify ecosystem, toolchain support, lifecycle policy, supply-chain controls, debugging, and operational ownership.\n- Define deployment, migration, rollback, and exit behavior plus any ABI/FFI, generated-contract, mixed-runtime-observability, or coexistence obligations the choice actually creates.\n- Record versions, environment, sample, date, and unproved limits for benchmark and support claims.\n\n## Anti-Patterns\n\n- Let popularity override workload and failure-mode evidence.\n- Treat compile-time types as external input validation.\n- Extrapolate prototypes or public benchmarks without target artifact, scheduler, allocator, or concurrency proof.\n- Hide extra build lanes, supply chains, FFI ownership, or retirement costs behind a new runtime.\n\n## Stop Conditions\n\n- Route stack choice to `technology-stack-selection`, tradeoffs to `solution-optimality-evaluation`, packages to `package-dependency-management`, idioms to `language-idiom-enforcement`, and safety to `language-performance-safety`.\n- Return unresolved selection when feasibility, measurements, platform support, ownership, coexistence, or exit authority lacks evidence.\n\n## Output Contract\n\n- language-runtime decision with selected and rejected candidates, hard-constraint evidence, semantic/concurrency/memory fit, ecosystem, and deployment/migration/exit plan\n- cross-runtime FFI/coexistence obligations, specialist routes, proof limits, residual risk, and unresolved owner\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing language-runtime candidates differ in semantics concurrency memory deployment ecosystem FFI lifecycle or exit behavior | The language runtime is fixed and no runtime boundary or migration decision changes | task-agent, review-agent | option-comparison, selected-approach |"
+          "sha256": "ccfec1eda4a3e28617c96655ea902773db1a69e73c9383ae9bf3cb90edd9bb15",
+          "text": "\n# language-runtime-selection\n\n## Registry Trigger\n\n**Use when**\n\n- Selecting or adding a programming language or runtime can change workload fit, type and error semantics, concurrency, memory behavior, deployment, or interoperability.\n- More than one repository-supported runtime remains feasible, or a new runtime is proposed to satisfy a hard constraint.\n\n**Do not use when**\n\n- The language/runtime is fixed and the open question is idiomatic usage, performance tuning, tests, packages, build mechanics, or configuration.\n- The task changes a framework or platform without changing the programming language or runtime boundary.\n\n## Skill Role\n\nSelect a language and runtime by workload fit, semantics, concurrency, memory, ecosystem, deployment, FFI, and exit risk. Exclude stack selection.\n\n## High-Value Rules\n\n- Select one implementation language per module by responsibility, ownership, build and delivery, keeping legacy secondary code read-only throughout migration. Approved migrations may coordinate edits across existing independently owned modules with per-module checks, consumer compatibility tests and an exit plan.\n- Compare candidates against hard latency, throughput, memory, startup, platform, safety, and support constraints; justify any new runtime against the baseline.\n- Compare type, error, numeric, and serialization semantics without treating compile-time types as external input validation.\n- Compare concurrency, scheduling, cancellation, backpressure, and blocking behavior against failure and shutdown paths.\n- Compare memory management, cleanup, startup cost, footprint, and crash recovery on target platforms.\n- Verify ecosystem, toolchain support, lifecycle policy, supply-chain controls, debugging, and operational ownership.\n- Define deployment, migration, rollback, and exit behavior plus any ABI/FFI, generated-contract, mixed-runtime-observability, or coexistence obligations the choice actually creates.\n- Record versions, environment, sample, date, and unproved limits for benchmark and support claims.\n\n## Anti-Patterns\n\n- Let popularity override workload and failure-mode evidence.\n- Treat compile-time types as external input validation.\n- Extrapolate prototypes or public benchmarks without target artifact, scheduler, allocator, or concurrency proof.\n- Hide extra build lanes, supply chains, FFI ownership, or retirement costs behind a new runtime.\n\n## Stop Conditions\n\n- Route stack choice to `technology-stack-selection`, tradeoffs to `solution-optimality-evaluation`, packages to `package-dependency-management`, idioms to `language-idiom-enforcement`, and safety to `language-performance-safety`.\n- Return unresolved selection when feasibility, measurements, platform support, ownership, coexistence, or exit authority lacks evidence.\n- Escalate unclear boundaries or authorization to module owners. Selection grants no migration authority.\n\n## Output Contract\n\n- language-runtime decision with selected and rejected candidates, hard-constraint evidence, semantic/concurrency/memory fit, ecosystem, and deployment/migration/exit plan\n- cross-runtime FFI/coexistence obligations, specialist routes, proof limits, residual risk, and unresolved owner\n\n## Targeted References\n\n| Path | Type | Load when | Do not load when | Required by | Required output |\n|---|---|---|---|---|---|\n| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing language-runtime candidates differ in semantics concurrency memory deployment ecosystem FFI lifecycle or exit behavior | The language runtime is fixed and no runtime boundary or migration decision changes | task-agent, review-agent | option-comparison, selected-approach |"
         },
         "document_id": "src/foundation/capabilities/language-runtime-selection/SKILL.md#body",
         "document_part": "body",
@@ -156759,7 +156763,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 1078,
-      "value": "678ae860aee924f0657ef91fd3bec5fa6bb4a1e1b37d4ac6e01fac33b23eafd5"
+      "value": "cb52ca6fd33a0b312a47ca5025c2398b49afcb17b5e91948644494b6f6c1ba09"
     },
     "summary": {
       "advisory_documents": 209,
@@ -156955,7 +156959,7 @@
           "existing_indexed": 114,
           "indexed": 114,
           "indexed_lines": 3818,
-          "indexed_tokens": 75891,
+          "indexed_tokens": 75912,
           "structural_advisory_references": 0
         },
         "decision-checklist": {
@@ -157028,7 +157032,7 @@
           "existing_indexed": 411,
           "indexed": 411,
           "indexed_lines": 11649,
-          "indexed_tokens": 216763,
+          "indexed_tokens": 216784,
           "missing": 0,
           "orphan": 0,
           "physical": 412,
@@ -157074,7 +157078,7 @@
       "source_fingerprint": {
         "algorithm": "sha256",
         "document_count": 1056,
-        "value": "c5e2dd9593a511271c054803bb71c956620382bf22faccb71ad20b1e7206baad"
+        "value": "6bed8c0532dec3a58ce5bbf6b33dc62c66f65c30dfa95bb1366aaf1700bf8f93"
       },
       "source_precedence": [
         "local",
@@ -189503,7 +189507,7 @@
         "owner": "domain-event-modeling",
         "path": "src/foundation/capabilities/domain-event-modeling/references/benchmarks-and-patterns.md",
         "reference_type": null,
-        "token_count": 905
+        "token_count": 926
       },
       {
         "advisory_kind": "decision-checklist",
@@ -276865,72 +276869,6 @@
           "unresolved": false
         },
         {
-          "candidate_id": "9a7029fa80ac7c89702072652dde785ab4379af1c5ae4bfe9e1ab6885effa590",
-          "content_fingerprint": "74b62955c0ae0031f84ebf3fabdcae4850908bdca3343e7c383f4a6afe13969a",
-          "detector_status": "downgraded",
-          "disposition": null,
-          "disposition_record": null,
-          "downgrade_reasons": [
-            "same_sentence_conditional_language"
-          ],
-          "evidence_fingerprint": "f1a959db89e0d669e4f6183eb01987d67468d67b9a028c3c7d4a334924229a39",
-          "finding": "unconditional_absolute_candidate",
-          "fingerprint": "ef7f9ca732a231d33fb2f8bb869adab042f3a60c627319e65dbea4992961b1aa",
-          "governance_status": "detector-downgraded",
-          "layer": "foundation",
-          "occurrence_count": 1,
-          "occurrences": [
-            {
-              "content_fingerprint": "f03daaf5e65348837f2943e8c4f0c7824781d2f8b6e7bbb596a85965352f091a",
-              "detector_status": "downgraded",
-              "downgrade_reason": "same_sentence_conditional_language",
-              "layer": "foundation",
-              "lines": {
-                "end": 33,
-                "start": 33
-              },
-              "owner": "domain-event-modeling",
-              "path": "src/foundation/capabilities/domain-event-modeling/references/benchmarks-and-patterns.md",
-              "preview": "Additive fields are compatible only when old consumers tolerate absence/defaults and new consumers tolerate old producers.",
-              "semantic_contexts": [
-                "heading:evolution, replay, and proof",
-                "reference-kind:benchmark-pattern",
-                "unit-kind:paragraph"
-              ],
-              "signals": [
-                "only"
-              ],
-              "tokens": 20
-            }
-          ],
-          "owner": "domain-event-modeling",
-          "path": "src/foundation/capabilities/domain-event-modeling/references/benchmarks-and-patterns.md",
-          "preview": "Additive fields are compatible only when old consumers tolerate absence/defaults and new consumers tolerate old producers.",
-          "priority": null,
-          "resolved": false,
-          "scope": "src/foundation/capabilities/domain-event-modeling/references/benchmarks-and-patterns.md",
-          "signals": [
-            "only"
-          ],
-          "skill_owner": "domain-event-modeling",
-          "source_selector": {
-            "finding": "unconditional_absolute_candidate",
-            "owner": "domain-event-modeling",
-            "path": "src/foundation/capabilities/domain-event-modeling/references/benchmarks-and-patterns.md",
-            "rule_identity": "unconditional_absolute_candidate",
-            "selector_kind": "source-rule",
-            "selector_version": "reference-semantic-source-selector-v2",
-            "semantic_section": [
-              "heading:evolution, replay, and proof",
-              "reference-kind:benchmark-pattern",
-              "unit-kind:paragraph"
-            ]
-          },
-          "tokens": 20,
-          "total_tokens": 20,
-          "unresolved": false
-        },
-        {
           "candidate_id": "9ad35129e51932f1c1e9c48020cec1d283bcc11fdb0e09291ed8e553f615a786",
           "content_fingerprint": "0b61a370a0bbaa0ca5958866ec3bf30766d5ea2a6532eafaa57799c004718d8e",
           "detector_status": "downgraded",
@@ -303751,13 +303689,13 @@
             "valid_contextual_rule": 0
           },
           "unconditional_absolute_candidate": {
-            "detector_downgraded": 649,
+            "detector_downgraded": 648,
             "false_positive": 19,
             "needs_confirmation": 0,
             "p0_unresolved": 0,
             "p1_unresolved": 0,
             "p2_unresolved": 0,
-            "raw": 742,
+            "raw": 741,
             "resolved": 93,
             "rewrite": 0,
             "time_bounded_exception": 0,
@@ -303766,7 +303704,7 @@
             "valid_contextual_rule": 74
           }
         },
-        "detector_downgraded_candidates": 649,
+        "detector_downgraded_candidates": 648,
         "false_positive_candidates": 25,
         "group_metrics": {
           "exact_normalized_duplicate_block": {
@@ -303784,7 +303722,7 @@
         "p0_unresolved_candidates": 0,
         "p1_unresolved_candidates": 0,
         "p2_unresolved_candidates": 0,
-        "raw_candidates": 749,
+        "raw_candidates": 748,
         "resolved_candidates": 100,
         "rewrite_candidates": 0,
         "strict_unresolved": {
@@ -303814,7 +303752,7 @@
       "existing_indexed_references": 663,
       "indexed_lines": 18095,
       "indexed_reference_entries": 663,
-      "indexed_tokens": 308649,
+      "indexed_tokens": 308670,
       "indexed_unique_paths": 663,
       "load_when_prefaces": 58,
       "missing_effective_do_not_load_when": 0,
@@ -303834,14 +303772,14 @@
       "reference_type_prefaces": 22,
       "references_with_empty_headings": 0,
       "semantic_absolute_p0_p1_unresolved": 0,
-      "semantic_detector_downgraded_candidates": 649,
+      "semantic_detector_downgraded_candidates": 648,
       "semantic_disposition_applied": 100,
       "semantic_disposition_configured": 100,
       "semantic_disposition_errors": 0,
       "semantic_fixed_number_unresolved": 0,
       "semantic_needs_confirmation_candidates": 0,
       "semantic_p2_rewrite_advisories": 0,
-      "semantic_raw_candidates": 749,
+      "semantic_raw_candidates": 748,
       "semantic_resolved_candidates": 100,
       "semantic_rewrite_candidates": 0,
       "semantic_templated_group_unresolved": 0,
@@ -303889,7 +303827,7 @@
           "existing_reference_count": 411,
           "indexed_reference_count": 411,
           "semantic_absolute_p0_p1_unresolved_count": 0,
-          "semantic_candidate_count": 438,
+          "semantic_candidate_count": 437,
           "semantic_fixed_number_unresolved_count": 0,
           "semantic_templated_group_unresolved_count": 0,
           "semantic_unresolved_count": 0,
@@ -308339,7 +308277,7 @@
         "content_budget_scope": "governed-body-excluding-registry-targeted-references",
         "content_class": "compact",
         "content_class_rationale": null,
-        "content_fingerprint": "771fd694fdc077091b175d4c85c0fc7a4d6096b2c0a4e3edde375873a3a5442b",
+        "content_fingerprint": "ccfec1eda4a3e28617c96655ea902773db1a69e73c9383ae9bf3cb90edd9bb15",
         "content_hard_tokens": 900,
         "content_hard_words": 500,
         "content_target_tokens": null,
@@ -308349,12 +308287,12 @@
         "document_part": "body",
         "high_value_rule_count": 8,
         "high_value_rule_decision_count": 8,
-        "high_value_rule_sentence_max": 1,
+        "high_value_rule_sentence_max": 2,
         "high_value_rules_over_sentence_limit": 0,
         "high_value_rules_without_decision_semantics": 0,
         "layer": "foundation-capability",
-        "line_count": 52,
-        "max_prose_line_words": 22,
+        "line_count": 53,
+        "max_prose_line_words": 39,
         "over_content_hard": false,
         "over_content_hard_tokens": false,
         "over_content_hard_words": false,
@@ -308363,9 +308301,9 @@
         "over_content_target_words": false,
         "owner": "language-runtime-selection",
         "path": "src/foundation/capabilities/language-runtime-selection/SKILL.md",
-        "token_count": 546,
+        "token_count": 590,
         "tutorial_explanatory_density": 0.0,
-        "word_count": 363
+        "word_count": 399
       },
       {
         "content_fingerprint": "dc28b5748e8bab04717f78bbd8dd7320da7e5b23644ab2414ba347f9cb422a9f",
@@ -317863,7 +317801,7 @@
     "source_fingerprint": {
       "algorithm": "sha256",
       "document_count": 414,
-      "value": "6e4dba32fc2789ead038f066ce014776003d3da06aeac418c590e624ce204b2d"
+      "value": "bf1cf7fbe270858439a2dd966b2dfcc34c737c3b98cd66910687c439d2df1ea0"
     },
     "summary": {
       "agent_facing_root_documents": 414,
@@ -326480,7 +326418,7 @@
       "actionable_repeated_phrase_count": 0,
       "anti_example_section_length": 7,
       "benchmark_section_length": 0,
-      "bullet_count": 20,
+      "bullet_count": 21,
       "classification": "KEEP",
       "code_block_count": 0,
       "content_budget_scope": "governed-body-excluding-registry-targeted-references",
@@ -326501,21 +326439,21 @@
       "findings": [],
       "front_loaded_action_score": 40,
       "generic_control_phrase_count": 0,
-      "governed_line_count": 47,
+      "governed_line_count": 48,
       "has_shared_optimality": false,
       "heading_count": 8,
       "high_confidence_control_scaffold": false,
       "high_value_rule_count": 8,
       "high_value_rule_decision_count": 8,
-      "high_value_rule_sentence_max": 1,
+      "high_value_rule_sentence_max": 2,
       "high_value_rules_over_sentence_limit": 0,
       "high_value_rules_without_decision_semantics": 0,
       "kind": "foundation-capability",
       "largest_section_lines": 12,
       "largest_section_title": "Registry Trigger",
       "largest_table_rows": 2,
-      "line_count": 52,
-      "max_prose_line_words": 38,
+      "line_count": 53,
+      "max_prose_line_words": 39,
       "name": "language-runtime-selection",
       "optimality_section_length": 0,
       "output_contract_length": 5,
@@ -326540,10 +326478,10 @@
       "split_candidate_score": 0,
       "suggested_action": "Within governed-body targets; no density action is required.",
       "table_count": 1,
-      "token_count": 546,
+      "token_count": 590,
       "tutorial_explanatory_density": 0.0,
       "used_by_count": 8,
-      "word_count": 363
+      "word_count": 399
     },
     {
       "actionability_applicable": false,
