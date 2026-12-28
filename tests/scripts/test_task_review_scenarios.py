@@ -104,21 +104,22 @@ class TaskReviewScenarios(unittest.TestCase):
     def test_direct_known_overlap_and_later_serial_rollback(self):
         flow = "data-side-effect-flow-tracing"
         impact = "repository-impact-inspection"
+        consumer = "references/evidence-patterns.md"
         timeline = "references/layer3/failure-diagnosis/references/checklist.md"
         common = ("SKILL.md", "references/analysis-agent.md", index(ANALYSIS),
                   MODE, FAILURE, index("failure-diagnosis"), FRESHNESS,
                   "references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md")
         for case_id, scope in (
             ("02", [obligations(ANALYSIS, *common, COMPLETE, index(OVERLAP), *mechanism(OVERLAP),
-                                "references/evidence-patterns.md", timeline, index(flow), *mechanism(flow),
+                                consumer, timeline, index(flow), *mechanism(flow),
                                 excluded=(SELECTOR, SHARD, *mechanism(ATOMICITY),
                                           f"references/layer3/{flow}/references/checklist.md",
                                           f"references/layer3/{flow}/references/benchmarks-and-patterns.md",
                                           f"references/layer3/{impact}.md", index(impact),
                                           f"references/layer3/{impact}/references/repository-impact-checklist.md"))]),
             ("03", [obligations(ANALYSIS, *common, SELECTOR, SHARD, excluded=(COMPLETE,)),
-                    obligations(ANALYSIS, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
-                                excluded=mechanism(OVERLAP))]),
+                    obligations(ANALYSIS, *common, COMPLETE, index(ATOMICITY), *mechanism(ATOMICITY),
+                                consumer, timeline, excluded=(SHARD, *mechanism(OVERLAP)))]),
         ):
             with self.subTest(case_id=case_id):
                 case, trace = fixture(case_id)
@@ -132,7 +133,6 @@ class TaskReviewScenarios(unittest.TestCase):
                             incomplete = dict(case, candidates={ANALYSIS: remaining})
                             self.assertIn("invalid reviewed asset or owner", check_trace(ROOT, incomplete, trace, scope)[0])
                     flow_body, flow_proof = mechanism(flow)
-                    consumer = "references/evidence-patterns.md"
                     applied = [s["path"].removeprefix(prefix) for s in trace["steps"] if s["action"] == "apply"]
                     self.assertLess(applied.index(timeline), applied.index(FAILURE))
                     self.assertLess(applied.index(flow_proof), applied.index(flow_body))
@@ -146,6 +146,17 @@ class TaskReviewScenarios(unittest.TestCase):
                     extra = {"point": 0, "action": "select", "path": prefix + f"references/layer3/{impact}.md"}
                     overreach = dict(trace, steps=[*trace["steps"], extra])
                     self.assertIn("excluded", check_trace(ROOT, case, overreach, scope)[0])
+                else:
+                    later = [(s["action"], s["path"].removeprefix(f"skills/{ANALYSIS}/"))
+                             for s in trace["steps"] if s["point"] == 1]
+                    self.assertLess(later.index(("revoke", SHARD)), later.index(("select", COMPLETE)))
+                    for path in common:
+                        self.assertEqual(["reuse", "apply"], [a for a, p in later if p == path])
+                    # The new proof and timeline questions use distinct held indexes.
+                    conclusion = later.index(("apply", mechanism(ATOMICITY)[1]))
+                    for owner, page in ((ANALYSIS, consumer), ("failure-diagnosis", timeline)):
+                        self.assertLess(later.index(("apply", index(owner))), later.index(("select", page)))
+                        self.assertLess(later.index(("apply", page)), conclusion)
                 # One open owner cannot borrow an earlier index, even with the full body.
                 owner = OVERLAP if case_id == "02" else ATOMICITY
                 trace["steps"] = [step for step in trace["steps"]
