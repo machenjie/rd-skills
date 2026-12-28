@@ -14,8 +14,17 @@
     {"point": 0,"action": "select","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json"},
     {"point": 0,"action": "read","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json","from_package": true},
     {"point": 0,"action": "apply","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json","evidence": "At intake the root covers the coverage question. No gate or structure issue has surfaced."},
+
+    {"point": 1,"action": "reuse","path": "skills/quality-test-gate/SKILL.md","from_package": true},
+    {"point": 1,"action": "apply","path": "skills/quality-test-gate/SKILL.md","evidence": "Assess whether the supplied archive can support coverage of the changed parser at the current PR commit. Keep the review limited to coverage and freshness."},
+    {"point": 1,"action": "reuse","path": "skills/quality-test-gate/references/review-agent.md","from_package": true},
+    {"point": 1,"action": "apply","path": "skills/quality-test-gate/references/review-agent.md","evidence": "Check the author's claim against the supplied job and archive evidence without rerunning tests. The parser diff and test assertions have not been examined."},
+    {"point": 1,"action": "reuse","path": "skills/quality-test-gate/references/runtime/selector.json","from_package": true},
+    {"point": 1,"action": "apply","path": "skills/quality-test-gate/references/runtime/selector.json","evidence": "The new question concerns the archive's origin and age. Neither the parser label nor the digest discrepancy requires a test strategy, a test data decision, a consumer trace or command selection. Keep the Review selection without additional Layer 3."},
+    {"point": 1,"action": "reuse","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json","from_package": true},
+    {"point": 1,"action": "apply","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json","evidence": "Artifact provenance alone triggers the test output and gates page. No fixture design or broader acceptance checklist is needed to check the job and digest."},
     {"point": 1,"action": "select","path": "skills/quality-test-gate/references/test-output-and-gates.md"},
     {"point": 1,"action": "read","path": "skills/quality-test-gate/references/test-output-and-gates.md","from_package": true},
-    {"point": 1,"action": "apply","path": "skills/quality-test-gate/references/test-output-and-gates.md","evidence": "Reapply the available owner index for provenance. The producing job used the previous commit and the computed archive digest differs from the trusted record. Reject this archive as current coverage proof. Do not rerun."}
+    {"point": 1,"action": "apply","path": "skills/quality-test-gate/references/test-output-and-gates.md","evidence": "Reject the archive as current parser coverage evidence. The trusted job ran on the previous commit. Separately, the reported archive digest differs from that job's record, so the archive cannot be attributed to it. Current coverage remains unknown. Request an existing archive with a matching trusted job, input commit and digest. No digest was recomputed or test rerun here."}
   ]
 }

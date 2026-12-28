@@ -285,14 +285,23 @@ class TaskReviewScenarios(unittest.TestCase):
 
     def test_coverage_review_reuses_index_for_provenance_but_local_run_skips_gate(self):
         root = ("SKILL.md", SELECTOR, index(QUALITY))
-        review = [obligations(QUALITY, *root, "references/review-agent.md", excluded=(GATES,)),
-                  obligations(QUALITY, GATES)]
+        held = ("SKILL.md", "references/review-agent.md", SELECTOR, index(QUALITY))
+        review = [obligations(QUALITY, *held, excluded=(GATES,)),
+                  obligations(QUALITY, *held, GATES)]
         run = [obligations(QUALITY, *root, "references/task-agent.md", excluded=(GATES,))]
         case, trace = fixture("05")
         self.assertIn("ai-code-review-refactor", case["candidates"])
         self.assertEqual([], check_trace(ROOT, case, trace, review))
+        later = [s for s in trace["steps"] if s["point"] == 1]
+        self.assertEqual(
+            [(action, path) for path in held for action in ("reuse", "apply")]
+            + [(action, GATES) for action in ("select", "read", "apply")],
+            [(s["action"], s["path"].removeprefix(f"skills/{QUALITY}/")) for s in later],
+        )
         local, command = fixture("06")
         self.assertEqual([], check_trace(ROOT, local, command, run))
         # Moving the same valid body to an unrelated proof run is overloading.
-        command["steps"].extend(dict(step, point=0) for step in trace["steps"] if step["point"] == 1)
-        self.assertIn("excluded", check_trace(ROOT, local, command, run)[0])
+        command["steps"].extend(dict(step, point=0) for step in later if step["path"].endswith(GATES))
+        error = check_trace(ROOT, local, command, run)[0]
+        self.assertIn("excluded", error)
+        self.assertIn(GATES, error)
