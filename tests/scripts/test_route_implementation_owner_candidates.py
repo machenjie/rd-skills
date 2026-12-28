@@ -498,6 +498,8 @@ class ImplementationFamilyClassifierTests(unittest.TestCase):
             "Repair test fixtures for the repository test discovery harness.": "quality-test-gate",
             "Repair the repository test harness regression tests.": "quality-test-gate",
             "Repair the repository test harness test fixtures.": "quality-test-gate",
+            "Repair test fixtures for the repository test harness and the CI runner definition.": "quality-test-gate",
+            "Repair standalone regression tests for the CI runner definition and the repository test harness.": "quality-test-gate",
             "Repair the CI runner infrastructure test mocks.": "quality-test-gate",
             "Repair the CI runner infrastructure regression tests.": "quality-test-gate",
             "Repair validation infrastructure for the repository test discovery harness.": "quality-test-gate",
@@ -538,6 +540,16 @@ class ImplementationFamilyClassifierTests(unittest.TestCase):
                 with self.subTest(prompt=prompt):
                     self.assertEqual({"repository-tooling", "platform-infrastructure"},
                                      {item["routing_family"] for item in ORACLE.classify_professional_families(prompt)})
+
+    def test_shared_verb_retains_independent_test_work(self) -> None:
+        for tool, family in (("the repository test harness", "repository-tooling"),
+                             ("the CI runner definition", "platform-infrastructure")):
+            for proof in ("unrelated standalone regression tests", "test fixtures", "validation infrastructure"):
+                for first, second in ((tool, proof), (proof, tool), (tool, proof + " for timeouts")):
+                    prompt = f"Repair {first} and {second}."
+                    with self.subTest(prompt=prompt):
+                        self.assertEqual({family, "test-validation"},
+                                         {item["routing_family"] for item in ORACLE.classify_professional_families(prompt)})
 
     def test_explicit_proof_referent_survives_action_separators(self) -> None:
         for separator in (" and ", " then ", ". "):

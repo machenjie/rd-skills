@@ -7870,6 +7870,11 @@ def _explicit_test_strategy_analysis_intent(
     return True
 
 
+_INDEPENDENT_TEST_OBJECT_RE = re.compile(
+    r"(?:(?:the|our|a|an) )?(?:(?:unrelated|standalone|independent|separate) )*"
+    r"(?:test (?:fixtures?|mocks?|infrastructure)|validation infrastructure|"
+    r"(?:(?:regression|unit|integration|contract|e2e) )?tests?)\b"
+)
 _TEST_INFRASTRUCTURE_TARGET_RE = re.compile(
     r"^(?:(?:the|our|a|an) )?"
     r"(?:(?:test|validation) infrastructure by (?:fixing|repairing|changing|updating|modifying) "
@@ -10034,10 +10039,42 @@ def _classify_professional_families(
     changed_scopes = tuple(
         dict.fromkeys((*changed_scopes, *projected_changed_scopes))
     )
+    changed_action_ids = {action.action_id for action in parsed.task_actions.actions
+                          if action.polarity == EFFECT_CHANGED}
+    runner_change = False
+    independent_test_object = False
+    repository_value = effect_value
+    if "ci runner" in effect_value or ("harness" in effect_value and " and " in effect_value):
+        repository_scopes: list[str] = []
+        for item in parsed.task_actions.objects:
+            if item.parent_action_id not in changed_action_ids:
+                continue
+            subject = parsed.task_actions.normalized_text[slice(*item.span.normalized)]
+            scopes = _active_knowledge_scopes(subject)
+            # "Tests for A and B" has one proof owner. Only a self-contained
+            # test object shares the action in "repair tests and B".
+            if item.role == "test-object" and (
+                not scopes or not _INDEPENDENT_TEST_OBJECT_RE.fullmatch(scopes[0])
+            ):
+                continue
+            targets = [_TEST_INFRASTRUCTURE_TARGET_RE.match(scope) for scope in scopes]
+            # A harness using the changed CI runner is incidental. Keep other
+            # changed objects under the same verb and under separate actions.
+            for scope, target in zip(scopes, targets):
+                if target and target.group("runner"):
+                    runner_change = True
+                elif not target and _INDEPENDENT_TEST_OBJECT_RE.match(scope):
+                    # A separate proof can describe its own subject, e.g.
+                    # "repair the harness and standalone tests for timeouts".
+                    if " and " in subject and any(targets):
+                        independent_test_object = True
+                else:
+                    repository_scopes.append(scope)
+        if runner_change:
+            repository_value = " ; ".join(repository_scopes)
     test_validation_task_only = (
-        _parsed_task_objects_are_test_validation_only(
-            parsed.task_actions
-        )
+        not independent_test_object
+        and _parsed_task_objects_are_test_validation_only(parsed.task_actions)
     )
     backend_subject = _backend_implementation_subject(effect_value)
     add(
@@ -10216,26 +10253,6 @@ def _classify_professional_families(
         anti=public_contract_change or "repository-internal" in effect_value,
         evidence=("distributed-library-tool",),
     )
-    changed_action_ids = {action.action_id for action in parsed.task_actions.actions
-                          if action.polarity == EFFECT_CHANGED}
-    # The harness using a changed CI runner may be incidental. Inspect each
-    # changed action and its coordinated objects before excluding that mention.
-    runner_change = False
-    repository_value = effect_value
-    if "ci runner" in effect_value:
-        repository_scopes: list[str] = []
-        for item in parsed.task_actions.objects:
-            if item.parent_action_id not in changed_action_ids or item.role == "test-object":
-                continue
-            subject = parsed.task_actions.normalized_text[slice(*item.span.normalized)]
-            for scope in _active_knowledge_scopes(subject):
-                target = _TEST_INFRASTRUCTURE_TARGET_RE.match(scope)
-                if target and target.group("runner"):
-                    runner_change = True
-                else:
-                    repository_scopes.append(scope)
-        if runner_change:
-            repository_value = " ; ".join(repository_scopes)
     repository_subject = (bool(_LANGUAGE_CLI_RE.search(repository_value)) and not library_subject) or (
         "repository" in repository_value
         and any(
@@ -10305,9 +10322,10 @@ def _classify_professional_families(
         ),
         evidence=("infrastructure-definition",),
     )
-    testing_subject = any(item.role == "test-object"
-                          and item.parent_action_id in changed_action_ids
-                          for item in parsed.task_actions.objects)
+    testing_subject = independent_test_object or any(
+        item.role == "test-object" and item.parent_action_id in changed_action_ids
+        for item in parsed.task_actions.objects
+    )
     cleaned_run_value = _strip_negated_test_clauses(value)
     has_run_only_boundary = bool(
         re.search(
@@ -10374,7 +10392,7 @@ def _classify_professional_families(
         ),
         anti=(
             "already fresh and complete" in value
-            or _test_actions_support_production_change(parsed.task_actions)
+            or (not independent_test_object and _test_actions_support_production_change(parsed.task_actions))
         ),
         evidence=("behavior-proof-surface",),
     )
