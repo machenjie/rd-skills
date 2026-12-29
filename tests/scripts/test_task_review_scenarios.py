@@ -674,7 +674,23 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertIn(PARTIAL_COMMIT_REQUEST, case["task"])
         self.assertIn(PRIOR_FAILURE_REPORT, case["task"])
         self.assertEqual("self-report", trace["kind"])
-        self.assertEqual({1}, {s["point"] for s in trace["steps"]})
+        self.assertEqual([0] * 6, [s["point"] for s in trace["steps"][:6]])
+        self.assertEqual({1}, {s["point"] for s in trace["steps"][6:]})
+        self.assert_review_discovery(case, trace, risk_at_intake=True)
+
+    def test_review_can_inspect_both_versions_first_with_the_same_prior_failure(self):
+        # Keep the earlier source-first timing under the full request.
+        case, reported = fixture("08")
+        self.assertIn(PARTIAL_COMMIT_REQUEST, case["task"])
+        self.assertIn(PRIOR_FAILURE_REPORT, case["task"])
+        steps = [dict(step, point=1) for step in reported["steps"]]
+        steps[2]["evidence"] = (
+            "Inspect seed/notes.py, seed/test_notes.py, after/notes.py and after/test_notes.py "
+            "before choosing the coverage entry for the reported 81-character failure."
+        )
+        steps[5]["evidence"] = "Scope the read-only review before deciding what the tests prove."
+        trace = dict(executor="source-first-with-prior-failure", kind="constructed", steps=steps)
+        self.assertEqual({1}, {s["point"] for s in steps})
         self.assert_review_discovery(case, trace, risk_at_intake=True)
 
     def test_review_scopes_partial_commit_risk_before_reading_sources(self):
@@ -704,6 +720,7 @@ class TaskReviewScenarios(unittest.TestCase):
         # Adapt both uses of the entry and the lookups that depend on the original request.
         evidence = {
             ("SKILL.md", True): "Both versions were inspected before choosing the coverage reviewer.",
+            ("references/review-agent.md", True): "Scope the independent review of the inspected files.",
             (SELECTOR, False): "The Review profile covers recurrence and the SQLite boundary seen in the files.",
             (index(QUALITY), False): "The fixture and new assertion helper call for test structure guidance.",
             ("SKILL.md", False): "The tests cover title trimming and the observed premature commit.",

@@ -227,12 +227,19 @@ then the revised writer, running `python3 -B -m unittest -v` after each
 change. These results check the two versions without establishing independent
 authorship of the fix.
 
-In 08, the reviewer read `seed/notes.py`, `seed/test_notes.py`,
-`after/notes.py` and `after/test_notes.py` in order, then chose the quality
-entry directly. All 14 full Skill reads occurred at point one. The quality
-entry and Review prompt came first. The reviewer read the full selector
-and applied only its Review profile. The regression and integration bodies
-preceded the quality, regression and integration indexes.
+In 08, the reviewer previewed the descriptions of engineering-artifact-review,
+quality-test-gate, backend-change-builder and ai-code-review-refactor in order.
+The reviewer scoped the coverage assessment with the full quality entry and
+Review prompt at point zero. At point one the reviewer inspected
+`seed/notes.py`, `seed/test_notes.py`, `after/notes.py` and `after/test_notes.py`
+in order, then read the full selector and applied only its Review profile.
+The regression and integration bodies preceded the three owner indexes.
+
+The root covered ordinary acceptance mapping, so its generic checklist was
+unnecessary. The reported history failure called for integration evidence
+and the shared assertion helper made test structure relevant. The supplied
+fixture already fixed the database boundary, failure input and observable
+state. Neither owner needed a benchmark comparison.
 
 The final six reads covered integration risk, test structure, the regression
 checklist and evidence patterns, then the integration checklist and evidence
