@@ -594,7 +594,7 @@ class TaskReviewScenarios(unittest.TestCase):
                 elif step["action"] == "apply":
                     self.assertIn(path, held)
             self.assertTrue(any(p.endswith(f"/references/{role}.md") for p in held))
-        self.assertFalse(any("profile" in step for step in audit["steps"]))
+            self.assertFalse(any("profile" in step for step in trace["steps"]))
 
     def test_save_reads_one_role_and_both_layer_bodies_before_the_indexes(self):
         case, trace = fixture("07")
@@ -606,15 +606,13 @@ class TaskReviewScenarios(unittest.TestCase):
         layers = (ATOMICITY, regression)
         paths = ("SKILL.md", role, SELECTOR, mechanism(ATOMICITY)[0], mechanism(regression)[0],
                  index(primary), index(ATOMICITY), index(regression),
-                 "references/recovery-patterns.md", "references/evidence-patterns.md",
+                 "references/evidence-patterns.md", "references/recovery-patterns.md",
                  f"references/layer3/{ATOMICITY}/references/checklist.md", mechanism(ATOMICITY)[1],
                  f"references/layer3/{regression}/references/checklist.md", mechanism(regression)[1])
         steps = trace["steps"]
         self.assertEqual([], case["facts"])
         self.assertEqual([prefix + p for p in paths], [s["path"] for s in steps if s["action"] == "read"])
         self.assertFalse(any(s["action"] == "reuse" for s in steps))
-        self.assertEqual([("read", prefix + SELECTOR, "task-agent")], [
-            (s["action"], s["path"], s["profile"]) for s in steps if "profile" in s])
         actions = [(s["action"], s["path"]) for s in steps]
         self.assertEqual([(action, prefix + path) for path in ("SKILL.md", role)
                           for action in ("select", "read", "apply")], actions[:6])
@@ -627,6 +625,25 @@ class TaskReviewScenarios(unittest.TestCase):
                   **obligations("ai-code-review-refactor", excluded=("SKILL.md",)),
                   **obligations("data-api-contract-changer", excluded=("SKILL.md", role))}]
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
+        # Both the entry and role must still match the package that is being reviewed.
+        for path in (prefix + "SKILL.md", prefix + role):
+            with self.subTest(stale=path):
+                stale = steps.copy()
+                position = actions.index(("read", path))
+                stale[position] = dict(stale[position], sha256="0" * 64)
+                self.assertEqual([f"trace: missing or stale body: {path}"],
+                                 check_trace(ROOT, case, dict(trace, steps=stale), scope))
+        # Preserve the earlier filtered-selector case separately from the full read.
+        filtered = [s.copy() for s in steps]
+        selector = filtered[actions.index(("read", prefix + SELECTOR))]
+        selector["profile"] = "task-agent"
+        filtered[actions.index(("apply", prefix + SELECTOR))]["evidence"] = (
+            "Use selector metadata and only the complete Task groups for atomicity and recurrence."
+        )
+        sample = dict(executor="task-profile", kind="constructed", steps=filtered)
+        self.assertEqual([], check_trace(ROOT, case, sample, scope))
+        selector["profile"] = "analysis-agent"
+        self.assertIn("invalid selector profile", check_trace(ROOT, case, sample, scope)[0])
         borrowed = steps.copy()
         borrowed[4] = dict(steps[4], action="reuse", from_path=probe + role)
         self.assertIn("role reuse", check_trace(ROOT, case, dict(trace, steps=borrowed), scope)[0])
@@ -657,7 +674,23 @@ class TaskReviewScenarios(unittest.TestCase):
         self.assertIn(PARTIAL_COMMIT_REQUEST, case["task"])
         self.assertIn(PRIOR_FAILURE_REPORT, case["task"])
         self.assertEqual("self-report", trace["kind"])
-        self.assertEqual({1}, {s["point"] for s in trace["steps"]})
+        self.assertEqual([0] * 6, [s["point"] for s in trace["steps"][:6]])
+        self.assertEqual({1}, {s["point"] for s in trace["steps"][6:]})
+        self.assert_review_discovery(case, trace, risk_at_intake=True)
+
+    def test_review_can_inspect_both_versions_first_with_the_same_prior_failure(self):
+        # Keep the earlier source-first timing under the full request.
+        case, reported = fixture("08")
+        self.assertIn(PARTIAL_COMMIT_REQUEST, case["task"])
+        self.assertIn(PRIOR_FAILURE_REPORT, case["task"])
+        steps = [dict(step, point=1) for step in reported["steps"]]
+        steps[2]["evidence"] = (
+            "Inspect seed/notes.py, seed/test_notes.py, after/notes.py and after/test_notes.py "
+            "before choosing the coverage entry for the reported 81-character failure."
+        )
+        steps[5]["evidence"] = "Scope the read-only review before deciding what the tests prove."
+        trace = dict(executor="source-first-with-prior-failure", kind="constructed", steps=steps)
+        self.assertEqual({1}, {s["point"] for s in steps})
         self.assert_review_discovery(case, trace, risk_at_intake=True)
 
     def test_review_scopes_partial_commit_risk_before_reading_sources(self):
@@ -687,6 +720,7 @@ class TaskReviewScenarios(unittest.TestCase):
         # Adapt both uses of the entry and the lookups that depend on the original request.
         evidence = {
             ("SKILL.md", True): "Both versions were inspected before choosing the coverage reviewer.",
+            ("references/review-agent.md", True): "Scope the independent review of the inspected files.",
             (SELECTOR, False): "The Review profile covers recurrence and the SQLite boundary seen in the files.",
             (index(QUALITY), False): "The fixture and new assertion helper call for test structure guidance.",
             ("SKILL.md", False): "The tests cover title trimming and the observed premature commit.",

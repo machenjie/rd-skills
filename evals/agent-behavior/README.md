@@ -215,20 +215,31 @@ rerun tests. Preserve the following order for the independent panel.
   project files until point one, then release both versions in full.
 
 After locking the judgments, check the reported order against the files.
-In 07, the implementer previewed four entry descriptions, then read the
-data-middleware entry and Task prompt in full for the writer and its tests.
-Both original files preceded the role-filtered selector. Both Layer 3 bodies
-preceded the three indexes.
+In 07, the executor inspected both original files, listed package names and
+previewed four entry descriptions. The executor read the data-middleware
+entry, Task prompt and full selector, applying only the Task profile.
+Both Layer 3 bodies preceded the three indexes. The Primary evidence page
+preceded the recovery page.
 
-In 08, the reviewer listed package names and read `seed/notes.py`,
-`seed/test_notes.py`, `after/notes.py` and `after/test_notes.py` in order.
-The reviewer then previewed lines 1–4 of the quality-test-gate,
-ai-code-review-refactor and backend-change-builder entries in that order.
-All 14 full Skill reads occurred at point one. The quality entry and Review
-prompt came first. A size check exposed only the paths and byte counts of
-the selector and quality index. The reviewer read the full selector and
-applied only its Review profile. The regression and integration bodies
-preceded the quality, regression and integration indexes.
+This self-report covers a controlled replay of the supplied revisions.
+In a copy of the seed, the executor applied the revised test file first,
+then the revised writer, running `python3 -B -m unittest -v` after each
+change. These results check the two versions without establishing independent
+authorship of the fix.
+
+In 08, the reviewer previewed the descriptions of engineering-artifact-review,
+quality-test-gate, backend-change-builder and ai-code-review-refactor in order.
+The reviewer scoped the coverage assessment with the full quality entry and
+Review prompt at point zero. At point one the reviewer inspected
+`seed/notes.py`, `seed/test_notes.py`, `after/notes.py` and `after/test_notes.py`
+in order, then read the full selector and applied only its Review profile.
+The regression and integration bodies preceded the three owner indexes.
+
+The root covered ordinary acceptance mapping, so its generic checklist was
+unnecessary. The reported history failure called for integration evidence
+and the shared assertion helper made test structure relevant. The supplied
+fixture already fixed the database boundary, failure input and observable
+state. Neither owner needed a benchmark comparison.
 
 The final six reads covered integration risk, test structure, the regression
 checklist and evidence patterns, then the integration checklist and evidence
@@ -237,8 +248,8 @@ results. The source shows why restoring the early commit would fail the
 durable-state assertion. The totals alone cannot identify the individual
 failing assertions or establish run freshness.
 
-In both traces, the first entry application records the previews. Only full
-entry and role reads earn body credit.
+In both traces, the first entry application records how the executor chose
+the entry. Only full entry and role reads earn body credit.
 
 In each run directory, hash the bytes
 of `notes.py` followed by `test_notes.py` under `seed/` and then under `after/`.

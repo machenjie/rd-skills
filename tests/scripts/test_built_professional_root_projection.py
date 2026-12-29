@@ -883,6 +883,7 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
 
     def test_built_roots_are_compact_for_runtime_and_source_is_complete(self) -> None:
         items = BUILD._load_items("professional", list(self.rows.values()))
+        obsolete_directive = "skip `layer3/index.md` and `integrity-manifest.json`"
         with tempfile.TemporaryDirectory() as temporary:
             for item in items:
                 source_root = (item.path / "SKILL.md").read_text(encoding="utf-8")
@@ -911,6 +912,11 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
                     self.assertNotIn("Runtime:", jit)
                     self.assertIn("Layer 3 selector: `references/runtime/selector.json`", jit)
                     self.assertIn("Layer 3 selection: use the selector only when unresolved", jit)
+                    self.assertIn(
+                        "The rd-skills build verifies the Layer 3 index and integrity manifest.",
+                        jit,
+                    )
+                    self.assertNotIn(obsolete_directive, jit.lower())
                     self.assertIn(f"references/runtime/reference-records/{item.name}.json", jit)
                     self.assertIn("references/runtime/reference-records/<selected-layer3>.json", jit)
                     self.assertIn("Unresolved References: read these indexes directly", jit)
@@ -942,9 +948,11 @@ class BuiltProfessionalRootProjectionTests(unittest.TestCase):
                     for role in roles:
                         self.assertIn(f"](references/{role}.md)", jit)
                         prompt = root / "references" / f"{role}.md"
+                        prompt_bytes = prompt.read_bytes()
+                        self.assertNotIn(obsolete_directive, prompt_bytes.decode("utf-8").lower())
                         self.assertEqual(
                             (ROOT / "src/control-prompts" / prompt.name).read_bytes(),
-                            prompt.read_bytes(),
+                            prompt_bytes,
                         )
                         self.assertNotIn("{{objective}}", rendered)
                     for heading in BUILD.PROFESSIONAL_BUILT_KERNEL_HEADINGS:
