@@ -329,52 +329,1294 @@
       "readability": {
         "scope": "ai-readability-and-density",
         "panel_kind": "readability",
-        "decision_complete": false,
-        "storage_current": false,
-        "source_current": false,
-        "accepted_for_formal": false,
+        "decision_complete": true,
+        "storage_current": true,
+        "source_current": true,
+        "accepted_for_formal": true,
         "decision_method": "three-independent-experts-majority",
-        "panel_review_id": null,
-        "panel_size": 0,
-        "attestation_status": "panel-majority-stale",
-        "attestation_source": "config/professionalism-release-review.yaml#readability_review_attestation",
+        "panel_review_id": "readability-20261229-685ee265",
+        "panel_size": 3,
+        "attestation_status": "panel-majority-current",
+        "attestation_source": "evals/expert-panel/readability.json",
         "attestation_schema_version": 5,
         "attestation_config_fingerprint": "1c4dffbd8ba702ddea40f154a8019957f32ceab636a7ba3825580d3c36f20952",
         "source_fingerprints": {
-          "actionability_detector_contract": null,
-          "readability_detector_contract": null,
-          "readability_target_manifest": null
+          "actionability_detector_contract": "22966f0ba1ebcd8146ee238e0c2bc79c03a064efd56dcfff8c7eb89d82f9a105",
+          "readability_detector_contract": "f224da76c77a25ed73086603711647c0d728bbab7669870224a7031f3a6cca4f",
+          "readability_target_manifest": "db34496df87192284413a5c0093da4e27154e4123a956372a5bed0dce03a8955"
         },
         "current_source_fingerprints": {
           "actionability_detector_contract": "22966f0ba1ebcd8146ee238e0c2bc79c03a064efd56dcfff8c7eb89d82f9a105",
           "readability_detector_contract": "f224da76c77a25ed73086603711647c0d728bbab7669870224a7031f3a6cca4f",
           "readability_target_manifest": "db34496df87192284413a5c0093da4e27154e4123a956372a5bed0dce03a8955"
         },
-        "attested_by": null,
-        "attested_on": null,
-        "evidence": [],
+        "attested_by": "expert-panel:readability-20261229-685ee265",
+        "attested_on": "2026-12-29",
+        "evidence": [
+          {
+            "path": "evals/expert-panel/readability.json",
+            "sha256": "ad813128fdf51b84d4686d2fd66e76c6eafb5b7b878872e89a9a1acf4a0d8e92"
+          }
+        ],
         "limitations": [
           "The canonical fixed Readability attestation is the sole evidence authority; its validated review ID, target and finding counts, and dispositions are derived dynamically from that artifact and the current application rather than fixed in this selector-free configuration.",
           "Reviewer declarations are static. They do not prove identity, qualifications, or experience.",
           "Static panel evidence does not prove real-host Profile startup, wall-clock performance, provider behavior, production accuracy, or installed user experience.",
           "Canonical byte proxies do not prove actual token use, reviewer effort, or latency.",
-          "The canonical fixed attestation is checked directly against the current Readability target-authority manifest, detector contracts, and review contract; Git history carries replacement audit.",
-          "Fixed Expert Panel attestation storage is stale."
+          "The canonical fixed attestation is checked directly against the current Readability target-authority manifest, detector contracts, and review contract; Git history carries replacement audit."
         ],
-        "density_dispositions": [],
-        "readability_dispositions": [],
+        "density_dispositions": [
+          {
+            "path": "src/foundation/capabilities/indexing-query-optimization/SKILL.md",
+            "classification": "REVIEW_DENSITY",
+            "disposition": "accepted-current-density",
+            "rationale": "Majority decision: The query owner can weigh plan safety, write costs and pagination together. Separate stop conditions distinguish escalation from the evidence required for retirement and measured claims. The beneficiary query anchors a compact series of plan, workload and rollout checks. Distinct stop conditions limit what estimated plans can prove, while reference rows isolate deeper evidence needs. Named query, skew and lifecycle costs remain linked through the rollout comparison. Separate headings already distinguish unsafe execution, removal checks and claim limits."
+          }
+        ],
+        "readability_dispositions": [
+          {
+            "document_id": "src/control-prompts/analysis-agent.md#control-prompt",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The timing and change criteria jointly limit when Analysis reopens a conclusion. The listed changes define exactly when new evidence warrants reopening an analysis. The timing qualifier and list of material changes jointly determine when to reopen analysis."
+          },
+          {
+            "document_id": "src/control-prompts/main-control-agent.md#control-prompt",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Keeping knowledge selection beside Primary ownership prevents reading Layer 3 as a second assignment. The single Primary limit keeps a supporting Layer 3 selection from changing task ownership. One primary per task and knowledge-only modifiers constrain the same routing choice."
+          },
+          {
+            "document_id": "src/control-prompts/review-agent.md#control-prompt",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The raw template gives each input its own labeled line, preserving the distinction between authority and evidence. Five labeled fields expose the review assignment and evidence together while preserving separate lines. The five review inputs already occupy distinct lines with corresponding placeholders."
+          },
+          {
+            "document_id": "src/control-skills/engineering-control-plane/references/professional-skill-router.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Every positive group and the exclusion check constrain eligibility for the same role. Positive groups and exclusions jointly determine which role-specific Layer 3 additions qualify. Positive groups and exclusions must both qualify the same role-specific selection. The ban on inheriting Task lists gives concrete meaning to independent Review selection. Prohibiting Task list reuse makes the independence requirement concrete even for diffs containing tests. Prohibiting copied Task lists defines what independent review selection entails, including test diffs. Diagnosis gains broader lookup only for extra mechanisms while retaining the same read restriction. Discovering another mechanism changes selector coverage while the diagnosis remains read only. An extra mechanism changes which diagnosis selector applies while preserving read-only scope. The unresolved selection condition governs both navigation formats and their fallback. Only unresolved selections enter this choice among inline, matching shard and fallback sources. Inline lookup, matching shard and fallback are alternatives under the same unresolved-selection condition. The worker merge exclusion tests the precise boundary of Integration ownership. The worker output counterexample tests the same integration boundary as a shared runtime contract. The worker-output exclusion prevents misreading the shared contract test for integration ownership."
+          },
+          {
+            "document_id": "src/control-skills/engineering-control-plane/references/review-handoff-template.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Three alternative finding classes map directly to their respective evidence standards. The three finding types each map directly to the evidence needed to justify them. Matching each finding type to its proof keeps redundancy evidence distinct from breach evidence. The artifact exemption identifies exactly when validation freshness attaches to a diff. The reviewed object determines whether fresh post-edit validation is required. The object under review determines whether validation after the last edit applies."
+          },
+          {
+            "document_id": "src/domain-extensions/android-platform-extension/references/jetpack-compose-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: One limit on rolling Compose documentation covers repository settings through measured device behavior. The common source disclaimer prevents inferring Compose versions or device measurements from general documentation. One limit on rolling Compose sources covers local versions, architecture and measured performance."
+          },
+          {
+            "document_id": "src/domain-extensions/android-platform-extension/references/lifecycle-task-and-state-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The Android source disclaimer explicitly spans manifest configuration and device coverage under one evidentiary limit. SDK, launch mode and OEM details delimit what lifecycle pages can establish about a device. SDK levels, launch modes and OEM behavior share the same missing local evidence."
+          },
+          {
+            "document_id": "src/domain-extensions/ios-ipados-platform-extension/references/compatibility-signing-and-distribution-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Signing authority and observed rollout share the same exclusion from general platform documentation. A single evidence limit covers local signing authority through actual distribution and release approval. A common qualification prevents treating signing guidance as deployment or approval evidence."
+          },
+          {
+            "document_id": "src/domain-extensions/ios-ipados-platform-extension/references/entry-capabilities-and-entitlements-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A single source limit covers entitlement ownership through observed link and notification delivery. Listing provisioning, signed entitlements and delivery together exposes the gap between capability descriptions and deployment. Linking App ID, provisioning, signed rights and delivery exposes the whole unsupported inference."
+          },
+          {
+            "document_id": "src/domain-extensions/ios-ipados-platform-extension/references/lifecycle-scenes-and-background-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Lifecycle declarations and actual scheduling both lie outside what the rolling pages establish. Lifecycle adoption and observed scheduling both fall outside the reach of these rolling sources. The shared disclaimer covers registered tasks and actual scheduling without suggesting guaranteed runtime."
+          },
+          {
+            "document_id": "src/domain-extensions/ios-ipados-platform-extension/references/special-platform-boundaries.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The overview disclaimer bounds inference about targets, hardware and qualified review in one place. The overview caveat clearly identifies unsupported claims about targets, hardware and reviewer qualifications. Target declarations through support status all fall outside the platform overview's evidentiary scope."
+          },
+          {
+            "document_id": "src/domain-extensions/macos-platform-extension/references/architecture-and-update-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: One source qualifier excludes both local binary architecture and operational updater assurances. The same documentation limit applies across binary slices, updater behavior and rollout permission. The exclusions keep architecture support and updater safety under one source limitation."
+          },
+          {
+            "document_id": "src/domain-extensions/macos-platform-extension/references/file-sandbox-and-entitlement-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The shared exclusion prevents inferring consent or persistent bookmark access from sandbox documentation. Sandbox adoption, signed rights and user consent must remain visible as distinct unsupported inferences. Consent, sandbox configuration and effective entitlements belong together when bounding filesystem access claims."
+          },
+          {
+            "document_id": "src/domain-extensions/macos-platform-extension/references/keychain-xpc-and-helper-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Grouping peer requirements with installer authority bounds reliance on helper documentation. One disclaimer bounds claims about the actual helper protocol, installer privileges and recovery. Each helper attribute from protocol to recovery falls under the same documentation caveat."
+          },
+          {
+            "document_id": "src/domain-extensions/macos-platform-extension/references/signing-notarization-and-distribution-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Certificate authority, Gatekeeper assessment and release approval fall under the same explicit evidence exclusion. Keeping notarization authority and Gatekeeper outcomes together prevents equating distribution guidance with actual acceptance. Keeping certificate authority, effective signatures and Gatekeeper results adjacent distinguishes related distribution claims."
+          },
+          {
+            "document_id": "src/domain-extensions/windows-platform-extension/references/os-integration-and-registration-contracts.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The registration disclaimer consistently covers installer scope, COM properties and current machine state. Installer scope and COM registrations illustrate concrete host facts that general Windows pages cannot establish. Installer scope and COM registration share the same host-specific proof gap."
+          },
+          {
+            "document_id": "src/foundation/capabilities/accessibility-inclusive-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Semicolon groups tie interaction alternatives, recovery and test limits to one accessibility deliverable. Semicolon groups distinguish accessibility behaviors, proof methods and uncovered scope within one decision record. Semicolon groups keep interaction behavior and unverified scope in one accessibility deliverable."
+          },
+          {
+            "document_id": "src/foundation/capabilities/algorithm-data-structure-selection/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Profiling reports and historical benchmarks remain provisional under the same confirmation condition. Existing benchmarks and profiles remain provisional until the same current source and validation check passes. Provisional status for old benchmarks and profiles lasts until both confirmation conditions hold. Caller, key and test changes trigger a uniform freshness consequence for algorithm evidence. Cursor semantics and benchmark changes both invalidate algorithm evidence under this explicit freshness rule. A single staleness rule covers edits from caller inputs through benchmark validators. Algorithm evidence needs are alternatives for one reference loading decision. The list identifies closure dependencies that justify consulting the algorithm evidence map. Closure dependence governs whether the algorithm evidence map is useful across all listed cases. Identifying evidence ownership depends on the scale claim drawing from any listed production source. Each listed source of scale claims triggers the same duty to identify its owner. Owner identification applies to every listed basis for a production scale claim. The paired inspected and skipped statuses apply to every named traversal and runtime boundary. The coverage record includes inspected and skipped paths so missing runtime or workload checks remain visible. Both inspected and skipped status apply consistently across the listed execution and test boundaries."
+          },
+          {
+            "document_id": "src/foundation/capabilities/architecture-enforcement-tooling/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Import changes and enforcement configuration changes invalidate the same architectural evidence. Lockfiles, suppressions and affected-test rules clearly extend the architecture freshness check beyond source edits. Imports, CI jobs and suppressions are alternate triggers for invalidating enforcement evidence."
+          },
+          {
+            "document_id": "src/foundation/capabilities/architecture-style-selection/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Selected style, transition evidence and ownership form the required contents of one decision. The output groups design forces, operating responsibility and migration evidence into one style decision. Grouped fields connect style tradeoffs to transition evidence and continuing ownership. The mixed state or irreversible cost threshold must govern every transition obligation. Mixed state or irreversible cost limits when boundary changes warrant transition planning. Mixed state or irreversible cost qualifies the entire transition decision set."
+          },
+          {
+            "document_id": "src/foundation/capabilities/architecture-style-selection/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Keeping freshness and residual risk with the source bounds each individual style claim. Each style claim carries provenance, freshness and explicit proof limits as one auditable unit. Claim validity depends on recording the source alongside its limits and remaining risk."
+          },
+          {
+            "document_id": "src/foundation/capabilities/async-job-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Queued through repair states share one job model qualified by semantic differences. The job state vocabulary places stale leases and lost responses within one lifecycle model. Adjacent job states clarify when lost responses and stale leases require distinct semantics. The changed job limits which crash and overload scenarios belong in the exercise. The lead instruction confines crash and overload cases to the changed job. The bold instruction identifies one failure exercise whose cases include saturation and recovery."
+          },
+          {
+            "document_id": "src/foundation/capabilities/async-job-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A single async closure condition controls consulting the evidence map. The opening trigger identifies when completion of an async job review requires additional evidence guidance. Whether closure needs async job evidence determines loading, with tutorial use excluded nearby."
+          },
+          {
+            "document_id": "src/foundation/capabilities/authentication-authorization/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Independent verification qualifies every excluded identity and permission surface consistently. Independent verification qualifies every excluded identity surface under the same scoped proof limit. Independent verification qualifies every claimed extension beyond the inspected identity mappings."
+          },
+          {
+            "document_id": "src/foundation/capabilities/authentication-authorization/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Prior identity diagrams and generated clients retain provisional status until the same mapping conditions match. A single matching condition prevents promoting historical identity diagrams and provider notes prematurely. The matching test governs when historical identity materials can support current conclusions."
+          },
+          {
+            "document_id": "src/foundation/capabilities/backup-recovery/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Each listed drill or evidence flaw suffices to invalidate recovery proof. Empty schemas, incomplete restores and ineffective attack scenarios each identify unusable recovery evidence. Contrasting failed restore drills and stale claims together clarifies what counts as invalid evidence."
+          },
+          {
+            "document_id": "src/foundation/capabilities/business-rule-extraction/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Facts, outcomes, exceptions and precedence jointly specify one business rule boundary. The named fields place outcomes and precedence alongside the facts activating one business rule. Each item fills a distinct field of one normalized business decision."
+          },
+          {
+            "document_id": "src/foundation/capabilities/business-rule-extraction/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Confirmation of the current rule controls promotion of all named discovery materials. The rule defines when historical tickets and support notes become credible evidence. Confirmation by current authority controls the evidentiary status of all listed rule sources."
+          },
+          {
+            "document_id": "src/foundation/capabilities/cache-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Material changes to cache behavior or its validators uniformly reopen freshness. Material changes to TTL or permission filters plainly trigger the same cache evidence reassessment. Material change uniformly governs cache proof expiry across keys, permissions and installation outputs."
+          },
+          {
+            "document_id": "src/foundation/capabilities/ci-cd/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Pipeline validation and generated evidence are alternative grounds for consulting one CI reference. One loading decision ties pipeline evidence needs to reports, build output and tool permissions. Pipeline reports and tool permissions are alternative reasons to consult the CI evidence map."
+          },
+          {
+            "document_id": "src/foundation/capabilities/cleanup-deletion-governance/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The prior state and replay checks all attach to the same deletion prerequisite. All listed sources of surviving state constrain when compatibility readers can safely disappear. The same pre-deletion requirement protects replay and older versions across readers, writers and bridges. One producer and consumer scan covers indirect references alongside visible dependencies. The scan explicitly covers indirect consumers such as reflection and persisted identifiers alongside ordinary references. The deletion scan stays explicit about indirect consumers such as reflection and persisted identifiers."
+          },
+          {
+            "document_id": "src/foundation/capabilities/cleanup-deletion-governance/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Delete now requires the full conjunction, with applicability qualifying runtime evidence specifically. Immediate deletion requires the whole conjunction of caller evidence, validation coverage and feasible recovery. All deletion prerequisites must hold together, including feasible rollback and fresh or inapplicable consumer proof. The list identifies removal decisions covered by a single calibration reference. The reference trigger limits benchmark consultation to consequential cleanup choices such as rollback and contraction. A need for calibrated removal examples governs the benchmark reference's entire scope. Each uncertainty or compatibility requirement independently supports the same retention disposition. Inconclusive telemetry and active compatibility windows are independent triggers for the same retention decision. Each unresolved condition independently supports the same explicit retention choice."
+          },
+          {
+            "document_id": "src/foundation/capabilities/cleanup-deletion-governance/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A single checklist applies across public removal, hidden references and contraction risks. The checklist scope explicitly includes indirect references and rollback-sensitive removals often missed during cleanup. The checklist's scope includes reflection and stale validation alongside familiar deletion cases."
+          },
+          {
+            "document_id": "src/foundation/capabilities/cleanup-deletion-governance/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The deletion validation map and command outputs both justify loading evidence guidance. A deletion-to-validation map or other closure evidence determines when this cleanup reference applies. A need for traceable deletion evidence determines whether to load this map."
+          },
+          {
+            "document_id": "src/foundation/capabilities/cli-daemon-interface-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Supervisor and caller obligations constrain the entire termination or reload contract. Child ownership and in-flight work give observable exit behavior its meaning during supervised termination. Termination and reload semantics form a single process contract constrained by caller expectations."
+          },
+          {
+            "document_id": "src/foundation/capabilities/cli-daemon-interface-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Generated help and command history remain leads pending current source and tests. Prior command output and generated help share one provisional status until current tests confirm them. Even observable command output remains provisional pending confirmation by current code and tests. One invalidation rule spans user facing command contracts and service lifecycle changes. The freshness list captures changes to service units and signal handling alongside visible CLI changes. A shared expiry trigger applies across user-facing schema and daemon signal changes. Each interface confidence claim must point to support or disclose its untested scope. Each interface claim receives a supporting artifact or an explicit risk for work left unrun. Each interface claim needs one supporting link or an explicit untested risk. Generated help and automated consumers fall within one interface evidence lookup condition. Generated help and automation consumers are recognizable reasons to consult the interface evidence map. Generated help and automation consumers clarify when interface evidence justifies loading."
+          },
+          {
+            "document_id": "src/foundation/capabilities/client-application-testing/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Transitions, environments, cleanup and limits specify one client testing record. The client test record groups interruption cases, environment coverage and proof limits under clear labels. The grouped client-test fields keep interruption scenarios attached to oracles and coverage gaps."
+          },
+          {
+            "document_id": "src/foundation/capabilities/client-lifecycle-state-restoration/references/restoration-boundaries.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The UWP termination example needs its desktop qualification to prevent transferring assumptions. Juxtaposing UWP termination with desktop behavior prevents applying one lifecycle model to both. Direct comparison prevents applying UWP termination semantics to desktop Windows processes."
+          },
+          {
+            "document_id": "src/foundation/capabilities/code-clarity-maintainability/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Discoverability and clear ownership must survive either direction of code reorganization. Ownership and discoverability must survive the same structural change for future edits to remain local. Entry discoverability and decision ownership must survive the same structural refactoring."
+          },
+          {
+            "document_id": "src/foundation/capabilities/code-element-professionalism/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A single local decision records obligations, evidence limits and outstanding specialist needs together. The record keeps value and exit obligations traceable to the selected local change and supporting evidence. One local decision record connects affected elements, exit obligations and specialist handoffs."
+          },
+          {
+            "document_id": "src/foundation/capabilities/code-review/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Traceability gaps and renewed review evidence select the same code review reference. Finding traceability and re-review needs identify when a code review requires additional evidence guidance. Distinct evidence concerns such as non-findings and re-review share one loading instruction."
+          },
+          {
+            "document_id": "src/foundation/capabilities/concurrency-control/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The starvation trigger scopes both accepted degradation and authority to the same measured conditions. The response to starvation remains grounded in representative queue and wait measurements across all stated outcomes. Starvation or priority inversion triggers a single mitigation decision grounded in representative waits."
+          },
+          {
+            "document_id": "src/foundation/capabilities/consumer-impact-analysis/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Telemetry, artifact and validation freshness are distinct triggers for one evidence lookup. Telemetry and artifact freshness directly qualify when the consumer impact evidence reference matters. The closure condition distinguishes consumer evidence needs from general impact analysis."
+          },
+          {
+            "document_id": "src/foundation/capabilities/containerization/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: PID 1 behavior and observed health transitions belong to one platform process contract. PID ownership, signals and exit codes describe the same container lifecycle observed by platform health checks. Signals, child handling, exit status and health observations describe one platform-visible process lifecycle."
+          },
+          {
+            "document_id": "src/foundation/capabilities/controller-api-implementation/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The common integration proof limit applies to the full set of transport test cases. The transport cases define a bounded test surface with an explicit ceiling on integration claims. The listed boundary tests share a precise limit on integration claims. The restriction on internal representations qualifies every facet of the response mapping. Response mapping must preserve the public transport contract while excluding internal representations. Preserving response semantics must also keep persistence representations out of external payloads. Every listed failure family shares the same external meaning and redaction constraint. Redaction applies uniformly to translating every listed failure into its external meaning. Error translation and redaction jointly constrain what callers may learn from failures."
+          },
+          {
+            "document_id": "src/foundation/capabilities/controller-api-implementation/references/boundary-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Retained controller accountability qualifies exactly what middleware ownership can transfer. Delegating header or identity extraction leaves the controller accountable for documenting that same boundary. Delegating entry behavior leaves controller accountability intact and keeping both clauses together prevents accidental transfer."
+          },
+          {
+            "document_id": "src/foundation/capabilities/controller-api-implementation/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The affected cases delimit a single selection of controller regression evidence. The evidence selection spans successful responses and rejected cases where the service must remain untouched. Selected transport cases include service non-invocation as a concrete negative expectation."
+          },
+          {
+            "document_id": "src/foundation/capabilities/controller-api-implementation/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The final edit requirement must apply across the entire inspected request path. The final edit fixes one freshness point for accepting the entire controller inspection. Current inspection requires the entire handler-to-route scope after the final edit. The confidence mapping offers traceable evidence or explicit remaining risk for each claim. A single mapping relates confidence claims to named artifacts or disclosed residual risks. Every final confidence claim takes a supporting artifact or a declared remaining risk. Each route, contract or report edit has the same controller freshness consequence. Route registration, DTO changes and validation artifacts identify concrete ways existing controller evidence expires. Controller changes from DTO mappings to generated reports share one invalidation consequence."
+          },
+          {
+            "document_id": "src/foundation/capabilities/csharp-dotnet-professional-usage/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Grouped .NET concerns describe a single decision including teardown behavior and residual uncertainty. The segmented C# record links runtime and resource behavior to caller scope and verification limits. Grouping async, resource and interop behavior preserves one scoped .NET decision record."
+          },
+          {
+            "document_id": "src/foundation/capabilities/data-format-contract-usage/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: One compatibility exercise uses representative consumer fixtures across old and current model combinations. Mixed versions, persisted data and rollback belong in one compatibility matrix backed by consumer fixtures. A common fixture requirement connects mixed-version tests to old data and rollback cases. Any listed ownership, sampling or runtime ambiguity triggers escalation of the format decision. Each listed uncertainty warrants escalation before relying on the data format contract. Each format uncertainty invokes the same escalation, including inconsistent behavior across runtimes."
+          },
+          {
+            "document_id": "src/foundation/capabilities/data-format-contract-usage/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Material unresolved judgment limits specialist referral for all listed parser boundary changes. The unresolved material judgment condition governs referral for every listed parser boundary. A material unresolved judgment after a parser boundary change controls specialist referral."
+          },
+          {
+            "document_id": "src/foundation/capabilities/data-model-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The data model reference has one entry condition covering compatibility and evidence uncertainty. Compatibility claims and production proof limits specify when data model closure needs the evidence map. Model closure's dependence on compatibility or execution proof triggers this evidence reference. Historical model decisions and dashboards share a provisional status until source confirmation. Old model decisions, dashboards and reports remain discovery material until current source confirms them. Earlier model artifacts and dashboards remain provisional until current source confirms them."
+          },
+          {
+            "document_id": "src/foundation/capabilities/data-side-effect-flow-tracing/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The starting trace binds identity and authoritative value to expected durable and visible effects. A trace starts with a single record tying subject identity to the intended durable effect. Source identity through external outcome forms one baseline for tracing the intended effect. Cleanup and compensating paths complete the same check against hidden durable effects. Rollback and compensation belong alongside failed paths to rule out hidden surviving state. Hidden durable state is the shared failure condition across denial, compensation and deletion paths. One mutation trace explicitly reaches indirect writes through callbacks, telemetry and cleanup. This mutation scan names indirect paths such as lifecycle callbacks and metrics that direct write searches miss. The mutation trace explicitly includes indirect effects through hooks, metrics and cleanup."
+          },
+          {
+            "document_id": "src/foundation/capabilities/data-side-effect-flow-tracing/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The tested framework exception qualifies the shared prohibition on hidden mutation across nominally pure components. The explicit tested framework exception qualifies the same purity check across all listed objects. The tested framework exception must qualify every component subject to the purity check."
+          },
+          {
+            "document_id": "src/foundation/capabilities/data-side-effect-flow-tracing/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Sensitive telemetry and permission uncertainty both justify the side effect evidence reference. Sensitive telemetry and validation freshness signal when a side-effect trace needs evidence guidance. The evidence map applies when side-effect closure hinges on telemetry or validation limits. Sequencing, compensation and output changes equally invalidate the recorded flow analysis. Transaction scope, retry and compensation edits all invalidate the previously observed effect sequence. One expiry instruction captures changes to effect ordering as well as compensation and tests."
+          },
+          {
+            "document_id": "src/foundation/capabilities/dependency-vulnerability-scanning/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The recording instruction identifies one scan result with provenance, limits and recovery ownership. The scan handoff connects a concrete report and result to proof limits and remediation ownership. The scan record links command outcome to proof limits and the next responsible owner."
+          },
+          {
+            "document_id": "src/foundation/capabilities/dependency-wiring-lifecycle/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The changed graph criterion limits inventory to altered entries across resource and provider types. Naming changed graph entries includes transient resources and test overrides under one inventory rule. Graph changes scope the inventory to affected entries, including timers and test overrides."
+          },
+          {
+            "document_id": "src/foundation/capabilities/dependency-wiring-lifecycle/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A dependency lifecycle proof gap selects the same guidance as stale wiring evidence. The need to substantiate resource lifetimes gives wiring reviewers a concrete loading cue. Lifecycle proof and permission constraints clarify the condition for consulting wiring evidence. Composition and shutdown changes both revoke confidence in prior dependency wiring checks. Composition and shutdown changes both invalidate prior observations of the dependency lifecycle. Composition, generated client and shutdown edits uniformly invalidate prior wiring proof."
+          },
+          {
+            "document_id": "src/foundation/capabilities/design-system-rules/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The supported viewport and content evidence applies jointly to every responsive behavior. Reflow, zoom and localization must fit the same supported content and viewport constraints. Reflow, zoom and translation expansion interact under the same content and container constraints."
+          },
+          {
+            "document_id": "src/foundation/capabilities/design-system-rules/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Screenshots and Storybook examples require current source confirmation before supporting a design decision. Old screenshots and Storybook links share a clear provisional status until checked against current source. Screenshots and previous design reviews share a requirement for confirmation against current source."
+          },
+          {
+            "document_id": "src/foundation/capabilities/domain-event-modeling/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Consumer inference from gaps depends on the same identity and ordering semantics as duplication. Identity, partition order and missing deliveries jointly determine what consumers can infer. Event identity and partition order jointly determine what consumers infer from duplicates and gaps. Partial success behavior is essential to defining the publication boundary of the authoritative transition. The separation of commit and publication defines which transition can substantiate an emitted event. Publication without commit and its converse delimit the same authoritative event transition. The task relevance qualifier limits a single transition through delivery failure exercise. Crash windows, replay and reordering specify related cases for one end-to-end event check. Publication crashes through consumer replay form a bounded set of transition delivery cases. Producer authority and past occurrence distinguish a domain fact from adjacent message categories. Occurrence time and producer authority help distinguish an established fact from a request or notification. Emphasizing producer authority and past occurrence alongside near misses defines a completed fact. The producer blocking cutoff defines the extent of the consumer responsibilities being named. The point where producer progress resumes bounds consumer retry and recovery responsibility. A consumer's recovery duties and their effect on producer progress define the same responsibility boundary."
+          },
+          {
+            "document_id": "src/foundation/capabilities/domain-logic-implementation/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Time, units and rounding define the semantics of the affected calculations and transitions. The task qualifier keeps precision and effective-time details scoped to the changed domain calculation. Units, precision, rounding and effective time must qualify the same changed calculation. Listing permissible results alongside excluded effects defines the rule authority boundary. Returning a domain outcome while excluding transport and storage effects defines the rule's authority. Allowed decision outputs and prohibited external work together define rule authority."
+          },
+          {
+            "document_id": "src/foundation/capabilities/domain-object-identification/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Distinct entity and value properties are grouped as fields of one object classification record. Labeled groups separate entity identity from value semantics and keep proof tied to the classification. The grouped output fields distinguish entity identity from value equality within one classification record."
+          },
+          {
+            "document_id": "src/foundation/capabilities/domain-object-identification/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Object classification and authority questions are explicit reasons to consult the same pattern reference. Classification, aggregate boundaries and writer authority are explicit triggers for deeper object identification support. Selection and writer-authority questions specify the benchmark's useful scope alongside validation mapping."
+          },
+          {
+            "document_id": "src/foundation/capabilities/domain-object-identification/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Naming history and generated schemas require both current source and fresh validation. Prior names and generated schemas cannot establish object identity until current evidence verifies them. Prior naming decisions and generated schemas both require confirmation before identifying the object."
+          },
+          {
+            "document_id": "src/foundation/capabilities/dto-schema-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The input distinctions and possible meanings must remain paired for each optional field. The four input forms must appear beside their possible field effects to expose ambiguous updates. Pairing field representations with possible intentions prevents confusing omission with clearing."
+          },
+          {
+            "document_id": "src/foundation/capabilities/dto-schema-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Wrong DTO identity and contradicted evidence lead to the same invalid label. Mismatched DTOs, stale outputs and impossible fixtures exemplify a single invalid evidence label. Wrong DTOs, impossible fixtures and contradicted claims exemplify a single invalidity category."
+          },
+          {
+            "document_id": "src/foundation/capabilities/e2e-testing/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Assembled failure exposure and a named policy are alternative grounds for selecting E2E proof. A material dependency on the assembled system or a named policy justifies journey selection. Assembled failure exposure and designated policy are alternative grounds for selecting an E2E journey."
+          },
+          {
+            "document_id": "src/foundation/capabilities/error-code-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Ordering and truncation together determine how clients interpret aggregate errors without parsing messages. Ordering, truncation and field paths define one deterministic representation clients can consume. Path, truncation and duplicate rules specify one deterministic error representation for clients. Newly introduced codes and altered retry semantics carry the same compatibility obligation. The list identifies subtle compatibility changes such as altering retry meaning under an existing code. Removal and newly introduced codes both require the stated mixed-version treatment. The caller condition and handling expectation anchor the stable meaning of each error code. The caller's condition and expected response together give each error code a stable meaning. A stable code binds caller condition to handling and excludes implementation-dependent meanings."
+          },
+          {
+            "document_id": "src/foundation/capabilities/error-code-design/SKILL.md#description",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The unchanged contract exclusion narrows when either named role should select error design. The unchanged-contract exclusion limits the same role-specific error design trigger. The skip condition precisely limits when an error contract warrants the named roles."
+          },
+          {
+            "document_id": "src/foundation/capabilities/error-code-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Each example illustrates a distinct route to invalid error contract evidence. Localized text and raw provider bodies illustrate unreliable evidence for a public error contract. Each example shows why the asserted public error behavior lacks valid support."
+          },
+          {
+            "document_id": "src/foundation/capabilities/event-driven-architecture/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Producer and occurrence details distinguish event meaning from its technical envelope. Producer, subject and occurrence time distinguish event semantics from the transport envelope. Producer identity and occurrence time distinguish event meaning from its transport representation. Unknown ownership, partition mismatches and unsafe replay independently warrant the same escalation. Each condition identifies when event delivery uncertainty or consequential replay requires escalation. Unknown topology, overclaimed ordering and invalid replay all trigger the same escalation. Duplicate identity and partition order determine what late delivery and gaps mean. Duplicate identity and late arrivals depend on the same partition and concurrency guarantees. Deduplication identity and partition order interact directly when deliveries arrive late or repeat. The same freshness requirement governs the topology trace through delayed paths and external owners. The current topology trace follows one delivery path including partitions and delayed branches. A single topology trace covers live and delayed paths under common freshness requirements."
+          },
+          {
+            "document_id": "src/foundation/capabilities/event-driven-architecture/references/topology-evidence-freshness.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Any listed edit severs the earlier graph's authority to support a final safety claim. A graph predating any binding or relay change loses authority over the final topology. A pre-change graph loses its proving power across every listed architecture change. The final relevant edit determines the affected reruns required before a readiness claim. The final affected edit determines which checks must run before asserting event readiness. Readiness requires rerunning checks affected by the final change wherever it occurs in delivery. Historical topology inputs and generated contracts share one reference loading rule. The reference trigger names concrete topology inputs whose freshness matters before relying on them. Reliance on earlier topology inputs determines whether to consult this freshness reference."
+          },
+          {
+            "document_id": "src/foundation/capabilities/extensibility-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Evidence limits or compatibility uncertainty justify the same extensibility reference lookup. Extensibility compatibility and execution evidence provide clear conditions for consulting the reference. Extension compatibility and tool constraints specify when the closure evidence map applies. Roadmaps and execution traces remain provisional until checked against current extension source. Roadmap notes and previous execution traces retain provisional status until matched to current source. Earlier roadmap claims and execution traces share the same current-source confirmation rule."
+          },
+          {
+            "document_id": "src/foundation/capabilities/file-storage-processing/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: One sourcing rule identifies which evidence can set applicable storage budgets. The budget decision ties applicable limits to current risk and measurements while excluding universal defaults. The listed evidence sources and excluded universal presets jointly identify how to select budgets."
+          },
+          {
+            "document_id": "src/foundation/capabilities/file-storage-processing/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The list bounds the claims a file processing design handoff can support. The design handoff explicitly bounds distinct unsupported claims about cloud policy, retention and load. All four overclaims concern what a storage design handoff can establish."
+          },
+          {
+            "document_id": "src/foundation/capabilities/file-storage-processing/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The file evidence expiry rule spans ingestion, storage policy and delivery changes. The freshness rule includes storage paths from upload policy through background cleanup and CDN delivery. One staleness rule covers upload flow, access policy and cleanup artifacts. Prior scanner and bucket results require current source, policy and validation together. Prior scanner and bucket reports require the same source, policy and validation confirmation. Scanner and bucket reports need matching current policy, source and validation before reliance."
+          },
+          {
+            "document_id": "src/foundation/capabilities/filesystem-process-safety/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The named safety record joins filesystem outcomes and child process handling under one result. One safety record collects file durability and process completion evidence needed to reconcile the result. This normal safety record collects file replacement and process completion obligations before conditional protection."
+          },
+          {
+            "document_id": "src/foundation/capabilities/form-validation-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Field authority gaps and unsafe submission outcomes invoke a single escalation rule. The listed uncertainties define when submitting a form carries unacceptable unresolved risk. The same escalation applies to duplicate effects, unsafe validation ordering and missing handling policy. The full request identity prevents stale results from displacing errors on newer input. Field identity, tenant and generation must match together before a validation response affects newer errors. All four bindings jointly prevent older checks from clearing newer field errors. Keeping authoritative decisions beside immediate feedback limits what a client check may decide. Immediate feedback remains useful only while permission and uniqueness decisions retain their authoritative owners. Authority limits must stay attached to the permission for immediate client feedback. Optionality, normalization and target object together define the canonical field meaning. The canonical field specification places locale and null semantics beside the affected business object. Each field's canonical interpretation links locale and sensitivity to the affected business object. Task relevance governs the complete range of representative form interaction cases. The form interaction matrix includes input preservation after rejection as well as races and duplicate submissions. One representative interaction exercise spans input boundaries, asynchronous races and recovery behavior."
+          },
+          {
+            "document_id": "src/foundation/capabilities/form-validation-design/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Each accessibility requirement belongs to the same error presentation checklist with explicit submit and async qualifiers. Field association, focus and announcements describe one accessible error experience through submission and recovery. A common accessible error presentation requires association, focus, announcement and retained context. Contract distinctions govern the mapping from each failure class to safe recovery. The contract determines which submission failures require distinct recovery behavior. Contract distinctions control the choice of safe recovery for every listed form failure."
+          },
+          {
+            "document_id": "src/foundation/capabilities/form-validation-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Field rules through request integrity changes each reopen form evidence freshness. A change to an idempotency key or error schema plainly invalidates prior submission evidence. Form rule, submission and generated artifact changes share a single evidence expiry condition. Backend authority and duplicate submission questions share one form evidence lookup condition. Backend authority and duplicate-submit proof distinguish concrete reasons to consult form evidence guidance. Dependence on server authority or duplicate-submit proof determines this form reference's relevance."
+          },
+          {
+            "document_id": "src/foundation/capabilities/frontend-api-integration/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Ordering, duplicate handling and completion define reconciliation for a changing dataset. Cursor stability and reconciliation with concurrent writes jointly explain duplicates and omissions during pagination. Cursor stability, ordering and reconciliation interact when concurrent updates change the dataset. One declared contract governs pagination and partial outcomes alongside ordinary field mapping. The declared API bounds all response mappings including empty and partial outcomes missed by a success sample. All consumed response variations require declared semantics beyond a single successful sample. Identity, supersession and ordering cooperate to prevent stale work replacing current intent. Combining account identity and response ordering prevents a stale request from replacing current intent. Identity and request ordering must remain linked to prevent stale responses replacing current intent. The negative path exercise is bounded by relevance to the affected API integration. One negative integration test scope spans stale responses, cache divergence and pagination drift. The shared relevance condition bounds the requested negative API integration cases."
+          },
+          {
+            "document_id": "src/foundation/capabilities/frontend-api-integration/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Both endpoint and client state changes trigger the same integration evidence reset. The same freshness rule catches API changes in generated clients and local optimistic updates. Cached and optimistic client changes invalidate evidence on the same terms as endpoint edits."
+          },
+          {
+            "document_id": "src/foundation/capabilities/frontend-testing/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Observable outcomes and excluded implementation details establish one rule for selecting assertions. The examples clarify how to choose observable interaction outcomes as reliable frontend test oracles. Contrasting observable effects with internal details defines a valid frontend test oracle."
+          },
+          {
+            "document_id": "src/foundation/capabilities/frontend-testing/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The evidence menu provides one traceability requirement for each final frontend testing claim. The claim mapping admits several frontend artifacts and explicitly exposes missing execution evidence. Each frontend test claim takes evidence or a recorded risk for unexecuted work. Stories and older snapshots remain discovery material until the current frontend source confirms them. Snapshots, prior stories and reports remain leads until the current frontend confirms their relevance. Stories, old snapshots and coverage reports require current component confirmation before reuse."
+          },
+          {
+            "document_id": "src/foundation/capabilities/git-professional-usage/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The version control record preserves ownership and recovery context alongside any history change. Repository state and ownership frame a single version-control decision including conflict handling and recovery. A single version-control decision links history edits and ownership to recovery evidence."
+          },
+          {
+            "document_id": "src/foundation/capabilities/git-professional-usage/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Old diffs and branch summaries cannot establish current state without worktree or ref confirmation. Old diffs and CI logs require confirmation against the current worktree and references. Current worktree and reference evidence determines whether historical branch and CI observations apply."
+          },
+          {
+            "document_id": "src/foundation/capabilities/go-professional-usage/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The listed Go failure modes illustrate one concurrency ownership concern under Anti-Patterns. The concrete failure modes expose unowned channel operations and errors across a goroutine lifetime."
+          },
+          {
+            "document_id": "src/foundation/capabilities/i18n-timezone-money-safety/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Ambiguous time authority or unsafe monetary fallback reaches the same escalation outcome. A loss of authority over locale, time or monetary meaning triggers one escalation. Authority gaps and meaning-changing fallback share one clear localization escalation rule. Calculation rounding and display rounding need the same currency and reconciliation context. Currency and precision remain meaningful only alongside the distinct calculation and display rounding stages. Currency, calculation scale and display rounding must remain tied to reconciliation authority. Presentation, normalization and equality must be compared together to protect identity. The canonical value links localized input, display and comparison without silently changing identity. Input, storage and presentation distinctions preserve the invariant that display changes cannot redefine identity."
+          },
+          {
+            "document_id": "src/foundation/capabilities/idempotency-retry-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Historical retry evidence remains provisional until final configuration and failure evidence align. Current configuration and failure evidence must match the final retry change before historical claims count. Matching final configuration and failure evidence determines whether old retry claims deserve reliance."
+          },
+          {
+            "document_id": "src/foundation/capabilities/implementation-structure-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Missing authority and proof qualify the entire placement stop condition. Lack of authority and proof governs a single stop rule across observable placement changes. A placement change affecting protected behavior triggers one stop condition tied to authority and proof."
+          },
+          {
+            "document_id": "src/foundation/capabilities/implementation-structure-design/references/reuse-and-placement.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Justification, divergence monitoring and removal conditions define one deliberate duplication record. Intention, drift detection and removal criteria document the lifecycle of one deliberate duplicate. Intent, divergence detection and removal criteria together justify maintaining a separate copy."
+          },
+          {
+            "document_id": "src/foundation/capabilities/indexing-query-optimization/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Beneficiary, cost and rollout evidence stay attached to the same query optimization decision. The beneficiary query binds plan evidence, write cost and rollout observations to one optimization decision. The optimization output gives one beneficiary query both performance evidence and lifecycle costs."
+          },
+          {
+            "document_id": "src/foundation/capabilities/indexing-query-optimization/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Plan unavailability selects the alternative method for repeating a comparable measurement. Both the engine rerun and telemetry fallback preserve comparability with the original measurement. Availability of plan execution determines which comparable measurement to repeat after indexing. New read path evidence joins stable predicates, justified indexing and caller compatible pagination. The new read path pattern ties a justified plan to stable predicates and compatible pagination. A new read path's justification depends on stable predicates and pagination compatible with callers."
+          },
+          {
+            "document_id": "src/foundation/capabilities/indexing-query-optimization/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A single coverage record distinguishes inspected and skipped surfaces across query consumers. Explicitly naming dashboards and manual analytics makes omissions visible in the query coverage inventory. Inspected and skipped status apply equally to direct SQL and less visible analytics consumers. The query evidence map applies when prior results or execution limits affect closure. The trigger makes proof limits and freshness reasons to consult query optimization evidence guidance. The query evidence reference has one trigger spanning prior observations and production claims."
+          },
+          {
+            "document_id": "src/foundation/capabilities/input-validation/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The ordering connects boundary shape checks to the authoritative location for stateful decisions. The ordered distinction prevents a structural boundary check from substituting for authoritative state validation. The explicit sequence keeps boundary shape checks ahead of decisions requiring authoritative state. Caller input and authoritative state must be classified together to expose improper overrides. Caller data and authenticated or derived values need juxtaposition to distinguish whose input takes precedence. Contrasting caller data with trusted context and server state clarifies override authority. The shared before use condition covers all provider checks including signatures where applicable. All applicable provider checks share the same deadline before trusting or storing a response. A single pre-use condition governs schema, freshness and identity checks on provider responses."
+          },
+          {
+            "document_id": "src/foundation/capabilities/integration-testing/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The same failure must account for both visible responses and forbidden partial effects. The observed integration outcome includes forbidden partial effects alongside caller responses and durable state. Complete outcome assertions tie visible response to durable and forbidden partial effects."
+          },
+          {
+            "document_id": "src/foundation/capabilities/integration-testing/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Substitute calibration and proof of real boundaries are alternative triggers for integration evidence guidance. Real boundary evidence and substitute calibration identify when the integration evidence map is needed. Dependence on boundary fidelity or validation mapping defines when this test reference applies. Each integration example falls under the same weak evidence classification. Smoke tests, old CI results and uncalibrated fakes clearly exemplify weak integration proof. Smoke-only success and uncalibrated fakes are concrete alternatives in one weak-evidence category. Strong evidence requires inspection, calibrated execution, freshness and stated limits in combination. The strong label requires both a calibrated test boundary and a fresh recorded result with limits. Fresh execution status and substitute calibration are cumulative requirements for strong integration evidence."
+          },
+          {
+            "document_id": "src/foundation/capabilities/java-jvm-professional-usage/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: One JVM decision record retains execution context, resource behavior and outstanding specialist needs. The JVM record associates caller paths with runtime concerns including interruption and classloader state. The JVM output collects caller paths, lifecycle behavior and limits of the corresponding findings."
+          },
+          {
+            "document_id": "src/foundation/capabilities/kubernetes-gateway/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The changed traffic contract bounds which listener, exposure and edge ownership details matter. One traffic contract traces changed listener and routing attributes through to edge ownership. The change qualifier narrowly scopes listener through edge ownership in one traffic contract."
+          },
+          {
+            "document_id": "src/foundation/capabilities/language-idiom-enforcement/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Repository requirements trigger one documentation choice with examples keyed to language. The documentation requirement governs one choice of native format for the affected public API. A repository documentation requirement selects the appropriate language format from explicit alternatives."
+          },
+          {
+            "document_id": "src/foundation/capabilities/language-idiom-enforcement/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The strong idiom rating jointly requires current local examples, recorded status and limits. Current convention examples and recorded status jointly justify assigning the strong evidence label. A strong idiom judgment requires local examples, current status and a bounded claim together. API and tooling changes carry the same consequence for language convention evidence. The freshness rule accounts for dependency and lint configuration edits alongside language changes. Changed signatures and fixtures share a direct invalidation rule with toolchain and concurrency edits. Unverified symbols and outdated commands are explicit disqualifiers for idiom evidence. Unverified symbols and stale commands concretely delimit invalid evidence for language idioms. Unverified symbols and stale validation exemplify distinct routes to the same invalid evidence label. Installed language versions and current validation constrain reliance on previous reviews. Earlier reviews remain provisional until the current language installation and validation agree. Current tools, source and validation jointly determine the status of older idiom observations. Earlier formatter and API claims share one complete matching requirement before reuse. One consistency test controls reuse of prior formatter, API and idiom claims. One matching condition governs reuse of idiom, formatter and prior review claims."
+          },
+          {
+            "document_id": "src/foundation/capabilities/language-performance-safety/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Each growth limit draws from the same workload evidence and failure consequences. One derivation ties work and buffering limits to observed demand, available capacity and failure costs. Observed load and consequences govern the same sizing decision across fan-out and buffer limits. Unclear bottlenecks and unsafe ownership each suffice for performance escalation. Unidentified bottlenecks and consequential overload both justify pausing the performance decision. Each workload, overload or ownership uncertainty leads to the same escalation decision. Ownership must span normal and interrupted exits for every named reusable resource. The full termination set ensures resource ownership survives cancellation and shutdown as well as success. Resource ownership must cover refresh and cleanup even during cancellation and shutdown. The memory effects must remain distinct when compared against task latency and capacity goals. Separating allocation from retained memory makes their comparison against latency and capacity objectives meaningful. Comparing allocation, retention and collection separately against latency gives the distinctions operational meaning. Lifetime, alignment and unwinding jointly describe the changed foreign interface contract. The boundary record joins lifetime and alignment constraints with unwind behavior and specialist evidence. One changed foreign interface requires a coupled record of lifetime, alignment and unwind behavior."
+          },
+          {
+            "document_id": "src/foundation/capabilities/language-performance-safety/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Benchmark scope and production scale limits trigger one performance evidence lookup. Benchmark scope and production scale limits indicate when performance closure needs additional evidence guidance. Dependence on benchmark scope or production evidence identifies when the performance map helps. Runtime changes and modifications to measurement tooling both invalidate performance evidence. Changes to pooling, cleanup or the benchmark harness all undermine earlier runtime measurements. Caller and benchmark harness changes both invalidate the same runtime evidence. Older profiler results remain leads until confirmed against the current caller graph and validation. A previous profile must agree with the current caller graph and fresh checks to support performance claims. Historical profiles need a matching caller graph and fresh checks before supporting optimization. Inspected and skipped status applies consistently across runtime, scheduler and workload coverage. The coverage inventory explicitly includes scheduler and worker pool boundaries alongside benchmark workload. The inventory applies inspected or skipped status uniformly from runtime version to release gate."
+          },
+          {
+            "document_id": "src/foundation/capabilities/layered-architecture-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The three owners jointly define where orchestration ends and invariant enforcement and adaptation belong. Application coordination, domain invariants and external mechanisms define each other's limits in this allocation of responsibility. Contrasting orchestration, invariant enforcement and adapter roles prevents overlapping layer ownership. Each listed concern follows one placement criterion based on context and authority. The layer holding authority and context determines placement across the listed cross-cutting behaviors. The layer possessing context and authority is the placement criterion across cross-cutting behaviors. External model varieties all require translation into the owning layer's internal meaning. A common translation rule keeps transport and persistence representations from silently changing internal meaning. Each external model must preserve internal meaning despite lifecycle or schema drift."
+          },
+          {
+            "document_id": "src/foundation/capabilities/linux-systems-professional-usage/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Earlier incident and command materials retain limited standing until current Linux evidence confirms them. Incident notes and runbooks remain tentative until supported by current host or runtime evidence. Linux runbooks and older command output remain leads until current environment evidence supports them."
+          },
+          {
+            "document_id": "src/foundation/capabilities/logging-error-handling/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A shared diagnostic need and cost assessment determines the volume controls. Rate, labels and sampling are related controls whose settings follow the same diagnostic cost assessment. Cost and incident consequences govern rate, label and sampling choices together. Event purpose and retention are part of the same prerequisite for choosing diagnostic fields. The event specification binds identity, audience and retention need before any field or severity choice. Diagnostic audience, purpose and retention are prerequisites for one field and severity choice. Overstating handled outcomes and understating exhausted work are opposing errors in one terminal classification. The paired misclassifications distinguish recovered retries from exhausted work under one terminal outcome rule. False terminal errors and hidden partial failures are opposing mistakes in one outcome classification. The obligation to preserve causes applies during translation of every listed outcome. Translating failures at the responsible layer preserves the causal context required across outcome types. Translating error outcomes must preserve causal information across the same layer boundary."
+          },
+          {
+            "document_id": "src/foundation/capabilities/message-queue-design/references/broker-benchmarks.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Joint commitment of state and publication determines the evidence needed to assess coordination. The joint commit requirement frames a single coordination choice grounded in relay and recovery evidence. Coordinated publication requires evaluating duplication and recovery before accepting a mechanism."
+          },
+          {
+            "document_id": "src/foundation/capabilities/message-queue-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Queue configuration and terminal disposition edits share the same freshness rule as topology documents. Consumer, partition and retry changes give concrete freshness triggers across the delivery path. Queue configuration through operational runbooks share one rule for discarding stale evidence. Producer and broker confirmation governs when historical topology materials may become evidence. Prior topology reports require matching broker configuration and executed checks before supporting queue claims. Both broker configuration and current execution evidence constrain reliance on earlier topology records. One replay record covers lease, duplicate window and ordering effects within the selected queue class. Lease behavior, deduplication windows and ordering jointly determine what a replay observation establishes. Visibility, deduplication windows and ordering interact in replay of the same queue class."
+          },
+          {
+            "document_id": "src/foundation/capabilities/microservice-splitting/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Ownership transfer and migration tooling changes each invalidate previous service split evidence. Contract, deployment and migration changes identify when an earlier service split assessment expires. Changed service boundaries and migration controls both expire previous split evidence. Prior architecture decisions require confirmation against present deployment, ownership and contract evidence. Existing diagrams and platform assumptions remain leads until current deployment and ownership evidence corroborate them. Service diagrams and old architecture decisions remain leads until current deployment and ownership agree. Any inadequate split rationale or unresolved recovery issue blocks completion. Each listed gap independently blocks completion of a proposed service separation. Unresolved ownership and unproven recovery are alternative blockers for service separation. Source mapping and risk wording are alternative reasons to consult service split evidence guidance. Evidence mapping and residual risk wording specify when a service split needs this reference. Need for traceable split validation determines whether this closure reference is applicable. Both services need the same ownership, stop and recovery safeguards for production transitions. Both sides need recovery and stop conditions for the same production transition to proceed. Every listed production transition requires recovery arrangements covering both sides of the split."
+          },
+          {
+            "document_id": "src/foundation/capabilities/minimal-correct-implementation/references/simplicity-ladder.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A common task boundary makes omission, reuse and new implementation directly comparable. A common task boundary makes deletion, reuse and new construction directly comparable. Lining up omission, reuse and new structure under identical task constraints supports one comparison."
+          },
+          {
+            "document_id": "src/foundation/capabilities/model-boundary-mapping/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Privacy uncertainty and stale mapping evidence both warrant consulting the model boundary reference. Internal field exposure and evidence limits give model mapping reviewers a clear loading criterion. Privacy and internal-field proof needs help distinguish when the mapping evidence reference applies. Source field, mapper and serializer edits share one rule for invalidating boundary proof. Source fields, mapper ownership and exported representations can each invalidate boundary evidence. Field changes, moved mappers and rebuilt artifacts all invalidate prior boundary evidence."
+          },
+          {
+            "document_id": "src/foundation/capabilities/module-boundary-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: One module decision ties the enforced edge policy to ownership, migration and residual risk. The module decision links explicit allowed edges and cycle results to split rationale and migration risks. Consumer edges, enforcement and migration belong in one accountable module boundary decision."
+          },
+          {
+            "document_id": "src/foundation/capabilities/network-protocol-gateway-usage/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Paired examples clarify the dividing line between observation and gateway state changes. Paired command examples make the distinction between inspection and gateway state changes directly usable. Paired examples distinguish configuration checks from mutations under the same permission classification."
+          },
+          {
+            "document_id": "src/foundation/capabilities/nodejs-runtime-professional-usage/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Scheduling, Worker behavior and resource lifetime are grouped within one Node runtime decision. The runtime record groups Worker and stream behavior with ownership and corresponding proof limits. The grouped Node.js output connects scheduling to resource ownership and verification scope. Named transfer and actual cleanup are the alternatives that discharge runtime ownership. Explicit transfer or termination preserves accountability for runtime resources even when liveness is unreferenced. Cleanup or bounded ownership transfer are the valid alternatives for resolving resource liveness."
+          },
+          {
+            "document_id": "src/foundation/capabilities/non-goal-boundary-definition/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Review and behavioral checks compete on the same ability to prove absence proportionately. The consequence of the exclusion determines which check can establish continued absence. The consequence of accidental inclusion governs which absence check is appropriate. Each non-goal needs a legitimate authority from the given set. Each exclusion must derive from an identified authority or constraint to count as settled scope. Current authority is the shared admissibility test for excluding work from scope."
+          },
+          {
+            "document_id": "src/foundation/capabilities/non-goal-boundary-definition/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Old scope discussions remain leads until matched with current authoritative project evidence. Old plans and issue comments remain tentative until current implementation and ownership evidence confirm scope. Prior plans and issue comments require confirmation by current sources before setting exclusions. A single evidence reference covers uncertainty about forbidden artifacts and freshness of absence checks. Proof of absence and freshness of exclusion checks identify a specific reason to use this map. Evidence of absence and its freshness determine whether this non-goal reference is needed."
+          },
+          {
+            "document_id": "src/foundation/capabilities/nosql-database/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The examples of earlier NoSQL claims face one present access pattern and schema check. The concrete partition, lag and version claims all face one current access-pattern check. Partition safety and index lag claims share a concrete recheck against current access patterns. Current store constraints and fresh reports bound reliance on earlier workload and telemetry material. Historical store estimates and telemetry need current constraints and tests to support a database decision. Old workload estimates remain provisional until current store constraints and fresh results agree."
+          },
+          {
+            "document_id": "src/foundation/capabilities/package-dependency-management/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Compatibility uncertainty and sensitive package changes are alternative escalation triggers. Incomplete removal proof and changes to sensitive distribution surfaces trigger the same package escalation. Unknown compatibility and exposed release surfaces equally trigger dependency escalation."
+          },
+          {
+            "document_id": "src/foundation/capabilities/package-dependency-management/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: One comparison against task need covers reuse options, maintenance and dependency consequences. Platform support, dependency weight and maintenance costs form a bounded comparison against actual need. Existing platform options and ongoing package costs are comparable against one local need."
+          },
+          {
+            "document_id": "src/foundation/capabilities/package-dependency-management/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Resolution files, runtime and CI install changes trigger one package freshness rule. The list exposes CI install mode and image digest changes as sources of obsolete dependency evidence. Resolution inputs, runtime targets and install modes can each expire prior package evidence. The current trust policy constrains inspection of every listed lifecycle and provenance surface. A common trust policy scopes inspection of executable lifecycle inputs including hooks and native extensions. Current trust policy scopes inspection across executable hooks, binary provenance and exposure. Dependency approval concerns about artifacts or execution authority select the same evidence reference. The need to substantiate dependency approval with artifacts or fresh results determines reference use. The dependency approval condition binds generated outputs and validation constraints to one loading choice."
+          },
+          {
+            "document_id": "src/foundation/capabilities/page-component-decomposition/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Shared ownership and independent evolution are opposing criteria for a single component boundary choice. Shared responsibility and independent evolution are complementary tests for choosing a component boundary. Shared ownership and independent evolution identify opposing sides of one component placement choice. The ownership and test benefit condition limits moving any orchestration outside presentation. Clearer ownership and tests condition when orchestration should leave reusable presentation units. Clearer ownership and tests qualify when orchestration should leave reusable presentation units."
+          },
+          {
+            "document_id": "src/foundation/capabilities/page-component-decomposition/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Command results and component validation mapping both lead to one evidence lookup. Tracing a changed component to validation is a concrete trigger for the decomposition evidence map. The need to connect changed components with validation motivates this evidence map."
+          },
+          {
+            "document_id": "src/foundation/capabilities/performance-budgeting/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Missing measurement authority and incomparable evidence trigger the same budget escalation. Incomparable measurements and missing threshold authority identify when budget evaluation must pause. A threshold without authority and incomparable measurements both require performance escalation. Excluding uninspected siblings preserves the scope of every surface to budget mapping. Each metric and validator remains traceable to an inspected change by excluding unexamined siblings. Metrics and accountable actions must remain scoped to the same inspected budget surfaces. Materiality narrows which environment and traffic variables define the representative workload. Distribution, arrival shape and cache state collectively define the workload behind the budget. Traffic shape, startup state and growth jointly characterize the representative workload. Unsafe optimization, unbounded cost and unmanaged exceptions each warrant escalation. Escaping cost risk or an unowned exception warrants the same performance escalation. Correctness regressions and exceptions lacking ownership extend the same budget escalation rule."
+          },
+          {
+            "document_id": "src/foundation/capabilities/permission-boundary-modeling/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Independent verification qualifies all permission claims beyond the paths represented by fixtures. The independent verification condition protects every excluded inference about deployed permissions and approval. Independent verification is required wherever permission claims exceed inspected paths and fixture data."
+          },
+          {
+            "document_id": "src/foundation/capabilities/permission-boundary-modeling/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The current enforcement path and owner match govern reuse of prior permission matrices. Prior permission matrices remain leads until current enforcement paths, scope and owners match. Matching current policy scope and protected paths governs use of historical permission matrices. The Anti-Patterns heading clearly scopes all examples of overgeneralizing a local permission result. The examples expose one invalid inference from a narrow denial observation to unrelated authorization surfaces. All examples prohibit projecting narrow denial evidence onto broader, unexamined authorization surfaces. The fresh proof condition covers the listed authority and enforcement questions uniformly. The loading cue covers enforcement through delegation and bulk denial under one fresh proof need. A need for fresh proof determines loading across all enumerated permission claims."
+          },
+          {
+            "document_id": "src/foundation/capabilities/privacy-data-lifecycle/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The positive trigger ties each lifecycle operation to a change involving sensitive or personal data. A shared personal data qualifier covers the full trigger from collection through regional placement. Sensitive data remains the common object across collection, deletion and regional placement. The negative trigger excludes work confined to the listed adjacent disciplines. The listed neighboring specialties clarify when a task remains outside privacy lifecycle work. The exclusion groups unchanged handling with narrowly scoped adjacent work under one routing outcome. Grouped data handling and authority fields define one privacy engineering decision. The privacy decision groups collection purpose, retention, provider handling and proof limits in a readable sequence. Purpose, retention and regional handling form linked parts of the privacy decision record."
+          },
+          {
+            "document_id": "src/foundation/capabilities/privacy-data-lifecycle/references/data-lifecycle-controls.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: An unresolved lifecycle question about a named flow controls selection regardless of store count. A named flow with an unresolved purpose or lifecycle decision qualifies regardless of store count. An unresolved question about a named flow governs loading regardless of store count."
+          },
+          {
+            "document_id": "src/foundation/capabilities/profiling/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Historical profiles and billing exports share the same workload and measurement matching requirement. Old profiles and billing exports need matching workload and final measurements before supporting conclusions. Prior traces and cost reports need matching workload and final measurement before reuse."
+          },
+          {
+            "document_id": "src/foundation/capabilities/project-initialization/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Each bootstrap hazard or responsibility gap calls for project initialization escalation. Ownership gaps and production-dependent bootstrap each trigger escalation before initializing the project. Each initialization hazard invokes the same escalation, including destructive external setup."
+          },
+          {
+            "document_id": "src/foundation/capabilities/project-initialization/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The reference trigger groups graph, dependency and clean checkout proof needs for initialization. The trigger identifies which template, dependency and checkout claims call for initialization evidence. Need for concrete proof of bootstrap choices determines whether to load the evidence file."
+          },
+          {
+            "document_id": "src/foundation/capabilities/refactoring/references/behavior-preservation-evidence.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Relative timing across characterization, movement and validation is the evidence being recorded. The ordering examples keep characterization and validation tied to opposite sides of the material edit. The sequence examples preserve the timing relationships that make refactoring checks meaningful."
+          },
+          {
+            "document_id": "src/foundation/capabilities/relational-database/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Schema and migration proof needs invoke the same relational evidence mapping procedure. Schema and migration proof needs distinguish a concrete use for the relational evidence map. Reliance on query or migration proof identifies when to consult relational evidence guidance. Current schema and fresh execution must confirm historical ledgers and telemetry before reliance. Migration ledgers and telemetry remain provisional until current schema and fresh execution substantiate them. Current schema and fresh execution constrain the authority of migration ledgers and old reports."
+          },
+          {
+            "document_id": "src/foundation/capabilities/repository-context-map/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The context map identifies both the inspected scope and its limits for downstream inspection. The context map ties inspected files and authoritative sources to ownership, unknowns and handoff. The repository map ties candidate ownership and inspected sources to handoff uncertainty."
+          },
+          {
+            "document_id": "src/foundation/capabilities/repository-persistence/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The public storage exception defines when the adapter may expose provider specific behavior. Explicit lifecycle and compatibility ownership governs the sole exception to keeping storage details behind adapters. Public storage ownership is the narrow exception qualifying every listed adapter detail."
+          },
+          {
+            "document_id": "src/foundation/capabilities/repository-persistence/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Earlier persistence conventions and schema documents need confirmation against current callers and mappers. Historical persistence conventions require current caller and mapper confirmation before they support reuse. Earlier persistence conventions require matching callers, mappers and schema before reliance."
+          },
+          {
+            "document_id": "src/foundation/capabilities/requirement-clarification/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Identifying work that can proceed requires the paired distinction from externally blocked decisions. Separating safe work from external dependencies answers which actions may continue under uncertainty. Identifying blocked decisions alongside safe work defines where progress can continue. The evidence condition narrows when an external decision request may include a recommended default. Evidence determines whether viable clarification choices can include a recommendation to the external authority. Evidence for recommending a default constrains the same presentation of externally owned options. The accepted answer governs one propagation step across every named downstream artifact. The listed artifacts trace one accepted clarification into downstream execution and acceptance criteria. One accepted clarification must propagate consistently across the listed execution artifacts."
+          },
+          {
+            "document_id": "src/foundation/capabilities/requirement-clarification/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: One blocking question record joins its decision consequence, answer format and authority. Each blocking question stays linked to its required answer, decision and accountable authority. Question, affected decision and responsible authority collectively identify a blocking unknown."
+          },
+          {
+            "document_id": "src/foundation/capabilities/requirement-clarification/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Proof of clarification or forbidden artifact checks can independently select the evidence map. The reference cue confines evidence work to concrete clarification needs including forbidden artifact checks. Dependence on current evidence or exclusion scans controls use of the clarification map."
+          },
+          {
+            "document_id": "src/foundation/capabilities/requirement-structuring/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Naming the actor outcome anchors the distinction between required behavior and proposed placement. Naming actor-visible consequences first keeps a proposed implementation from becoming a requirement by implication. The actor's required outcome must remain distinguishable from implementation suggestions."
+          },
+          {
+            "document_id": "src/foundation/capabilities/requirement-structuring/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Each question contributes to converting one mechanism request into an observable behavior contract. The bounded questions convert a mechanism request into observable behavior with explicit authorization limits. The questions jointly translate a requested mechanism into observable requirements and limits."
+          },
+          {
+            "document_id": "src/foundation/capabilities/requirement-structuring/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The explicit need restriction applies uniformly to all listed requirement evidence categories. Structured requirements needing explicit proof or permission checks have a clear reason to load this map. Proof needs narrow the use of this reference to evidencing a structured requirement."
+          },
+          {
+            "document_id": "src/foundation/capabilities/routing-navigation-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Current router and platform evidence supports one exercise of affected navigation paths. The route test matrix includes encoded parameters and history transitions under current platform evidence. One router exercise covers aliases, tenant switches and back navigation against current platform evidence."
+          },
+          {
+            "document_id": "src/foundation/capabilities/routing-navigation-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Every link category and rollback outcome must be accounted for before claiming migration safety. Migration confidence requires accounting for stale and generated links alongside rollback behavior. Migration safety depends on accounting for every link class alongside rollback."
+          },
+          {
+            "document_id": "src/foundation/capabilities/scenario-decomposition/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Reachability and impact on terminal state bound the relevant temporal cases. Reachability and terminal impact restrict the timing scenarios to consequential interleavings. Only timing and ordering cases capable of changing terminal state enter the scenario. Only contractually distinguished boundary states belong in the scenario set. Contract distinctions limit the boundary list to material states such as missing and conflicting values. A contract distinction is required for every included boundary state from missing through unsupported. Recovery dimensions describe one operational outcome without imposing a separate incident procedure. Recovery outcomes include accountable ownership and unresolved state alongside the available repair paths. Recovery outcomes and ownership form one scenario description without prescribing incident procedure. A scenario remains traceable through the combination of rule, observable result and responsible owner. A scenario is traceable only with its source rule, observable oracle and responsible owner together. A traceable scenario needs its governing rule, observable result and responsible owner together."
+          },
+          {
+            "document_id": "src/foundation/capabilities/scenario-decomposition/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Release critical proof and evidence reuse questions select the same scenario guidance. The need to justify a release-critical scenario identifies when decomposition requires evidence guidance. The need to substantiate a release scenario or earlier evidence controls reference selection."
+          },
+          {
+            "document_id": "src/foundation/capabilities/search-analytics-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Prior metric and index assurances face one check against current artifacts and validation. The quoted index and metric claims illustrate one current verification rule for prior search assertions. Field, metric and permission assertions undergo the same comparison with current artifacts. Search permission and reindex proof gaps both warrant opening the analytics evidence reference. Search permission, freshness and reindex proof narrow the trigger to actual analytics evidence needs. Permission and reindex proof define when this analytics evidence map is useful."
+          },
+          {
+            "document_id": "src/foundation/capabilities/secret-configuration-security/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Multiple plausible mechanisms and unresolved lifecycle coverage jointly restrict the rotation reference. Multiple plausible paths and an unresolved lifecycle jointly determine whether comparison guidance applies. Competing mechanisms and the lack of a resolving lifecycle jointly control benchmark use. The nonrevocation warning applies uniformly to removed values and all remaining copies. Local removal leaves existing copies unaffected across every named storage location. Local removal leaves distributed copies outstanding across each named storage location. Following the same changed value across artifacts and offline consumers preserves exposure trace continuity. The exposure trace follows the same changed value across build, runtime and retained copies. One end-to-end trace includes less visible copies such as caches and offline consumers. The examples demonstrate one audience boundary risk independent of field naming. The examples show how an audience change can occur without an identifying field label. The examples identify one audience risk shared by differently named client and support data."
+          },
+          {
+            "document_id": "src/foundation/capabilities/service-business-logic/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Commit, dispatch and result recording must be compared to locate durable facts after interruption. The adjacent crash windows distinguish durable business state from an unrecorded provider effect. Comparing durable facts across adjacent crash windows distinguishes provider effects from recorded results."
+          },
+          {
+            "document_id": "src/foundation/capabilities/shell-cli-professional-usage/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Argument safety and rerun outcomes belong to one shell execution review record. The shell review record ties execution boundaries and rerun behavior to output and exit evidence. The shell review collects argument safety, rerun behavior and evidence of exit semantics."
+          },
+          {
+            "document_id": "src/foundation/capabilities/shell-cli-professional-usage/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The listed complexity signals support a single decision to leave shell scripting. The complexity examples describe one threshold for selecting a language beyond shell. Parsing complexity and long process lifetimes are alternative reasons for moving beyond shell."
+          },
+          {
+            "document_id": "src/foundation/capabilities/skill-authoring-expert/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The restriction on runtime machinery bounds all alignment work across source and delivery. Registry, routing and validator alignment stays within the same authoring boundary excluding runtime machinery. Source and runtime alignment must preserve the prohibition on extra control machinery."
+          },
+          {
+            "document_id": "src/foundation/capabilities/skill-authoring-expert/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Routing evidence and placement proof both warrant the authoring evidence map. Placement proof and generated artifact freshness give Skill authors concrete evidence mapping triggers. Changed Skill evidence needs determine whether this authoring reference should be loaded."
+          },
+          {
+            "document_id": "src/foundation/capabilities/skill-authoring-expert/references/pressure-scenarios.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The baseline exception explicitly requires a justification together with an expected behavior case. The baseline pressure case pairs the missing failure example with its justified alternative proof. This single baseline challenge includes the alternative evidence needed when failure reproduction is impossible. The quoted proposal and required trivial change guard test the same routing boundary. A trivial change tests whether pressure to widen a trigger creates over-routing. Pairing the trigger request with a trivial counterexample makes excess routing observable. A bypass capable of failing the scenario links every strengthened rule to meaningful coverage. The changed rule must correspond to a scenario able to expose that very bypass. The changed rule must stay paired with a scenario sensitive to bypass. The example request and permitted description content jointly identify the workflow shortcut being tested. Coupling the proposed description shortcut to its intended restriction makes the bypass recognizable. The quoted shortcut gives the precise context for limiting descriptions to selection criteria."
+          },
+          {
+            "document_id": "src/foundation/capabilities/skill-efficacy-benchmark/references/checklist.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The changed surface requires fresh validation or explicit disclosure of its uncovered risk owner. The final edit determines whether the author can cite validation or must disclose a gap. Fresh validation and explicit disclosure of a gap are alternatives for each changed surface."
+          },
+          {
+            "document_id": "src/foundation/capabilities/skill-efficacy-benchmark/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Baseline comparison and Runtime output are grouped triggers for benchmark evidence guidance. Baseline comparisons and Runtime build claims identify when an efficacy review needs the evidence map. Baseline comparison and build evidence share one benchmark reference selection condition."
+          },
+          {
+            "document_id": "src/foundation/capabilities/state-machine-modeling/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Source, guard, outcome and writer authority identify one complete transition. The transition record places the trigger and guard beside rejection behavior and writer authority. A transition record needs both its guarded outcome and the actor allowed to write it. One authoritative time and outcome standard governs the listed recovery and delay cases. Expiry, delayed execution and recovery share the authoritative clock and outcome evidence defining state. Expiration and recovery states require the same authoritative clock and outcome evidence. Observable differences define when a separate state is justified beyond a display label. Observable changes in authority or behavior determine when a distinct state is warranted. Consequential behavior differences distinguish genuine state changes from presentation labels."
+          },
+          {
+            "document_id": "src/foundation/capabilities/state-machine-modeling/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Migration proof and lifecycle freshness both justify the state machine evidence reference. Graph freshness and transition validation needs clearly trigger the state machine evidence reference. Graph freshness and transition proof needs determine selection of the state-machine map."
+          },
+          {
+            "document_id": "src/foundation/capabilities/state-management-design/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: All persistence choices including omission are assessed against one set of lifecycle constraints. The storage alternatives answer one persistence question constrained by sensitivity, lifetime and clearing rules. Storage alternatives remain directly comparable under shared lifetime, sensitivity and removal criteria."
+          },
+          {
+            "document_id": "src/foundation/capabilities/state-management-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Examples of improper client authority and stale state share an invalid evidence label. Client-controlled permissions and stale store state exemplify the same invalid evidence category. Stale memory and untrusted permission values illustrate one category of invalid state proof. One production telemetry record must identify both its coverage and the remaining unseen states. A production observation record bounds the store and tenant coverage while identifying unobserved states. The telemetry record includes observed tenant scope alongside unseen client and server states. Every live state intervention requires the complete set of authorization and recovery safeguards. The joint prerequisites for live state changes keep authorization, recovery and redaction attached to each operation. Authorized scope, stop conditions and recovery constraints apply jointly to each live operation. Cache clearing and optimistic recovery proof fall under the same state evidence lookup. Browser persistence and optimistic recovery checks identify when state closure needs evidence guidance. Cache clearing and optimistic recovery claims identify when state evidence is necessary."
+          },
+          {
+            "document_id": "src/foundation/capabilities/task-context-selection/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The selection record shows why evidence entered or stayed outside the available working context. The selection record links evidence use and freshness to omitted context and refresh costs. One context selection report explains both chosen inputs and omissions under the available budget."
+          },
+          {
+            "document_id": "src/foundation/capabilities/task-dag-decomposition/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Path timing, uncertainty and cycles support one consumer decision on the proposed graph. The candidate path summary keeps timing uncertainty and cycle information visible to the accepting consumer. Candidate path timing and uncertainties stay attached to the consumer's graph decision."
+          },
+          {
+            "document_id": "src/foundation/capabilities/technology-stack-selection/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Existing support and an unmet gap are paired criteria for choosing between stack candidates. Existing operational evidence and a proposed alternative's concrete gap define a single comparative choice. Assessing the incumbent's demonstrated integration against a newcomer's concrete benefit forms one comparison."
+          },
+          {
+            "document_id": "src/foundation/capabilities/tenant-isolation/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Missing tenant isolation proof explicitly activates selection even without a changed boundary. The trigger includes missing tenant isolation evidence even without a changed boundary. A missing negative case can trigger isolation review even for the same unchanged boundary."
+          },
+          {
+            "document_id": "src/foundation/capabilities/tenant-isolation/references/async-queue-and-execution-context-isolation.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The negative evidence alternative refers to the same execution surfaces as the provenance trigger. The loading cue ties execution context crossings and missing negative evidence to the same tenant surfaces. Provenance crossings and unresolved denial evidence select the same tenant execution reference."
+          },
+          {
+            "document_id": "src/foundation/capabilities/testability-seam-design/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The seam decision connects substitute fidelity and reset obligations to the expected evidence gain. The seam decision connects placement and substitute fidelity to observable evidence gains and reset obligations. Production defaults, substitute fidelity and reset behavior qualify one proposed test seam."
+          },
+          {
+            "document_id": "src/foundation/capabilities/testability-seam-design/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Each inspected seam claim needs traceability to one listed current evidence source. A final seam claim requires one traceable support item from the named evidence types. Multiple citation forms support the same requirement for each examined seam claim. Old coverage and CI artifacts need current seam source and fresh confirmation before reuse. Old test coverage and agent notes need current source and fresh validators before supporting a seam. Agent notes and old coverage data remain provisional until current tests substantiate the seam. Missing fidelity limits or unmanaged test state independently prevent seam closure. Unbounded doubles or missing test data decisions each disqualify a seam from closure. Uncontrolled nondeterminism and missing fidelity limits are distinct blockers under one closure rule."
+          },
+          {
+            "document_id": "src/foundation/capabilities/threat-modeling/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Unclear effect reachability and missing control ownership each trigger threat model escalation. Unclear reachability and unowned bypass behavior identify when the control judgment needs escalation. Uncertain reachability and unowned bypass behavior lead to the same model escalation. Inadequate observation or acceptance of remaining consequences requires the same escalation. Missing observation or acceptance of remaining consequences leads to one explicit escalation decision. Unobserved risk and missing acceptance extend the escalation rule to remaining consequences."
+          },
+          {
+            "document_id": "src/foundation/capabilities/threat-modeling/references/benchmarks-and-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Independent verification is required for every inference beyond the named graph and environment. Independent verification qualifies all listed extrapolations from inspected artifacts to live or future conditions. Independent verification is required for each assertion beyond the documented model scope."
+          },
+          {
+            "document_id": "src/foundation/capabilities/threat-modeling/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Historical threat assessments retain provisional standing until scope and affected paths match. Prior threat descriptions and incident summaries remain leads pending a current scope and graph match. Past models and incident summaries depend on a matching current graph and configuration."
+          },
+          {
+            "document_id": "src/foundation/capabilities/typescript-professional-usage/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The TypeScript record groups semantic and module compatibility decisions with explicit proof limits. The TypeScript decision groups structural type limits, runtime behavior and emitted compatibility with proof boundaries. Grouped runtime, type and compatibility findings comprise one TypeScript decision with limits."
+          },
+          {
+            "document_id": "src/foundation/capabilities/unit-testing/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The excluded external outcomes define the reach of evidence for inspected local behavior. The concrete framework and provider exclusions clarify exactly where local unit evidence ends. The explicit exclusions keep local unit proof separate from deployment and provider guarantees."
+          },
+          {
+            "document_id": "src/foundation/capabilities/unit-testing/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A misleading double or uncovered denied outcome each prevents unit testing closure. Unproved local denials and unreliable substitutes are clear alternatives for blocking unit closure. Missing local proof and misleading doubles both block the same unit-test conclusion."
+          },
+          {
+            "document_id": "src/foundation/capabilities/use-case-modeling/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Each termination outcome must account for durable state, observed effects and remaining uncertainty. Each terminal outcome receives one account of durable state, visible consequences and remaining uncertainty. Committed state, visible effects and uncertainty describe one termination outcome across all exit paths. Unconfirmed external paths and unresolved consequential decisions each warrant use case escalation. Material confirmation or policy gaps trigger escalation across the listed consequential decisions. Unconfirmed external behavior and unresolved consequential decisions both trigger use-case escalation. Reserving interaction layout for experience modeling sets the scope of behavioral use case work. The division between business effects and interaction detail keeps the use case focused on observable decisions. Leaving interaction layout outside the use case preserves its behavioral focus."
+          },
+          {
+            "document_id": "src/foundation/capabilities/use-case-modeling/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The examples provide alternative ways of tracing one current use case confidence claim. Each use case claim needs a traceable current source from a bounded set of evidence types. Each listed citation type must trace the same in-scope use-case claim. Stakeholder documents and test freshness both qualify as use case evidence lookup needs. Stakeholder records and validation freshness give use case reviewers identifiable reasons for loading evidence guidance. Stakeholder documents and execution evidence identify when to consult the use-case proof map."
+          },
+          {
+            "document_id": "src/foundation/capabilities/use-case-modeling/references/fully-dressed-template.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The stakeholder policy exception precisely limits when implementation details belong in behavioral paths. The current policy exception must remain attached to the exclusion of implementation choices from use cases. Contractual necessity qualifies the prohibition on prescribing implementation throughout the behavioral path."
+          },
+          {
+            "document_id": "src/foundation/capabilities/user-role-identification/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Role validation mapping and inspection freshness call for the same inventory evidence reference. Role mapping or freshness evidence gives the actor inventory reviewer a specific reference trigger. The role inventory's need for traceable evidence governs this reference selection. Entry point and tenant scope edits equally affect freshness of role identification evidence. The freshness scope includes noninteractive actors such as jobs and service accounts alongside route policy. Role policy, job paths and client changes all invalidate earlier actor evidence."
+          },
+          {
+            "document_id": "src/foundation/capabilities/version-compatibility/references/compatibility-benchmarks.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The common rejection standard covers specific shortcuts that bypass compatibility reasoning. Concrete examples make the compatibility shortcut rejection rule cover both removal and rollback assumptions. Each listed compatibility shortcut receives the same rejection under a common decision heading."
+          },
+          {
+            "document_id": "src/foundation/capabilities/web-security/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Earlier browser observations require a current environment and route match before reuse. Prior browser captures and framework defaults need matching current deployment context before supporting conclusions. Earlier captures and scanner output depend on matching current routes, sinks and environment."
+          },
+          {
+            "document_id": "src/professional-skills/ai-code-review-refactor/references/solution-optimality.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A shared acceptance boundary permits a direct choice between generated structure and simpler alternatives. The same acceptance boundary lets the reviewer compare generated structure with local reuse. Generated structure and simpler options must be weighed against the same acceptance boundary. Cost dimensions beyond review scope require one documented handoff with owner and evidence needed. Unbounded costs trigger one disclosure of unreviewed tradeoffs with evidence needs and an owner. Unbounded cost dimensions trigger one disclosure including evidence needs and responsible owner."
+          },
+          {
+            "document_id": "src/professional-skills/architecture-impact-reviewer/references/consumer-and-data-impact.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The ownership change governs the scope of both consistency and recovery requirements. A transfer of data authority needs consistent transition and recovery evidence for that same ownership change. A transfer of data authority requires a consistent source, transition and recovery account."
+          },
+          {
+            "document_id": "src/professional-skills/architecture-impact-reviewer/references/dependency-topology-and-enforcement.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The actual dependency edge and ownership rationale must support the same repository stability model. Dependency rationale stays grounded in an observed edge and the repository's enforced stability model. Changed dependency direction must be justified against the actual enforced ownership model."
+          },
+          {
+            "document_id": "src/professional-skills/architecture-impact-reviewer/references/reversibility-evolution-and-proof-limits.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Named alternatives define acceptable outcomes for one difficult reversal decision. Reversal and accepted irreversibility are possible outcomes of one evidence-backed decision about costly change. Recovery alternatives and accepted irreversibility share one requirement for accountable decision evidence."
+          },
+          {
+            "document_id": "src/professional-skills/architecture-impact-reviewer/references/solution-optimality.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A material alternative must remain for any of the listed architecture changes to qualify. A material alternative must accompany the structural change before the architecture option check applies. A remaining material alternative must accompany the listed structural changes before loading."
+          },
+          {
+            "document_id": "src/professional-skills/backend-change-builder/references/professional-modes.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The performance mode binds one measured control to its baseline, result and production limits. Baseline, resource effect and post-edit result describe the evidence for a single measured intervention. Measurement before and after the selected control anchors the boundary against speculative optimization. Retaining the original failure and accepted outcome keeps the assignment within repair scope. The accepted failure and expected result jointly preserve the scope of the assigned repair. Preserving failure mechanism, target and required outcome keeps repair within its assignment."
+          },
+          {
+            "document_id": "src/professional-skills/change-documentation-gate/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Documentation freshness depends on the full range of behavior and rollout sources listed. Changes to public behavior, generated help and rollout mechanics each invalidate earlier documentation checks. Schema, help and rollout changes each invalidate documentation evidence under one rule."
+          },
+          {
+            "document_id": "src/professional-skills/data-api-contract-changer/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The removal evidence row pairs recovery with explicit acceptance of irreversibility as the final alternative. The removal evidence set traces affected callers through sunset and an explicit recovery outcome. A single deprecation record connects sunset ownership and replacement with the accepted deletion outcome. The examples specify limits to state for each contract claim across clients and rollout conditions. Client lag and live rollback illustrate the unsupported extrapolations a contract evidence item should disclose. All five examples bound what any particular contract artifact can establish."
+          },
+          {
+            "document_id": "src/professional-skills/data-middleware-change-builder/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The migration evidence row ties lock and execution constraints to recovery and reconciliation. The migration evidence set connects locking and resumability to recovery and reconciliation during the execution window. Forward progress, recoverability and watch signals jointly characterize the proposed backfill's evidence. Production skew, lag and live rollback illustrate one disclosure of middleware evidence limits. Tenant skew and replica lag clarify the production claims outside a bounded middleware observation. Tenant skew and live rollback exemplify common limits on middleware evidence. Compatibility, replay and reconciliation support the same chosen derived store transition. Compatibility, reindex progress and drift checks jointly substantiate the selected derived store transition. Replay progress and reconciliation must refer to the same chosen store transition."
+          },
+          {
+            "document_id": "src/professional-skills/delivery-release-gate/references/release-evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The deployment record includes plan, state ownership and rollback scope for the same infrastructure change. The release record associates a rendered plan with synchronization, reversal scope and unmanaged external state. One infrastructure release record connects the rendered plan with actual state and rollback scope."
+          },
+          {
+            "document_id": "src/professional-skills/domain-impact-modeler/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: System of record, invariant owner and identity semantics jointly characterize the affected domain object. The domain change record links identity evidence to the owning context and affected external representations. Bounded context, record authority and lifecycle evidence belong to the same changed object. A single rule change anchors the allowed, denied and historical state evidence requirements. Allowed cases, bypass checks and historical state risk support one assessment of an altered invariant. The rule-change proof covers both enforced outcomes and risks from already invalid state. Source, freshness and the exact domain claim must remain connected for evidence acceptance. Source provenance and freshness must remain linked to the exact domain claim supported. Domain evidence must link the exact claim to its source and current validation. Only gaps that could alter the domain conclusion trigger the disclosure requirement. The examples delimit consequential gaps in domain evidence including historic cleanliness and replay safety. A single materiality condition bounds disclosure across consumer, replay and historical-data gaps."
+          },
+          {
+            "document_id": "src/professional-skills/engineering-change-analysis/references/solution-optimality.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: One amplification question covers existing workload patterns regardless of who introduced them. The named patterns focus one question on amplification of costs that predate the change. Amplification is the issue across these examples regardless of who introduced the pattern. Unchanged performance paths and accepted specialist ownership independently justify skipping the reference. An unchanged performance path or existing owner coverage independently makes further triage unnecessary. Unchanged performance paths and existing specialist ownership lead to one exclusion decision. Calling for a dedicated decision explains exactly where performance impact triage stops. Recognizing cross-resource selection as a separate optimization decision defines where impact triage ends. Stopping at triage and identifying the required optimization decision describe one handoff."
+          },
+          {
+            "document_id": "src/professional-skills/experience-impact-modeler/references/experience-output-and-gates.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Matching untested limits with demonstrated flow states keeps the claim within observed scope. An experience claim stays bounded by pairing inspected states with material untested browser and accessibility conditions. Positive claims and material untested dimensions must refer to the same inspected flow. The captured viewport and state constrain the experience claim a screenshot can establish. Viewport and data state qualify precisely which rendering claim a screenshot can support. Visual proof depends on pairing capture conditions with the specific supported experience claim. Applicability to changed interactions narrows the visual obligations to record. The visual checklist scopes contrast, resizing and motion obligations to the changed interaction. Applicability to changed visuals limits the listed contrast, resize and motion obligations."
+          },
+          {
+            "document_id": "src/professional-skills/frontend-change-builder/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The unresolved decision permits targeted reference loading while preserving the original change owner. Unresolved frontend work retains ownership while only references supplying missing outputs become relevant. An unresolved frontend question prompts targeted reference selection under the existing owner."
+          },
+          {
+            "document_id": "src/professional-skills/frontend-change-builder/references/same-pattern-scan-and-handoff-evidence.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The frontend handoff records current evidence and remaining ownership alongside the mapped failure states. The frontend handoff places test artifacts and unverified risks alongside inspected states and the next owner. A single frontend handoff links placement, failure states and remaining risks to ownership."
+          },
+          {
+            "document_id": "src/professional-skills/frontend-change-builder/references/solution-optimality.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Coupled system costs trigger one unresolved evaluation record with a decision owner. Cross-resource costs exceeding frontend authority trigger one unresolved decision record with ownership. The cross-resource threshold triggers recording one unresolved evaluation with evidence and owner."
+          },
+          {
+            "document_id": "src/professional-skills/frontend-change-builder/references/visual-reference-reconstruction.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The paired layout symptoms justify checking shared constraints before changing local spacing. The combined wrapping and spacing symptoms call for checking shared constraints before adjusting individual gaps. Shared layout and font causes must be checked before correcting isolated gaps."
+          },
+          {
+            "document_id": "src/professional-skills/incident-response-coordinator/references/command-cadence-and-decision-log.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The independent verification condition covers every claim beyond what incident responders recorded. Independent verification separates what responders recorded from actual authority, execution and durable recovery. Independent corroboration qualifies every claim extending beyond the incident record itself. Diagnosis, design review and documentation alone each exclude incident command guidance. Routine diagnosis, design work and closed incidents each exclude the command cadence reference. Routine diagnosis, design review and documentation-only closure all exclude the incident command reference."
+          },
+          {
+            "document_id": "src/professional-skills/integration-change-builder/references/solution-optimality.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Business consequence controls the selection of evidence for meaningful external divergence. Consequences of external divergence determine how much reconciliation or migration evidence the integration needs. Business consequence determines which evidence of divergent external state is proportionate."
+          },
+          {
+            "document_id": "src/professional-skills/logging-design-gate/SKILL.md#body",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: A named question and a single final outcome owner jointly constrain log emission. A named diagnostic purpose and single outcome owner jointly constrain where a log belongs. A justified log needs both a named purpose and a single outcome owner."
+          },
+          {
+            "document_id": "src/professional-skills/logging-design-gate/references/logging-output-and-gates.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Alternatives must be assessed against the named question before selecting a new log. The named question supplies the common test for choosing a log over existing signals. Whether existing alternatives answer the named question determines the need for a log. Only unmet root coverage activates further guidance on the listed logging decisions. The sufficiency of root guidance governs loading deeper checks for the selected logging concern. A gap in root coverage for the chosen logging concern determines loading."
+          },
+          {
+            "document_id": "src/professional-skills/reliability-observability-gate/SKILL.md#description",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Three parallel role clauses distinguish analysis, implementation and evidence assessment in one selection rule. Parallel role clauses distinguish reliability analysis, implementation and evidence review in one selection cue. Parallel clauses map three distinct reliability goals to their respective roles."
+          },
+          {
+            "document_id": "src/professional-skills/reliability-observability-gate/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Peak traffic and recovery under pressure illustrate the limits of each reliability evidence item. Examples such as peak traffic and incident recovery clarify claims beyond ordinary reliability evidence. Each reliability example limits extrapolation from inspected evidence to exceptional operating conditions."
+          },
+          {
+            "document_id": "src/professional-skills/reliability-observability-gate/references/solution-optimality.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: Traffic relevance, response and budget fit jointly determine whether an indicator is suitable. Traffic fit, actionable response and budget semantics jointly determine whether the proposed alert is suitable. Traffic fit, actionable response and budget compatibility jointly determine a useful alert. Unresolved capacity and operator tradeoffs require one scoped handoff with evidence and owner. Unresolved capacity and operator tradeoffs require a single scoped handoff naming evidence and authority. Unresolved operational tradeoffs trigger one referral identifying missing evidence and responsible authority."
+          },
+          {
+            "document_id": "src/professional-skills/security-privacy-gate/references/evidence-patterns.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: An accepted security result must connect validator status and freshness to the exact risk claim. A fresh result and control basis stay attached to the exact risk the evidence resolves. The evidence item must connect execution status and control basis to one precise risk."
+          },
+          {
+            "document_id": "src/professional-skills/security-privacy-gate/references/security-output-and-gates.md#reference",
+            "highest_band": "review-as-complex",
+            "disposition": "accepted-current-readability",
+            "rationale": "Majority decision: The final applicability clause restricts the entire selected risk record to triggered fields. The selected risk record groups authority, control results and recovery while explicitly limiting conditional fields. Restricting the selected risk record to triggered fields qualifies the whole list."
+          }
+        ],
         "actionability_dispositions": [],
-        "panel_artifact_schema_version": null,
+        "panel_artifact_schema_version": 2,
         "required_density_disposition_count": 1,
-        "applied_density_disposition_count": 0,
+        "applied_density_disposition_count": 1,
         "required_readability_disposition_count": 205,
-        "applied_readability_disposition_count": 0,
+        "applied_readability_disposition_count": 205,
         "required_actionability_disposition_count": 0,
         "applied_actionability_disposition_count": 0,
-        "accepted_current_actionability_count": null,
-        "detector_false_positive_count": null,
-        "rewrite_required_count": null,
-        "tracked_tightening_count": null,
+        "accepted_current_actionability_count": 0,
+        "detector_false_positive_count": 0,
+        "rewrite_required_count": 0,
+        "tracked_tightening_count": 0,
         "blocker_count": 0
       },
       "professional_completeness": {
@@ -19834,7 +21076,7 @@
     "aggregate": {
       "structural_strict_ready": true,
       "semantic_triage_complete": true,
-      "readability_review_current": false,
+      "readability_review_current": true,
       "professional_completeness_review_current": true
     }
   },
@@ -19859,7 +21101,7 @@
   },
   "expert_panel_release_manifest": {
     "schema_version": 1,
-    "status": "stale",
+    "status": "not-evaluated",
     "head_commit": null,
     "artifacts": [],
     "verification_toolchain": null
@@ -19933,12 +21175,6 @@
       "target": "professionalism-regression-report.json#expert_panel_release_manifest",
       "message": "formal release requires a current Expert Panel manifest",
       "severity": "error"
-    },
-    {
-      "category": "readability-review-release-gate",
-      "target": "config/professionalism-release-review.yaml#readability_review_attestation",
-      "message": "formal release requires a checked-in three-expert majority readability and actionability review over current Root, Reference, AI-readability, and Skill-detector fingerprints with no tracked tightening, unresolved detector false positives, or rewrite-required decisions; status=panel-majority-stale; tracked_tightening_count=None; detector_false_positive_count=None; rewrite_required_count=None",
-      "severity": "error"
     }
   ],
   "advisories": [
@@ -19977,7 +21213,7 @@
     "coverage_gate_passes": 10,
     "coverage_gate_failures": 0,
     "blocker_count": 0,
-    "release_blocker_count": 2,
+    "release_blocker_count": 1,
     "advisory_count": 4
   },
   "limitations": [
