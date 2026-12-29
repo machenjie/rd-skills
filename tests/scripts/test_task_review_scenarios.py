@@ -594,7 +594,7 @@ class TaskReviewScenarios(unittest.TestCase):
                 elif step["action"] == "apply":
                     self.assertIn(path, held)
             self.assertTrue(any(p.endswith(f"/references/{role}.md") for p in held))
-        self.assertFalse(any("profile" in step for step in audit["steps"]))
+            self.assertFalse(any("profile" in step for step in trace["steps"]))
 
     def test_save_reads_one_role_and_both_layer_bodies_before_the_indexes(self):
         case, trace = fixture("07")
@@ -606,15 +606,13 @@ class TaskReviewScenarios(unittest.TestCase):
         layers = (ATOMICITY, regression)
         paths = ("SKILL.md", role, SELECTOR, mechanism(ATOMICITY)[0], mechanism(regression)[0],
                  index(primary), index(ATOMICITY), index(regression),
-                 "references/recovery-patterns.md", "references/evidence-patterns.md",
+                 "references/evidence-patterns.md", "references/recovery-patterns.md",
                  f"references/layer3/{ATOMICITY}/references/checklist.md", mechanism(ATOMICITY)[1],
                  f"references/layer3/{regression}/references/checklist.md", mechanism(regression)[1])
         steps = trace["steps"]
         self.assertEqual([], case["facts"])
         self.assertEqual([prefix + p for p in paths], [s["path"] for s in steps if s["action"] == "read"])
         self.assertFalse(any(s["action"] == "reuse" for s in steps))
-        self.assertEqual([("read", prefix + SELECTOR, "task-agent")], [
-            (s["action"], s["path"], s["profile"]) for s in steps if "profile" in s])
         actions = [(s["action"], s["path"]) for s in steps]
         self.assertEqual([(action, prefix + path) for path in ("SKILL.md", role)
                           for action in ("select", "read", "apply")], actions[:6])
@@ -627,6 +625,25 @@ class TaskReviewScenarios(unittest.TestCase):
                   **obligations("ai-code-review-refactor", excluded=("SKILL.md",)),
                   **obligations("data-api-contract-changer", excluded=("SKILL.md", role))}]
         self.assertEqual([], check_trace(ROOT, case, trace, scope))
+        # Both the entry and role must still match the package that is being reviewed.
+        for path in (prefix + "SKILL.md", prefix + role):
+            with self.subTest(stale=path):
+                stale = steps.copy()
+                position = actions.index(("read", path))
+                stale[position] = dict(stale[position], sha256="0" * 64)
+                self.assertEqual([f"trace: missing or stale body: {path}"],
+                                 check_trace(ROOT, case, dict(trace, steps=stale), scope))
+        # Preserve the earlier filtered-selector case separately from the full read.
+        filtered = [s.copy() for s in steps]
+        selector = filtered[actions.index(("read", prefix + SELECTOR))]
+        selector["profile"] = "task-agent"
+        filtered[actions.index(("apply", prefix + SELECTOR))]["evidence"] = (
+            "Use selector metadata and only the complete Task groups for atomicity and recurrence."
+        )
+        sample = dict(executor="task-profile", kind="constructed", steps=filtered)
+        self.assertEqual([], check_trace(ROOT, case, sample, scope))
+        selector["profile"] = "analysis-agent"
+        self.assertIn("invalid selector profile", check_trace(ROOT, case, sample, scope)[0])
         borrowed = steps.copy()
         borrowed[4] = dict(steps[4], action="reuse", from_path=probe + role)
         self.assertIn("role reuse", check_trace(ROOT, case, dict(trace, steps=borrowed), scope)[0])
