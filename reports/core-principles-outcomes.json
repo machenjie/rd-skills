@@ -215,7 +215,7 @@
             },
             {
               "id": "readability-review-current",
-              "status": "pass"
+              "status": "fail"
             },
             {
               "id": "professional-completeness-review-current",
@@ -525,11 +525,11 @@
   "input_tree": {
     "post": {
       "file_count": 5831,
-      "sha256": "7930f5c4e6ded9345a5139e39a17a4a069dd5428be9503a91e9496e06457928f"
+      "sha256": "27b755bfe259973e9cd7260588293b6d8e5b5551ec09893a4faa6049747e65eb"
     },
     "pre": {
       "file_count": 5831,
-      "sha256": "7930f5c4e6ded9345a5139e39a17a4a069dd5428be9503a91e9496e06457928f"
+      "sha256": "27b755bfe259973e9cd7260588293b6d8e5b5551ec09893a4faa6049747e65eb"
     },
     "unchanged": true
   },
@@ -2926,7 +2926,7 @@
           "pointer": "/content_readiness/aggregate/readability_review_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
@@ -2937,7 +2937,7 @@
           "pointer": "/content_readiness/expert/readability/decision_complete",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
@@ -2948,7 +2948,7 @@
           "pointer": "/content_readiness/expert/readability/storage_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
@@ -2959,7 +2959,7 @@
           "pointer": "/content_readiness/expert/readability/source_current",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
@@ -2970,51 +2970,51 @@
           "pointer": "/content_readiness/expert/readability/accepted_for_formal",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
-            "type": "integer"
+            "type": "null"
           },
           "expected": 2,
           "operator": "equals",
           "pointer": "/content_readiness/expert/readability/panel_artifact_schema_version",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
-            "type": "integer"
+            "type": "null"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/content_readiness/expert/readability/tracked_tightening_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
-            "type": "integer"
+            "type": "null"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/content_readiness/expert/readability/detector_false_positive_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
-            "type": "integer"
+            "type": "null"
           },
           "expected": 0,
           "operator": "equals",
           "pointer": "/content_readiness/expert/readability/rewrite_required_count",
           "resolution_status": "resolved",
           "source": "reports/professionalism-regression-report.json",
-          "status": "pass"
+          "status": "fail"
         },
         {
           "actual_metadata": {
@@ -3029,7 +3029,7 @@
         }
       ],
       "producer": "validate-professionalism-regression",
-      "status": "pass"
+      "status": "fail"
     },
     {
       "capabilities": [
@@ -3497,7 +3497,7 @@
         },
         {
           "actual_metadata": {
-            "length": 13,
+            "length": 5,
             "type": "string"
           },
           "expected": "current",
@@ -3641,7 +3641,7 @@
   "principles": [
     {
       "authoring_status": "pass",
-      "formal_release_status": "pass",
+      "formal_release_status": "blocked",
       "id": "ai-first",
       "name": "AI First",
       "required_dimensions": [
@@ -3676,7 +3676,7 @@
           "content-audit-formal-release-current"
         ]
       },
-      "status": "pass"
+      "status": "partial"
     },
     {
       "authoring_status": "pass",
