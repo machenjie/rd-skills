@@ -1718,7 +1718,8 @@ def _compact_jit_reference_delivery_lines(
         prompts,
         "Layer 3 selector: `references/runtime/selector.json`.",
         "Layer 3 selection: use the selector only when unresolved (inline or matching `decisions` shard, else `complete.path`/direct-shard rule; "
-        "current role, positive `when`, no `unless`, `additional_layer3`, Domain auth; skip `layer3/index.md` and `integrity-manifest.json`).",
+        "current role, positive `when`, no `unless`, `additional_layer3`, Domain auth). "
+        "The rd-skills build verifies the Layer 3 index and integrity manifest.",
         f"Reference indexes: `references/runtime/reference-records/{selector_name}.json`; "
         "`references/runtime/reference-records/<selected-layer3>.json` per selected owner.",
         "Unresolved References: read these indexes directly. Reuse valid indexes. "
