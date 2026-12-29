@@ -26,11 +26,11 @@ Protect Rust ownership and lifetimes, unsafe contracts, panic and cancellation b
 - Model ownership, borrowing, mutation, and invalidation before adding clones, reference counting, or interior mutability.
 - Define unsafe aliasing, alignment, initialization, provenance, lifetime, and thread invariants behind the safe surface.
 - Define typed recoverable errors while preventing unwinding across incompatible FFI boundaries.
-- Keep partial state and resources safe when futures are dropped at await points.
+- Keep partial state and resources safe when dropping futures at await points. Do not rely on async cleanup from `Drop` or permit a second panic during unwinding.
 - Give spawned and blocking work owned completion, failure observation, and shutdown while deriving `Send` and `Sync` through captured fields and callbacks.
+- For atomic publication, trace possible reads-from edges and prove how memory orders and synchronization establish happens-before from payload writes to reads. A `Relaxed` flag alone cannot.
 - Define FFI representation, allocation, buffers, errors, callbacks, thread affinity, and unwind behavior.
-- Do not rely on async cleanup from `Drop` or permit a second panic during unwinding.
-- Return the Rust safety decision with inspected language evidence, proof limits, and specialist routes even when no Reference loads.
+- Return the Rust safety decision, inspected language evidence, proof limits, and specialist routes even without References.
 
 ## Anti-Patterns
 
@@ -42,7 +42,7 @@ Protect Rust ownership and lifetimes, unsafe contracts, panic and cancellation b
 ## Stop Conditions
 
 - Route language, package, build, test, performance, and public compatibility decisions to their specialist owners.
-- Route atomics and synchronization protocols to `concurrency-control`.
+- Route synchronization protocol design to `concurrency-control` when authorized. Otherwise return unresolved decisions to Main.
 - Route ABI, operating-system, allocator, interrupt, or hardware invariants to `low-level-systems-extension`.
 
 ## Output Contract

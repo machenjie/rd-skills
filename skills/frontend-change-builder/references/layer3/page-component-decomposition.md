@@ -25,4 +25,3 @@ Define component responsibility, state and effect ownership, data-flow contracts
 ## Stop Conditions
 
 Escalate when state authority or effect ownership is unclear, the split crosses permission or transaction boundaries, or reuse couples independent owners. Also escalate when rendering semantics are uncertain, or current tests cannot distinguish behavior preservation from structural movement.
-

@@ -25,4 +25,3 @@ Define token semantics, component and variant fit, interaction-state consistency
 ## Stop Conditions
 
 Escalate unclear system authority, reuse that changes consumer semantics, or an unowned primitive. Escalate when an affected accessibility, responsive or localization behavior lacks a testable contract, or a broad shared change lacks regression evidence.
-

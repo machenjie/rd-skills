@@ -10,7 +10,7 @@ Load this reference when relational storage fit, constraint authority, replica v
 | Constraint authority | Predicate, writer reachability, null/tenant scope, conflict behavior, and engine support | Keep engine-enforceable integrity here; route contextual policy to its domain owner. |
 | Concurrent update | Target anomaly, rows touched, effective isolation, replica routing, and partial-failure consequence | Record the relational facts here; route mechanism and retry depth to `transaction-consistency`. |
 | Query or index | Named caller, predicates, joins, ordering, distribution, plan, and write cost | Route concrete plan/index selection to `indexing-query-optimization`. |
-| DDL or backfill | Actual engine/version, lock/rewrite class, mixed-code window, data volume, recovery, and rollback | Route deployment sequence and execution to `data-migration-design`. |
+| DDL or backfill | Actual engine/version, lock/rewrite class, mixed-code window, data volume, recovery, and rollback | Use `data-migration-design` to plan deployment order. Name the separately authorized operator for production DDL or backfill. |
 | Repository mapping | Record/domain mapping, loading semantics, error translation, and unit-of-work owner | Route adapter behavior to `repository-persistence`. |
 
 ## Easy-To-Miss Relational Failures

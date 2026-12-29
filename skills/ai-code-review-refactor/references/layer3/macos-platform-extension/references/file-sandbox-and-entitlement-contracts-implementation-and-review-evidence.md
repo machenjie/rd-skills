@@ -1,7 +1,7 @@
 # File, Sandbox, and Entitlement Implementation and Review Evidence
 
-Load this Reference only after the accepted file and sandbox
-`boundary-decision` must be implemented or reviewed.
+Load this Reference only when triggered and a current verifiable prior file and sandbox
+`boundary-decision` must be implemented or reviewed. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 

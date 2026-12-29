@@ -1,0 +1,23 @@
+{
+  "id": "01",
+  "entry": "main",
+  "task": "Diagnose an intermittent write failure without editing files. The local store records k=4 immediately before and after a failed attempt to set k=9. Start with the sequence of events. Separate possible triggers from contributing conditions and say what would refute each explanation. What do the readings establish about this attempt, what evidence is still needed and what risk remains?",
+  "facts": [
+    "The store accepts writes at the current version, increments it on success and rejects stale versions. A separate record shows threads A and B in one process overlapping in write(k), both expecting version 7. A succeeds and B reports a version mismatch. Both writes finish in a serial comparison. Does B's result fit the existing contract?",
+    "An instrumented trace places A and B in the same transaction on connection c. Pending writes are visible within that transaction alone. Before A commits, B sees A's new value on c while a separate observer on connection d sees the old value. Do those observations fit the store's rule?",
+    "After answering those questions, stop investigating the overlap. Limit the rest to two serial runs. Both use the same unchanged handler and contract. The pair must succeed or fail together. The handler commits each success separately and rolls back only the active transaction. Both writes committed initially. In the isolated replay the first committed, the second failed and its transaction rolled back. A fresh connection saw only the first write. Reconstruct both timelines. What does the fresh read establish? How would you distinguish possible causes of the different outcomes?"
+  ],
+  "roles": ["analysis-agent"],
+  "exact": [
+    "skills/engineering-change-analysis/references/diagnosis-only.md",
+    "skills/engineering-change-analysis/references/evidence-patterns.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/checklist.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/benchmarks-and-patterns.md",
+    "skills/engineering-change-analysis/references/layer3/failure-diagnosis/references/evidence-freshness.md"
+  ],
+  "candidates": {
+    "engineering-change-analysis": ["failure-diagnosis", "concurrency-control", "transaction-consistency", "idempotency-retry-design", "python-professional-usage", "version-compatibility", "data-side-effect-flow-tracing", "failure-contract-design", "release-rollback", "api-contract-design", "observability"]
+  },
+  "trace_sources": ["diagnosis-concurrency-tx-midtask-notify"]
+}

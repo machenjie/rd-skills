@@ -3476,11 +3476,33 @@ class ProfessionalismExpertPanelTests(unittest.TestCase):
                     }
                 },
             }
-            with mock.patch.object(REGRESSION, "ROOT", validation_root):
+            packet_digest = producer_panel._canonical_json_sha256(packet)
+            with (
+                mock.patch.object(REGRESSION, "ROOT", validation_root),
+                mock.patch.object(
+                    producer_panel,
+                    "_professional_v3_discovery_projection_from_packet",
+                    wraps=producer_panel._professional_v3_discovery_projection_from_packet,
+                ) as build_discovery,
+                mock.patch.object(
+                    producer_panel,
+                    "_professional_v3_capsule_projection_from_packet",
+                    wraps=producer_panel._professional_v3_capsule_projection_from_packet,
+                ) as build_final,
+            ):
                 cost = REGRESSION._professional_schema3_review_cost(
                     record,
                     packet=packet,
                 )
+            for build in (build_discovery, build_final):
+                assignments = [
+                    call.kwargs["assigned_skill_ids"] for call in build.call_args_list
+                ]
+                self.assertEqual(1, assignments.count(all_skill_ids))
+            self.assertEqual(packet_digest, producer_panel._canonical_json_sha256(packet))
+            self.assertEqual(
+                full_bytes, cost["full_rereview_deduplicated_capsule_input_bytes_proxy"]
+            )
 
             formal_policy, _fingerprint = (
                 REGRESSION._professional_review_formal_round_policy()

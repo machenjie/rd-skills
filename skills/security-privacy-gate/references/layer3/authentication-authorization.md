@@ -19,4 +19,3 @@ Own subject authority and authorization handoff; exclude credential lifecycle an
 ## Stop Conditions
 
 Stop on ambiguous, caller-controlled, stale, overwritable, unowned, or unproved authority or handoff.
-

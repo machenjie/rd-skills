@@ -1,6 +1,6 @@
 ---
 name: engineering-change-analysis
-description: "Use the `analysis-agent` role for implementation preparation, diagnosis, source-backed answers, or technical investigation. Skip already-decided implementation and questions fully answered by supplied facts."
+description: "Use `analysis-agent` for diagnosis, source-backed answers, technical investigation, or prep when key questions still change implementation. Skip decided edits and post-Brief narrow specialist artifacts."
 ---
 
 # engineering-change-analysis
@@ -11,8 +11,12 @@ For `analysis-agent`, return one mode's source-backed read-only result.
 
 ## Professional Decision Rules
 
-- Load only the selected mode and active named References without preloading the index or switching modes.
-- The selected reference supplies source proof, decisions, validation, and proof limits; do not create a formal contract without a real consumer.
+- Use one mode-contract body and active named References per ordinary question. Switching modes (`source-backed-answer` to `diagnosis-only`) replaces the body without mixing old mode requirements.
+- Keep routing-asset-read read-only without a mode contract.
+- When diagnosis modifier selection is open, use the bounded `failure-diagnosis` slice or, for extra local mechanisms known at entry, `references/runtime/selectors/complete.json` directly.
+- If local concurrency, transaction or similar risk emerges during diagnosis, add knowledge only, remaining read-only in `diagnosis-only`. Direct use applies the complete selector. Assigned workers briefly report facts, impact and needed changes and await Main's update before changing selections.
+- Skip the index for exact References. Otherwise read only the relevant owner partition.
+- Use selected References for source proof, decisions, validation and proof limits. Formal contracts require real consumers.
 
 ## Stop / Escalation Conditions
 
@@ -24,12 +28,12 @@ For `analysis-agent`, return one mode's source-backed read-only result.
 
 ## JIT Loading
 
-Read the matching role prompt first. Assigned workers follow the linked role prompt without redelegating. Without a coordinator, choose and switch roles by goal and combine available Skills as needed. Fill the relevant prompt. Work here or delegate if authorized.
+Assigned workers follow the linked role prompt without redelegating. Standalone, match descriptions to goal and behavior owner before full entry or role reads. If unclear, check authorized source first. Then choose and switch this Skill's linked roles by goal and combine available Skills as needed. Read the chosen role. Fill the relevant prompt. Work here or delegate if authorized.
 [Analysis](references/analysis-agent.md)
 Layer 3 selector: `references/runtime/selector.json`.
-Layer 3 selection: use the selector only when unresolved (for sharded `decisions`, open the matching shard else `complete.path`; check your role only, positive `when` groups with no `unless`, and `additional_layer3` as needed; skip `layer3/index.md` and `integrity-manifest.json`).
-Reference indexes: `references/runtime/reference-records/engineering-change-analysis.json`; `references/runtime/reference-records/<selected-layer3>.json` for each selected Layer 3.
-Unresolved References: read these indexes directly. Judge each owner separately (omitted/null is unresolved; explicit lists including `[]` skip only that owner). Paths are relative to this Professional root; apply record conditions and read needed record.path here. Exact References: reuse bodies or read assigned Host paths (visible and valid only). Never splice installs or treat missing required assets as empty; pause dependent judgment and report.
+Layer 3 selection: use the selector only when unresolved (inline or matching `decisions` shard, else `complete.path`/direct-shard rule; current role, positive `when`, no `unless`, `additional_layer3`, Domain auth; skip `layer3/index.md` and `integrity-manifest.json`).
+Reference indexes: `references/runtime/reference-records/engineering-change-analysis.json`; `references/runtime/reference-records/<selected-layer3>.json` per selected owner.
+Unresolved References: read these indexes directly. Reuse valid indexes. Per owner read missing indexes unless lists are exact (including `[]`). Omitted/null stays unresolved. New owners inherit no `[]`. Paths are relative to this Professional root. Apply record rules and `context_admissibility`. Read needed `record.path` before use. Exact References: reuse bodies or read assigned Host paths in full. Never splice installs or treat missing assets as empty. Pause dependent work and report gaps.
 
 ## Layer 3 Delivery
 

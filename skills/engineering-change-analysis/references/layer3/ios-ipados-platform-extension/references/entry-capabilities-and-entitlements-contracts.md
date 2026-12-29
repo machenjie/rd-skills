@@ -1,7 +1,8 @@
 # Entry, Capabilities, and Entitlements Contracts
 
 Load this Reference only when external entry, a capability, an entitlement,
-App ID configuration, or provisioning changes.
+App ID configuration, or provisioning changes or is under explicit read-only
+assessment.
 
 Official Apple Developer pages below were accessed on 2026-07-24.
 

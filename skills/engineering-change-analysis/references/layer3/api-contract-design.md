@@ -20,4 +20,3 @@ Own resource semantics, trusted context, failures, replay, pagination, and compa
 ## Stop Conditions
 
 Stop on unknown ownership, identity, replay, pagination, completion, compatibility, or specialist authority.
-

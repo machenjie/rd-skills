@@ -8,5 +8,6 @@
 - For semantic/vector retrieval, record the `ai-product-extension`-owned model/embedding selection, evaluation, and lifecycle acceptance; verify search-owned corpus, retrieval, permissions, freshness, fallback, and lineage integration.
 - For analytics, define grain, entity/event-time identity, dedupe, dimensions/measures, timezone/currency, correction/retraction, and source reconciliation.
 - Define in-place or versioned rebuild requirements from compatibility, reversibility, validation, fallback, containment or rollback, and cleanup evidence.
-- Assign actual cutover, backfill, and deployment execution to `data-migration-design` and `delivery-release-gate`.
+- Verify the cutover plan with `data-migration-design` and release readiness with `delivery-release-gate`.
+- Identify the separately authorized operator for production backfill, cutover and deployment.
 - Map authority, permission, freshness, relevance/metric, and rebuild claims to current evidence, proof limits, and named owners.

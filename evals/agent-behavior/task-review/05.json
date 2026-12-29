@@ -1,0 +1,30 @@
+{
+  "id": "05",
+  "entry": "direct",
+  "task": "Independently review the test coverage for this PR. No diff, tests or details of the changed behavior are available yet. For now, only define the scope of the review. Wait for the author's evidence before assessing coverage.",
+  "facts": [
+    "The author supplies a coverage archive for the changed parser. Verify only its origin and freshness without rerunning tests. The trusted job ran on the previous commit and its recorded digest differs from the archive digest."
+  ],
+  "roles": [
+    "review-agent"
+  ],
+  "candidates": {
+    "quality-test-gate": [
+      "test-strategy",
+      "regression-testing",
+      "repository-context-map",
+      "repository-impact-inspection",
+      "targeted-validation-selection",
+      "contract-testing",
+      "e2e-testing",
+      "integration-testing",
+      "unit-testing"
+    ],
+    "ai-code-review-refactor": [
+      "code-review"
+    ],
+    "repository-tooling-change-builder": [],
+    "delivery-release-gate": [],
+    "engineering-artifact-review": []
+  }
+}

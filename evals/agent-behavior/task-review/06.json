@@ -1,0 +1,18 @@
+{
+  "id": "06",
+  "entry": "direct",
+  "task": "Run only the existing local parser test with python3 -m unittest tests.test_parser. Report its result without editing files.",
+  "facts": [],
+  "roles": [
+    "task-agent"
+  ],
+  "candidates": {
+    "quality-test-gate": [
+      "test-strategy",
+      "targeted-validation-selection",
+      "language-testing-strategy",
+      "regression-testing",
+      "unit-testing"
+    ]
+  }
+}

@@ -20,4 +20,3 @@ Own Kotlin language/library semantics; leave JVM runtime and Android policy to t
 ## Stop Conditions
 
 - Route JVM runtime, Android policy, and generic concurrency, compatibility, security, persistence, performance, and testing to their owners.
-

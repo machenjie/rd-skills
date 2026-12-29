@@ -65,6 +65,64 @@ consuming role or owner-Skill boundary. The recommended budget is reported
 as a content-efficiency advisory. The hard budget fails
 `validate-skill-content-size.py` and cannot be excepted.
 
+## Reconsidering hard ceilings
+
+Open an authoring review when work reaches or exceeds a maintained hard
+ceiling, or a change proposes to move one. This includes limits on content,
+discovery, routing, rendered context, structural cost, review inputs, lineage
+and artifact size. Keep soft targets, observed maxima and inventory counts
+separate. Ordinary tasks never invoke this panel.
+
+1. Locate the enforcing source, exact rule, unit, comparison and protected
+   failure. Reproduce the boundary with complete examples. Measure the
+   otherwise valid population before filtering by the ceiling. Include the
+   distribution, outliers, affected tasks, counterexamples and a smaller
+   alternative that preserves necessary knowledge if one exists. Separate
+   simulated cost from Host observations. Preserve externally imposed limits
+   and identity, independence and trust requirements. Unknown external
+   capacity supplies no evidence for relaxing a limit.
+2. Give three independent reviewers only the relevant rules, untruncated
+   examples and measurements for each metric. Keep authors, executors, other
+   votes and suggested answers outside their review contexts. Each reviewer
+   assesses the current value and proposes an exact value with a rationale,
+   including quality risks and evidence limits. Use separate runs for
+   unrelated metrics or different reviewer qualifications.
+3. In a fresh ignored `.rd-skills/expert-panel/<run-id>/`, write
+   `limits.json` with full commit SHAs `base` and `head` plus an `items` map.
+   Each slug identifies one metric or inseparable set of coordinates. Its
+   fields are `source` (repository path tracked at base), `metric` (rule
+   location, units and order), `current` (nonempty array of finite nonnegative
+   numbers) and `evidence` (observations and reproducible references). Verify
+   the stated values against the source and compare both revisions. The
+   verifier checks the source path and packet binding. Reviewers check the
+   measurements and authority.
+4. Run the command below with the packet alone to obtain `packet_sha256`.
+   Missing ballots give a nonzero exit. Collect each reviewer's own
+   `1.json`, `2.json`, `3.json` in ascending voter ID order. Each contains
+   `packet_sha256`, `voter` and `items`. A voter declares a unique `voter_id`
+   and `agent_id`, a distinct `role` (`governance`, `quality`, `cost`), sorted
+   unique `expertise` strings and `independent_review` set to true. Each item
+   supplies a same-length `proposed` array and a nonempty `basis`. Repeat the
+   current values to recommend keeping them. Rerun the command with all
+   three ballots.
+
+```bash
+python3 scripts/task_route_review.py limits --run "$RUN_ID" --base "$BASE" --head "$HEAD_SHA"
+```
+
+Two reviewers must agree on the entire proposal for each item. Combining
+unrelated coordinate votes could create a proposal nobody endorsed. Retain
+`limits-decision.json`, individual reasons and dissent in the run or a
+recipient-readable CI artifact. Missing evidence, unresolved safety concerns
+or no majority leave the existing protection in force. Identity and expertise
+declarations alone cannot authenticate reviewers.
+
+A recommendation grants no waiver. Keep enforcing the existing rule until a
+reviewed change updates the owning contract and consumers, verifies the last
+accepted and first rejected values, and passes the applicable gates. Check
+quality and completeness again on the full examples. Reopen affected reviews
+when their evidence changes. Never truncate required context to fit a budget.
+
 ## AI Readability
 
 AI-facing sentences target 24 words. A complex professional sentence may use
@@ -481,7 +539,8 @@ The strict authoring gates are fixed at 60 lines for a targeted Reference.
 The canonical Professional router adds only its independently declared data rows
 to a fixed 14-line non-data allowance. That allowance preserves the prior
 62-line contract minus its 34 Primary and 14 Domain rows at `1b0892b2`.
-Current declarations permit 40 Primary and 26 Domain rows: 80 lines total.
+The current `load_authoring_router_contract` projection allows 52 Primary and
+26 Domain rows, giving 92 lines with the non-data allowance.
 `routing_scenarios.py` owns the non-release examples and exact Domain family groups.
 Release examples retain their registry authority. Registry and oracle atoms,
 family membership, anti-triggers and Markdown rows must agree exactly.
@@ -848,10 +907,11 @@ Pending or stale evidence remains non-blocking for `authoring_gate`, but keeps
 
 `src/control-model/core-contracts.json` at
 `final_goal_contract.professional_review_cost_fixtures` owns the professional
-review cost policy and thresholds. Currentness is derived from the measured
-188-case inventory, exact-three review invariants, arithmetic, and ceilings; it
-does not compare catalog, material, projection, case, or review-contract hashes
-with a checked-in cost snapshot.
+review cost policy and thresholds. Currentness derives from the measured
+204-case inventory, exact-three review invariants, arithmetic and ceilings.
+The earlier 188-case distribution records the original calibration only.
+Currentness does not compare catalog, material, projection, case or
+review-contract hashes with a checked-in cost snapshot.
 `reports/professionalism-regression-report.json` is the sole machine-readable
 professionalism readiness authority and is derived evidence; it does not own or
 override the cost contract.

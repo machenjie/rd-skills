@@ -26,4 +26,3 @@ Implement transport parsing, structural validation handoff, trusted identity ext
 ## Stop Conditions
 
 Escalate unclear API contracts or identity authority, transport-only authorization, unbounded payload work, or unknown streaming/multipart ownership. Also escalate error mappings that leak sensitive detail or consequential writes lacking domain and security ownership.
-

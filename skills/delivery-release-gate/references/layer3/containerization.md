@@ -27,4 +27,3 @@ Define image build-to-runtime contracts, retained content, runtime authority, pr
 
 - Escalate root or privileged execution without bounded need, suspected secret retention, unknown image lineage, unowned base-risk exceptions, or unsafe termination drain.
 - Stop image approval when the built artifact cannot tie to inspected inputs and its deploy reference.
-

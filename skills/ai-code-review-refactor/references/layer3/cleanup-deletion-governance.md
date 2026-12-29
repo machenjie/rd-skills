@@ -25,4 +25,3 @@ Define deletion reachability, compatibility and state exit conditions, generated
 ## Stop Conditions
 
 Escalate unbounded consumption, unauthorized exit conditions, unreadable old or rollback state, irreversible deletion, governed data, or loss of the sole observation or recovery path.
-

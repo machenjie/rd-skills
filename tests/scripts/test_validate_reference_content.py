@@ -1631,7 +1631,8 @@ class ValidateReferenceContentTests(unittest.TestCase):
         text = " ".join(path.read_text(encoding="utf-8").split())
         self.assertIn(
             "Load this Reference only when external Android entry or continued "
-            "execution authority changes.",
+            "execution authority changes or is under explicit read-only "
+            "assessment.",
             text,
         )
         self.assertIn(
@@ -1769,6 +1770,265 @@ class ValidateReferenceContentTests(unittest.TestCase):
                 self.assertTrue(all(term in row for term in expected))
                 without_anchor = row.replace(expected[0], "", 1)
                 self.assertFalse(all(term in without_anchor for term in expected))
+
+    def test_git_bisection_requires_scoped_evidence_and_checkout_recovery(self) -> None:
+        root = ROOT / "src/foundation/capabilities/git-professional-usage"
+        self.assertIn("Isolate a failure by bisecting", (root / "SKILL.md").read_text())
+        evidence = " ".join((root / "references/evidence-patterns.md").read_text().split())
+        for boundary, anchors in (
+            ("safe checkout", ("authorized clean worktree", "no active bisect")),
+            ("endpoints", ("good ancestor", "target failure", "git bisect start <bad> <good>")),
+            ("endpoint cleanup", ("before starting bisect", "on early failure", "original checkout")),
+            ("classification", ("bad for the target failure", "good for a confirmed pass")),
+            ("uncertain signal", ("fluctuate", "git bisect skip", "unrelated failure prevents testing", "remaining candidates")),
+            ("causality", ("relevant parents", "cannot establish the cause")),
+            ("cleanup", ("interruption", "session you started", "git bisect reset", "HEAD, branch, index and worktree")),
+        ):
+            with self.subTest(boundary=boundary):
+                for anchor in anchors:
+                    self.assertIn(anchor, evidence)
+        self.assertLess(evidence.index("before starting bisect"), evidence.index("git bisect start"))
+
+    def test_background_transfer_evidence_preserves_identity_and_completion_order(self) -> None:
+        references = ROOT / "src/domain-extensions/ios-ipados-platform-extension/references"
+        name = "lifecycle-scenes-and-background-contracts"
+        decision = " ".join((references / f"{name}.md").read_text().split())
+        evidence = " ".join(
+            (references / f"{name}-implementation-and-review-evidence.md").read_text().split()
+        )
+        carried, proof = evidence.split("## Implementation and Review Evidence")
+        for term in ("session identifier", "task", "durable operation", "account"):
+            self.assertIn(term, decision)
+            self.assertIn(term, carried)
+        for term in ("process loss", "duplicate event", "delay persistence",
+                     "once on the main thread", "after event delivery and persistence"):
+            self.assertIn(term, proof.casefold())
+
+    def test_dto_field_names_follow_the_published_wire_contract(self) -> None:
+        root = ROOT / "src/foundation/capabilities/dto-schema-design"
+        rules = (root / "SKILL.md").read_text().partition("## High-Value Rules")[2]
+        rules = rules.partition("## Anti-Patterns")[0]
+        self.assertNotIn("Use `camelCase` for JSON/GraphQL", rules)
+        for term in ("protocol", "published wire names", "field identifiers", "accepted input aliases",
+                     "new names where the contract leaves a choice"):
+            self.assertIn(term, rules.casefold())
+        evidence = (root / "references/evidence-patterns.md").read_text()
+        key_check = evidence.partition("## Changed DTO To Validation Map")[2].partition("```yaml")[0]
+        for term in ("exact serialized keys", "account_id", "accountId", "decode", "aliases"):
+            self.assertIn(term, key_check)
+
+    def test_production_migration_requires_an_operator_beyond_design_and_readiness(self) -> None:
+        root = ROOT / "src/foundation/capabilities"
+        benchmarks = "references/benchmarks-and-patterns.md"
+        checklist = "references/checklist.md"
+        for owner, documents in (
+            ("search-analytics-design", ("SKILL.md", benchmarks, checklist)),
+            ("relational-database", (benchmarks, checklist)),
+            ("kubernetes-gateway", (benchmarks,)),
+            ("release-rollback", (benchmarks,)),
+        ):
+            for document in documents:
+                with self.subTest(owner=owner, document=document):
+                    text = " ".join((root / owner / document).read_text().split())
+                    self.assertNotRegex(
+                        text,
+                        r"execution (?:assigned to|to|remains with) `(?:data-migration-design|delivery-release-gate)`"
+                        r"|`(?:data-migration-design|delivery-release-gate)` owns? actual [^.]*execution",
+                    )
+                    self.assertIn("`data-migration-design`", text)
+                    self.assertRegex(text, r"separately authorized operator [^.]*production")
+                    if owner == "search-analytics-design":
+                        for term in ("`delivery-release-gate`", "readiness", "`ai-product-extension`",
+                                     "lifecycle acceptance", "backfill", "cutover", "deployment"):
+                            self.assertIn(term, text)
+                        if document == benchmarks:
+                            self.assertIn("acceptance does not authorize deployment", text)
+
+    def test_indexed_claims_have_reference_level_proof(self) -> None:
+        for owner, reference, terms in (
+            ("async-job-design", "checklist", ("expired lease", "older payload")),
+            ("async-job-design", "evidence-patterns", ("queue saturation", "recovery")),
+            ("degradation-circuit-breaking", "checklist", ("cancellation", "retries", "resources")),
+            ("interaction-state-modeling", "checklist", ("optimistic", "rollback", "forbidden")),
+            ("indexing-query-optimization", "checklist", ("n+1", "query count", "per request")),
+            ("state-machine-modeling", "checklist", ("forbidden", "stored", "combinations")),
+            ("transaction-consistency", "evidence-patterns", ("rollback", "earlier writes")),
+        ):
+            path = ROOT / "src/foundation/capabilities" / owner / "references" / f"{reference}.md"
+            text = " ".join(path.read_text().casefold().split())
+            with self.subTest(owner=owner, reference=reference):
+                for term in terms:
+                    self.assertIn(term, text)
+
+    def test_n2_positive_and_negative_reference_conditions_are_complements(self) -> None:
+        from validation_utils import load_yaml_file
+
+        prof = {
+            row["name"]: row
+            for row in load_yaml_file(ROOT / "src/registry/professional-skills.yaml")["professional_skills"]
+        }
+        found = {
+            row["name"]: row
+            for row in load_yaml_file(ROOT / "src/registry/foundation-skills.yaml")["foundation_skills"]
+        }
+        dom = {
+            row["name"]: row
+            for row in load_yaml_file(ROOT / "src/registry/domain-skills.yaml")["domain_skills"]
+        }
+        cases = (
+            (prof, "quality-test-gate", "references/test-output-and-gates.md", "artifact-provenance", "artifact-provenance"),
+            (found, "interaction-state-modeling", "references/checklist.md", "partial success", "partial success"),
+            (found, "interaction-state-modeling", "references/checklist.md", "forbidden states", "forbidden-state"),
+            (found, "interaction-state-modeling", "references/checklist.md", "partial success", "awaits proof"),
+            (found, "state-machine-modeling", "references/checklist.md", "forbidden states", "forbidden-state"),
+            (found, "unit-testing", "references/checklist.md", "negative-proof", "forbidden-state"),
+            (prof, "acceptance-criteria-builder", "references/evidence-patterns.md", "criteria-to-validation proof", "body evidence contract"),
+            (prof, "change-documentation-gate", "references/evidence-patterns.md", "rendered/link/spec validation", "rendered/link/spec validation"),
+            (found, "cache-design", "references/benchmarks-and-patterns.md", "invalidation", "invalidation timing"),
+            (found, "cache-design", "references/benchmarks-and-patterns.md", "fallback", "settled"),
+            (found, "cache-design", "references/benchmarks-and-patterns.md", "key scope", "key scope"),
+            (found, "cache-design", "references/benchmarks-and-patterns.md", "freshness", "freshness"),
+            (found, "cache-design", "references/benchmarks-and-patterns.md", "shared-edge", "shared-edge"),
+            (found, "model-boundary-mapping", "references/checklist.md", "null semantics", "mapping semantics"),
+            (found, "model-boundary-mapping", "references/checklist.md", "ownership", "ownership"),
+            (found, "model-boundary-mapping", "references/checklist.md", "generated boundaries", "generated boundaries"),
+            (found, "nosql-database", "references/checklist.md", "quotas", "quota"),
+            (found, "nosql-database", "references/checklist.md", "access paths", "access paths"),
+            (found, "nosql-database", "references/checklist.md", "capacity", "capacity"),
+            (found, "transaction-consistency", "references/evidence-patterns.md", "rollback", "each claim"),
+            (found, "cli-daemon-interface-design", "references/benchmarks-and-patterns.md", "grammar", "interface"),
+            (found, "cli-daemon-interface-design", "references/benchmarks-and-patterns.md", "TTY", "interface"),
+            (found, "tenant-isolation", "references/data-storage-cache-and-search-isolation.md", "cross-tenant negative evidence", "negative evidence covers affected surfaces"),
+            (found, "tenant-isolation", "references/async-queue-and-execution-context-isolation.md", "cross-tenant negative evidence", "negative evidence covers affected surfaces"),
+            (found, "tenant-isolation", "references/operations-telemetry-and-lifecycle-isolation.md", "cross-tenant negative evidence", "negative evidence covers affected surfaces"),
+            (found, "logging-error-handling", "references/checklist.md", "redaction", "redaction"),
+            (found, "logging-error-handling", "references/checklist.md", "audit", "audit"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "correlation", "correlation"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "redaction", "redaction"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "error mapping", "error mapping"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "fields", "fields"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "levels", "levels"),
+            (found, "logging-error-handling", "references/benchmarks-and-patterns.md", "client contract", "client contract"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "advice reachability", "advice reachability"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "null", "null"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "type", "type"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "scoped state", "scoped state"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "interruption", "interruption"),
+            (found, "java-jvm-professional-usage", "references/benchmarks-and-patterns.md", "executors", "executors"),
+            (found, "degradation-circuit-breaking", "references/evidence-patterns.md", "resilience", "resilience"),
+            (found, "async-job-design", "references/evidence-patterns.md", "failure-path", "failure-path"),
+            (found, "form-validation-design", "references/checklist.md", "session protection", "session-protection"),
+            (found, "skill-authoring-expert", "references/evidence-patterns.md", "deterministic positive and negative proof", "deterministic proof"),
+            (found, "indexing-query-optimization", "references/evidence-patterns.md", "benchmark", "benchmark"),
+            (dom, "android-platform-extension", "references/components-permissions-and-background-contracts.md", "exported-component permission", "explicit read-only assessment"),
+            (dom, "android-platform-extension", "references/storage-and-keystore-contracts.md", "keystore", "explicit read-only assessment"),
+            (dom, "ios-ipados-platform-extension", "references/entry-capabilities-and-entitlements-contracts.md", "entitlement", "explicit read-only assessment"),
+            (dom, "ios-ipados-platform-extension", "references/data-keychain-and-extension-contracts.md", "keychain", "explicit read-only assessment"),
+            (dom, "linux-desktop-platform-extension", "references/dbus-portal-and-session-integration-contracts.md", "portal", "explicit read-only assessment"),
+            (dom, "linux-desktop-platform-extension", "references/desktop-entry-mime-and-keyring-contracts.md", "keyring", "explicit read-only assessment"),
+            (dom, "android-platform-extension", "references/accessibility-representation-input-and-scaling.md", "talkback", "explicit read-only assessment"),
+            (dom, "ios-ipados-platform-extension", "references/ui-form-factor-and-accessibility-contracts.md", "voiceover", "explicit read-only assessment"),
+            (dom, "linux-desktop-platform-extension", "references/accessibility-platform-deltas.md", "AT-SPI", "explicit read-only assessment"),
+        )
+        for registry, owner, ref_path, load_term, skip_term in cases:
+            with self.subTest(owner=owner, ref_path=ref_path, load_term=load_term):
+                entry = next(
+                    item for item in registry[owner]["reference_index"] if item["path"] == ref_path
+                )
+                self.assertIn(load_term.casefold(), entry["load_when"].casefold())
+                self.assertIn(skip_term.casefold(), entry["do_not_load_when"].casefold())
+
+        # Unchanged-claim proof references must not skip solely because nothing changed.
+        for owner, ref_path in (
+            ("accessibility-inclusive-design", "references/accessibility-verification-evidence.md"),
+            ("web-platform-professional-usage", "references/browser-compatibility-and-verification-evidence.md"),
+        ):
+            with self.subTest(unchanged_claim_proof=(owner, ref_path)):
+                entry = next(
+                    item for item in found[owner]["reference_index"] if item["path"] == ref_path
+                )
+                self.assertNotIn("no changed", entry["do_not_load_when"].casefold())
+
+        # Inline markdown prefaces on cache-design and tenant-isolation must agree with registry.
+        cache_md = (
+            ROOT / "src/foundation/capabilities/cache-design/references/benchmarks-and-patterns.md"
+        ).read_text(encoding="utf-8").casefold()
+        self.assertIn("invalidation timing", cache_md)
+        self.assertIn("already settled", cache_md)
+        for ref_name in (
+            "data-storage-cache-and-search-isolation.md",
+            "async-queue-and-execution-context-isolation.md",
+            "operations-telemetry-and-lifecycle-isolation.md",
+        ):
+            tenant_md = (
+                ROOT / "src/foundation/capabilities/tenant-isolation/references" / ref_name
+            ).read_text(encoding="utf-8").casefold()
+            self.assertIn("cross-tenant negative evidence", tenant_md)
+
+        # Platform decision prefaces must permit explicit read-only assessment.
+        for rel_path in (
+            "src/domain-extensions/android-platform-extension/references/compatibility-packaging-and-performance-contracts.md",
+            "src/domain-extensions/android-platform-extension/references/jetpack-compose-contracts.md",
+            "src/domain-extensions/android-platform-extension/references/accessibility-representation-input-and-scaling.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/ui-form-factor-and-accessibility-contracts.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/compatibility-signing-and-distribution-contracts.md",
+            "src/domain-extensions/linux-desktop-platform-extension/references/packaging-installation-and-update-contracts.md",
+            "src/domain-extensions/linux-desktop-platform-extension/references/desktop-environment-input-and-localization-contracts.md",
+            "src/domain-extensions/linux-desktop-platform-extension/references/accessibility-platform-deltas.md",
+            "src/domain-extensions/android-platform-extension/references/components-permissions-and-background-contracts.md",
+            "src/domain-extensions/android-platform-extension/references/storage-and-keystore-contracts.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/lifecycle-scenes-and-background-contracts.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/entry-capabilities-and-entitlements-contracts.md",
+            "src/domain-extensions/ios-ipados-platform-extension/references/data-keychain-and-extension-contracts.md",
+        ):
+            ref_md = " ".join((ROOT / rel_path).read_text(encoding="utf-8").split()).casefold()
+            self.assertIn("explicit read-only assessment", ref_md)
+
+        # Professional references/index.md files must close P2-3 overlaps cleanly.
+        index_checks = (
+            ("delivery-release-gate", "references/release-evidence-patterns.md", "artifact proof"),
+            ("domain-impact-modeler", "business-invariant-evidence.md", "forbidden-state"),
+            ("change-intake-compiler", "references/evidence-patterns.md", "raw-input-to-field mapping"),
+            ("change-documentation-gate", "references/evidence-patterns.md", "rendered/link/spec validation"),
+            ("change-documentation-gate", "references/evidence-patterns.md", "consumer-impact proof"),
+            ("data-middleware-change-builder", "references/evidence-patterns.md", "artifact"),
+            ("reliability-observability-gate", "references/evidence-patterns.md", "artifact"),
+            ("security-privacy-gate", "references/evidence-patterns.md", "scanner"),
+        )
+        for owner, ref_needle, skip_term in index_checks:
+            with self.subTest(index_owner=owner, ref_needle=ref_needle, skip_term=skip_term):
+                idx_lines = (
+                    ROOT / "src/professional-skills" / owner / "references/index.md"
+                ).read_text(encoding="utf-8").splitlines()
+                row = next(line for line in idx_lines if ref_needle in line)
+                skip_col = row.split("|")[3].casefold()
+                self.assertIn(skip_term.casefold(), skip_col)
+
+    def test_p2_3_professional_registry_load_skip_complements(self) -> None:
+        from validation_utils import load_yaml_file
+
+        prof = {
+            row["name"]: row
+            for row in load_yaml_file(ROOT / "src/registry/professional-skills.yaml")["professional_skills"]
+        }
+        cases = (
+            ("delivery-release-gate", "references/release-evidence-patterns.md", "artifact proof", "artifact proof"),
+            ("domain-impact-modeler", "references/business-invariant-evidence.md", "forbidden outcomes", "forbidden-state"),
+            ("change-intake-compiler", "references/evidence-patterns.md", "raw-input-to-field mapping", "raw-input-to-field mapping"),
+            ("change-documentation-gate", "references/evidence-patterns.md", "consumer-impact proof", "consumer-impact proof"),
+            ("data-middleware-change-builder", "references/evidence-patterns.md", "artifacts", "artifact"),
+            ("reliability-observability-gate", "references/evidence-patterns.md", "artifacts", "artifact"),
+            ("security-privacy-gate", "references/evidence-patterns.md", "scanner", "scanner"),
+            ("library-tool-product-builder", "references/artifact-consumer-verification.md", "external consumer proof", "external consumer proof"),
+            ("frontend-change-builder", "references/frontend-quality-and-validation-evidence.md", "state, testability", "state, testability"),
+        )
+        for owner, ref_path, load_term, skip_term in cases:
+            with self.subTest(owner=owner, ref_path=ref_path):
+                entry = next(
+                    item for item in prof[owner]["reference_index"] if item["path"] == ref_path
+                )
+                self.assertIn(load_term.casefold(), entry["load_when"].casefold())
+                self.assertIn(skip_term.casefold(), entry["do_not_load_when"].casefold())
 
 
 if __name__ == "__main__":

@@ -25,4 +25,3 @@ Define lifecycle state meaning, transition authority, guards, concurrency, side 
 ## Stop Conditions
 
 Escalate when state invariants overlap ambiguously, transition authority is unknown, legacy data cannot map safely, or concurrent writers cannot be coordinated. Also escalate when side effects can diverge from state, or money, permission, safety, regulated-data, or irreversible transitions lack recovery ownership.
-

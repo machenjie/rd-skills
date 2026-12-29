@@ -19,4 +19,3 @@ Own cross-platform inclusive interaction meaning and proof; exclude platform enc
 ## Stop Conditions
 
 Stop on unresolved semantic role, keyboard convention, focus destination, requirement authority, or representative proof; return platform or conformance ownership.
-

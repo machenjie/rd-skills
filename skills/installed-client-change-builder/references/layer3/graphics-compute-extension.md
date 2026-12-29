@@ -29,4 +29,3 @@ Apply device execution, memory visibility, and rendering constraints to graphics
 
 - Stop when resource lifetime, execution ordering, layout, or output-error authority is unresolved.
 - Report unsupported devices and unavailable captures instead of inferring portability.
-

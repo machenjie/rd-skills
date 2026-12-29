@@ -20,4 +20,3 @@ Own C#/.NET language and runtime semantics; exclude Windows policy and generic c
 
 - Stop on unknown controlling version or boundary.
 - Route Windows policy and generic risks to their owners.
-

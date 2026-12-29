@@ -25,4 +25,3 @@ Define input authority, decoding and canonicalization order, structural and reso
 ## Stop Conditions
 
 Escalate when input or state authority is ambiguous, canonical forms can collide, or resource bounds cannot contain untrusted work. Also escalate when writable fields cross permission or invariant boundaries, rejection leaks sensitive state, or external data authenticity and freshness cannot be established.
-

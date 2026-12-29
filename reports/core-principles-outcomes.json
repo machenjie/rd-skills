@@ -519,17 +519,17 @@
   ],
   "command_execution_count": 31,
   "contract_errors": [],
-  "contract_sha256": "c9dc16c4b6d5191b272c350135ea89e7af0b6b6aad663578181151e18b0bc504",
+  "contract_sha256": "b89f19d340fc82b8da6b37973b07f70fbc1e9995c1e5b6b850bfec29b08cad54",
   "contract_source": "src/control-model/core-contracts.json",
   "formal_principles_status": "blocked",
   "input_tree": {
     "post": {
-      "file_count": 5739,
-      "sha256": "4d4cbb172231bd6996b9605690c5600c193349a1c4766eeccd11dd72cbddbe20"
+      "file_count": 5831,
+      "sha256": "7930f5c4e6ded9345a5139e39a17a4a069dd5428be9503a91e9496e06457928f"
     },
     "pre": {
-      "file_count": 5739,
-      "sha256": "4d4cbb172231bd6996b9605690c5600c193349a1c4766eeccd11dd72cbddbe20"
+      "file_count": 5831,
+      "sha256": "7930f5c4e6ded9345a5139e39a17a4a069dd5428be9503a91e9496e06457928f"
     },
     "unchanged": true
   },

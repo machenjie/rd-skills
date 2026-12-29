@@ -1,6 +1,6 @@
 ---
 name: data-side-effect-flow-tracing
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when persistence, cache, events, external I/O, or compensation may hide or misorder side effects; skip unchanged flows."
+description: "`analysis-agent`: use when persistence, cache, events, external I/O, or compensation may hide or misorder side effects; skip unchanged flows."
 ---
 
 # data-side-effect-flow-tracing
@@ -47,6 +47,6 @@ Escalate when data or writer authority is unknown, a consequential side effect l
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Ordering, compensation, nondeterminism, or publication mechanisms need selection | The affected path is pure and side-effect free | task-agent, review-agent, analysis-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | Flow crosses persistence, cache, events, external IO, or retries | No mutation or external interaction is reachable | task-agent, review-agent, analysis-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Flow safety depends on fresh call-order and failure-path evidence | No effect-ordering or purity claim awaits proof | task-agent, review-agent, analysis-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Ordering, compensation, nondeterminism, or publication mechanisms need selection | The affected path is pure and side-effect free | analysis-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | Flow crosses persistence, cache, events, external IO, or retries | No mutation or external interaction is reachable | analysis-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Flow safety depends on fresh call-order and failure-path evidence | No effect-ordering or purity claim awaits proof | analysis-agent | evidence-record, proof-limit, residual-risk |

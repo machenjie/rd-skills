@@ -499,6 +499,7 @@ FOUNDATION_ALIAS_PRODUCER_FIXTURES = (
         "source_ids": ("production-release-decision",),
         "primary_skill": "data-api-contract-changer",
         "review_skill": "architecture-impact-reviewer",
+        "member_subset": ("version-compatibility",),
     },
     {
         "fixture_id": "alias-backend-effects-ambiguous",
@@ -571,6 +572,7 @@ FOUNDATION_ALIAS_PRODUCER_FIXTURES = (
         ),
         "primary_skill": "security-privacy-gate",
         "review_skill": "security-privacy-gate",
+        "member_subset": ("permission-boundary-modeling", "threat-modeling"),
     },
     {
         "fixture_id": "alias-high-risk-architecture-plan",
@@ -583,6 +585,7 @@ FOUNDATION_ALIAS_PRODUCER_FIXTURES = (
         "source_ids": ("production-release-decision",),
         "primary_skill": "engineering-change-analysis",
         "review_skill": "high-risk-design-review",
+        "member_subset": ("release-rollback",),
     },
     {
         "fixture_id": "alias-installed-filesystem-ambiguous",
@@ -687,6 +690,7 @@ FOUNDATION_ALIAS_PRODUCER_FIXTURES = (
         ),
         "primary_skill": "engineering-change-analysis",
         "review_skill": "architecture-impact-reviewer",
+        "member_subset": ("api-contract-design", "version-compatibility"),
     },
     {
         "fixture_id": "alias-reliability-signal-analysis",
@@ -822,6 +826,7 @@ FOUNDATION_ALIAS_PRODUCER_FIXTURES = (
         "source_ids": ("cryptography-key-lifecycle",),
         "primary_skill": "security-privacy-gate",
         "review_skill": "security-privacy-gate",
+        "member_subset": ("secret-configuration-security",),
     },
     {
         "fixture_id": "alias-source-backed-repository-question",
@@ -7101,6 +7106,14 @@ class LanguageAuthorizationTests(unittest.TestCase):
                 unresolved = VALIDATION.layer3_selector_runtime_projection(
                     self.authority, professional_skill=owner, profile=role,
                     selection_owner="main-control-agent", exact_layer3=None,
+                )
+                exact_empty = VALIDATION.layer3_selector_runtime_projection(
+                    self.authority, professional_skill=owner, profile=role,
+                    selection_owner="main-control-agent", exact_layer3=[],
+                )
+                self.assertEqual(
+                    {owner} if exact_empty["reference_records"] else set(),
+                    {row["owner_skill"] for row in exact_empty["reference_records"]},
                 )
                 self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(
                     unresolved, evidence_signals=[], build_identity="AAECAwQFBgcICQoLDA0ODw",

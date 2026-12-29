@@ -29,4 +29,3 @@ Approve, reject, or defer service splits using data ownership, contract stabilit
 
 - Escalate splits crossing financial, entitlement, inventory, identity, regulated-data, critical synchronous, dual-write, public-contract, rollback, or on-call boundaries.
 - Route production splits through release, reliability, security, and data-contract gates.
-

@@ -1,8 +1,8 @@
 # Jetpack Compose Contracts
 
-Load this Reference only when Jetpack Compose changes Android state, navigation,
-lifecycle, side effects, or rendering behavior. Compose remains Reference-level
-detail; it is not a top-level Skill.
+Load for changes or explicit read-only assessment of Jetpack Compose state,
+navigation, lifecycle, side effects, or rendering on Android.
+Compose remains Reference-level detail within the Android modifier.
 
 Official Android Developers pages below were accessed on 2026-07-24.
 
@@ -14,7 +14,7 @@ Official Android Developers pages below were accessed on 2026-07-24.
   navigation, and external entry handling.
 - Choose saveable state only for bounded restorable values; keep durable data in
   its repository owner and bind restoration to current identity.
-- Preserve stable item identity for changed collections.
+- Preserve stable item identity for collections in scope.
 
 ## Primary Sources
 

@@ -1,6 +1,6 @@
 ---
 name: architecture-impact-reviewer
-description: "Use the `analysis-agent` role for module-boundary or dependency-direction analysis, or the `review-agent` role for independent assessment of a bounded architecture artifact. Skip isolated owner-internal edits with no structural impact."
+description: "Use `analysis-agent` for module-boundary, dependency-direction, or unresolved owner-internal structure analysis, or `review-agent` for bounded architecture artifact review. Skip fixed-placement edits."
 ---
 
 # architecture-impact-reviewer

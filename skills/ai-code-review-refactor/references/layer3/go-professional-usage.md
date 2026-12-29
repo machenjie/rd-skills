@@ -29,4 +29,3 @@ Protect Go context lineage, goroutine and channel ownership, memory-model-sensit
 - Route lock ordering, atomicity, races, and cross-owner coordination to `concurrency-control`.
 - Route hot paths, allocation, blocking, and garbage collection to `language-performance-safety`.
 - Route modules, builds, tests, and public contracts to their specialist owners.
-

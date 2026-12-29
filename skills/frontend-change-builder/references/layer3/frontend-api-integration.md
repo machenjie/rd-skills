@@ -26,4 +26,3 @@ Implement request identity, API contract use, cancellation, stale-response handl
 ## Stop Conditions
 
 Escalate when API/session semantics are unknown, replay can duplicate consequential effects, cache identity crosses users or tenants, or stale responses cannot be ordered. Also escalate when optimistic rollback can lose state, or affected contract and negative paths cannot be exercised.
-

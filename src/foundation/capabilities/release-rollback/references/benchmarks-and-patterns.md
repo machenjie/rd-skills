@@ -24,4 +24,6 @@ Use these patterns only with a current accepted `version-compatibility` decision
 - Choose forward repair, compensation, restore, or reconciliation when reversal would deepen damage.
 - Preserve artifacts and compatibility paths until the exposure, retained-work, and recovery windows that need them close.
 - Route missing, stale, or unresolved semantic compatibility to `version-compatibility`.
-- Route pipeline enforcement to `ci-cd`, cluster runtime to `kubernetes-gateway`, image construction to `containerization`, and data-change execution to `data-migration-design`.
+- Route pipeline enforcement to `ci-cd`, cluster runtime to `kubernetes-gateway` and image construction to `containerization`.
+- Use `data-migration-design` for migration and recovery planning.
+- Name the separately authorized operator for production data changes, including restoration.

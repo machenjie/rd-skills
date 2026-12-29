@@ -24,6 +24,11 @@ Use this reference when closure depends on proving a DTO contract, mapper, gener
 
 ## Changed DTO To Validation Map
 
+For a naming or mapping change, compare exact serialized keys against the published schema.
+If the public key is `account_id`, verify it stays `account_id` when the internal property becomes `accountId`.
+Use separate input fixtures to decode supported aliases and verify the mapped value.
+A round trip through the same codec can hide a rename.
+
 For each changed field, mapper, schema source, generated artifact, consumer class, compatibility path, and privacy rule, record:
 
 ```yaml

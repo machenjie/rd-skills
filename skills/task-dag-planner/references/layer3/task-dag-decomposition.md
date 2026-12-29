@@ -28,4 +28,3 @@ Analyze nodes and edges as advisory pre-DAG graph evidence for consumer acceptan
 - Return insufficient node evidence when a candidate lacks an acceptance outcome or produced output.
 - Return insufficient edge evidence when a required edge lacks source evidence for a downstream blocker.
 - Return a cyclic or uncertain graph when supported edges form a cycle or resource identity is unresolved.
-

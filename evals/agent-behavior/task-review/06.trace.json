@@ -1,0 +1,18 @@
+{
+  "executor": "tester",
+  "kind": "constructed",
+  "steps": [
+    {"point": 0,"action": "select","path": "skills/quality-test-gate/SKILL.md"},
+    {"point": 0,"action": "read","path": "skills/quality-test-gate/SKILL.md","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/SKILL.md","evidence": "Use the standalone proof-run role for the specified parser test."},
+    {"point": 0,"action": "select","path": "skills/quality-test-gate/references/task-agent.md"},
+    {"point": 0,"action": "read","path": "skills/quality-test-gate/references/task-agent.md","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/references/task-agent.md","evidence": "Run only the authorized command and leave source and tests unchanged."},
+    {"point": 0,"action": "select","path": "skills/quality-test-gate/references/runtime/selector.json"},
+    {"point": 0,"action": "read","path": "skills/quality-test-gate/references/runtime/selector.json","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/references/runtime/selector.json","evidence": "The command and test level are fixed. No selection or strategy decision remains."},
+    {"point": 0,"action": "select","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json"},
+    {"point": 0,"action": "read","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json","from_package": true},
+    {"point": 0,"action": "apply","path": "skills/quality-test-gate/references/runtime/reference-records/quality-test-gate.json","evidence": "No artifact or wider gate applies. In this constructed run the parser test exits 0, which covers only the named test."}
+  ]
+}

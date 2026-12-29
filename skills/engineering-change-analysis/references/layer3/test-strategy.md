@@ -19,4 +19,3 @@ Select the smallest proof portfolio from mechanisms, consequences, surfaces, ora
 ## Stop Conditions
 
 Stop on unresolved acceptance, consequence, surface, environment/fixture, oracle, or high-risk evidence owner. Repository checks prove only inspected paths and environments.
-

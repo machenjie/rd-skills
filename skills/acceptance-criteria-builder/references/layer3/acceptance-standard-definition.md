@@ -29,4 +29,3 @@ Convert desired behavior into falsifiable done standards proven by tests, review
 
 - Escalate unresolved SLA or partner contracts, ownerless controls, unrehearsable migration, irreversible effects, or unowned subjective judgment.
 - Route scope conflicts to the product owner, cross-system criteria to architecture, regulated controls to `security-privacy-gate`, and reliability thresholds to SRE.
-

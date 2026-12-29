@@ -25,4 +25,3 @@ Define the smallest repository port and adapter contract that preserves caller-v
 ## Stop Conditions
 
 Stop for conflicting transaction ownership, visibility authority, mapping lifecycle, or method outcomes. Local integration evidence does not prove production cost, contention, replicas, or hidden consumers.
-

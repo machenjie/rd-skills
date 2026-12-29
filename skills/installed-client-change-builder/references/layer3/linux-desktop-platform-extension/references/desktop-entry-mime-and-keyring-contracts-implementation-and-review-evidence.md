@@ -1,7 +1,7 @@
 # Desktop Entry, MIME, and Keyring Implementation and Review Evidence
 
-Load this Reference only after the accepted Linux desktop identity, MIME, and
-keyring boundary requires implementation or review evidence.
+Load this Reference only when triggered and a current verifiable prior Linux desktop identity, MIME, and
+keyring boundary requires implementation or review evidence. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 

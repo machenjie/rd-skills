@@ -25,4 +25,3 @@ Trace data authority and side effects through validation, mapping, decisions, st
 ## Stop Conditions
 
 Escalate when data or writer authority is unknown, a consequential side effect lacks ownership, partial success cannot reconcile, or repeat delivery can duplicate effects. Also escalate when deletion or compensation is irreversible, or external and generated paths cannot be inspected.
-

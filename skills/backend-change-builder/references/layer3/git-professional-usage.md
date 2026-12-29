@@ -27,4 +27,3 @@ Define worktree/index evidence, ownership, conflict resolution, history-mutation
 
 - Escalate unresolved edit ownership, conflict semantics, generated-source authority, or shared/protected ref authority.
 - Escalate inconsistent nested repos, unrecovered consequential mutations, or force updates when the remote tip moved.
-

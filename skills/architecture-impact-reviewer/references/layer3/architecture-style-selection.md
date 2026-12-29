@@ -25,4 +25,3 @@ Select the least complex architecture style that satisfies current ownership, ch
 ## Stop Conditions
 
 Escalate when a style decision materially changes deployment, data ownership, regulated or failure boundaries, operating responsibility, vendor exit, or rewrite-versus-evolve cost. Also escalate when its owner, constraints, alternatives, or transition evidence is missing. Derive the escalation owner and evidence depth from current governance and consequence rather than a fixed title, workload threshold, or schedule.
-

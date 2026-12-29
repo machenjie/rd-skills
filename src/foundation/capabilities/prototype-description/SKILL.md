@@ -1,6 +1,6 @@
 ---
 name: prototype-description
-description: "`analysis-agent`/`task-agent`: use when a prototype resolves hierarchy, interaction, failure, responsive, or accessibility uncertainty; skip visual-only polish."
+description: "`analysis-agent`: use when a prototype resolves hierarchy, interaction, failure, responsive, or accessibility uncertainty; skip visual-only polish."
 ---
 
 # prototype-description
@@ -52,4 +52,4 @@ Describe a decision-oriented prototype with named uncertainty, bounded fidelity,
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Prototype uncertainty hierarchy interaction failure responsive accessibility or reuse choices remain decision-relevant | Current surface contracts and scoped evidence settle the named prototype question and handoffs | analysis-agent, task-agent | option-comparison, selected-approach |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Prototype uncertainty hierarchy interaction failure responsive accessibility or reuse choices remain decision-relevant | Current surface contracts and scoped evidence settle the named prototype question and handoffs | analysis-agent | option-comparison, selected-approach |

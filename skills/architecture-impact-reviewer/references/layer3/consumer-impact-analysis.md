@@ -19,4 +19,3 @@ Identify known and unknown consumers of a changed contract. Report the compatibi
 ## Stop Conditions
 
 Hand the mixed-version evidence to `version-compatibility` for bridge selection and the contract owner for the binding transition. Route rollout or removal, sensitive scope, and proof gaps to `delivery-release-gate`, `security-privacy-gate`, and `quality-test-gate` respectively. Stop on unowned external risk.
-

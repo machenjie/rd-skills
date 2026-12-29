@@ -1,6 +1,6 @@
 ---
 name: i18n-timezone-money-safety
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when locale, timezone, date/time, currency, formatting, plurals, fallback, or rounding changes; skip unaffected semantics."
+description: "`analysis-agent`/`task-agent`: use when locale, timezone, date/time, currency, formatting, plurals, fallback, or rounding changes; skip unaffected semantics."
 ---
 
 # i18n-timezone-money-safety
@@ -47,6 +47,6 @@ Escalate when locale or timezone authority is ambiguous, temporal kind is unknow
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Locale, DST, currency, rounding, or canonicalization choices remain open | No locale, time, or monetary semantics change | task-agent, analysis-agent, review-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | Change spans fallback, ambiguous time, precision, or display boundaries | Values have no locale, time, or money meaning | task-agent, analysis-agent, review-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims need current CLDR, tzdata, schema, or migration proof | No localization, temporal, or monetary claim needs validation | task-agent, analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Locale, DST, currency, rounding, or canonicalization choices remain open | No locale, time, or monetary semantics change | task-agent, analysis-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | Change spans fallback, ambiguous time, precision, or display boundaries | Values have no locale, time, or money meaning | task-agent, analysis-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Safety claims need current CLDR, tzdata, schema, or migration proof | No localization, temporal, or monetary claim needs validation | task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |

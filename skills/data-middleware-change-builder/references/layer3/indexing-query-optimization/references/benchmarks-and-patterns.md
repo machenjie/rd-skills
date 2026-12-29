@@ -15,9 +15,9 @@ Use this reference when the capability output needs more detail than the `SKILL.
 | Sparse active subset | Partial B-tree with `WHERE` condition | The named query predicate implies the partial condition for supported parameter shapes | Predicate mismatch makes the partial index invisible. |
 | Case-insensitive or normalized lookup | Functional index on the exact query expression | Query and index use the same expression and declare the field's equality and ordering semantics | Use when expression plus collation, locale, case, and accent behavior implements those semantics; preserve exact identity for opaque fields. |
 | Time-series append-only scan | BRIN or partition-local B-tree | Physical ordering correlation, range selectivity | BRIN is weak when physical order does not match filter order. |
-| JSONB or array containment | GIN | Operator evidence such as `@>`, `?`, `?|`, `?&` | High build cost and write cost; avoid for incidental JSON fields. |
+| JSONB or array containment, JSONB existence | GIN | Match the operator class. Arrays and JSONB support `@>` for containment. JSONB existence checks (`?`, `?\|`, `?&`) need `jsonb_ops`. | High build cost and write cost; avoid for incidental JSON fields. |
 | Full-text search | GIN on `tsvector`, or search engine handoff | Ranking/relevance requirement and query operator | Route to `search-analytics-design` when relevance/faceting is primary. |
-| Geospatial lookup | GiST/SP-GiST where supported | Operator and selectivity, e.g. bounding box or distance | Requires geospatial extension and domain-specific validation. |
+| Planar or geospatial lookup | GiST/SP-GiST where supported | Check selectivity and operator class. PostgreSQL's built-in GiST `point_ops` supports `<@ (point, box)` for containment and `<-> (point, point)` for nearest-neighbor ordering. | Validate the coordinate system, units and distance model. Verify any extension the chosen type or operation requires. |
 ## Query Plan Analysis Checklist
 Before proposing an index, select the current engine/version and its documented plan command. Record whether the selected mode estimates or executes the statement; a command named `EXPLAIN` is not assumed safe across engines or statement classes. Use representative parameters and execute within an approved data, side-effect, lock, and resource boundary. PostgreSQL can provide an estimated plan with `EXPLAIN (FORMAT TEXT)`. Add `ANALYZE, BUFFERS` only when actual execution is safe. MySQL can provide an estimate with `EXPLAIN FORMAT=JSON`. Use execution analysis only when the documented version and safety boundary permit it.
 
@@ -32,7 +32,7 @@ When execution is unsafe or unavailable, retain whichever evidence is available:
 - Production or representative data volume is named; dev/empty-table plans are marked not verified.
 After adding an index:
 - Re-run the same selected engine/version plan mode with the same parameters and representative data, or repeat the same bounded telemetry comparison when plan execution remains unavailable.
-- Confirm the new plan uses the intended access path for the named query.
+- If a plan is available, confirm it selects the intended path for the named query. Otherwise mark the plan choice unverified.
 - Compare applicable estimated or observed rows, access and sort behavior, runtime, buffer/cache or IO, and scanned rows; label unobserved runtime effects explicitly.
 - Monitor usage with `pg_stat_user_indexes`, equivalent MySQL usage data, or application query telemetry.
 - Confirm that the low-use observation window represents the workload.
@@ -45,7 +45,7 @@ After adding an index:
 | Keyset-backed opaque cursor | Opaque token carries accepted keyset state; other opaque cursors may encode offset or snapshot state | Depends on the actual predicate and index, not token opacity | Inherits the underlying keyset and mutation/snapshot contract; opacity and a tie-breaker alone do not prevent repeated or omitted rows | Public APIs that should hide physical columns. |
 | Deferred join | Join full rows after selecting ordered ids | Compare plans and row fetches at the same depth and workload. Narrow keys can defer wide-row fetches, but a covered projection may gain only extra lookups. | Still unstable under writes | Legacy page-number UX when keyset is not feasible. |
 ## Evidence Patterns
-- Slow-query repair: map the proposed index to the normalized query and compare its before/after access and sort plans. A latency or resource gain needs comparable execution measurements or attributable workload telemetry.
+- Slow-query repair: map the proposed index to the normalized query and compare its before/after access and sort plans when available. A latency or resource gain needs comparable execution measurements or attributable workload telemetry.
 - New read path: repository method or SQL builder is inspected, query predicates and sort order are stable, index plan is justified, and pagination semantics are compatible with callers.
 - Index drop: check read usage, undocumented callers, recovery and monitoring. Before retiring a unique index, prove replacement enforcement covers the same keys and predicate throughout cutover, including rejection of a concurrent conflicting write.
 - For an N+1 repair, trace query counts per request before and after applying eager loading or batching at the ORM call site. Justify any remaining index proposal with evidence from its query.

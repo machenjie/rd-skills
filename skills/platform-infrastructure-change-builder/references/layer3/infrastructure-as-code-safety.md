@@ -19,4 +19,3 @@ Own cross-tool state/identity/destruction/recovery; exclude adjacent and product
 ## Stop Conditions
 
 - Stop on unresolved authority, effects, recovery, or production mutation.
-

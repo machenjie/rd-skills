@@ -67,3 +67,4 @@ Discovery and build checks only. Open assigned files directly. Do not preload th
 - [scientific-computing-extension](scientific-computing-extension.md)
 - [search-analytics-design](search-analytics-design.md)
 - [data-format-contract-usage](data-format-contract-usage.md)
+- [offline-sync-conflict-resolution](offline-sync-conflict-resolution.md)

@@ -1,6 +1,6 @@
 ---
 name: architecture-enforcement-tooling
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when architecture rules need lint, dependency, type, or CI enforcement; skip when no enforcement decision is required."
+description: "`analysis-agent`/`review-agent`: use when architecture rules need lint, dependency, type, or CI enforcement; skip when no enforcement decision is required."
 ---
 
 # architecture-enforcement-tooling
@@ -53,6 +53,6 @@ Escalate to Main when enforcement changes a real trust, permission, secret, supp
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Multiple enforcement tools or ratchet strategies fit the rule | Existing CI tooling already expresses the accepted rule | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | Enforcement crosses exports, generated code, exceptions, or migration baselines | One existing check covers the rule without exemptions | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Enforcement claims depend on fresh graph, config, or CI results | No enforceability or drift claim is being closed | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Multiple enforcement tools or ratchet strategies fit the rule | Existing CI tooling already expresses the accepted rule | analysis-agent, review-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | Enforcement crosses exports, generated code, exceptions, or migration baselines | One existing check covers the rule without exemptions | analysis-agent, review-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Enforcement claims depend on fresh graph, config, or CI results | No enforceability or drift claim is being closed | analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |

@@ -1,6 +1,6 @@
 # Packaging, Installation, and Update Implementation and Review Evidence
 
-Load this Reference only after the accepted Linux package approach requires
+Load this Reference only when triggered and a current verifiable prior Linux package approach requires
 implementation or review evidence.
 
 ## Required Decision Input

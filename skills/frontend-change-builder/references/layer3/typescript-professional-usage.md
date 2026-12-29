@@ -28,4 +28,3 @@ Protect TypeScript runtime semantics.
 
 - Absent decisive runtime/consumer/emission/validation evidence, fail closed; types/assumptions cannot select behavior.
 - Route API/SDK, product-state, money/timezone, security, package/build/bundler, runtime-performance/testing to their owners.
-

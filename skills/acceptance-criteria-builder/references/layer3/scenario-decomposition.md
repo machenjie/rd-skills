@@ -26,4 +26,3 @@ Define the smallest scenario set that exposes material behavior, boundary states
 ## Stop Conditions
 
 Escalate when changed behavior, authoritative rule, initial state, consequential side effect, trust boundary, or observable terminal state is unknown. Also escalate when money, permission, safety, regulated data, destructive action, or irreversible external effects lack an accountable scenario owner.
-

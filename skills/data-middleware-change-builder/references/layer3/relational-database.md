@@ -26,4 +26,3 @@ Define physical relational representation, database-enforceable integrity, engin
 ## Stop Conditions
 
 Stop when invariant authority or writers, actual engine/version/configuration, tenant or deletion semantics, or material DDL/plan/replica evidence is unknown and could change correctness. Repository inspection and deterministic tests prove inspected definitions and interleavings, not production contention, plan stability, lock duration, or replica lag.
-

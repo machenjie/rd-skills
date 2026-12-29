@@ -26,4 +26,3 @@ Protect Ruby control flow, dynamic calls, resource cleanup, and concurrent conte
 ## Stop Conditions
 
 - Resolve receiver lookup, escaping block control, and concurrent-state ownership before changing their effects.
-

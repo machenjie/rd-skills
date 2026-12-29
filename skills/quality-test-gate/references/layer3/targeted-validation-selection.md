@@ -22,4 +22,3 @@ After `quality-test-gate` or the owning production task defines strategy and acc
 
 - Stop without evidenced coverage, resolved execution boundaries, or authority.
 - Do not invent entrypoints, fallbacks, coverage, or timing.
-

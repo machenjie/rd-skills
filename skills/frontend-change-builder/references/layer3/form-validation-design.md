@@ -26,4 +26,3 @@ Define field meaning, client and authoritative validation handoff, async orderin
 ## Stop Conditions
 
 Escalate when field or business authority is unknown, submission can duplicate consequential effects, stale validation cannot be ordered, or sensitive values lack a handling policy. Also escalate when server errors cannot map safely, accessible recovery is unverified, or ambient-credential mutation lacks owned request-integrity and cross-site denied-path proof.
-

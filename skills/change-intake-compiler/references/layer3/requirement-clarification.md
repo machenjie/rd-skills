@@ -25,4 +25,3 @@ Detect material ambiguity, search local evidence, classify blockers, bound assum
 ## Stop Conditions
 
 Escalate when decision authority is unavailable, current sources conflict, or a safe bounded assumption cannot contain consequence. Unresolved choices affecting irreversible, regulated, financial, security, privacy, safety, or public compatibility behavior also warrant escalation.
-

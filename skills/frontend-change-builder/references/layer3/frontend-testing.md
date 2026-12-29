@@ -26,4 +26,3 @@ Select the frontend boundary, states, interactions, fixtures, and observable ora
 ## Stop Conditions
 
 Stop when state or recovery is unclear, required environments are unavailable, or fixture ownership and flake reproduction are unknown. Frontend evidence does not prove backend enforcement, production data, or release readiness.
-

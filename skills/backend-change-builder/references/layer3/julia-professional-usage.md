@@ -26,4 +26,3 @@ Protect Julia dispatch, array meaning, aliasing, missing-value handling, and rep
 ## Stop Conditions
 
 - Resolve dispatch, aliasing, broadcast shape, and execution-environment identity before accepting computed results.
-

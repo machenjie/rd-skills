@@ -547,6 +547,30 @@ class ValidationUtilsDependencyBoundaryTests(unittest.TestCase):
                 with self.assertRaises(FileNotFoundError):
                     module.load_yaml_file(path)
 
+    def test_pyyaml_and_fallback_parser_agree_on_routing_and_registry_yaml(self) -> None:
+        try:
+            import yaml
+        except Exception:
+            self.skipTest("PyYAML is not installed")
+        import validation_utils as vu
+
+        repo_root = Path(__file__).resolve().parents[2]
+        yaml_paths = sorted(
+            [
+                *(repo_root / "evals" / "capability-coverage").glob("*.yaml"),
+                *(repo_root / "evals" / "routing").glob("*.yaml"),
+                *(repo_root / "src" / "registry").glob("*.yaml"),
+            ]
+        )
+        self.assertTrue(yaml_paths)
+        for path in yaml_paths:
+            rel = path.relative_to(repo_root).as_posix()
+            with self.subTest(path=rel):
+                text = path.read_text(encoding="utf-8")
+                pyyaml_data = yaml.safe_load(text)
+                fallback_data = vu._simple_yaml_load(text)
+                self.assertEqual(pyyaml_data, fallback_data)
+
     def test_reference_conditions_preserve_owner_specific_errors_after_reuse(self) -> None:
         with _module_without_tiktoken() as (module, _):
             entries = [{
@@ -2213,6 +2237,1351 @@ class Repair177OccurrenceMatcherValidationRedTests(unittest.TestCase):
                         f"onto the valid Business row: {diagnostic!r}"
                     )
             self.assertEqual([], violations)
+
+
+class HandoffProjectionAndIntentTests(unittest.TestCase):
+    @staticmethod
+    def _load_validation() -> ModuleType:
+        import sys
+        scripts_dir = str(ROOT / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import validation_utils as mod
+        return mod
+
+    def test_p1_3_projection_tristate_partial_later_layer3_and_rejections(self) -> None:
+        VALIDATION = self._load_validation()
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="p1-3 projection contract",
+        )
+        selectors, partitions = VALIDATION.layer3_selector_normalized_control_projections(authority)
+        owner = "data-middleware-change-builder"
+        selected_l3 = ["data-migration-design", "transaction-consistency", "release-rollback"]
+        base = selectors[f"{owner}.json"]
+
+        # 1. Partial exact references preserve known item while keeping uncovered owners unresolved.
+        partial_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references=[
+                "references/layer3/transaction-consistency/references/evidence-patterns.md"
+            ],
+        )
+        self.assertTrue(partial_proj["reference_selector_loaded"])
+        self.assertEqual(
+            ["data-migration-design", "release-rollback"],
+            partial_proj["unresolved_reference_owners"],
+        )
+        self.assertEqual(
+            {"data-migration-design", "release-rollback"},
+            {r["owner_skill"] for r in partial_proj["reference_records"]},
+        )
+
+        # Expander agrees identically and loads ONLY uncovered owner partitions.
+        uncovered_partitions = {
+            name: partitions[f"{owner}/{name}.json"]
+            for name in ("data-migration-design", "release-rollback")
+        }
+        partial_exp = VALIDATION.layer3_selector_expand_runtime_projection(
+            base,
+            uncovered_partitions,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            selected_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references=[
+                "references/layer3/transaction-consistency/references/evidence-patterns.md"
+            ],
+        )
+        self.assertEqual(partial_proj, partial_exp)
+
+        # 2. Per-owner explicit empty [] distinguishes settled empty from unresolved.
+        settled_empty = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references={
+                "data-migration-design": [],
+                "transaction-consistency": [
+                    "references/layer3/transaction-consistency/references/evidence-patterns.md"
+                ],
+                "release-rollback": [],
+            },
+        )
+        self.assertFalse(settled_empty["reference_selector_loaded"])
+        self.assertEqual([], settled_empty["unresolved_reference_owners"])
+        self.assertEqual([], settled_empty["reference_records"])
+
+        # 3. Unresolved Layer 3 with exact Primary still keeps reference selection open for later Layer 3.
+        later_l3 = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+            exact_professional_references=["references/checklist.md"],
+        )
+        self.assertTrue(later_l3["selector_loaded"])
+        self.assertTrue(later_l3["reference_selector_loaded"])
+        self.assertTrue(later_l3["later_layer3_references_unresolved"])
+        self.assertNotIn(owner, {r["owner_skill"] for r in later_l3["reference_records"]})
+
+        # Expander with unresolved Layer 3 + later-selected Layer 3 requires ONLY the later-selected partition.
+        later_exp = VALIDATION.layer3_selector_expand_runtime_projection(
+            base,
+            {"data-migration-design": partitions[f"{owner}/data-migration-design.json"]},
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+            selected_layer3=["data-migration-design"],
+            exact_professional_references=["references/checklist.md"],
+        )
+        self.assertTrue(later_exp["selector_loaded"])
+        self.assertTrue(later_exp["reference_selector_loaded"])
+        self.assertTrue(later_exp["later_layer3_references_unresolved"])
+        self.assertEqual(["data-migration-design"], later_exp["unresolved_reference_owners"])
+        self.assertEqual(
+            {"data-migration-design"},
+            {r["owner_skill"] for r in later_exp["reference_records"]},
+        )
+
+        # 4. Reject alias duplicates, same-name wrong pages, index-as-body, mutex conflicts, missing mode.
+        # Alias duplicates: bare Primary path + qualified Primary path
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill=owner,
+                profile="task-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=[],
+                exact_references=[
+                    "references/checklist.md",
+                    f"{owner}:references/checklist.md",
+                ],
+            )
+        # Alias duplicates: Layer 3 qualified + runtime nested path
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill=owner,
+                profile="task-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=["data-migration-design"],
+                exact_references=[
+                    "data-migration-design:references/checklist.md",
+                    "references/layer3/data-migration-design/references/checklist.md",
+                ],
+            )
+        # Same-name wrong page: bare Layer 3 path in expander binding or wrong owner dict entry
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_expand_runtime_projection(
+                base,
+                None,
+                profile="task-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=["data-migration-design"],
+                selected_layer3=["data-migration-design"],
+                exact_references=["references/checklist.md"],
+                exact_reference_bindings=[
+                    {"owner_skill": "data-migration-design", "path": "references/checklist.md"}
+                ],
+            )
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill=owner,
+                profile="task-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=["data-migration-design", "release-rollback"],
+                exact_professional_references=[],
+                exact_layer3_references={
+                    "data-migration-design": [
+                        "references/layer3/release-rollback/references/checklist.md"
+                    ],
+                    "release-rollback": [],
+                },
+            )
+        # Mutex conflict: declared conflicts_with AND snapshot + diff-only even when mode is omitted
+        for bad_review_refs in (
+            ["references/ai-review-pattern-catalog.md", "references/checklist.md"],
+            ["references/snapshot-audit.md", "references/checklist.md"],
+            ["references/snapshot-audit.md", "references/review-output-and-gates.md"],
+        ):
+            with self.subTest(bad_review_refs=bad_review_refs), self.assertRaises(
+                VALIDATION.ValidationProblem
+            ):
+                VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill="ai-code-review-refactor",
+                    profile="review-agent",
+                    selection_owner="main-control-agent",
+                    exact_layer3=[],
+                    exact_references=bad_review_refs,
+                )
+        # Multiple mode-contracts rejected; missing required mode body rejected when mode explicit
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill="engineering-change-analysis",
+                profile="analysis-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=[],
+                exact_references=[
+                    "references/source-backed-answer.md",
+                    "references/diagnosis-only.md",
+                ],
+            )
+        with self.assertRaises(VALIDATION.ValidationProblem):
+            VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill="engineering-change-analysis",
+                profile="analysis-agent",
+                selection_owner="main-control-agent",
+                exact_layer3=[],
+                exact_professional_references=[],
+                mode="technical-investigation",
+            )
+
+    def test_review_request_intent_bilingual_pr_snapshot_and_migration_docs(self) -> None:
+        VALIDATION = self._load_validation()
+        pr = VALIDATION.review_request_intent("请 review 这个 PR，不要修改")
+        self.assertTrue(pr["requested"])
+        self.assertEqual("diff", pr["target"])
+        self.assertTrue(pr["diff_requested"])
+
+        for vague in ("请 review 一下", "Please review this."):
+            with self.subTest(vague=vague):
+                res = VALIDATION.review_request_intent(vague)
+                self.assertTrue(res["requested"])
+                self.assertEqual("none", res["target"])
+                self.assertFalse(res["diff_requested"])
+
+        for negated in ("不要 review", "不要做 review", "禁止 review", "请解释代码，不要 audit"):
+            with self.subTest(negated=negated):
+                res = VALIDATION.review_request_intent(negated)
+                self.assertFalse(res["requested"])
+                self.assertTrue(res["negated"])
+
+        feedback = VALIDATION.review_request_intent("Address the PR review feedback on the parser.")
+        self.assertFalse(feedback["requested"])
+
+        for audit_noun in ("修复审计日志记录", "检查审计证据完整性"):
+            with self.subTest(audit_noun=audit_noun):
+                res = VALIDATION.review_request_intent(audit_noun)
+                self.assertFalse(res["requested"])
+
+        for snap in (
+            "快照审计当前版本，不要求 diff",
+            "请对当前提交做快照审计，无需 diff",
+            "Please snapshot-audit current code without requiring a diff.",
+        ):
+            with self.subTest(snap=snap):
+                res = VALIDATION.review_request_intent(snap)
+                self.assertTrue(res["requested"])
+                self.assertEqual("snapshot", res["target"])
+                self.assertFalse(res["diff_requested"])
+
+        for mig_doc in (
+            "Review the migration docs for accuracy.",
+            "请评审迁移文档与代码一致性",
+            "Review the migration guide only.",
+        ):
+            with self.subTest(mig_doc=mig_doc):
+                res = VALIDATION.review_request_intent(mig_doc)
+                self.assertTrue(res["requested"])
+                self.assertEqual("documentation", res["target"])
+                self.assertFalse(res["diff_requested"])
+
+        mig_risk = VALIDATION.review_request_intent(
+            "Review the migration document for compatibility and rollback risks."
+        )
+        self.assertTrue(mig_risk["requested"])
+        self.assertEqual("migration", mig_risk["target"])
+
+        android_doc = VALIDATION.review_request_intent(
+            "Only review Android Jetpack Compose screen documentation."
+        )
+        self.assertTrue(android_doc["requested"])
+        self.assertEqual("none", android_doc["target"])
+
+        rollout = VALIDATION.review_request_intent(
+            "Review the production rollout decision for a material production apply and release rollback risk."
+        )
+        self.assertTrue(rollout["requested"])
+        self.assertEqual("none", rollout["target"])
+        self.assertFalse(rollout["diff_requested"])
+
+        # Mixed-language object-scoped negation preserves different-object review
+        # while cancelling same-object / backref review.
+        for preserved_doc in (
+            "只 review 这份迁移说明文档，不要 review 回滚方案。",
+            "请 review 这份迁移文档的准确性，不要 review 兼容性或回滚代码。",
+            "请 review 这份迁移说明文档，不要做代码 review。",
+            "请 review 这份迁移说明文档，不要做代码评审。",
+            "只 review 这份迁移说明文档，不做独立代码审查。",
+            "Review the migration docs, do not do independent code review.",
+            "Review the migration docs, do not do a code review.",
+            "请 review 这份迁移说明文档（不要做代码 review）",
+        ):
+            with self.subTest(preserved_doc=preserved_doc):
+                res = VALIDATION.review_request_intent(preserved_doc)
+                self.assertTrue(res["requested"])
+                self.assertFalse(res["negated"])
+                self.assertEqual("documentation", res["target"])
+                self.assertFalse(res["diff_requested"])
+
+        for cancelled_same in (
+            "请 review 这个 PR，但是不要做代码 review",
+            "Review this PR, but do not do code review.",
+            "Review this PR, but do not do independent code review.",
+            "请 review 这个 PR，不要做任何独立评审",
+            "请 review 迁移文档的回滚风险，不要 review 迁移文档的回滚风险",
+            "请 review 这份迁移说明文档，不要 review 迁移文档",
+        ):
+            with self.subTest(cancelled_same=cancelled_same):
+                res = VALIDATION.review_request_intent(cancelled_same)
+                self.assertFalse(res["requested"])
+                self.assertTrue(res["negated"])
+
+    def test_layer3_selector_reachability_and_diagnosis_envelope_guidance(self) -> None:
+        VALIDATION = self._load_validation()
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="reachability alignment",
+        )
+        build_id = "AAECAwQFBgcICQoLDA0ODw"
+        # 1. Background/guard tokens alone must NOT fire DTO/SDK/API/docs/contract-testing.
+        api_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="data-api-contract-changer",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["accepted-brief"], build_identity=build_id))
+        self.assertEqual(["model-boundary-mapping"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["dto-mapping"], build_identity=build_id))
+        self.assertEqual(["sdk-library-contract-design"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["sdk-contract"], build_identity=build_id))
+        self.assertEqual(["model-boundary-mapping"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["accepted-brief", "dto-mapping"], build_identity=build_id))
+        self.assertEqual(["sdk-library-contract-design"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["accepted-brief", "sdk-contract"], build_identity=build_id))
+        self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["no-security-sink"], build_identity=build_id))
+        self.assertEqual(["api-contract-design"], VALIDATION.layer3_selector_runtime_selection(api_proj, evidence_signals=["input-shape-change"], build_identity=build_id))
+
+        integ_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="integration-change-builder",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(integ_proj, evidence_signals=["accepted-brief", "integration-handoff"], build_identity=build_id))
+        self.assertEqual(
+            ["contract-testing"],
+            VALIDATION.layer3_selector_runtime_selection(
+                integ_proj,
+                evidence_signals=["prove provider consumer compatibility for an API event schema generated client or captured external behavior"],
+                build_identity=build_id,
+            ),
+        )
+
+        doc_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="change-documentation-gate",
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        self.assertEqual([], VALIDATION.layer3_selector_runtime_selection(doc_proj, evidence_signals=["no-security-verdict"], build_identity=build_id))
+        self.assertEqual(["documentation-generation"], VALIDATION.layer3_selector_runtime_selection(doc_proj, evidence_signals=["scanner-report-organization"], build_identity=build_id))
+
+        sec_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="security-privacy-gate",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+        self.assertEqual(["privacy-data-lifecycle"], VALIDATION.layer3_selector_runtime_selection(sec_proj, evidence_signals=["personal-data-purpose"], build_identity=build_id))
+        self.assertEqual(["privacy-data-lifecycle"], VALIDATION.layer3_selector_runtime_selection(sec_proj, evidence_signals=["retention"], build_identity=build_id))
+
+        eca_proj = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="engineering-change-analysis",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=None,
+        )
+
+        # Local concurrent write + transaction rollback selects both without cache/lease/distributed signals.
+        both = VALIDATION.layer3_selector_runtime_selection(
+            eca_proj,
+            evidence_signals=[
+                "control concurrent writes races locks leases optimistic conflicts and queues",
+                "design transaction boundaries isolation consistency locking and conflict handling",
+            ],
+            build_identity=build_id,
+        )
+        self.assertEqual({"concurrency-control", "transaction-consistency"}, set(both))
+
+        # 2. Domain Group 3 read-only assessment signal vs task-agent changed-surface only.
+        for role, expected_group3 in (
+            ("analysis-agent", ["changed-surface", "read-only-existing-mechanism-assessment"]),
+            ("review-agent", ["changed-surface", "read-only-existing-mechanism-assessment"]),
+            ("task-agent", ["changed-surface"]),
+        ):
+            proj = VALIDATION.layer3_selector_runtime_projection(
+                authority,
+                professional_skill="installed-client-change-builder" if role == "task-agent" else (
+                    "engineering-change-analysis" if role == "analysis-agent" else "ai-code-review-refactor"
+                ),
+                profile=role,
+                selection_owner="main-control-agent",
+                exact_layer3=None,
+            )
+            android = next(s for s in proj["selectors"] if s["selector_id"] == "domain:android-platform-extension")
+            self.assertEqual(expected_group3, android["positive_signal_groups"][2])
+
+        # 3. Decision-envelope guidance constant.
+        selectors, _partitions = VALIDATION.layer3_selector_normalized_control_projections(authority)
+        raw_env = copy.deepcopy(selectors["engineering-change-analysis.json"])
+        for row in raw_env["decisions"]:
+            row["path"] = f"selectors/{Path(row['path']).name}"
+        raw_env["complete"]["path"] = "selectors/complete.json"
+        ai_env = VALIDATION.layer3_selector_ai_projection(raw_env)
+        raw_slice = copy.deepcopy(selectors["engineering-change-analysis/failure-diagnosis-analysis.json"])
+        raw_slice["projection"]["reference_records_partition"]["path_template"] = "../reference-records/{owner_skill}.json"
+        ai_slice = VALIDATION.layer3_selector_ai_projection(raw_slice)
+        self.assertEqual(VALIDATION.LAYER3_SELECTOR_AI_DECISION_ENVELOPE_GUIDANCE, ai_env["guidance"])
+        self.assertEqual(VALIDATION.LAYER3_SELECTOR_AI_REFERENCE_GUIDANCE, ai_slice["guidance"])
+        self.assertEqual([], VALIDATION.layer3_selector_ai_document_errors(ai_env))
+        self.assertEqual([], VALIDATION.layer3_selector_ai_document_errors(ai_slice))
+
+    def test_cached_route_and_professional_authorities_isolate_and_detect_live_edits(self) -> None:
+        VALIDATION = self._load_validation()
+        first = VALIDATION.professional_routing_authority()
+        first["review_skills"].append("injected-fake-skill")
+        second = VALIDATION.professional_routing_authority()
+        self.assertNotIn("injected-fake-skill", second["review_skills"])
+
+        with tempfile.TemporaryDirectory() as raw:
+            tmp_path = Path(raw) / "professional-skills.yaml"
+            source_path = ROOT / "src/registry/professional-skills.yaml"
+            tmp_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
+            before = VALIDATION.professional_routing_authority(tmp_path)
+            self.assertIn("ai-code-review-refactor", before["review_skills"])
+            # Mutating the file on disk immediately invalidates the text-keyed cache.
+            tmp_path.write_text("professional_skills: []\n", encoding="utf-8")
+            with self.assertRaises(VALIDATION.ValidationProblem):
+                VALIDATION.professional_routing_authority(tmp_path)
+
+    def test_section2_handoff_double_write_all_unresolved_routing_asset_and_three_engine_parity(self) -> None:
+        VALIDATION = self._load_validation()
+        import fixture_capsule_contract as FCC
+
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="section2 contract parity",
+        )
+        selectors, partitions = VALIDATION.layer3_selector_normalized_control_projections(authority)
+        owner = "data-middleware-change-builder"
+        selected_l3 = ["data-migration-design", "transaction-consistency", "release-rollback"]
+        tc_ref = "references/layer3/transaction-consistency/references/evidence-patterns.md"
+        rr_ref = "references/layer3/release-rollback/references/evidence-patterns.md"
+        dm_base = selectors[f"{owner}.json"]
+
+        # 1. Bidirectional contradictory double-writes MUST be rejected.
+        for bad_flat, bad_map in (
+            ([tc_ref], {"release-rollback": [rr_ref]}),
+            ([tc_ref], {"transaction-consistency": [tc_ref], "release-rollback": [rr_ref], "data-migration-design": []}),
+            ([tc_ref], {"release-rollback": []}),
+            ([], {"data-migration-design": None}),
+            ([], {"transaction-consistency": [tc_ref]}),
+        ):
+            with self.subTest(bad_flat=bad_flat, bad_map=bad_map), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "task-agent",
+                    "primary_skill": owner,
+                    "layer3_skills": selected_l3,
+                    "professional_references": [],
+                    "layer3_references": bad_flat,
+                    "layer3_references_by_owner": bad_map,
+                    "goal": "Preserve migration compatibility.",
+                    "write_scope": ["src/owner.py"],
+                })
+
+        # 2. All-unresolved by_owner returns layer3_references=None (distinct from settled []).
+        for raw_map in (
+            {"data-migration-design": None, "transaction-consistency": None, "release-rollback": None},
+            {},
+        ):
+            with self.subTest(raw_map=raw_map):
+                resolved_unres, _ = FCC.resolve_fixture_capsule_contract({
+                    "profile": "task-agent",
+                    "primary_skill": owner,
+                    "layer3_skills": selected_l3,
+                    "professional_references": [],
+                    "layer3_references_by_owner": raw_map,
+                    "goal": "Preserve migration compatibility.",
+                    "write_scope": ["src/owner.py"],
+                })
+                self.assertIsNone(resolved_unres["layer3_references"])
+                self.assertEqual(selected_l3, resolved_unres["unresolved_reference_owners"])
+                self.assertFalse(resolved_unres["reference_selection_complete"])
+
+        # 3. Genuine routing-asset-read keeps [] valid and rejects non-mode Primary refs (e.g. checklist.md).
+        rar_ok, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "purpose": "routing-asset-read",
+            "asset_paths": ["references/professional-skill-router.md"],
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "goal": "Return routing asset text.",
+        })
+        self.assertTrue(rar_ok["is_routing_asset_read"])
+        self.assertTrue(rar_ok["reference_selection_complete"])
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.resolve_fixture_capsule_contract({
+                "profile": "analysis-agent",
+                "primary_skill": "engineering-change-analysis",
+                "purpose": "routing-asset-read",
+                "asset_paths": ["references/professional-skill-router.md"],
+                "layer3_skills": [],
+                "professional_references": ["references/checklist.md"],
+                "layer3_references": [],
+                "goal": "Return routing asset text.",
+            })
+
+        # 4. Exact 3-way parity: source projection == normalized projection == fixture capsule contract.
+        eca_base = selectors["engineering-change-analysis/complete.json"]
+        eca_src = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill="engineering-change-analysis",
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=[],
+            exact_professional_references=None,
+            exact_layer3_references=[],
+            mode="source-backed-answer",
+        )
+        eca_norm = VALIDATION.layer3_selector_expand_runtime_projection(
+            eca_base,
+            {"engineering-change-analysis": partitions["engineering-change-analysis/engineering-change-analysis.json"]},
+            profile="analysis-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=[],
+            selected_layer3=[],
+            exact_professional_references=None,
+            exact_layer3_references=[],
+            mode="source-backed-answer",
+        )
+        eca_cap, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "mode": "source-backed-answer",
+            "layer3_skills": [],
+            "layer3_references": [],
+            "goal": "Answer which owner controls retry semantics.",
+        })
+        self.assertEqual(eca_src, eca_norm)
+        self.assertEqual(eca_src["unresolved_reference_owners"], eca_cap["unresolved_reference_owners"])
+        self.assertEqual(["engineering-change-analysis"], eca_cap["unresolved_reference_owners"])
+        self.assertFalse(eca_cap["reference_selection_complete"])
+
+        mixed_map = {
+            "data-migration-design": [],
+            "transaction-consistency": [tc_ref],
+            "release-rollback": None,
+        }
+        src_mixed = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references=mixed_map,
+        )
+        norm_mixed = VALIDATION.layer3_selector_expand_runtime_projection(
+            dm_base,
+            {"release-rollback": partitions[f"{owner}/release-rollback.json"]},
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            selected_layer3=selected_l3,
+            exact_professional_references=[],
+            exact_layer3_references=mixed_map,
+        )
+        cap_mixed, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": owner,
+            "layer3_skills": selected_l3,
+            "professional_references": [],
+            "layer3_references_by_owner": mixed_map,
+            "goal": "Preserve migration compatibility.",
+            "write_scope": ["src/owner.py"],
+        })
+        self.assertEqual(src_mixed, norm_mixed)
+        self.assertEqual(src_mixed["unresolved_reference_owners"], cap_mixed["unresolved_reference_owners"])
+        self.assertEqual(["release-rollback"], cap_mixed["unresolved_reference_owners"])
+        self.assertEqual([tc_ref], cap_mixed["layer3_references"])
+
+        # 5. P1 #2: layer3_references=[] with partial or empty layer3_references_by_owner
+        #    MUST be rejected as contradictory double-write (never promote omitted owners to "empty").
+        for bad_by_owner in ({"data-migration-design": []}, {}):
+            with self.subTest(bad_by_owner=bad_by_owner), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "task-agent",
+                    "primary_skill": owner,
+                    "layer3_skills": ["data-migration-design", "transaction-consistency"],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "layer3_references_by_owner": bad_by_owner,
+                    "goal": "Preserve migration compatibility.",
+                    "write_scope": ["src/owner.py"],
+                })
+        # Complete explicit [] map agreeing with layer3_references=[] remains valid.
+        ok_empty_pair, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": owner,
+            "layer3_skills": ["data-migration-design", "transaction-consistency"],
+            "professional_references": [],
+            "layer3_references": [],
+            "layer3_references_by_owner": {
+                "data-migration-design": [],
+                "transaction-consistency": [],
+            },
+            "goal": "Preserve migration compatibility.",
+            "write_scope": ["src/owner.py"],
+        })
+        self.assertTrue(ok_empty_pair["reference_selection_complete"])
+        self.assertEqual([], ok_empty_pair["layer3_references"])
+
+    def test_wave1_grouped_flat_parity_write_scope_routing_read_supplied_and_notify(
+        self,
+    ) -> None:
+        VALIDATION = self._load_validation()
+        import fixture_capsule_contract as FCC
+
+        authority = VALIDATION.layer3_selector_authority(
+            VALIDATION.load_yaml_file(ROOT / "src/registry/foundation-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/professional-skills.yaml"),
+            VALIDATION.load_yaml_file(ROOT / "src/registry/domain-skills.yaml"),
+            context="wave1 handoff parity",
+        )
+        selectors, partitions = VALIDATION.layer3_selector_normalized_control_projections(authority)
+        owner = "data-middleware-change-builder"
+        selected_l3 = ["data-migration-design", "transaction-consistency", "release-rollback"]
+        tc_ref = "references/layer3/transaction-consistency/references/evidence-patterns.md"
+        rr_ref = "references/layer3/release-rollback/references/evidence-patterns.md"
+        dm_base = selectors[f"{owner}.json"]
+        all_dm_partitions = {
+            name: partitions[f"{owner}/{name}.json"]
+            for name in [owner, *selected_l3]
+        }
+
+        # 1. Grouped vs flat all-unresolved exact parity in BOTH projection & expander.
+        flat_unres = VALIDATION.layer3_selector_runtime_projection(
+            authority,
+            professional_skill=owner,
+            profile="task-agent",
+            selection_owner="main-control-agent",
+            exact_layer3=selected_l3,
+            exact_professional_references=None,
+            exact_layer3_references=None,
+        )
+        for grouped_unres_in in (
+            {name: None for name in selected_l3},
+            {},
+        ):
+            with self.subTest(grouped_unres=grouped_unres_in):
+                map_unres = VALIDATION.layer3_selector_runtime_projection(
+                    authority,
+                    professional_skill=owner,
+                    profile="task-agent",
+                    selection_owner="main-control-agent",
+                    exact_layer3=selected_l3,
+                    exact_professional_references=None,
+                    exact_layer3_references=grouped_unres_in,
+                )
+                self.assertEqual(flat_unres, map_unres)
+                self.assertIsNone(map_unres["exact_references"])
+                exp_unres = VALIDATION.layer3_selector_expand_runtime_projection(
+                    dm_base,
+                    all_dm_partitions,
+                    profile="task-agent",
+                    selection_owner="main-control-agent",
+                    exact_layer3=selected_l3,
+                    selected_layer3=selected_l3,
+                    exact_professional_references=None,
+                    exact_layer3_references=grouped_unres_in,
+                )
+                self.assertEqual(flat_unres, exp_unres)
+
+        # 2. write_scope=[] explicitly forbids writes vs omitted write_scope; malformed rejected.
+        res_empty_ws, rend_empty_ws = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": "backend-change-builder",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "goal": "Read-only inspection.",
+            "write_scope": [],
+        })
+        res_omit_ws, rend_omit_ws = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": "backend-change-builder",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "goal": "Read-only inspection.",
+        })
+        self.assertTrue(res_empty_ws["writes_forbidden"])
+        self.assertEqual([], res_empty_ws["write_scope"])
+        self.assertIn("Write scope: [] (writes forbidden)", rend_empty_ws)
+        self.assertFalse(res_omit_ws["writes_forbidden"])
+        self.assertIsNone(res_omit_ws["write_scope"])
+        self.assertNotIn("Write scope", rend_omit_ws)
+        self.assertNotEqual(rend_empty_ws, rend_omit_ws)
+        for bad_field, bad_val in (
+            ("write_scope", "src/owner.py"),
+            ("write_scope", ["../escape.py"]),
+            ("write_scope", ["/abs/path.py"]),
+            ("write_scope", ["src//owner.py"]),
+            ("write_targets", "src/owner.py"),
+            ("constraints", "no edits"),
+        ):
+            with self.subTest(bad_field=bad_field, bad_val=bad_val), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "task-agent",
+                    "primary_skill": "backend-change-builder",
+                    "layer3_skills": [],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "goal": "Fix owner.",
+                    bad_field: bad_val,
+                })
+
+        # 3. routing-asset-read: safe relative asset_paths, omitted prof_refs never emits business partition, renders asset_paths.
+        rar_omit_prof, rar_rend = FCC.resolve_fixture_capsule_contract({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "purpose": "routing-asset-read",
+            "asset_paths": ["references/professional-skill-router.md"],
+            "layer3_skills": [],
+            "layer3_references": [],
+            "goal": "Return routing asset text.",
+        })
+        self.assertTrue(rar_omit_prof["is_routing_asset_read"])
+        self.assertEqual([], rar_omit_prof["unresolved_reference_owners"])
+        self.assertEqual([], rar_omit_prof["professional_references"])
+        self.assertTrue(rar_omit_prof["reference_selection_complete"])
+        self.assertIn("Routing assets:\n- references/professional-skill-router.md", rar_rend)
+        self.assertNotIn("engineering-change-analysis.json", rar_rend)
+        for bad_asset in (
+            ["./references/professional-skill-router.md"],
+            ["references//professional-skill-router.md"],
+            ["references/./professional-skill-router.md"],
+            ["../src/a.md"],
+            ["/etc/passwd"],
+        ):
+            with self.subTest(bad_asset=bad_asset), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "purpose": "routing-asset-read",
+                    "asset_paths": bad_asset,
+                    "layer3_skills": [],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "goal": "Return routing asset text.",
+                })
+
+        # 4. supplied_bodies validation on initial dispatch (valid SKILL.md + own role + ref vs wrong role/root/skill/summary).
+        ok_supplied, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "mode": "diagnosis-only",
+            "layer3_skills": ["failure-diagnosis"],
+            "professional_references": ["references/diagnosis-only.md"],
+            "layer3_references_by_owner": {"failure-diagnosis": []},
+            "goal": "Diagnose failure.",
+            "supplied_bodies": {
+                "SKILL.md": {"from_package": True},
+                "references/analysis-agent.md": {"from_package": True},
+                "references/diagnosis-only.md": {"from_package": True},
+                "references/layer3/failure-diagnosis.md": {"from_package": True},
+            },
+        })
+        self.assertEqual(
+            {
+                "SKILL.md",
+                "references/analysis-agent.md",
+                "references/diagnosis-only.md",
+                "references/layer3/failure-diagnosis.md",
+            },
+            set(ok_supplied["supplied_bodies"]),
+        )
+        for bad_label, bad_sb in (
+            ("wrong-role-prompt", {"references/task-agent.md": {"from_package": True}}),
+            ("wrong-professional-root", {"/rd-skills-fixture/skills/backend-change-builder/references/checklist.md": {"from_package": True}}),
+            ("cross-skill-from-package", {"references/diagnosis-only.md": {"from_package_skill": "quality-test-gate", "from_package_path": "references/checklist.md"}}),
+            ("summary-only", {"references/diagnosis-only.md": "Summary: short excerpt"}),
+            ("unapproved-ref", {"references/checklist.md": {"from_package": True}}),
+        ):
+            with self.subTest(bad_supplied=bad_label), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": "analysis-agent",
+                    "primary_skill": "engineering-change-analysis",
+                    "mode": "diagnosis-only",
+                    "layer3_skills": ["failure-diagnosis"],
+                    "professional_references": ["references/diagnosis-only.md"],
+                    "layer3_references_by_owner": {"failure-diagnosis": []},
+                    "goal": "Diagnose failure.",
+                    "supplied_bodies": bad_sb,
+                })
+
+        # 5. Shared notify contract helpers: reopen only release-rollback, new owner never inherits [],
+        #    mode switch, permission narrowing, fictional/conflicting rejection.
+        dm_dispatch = {
+            "profile": "task-agent",
+            "primary_skill": owner,
+            "layer3_skills": selected_l3,
+            "professional_references": [],
+            "layer3_references_by_owner": {
+                "data-migration-design": [],
+                "transaction-consistency": [tc_ref],
+                "release-rollback": [],
+            },
+            "goal": "Preserve migration compatibility.",
+            "write_scope": ["src/owner.py"],
+            "validation": "pytest",
+        }
+        dm_state = FCC.initial_handoff_state(dm_dispatch)
+        reopen_rr = FCC.apply_notify_handoff_update(
+            dm_state,
+            {"layer3_references_by_owner": {"release-rollback": None}},
+        )
+        self.assertEqual(["release-rollback"], reopen_rr["reopened_owners"])
+        self.assertEqual(["release-rollback"], reopen_rr["resolved"]["unresolved_reference_owners"])
+        self.assertEqual("empty", reopen_rr["resolved"]["layer3_owner_states"]["data-migration-design"])
+        self.assertEqual([tc_ref], reopen_rr["resolved"]["layer3_references"])
+
+        # Add new Layer 3 owner when prior set was []: new owner MUST become unresolved, never inherit [].
+        empty_dm_state = FCC.initial_handoff_state({
+            **dm_dispatch,
+            "layer3_skills": ["data-migration-design"],
+            "layer3_references_by_owner": {"data-migration-design": []},
+        })
+        added_owner = FCC.apply_notify_handoff_update(
+            empty_dm_state,
+            {"add_layer3_skills": ["release-rollback"]},
+        )
+        self.assertEqual(["release-rollback"], added_owner["added_layer3"])
+        self.assertEqual(["release-rollback"], added_owner["reopened_owners"])
+        self.assertEqual("empty", added_owner["resolved"]["layer3_owner_states"]["data-migration-design"])
+        self.assertEqual("unresolved", added_owner["resolved"]["layer3_owner_states"]["release-rollback"])
+
+        # Permission narrowing renders non-empty handoff text & updates writes_forbidden.
+        narrowed = FCC.apply_notify_handoff_update(dm_state, {"write_scope": []})
+        self.assertTrue(narrowed["resolved"]["writes_forbidden"])
+        self.assertIn("Write scope: [] (writes forbidden)", narrowed["rendered_notify"])
+
+        # ECA source-backed-answer -> diagnosis-only clean replace vs mismatched rejection.
+        eca_state = FCC.initial_handoff_state({
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "mode": "source-backed-answer",
+            "layer3_skills": [],
+            "professional_references": ["references/source-backed-answer.md"],
+            "layer3_references": [],
+            "goal": "Explain retry owner.",
+        })
+        switched = FCC.apply_notify_handoff_update(
+            eca_state,
+            {
+                "mode": "diagnosis-only",
+                "professional_references": ["references/diagnosis-only.md"],
+                "add_layer3_skills": ["failure-diagnosis"],
+                "layer3_references_by_owner": {
+                    "failure-diagnosis": [
+                        "references/layer3/failure-diagnosis/references/evidence-freshness.md"
+                    ]
+                },
+                "supplied_bodies": {
+                    "references/diagnosis-only.md": {"from_package": True},
+                    "references/layer3/failure-diagnosis.md": {"from_package": True},
+                },
+            },
+        )
+        self.assertEqual("diagnosis-only", switched["resolved"]["mode"])
+        self.assertIn("references/source-backed-answer.md", switched["removed_references"])
+        self.assertIn("references/diagnosis-only.md", switched["supplied_bodies"])
+
+        # Reject fictional paths, ECA mode mismatch, and contradictory flat/grouped notify updates.
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.apply_notify_handoff_update(eca_state, {"mode": "diagnosis-only"})
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.apply_notify_handoff_update(
+                dm_state,
+                {"layer3_references": ["references/layer3/release-rollback/references/fictional.md"]},
+            )
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.apply_notify_handoff_update(
+                dm_state,
+                {"layer3_references": [], "layer3_references_by_owner": {"release-rollback": [rr_ref]}},
+            )
+
+    def test_wave1_unified_review_request_intent_withdrawal_quality_and_negation(
+        self,
+    ) -> None:
+        VALIDATION = self._load_validation()
+
+        # Review withdrawal: retracted=True, requested=False (never inverted to requested=True).
+        for wd_prompt, exp_neg in (
+            ("Drop the review requirement and finish after adding the new test.", False),
+            ("Withdraw the independent review requirement.", False),
+            ("Cancel the independent review.", False),
+            ("撤回独立评审要求，补完测试即可。", False),
+            ("取消评审要求，不需要做 review 了。", True),
+        ):
+            with self.subTest(withdrawal=wd_prompt):
+                res = VALIDATION.review_request_intent(wd_prompt)
+                self.assertFalse(res["requested"], res)
+                self.assertTrue(res["retracted"], res)
+                self.assertEqual(exp_neg, res["negated"], res)
+
+        # Positive cases merged from oracle + #7 P0 fixes.
+        for prompt, exp_target, exp_diff in (
+            ("最后对终版做一次独立 review。", "none", False),
+            ("Also require a final independent review.", "none", False),
+            ("Require a final independent review of the final diff.", "diff", True),
+            ("Do not evaluate test coverage; review the PR code diff for correctness.", "diff", True),
+            ("Do not assess test coverage; please review this PR diff.", "diff", True),
+            ("Judge whether the current refund tests have adequate coverage and freshness; do not run tests or edit files.", "quality", False),
+            ("Judge only whether the current test proof is fresh enough without running tests.", "quality", False),
+            ("Review only whether the new test run proves the timeout retry fix; do not rerun tests.", "quality", False),
+            ("只判断当前退款测试的覆盖率和验证新鲜度是否足够，不要跑测试也不要改代码。", "quality", False),
+            ("只判断当前验证证据新鲜度，不运行测试也不改代码。", "quality", False),
+            ("只评估这次测试运行结果是否足以证明超时重试修复，不要重跑测试。", "quality", False),
+            ("核查现有测试是否覆盖超时重试；不跑测试，不改代码。", "quality", False),
+            ("在不跑测试、不改代码的前提下，核查现有测试是否覆盖了超时重试。", "quality", False),
+            ("审查这份包含服务端修复和新增测试的 diff。", "diff", True),
+            ("Cancel code edits; review this PR diff.", "diff", True),
+            ("Drop column legacy_flag in migration and review the migration for rollback risk.", "migration", False),
+            ("Drop the migration docs review; review this PR diff instead.", "diff", True),
+        ):
+            with self.subTest(positive=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertTrue(res["requested"], res)
+                self.assertFalse(res["retracted"], res)
+                self.assertFalse(res["negated"], res)
+                self.assertEqual(exp_target, res["target"], res)
+                self.assertEqual(exp_diff, res["diff_requested"], res)
+
+        # Negative controls: explain-only & mixed implementation requests must NOT become review.
+        for neg_prompt in (
+            "只解释一下这个测试为什么存在，不要改代码也不要跑测试。",
+            "只说明一下现有验证逻辑，不要跑测试也不改代码。",
+            "Check whether existing tests cover timeout retries and then fix the server-side retry bug.",
+            "检查现有测试有没有覆盖超时重试，然后修服务端重试 bug。",
+        ):
+            with self.subTest(control=neg_prompt):
+                res = VALIDATION.review_request_intent(neg_prompt)
+                self.assertFalse(res["requested"], res)
+
+    def test_round2_review_intent_negation_withdrawal_zh_object_and_require_guards(
+        self,
+    ) -> None:
+        VALIDATION = self._load_validation()
+
+        # P0-3(a): Negated quality verb must NOT leak into positive_subclauses.
+        for prompt, exp_target in (
+            ("Do not judge test freshness; review the architecture artifact.", "architecture"),
+            ("Do not evaluate test coverage; review the Engineering Brief.", "engineering-artifact"),
+            ("不要评估测试覆盖率，评审这份工程简报。", "engineering-artifact"),
+            ("不要做测试覆盖评估，评审这份工程简报。", "engineering-artifact"),
+        ):
+            with self.subTest(p0_3a=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertTrue(res["requested"], res)
+                self.assertFalse(res["negated"], res)
+                self.assertFalse(res["retracted"], res)
+                self.assertEqual(exp_target, res["target"], res)
+
+        # P0-3(b): Withdrawal guards for non-review nouns & leading negators.
+        for prompt, exp_req, exp_target in (
+            ("Remove audit logging from the service and review the PR diff.", True, "diff"),
+            ("Drop the review comments from the file and review the PR diff.", True, "diff"),
+            ("去掉审计日志并审查这次代码改动。", True, "diff"),
+            ("不要撤回独立评审要求，请评审这份 diff。", True, "diff"),
+            ("Do not drop the independent review requirement.", False, "none"),
+            ("Do not drop the independent review requirement and review the PR diff.", True, "diff"),
+            ("Update the docs without dropping the review requirement.", False, "none"),
+            ("Do not edit review comments; review the PR diff.", True, "diff"),
+            ("Remove the review button from the UI and review the PR diff.", True, "diff"),
+            ("Remove the review field from the response payload and review the PR diff.", True, "diff"),
+            ("Do not remove the review button from the UI; review the PR diff.", True, "diff"),
+        ):
+            with self.subTest(p0_3b=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertEqual(exp_req, res["requested"], res)
+                self.assertFalse(res["retracted"], res)
+                self.assertFalse(res["negated"], res)
+                self.assertEqual(exp_target, res["target"], res)
+
+        # P1-1: ZH object-before-评估 quality review & negation.
+        for prompt, exp_req, exp_neg, exp_target in (
+            ("只做测试覆盖评估，不跑测试也不改代码。", True, False, "quality"),
+            ("只做验证新鲜度评估，不要跑测试也不改代码。", True, False, "quality"),
+            ("不要做测试覆盖评估。", False, True, "none"),
+            ("不做测试覆盖评估。", False, True, "none"),
+            ("做一个退款测试方案，不改代码。", False, False, "none"),
+            ("做一个测试覆盖评估报告。", False, False, "none"),
+            ("做一次测试覆盖评估，然后修复服务端重试 bug。", False, False, "none"),
+        ):
+            with self.subTest(p1_1=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertEqual(exp_req, res["requested"], res)
+                self.assertEqual(exp_neg, res["negated"], res)
+                self.assertFalse(res["retracted"], res)
+                self.assertEqual(exp_target, res["target"], res)
+
+        # P1-7: Interrogative / explain-only `require ... review` must NOT request review.
+        for prompt, exp_req in (
+            ("Does this change require a review?", False),
+            ("Does this change require an independent review?", False),
+            ("Do we require a review?", False),
+            ("Explain which changes require a review.", False),
+            ("Explain when we require a review.", False),
+            ("Also require a final independent review.", True),
+            ("Require a final independent review of the final diff.", True),
+            ("Fix the bug, add a test, and require a final independent review.", True),
+        ):
+            with self.subTest(p1_7=prompt):
+                res = VALIDATION.review_request_intent(prompt)
+                self.assertEqual(exp_req, res["requested"], res)
+
+    def test_round2_notify_disjoint_ws_cancel_supplied_bodies_revoke_validation_and_host_ws(
+        self,
+    ) -> None:
+        import fixture_capsule_contract as FCC
+
+        dm_state = FCC.initial_handoff_state({
+            "profile": "task-agent",
+            "primary_skill": "data-middleware-change-builder",
+            "layer3_skills": ["release-rollback"],
+            "professional_references": [],
+            "layer3_references_by_owner": {"release-rollback": []},
+            "goal": "Update.",
+            "write_scope": ["src/a.py", "src/b.py"],
+            "validation": "pytest",
+        })
+
+        # P1-4: Disjoint revoke_write_scope + reauthorize_write_scope both apply.
+        disj = FCC.apply_notify_handoff_update(
+            dm_state,
+            {"revoke_write_scope": ["src/a.py"], "reauthorize_write_scope": ["src/c.py"]},
+        )
+        self.assertEqual(["src/b.py", "src/c.py"], disj["resolved"]["write_scope"])
+        self.assertFalse(disj["resolved"]["writes_forbidden"])
+
+        # P1-4: Contradictory cancel=True + non-empty write_scope / reauthorize rejected.
+        for bad_cancel in (
+            {"cancel": True, "write_scope": ["src/a.py"]},
+            {"cancel": True, "write_scope": None},
+            {"cancel": True, "reauthorize_write_scope": ["src/c.py"]},
+        ):
+            with self.subTest(bad_cancel=bad_cancel), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.apply_notify_handoff_update(dm_state, bad_cancel)
+        ok_cancel = FCC.apply_notify_handoff_update(dm_state, {"cancel": True, "write_scope": []})
+        self.assertTrue(ok_cancel["cancelled"])
+        self.assertTrue(ok_cancel["resolved"]["writes_forbidden"])
+
+        # Round 3 P2: Subsequent full-replace non-empty write_scope without cancel resets cancelled=False,
+        # while empty [] preserves cancelled=True.
+        still_cancelled = FCC.apply_notify_handoff_update(ok_cancel["state"], {"write_scope": []})
+        self.assertTrue(still_cancelled["cancelled"])
+        self.assertTrue(still_cancelled["resolved"]["writes_forbidden"])
+        reopened_after_cancel = FCC.apply_notify_handoff_update(
+            ok_cancel["state"], {"write_scope": ["src/c.py"]}
+        )
+        self.assertFalse(reopened_after_cancel["cancelled"])
+        self.assertFalse(reopened_after_cancel["resolved"]["writes_forbidden"])
+        self.assertEqual(["src/c.py"], reopened_after_cancel["resolved"]["write_scope"])
+
+        # P1-5: supplied_bodies content+from_package_skill, empty strings, and context_bodies fallback.
+        eca_base = {
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "mode": "diagnosis-only",
+            "layer3_skills": [],
+            "professional_references": ["references/diagnosis-only.md"],
+            "layer3_references": [],
+            "goal": "Diagnose.",
+        }
+        for label, extra in (
+            (
+                "partial-content-with-from-package-skill",
+                {
+                    "supplied_bodies": {
+                        "references/diagnosis-only.md": {
+                            "from_package_skill": "engineering-change-analysis",
+                            "content": "Summary: truncated excerpt",
+                        }
+                    }
+                },
+            ),
+            (
+                "empty-from-package-skill-and-path",
+                {
+                    "supplied_bodies": {
+                        "references/diagnosis-only.md": {
+                            "from_package_skill": "",
+                            "from_package_path": "",
+                        }
+                    }
+                },
+            ),
+            (
+                "empty-supplied-with-invalid-context-bodies",
+                {
+                    "supplied_bodies": {},
+                    "context_bodies": {
+                        "references/diagnosis-only.md": "Summary: truncated excerpt"
+                    },
+                },
+            ),
+            (
+                "from-package-false-with-skill",
+                {
+                    "supplied_bodies": {
+                        "references/diagnosis-only.md": {
+                            "from_package_skill": "engineering-change-analysis",
+                            "from_package": False,
+                        }
+                    }
+                },
+            ),
+        ):
+            with self.subTest(p1_5=label), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({**eca_base, **extra})
+
+        # P2-2: Unsafe revoke_write_scope / host_write_scope & fictional revoke entries rejected.
+        for label, bad_notify in (
+            ("escape-revoke-ws", {"revoke_write_scope": ["../escape.py"]}),
+            ("abs-reauth-ws", {"reauthorize_write_scope": ["/abs/path.py"]}),
+            ("escape-host-ws", {"host_write_scope": ["../escape.py"]}),
+            ("fictional-revoke-l3", {"revoke_layer3_skills": ["fictional-layer3"]}),
+            ("unauthorized-revoke-l3", {"revoke_layer3_skills": ["ios-navigation"]}),
+            (
+                "fictional-revoke-l3-ref",
+                {"revoke_layer3_references": ["references/layer3/release-rollback/references/fictional.md"]},
+            ),
+            ("fictional-revoke-prof-ref", {"revoke_professional_references": ["references/fictional.md"]}),
+        ):
+            with self.subTest(p2_2_notify=label), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.apply_notify_handoff_update(dm_state, bad_notify)
+
+        # P2-2: Foreign Primary-exclusive modes rejected; implementation mode preserved.
+        for prim, prof, bad_mode in (
+            ("backend-change-builder", "task-agent", "diagnosis-only"),
+            ("backend-change-builder", "task-agent", "source-backed-answer"),
+            ("data-middleware-change-builder", "task-agent", "technical-investigation"),
+            ("quality-test-gate", "review-agent", "diff-review"),
+            ("quality-test-gate", "review-agent", "snapshot-audit"),
+        ):
+            with self.subTest(p2_2_mode=(prim, bad_mode)), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.resolve_fixture_capsule_contract({
+                    "profile": prof,
+                    "primary_skill": prim,
+                    "mode": bad_mode,
+                    "layer3_skills": [],
+                    "professional_references": [],
+                    "layer3_references": [],
+                    "goal": "Work.",
+                })
+        ok_impl, _ = FCC.resolve_fixture_capsule_contract({
+            "profile": "task-agent",
+            "primary_skill": "backend-change-builder",
+            "mode": "implementation",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "goal": "Fix.",
+        })
+        self.assertEqual("implementation", ok_impl["mode"])
+
+        # 2C-P2-1: render_notify_handoff_text renders host_write_scope (non-empty, [], None).
+        self.assertIn(
+            "Host write scope: src/a.py, src/b.py",
+            FCC.render_notify_handoff_text({"host_write_scope": ["src/a.py", "src/b.py"]}),
+        )
+        self.assertIn(
+            "Host write scope: [] (writes forbidden)",
+            FCC.render_notify_handoff_text({"host_write_scope": []}),
+        )
+        self.assertIn(
+            "Host write scope: unresolved",
+            FCC.render_notify_handoff_text({"host_write_scope": None}),
+        )
+
+    def test_dynamic_routing_handoff_and_review_withdrawal_contracts(self) -> None:
+        """Section 1 & 2 handoff edge cases: write_scope=[], host_write_scope, cancel, review mode switch, NL withdrawal."""
+        VALIDATION = self._load_validation()
+        import fixture_capsule_contract as FCC
+
+        # write_scope=[] conflicts with write_targets at dispatch.
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.resolve_fixture_capsule_contract({
+                "profile": "task-agent",
+                "primary_skill": "backend-change-builder",
+                "layer3_skills": [],
+                "professional_references": [],
+                "layer3_references": [],
+                "mode": "implementation",
+                "goal": "Fix.",
+                "write_scope": [],
+                "write_targets": ["src/a.py"],
+                "validation": "pytest",
+            })
+
+        # Explicit layer3_references=None conflicts with settled grouped layer3_references_by_owner.
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.resolve_fixture_capsule_contract({
+                "profile": "task-agent",
+                "primary_skill": "data-middleware-change-builder",
+                "layer3_skills": ["release-rollback"],
+                "professional_references": [],
+                "layer3_references": None,
+                "layer3_references_by_owner": {"release-rollback": []},
+                "mode": "implementation",
+                "goal": "Fix.",
+                "write_scope": ["src/a.py"],
+                "validation": "pytest",
+            })
+
+        # host_write_scope validation + persistence across notify; cancel rejects write_scope=None/write_targets/host_write_scope.
+        base_task_step = {
+            "profile": "task-agent",
+            "primary_skill": "backend-change-builder",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "mode": "implementation",
+            "goal": "Fix.",
+            "write_scope": ["src/a.py"],
+            "host_write_scope": ["src/a.py"],
+            "validation": "pytest",
+        }
+        resolved, _ = FCC.resolve_fixture_capsule_contract(base_task_step)
+        state = FCC.initial_handoff_state(base_task_step, resolved)
+        self.assertEqual(["src/a.py"], state["host_write_scope"])
+        for bad_cancel in (
+            {"cancelled": True, "write_scope": None},
+            {"cancelled": True, "write_targets": ["src/a.py"]},
+            {"cancelled": True, "host_write_scope": ["src/a.py"]},
+        ):
+            with self.subTest(bad_cancel=bad_cancel), self.assertRaises(FCC.FixtureCapsuleError):
+                FCC.apply_notify_handoff_update(state, bad_cancel)
+
+        # revoke_write_scope records revoked paths even when write_scope is None/glob.
+        none_ws_state = copy.deepcopy(state)
+        none_ws_state["write_scope"] = None
+        upd_rev = FCC.apply_notify_handoff_update(none_ws_state, {"revoke_write_scope": ["src/secret.py"]})
+        self.assertIn("src/secret.py", upd_rev["state"]["revoked_write_scope"])
+
+        # ai-code-review-refactor diff-review <-> snapshot-audit switch via notify is rejected.
+        rev_step = {
+            "profile": "review-agent",
+            "primary_skill": "ai-code-review-refactor",
+            "layer3_skills": [],
+            "professional_references": [],
+            "layer3_references": [],
+            "mode": "diff-review",
+            "goal": "Review diff.",
+        }
+        rev_res, _ = FCC.resolve_fixture_capsule_contract(rev_step)
+        rev_state = FCC.initial_handoff_state(rev_step, rev_res)
+        with self.assertRaises(FCC.FixtureCapsuleError):
+            FCC.apply_notify_handoff_update(
+                rev_state,
+                {"mode": "snapshot-audit", "professional_references": ["references/snapshot-audit.md"]},
+            )
+
+        # Re-adding a previously revoked Layer 3 skill clears its child references from revoked_items.
+        obs_step = {
+            "profile": "task-agent",
+            "primary_skill": "reliability-observability-gate",
+            "layer3_skills": ["degradation-circuit-breaking"],
+            "professional_references": [],
+            "layer3_references_by_owner": {
+                "degradation-circuit-breaking": [
+                    "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md"
+                ]
+            },
+            "goal": "Update retries.",
+            "write_scope": ["src/a.py"],
+            "validation": "pytest",
+        }
+        obs_res, _ = FCC.resolve_fixture_capsule_contract(obs_step)
+        obs_state = FCC.initial_handoff_state(obs_step, obs_res)
+        u1 = FCC.apply_notify_handoff_update(obs_state, {"revoke_layer3_skills": ["degradation-circuit-breaking"]})
+        u2 = FCC.apply_notify_handoff_update(
+            u1["state"],
+            {
+                "add_layer3_skills": ["degradation-circuit-breaking"],
+                "layer3_references_by_owner": {
+                    "degradation-circuit-breaking": [
+                        "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md"
+                    ]
+                },
+            },
+        )
+        self.assertNotIn(
+            "references/layer3/degradation-circuit-breaking/references/evidence-patterns.md",
+            u2["state"]["revoked_items"],
+        )
+
+        # NL review withdrawal and bare PR diff intent.
+        for withdraw in (
+            "The final independent review is no longer needed.",
+            "不再需要最终独立审查。",
+        ):
+            with self.subTest(withdraw=withdraw):
+                ri = VALIDATION.review_request_intent(withdraw)
+                self.assertFalse(ri["requested"])
+                self.assertTrue(ri["retracted"])
+        pr_diff_ri = VALIDATION.review_request_intent("Review this PR diff including the tests.")
+        self.assertTrue(pr_diff_ri["requested"])
+        self.assertTrue(pr_diff_ri["diff_requested"])
+
+        # Negated comma-list with AND without Oxford comma before "or" must negate review.
+        for strat_neg in (
+            "Create a test strategy only. Do not implement, run tests, or review a change.",
+            "Create a test strategy only. Do not implement, run tests or review a change.",
+            "Run the retry tests only, do not review the changes.",
+            "只重新跑一遍重试测试，不要做代码审查。",
+        ):
+            with self.subTest(negated_review=strat_neg):
+                ri = VALIDATION.review_request_intent(strat_neg)
+                self.assertFalse(ri["requested"], strat_neg)
+                self.assertTrue(ri["negated"], strat_neg)
 
 
 if __name__ == "__main__":

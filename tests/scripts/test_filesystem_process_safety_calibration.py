@@ -136,7 +136,7 @@ class FilesystemProcessSafetyCalibrationTests(unittest.TestCase):
                     "Only normal filesystem or process correctness applies, or trust evidence "
                     "is generic, disconnected from the current effect, or unreachable"
                 ),
-                "required_by": ["analysis-agent", "task-agent", "review-agent"],
+                "required_by": ["task-agent"],
                 "required_output": [
                     "boundary-decision",
                     "proof-limit",

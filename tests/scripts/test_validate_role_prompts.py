@@ -164,6 +164,165 @@ class RolePromptTests(unittest.TestCase):
             self.assertTrue(validator.projection_errors(root))
 
 
+    def test_worker_prompts_enforce_runtime_decision_authority_and_visibility(self):
+        from validation_utils import ROLE_PROMPT_CONTRACT_MODEL, ai_readability_findings
+
+        limits = ROLE_PROMPT_CONTRACT_MODEL["instruction_rule_count"]
+        for path in validator.build.role_prompt_sources():
+            text = path.read_text(encoding="utf-8")
+            if path.stem != "main-control-agent":
+                bullets = sum(1 for line in text.splitlines() if line.startswith("- "))
+                with self.subTest(bullet_ceiling=path.name):
+                    self.assertGreaterEqual(bullets, limits["minimum"])
+                    self.assertLessEqual(bullets, limits["maximum"])
+            with self.subTest(readability=path.name):
+                blocking = [
+                    finding
+                    for finding in ai_readability_findings(
+                        text,
+                        f"src/control-prompts/{path.name}",
+                        check_bullets=True,
+                    )
+                    if finding["severity"] == "error"
+                ]
+                self.assertEqual([], blocking)
+        for role in ("analysis-agent", "task-agent", "review-agent"):
+            text = (validator.SOURCE / f"{role}.md").read_text(encoding="utf-8")
+            with self.subTest(role=role):
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"(?:never|without)\s+self-reassign.*global routing.*overwrit",
+                        re.IGNORECASE | re.DOTALL,
+                    ),
+                )
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"does not prove local body availability",
+                        re.IGNORECASE,
+                    ),
+                )
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"discovering a need never expands permissions",
+                        re.IGNORECASE,
+                    ),
+                )
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"resume, handoff, or closeout.*unresolved or invalidated items",
+                        re.IGNORECASE | re.DOTALL,
+                    ),
+                )
+                self.assertRegex(
+                    text,
+                    re.compile(
+                        r"re-evaluat(?:e|ion).*before the next affected action or conclusion",
+                        re.IGNORECASE | re.DOTALL,
+                    ),
+                )
+        analysis_text = (validator.SOURCE / "analysis-agent.md").read_text(encoding="utf-8")
+        self.assertRegex(
+            analysis_text,
+            re.compile(
+                r"switching mode.*explanation to diagnosis.*replaces the mode body cleanly without mixing old requirements",
+                re.IGNORECASE | re.DOTALL,
+            ),
+        )
+        self.assertRegex(
+            analysis_text,
+            re.compile(
+                r"no rerun without new facts",
+                re.IGNORECASE,
+            ),
+        )
+        self.assertRegex(
+            analysis_text,
+            re.compile(
+                r"concurrency or transaction risk discovered during diagnosis adds knowledge only and stays read-only",
+                re.IGNORECASE,
+            ),
+        )
+        task_text = (validator.SOURCE / "task-agent.md").read_text(encoding="utf-8")
+        self.assertRegex(
+            task_text,
+            re.compile(
+                r"still-valid materials.*routine locating or the same failure triggers no rerun",
+                re.IGNORECASE | re.DOTALL,
+            ),
+        )
+        self.assertRegex(
+            task_text,
+            re.compile(
+                r"After the final material edit, fresh targeted validation under current acceptance",
+                re.IGNORECASE,
+            ),
+        )
+        self.assertRegex(
+            task_text,
+            re.compile(
+                r"companion regression.*same-name Layer 3.*paus(?:e|ing) only dependent steps",
+                re.IGNORECASE | re.DOTALL,
+            ),
+        )
+        for rule in (
+            "An unconfirmed entry is discovery only",
+            "Before selection and on new ownership evidence",
+            "confirm or replace the provisional Primary based on the affected invariant",
+            "Prefer its specific owner over callers or hosts",
+            "Incidental dependencies add knowledge only",
+            "Activate only the confirmed role",
+            "changed behavior owner before opening more packages",
+            "locate the owner in source first within scope",
+            "held role body across entries only when verified current and identical in this installation",
+            "notification grants no approval",
+            "reopen affected selections, including prior []",
+            "omitted, null or partial lists remain unresolved",
+            "read missing rules directly without a prefix probe",
+            "If a selected body is absent from context",
+            "only when updates or evidence materially change",
+            'show all metadata and only complete `selection` groups where `"task-agent" in group.profiles`',
+            "read the full selector if unsure",
+            "A named command does not settle selection",
+            "Task owns companion regression. Start with its package methods, tests and materials",
+            "A test request alone does not trigger same-name Layer 3",
+            "Apply matching selector rules when guarding a named prior failure",
+            "Fill knowledge and proof gaps before reliance",
+            "Check in-flight actions and late results",
+            "failure alone grants no authority for reruns, fixes or independent Review",
+        ):
+            with self.subTest(task_rule=rule):
+                self.assertIn(rule.casefold(), task_text.casefold())
+        review_text = (validator.SOURCE / "review-agent.md").read_text(encoding="utf-8")
+        self.assertRegex(
+            review_text,
+            re.compile(
+                r"active prohibitions",
+                re.IGNORECASE,
+            ),
+        )
+        self.assertRegex(
+            review_text,
+            re.compile(
+                r"Independent selection chooses Primary and both layers by review target and risk",
+                re.IGNORECASE,
+            ),
+        )
+        self.assertIn("unresolved References (omitted/null/partial)", review_text)
+        self.assertIn("If unclear, check exercised behavior in permitted source before selection.", review_text)
+        self.assertIn("Runner names cannot establish test level.", review_text)
+        self.assertRegex(
+            review_text,
+            re.compile(
+                r"mode changes replace the mode body cleanly without mixing old rules",
+                re.IGNORECASE,
+            ),
+        )
+
+
 class DistributionTests(unittest.TestCase):
     def test_exact_public_names_and_no_nested_entrypoints(self):
         root = ROOT / "skills"

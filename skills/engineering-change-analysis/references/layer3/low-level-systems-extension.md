@@ -21,4 +21,3 @@ ABI/FFI, syscall, resource, and profiling constraints.
 
 - Stop on unverified ownership, ABI consumers, concurrency topology, target, privilege, or recovery.
 - Escalate exploitable memory, kernel/driver, deadline, or incompatible-consumer risk.
-

@@ -17,3 +17,4 @@ Discovery and build checks only. Open assigned files directly. Do not preload th
 - [git-professional-usage](git-professional-usage.md)
 - [kubernetes-gateway](kubernetes-gateway.md)
 - [project-initialization](project-initialization.md)
+- [infrastructure-as-code-safety](infrastructure-as-code-safety.md)

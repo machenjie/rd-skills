@@ -29,4 +29,3 @@ Apply only checks for affected existing device mechanisms. A local sampling/timi
 
 - Stop when a triggered physical, update, timing, resource, identity, or command-authority risk lacks its governing evidence or recovery guarantee.
 - Escalate possible injury, fleet bricking, credential lockout, irreversible actuation, or unsupported hardware assumptions.
-

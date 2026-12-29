@@ -123,6 +123,19 @@ ACTIVATION_V2_139C_FALLBACK_TRACE_BYTES = (
     b'"candidate_type":"fallback-route",'
     b'"evidence":["no-eligible-specific-candidate"]}}'
 )
+ACTIVATION_V2_139C_HIGH_RISK_BRIEF_ROUTE_BYTES = (
+    b'{"layer3_skills":[],"path":"direct",'
+    b'"primary_skill":"high-risk-design-review","profile":"review-agent",'
+    b'"review_skill":"high-risk-design-review"}'
+)
+ACTIVATION_V2_139C_HIGH_RISK_BRIEF_TRACE_BYTES = (
+    b'{"route_result":{"layer3_skills":[],'
+    b'"path":"direct","primary_skill":"high-risk-design-review",'
+    b'"profile":"review-agent","review_skill":"high-risk-design-review"},'
+    b'"selected_candidate":{"candidate_id":"high-risk-brief-review",'
+    b'"candidate_type":"explicit-route",'
+    b'"evidence":["critical-path-or-boundary","high-risk-engineering-brief"]}}'
+)
 FOUR_FOUNDATION_BINDING = (
     "cf.brief-review-binding/v1"
     "|task_id=activation-v3-four-foundation"
@@ -7985,28 +7998,54 @@ class RouteCandidateCohortTests(unittest.TestCase):
     def test_activation_v2_139a_three_prompts_remain_fallback_controls(
         self,
     ) -> None:
-        controls = (
-            (
-                PAYMENT_FOUNDATION_PROMPT,
-                _test_main_execution("activation-v2-139a-payment"),
-            ),
-            (
-                f"{PAYMENT_FOUNDATION_PROMPT} {CLOUD_BOUNDARY_SUFFIX}",
-                _test_main_execution("activation-v2-139a-payment-cloud"),
-            ),
-            (
-                FOUR_FOUNDATION_REVIEW_PROMPT,
-                _four_foundation_main_execution(),
-            ),
-        )
-        expected_route = {
+        fallback_route = {
             "path": "analyzed",
             "profile": "analysis-agent",
             "primary_skill": "engineering-change-analysis",
             "layer3_skills": ["repository-context-map"],
             "review_skill": None,
         }
-        for prompt, main_execution in controls:
+        high_risk_brief_route = {
+            "path": "direct",
+            "profile": "review-agent",
+            "primary_skill": "high-risk-design-review",
+            "layer3_skills": [],
+            "review_skill": "high-risk-design-review",
+        }
+        controls = (
+            (
+                PAYMENT_FOUNDATION_PROMPT,
+                _test_main_execution("activation-v2-139a-payment"),
+                "repository-first-default",
+                "fallback-route",
+                ["no-eligible-specific-candidate"],
+                fallback_route,
+            ),
+            (
+                f"{PAYMENT_FOUNDATION_PROMPT} {CLOUD_BOUNDARY_SUFFIX}",
+                _test_main_execution("activation-v2-139a-payment-cloud"),
+                "repository-first-default",
+                "fallback-route",
+                ["no-eligible-specific-candidate"],
+                fallback_route,
+            ),
+            (
+                FOUR_FOUNDATION_REVIEW_PROMPT,
+                _four_foundation_main_execution(),
+                "high-risk-brief-review",
+                "explicit-route",
+                ["critical-path-or-boundary", "high-risk-engineering-brief"],
+                high_risk_brief_route,
+            ),
+        )
+        for (
+            prompt,
+            main_execution,
+            expected_candidate_id,
+            expected_candidate_type,
+            expected_evidence,
+            expected_route,
+        ) in controls:
             with self.subTest(prompt=prompt):
                 observed = ORACLE.route_with_trace(
                     prompt,
@@ -8014,12 +8053,15 @@ class RouteCandidateCohortTests(unittest.TestCase):
                 )
                 selected = observed["winner_trace"]["selected_candidate"]
                 self.assertEqual(
-                    "repository-first-default",
+                    expected_candidate_id,
                     selected["candidate_id"],
                 )
-                self.assertEqual("fallback-route", selected["candidate_type"])
                 self.assertEqual(
-                    ["no-eligible-specific-candidate"],
+                    expected_candidate_type,
+                    selected["candidate_type"],
+                )
+                self.assertEqual(
+                    expected_evidence,
                     selected["evidence"],
                 )
                 self.assertEqual(expected_route, _projected_route(observed))
@@ -9576,12 +9618,58 @@ class RouteCandidateCohortTests(unittest.TestCase):
         )
 
     def test_139c_three_no_matcher_prompt_controls_remain_fallback(self) -> None:
-        prompts = (
-            PAYMENT_FOUNDATION_PROMPT,
-            f"{PAYMENT_FOUNDATION_PROMPT} {CLOUD_BOUNDARY_SUFFIX}",
-            FOUR_FOUNDATION_REVIEW_PROMPT,
+        fallback_route = {
+            "path": "analyzed",
+            "profile": "analysis-agent",
+            "primary_skill": "engineering-change-analysis",
+            "layer3_skills": ["repository-context-map"],
+            "review_skill": None,
+        }
+        high_risk_brief_route = {
+            "path": "direct",
+            "profile": "review-agent",
+            "primary_skill": "high-risk-design-review",
+            "layer3_skills": [],
+            "review_skill": "high-risk-design-review",
+        }
+        controls = (
+            (
+                PAYMENT_FOUNDATION_PROMPT,
+                "repository-first-default",
+                "fallback-route",
+                ["no-eligible-specific-candidate"],
+                fallback_route,
+                ACTIVATION_V2_139C_FALLBACK_ROUTE_BYTES,
+                ACTIVATION_V2_139C_FALLBACK_TRACE_BYTES,
+            ),
+            (
+                f"{PAYMENT_FOUNDATION_PROMPT} {CLOUD_BOUNDARY_SUFFIX}",
+                "repository-first-default",
+                "fallback-route",
+                ["no-eligible-specific-candidate"],
+                fallback_route,
+                ACTIVATION_V2_139C_FALLBACK_ROUTE_BYTES,
+                ACTIVATION_V2_139C_FALLBACK_TRACE_BYTES,
+            ),
+            (
+                FOUR_FOUNDATION_REVIEW_PROMPT,
+                "high-risk-brief-review",
+                "explicit-route",
+                ["critical-path-or-boundary", "high-risk-engineering-brief"],
+                high_risk_brief_route,
+                ACTIVATION_V2_139C_HIGH_RISK_BRIEF_ROUTE_BYTES,
+                ACTIVATION_V2_139C_HIGH_RISK_BRIEF_TRACE_BYTES,
+            ),
         )
-        for index, prompt in enumerate(prompts):
+        for index, (
+            prompt,
+            expected_candidate_id,
+            expected_candidate_type,
+            expected_evidence,
+            expected_route,
+            expected_route_bytes,
+            expected_trace_bytes,
+        ) in enumerate(controls):
             with self.subTest(index=index):
                 main_execution = (
                     _four_foundation_main_execution()
@@ -9600,31 +9688,29 @@ class RouteCandidateCohortTests(unittest.TestCase):
                 )
                 selected = observed["winner_trace"]["selected_candidate"]
                 self.assertEqual(
-                    "repository-first-default",
+                    expected_candidate_id,
                     selected["candidate_id"],
                 )
                 self.assertEqual(
-                    ["no-eligible-specific-candidate"],
+                    expected_candidate_type,
+                    selected["candidate_type"],
+                )
+                self.assertEqual(
+                    expected_evidence,
                     selected["evidence"],
                 )
                 self.assertEqual(
-                    {
-                        "path": "analyzed",
-                        "profile": "analysis-agent",
-                        "primary_skill": "engineering-change-analysis",
-                        "layer3_skills": ["repository-context-map"],
-                        "review_skill": None,
-                    },
+                    expected_route,
                     _projected_route(observed),
                 )
                 self.assertEqual(
-                    ACTIVATION_V2_139C_FALLBACK_ROUTE_BYTES,
+                    expected_route_bytes,
                     _canonical_json_bytes(_projected_decision(decision)),
                     "[activation-v2-139c-frozen-route] control route bytes "
                     "must remain unchanged",
                 )
                 self.assertEqual(
-                    ACTIVATION_V2_139C_FALLBACK_TRACE_BYTES,
+                    expected_trace_bytes,
                     _canonical_json_bytes(
                         {
                             "route_result": _projected_route(observed),

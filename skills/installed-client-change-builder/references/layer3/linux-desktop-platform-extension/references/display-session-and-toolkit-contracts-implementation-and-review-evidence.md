@@ -1,7 +1,7 @@
 # Display, Session, and Toolkit Implementation and Review Evidence
 
-Load this Reference only after the accepted Linux display-session and toolkit
-boundary decision requires implementation or review evidence.
+Load this Reference only when triggered and a current verifiable prior Linux display-session and toolkit
+boundary decision requires implementation or review evidence. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 

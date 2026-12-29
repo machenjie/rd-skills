@@ -29,4 +29,3 @@ Define hosted-pipeline enforcement, artifact identity, deployment authority, par
 - Stop when required provider enforcement or artifact/deployment identity has only local static evidence.
 - Stop when an applicable accepted release or recovery contract is absent or cannot be represented by the provider.
 - Route release or recovery decision derivation to its owning gate.
-

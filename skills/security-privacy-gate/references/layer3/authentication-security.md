@@ -19,4 +19,3 @@ Own authentication lifecycle, recovery, linking, federation, and compromise.
 ## Stop Conditions
 
 - Stop on unclear controls, exceptions, or takeover risk.
-

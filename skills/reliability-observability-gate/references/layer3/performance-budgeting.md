@@ -25,4 +25,3 @@ Define threshold authority, representative workload, changed-surface coverage, m
 ## Stop Conditions
 
 Escalate when a threshold lacks authority, the workload is unrepresentative, before and after evidence is incomparable, or the changed surface lacks a validator or release action. Also escalate when optimization weakens correctness or safety, capacity or cost risk can escape the measured boundary, or an exception lacks an owner and removal conditions.
-

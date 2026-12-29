@@ -28,4 +28,3 @@ Protect SQL predicate and cardinality semantics, database invariants, parameter 
 
 - Route transactions, migrations, plans, indexes, and repositories to their specialist owners.
 - Route public contracts, security, money, and timezone behavior to their specialist owners.
-

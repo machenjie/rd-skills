@@ -1,7 +1,7 @@
 # Service, Background, and Notification Implementation and Review Evidence
 
-Load this Reference only after the accepted Windows service/background owner and
-failure decision requires implementation or review evidence.
+Load this Reference only when triggered and a current verifiable prior Windows service/background owner and
+failure decision requires implementation or review evidence. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 

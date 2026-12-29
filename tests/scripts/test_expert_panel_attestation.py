@@ -4791,21 +4791,18 @@ class ExpertPanelAttestationPromotionTests(unittest.TestCase):
 
     def test_promotion_rejects_empty_current_readability_coverage(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            root, value = self._repo(directory)
-            packet = self._readability_packet(value)
-            value["review_contract_fingerprint"] = _sha(
-                packet["panel_contract"]
-            )
-            value["findings"] = []
+            root, value = self._repo(str(Path(directory).resolve()))
             source = (
                 root
                 / ATTESTATION.EPHEMERAL_RUN_ROOT
                 / value["review_id"]
                 / "attestation.json"
             )
+            compact = json.loads(source.read_bytes())
+            compact["findings"] = []
             source.write_bytes(
                 json.dumps(
-                    value,
+                    compact,
                     ensure_ascii=False,
                     sort_keys=True,
                     separators=(",", ":"),
@@ -4813,12 +4810,16 @@ class ExpertPanelAttestationPromotionTests(unittest.TestCase):
                 + b"\n"
             )
             with mock.patch.object(PANEL, "ROOT", root), mock.patch.object(
-                PANEL, "_json_object", return_value={}
-            ), mock.patch.object(PANEL, "prepare_packet", return_value=packet):
-                with self.assertRaises(
-                    (PANEL.PanelReviewError, ATTESTATION.AttestationError)
-                ):
-                    PANEL._promote_attestation(self._args(value))
+                PANEL,
+                "_current_attestation_validation",
+                return_value=self._validation(value),
+            ), self.assertRaisesRegex(
+                PANEL.PanelReviewError, "attestation promotion source is invalid or stale"
+            ) as rejection:
+                PANEL._promote_attestation(self._args(value))
+            cause = rejection.exception.__cause__
+            self.assertIsInstance(cause, ATTESTATION.AttestationError)
+            self.assertEqual(str(cause), "readability review binding coverage is stale")
             self.assertFalse(
                 (root / ATTESTATION.READABILITY_ATTESTATION_PATH).exists()
             )

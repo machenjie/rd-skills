@@ -21,4 +21,3 @@ Choose reuse, placement, visibility, extraction, generated-source separation, an
 Stop when placement would change an accepted owner, public contract, model semantics, effect order, resource lifetime, persistence, API behavior, or another observable without authority and proof.
 
 Stop when generated-source authority is unknown or a requested edit bypasses its accepted generator, template, or configuration authority.
-

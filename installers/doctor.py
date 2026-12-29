@@ -15,6 +15,7 @@ from changeforge_install import (
     SCOPES,
     InstallError,
     classify_installed_manifest,
+    control_skill_artifact_issues,
     legacy_residue_paths,
     product_next_step_lines,
     read_manifest,
@@ -93,7 +94,13 @@ def _doctor(args: argparse.Namespace) -> int:
         manifest = owners.get(args.agent)
     issues: list[str] = []
     if manifest is None:
-        issues.append(f"missing install manifest in {targets.skills}")
+        if owners:
+            issues.append(
+                f"{args.agent} is not registered as an owner in {targets.skills} "
+                f"(installed owners: {', '.join(sorted(owners))})"
+            )
+        else:
+            issues.append(f"missing install manifest in {targets.skills}")
     else:
         classified = classify_installed_manifest(
             manifest,
@@ -126,6 +133,12 @@ def _doctor(args: argparse.Namespace) -> int:
             issues.append(
                 "installed core model digest does not match the validated build"
             )
+        issues.extend(
+            control_skill_artifact_issues(
+                targets.skills,
+                resolve_source_profile_dir(args.agent, args.scope),
+            )
+        )
         if len(installed_skills) != RUNTIME_SKILL_COUNT:
             issues.append(
                 f"installed manifest must contain {RUNTIME_SKILL_COUNT} Skills, "

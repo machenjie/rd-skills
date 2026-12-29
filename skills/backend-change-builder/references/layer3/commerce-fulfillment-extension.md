@@ -27,4 +27,3 @@ Apply resource conservation and order-fulfillment state constraints without repl
 
 - Stop when allocation authority, conservation rules, expiry policy, or return eligibility is undefined.
 - Escalate an unresolved oversell, double-release, or irreversible fulfillment conflict.
-

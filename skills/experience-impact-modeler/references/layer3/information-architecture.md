@@ -26,4 +26,3 @@ Define task grouping, labels, canonical content ownership, findability, visibili
 ## Stop Conditions
 
 - Route actor, journey, interaction, navigation, authorization, component, design-system, implementation, acceptance, and executable-proof decisions to their named owners.
-

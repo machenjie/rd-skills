@@ -1,6 +1,6 @@
 ---
 name: repeat-failure-analysis
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when repeated failure needs a new hypothesis or proof path; skip an initial failure with verified cause and a different action."
+description: "`review-agent`: use when repeated failure needs a new hypothesis or proof path; skip an initial failure with verified cause and a different action."
 ---
 
 # repeat-failure-analysis
@@ -55,4 +55,4 @@ Analyze repeated failure from observable source, commands, diffs, findings, and 
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [repeat failure](references/repeat-failure-checklist.md) | decision-checklist | the same path cause patch or validator has failed twice | this is the first verified failure or the next path is materially different | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |
+| [repeat failure](references/repeat-failure-checklist.md) | decision-checklist | the same path cause patch or validator has failed twice | this is the first verified failure or the next path is materially different | review-agent | checklist-result, residual-risk |

@@ -282,8 +282,9 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             if item["path"] == "references/evidence-patterns.md"
         )
         expected_skip = (
-            "No selected security or privacy claim depends on runtime evidence "
-            "or the root contract is sufficient"
+            "No selected security or privacy claim depends on runtime, "
+            "artifact, scanner, or denied-case evidence and the root contract "
+            "is sufficient"
         )
         self.assertEqual(expected_skip, contract["do_not_load_when"])
         root = (ROOT / security["path"] / "SKILL.md").read_text(encoding="utf-8")
@@ -415,6 +416,7 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                 "anti_trigger_signals": [
                     "backend only",
                     "design exploration without implementation",
+                    "extension or mini-program host contract",
                 ],
                 "required_inputs": [
                     "experience evidence",
@@ -436,6 +438,7 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                     "frontend-testing",
                     "form-validation-design",
                     "interaction-state-modeling",
+                    "design-system-rules",
                     "typescript-professional-usage",
                     "frontend-api-integration",
                     "routing-navigation-design",
@@ -3177,6 +3180,24 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                         second_matches[0][1],
                     )
 
+    def test_rust_atomic_publication_proof_survives_without_references(self) -> None:
+        name = "rust-professional-usage"
+        source = ROOT / "src/foundation/capabilities" / name / "SKILL.md"
+        projected = build._project_layer3_reference(
+            SimpleNamespace(layer="foundation", name=name), parse_frontmatter(source)[2]
+        )
+        _, sections = build._markdown_heading_sections(projected)
+        rules = sections["High-Value Rules"][0].splitlines()
+        anchors = (
+            "atomic publication", "reads-from", "memory order", "synchronization",
+            "happens-before", "payload writes to reads", "`Relaxed` flag alone",
+        )
+        self.assertTrue(any(all(term in rule for term in anchors) for rule in rules))
+        stops = sections["Stop Conditions"][0]
+        self.assertIn("`concurrency-control` when authorized", stops)
+        self.assertIn("return unresolved decisions to Main", stops)
+        self.assertNotIn("Route atomics and synchronization protocols", stops)
+
     def test_bigdata_named_references_preserve_semantics_and_neighbor_anti_triggers(
         self,
     ) -> None:
@@ -3217,6 +3238,15 @@ class ReferenceRegistryJitTest(unittest.TestCase):
             owner="bigdata-product-extension",
         )
         self.assertEqual(5, len(contracts))
+        consumer = next(
+            row for row in contracts
+            if row["path"] == "references/consumer-and-schema-contracts.md"
+        )
+        self.assertEqual(
+            "the task changes one database table without a distributed pipeline, "
+            "replay, or downstream consumer boundary",
+            consumer["do_not_load_when"],
+        )
         documents = []
         expected_counts = {
             "references/consumer-and-schema-contracts.md": 4,

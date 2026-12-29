@@ -1,7 +1,7 @@
 # Data, Keychain, and Extension Implementation and Review Evidence
 
-Load this Reference only after the accepted data, key, and extension
-`decision-record` must be implemented or reviewed.
+Load this Reference only when triggered and a current verifiable prior data, key, and extension
+`decision-record` must be implemented or reviewed. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 

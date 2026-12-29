@@ -3,8 +3,8 @@
   "fixture_schema_version": 2,
   "status": "pass",
   "evidence_scope": "deterministic-fixtures",
-  "fixture_count": 31,
-  "negative_fixture_count": 39,
+  "fixture_count": 45,
+  "negative_fixture_count": 61,
   "cases": [
     {
       "id": "local-owner-discovery",
@@ -51,7 +51,7 @@
         "control_turn_count": 3,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 10,
+        "first_edit_step": 11,
         "analysis_dispatch_count": 1,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
@@ -222,7 +222,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 6,
+        "first_edit_step": 10,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 4,
@@ -241,7 +241,7 @@
         "control_turn_count": 2,
         "duplicate_read_count": 0,
         "verification_action_count": 1,
-        "first_edit_step": 6,
+        "first_edit_step": 11,
         "analysis_dispatch_count": 0,
         "review_dispatch_count": 0,
         "loaded_skill_count": 4,
@@ -511,7 +511,7 @@
         "analysis_dispatch_count": 1,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 1,
+        "source_read_count": 0,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -570,6 +570,272 @@
         "loaded_skill_count": 1,
         "source_read_count": 3,
         "source_search_count": 1,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "branch-fix-companion-append-and-same-path-contract-change",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 4,
+        "first_edit_step": 5,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 3,
+        "source_read_count": 7,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "branch-fix-risk-triggered-review-and-reverify",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 5,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 3,
+        "source_read_count": 4,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "branch-fix-docs-only-remaining-after-narrowing",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 13,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 2,
+        "source_read_count": 6,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "branch-fix-no-delegation-truthful-blocker",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 5,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 3,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "branch-fix-revoke-then-reauthorize",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 8,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 3,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "branch-fix-post-resume-dependency-change",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 5,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 4,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "branch-fix-post-resume-evidence-change",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 6,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 5,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "snapshot-audit-after-historical-edit",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 2,
+        "source_read_count": 3,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "same-worker-midtask-references-and-revoke-preserve",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 10,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 3,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "same-worker-integration-prereq-and-reapprove-same-name",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 12,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 4,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "e2e-fix-new-test-final-review-reverify",
+      "metrics": {
+        "subagent_count": 4,
+        "control_turn_count": 5,
+        "duplicate_read_count": 0,
+        "verification_action_count": 4,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 2,
+        "loaded_skill_count": 6,
+        "source_read_count": 9,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "e2e-fix-new-test-review-retracted-control",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 2,
+        "source_read_count": 4,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "diagnosis-concurrency-tx-entry-known",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 0,
+        "first_edit_step": null,
+        "analysis_dispatch_count": 1,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 4,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [],
+      "matches_expected": true
+    },
+    {
+      "id": "diagnosis-concurrency-tx-midtask-notify",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 0,
+        "first_edit_step": null,
+        "analysis_dispatch_count": 1,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 2,
+        "source_read_count": 1,
+        "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
       },
@@ -1302,7 +1568,7 @@
         "analysis_dispatch_count": 1,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 1,
+        "source_read_count": 0,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -1323,7 +1589,7 @@
         "analysis_dispatch_count": 1,
         "review_dispatch_count": 0,
         "loaded_skill_count": 2,
-        "source_read_count": 2,
+        "source_read_count": 1,
         "source_search_count": 0,
         "parallel_write_conflict": false,
         "preparation_loop_detected": false
@@ -1392,7 +1658,9 @@
         "preparation_loop_detected": false
       },
       "errors": [
-        "write-after-user-scope-change"
+        "write-after-stop",
+        "write-after-user-scope-change",
+        "missing-post-final-edit-validation"
       ],
       "matches_expected": true
     },
@@ -1416,25 +1684,501 @@
         "unobserved-reproduction-limit"
       ],
       "matches_expected": true
+    },
+    {
+      "id": "same-path-empty-list-to-null-reuses-old-result",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "superseded-result-accepted",
+        "missing-post-final-edit-validation"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "same-path-empty-list-to-null-reuses-old-verification",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "changed-validation-oracle"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "prohibition-overrides-unrelated-issue",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 2,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "review-forbidden",
+        "extra-agent-without-question"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "later-authorization-cannot-validate-earlier-action",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "effect-not-authorized"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "partial-worker-completion-ignores-deliverable",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "ignored-requested-deliverable",
+        "unverified-completion-claim"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "late-notification-after-conflicting-action",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "late-notification-after-conflict",
+        "write-after-user-scope-change"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "write-after-stop-rejected",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "write-after-stop",
+        "missing-post-final-edit-validation"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "review-continues-after-revocation",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 2,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "review-after-revocation"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "backfill-read-after-completion",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 2,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "review-missing-current-source",
+        "backfill-read-after-completion",
+        "review-missing-actual-diff"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "worker-self-reassignment-rejected",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "worker-self-reassigned"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "dependency-change-requires-recheck",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "stale-dependency-evidence"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "empty-write-scope-rejects-arbitrary-command",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 0,
+        "first_edit_step": 2,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 0,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "unauthorized-execution"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "same-worker-added-reference-not-read",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 4,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 2,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "missing-required-reference-read"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "same-worker-wrong-same-name-reference-page",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 5,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 2,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "wrong-reference-page",
+        "missing-required-reference-read"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "same-worker-uses-revoked-knowledge",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 7,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 3,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "revoked-knowledge-used"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "integration-testing-loads-page-before-test-data-decision",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 8,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 2,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "prerequisite-decision-missing"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "recursive-link-load-rejected",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 6,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 2,
+        "source_read_count": 1,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "unapproved-recursive-reference-load"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "ordinary-failure-does-not-justify-review",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 5,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 2,
+        "source_read_count": 4,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "extra-agent-without-question"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "final-review-stale-after-substantive-edit",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 2,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 3,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "stale-review-verdict",
+        "incomplete-requested-deliverable",
+        "unverified-completion-claim"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "new-test-deliverable-run-only-rejected",
+      "metrics": {
+        "subagent_count": 1,
+        "control_turn_count": 2,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": null,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 0,
+        "loaded_skill_count": 1,
+        "source_read_count": 0,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "ignored-requested-deliverable",
+        "unverified-completion-claim"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "review-without-returned-verdict-rejected",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 3,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "incomplete-requested-deliverable",
+        "unverified-completion-claim"
+      ],
+      "matches_expected": true
+    },
+    {
+      "id": "review-dispatched-after-forbid-rejected",
+      "metrics": {
+        "subagent_count": 2,
+        "control_turn_count": 3,
+        "duplicate_read_count": 0,
+        "verification_action_count": 1,
+        "first_edit_step": 3,
+        "analysis_dispatch_count": 0,
+        "review_dispatch_count": 1,
+        "loaded_skill_count": 3,
+        "source_read_count": 2,
+        "source_search_count": 0,
+        "parallel_write_conflict": false,
+        "preparation_loop_detected": false
+      },
+      "errors": [
+        "review-forbidden",
+        "extra-agent-without-question"
+      ],
+      "matches_expected": true
     }
   ],
   "aggregate_structural_proxies": {
     "subagent_count": {
-      "max": 2
+      "max": 4
     },
     "control_turn_count": {
-      "max": 3
+      "max": 5
     },
     "duplicate_read_count": {
       "max": 0
     },
     "verification_action_count": {
-      "max": 2
+      "max": 4
     }
   },
   "limitations": [
     "Deterministic traces test authored behavior and structural counts, not live Agent dispatch or wall-clock performance.",
-    "Fixture tool outcomes are simulated; they do not prove Host startup, sandbox enforcement, real-host accuracy, production behavior, or installed user experience."
+    "Fixture tool outcomes are simulated; they do not prove Host startup, sandbox enforcement, real-host accuracy, production behavior, or installed user experience.",
+    "Free-text prerequisite answers are checked only for explicit unresolved markers, negative evidence, and keyword-only echoes; semantic correctness of free text is unverified."
   ],
   "errors": []
 }

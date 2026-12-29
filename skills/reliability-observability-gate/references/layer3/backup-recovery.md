@@ -22,4 +22,3 @@ Own recoverable state, objectives, artifact lineage, restore order, validation, 
 ## Stop Conditions
 
 Stop when the named restore could produce unsafe state without an owned recovery proof.
-

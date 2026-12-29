@@ -1,6 +1,6 @@
 ---
 name: event-driven-architecture
-description: "`analysis-agent`/`task-agent`: use when event flow, ordering, idempotency, replay, backpressure, or eventual consistency changes; skip when no event-driven decision is needed."
+description: "`analysis-agent`/`review-agent`: use when event flow, ordering, idempotency, replay, backpressure, or eventual consistency changes; skip when no event-driven decision is needed."
 ---
 
 # event-driven-architecture
@@ -48,6 +48,6 @@ Escalate when topology or ownership is unknown, loss or duplication can cause co
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Delivery, ordering, workflow, replay, or backpressure mechanisms compete | No event topology or consistency decision changes | analysis-agent, task-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | Architecture changes producers, consumers, DLQs, schemas, or irreversible effects | No asynchronous event flow is affected | analysis-agent, task-agent | checklist-result, residual-risk |
-| [topology evidence freshness](references/topology-evidence-freshness.md) | evidence-pattern | Topology approval depends on fresh contracts, drills, or lag evidence | No producer-consumer completeness claim awaits approval | analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Delivery, ordering, workflow, replay, or backpressure mechanisms compete | No event topology or consistency decision changes | analysis-agent, review-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | Architecture changes producers, consumers, DLQs, schemas, or irreversible effects | No asynchronous event flow is affected | analysis-agent, review-agent | checklist-result, residual-risk |
+| [topology evidence freshness](references/topology-evidence-freshness.md) | evidence-pattern | Topology approval depends on fresh contracts, drills, or lag evidence | No producer-consumer completeness claim awaits approval | analysis-agent, review-agent | evidence-record, proof-limit, residual-risk |

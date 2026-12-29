@@ -1,7 +1,7 @@
 # Framework, Lifecycle, Window, and Document Implementation and Review Evidence
 
-Load this Reference only after the accepted framework and lifecycle
-`selected-approach` must be implemented or reviewed.
+Load this Reference only when triggered and a current verifiable prior framework and lifecycle
+`selected-approach` must be implemented or reviewed. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 

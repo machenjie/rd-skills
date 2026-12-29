@@ -21,4 +21,3 @@ Select cross-layer tenant isolation from trusted context; permission policy rema
 
 - Stop on unknown tenant authority, scope, provenance, privileged bypass, or deletion/restore owner.
 - Keep authorization policy with its owner. Escalate unresolved product or control-plane ownership to `engineering-change-analysis` when the SaaS modifier and established product authority leave it open.
-

@@ -14,7 +14,7 @@ Discover minimum pre-plan context: source of truth, candidate owner, change surf
 - Use bounded searches and direct reads until evidence confirms ownership; supplied paths prioritize reads but prove nothing alone.
 - Refresh stale graphs or fall back explicitly to direct source reads when edges are missing or contradict source.
 - Stop discovery once source confirms candidate owner and change surface, handing impact proof to `repository-impact-inspection`.
-- Label unverified boundaries as `FACT`, `INFERENCE`, `ASSUMPTION`, or `OPEN QUESTION` with a next investigation owner.
+- Reserve `FACT` for observations verified against current sources. Label each unverified boundary `INFERENCE`, `ASSUMPTION`, or `OPEN QUESTION` and name the next investigation owner.
 - Separate authoring sources from generated and installed artifacts by tracing the actual generator and build authority.
 
 ## Anti-Patterns
@@ -29,4 +29,3 @@ Discover minimum pre-plan context: source of truth, candidate owner, change surf
 - Return through Main to `security-privacy-gate` if source reveals an unresolved trust boundary, sensitive-data flow, or privacy risk.
 - Return through Main to `delivery-release-gate` for unresolved release, exposure, migration, or rollback decisions; retain local build/install ownership otherwise.
 - Block planning when the runtime source of truth cannot be located.
-

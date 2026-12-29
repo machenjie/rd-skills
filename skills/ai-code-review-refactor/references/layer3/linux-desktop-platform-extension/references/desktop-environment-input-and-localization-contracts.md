@@ -1,7 +1,7 @@
 # Desktop Environment, Input, and Localization Contracts
 
-Load this Reference only when desktop environment, input method, locale, font,
-fractional scaling, or toolkit behavior changes the decision.
+Load for changes or explicit read-only assessment of desktop environment,
+input method, locale, font, fractional scaling, or toolkit behavior.
 
 Official GNOME, KDE, GTK, and Qt pages below were accessed on 2026-07-24.
 

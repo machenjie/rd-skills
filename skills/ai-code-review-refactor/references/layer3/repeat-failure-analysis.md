@@ -24,4 +24,3 @@ Analyze repeated failure from observable source, commands, diffs, findings, and 
 - Stop when no new hypothesis or evidence distinguishes another attempt.
 - Escalate when the next probe is destructive, privileged, production-facing,
   or outside the allowed scope.
-

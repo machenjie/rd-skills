@@ -1,6 +1,6 @@
 ---
 name: page-component-decomposition
-description: "`analysis-agent`/`task-agent`: use when page components, props, state ownership, reuse, or decomposition boundaries change; skip when no component-structure decision exists."
+description: "`task-agent`: use when page components, props, state ownership, reuse, or decomposition boundaries change; skip when no component-structure decision exists."
 ---
 
 # page-component-decomposition
@@ -47,6 +47,6 @@ Escalate when state authority or effect ownership is unclear, the split crosses 
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | responsibility state ownership reuse or orchestration admits competing decompositions | one existing component boundary fully owns the changed behavior | task-agent, analysis-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | page change mixes workflow state side effects rendering or permissions | local component change preserves established responsibilities and state ownership | task-agent, analysis-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | reuse ownership accessibility or decomposition claims need current proof | current consumers stories tests and source prove each claim | task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | responsibility state ownership reuse or orchestration admits competing decompositions | one existing component boundary fully owns the changed behavior | task-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | page change mixes workflow state side effects rendering or permissions | local component change preserves established responsibilities and state ownership | task-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | reuse ownership accessibility or decomposition claims need current proof | current consumers stories tests and source prove each claim | task-agent | evidence-record, proof-limit, residual-risk |

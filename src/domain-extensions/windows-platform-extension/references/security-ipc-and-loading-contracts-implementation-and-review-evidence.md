@@ -1,13 +1,14 @@
 # Security, IPC, and Loading Implementation and Review Evidence
 
-Load this Reference only after the accepted Windows security, IPC, and loading
-boundary requires implementation or review evidence.
+Load this Reference only when triggered and a current verifiable prior Windows security, IPC, and loading
+boundary requires implementation or review evidence. Accept a current Brief decision, explicit requirement, accepted contract, or settled code and tests (never the change under review).
 
 ## Required Decision Input
 
 - Consume the accepted decisions for affected principal/session, privilege/container,
   secret, IPC, or DLL boundaries.
-- Record absent mechanisms; routing remains with Main.
+- Record absent mechanisms without expanding authority.
+- Return routing changes to the owning coordinator or session.
 
 ## Implementation and Review Evidence
 

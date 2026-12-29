@@ -19,4 +19,3 @@ Own browser-runtime semantics; exclude component workflow, product state, langua
 ## Stop Conditions
 
 Stop on unknown browser versions, origin ownership, navigation, storage lifetime, cache authority, or event ordering; return security, language, or implementation ownership.
-

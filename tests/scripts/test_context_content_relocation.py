@@ -3515,7 +3515,7 @@ BIGDATA_REFERENCE_SPECS = {
     "consumer-and-schema-contracts.md": {
         "heading": "# Consumer and Schema Contracts",
         "load_when": "distributed consumer, schema, grain, metric meaning, correction, or compatibility is open",
-        "do_not_load_when": "the task changes one database table without a distributed pipeline or replay boundary",
+        "do_not_load_when": "the task changes one database table without a distributed pipeline, replay, or downstream consumer boundary",
         "gap_class": "route-or-material-unknown",
         "route_affecting_surfaces": (
             "primary-professional-skill",

@@ -1,6 +1,6 @@
 ---
 name: acceptance-standard-definition
-description: "`analysis-agent`/`task-agent`/`review-agent`: use when completion needs measurable acceptance evidence; skip when no task-local acceptance standard must be defined."
+description: "`analysis-agent`: use when completion needs measurable acceptance evidence; skip when no task-local acceptance standard must be defined."
 ---
 
 # acceptance-standard-definition
@@ -53,6 +53,6 @@ Convert desired behavior into falsifiable done standards proven by tests, review
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing criterion shapes change rejection, ownership, or release blocking | Actor, behavior, authority, and criterion shape are already settled | analysis-agent, task-agent, review-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | Criteria span denial, recovery, permissions, or nonfunctional thresholds | One bounded observable outcome has complete negative coverage | analysis-agent, task-agent, review-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Acceptance depends on fresh validation or accountable stakeholder sign-off | Current artifacts directly prove every blocking criterion | analysis-agent, task-agent, review-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing criterion shapes change rejection, ownership, or release blocking | Actor, behavior, authority, and criterion shape are already settled | analysis-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | Criteria span denial, recovery, permissions, or nonfunctional thresholds | One bounded observable outcome has complete negative coverage | analysis-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Acceptance depends on fresh validation or accountable stakeholder sign-off | Current artifacts directly prove every blocking criterion | analysis-agent | evidence-record, proof-limit, residual-risk |

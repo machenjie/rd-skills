@@ -19,4 +19,3 @@ Own data-state transitions and cutover safety; exclude business rules and produc
 ## Stop Conditions
 
 - Stop on unknown authority or writers, unsafe mixed versions or ordering, non-resumable execution, unproved validation or recovery, or unowned sensitive data.
-

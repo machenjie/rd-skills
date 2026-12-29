@@ -1,6 +1,6 @@
 ---
 name: domain-impact-modeler
-description: "Use the `analysis-agent` role to identify domain ownership, invariants, state transitions, and cross-context effects when rules change or ownership is unclear. Skip presentation-only or question-only work with no domain behavior."
+description: "Use `analysis-agent` for domain ownership, invariants, state transitions, and cross-context rules when rules change. Skip ordinary owner locating, presentation-only, or question-only work."
 ---
 
 # domain-impact-modeler
@@ -19,6 +19,7 @@ and cross-context effects.
 
 - presentation only with no domain behavior
 - question only
+- ordinary owner locating with no domain rule change
 
 ## Required Inputs
 
@@ -64,7 +65,7 @@ and cross-context effects.
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [business invariant evidence](references/business-invariant-evidence.md) | evidence-pattern | Business vocabulary, state transitions, calculations, or forbidden outcomes need explicit invariant proof | No domain invariant changes | analysis-agent | evidence-record, proof-limit, residual-risk |
+| [business invariant evidence](references/business-invariant-evidence.md) | evidence-pattern | Business vocabulary, state transitions, calculations, or forbidden outcomes need explicit invariant proof | No domain invariant changes and no forbidden-state or invariant proof is required | analysis-agent | evidence-record, proof-limit, residual-risk |
 | [checklist](references/checklist.md) | decision-checklist | Aggregate, rule, event, permission, transition, audit, or consistency surfaces need a compact coverage check | The current source and tests already establish every relevant surface | analysis-agent | checklist-result, residual-risk |
 | [evidence patterns](references/evidence-patterns.md) | evidence-pattern | A domain rule needs source-to-test, event-consumer, owner, freshness, or residual-risk evidence | The root output contract is sufficient for the bounded decision | analysis-agent | evidence-record, proof-limit, residual-risk |
 | [index](references/index.md) | index | competing domain impact modeler references require dependency, conflict, or output-fragment selection | the domain impact modeler root or a task-named reference already resolves selection | analysis-agent | reference-selection |

@@ -472,6 +472,19 @@ def main() -> int:
         folded_signal = signal.casefold()
         if primary == "change-impact-analyzer":
             errors.append("obsolete split analysis primary change-impact-analyzer is forbidden")
+    start_pairs = {
+        (cells[2], cells[1])
+        for cells in router_rows
+        if len(cells) == 4
+    }
+    for name, entry in sorted(by_name.items()):
+        if entry.get("task_routable") is not True:
+            continue
+        for role in entry.get("role_support", []):
+            if (name, role) not in start_pairs:
+                errors.append(
+                    f"router missing start-role entry for ({name}, {role})"
+                )
     errors.extend(domain_router_coverage_errors(router_rows, domain_by_name))
     try:
         release_rows = load_release_routing_scenarios(RELEASE_ROUTING_SCENARIOS)

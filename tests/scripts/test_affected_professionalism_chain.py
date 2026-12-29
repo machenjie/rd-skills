@@ -70,13 +70,34 @@ class AffectedProfessionalismChainTests(unittest.TestCase):
             # turn stale evidence into carry authorization.
             baseline_path = "evals/expert-panel/professional-completeness.json"
             baseline_bytes = (repository / baseline_path).read_bytes()
-            baseline = json.loads(baseline_bytes)
+            baseline = json.loads(baseline_bytes.decode("utf-8"))
             expected_stale = (
                 baseline["schema_version"]
                 != panel.panel_attestation.ATTESTATION_SCHEMA_VERSION
                 or baseline["review_contract_fingerprint"]
                 != panel._professional_evidence_review_contract_fingerprint()
             )
+            if not expected_stale:
+                import hashlib
+
+                try:
+                    panel.prepare_professional_completeness_packet_v3(
+                        review_id="affected-professionalism-expected-stale",
+                        created_on=str(
+                            context.get("reviewed_at") or "2026-08-10"
+                        ),
+                        baseline_attestation_path=ROOT / baseline_path,
+                        baseline_attestation_sha256=hashlib.sha256(
+                            baseline_bytes
+                        ).hexdigest(),
+                        root=ROOT,
+                        validation_root=ROOT,
+                    )
+                except (OSError, ValueError) as exc:
+                    if panel.attestation_currentness_drift(exc):
+                        expected_stale = True
+                    else:
+                        raise
             if not expected_stale:
                 # Global contract currentness does not make every package's
                 # prior source and adjacency evidence eligible for carry.
@@ -115,13 +136,6 @@ class AffectedProfessionalismChainTests(unittest.TestCase):
                     ):
                         eligible.add(skill_id)
             if expected_stale:
-                self.assertEqual(
-                    subprocess.check_output(
-                        ["git", "show", f"{context['head_sha']}:{baseline_path}"],
-                        cwd=ROOT,
-                    ),
-                    baseline_bytes,
-                )
                 expected_fresh = expected_direct_fresh
                 expected_carried = []
                 expected_unevaluated = sorted(

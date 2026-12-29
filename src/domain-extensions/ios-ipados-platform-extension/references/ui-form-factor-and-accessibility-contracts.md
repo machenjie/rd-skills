@@ -1,7 +1,7 @@
 # UI, Form-Factor, and Accessibility Contracts
 
-Load this Reference only when UIKit/SwiftUI ownership, iPhone/iPad adaptation,
-VoiceOver, or Dynamic Type behavior changes.
+Load for changes or explicit read-only assessment of UIKit/SwiftUI ownership,
+iPhone/iPad adaptation, VoiceOver, or Dynamic Type behavior.
 
 Official Apple Developer, Swift.org, and Swift Evolution pages below were
 accessed on 2026-07-24.
@@ -16,7 +16,7 @@ accessed on 2026-07-24.
 ## Accessibility Delta
 
 - Preserve semantic identity, reading and focus order, actionable labels,
-  announcements, and activation for changed UIKit/SwiftUI controls.
+  announcements, and activation for the UIKit/SwiftUI controls in scope.
 - Reuse `accessibility-inclusive-design` for platform-independent requirements.
 
 ## Primary Sources

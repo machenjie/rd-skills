@@ -26,4 +26,3 @@ Define portable application-runtime safety for local mutation and direct child p
 - Stop trust-sensitive work when a complete related `critical_unknown` leaves actor, authority, or reachable impact unresolved; a generic unknown remains a Proof Limit.
 - Reject atomicity, durability, containment, termination, or result claims based only on an API name.
 - Route uploads, shell behavior, Linux host operations, build graphs, and service rules to their existing owners.
-

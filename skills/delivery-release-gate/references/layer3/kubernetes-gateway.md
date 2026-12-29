@@ -27,4 +27,3 @@ Define Kubernetes desired and effective runtime boundaries for workload lifecycl
 ## Stop Conditions
 
 - Escalate when live target/authority, privilege, public exposure, stateful lifecycle, custom-resource compatibility, traffic ownership, or a coupled irreversible effect cannot be bounded before mutation.
-

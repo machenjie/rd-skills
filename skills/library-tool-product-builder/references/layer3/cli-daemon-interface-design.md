@@ -29,4 +29,3 @@ Define explicit CLI and daemon behavior for human use, automation, side effects,
 - Escalate to `delivery-release-gate` for deploy, migration, publication, or production mutation.
 - Return unresolved reliability, recovery, or observability judgments from daemon or automation changes to Main for `reliability-observability-gate`.
 - Escalate to `data-api-contract-changer` when machine output is a consumed contract and compatibility is unresolved.
-

@@ -16,7 +16,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, NamedTuple, Sequence
 
 import expert_panel_contracts as panel_contracts
 
@@ -672,7 +672,7 @@ _MARKDOWN_DISTRIBUTION_VERSIONS = {
 }
 
 
-def _verified_professional_markdown_parser() -> Any:
+def _check_markdown_dependencies() -> None:
     for distribution, expected in _MARKDOWN_DISTRIBUTION_VERSIONS.items():
         try:
             actual = importlib_metadata.version(distribution)
@@ -689,6 +689,10 @@ def _verified_professional_markdown_parser() -> Any:
         raise ProfessionalCarryForwardError(
             "Professional currentness requires markdown-it-py==4.2.0"
         )
+
+
+def _verified_professional_markdown_parser() -> Any:
+    _check_markdown_dependencies()
     return MarkdownIt(
         "commonmark",
         {
@@ -1136,8 +1140,10 @@ def _opaque_document(value: str) -> dict[str, Any]:
 def _parse_after_authenticated_marker_removal(
     value: str,
 ) -> tuple[str, list[Any], dict[str, Any]]:
-    initial_tokens, _initial_environment = _parse_professional_markdown(value)
+    initial_tokens, initial_environment = _parse_professional_markdown(value)
     retained = _remove_authenticated_source_markers(value, initial_tokens)
+    if retained == value:
+        return retained, initial_tokens, initial_environment
     tokens, environment = _parse_professional_markdown(retained)
     return retained, tokens, environment
 
@@ -1195,14 +1201,41 @@ def professional_markdown_currentness_projection(
     return projection
 
 
+_MarkdownProjections = dict[str, list[dict[str, Any]]]
+
+
+def _project_material_text(
+    content: str, projections: _MarkdownProjections | None, *, for_digest: bool = False
+) -> list[dict[str, Any]]:
+    """Reuse exact text within one operation, never its surrounding authority."""
+
+    if projections is None or type(content) is not str:
+        return professional_markdown_currentness_projection(content)
+    if content in projections:
+        _check_markdown_dependencies()
+    else:
+        projections[content] = professional_markdown_currentness_projection(content)
+    return projections[content] if for_digest else copy.deepcopy(projections[content])
+
+
 def professional_material_currentness_projection(
     record: object, *, label: str
+) -> dict[str, Any]:
+    return _material_currentness_projection(record, label=label, projections=None)
+
+
+def _material_currentness_projection(
+    record: object,
+    *,
+    label: str,
+    projections: _MarkdownProjections | None,
+    for_digest: bool = False,
 ) -> dict[str, Any]:
     material = _canonical_material_record(record, label=label)
     return {
         "path": material["path"],
-        "markdown": professional_markdown_currentness_projection(
-            material["content"]
+        "markdown": _project_material_text(
+            material["content"], projections, for_digest=for_digest
         ),
     }
 
@@ -1211,6 +1244,17 @@ def professional_candidate_currentness_projection(
     target: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Project only conservative package material used for currentness."""
+
+    return _candidate_currentness_projection(target, projections=None)
+
+
+def _candidate_currentness_projection(
+    target: Mapping[str, Any],
+    *,
+    projections: _MarkdownProjections | None,
+    for_digest: bool = False,
+) -> dict[str, Any]:
+    """Borrow cached trees only for immediate hashing within a catalog operation."""
 
     skill_id = _require_skill_id(
         target.get("skill_id"), label="target.skill_id"
@@ -1227,13 +1271,18 @@ def professional_candidate_currentness_projection(
         "skill_id": skill_id,
         "layer": layer,
         "materials": {
-            "root": professional_material_currentness_projection(
-                own["root"], label=f"{skill_id}.root"
+            "root": _material_currentness_projection(
+                own["root"],
+                label=f"{skill_id}.root",
+                projections=projections,
+                for_digest=for_digest,
             ),
             "indexed_references": [
-                professional_material_currentness_projection(
+                _material_currentness_projection(
                     reference,
                     label=f"{skill_id}.indexed_references[{index}]",
+                    projections=projections,
+                    for_digest=for_digest,
                 )
                 for index, reference in enumerate(
                     own["indexed_references"]
@@ -1251,7 +1300,7 @@ def professional_adjacency_review_binding(
 ) -> dict[str, Any]:
     """Project only target-local selection authority used by currentness."""
 
-    context = professional_fresh_adjacency_review_context(target)
+    context = _validated_fresh_adjacency(target)
     selection = context["required_candidate_selection"]
     version = selection.get("version")
     if not isinstance(version, str) or not version.strip():
@@ -1269,7 +1318,7 @@ def professional_adjacency_review_binding(
         # A consumer joining or leaving is a change to the modifier's
         # relationship, even when its full material was never requested.
         binding["registry_neighbor_ids"] = target["routing_adjacency"].get("registry_declared_skills")
-    return _canonical_adjacency_review_binding(binding)
+    return copy.deepcopy(_canonical_adjacency_review_binding(binding))
 
 
 def _canonical_adjacency_review_binding(value: object) -> dict[str, Any]:
@@ -1310,6 +1359,24 @@ def professional_fresh_adjacency_review_context(
     target: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Project full ranking context for fresh review, never for currentness."""
+
+    return _fresh_adjacency_context(target, detach=True)
+
+
+def _fresh_adjacency_context(
+    target: Mapping[str, Any], *, detach: bool
+) -> dict[str, Any]:
+    adjacency = _validated_fresh_adjacency(target)
+    return {
+        field: copy.deepcopy(adjacency[field]) if detach else adjacency[field]
+        for field in sorted(_FRESH_ADJACENCY_CONTEXT_FIELDS)
+    }
+
+
+def _validated_fresh_adjacency(
+    target: Mapping[str, Any],
+) -> Mapping[str, Any]:
+    """Validate the full source adjacency for immediate read-only use."""
 
     adjacency = target.get("routing_adjacency")
     if not isinstance(adjacency, dict):
@@ -1360,10 +1427,7 @@ def professional_fresh_adjacency_review_context(
         raise ProfessionalCarryForwardError(
             "target adjacency lacks review-visible fields: " + ", ".join(missing)
         )
-    return {
-        field: copy.deepcopy(adjacency[field])
-        for field in sorted(_FRESH_ADJACENCY_CONTEXT_FIELDS)
-    }
+    return adjacency
 
 
 def _raise_invalid_candidate(label: str) -> str:
@@ -1468,6 +1532,12 @@ def professional_review_bindings(
 ) -> dict[str, dict[str, Any]]:
     """Build separate raw-content and conservative currentness bindings."""
 
+    return _professional_review_bindings(targets, projections={})
+
+
+def _professional_review_bindings(
+    targets: Sequence[dict[str, Any]], *, projections: _MarkdownProjections
+) -> dict[str, dict[str, Any]]:
     target_index = _canonical_target_index(targets)
     candidate_materials = {
         skill_id: professional_candidate_material_binding(target)
@@ -1477,13 +1547,13 @@ def professional_review_bindings(
         skill_id: canonical_json_sha256(material)
         for skill_id, material in candidate_materials.items()
     }
-    candidate_currentness_projections = {
-        skill_id: professional_candidate_currentness_projection(target)
-        for skill_id, target in target_index.items()
-    }
     candidate_fingerprints = {
-        skill_id: canonical_json_sha256(binding)
-        for skill_id, binding in candidate_currentness_projections.items()
+        skill_id: canonical_json_sha256(
+            _candidate_currentness_projection(
+                target, projections=projections, for_digest=True
+            )
+        )
+        for skill_id, target in target_index.items()
     }
     bindings: dict[str, dict[str, Any]] = {}
     for skill_id in sorted(target_index):
@@ -1536,7 +1606,7 @@ def professional_review_bindings(
             }
         )
         bindings[skill_id] = binding
-    _validate_binding_catalog(bindings)
+    _validate_binding_catalog(bindings, projections=projections)
     return bindings
 
 
@@ -1599,6 +1669,8 @@ def professional_historical_content_review_bindings(
 
 def _validate_binding_catalog(
     bindings: Mapping[str, dict[str, Any]],
+    *,
+    projections: _MarkdownProjections | None = None,
 ) -> None:
     if not isinstance(bindings, Mapping) or not bindings:
         raise ProfessionalCarryForwardError(
@@ -1609,6 +1681,8 @@ def _validate_binding_catalog(
             "professional bindings must be Skill-sorted"
         )
     historical_content = isinstance(bindings, _HistoricalContentBindingCatalog)
+    if projections is None:
+        projections = {}
     candidate_fingerprints: dict[str, str] = {}
     for key, binding in bindings.items():
         expected_fields = (
@@ -1666,7 +1740,9 @@ def _validate_binding_catalog(
         currentness_projection = (
             None
             if historical_content
-            else professional_candidate_currentness_projection(binding)
+            else _candidate_currentness_projection(
+                binding, projections=projections, for_digest=True
+            )
         )
         candidate_fingerprint = (
             binding["content_fingerprint"]
@@ -2513,12 +2589,28 @@ def _candidate_boundary_projection_from_binding(
     }
 
 
+class _VerifiedCapsuleSources(NamedTuple):
+    """One sealed packet's targets and their already validated bindings."""
+
+    bindings: Mapping[str, dict[str, Any]]
+    review_targets: Sequence[dict[str, Any]]
+
+
+_CapsuleChecks = _MarkdownProjections | _VerifiedCapsuleSources
+
+
 def _normalize_assigned_targets(
     *,
+    projections: _CapsuleChecks,
     bindings: Mapping[str, dict[str, Any]],
     assigned_fresh_target_ids: Sequence[str],
 ) -> list[str]:
-    _validate_binding_catalog(bindings)
+    if isinstance(projections, _VerifiedCapsuleSources):
+        _check_markdown_dependencies()
+        if bindings is not projections.bindings:
+            raise ProfessionalCarryForwardError("sealed capsule bindings changed")
+    else:
+        _validate_binding_catalog(bindings, projections=projections)
     if not isinstance(assigned_fresh_target_ids, Sequence) or isinstance(
         assigned_fresh_target_ids, (str, bytes)
     ):
@@ -2549,24 +2641,46 @@ def _normalize_assigned_targets(
 
 def _fresh_adjacency_contexts(
     *,
+    projections: _CapsuleChecks,
     bindings: Mapping[str, dict[str, Any]],
     review_targets: Sequence[dict[str, Any]],
+    assigned_fresh_target_ids: Sequence[str],
+    for_comparison: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Authenticate full fresh-review context outside carry/currentness state."""
+    """Validate every ranking and project only the assigned contexts."""
 
     target_index = _canonical_target_index(review_targets)
     if set(target_index) != set(bindings):
         raise ProfessionalCarryForwardError(
             "fresh review target coverage is stale"
         )
-    if professional_review_bindings(list(target_index.values())) != bindings:
+    if isinstance(projections, _VerifiedCapsuleSources):
+        if review_targets is not projections.review_targets:
+            raise ProfessionalCarryForwardError("sealed capsule targets changed")
+    elif _professional_review_bindings(
+        list(target_index.values()), projections=projections
+    ) != bindings:
         raise ProfessionalCarryForwardError(
             "fresh review targets do not match target-local bindings"
         )
-    return {
-        skill_id: professional_fresh_adjacency_review_context(target)
-        for skill_id, target in target_index.items()
-    }
+    # Final capsule assignment validation follows context capture. Avoid consuming
+    # custom sequences early or hashing malformed entries before that validation.
+    selected = (
+        set(assigned_fresh_target_ids)
+        if type(assigned_fresh_target_ids) in (list, tuple)
+        and all(type(item) is str for item in assigned_fresh_target_ids)
+        else target_index.keys()
+    )
+    # Only the transient expected capsule can read frozen fields in place.
+    # Rebuild it from the sealed source, independent of the mutable result.
+    detach = not (for_comparison and isinstance(projections, _VerifiedCapsuleSources))
+    contexts = {}
+    for skill_id, target in target_index.items():
+        if skill_id in selected:
+            contexts[skill_id] = _fresh_adjacency_context(target, detach=detach)
+        else:
+            _validated_fresh_adjacency(target)
+    return contexts
 
 
 def _project_professional_discovery_capsule(
@@ -2587,7 +2701,7 @@ def _project_professional_discovery_capsule(
                 "review_unit_binding": binding[
                     "review_unit_binding"
                 ],
-                "adjacency": copy.deepcopy(adjacency_contexts[skill_id]),
+                "adjacency": adjacency_contexts[skill_id],
                 "required_candidate_material_manifest": [
                     {
                         "skill_id": candidate_id,
@@ -2624,21 +2738,40 @@ def project_professional_discovery_capsule(
 ) -> dict[str, Any]:
     """Project the immutable first-stage discovery input for one reviewer."""
 
+    return _prepare_discovery_capsule(
+        projections={},
+        bindings=bindings,
+        review_targets=review_targets,
+        assigned_fresh_target_ids=assigned_fresh_target_ids,
+    )
+
+
+def _prepare_discovery_capsule(
+    *,
+    projections: _CapsuleChecks,
+    bindings: Mapping[str, dict[str, Any]],
+    review_targets: Sequence[dict[str, Any]],
+    assigned_fresh_target_ids: Sequence[str],
+) -> dict[str, Any]:
     assigned = _normalize_assigned_targets(
+        projections=projections,
         bindings=bindings,
         assigned_fresh_target_ids=assigned_fresh_target_ids,
     )
     adjacency_contexts = _fresh_adjacency_contexts(
+        projections=projections,
         bindings=bindings,
         review_targets=review_targets,
+        assigned_fresh_target_ids=assigned,
     )
     capsule = _project_professional_discovery_capsule(
         bindings=bindings,
         adjacency_contexts=adjacency_contexts,
         assigned=assigned,
     )
-    validate_professional_discovery_capsule(
+    _validate_professional_discovery_capsule(
         capsule,
+        projections=projections,
         bindings=bindings,
         review_targets=review_targets,
         assigned_fresh_target_ids=assigned,
@@ -2655,13 +2788,34 @@ def validate_professional_discovery_capsule(
 ) -> dict[str, Any]:
     """Reject incomplete, expanded, or stale discovery projections."""
 
+    return _validate_professional_discovery_capsule(
+        capsule,
+        projections={},
+        bindings=bindings,
+        review_targets=review_targets,
+        assigned_fresh_target_ids=assigned_fresh_target_ids,
+    )
+
+
+def _validate_professional_discovery_capsule(
+    capsule: object,
+    *,
+    projections: _CapsuleChecks,
+    bindings: Mapping[str, dict[str, Any]],
+    review_targets: Sequence[dict[str, Any]],
+    assigned_fresh_target_ids: Sequence[str],
+) -> dict[str, Any]:
     assigned = _normalize_assigned_targets(
+        projections=projections,
         bindings=bindings,
         assigned_fresh_target_ids=assigned_fresh_target_ids,
     )
     adjacency_contexts = _fresh_adjacency_contexts(
+        projections=projections,
         bindings=bindings,
         review_targets=review_targets,
+        assigned_fresh_target_ids=assigned,
+        for_comparison=True,
     )
     if not isinstance(capsule, dict) or set(capsule) != _DISCOVERY_CAPSULE_FIELDS:
         raise ProfessionalCarryForwardError(
@@ -2723,6 +2877,7 @@ def validate_professional_discovery_capsule(
 
 def _normalize_capsule_inputs(
     *,
+    projections: _CapsuleChecks,
     bindings: Mapping[str, dict[str, Any]],
     adjacency_contexts: Mapping[str, dict[str, Any]],
     assigned_fresh_target_ids: Sequence[str],
@@ -2731,9 +2886,14 @@ def _normalize_capsule_inputs(
     ),
 ) -> tuple[list[str], dict[str, list[dict[str, Any]]]]:
     assigned = _normalize_assigned_targets(
+        projections=projections,
         bindings=bindings,
         assigned_fresh_target_ids=assigned_fresh_target_ids,
     )
+    if not set(assigned).issubset(adjacency_contexts):
+        raise ProfessionalCarryForwardError(
+            "assigned fresh targets changed during context capture"
+        )
     raw_added = reviewer_added_requests_by_target or {}
     if not isinstance(raw_added, Mapping):
         raise ProfessionalCarryForwardError(
@@ -2854,7 +3014,7 @@ def _project_professional_review_capsule(
                 "review_unit_binding": binding[
                     "review_unit_binding"
                 ],
-                "adjacency": copy.deepcopy(adjacency_contexts[skill_id]),
+                "adjacency": adjacency_contexts[skill_id],
                 "candidate_material_manifest": manifest,
             }
         )
@@ -2880,11 +3040,33 @@ def project_professional_review_capsule(
 ) -> dict[str, Any]:
     """Project one exact final capsule from validated request rows."""
 
-    adjacency_contexts = _fresh_adjacency_contexts(
+    return _prepare_review_capsule(
+        projections={},
         bindings=bindings,
         review_targets=review_targets,
+        assigned_fresh_target_ids=assigned_fresh_target_ids,
+        reviewer_added_requests_by_target=reviewer_added_requests_by_target,
+    )
+
+
+def _prepare_review_capsule(
+    *,
+    projections: _CapsuleChecks,
+    bindings: Mapping[str, dict[str, Any]],
+    review_targets: Sequence[dict[str, Any]],
+    assigned_fresh_target_ids: Sequence[str],
+    reviewer_added_requests_by_target: (
+        Mapping[str, Sequence[Mapping[str, Any]]] | None
+    ),
+) -> dict[str, Any]:
+    adjacency_contexts = _fresh_adjacency_contexts(
+        projections=projections,
+        bindings=bindings,
+        review_targets=review_targets,
+        assigned_fresh_target_ids=assigned_fresh_target_ids,
     )
     assigned, reviewer_added = _normalize_capsule_inputs(
+        projections=projections,
         bindings=bindings,
         adjacency_contexts=adjacency_contexts,
         assigned_fresh_target_ids=assigned_fresh_target_ids,
@@ -2896,8 +3078,9 @@ def project_professional_review_capsule(
         assigned=assigned,
         reviewer_added=reviewer_added,
     )
-    validate_professional_review_capsule(
+    _validate_professional_review_capsule(
         capsule,
+        projections=projections,
         bindings=bindings,
         review_targets=review_targets,
         assigned_fresh_target_ids=assigned,
@@ -2953,11 +3136,36 @@ def validate_professional_review_capsule(
 ) -> dict[str, Any]:
     """Reject extra, missing, duplicate, or stale capsule projections."""
 
-    adjacency_contexts = _fresh_adjacency_contexts(
+    return _validate_professional_review_capsule(
+        capsule,
+        projections={},
         bindings=bindings,
         review_targets=review_targets,
+        assigned_fresh_target_ids=assigned_fresh_target_ids,
+        reviewer_added_requests_by_target=reviewer_added_requests_by_target,
+    )
+
+
+def _validate_professional_review_capsule(
+    capsule: object,
+    *,
+    projections: _CapsuleChecks,
+    bindings: Mapping[str, dict[str, Any]],
+    review_targets: Sequence[dict[str, Any]],
+    assigned_fresh_target_ids: Sequence[str],
+    reviewer_added_requests_by_target: (
+        Mapping[str, Sequence[Mapping[str, Any]]] | None
+    ),
+) -> dict[str, Any]:
+    adjacency_contexts = _fresh_adjacency_contexts(
+        projections=projections,
+        bindings=bindings,
+        review_targets=review_targets,
+        assigned_fresh_target_ids=assigned_fresh_target_ids,
+        for_comparison=True,
     )
     assigned, reviewer_added = _normalize_capsule_inputs(
+        projections=projections,
         bindings=bindings,
         adjacency_contexts=adjacency_contexts,
         assigned_fresh_target_ids=assigned_fresh_target_ids,

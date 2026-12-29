@@ -26,4 +26,3 @@ Apply SaaS lifecycle constraints to subscription, entitlement, and usage decisio
 
 - Stop access changes when the governing policy, effective time, or authoritative subscription identity is unresolved.
 - Escalate contradictions between restoration, deletion, retention, and previously granted rights.
-

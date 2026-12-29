@@ -1643,7 +1643,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             self.assertFalse(any("agent_profile" in key for key in manifest))
 
     def test_install_rejects_invalid_role_templates_before_mutation(self) -> None:
-        with self._temporary_recommended_build(source_build=self.runtime_root) as root:
+        with self._temporary_recommended_build(copy_dist=("codex/project",)) as root:
             source = root / "dist/codex/project/.agents/skills/recommended"
             control = source / "engineering-control-plane/references/main-control-agent.md"
             package = source / "backend-change-builder"
@@ -1857,7 +1857,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
 
     @classmethod
     @contextmanager
-    def _temporary_recommended_build(cls, *, source_build: Path | None = None):
+    def _temporary_recommended_build(cls, *, copy_dist: tuple[str, ...] = ()):
         from tests.scripts.test_build_safety import BUILD, BuildSafetyTests
 
         case = BuildSafetyTests()
@@ -1869,8 +1869,19 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                 raise AssertionError(
                     "temporary Runtime fixture must be outside the source tree"
                 )
-            if source_build is not None:
-                shutil.copytree(source_build, root)
+            if copy_dist:
+                # Mutation tests need independent inputs and only the complete
+                # deliveries their consumer reads. Keep the class build intact.
+                shutil.copytree(
+                    cls.runtime_root,
+                    root,
+                    ignore=lambda directory, names: (
+                        {"dist"} if Path(directory) == cls.runtime_root else set()
+                    ),
+                )
+                for delivery in copy_dist:
+                    relative = Path("dist") / delivery
+                    shutil.copytree(cls.runtime_root / relative, root / relative)
             else:
                 case._copy_source(root)
                 ignored = shutil.ignore_patterns("__pycache__", "*.pyc")
@@ -1962,7 +1973,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
         self.assertEqual(before, self._tree_snapshot(project))
 
     def test_install_and_upgrade_reject_unfresh_build_before_target_mutation(self) -> None:
-        with self._temporary_recommended_build(source_build=self.runtime_root) as root:
+        with self._temporary_recommended_build(copy_dist=("codex/project",)) as root:
             manifest_path = (
                 root
                 / "dist/codex/project/.agents/skills/recommended"
@@ -1996,7 +2007,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                         )
 
     def test_install_and_upgrade_reject_runtime_bundle_mutations_before_target_mutation(self) -> None:
-        with self._temporary_recommended_build(source_build=self.runtime_root) as root:
+        with self._temporary_recommended_build(copy_dist=("codex/project",)) as root:
             source = root / "dist/codex/project/.agents/skills/recommended"
             professional = source / "engineering-change-analysis"
             selector = professional / "references/runtime/selector.json"
@@ -2061,7 +2072,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
         self,
     ) -> None:
         professional = "engineering-change-analysis"
-        with self._temporary_recommended_build(source_build=self.runtime_root) as root:
+        with self._temporary_recommended_build(copy_dist=("codex/project",)) as root:
             source = root / "dist/codex/project/.agents/skills/recommended"
             manifest_path = source / self.helper.BUILD_MANIFEST_NAME
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -2344,7 +2355,7 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
                     self.helper._validate_openai_bundle(target, build)
 
     def test_openai_rejects_unfresh_build_manifest_without_bundle_mutation(self) -> None:
-        with self._temporary_recommended_build(source_build=self.runtime_root) as root:
+        with self._temporary_recommended_build(copy_dist=("universal", "openai-api")) as root:
             bundles = root / "dist/openai-api/zips/recommended"
             manifest_path = (
                 root
@@ -2756,6 +2767,41 @@ class HooklessInstallerSafetyTests(unittest.TestCase):
             corrupt.write_bytes(data)
             with self.assertRaisesRegex(self.helper.InstallError, "CRC"):
                 self.helper._validate_openai_bundle(corrupt)
+
+    def test_doctor_detects_control_reference_drift_and_user_target_stays_isolated(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            project = root / "proj"
+            project.mkdir()
+            skills, _ = self._install_current_project(project)
+            router = skills / "engineering-control-plane/references/professional-skill-router.md"
+            self.assertTrue(router.is_file())
+            saved = router.read_bytes()
+            router.unlink()
+            try:
+                out = io.StringIO()
+                with (
+                    mock.patch.object(
+                        sys,
+                        "argv",
+                        ["doctor.py", "--agent", "codex", "--scope", "project", "--target", str(project)],
+                    ),
+                    redirect_stdout(out),
+                    redirect_stderr(io.StringIO()),
+                ):
+                    rc = self.doctor_cli.main()
+                self.assertEqual(1, rc)
+                self.assertIn("professional-skill-router.md", out.getvalue())
+            finally:
+                router.write_bytes(saved)
+
+            # Explicit --scope user --target isolates profiles & legacy config away from real $HOME.
+            custom_user = root / "custom-user-skills"
+            for agent in ("codex", "claude", "copilot", "antigravity", "cline"):
+                targets = self.helper.resolve_targets(agent, "user", custom_user)
+                self.assertEqual(custom_user.resolve(), targets.skills)
+                self.assertIsNone(targets.profiles)
+                self.assertIsNone(self.helper._legacy_config_root(agent, "user", custom_user))
 
 
 if __name__ == "__main__":

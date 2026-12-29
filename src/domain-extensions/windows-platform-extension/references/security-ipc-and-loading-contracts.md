@@ -13,8 +13,11 @@ Official Microsoft Learn pages below were accessed on 2026-07-24.
   administrator token as application-level authorization.
 - Bind DPAPI or Credential Manager data to user/machine scope, account lifecycle,
   migration, logout, password reset, unavailable profile, and recovery.
-- Version and authenticate named-pipe or single-instance messages; constrain
-  endpoints and reject cross-session, stale, oversized, or malformed input.
+- Version and authenticate named-pipe or single-instance messages.
+- Constrain endpoints and reject stale, oversized, or malformed input.
+- Reject cross-session IPC unless the accepted service handoff explicitly
+  authorizes the service and user principals, source and target sessions,
+  and requested operation.
 - Resolve DLLs only from explicit trusted locations with verified module path
   and architecture.
 

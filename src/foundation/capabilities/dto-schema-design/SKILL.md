@@ -1,6 +1,6 @@
 ---
 name: dto-schema-design
-description: "`task-agent`: use when DTO fields, validation, nullability, defaults, serialization, or compatibility change; skip persistence/domain-only work without an external schema."
+description: "`analysis-agent`/`task-agent`: use when DTO fields, validation, nullability, defaults, serialization, or compatibility change; skip persistence/domain-only work without an external schema."
 ---
 
 # dto-schema-design
@@ -25,7 +25,7 @@ Design versioned transfer contracts decoupling API, event, form, SDK, and integr
 - Validate request DTOs via an allowlisted decoder or explicit mapper before domain logic runs. Protocol and compatibility policy govern unknown fields.
 - **Keep null, absent, empty, and defaulted distinct.** Specify for each optional or nullable field whether `null`, missing, empty, or default means clear, no-op, unknown, or zero-content.
 - Mandate protocol-required fields (including audit or routing fields) even when business logic could omit them. Define absence, default, and compatibility behavior for optional fields.
-- **Follow serialization format conventions.** Use `camelCase` for JSON/GraphQL, `snake_case` for Protobuf, and `PascalCase` where XML/SOAP expects it; justify mixed conventions.
+- Follow the protocol and preserve published wire names, field identifiers and accepted input aliases. Apply local casing conventions to new names where the contract leaves a choice.
 - Choose field representations by meaning and consumer use:
   | Field | Representation and validation |
   | --- | --- |
@@ -55,6 +55,6 @@ Design versioned transfer contracts decoupling API, event, form, SDK, and integr
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Field semantics, mapping, trust strictness, or compatibility needs selection | No DTO boundary or exposed field behavior changes | task-agent | option-comparison, selected-approach |
-| [checklist](references/checklist.md) | decision-checklist | DTO changes nullability, unknown fields, sensitivity, or generated consumers | Only internal model names change behind stable mappings | task-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Contract claims require fresh schemas, mappers, clients, or tests | No DTO compatibility or privacy claim awaits proof | task-agent | evidence-record, proof-limit, residual-risk |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Field semantics, mapping, trust strictness, or compatibility needs selection | No DTO boundary or exposed field behavior changes | task-agent, analysis-agent | option-comparison, selected-approach |
+| [checklist](references/checklist.md) | decision-checklist | DTO changes nullability, unknown fields, sensitivity, or generated consumers | Only internal model names change behind stable mappings | task-agent, analysis-agent | checklist-result, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Contract claims require fresh schemas, mappers, clients, or tests | No DTO compatibility or privacy claim awaits proof | task-agent, analysis-agent | evidence-record, proof-limit, residual-risk |

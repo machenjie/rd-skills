@@ -20,4 +20,3 @@ Own privacy-safe decision-bearing signals and actions for the named risk.
 ## Stop Conditions
 
 Stop when a critical path has no bounded signal or owned response.
-

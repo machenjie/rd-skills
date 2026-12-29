@@ -26,4 +26,3 @@ Define event meaning, producers and consumers, publication boundaries, delivery 
 ## Stop Conditions
 
 Escalate when topology or ownership is unknown, loss or duplication can cause consequential effects, ordering assumptions exceed the partition contract, or replay can resurrect invalid or deleted state. Also escalate when schema history is missing or overload and terminal recovery lack accountable owners.
-

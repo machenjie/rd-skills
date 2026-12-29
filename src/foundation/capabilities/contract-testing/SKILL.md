@@ -14,6 +14,7 @@ description: "`analysis-agent`/`task-agent`/`review-agent`: use for provider-con
 **Do not use when**
 
 - the change has no independent consumer expectation, compatibility transition, or retained-message/replay risk
+- handoff label or brief metadata alone without an independent consumer compatibility proof need
 
 ## Skill Role
 

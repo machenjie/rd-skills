@@ -1,6 +1,6 @@
 ---
 name: data-middleware-change-builder
-description: "Use the `analysis-agent` or `task-agent` role for database, cache, queue, search, consistency, or source-of-truth work; skip unrelated work."
+description: "Use `analysis-agent` for post-plan consistency/recovery analysis or `task-agent` for database, cache, queue, search, or source-of-truth changes; skip unrelated work."
 ---
 
 # data-middleware-change-builder
@@ -60,6 +60,6 @@ description: "Use the `analysis-agent` or `task-agent` role for database, cache,
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
 | [checklist](references/checklist.md) | decision-checklist | A bounded review needs checks for source of truth, consistency, access patterns, indexes, cache, queues, search, storage, migrations, lifecycle, observability, and evidence | The inline quality gate is enough or detailed evidence/recovery patterns are required | analysis-agent, task-agent | checklist-result, residual-risk |
-| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Closure depends on query-plan artifacts, cache tests, queue/replay proof, migration/backfill reports, search cutover evidence, freshness, or proof limits | No data correctness claim depends on runtime evidence or the body evidence contract is sufficient | analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |
+| [evidence patterns](references/evidence-patterns.md) | evidence-pattern | Closure depends on query-plan artifacts, cache tests, queue/replay proof, migration/backfill reports, search cutover evidence, freshness, or proof limits | No data correctness claim depends on runtime, artifact, freshness, or proof-limit evidence and the body evidence contract is sufficient | analysis-agent, task-agent | evidence-record, proof-limit, residual-risk |
 | [index](references/index.md) | index | competing data middleware change builder references require dependency, conflict, or output-fragment selection | the data middleware change builder root or a task-named reference already resolves selection | analysis-agent, task-agent | reference-selection |
 | [recovery](references/recovery-patterns.md) | benchmark-pattern | Failure recovery, replay, rollback, reconciliation, release watch, or owner/trigger/stop condition is material to correctness | The change has no material recovery path beyond normal tests and the body quality gate is enough | analysis-agent, task-agent | option-comparison, selected-approach |

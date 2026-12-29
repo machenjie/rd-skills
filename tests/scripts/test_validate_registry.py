@@ -357,6 +357,44 @@ class FoundationOwnershipRegistryTests(unittest.TestCase):
         errors = foundation_ownership_errors(foundation, professional)
         self.assertTrue(any("has no role_support intersection" in error for error in errors))
 
+    def test_product_foundation_roles_and_reference_roles_must_be_owner_reachable(self) -> None:
+        foundation, professional = self._copies()
+        self.assertEqual([], foundation_ownership_errors(foundation, professional))
+
+        bad_role_found, bad_role_prof = self._copies()
+        _entry(bad_role_found, "user-role-identification")["role_support"].append("task-agent")
+        role_errors = foundation_ownership_errors(bad_role_found, bad_role_prof)
+        self.assertTrue(
+            any("role_support declares unreachable role(s)" in err for err in role_errors),
+            role_errors,
+        )
+
+        bad_ref_found, bad_ref_prof = self._copies()
+        _entry(bad_ref_found, "user-role-identification")["reference_index"][0]["required_by"].append(
+            "review-agent"
+        )
+        ref_errors = foundation_ownership_errors(bad_ref_found, bad_ref_prof)
+        self.assertTrue(
+            any("required_by declares unreachable role(s)" in err for err in ref_errors),
+            ref_errors,
+        )
+
+    def test_all_four_registries_dual_parse_identically_with_pyyaml_and_fallback_parser(
+        self,
+    ) -> None:
+        self.assertIsNotNone(VALIDATION._yaml, "PyYAML must be available for dual-parsing parity")
+        for filename in (
+            "control-skills.yaml",
+            "professional-skills.yaml",
+            "foundation-skills.yaml",
+            "domain-skills.yaml",
+        ):
+            with self.subTest(registry=filename):
+                text = (ROOT / "src/registry" / filename).read_text(encoding="utf-8")
+                pyyaml_doc = VALIDATION._yaml.safe_load(text)
+                fallback_doc = VALIDATION._simple_yaml_load(text)
+                self.assertEqual(pyyaml_doc, fallback_doc)
+
 
 if __name__ == "__main__":
     unittest.main()

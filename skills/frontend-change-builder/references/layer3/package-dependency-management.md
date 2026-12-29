@@ -21,4 +21,3 @@ Define package authority, necessity, graph effects, lockfile integrity, lifecycl
 Escalate when package authority is ambiguous, the resolved graph is not reproducible, a lifecycle hook or binary lacks acceptable provenance, or license obligations conflict. Also escalate when compatibility impact is unknown, removal evidence is incomplete, or the change affects public contracts, credentials, release registries, or a reachable security finding.
 
 Stop package-risk closure until `dependency-vulnerability-scanning` or the accountable policy/legal owner returns an accepted decision for the selected graph and artifact scope. Without that decision, the handoff records the evidence gap and proof limit.
-

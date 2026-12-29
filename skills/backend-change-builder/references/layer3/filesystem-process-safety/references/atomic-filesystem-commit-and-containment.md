@@ -6,7 +6,7 @@
 
 **Do not load when:** No local filesystem mutation or path-authority decision changes.
 
-**Required by:** `analysis-agent`, `task-agent`, `review-agent`
+**Required by:** `task-agent`
 
 **Required output:** `boundary-decision`, `proof-limit`, `residual-risk`
 

@@ -1,7 +1,7 @@
 # Components, Permissions, and Background Contracts
 
 Load this Reference only when external Android entry or continued execution
-authority changes.
+authority changes or is under explicit read-only assessment.
 
 Official Android Developers pages below were accessed on 2026-07-24.
 

@@ -6,7 +6,7 @@
 
 **Do not load when:** Only normal filesystem or process correctness applies, or trust evidence is generic, disconnected from the current effect, or unreachable.
 
-**Required by:** `analysis-agent`, `task-agent`, `review-agent`
+**Required by:** `task-agent`
 
 **Required output:** `boundary-decision`, `proof-limit`, `residual-risk`
 

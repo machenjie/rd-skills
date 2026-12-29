@@ -26,4 +26,8 @@ At the first trusted ingress, remove inbound client-identity headers. Set canoni
 
 ## Streaming Pattern
 
-For WebSocket, SSE, and gRPC, verify upgrade or HTTP/2 behavior, buffering disabled where needed, idle timeout longer than expected silence, and backpressure behavior on slow clients.
+- Check each WebSocket hop for HTTP/1.1 `Upgrade` or negotiated HTTP/2 extended `CONNECT`, as applicable.
+- Verify prompt SSE delivery after the blank line terminating each event.
+- Verify HTTP/2 flow control and final `grpc-status` in trailers for native gRPC.
+
+Check that proxy buffering is disabled where it would delay delivery. Check that idle timeouts exceed expected silence at each hop. Verify backpressure with a slow client.

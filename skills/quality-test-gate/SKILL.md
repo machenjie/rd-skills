@@ -1,6 +1,6 @@
 ---
 name: quality-test-gate
-description: "Use the `analysis-agent`, `task-agent`, or `review-agent` role for standalone tests, validation strategy/infrastructure, or current proof/coverage. Supporting tests stay with the production behavior owner."
+description: "Use `analysis-agent` for test strategy, `task-agent` for standalone tests or proof runs, and `review-agent` for coverage/freshness review. Supporting tests stay with the production owner."
 ---
 
 # quality-test-gate
@@ -11,7 +11,7 @@ Map acceptance and failure paths to proving signals.
 
 - **Analysis mode (`analysis-agent`):** Select the proof strategy.
 - **Task mode (`task-agent`):** Prove the changed mechanism with current existing-check results or a necessary test change.
-- **Review mode (`review-agent`):** Judge coverage and freshness.
+- **Review mode (`review-agent`):** Judge coverage and freshness. Before judging what results prove, read and apply each selected owner's `evidence-pattern` references when triggered, even after completing its checklist.
 
 ## Professional Decision Rules
 
@@ -33,12 +33,12 @@ Map acceptance and failure paths to proving signals.
 
 ## JIT Loading
 
-Read the matching role prompt first. Assigned workers follow the linked role prompt without redelegating. Without a coordinator, choose and switch roles by goal and combine available Skills as needed. Fill the relevant prompt. Work here or delegate if authorized.
+Assigned workers follow the linked role prompt without redelegating. Standalone, match descriptions to goal and behavior owner before full entry or role reads. If unclear, check authorized source first. Then choose and switch this Skill's linked roles by goal and combine available Skills as needed. Read the chosen role. Fill the relevant prompt. Work here or delegate if authorized.
 [Analysis](references/analysis-agent.md) [Task](references/task-agent.md) [Review](references/review-agent.md)
 Layer 3 selector: `references/runtime/selector.json`.
-Layer 3 selection: use the selector only when unresolved (for sharded `decisions`, open the matching shard else `complete.path`; check your role only, positive `when` groups with no `unless`, and `additional_layer3` as needed; skip `layer3/index.md` and `integrity-manifest.json`).
-Reference indexes: `references/runtime/reference-records/quality-test-gate.json`; `references/runtime/reference-records/<selected-layer3>.json` for each selected Layer 3.
-Unresolved References: read these indexes directly. Judge each owner separately (omitted/null is unresolved; explicit lists including `[]` skip only that owner). Paths are relative to this Professional root; apply record conditions and read needed record.path here. Exact References: reuse bodies or read assigned Host paths (visible and valid only). Never splice installs or treat missing required assets as empty; pause dependent judgment and report.
+Layer 3 selection: use the selector only when unresolved (inline or matching `decisions` shard, else `complete.path`/direct-shard rule; current role, positive `when`, no `unless`, `additional_layer3`, Domain auth; skip `layer3/index.md` and `integrity-manifest.json`).
+Reference indexes: `references/runtime/reference-records/quality-test-gate.json`; `references/runtime/reference-records/<selected-layer3>.json` per selected owner.
+Unresolved References: read these indexes directly. Reuse valid indexes. Per owner read missing indexes unless lists are exact (including `[]`). Omitted/null stays unresolved. New owners inherit no `[]`. Paths are relative to this Professional root. Apply record rules and `context_admissibility`. Read needed `record.path` before use. Exact References: reuse bodies or read assigned Host paths in full. Never splice installs or treat missing assets as empty. Pause dependent work and report gaps.
 
 ## Layer 3 Delivery
 

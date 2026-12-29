@@ -15,7 +15,7 @@ Define beneficiary-query identity, plan evidence, distribution, index choice, pa
 - **Account for write and lifecycle cost.** Compare insert/update amplification, storage, cache pressure, online build/lock behavior, replication, maintenance, and removal ownership.
 - **Make pagination stable under concurrent change.** Define deterministic ordering, tie breakers, cursor semantics, and duplicate/omission handling during concurrent writes.
 - **Challenge plan stability across skew.** Validate cardinality skew, hot tenants, parameter sensitivity, stale statistics, range extremes, cold cache, and engine variations.
-- **Verify rollout and removal fallback.** Compare pre/post plans and workload signals, bound capacity claims, and specify rollback or index removal steps.
+- **Verify rollout and removal fallback.** Compare pre/post workload signals and available plans, bound capacity claims, and specify rollback or index removal steps.
 
 ## Anti-Patterns
 
@@ -25,8 +25,7 @@ Define beneficiary-query identity, plan evidence, distribution, index choice, pa
 
 ## Stop Conditions
 
-- Escalate when beneficiary query, objective, safe engine plan, or bounded telemetry is missing.
+- Escalate if the beneficiary query or objective is missing, or if neither a safe engine plan nor bounded telemetry is available.
 - Before retiring an index, confirm with the relational owner which constraints and concurrent writes rely on it.
 - Escalate when write cost threatens critical paths, online build/rollback is unsafe, pagination identity is ambiguous, or capacity claims exceed tested evidence.
 - Do not claim measured runtime improvement from estimated plans or telemetry that cannot isolate the change.
-

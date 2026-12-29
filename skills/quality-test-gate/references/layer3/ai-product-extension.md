@@ -20,4 +20,3 @@ Focused Layer 3 Domain Skill: `analysis-agent` maps authority, `task-agent` appl
 
 - Stop without provenance, authority, fallback, or safety proof.
 - Escalate irreversible, regulated, sensitive-data, or unsupported-provider decisions.
-

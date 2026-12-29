@@ -27,4 +27,3 @@ Choose feasible solutions by hard constraints, total-change cost, reversibility,
 - Route algorithms/data structures to `algorithm-data-structure-selection`, runtimes to `language-runtime-selection`, and fixed-runtime behavior to `language-performance-safety`.
 - Route packages to `package-dependency-management`, budgets to `performance-budgeting`, bottlenecks to `profiling`, and proof to `quality-test-gate`.
 - Route technology-stack commitments involving a framework, platform, datastore, infrastructure component, or managed service to `technology-stack-selection`.
-

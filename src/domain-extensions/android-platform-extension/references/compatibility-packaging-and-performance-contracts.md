@@ -1,7 +1,7 @@
 # Compatibility, Packaging, and Performance Contracts
 
-Load this Reference only when Android version compatibility, final artifacts,
-signing inputs, Play packaging, ANR, startup, or device proof changes.
+Load for changes or explicit read-only assessment of Android version compatibility,
+final artifacts, signing inputs, Play packaging, ANR, startup, or device proof.
 
 Official Android Developers and Google Play pages below were accessed on
 2026-07-24.

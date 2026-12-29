@@ -1,6 +1,6 @@
 ---
 name: information-architecture
-description: "`analysis-agent`/`task-agent`: use when hierarchy, labels, findability, ownership, visibility, lifecycle, or cross-module discovery changes; skip route/state-only work."
+description: "`analysis-agent`: use when hierarchy, labels, findability, ownership, visibility, lifecycle, or cross-module discovery changes; skip route/state-only work."
 ---
 
 # information-architecture
@@ -50,4 +50,4 @@ Define task grouping, labels, canonical content ownership, findability, visibili
 
 | Path | Type | Load when | Do not load when | Required by | Required output |
 |---|---|---|---|---|---|
-| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing task group label ownership visibility findability lifecycle or handoff choices can change the information structure | Current information owners labels visibility rules and discovery paths settle the affected structure | analysis-agent, task-agent | option-comparison, selected-approach |
+| [benchmarks and patterns](references/benchmarks-and-patterns.md) | benchmark-pattern | Competing task group label ownership visibility findability lifecycle or handoff choices can change the information structure | Current information owners labels visibility rules and discovery paths settle the affected structure | analysis-agent | option-comparison, selected-approach |

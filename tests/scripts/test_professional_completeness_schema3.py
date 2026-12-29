@@ -2918,13 +2918,15 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
             )
 
     def test_reviewer_added_candidate_chain_rejects_forged_or_stale_requests(self) -> None:
-        packet = _protocol_packet()
-        state = PANEL._professional_v3_packet_state(
-            packet,
+        # Only the requests and final capsule change across these checks.
+        canonical_state = PANEL._professional_v3_canonical_packet_state(
+            _protocol_packet(),
+            supplied_state=None,
             validation_root=PANEL.ROOT,
             artifact_path=None,
             validate_baseline=False,
         )
+        packet = canonical_state.packet
         target = next(
             row
             for row in packet["professional_targets"]
@@ -2960,7 +2962,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                 created_on="2026-07-17",
                 validation_root=validation_root,
                 validate_packet_plan=False,
-                packet_state=state,
+                packet_state=canonical_state,
             )
             discovery_path = (
                 round_root / "discovery-capsules" / "domain-one.json"
@@ -2983,7 +2985,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                 created_on="2026-07-17",
                 validation_root=validation_root,
                 validate_packet_plan=False,
-                packet_state=state,
+                packet_state=canonical_state,
             )
             self.assertEqual(
                 reason, request["reviewer_added_requests"][0]["discovery_reason"]
@@ -3002,7 +3004,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                     packet_sha256="a" * 64,
                     validation_root=validation_root,
                     validate_packet_plan=False,
-                    packet_state=state,
+                    packet_state=canonical_state,
                 )[0],
             )
             request_path = round_root / "candidate-requests" / "domain-one.json"
@@ -3017,7 +3019,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                 created_on="2026-07-17",
                 validation_root=validation_root,
                 validate_packet_plan=False,
-                packet_state=state,
+                packet_state=canonical_state,
             )
             added_manifest = next(
                 row
@@ -3071,7 +3073,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                         packet_sha256="a" * 64,
                         validation_root=validation_root,
                         validate_packet_plan=False,
-                        packet_state=state,
+                        packet_state=canonical_state,
                     )
 
             stale_final = copy.deepcopy(capsule)
@@ -3083,7 +3085,7 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                     packet_sha256="a" * 64,
                     validation_root=validation_root,
                     validate_packet_plan=False,
-                    packet_state=state,
+                    packet_state=canonical_state,
                 )
 
         with mock.patch("sys.stderr"), self.assertRaises(SystemExit):
@@ -3126,6 +3128,122 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                 artifact_path=None,
                 validate_baseline=False,
             )
+
+    def test_full_rereview_denominator_reuse_is_bound_to_projection_inputs(self) -> None:
+        packet = {
+            "review_contract_fingerprint": (
+                PANEL._professional_evidence_review_contract_fingerprint()
+            ),
+            "professional_targets": professional_support._catalog(),
+        }
+        accepted = "accepted-current-professional-completeness"
+        rows = [
+            {
+                "provenance": {"mode": "carried-forward", "origin_depth": 1},
+                "evidence_metrics": {"criterion_result_count": 30},
+                "winning_disposition": accepted,
+                "ordinary_criterion_disposition": accepted,
+                "final_disposition": accepted,
+            }
+            for _ in packet["professional_targets"]
+        ]
+        summarize = functools.partial(
+            PANEL._professional_v3_summary_from_rows,
+            decisions=rows,
+            decision_voters=[],
+        )
+        expected = summarize(packet=packet)
+        cache = PANEL._professional_v3_invocation_cache()
+        with mock.patch.object(
+            PANEL,
+            "_professional_v3_full_rereview_input_blocks",
+            wraps=PANEL._professional_v3_full_rereview_input_blocks,
+        ) as project:
+            for value in (packet, PANEL._professional_v3_freeze(packet)):
+                self.assertEqual(
+                    expected, summarize(packet=value, invocation_cache=cache)
+                )
+            project.assert_called_once()
+            with mock.patch.object(
+                PANEL.professional_carry.importlib_metadata,
+                "version",
+                return_value="unexpected",
+            ), self.assertRaisesRegex(
+                PANEL.professional_carry.ProfessionalCarryForwardError, "markdown-it-py"
+            ):
+                summarize(packet=packet, invocation_cache=cache)
+            with self.assertRaisesRegex(PANEL.PanelReviewError, "voter fields"):
+                summarize(packet=packet, invocation_cache=cache, decision_voters=[{}])
+            packet["review_contract_fingerprint"] = R11_REVIEW_CONTRACT_FINGERPRINT
+            summarize(packet=packet, invocation_cache=cache)
+            self.assertEqual(2, project.call_count)
+            packet["professional_targets"][0]["root"]["content"] += "\ntampered"
+            with self.assertRaisesRegex(
+                PANEL.professional_carry.ProfessionalCarryForwardError, "line_count"
+            ):
+                summarize(packet=packet, invocation_cache=cache)
+
+    def test_full_rereview_blocks_reuse_only_the_exact_current_packet(self) -> None:
+        carry = PANEL.professional_carry
+        project = PANEL._professional_v3_full_rereview_input_blocks
+
+        def seal(fingerprint):
+            targets = professional_support._catalog()
+            bindings, snapshot = PANEL._professional_v3_binding_state(
+                targets, review_contract_fingerprint=fingerprint
+            )
+            packet = {
+                "review_contract_fingerprint": fingerprint,
+                "professional_targets": [
+                    {**target, "review_binding": snapshot["targets"][target["skill_id"]]}
+                    for target in targets
+                ],
+            }
+            # Isolate the denominator from inventory and review-plan validation.
+            state = {
+                "base_targets": targets, "bindings": bindings, "snapshot": snapshot,
+                "plan": {}, "review_bindings": snapshot["targets"],
+            }
+            with mock.patch.object(PANEL, "_professional_v3_packet_state", return_value=state):
+                return PANEL._professional_v3_canonical_packet_state(
+                    packet, supplied_state=None, validation_root=PANEL.ROOT,
+                    artifact_path=None, validate_baseline=False,
+                )
+
+        handle = seal(PANEL._professional_evidence_review_contract_fingerprint())
+        historical = seal(R11_REVIEW_CONTRACT_FINGERPRINT)
+        expected = project(handle.packet)
+        historical_expected = project(historical.packet)
+        with mock.patch.object(
+            carry, "_professional_review_bindings", wraps=carry._professional_review_bindings
+        ) as rebuild:
+            self.assertEqual(expected, project(handle.packet, canonical_state=handle))
+            rebuild.assert_not_called()
+            other = copy.deepcopy(handle.packet)
+            self.assertEqual(expected, project(other, canonical_state=handle))
+            rebuild.assert_called()
+            rebuild.reset_mock()
+            self.assertEqual(
+                historical_expected, project(historical.packet, canonical_state=historical)
+            )
+            rebuild.assert_called()
+
+        other["professional_targets"][0]["root"]["content"] += "\ntampered"
+        with self.assertRaisesRegex(carry.ProfessionalCarryForwardError, "line_count"):
+            project(other, canonical_state=handle)
+        independent = copy.deepcopy(handle.state["bindings"])
+        independent["a"]["content_fingerprint"] = "0" * 64
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "content_fingerprint"):
+            project(handle.packet, bindings=independent, canonical_state=handle)
+        with (
+            mock.patch.object(carry.importlib_metadata, "version", return_value="0"),
+            self.assertRaisesRegex(carry.ProfessionalCarryForwardError, "markdown-it-py"),
+        ):
+            project(handle.packet, canonical_state=handle)
+        binding = handle.state["bindings"]["a"]
+        dict.__setitem__(binding, "content_fingerprint", "0" * 64)
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "digest is stale"):
+            project(handle.packet, canonical_state=handle)
 
     def test_deduplicated_full_capsule_matches_full_rereview_proxy(self) -> None:
         packet = _protocol_packet()
@@ -3637,6 +3755,136 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
                     packet_state=forged_state,
                 )
 
+    def test_discovery_rejects_caller_packet_changes_during_binding(self) -> None:
+        with mock.patch.multiple(
+            PANEL,
+            PROFESSIONAL_PACKAGE_COUNT=4,
+            PROFESSIONAL_CURRENT_LAYER_COUNTS={"professional": 1, "foundation": 2, "domain": 1},
+        ):
+            targets = professional_support._synthetic_schema3_professional_targets()
+            with mock.patch.object(PANEL, "_professional_package_targets", return_value=targets):
+                packet = PANEL.prepare_professional_completeness_packet_v3(
+                    review_id="schema3-issuance", created_on="2026-07-17",
+                )
+            prepare = functools.partial(
+                PANEL.prepare_professional_discovery_capsule_v3,
+                packet=packet, packet_sha256="a" * 64, voter_id="domain-one",
+                assigned_skill_ids=[targets[0]["skill_id"]], created_on="2026-07-17",
+            )
+            catalog = prepare()["discovery_projection"]["material_catalog"]
+            self.assertEqual(targets[0]["root"], catalog[0]["own_material"]["root"])
+
+            derive = PANEL._professional_v3_binding_state
+            root = packet["professional_targets"][0]["root"]
+
+            def change_caller(*args, **kwargs):
+                # The compatibility projection has already detached its targets.
+                root["content"] += "changed"
+                root["sha256"] = hashlib.sha256(root["content"].encode()).hexdigest()
+                return derive(*args, **kwargs)
+
+            with (
+                mock.patch.object(PANEL, "_professional_v3_binding_state", change_caller),
+                self.assertRaisesRegex(PANEL.PanelReviewError, "packet changed during validation"),
+            ):
+                prepare()
+            with self.assertRaisesRegex(PANEL.PanelReviewError, "review binding is stale"):
+                prepare()
+
+    def test_frozen_capsule_sources_reject_instance_copy_overrides(self) -> None:
+        frozen = PANEL._professional_v3_freeze({"values": ["verified"]})
+        for source in (frozen, frozen["values"]):
+            with self.subTest(container=type(source).__name__), self.assertRaises(
+                AttributeError
+            ):
+                source.__deepcopy__ = lambda memo: "changed"
+        self.assertEqual({"values": ["verified"]}, copy.deepcopy(frozen))
+
+    def test_sealed_capsules_match_independent_catalog_validation(self) -> None:
+        handle = PANEL._professional_v3_canonical_packet_state(
+            _protocol_packet(), supplied_state=None, validation_root=PANEL.ROOT,
+            artifact_path=None, validate_baseline=False,
+        )
+        packet = handle.packet
+        bindings = handle.state["bindings"]
+        assigned = sorted(bindings)[:1]
+        carry = PANEL.professional_carry
+        with tempfile.TemporaryDirectory() as raw, mock.patch.object(
+            carry, "_professional_review_bindings", wraps=carry._professional_review_bindings
+        ) as rebuild:
+            discovery, _, _, _, final, _ = _materialize_empty_capsule_chain(
+                validation_root=Path(raw), packet=packet, packet_sha256="a" * 64,
+                state=handle, voter_id="domain-one", skill_ids=assigned,
+            )
+            rebuild.assert_not_called()
+        for project, result in (
+            (carry.project_professional_discovery_capsule, discovery["discovery_projection"]),
+            (carry.project_professional_review_capsule, final["review_projection"]),
+        ):
+            with self.subTest(projection=project.__name__):
+                expected = project(
+                    bindings=bindings, review_targets=packet["professional_targets"],
+                    assigned_fresh_target_ids=assigned,
+                )
+                self.assertEqual(
+                    carry.canonical_json_bytes(expected), carry.canonical_json_bytes(result)
+                )
+                result["targets"][0]["adjacency"]["full_catalog_ranking"].clear()
+                result["material_catalog"][0]["own_material"]["root"].clear()
+
+        def project_discovery(*, baseline: bool = False) -> dict:
+            return PANEL.prepare_professional_discovery_capsule_v3(
+                packet=packet, packet_sha256="a" * 64, voter_id="domain-two",
+                assigned_skill_ids=assigned, created_on="2026-07-17",
+                validate_packet_plan=baseline, packet_state=handle,
+            )["discovery_projection"]
+
+        subsequent = project_discovery()
+        self.assertTrue(subsequent["targets"][0]["adjacency"]["full_catalog_ranking"])
+        self.assertTrue(subsequent["material_catalog"][0]["own_material"]["root"])
+        with self.assertRaisesRegex(PANEL.PanelReviewError, "lacks baseline validation"):
+            project_discovery(baseline=True)
+        with (
+            mock.patch.object(carry.importlib_metadata, "version", return_value="0"),
+            self.assertRaisesRegex(PANEL.PanelReviewError, "markdown-it-py"),
+        ):
+            project_discovery()
+
+        # Exercise forced nested changes even when the packet object is identical.
+        target = packet["professional_targets"][-1]
+        binding = bindings[target["skill_id"]]
+        for row, field, replacement, message in (
+            (target["root"], "content", "changed", "belongs to another packet"),
+            (binding, "content_fingerprint", "0" * 64, "digest is stale"),
+            (target, "indexed_references", tuple(target["indexed_references"]), "sources changed"),
+            (binding, "registry", dict(binding["registry"]), "sources changed"),
+            (binding, "registry", object(), "sources changed"),
+        ):
+            with self.subTest(field=field):
+                previous = row[field]
+                try:
+                    dict.__setitem__(row, field, replacement)
+                    with self.assertRaisesRegex(PANEL.PanelReviewError, message):
+                        project_discovery()
+                finally:
+                    dict.__setitem__(row, field, previous)
+
+        material = binding["own_material"]["root"]
+        original_project = carry._project_professional_discovery_capsule
+
+        def mutate_after_projection(**kwargs: object) -> dict:
+            result = original_project(**kwargs)
+            dict.__setitem__(material, "content", "changed during projection")
+            return result
+
+        with (
+            mock.patch.object(
+                carry, "_project_professional_discovery_capsule", mutate_after_projection
+            ),
+            self.assertRaisesRegex(PANEL.PanelReviewError, "digest is stale"),
+        ):
+            project_discovery()
+
     def test_canonical_packet_state_handle_is_immutable_and_packet_bound(self) -> None:
         packet = _protocol_packet()
         raw_state = PANEL._professional_v3_packet_state(
@@ -3979,6 +4227,8 @@ class ProfessionalCompletenessSchema3CliTests(unittest.TestCase):
             record=record,
             packet=sealed_packet,
             state=sealed_state,
+            canonical_state=sealed_handle,
+            invocation_cache=cache,
         )
         aggregate.assert_called_once()
         self.assertIs(aggregate.call_args.kwargs["packet"], sealed_packet)

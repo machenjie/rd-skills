@@ -1,6 +1,6 @@
 ---
 name: quality-test-gate
-description: "Use the `analysis-agent`, `task-agent`, or `review-agent` role for standalone tests, validation strategy/infrastructure, or current proof/coverage. Supporting tests stay with the production behavior owner."
+description: "Use `analysis-agent` for test strategy, `task-agent` for standalone tests or proof runs, and `review-agent` for coverage/freshness review. Supporting tests stay with the production owner."
 ---
 
 # quality-test-gate
@@ -11,12 +11,12 @@ Map acceptance and failure paths to proving signals.
 
 - **Analysis mode (`analysis-agent`):** Select the proof strategy.
 - **Task mode (`task-agent`):** Prove the changed mechanism with current existing-check results or a necessary test change.
-- **Review mode (`review-agent`):** Judge coverage and freshness.
+- **Review mode (`review-agent`):** Judge coverage and freshness. Before judging what results prove, read and apply each selected owner's `evidence-pattern` references when triggered, even after completing its checklist.
 
 ## When To Use
 
 - standalone test implementation or validation strategy
-- test fixtures, mocks, or validation infrastructure are the changed owner
+- test fixtures, mocks, or validation infrastructure change independently of repository harness logic and CI runner infrastructure
 - explicit proof coverage or current validation, even without production edits
 
 ## Do Not Use
@@ -70,5 +70,5 @@ Map acceptance and failure paths to proving signals.
 |---|---|---|---|---|---|
 | [checklist](references/checklist.md) | decision-checklist | Ordinary acceptance-to-test mapping needs a compact checklist | The root checklist already covers the bounded change | analysis-agent, task-agent, review-agent | checklist-result, validation-plan |
 | [index](references/index.md) | index | competing quality test gate references require dependency, conflict, or output-fragment selection | the quality test gate root or a task-named reference already resolves selection | analysis-agent, task-agent, review-agent | reference-selection |
-| [test output and gates](references/test-output-and-gates.md) | targeted | Migration, security, release, concurrency, or multi-boundary proof needs deeper calibration | A local targeted test is sufficient | analysis-agent, task-agent, review-agent | gate-decision, residual-risk |
+| [test output and gates](references/test-output-and-gates.md) | targeted | A named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk needs deeper calibration, or artifact-provenance verification is required | A local targeted test is sufficient and no artifact-provenance check is required | analysis-agent, task-agent, review-agent | gate-decision, residual-risk |
 | [test structure boundaries](references/test-structure-boundaries.md) | targeted | Fixtures, mocks, golden data, shared helpers, private access, or test placement affect correctness | No test-structure decision exists | analysis-agent, task-agent, review-agent | validation-plan, proof-limit |

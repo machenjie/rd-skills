@@ -21,4 +21,3 @@ Trace web sources to render, navigation, state-change, fetch, upload, cross-orig
 
 - Escalate unknown reachability, missing request integrity/object authorization, or unbounded server-fetch destinations.
 - Escalate ambiguous active content, broadened cross-origin credentials, or unverified deployed controls/bypasses.
-

@@ -1,6 +1,7 @@
 # High-Risk Test Depth And Handoff
 
-Load only for a named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk.
+Load for a named migration, security, release, financial, concurrency, public-contract, integration, or multi-boundary validation risk.
+Artifact provenance alone also warrants this check.
 
 ## Risk To Proof Map
 
@@ -13,6 +14,7 @@ Load only for a named migration, security, release, financial, concurrency, publ
 | External integration | Selected contract or integration proof for affected timeout, retry, malformed response, credential denial, replay, and reconciliation paths; credential denial applies when the boundary uses credentials. |
 | Concurrent/distributed state | Race/contention, order/lock invariant, duplicate delivery, recovery. |
 | Frontend/accessibility | Loading, empty, error, success, denial, keyboard/focus, responsive, browser behavior. |
+| Artifact provenance | Match the producing job and input commit to the trusted build record. Compare its expected digest with the digest computed from the actual artifact. Reject mismatches and leave provenance unverified if the record is unavailable. |
 | Release/configuration | Built artifact, environment/config compatibility, migration order, stop, rollback, post-release plan. |
 | Performance/scale | Representative input, method, threshold, comparison, environment limit. |
 

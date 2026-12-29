@@ -1332,6 +1332,159 @@ class ProfessionalCarryForwardTests(unittest.TestCase):
         self.assertIn('"markdown-it-py==4.2.0"', pyproject)
         self.assertIn('"mdurl==0.1.2"', pyproject)
 
+    def test_markdown_reparses_only_after_authenticated_marker_removal(self) -> None:
+        retained = "Review\ninput.\n"
+        marked = "Review\n<!-- BEGIN CHANGEFORGE source -->\ninput.\n"
+        expected = CARRY.professional_markdown_currentness_projection(retained)
+        with mock.patch.object(
+            CARRY,
+            "_parse_professional_markdown",
+            wraps=CARRY._parse_professional_markdown,
+        ) as parse:
+            self.assertEqual(
+                expected, CARRY.professional_markdown_currentness_projection(marked)
+            )
+            self.assertEqual(
+                [mock.call(marked), mock.call(retained)], parse.call_args_list
+            )
+
+        reference = "[rule]: /input\n"
+        with mock.patch.object(
+            CARRY,
+            "_parse_professional_markdown",
+            wraps=CARRY._parse_professional_markdown,
+        ) as parse:
+            self.assertEqual(
+                [{"type": "opaque-document", "value": reference}],
+                CARRY.professional_markdown_currentness_projection(reference),
+            )
+            parse.assert_called_once_with(reference)
+
+    def test_capsule_reuses_only_identical_markdown_within_one_call(self) -> None:
+        targets = _catalog(
+            roots={"a": "# shared\n", "b": "# shared\n", "c": "# shared \n"}
+        )
+        bindings = CARRY.professional_review_bindings(targets)
+        texts = {
+            material["content"]
+            for target in targets
+            for material in [target["root"], *target["indexed_references"]]
+        }
+        for project in (
+            CARRY.project_professional_discovery_capsule,
+            CARRY.project_professional_review_capsule,
+        ):
+            with self.subTest(project=project.__name__), mock.patch.object(
+                CARRY,
+                "_parse_professional_markdown",
+                wraps=CARRY._parse_professional_markdown,
+            ) as parse:
+                project(
+                    bindings=bindings,
+                    review_targets=targets,
+                    assigned_fresh_target_ids=["a"],
+                )
+                self.assertCountEqual(
+                    [mock.call(text) for text in texts], parse.call_args_list
+                )
+
+    def test_standalone_catalog_checks_reuse_only_within_each_validation(self) -> None:
+        shared = {skill: "# Shared\n" for skill in SKILL_IDS}
+        bindings = CARRY.professional_review_bindings(
+            _catalog(roots=shared, references=shared)
+        )
+        with mock.patch.object(
+            CARRY,
+            "_parse_professional_markdown",
+            wraps=CARRY._parse_professional_markdown,
+        ) as parse:
+            CARRY.professional_carry_snapshot(
+                bindings, review_contract_fingerprint=CONTRACT_FINGERPRINT
+            )
+            parse.assert_called_once_with("# Shared\n")
+            parse.reset_mock()
+            CARRY.plan_exact_professional_carry_forward(
+                current_bindings=bindings,
+                review_contract_fingerprint=CONTRACT_FINGERPRINT,
+                prior_snapshot=None,
+                prior_decision_dependencies=None,
+            )
+            parse.assert_called_once_with("# Shared\n")
+        bindings["d"]["package_material_binding"] = "0" * 64
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "package_material_binding is stale"
+        ):
+            CARRY.professional_carry_snapshot(
+                bindings, review_contract_fingerprint=CONTRACT_FINGERPRINT
+            )
+
+    def test_reused_projection_rechecks_record_and_parser_and_isolates_copies(self) -> None:
+        material = self.targets[0]["root"]
+        expected = CARRY.professional_material_currentness_projection(
+            material, label="root"
+        )
+        projections = {}
+
+        def project(record):
+            return CARRY._material_currentness_projection(
+                record, label="root", projections=projections
+            )
+
+        project(material)["markdown"][0]["children"].clear()
+        self.assertEqual(expected, project(material))
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "sha256 must bind content"
+        ):
+            project({**material, "sha256": "0" * 64})
+        with mock.patch.object(
+            CARRY.importlib_metadata, "version", return_value="unexpected"
+        ), self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "markdown-it-py==4.2.0"
+        ):
+            project(material)
+        self.assertEqual(expected, project(material))
+
+    def test_binding_hash_reads_shared_markdown_without_copying_or_exporting_it(self) -> None:
+        text = "# Shared\n"
+        shared = dict.fromkeys(SKILL_IDS, text)
+        targets = _catalog(roots=shared, references=shared)
+        document = CARRY.professional_markdown_currentness_projection(text)
+        with mock.patch.object(CARRY.copy, "deepcopy", wraps=copy.deepcopy) as clone:
+            bindings = CARRY._professional_review_bindings(
+                targets, projections={text: document}
+            )
+            self.assertFalse(
+                any(call.args[0] is document for call in clone.call_args_list)
+            )
+        for target in targets:
+            projected = CARRY._candidate_currentness_projection(
+                target, projections={text: document}
+            )
+            self.assertEqual(
+                _sha(projected), bindings[target["skill_id"]]["package_material_binding"]
+            )
+            projected["materials"]["root"]["markdown"].clear()
+            self.assertEqual(
+                document, projected["materials"]["indexed_references"][0]["markdown"]
+            )
+
+    def test_failed_binding_cannot_supply_projections_to_next_call(self) -> None:
+        malformed = copy.deepcopy(self.targets)
+        malformed[-1]["routing_adjacency"]["full_catalog_count"] = 0
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "full catalog count"
+        ):
+            CARRY.professional_review_bindings(malformed)
+        with mock.patch.object(
+            CARRY,
+            "_parse_professional_markdown",
+            wraps=CARRY._parse_professional_markdown,
+        ) as parse:
+            self.assertEqual(
+                self.bindings, CARRY.professional_review_bindings(self.targets)
+            )
+            self.assertEqual(2 * len(self.targets), parse.call_count)
+
     def test_markdown_parser_distribution_mismatch_fails_closed(self) -> None:
         actual = {
             "markdown-it-py": "4.2.0",
@@ -1495,6 +1648,152 @@ class ProfessionalCarryForwardTests(unittest.TestCase):
             b"full_catalog_ranking_fingerprint",
         ):
             self.assertNotIn(forbidden, serialized)
+
+    def test_binding_validates_full_ranking_without_copying_it(self) -> None:
+        class SelectionVersion(str):
+            pass
+
+        target = self.targets[0]
+        ranking = target["routing_adjacency"]["full_catalog_ranking"]
+        selection = target["routing_adjacency"]["required_candidate_selection"]
+        selection["version"] = SelectionVersion(selection["version"])
+        with mock.patch.object(CARRY.copy, "deepcopy", wraps=copy.deepcopy) as clone:
+            binding = CARRY.professional_adjacency_review_binding(target)
+            self.assertEqual(self.bindings["a"]["adjacency"], binding)
+            self.assertIsNot(binding["selection_contract_version"], selection["version"])
+            self.assertFalse(
+                any(call.args[0] is ranking for call in clone.call_args_list)
+            )
+        ranking[1]["skill_id"] = ranking[0]["skill_id"]
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "ranking must contain unique"
+        ):
+            CARRY.professional_adjacency_review_binding(target)
+
+    def test_capsules_validate_unassigned_rankings_without_copying_them(self) -> None:
+        for project in (
+            CARRY.project_professional_discovery_capsule,
+            CARRY.project_professional_review_capsule,
+        ):
+            targets = _catalog()
+            ranking = targets[-1]["routing_adjacency"]["full_catalog_ranking"]
+            args = {
+                "bindings": self.bindings,
+                "review_targets": targets,
+                "assigned_fresh_target_ids": ["b"],
+            }
+            with self.subTest(project=project.__name__):
+                with mock.patch.object(CARRY.copy, "deepcopy", wraps=copy.deepcopy) as clone:
+                    capsule = project(**args)
+                    self.assertFalse(
+                        any(call.args[0] is ranking for call in clone.call_args_list)
+                    )
+                self.assertEqual(["b"], [row["skill_id"] for row in capsule["targets"]])
+                ranking[1]["skill_id"] = ranking[0]["skill_id"]
+                with self.assertRaisesRegex(
+                    CARRY.ProfessionalCarryForwardError, "ranking must contain unique"
+                ):
+                    project(**args)
+
+    def test_sealed_capsules_recheck_all_rankings_but_copy_only_for_output(self) -> None:
+        targets = PANEL._professional_v3_freeze(self.targets)
+        bindings = PANEL._professional_v3_freeze(self.bindings)
+        ranking = targets[0]["routing_adjacency"]["full_catalog_ranking"]
+        requests = {"a": [self._request("a", "b")]}
+        for prepare, extra in (
+            (CARRY._prepare_discovery_capsule, {}),
+            (CARRY._prepare_review_capsule, {"reviewer_added_requests_by_target": requests}),
+        ):
+            with (
+                self.subTest(prepare=prepare.__name__),
+                mock.patch.object(CARRY.copy, "deepcopy", wraps=copy.deepcopy) as clone,
+                mock.patch.object(
+                    CARRY, "_validated_fresh_adjacency",
+                    wraps=CARRY._validated_fresh_adjacency,
+                ) as validate,
+            ):
+                capsule = prepare(
+                    projections=CARRY._VerifiedCapsuleSources(bindings, targets),
+                    bindings=bindings,
+                    review_targets=targets,
+                    assigned_fresh_target_ids=["a"],
+                    **extra,
+                )
+                self.assertEqual(
+                    1, sum(call.args[0] is ranking for call in clone.call_args_list)
+                )
+                self.assertEqual(
+                    list(targets) * 2, [call.args[0] for call in validate.call_args_list]
+                )
+                published = capsule["targets"][0]["adjacency"]["full_catalog_ranking"]
+                self.assertEqual(ranking, published)
+                published[0]["signals"]["owner"] = "reviewer"
+                self.assertNotIn("owner", ranking[0]["signals"])
+
+    def test_final_capsule_keeps_assignment_validation_after_context_capture(self) -> None:
+        def project(ids):
+            return CARRY.project_professional_review_capsule(
+                bindings=self.bindings,
+                review_targets=self.targets,
+                assigned_fresh_target_ids=ids,
+            )
+
+        with self.assertRaisesRegex(
+            CARRY.ProfessionalCarryForwardError, "must contain Skill IDs"
+        ):
+            project([[]])
+
+        class SingleRead(list):
+            def __iter__(self):
+                if getattr(self, "consumed", False):
+                    raise AssertionError("assignment read twice")
+                self.consumed = True
+                return super().__iter__()
+
+        self.assertEqual(project(["b"]), project(SingleRead(["b"])))
+
+    def test_capsule_rechecks_source_ranking_after_projection(self) -> None:
+        for project in (
+            CARRY.project_professional_discovery_capsule,
+            CARRY.project_professional_review_capsule,
+        ):
+            targets = _catalog()
+            inner = getattr(CARRY, "_" + project.__name__)
+
+            def project_then_change_source(**kwargs):
+                capsule = inner(**kwargs)
+                targets[0]["routing_adjacency"]["full_catalog_ranking"][0]["rank"] += 1
+                return capsule
+
+            with self.subTest(project=project.__name__), mock.patch.object(
+                CARRY, inner.__name__, side_effect=project_then_change_source
+            ), self.assertRaisesRegex(CARRY.ProfessionalCarryForwardError, "stale"):
+                project(
+                    bindings=self.bindings,
+                    review_targets=targets,
+                    assigned_fresh_target_ids=["a"],
+                )
+
+    def test_public_adjacency_and_capsules_own_independent_rankings(self) -> None:
+        target = self.targets[0]
+        context = CARRY.professional_fresh_adjacency_review_context(target)
+        views = [target["routing_adjacency"], context]
+        for project in (
+            CARRY.project_professional_discovery_capsule,
+            CARRY.project_professional_review_capsule,
+        ):
+            capsule = project(
+                bindings=self.bindings,
+                review_targets=self.targets,
+                assigned_fresh_target_ids=["a"],
+            )
+            views.append(capsule["targets"][0]["adjacency"])
+        for index, view in enumerate(views):
+            view["full_catalog_ranking"][0]["signals"]["owner"] = index
+        self.assertEqual(
+            list(range(len(views))),
+            [view["full_catalog_ranking"][0]["signals"]["owner"] for view in views],
+        )
 
     def test_catalog_intermediate_filter_change_does_not_stale_all_targets(self) -> None:
         changed = CARRY.professional_review_bindings(

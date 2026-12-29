@@ -485,6 +485,31 @@ class ImplementationFamilyClassifierTests(unittest.TestCase):
             "Add standalone regression tests for the backend return value.": "quality-test-gate",
             "Implement test fixtures and test mocks for backend responses.": "quality-test-gate",
             "Repair validation infrastructure for backend tests.": "quality-test-gate",
+            "Repair the repository test discovery harness.": "repository-tooling-change-builder",
+            "Repair validation infrastructure by fixing the repository test discovery harness.": "repository-tooling-change-builder",
+            "Repair validation infrastructure by fixing the repository test harness exit handling.": "repository-tooling-change-builder",
+            "Repair the repository test harness exit behavior.": "repository-tooling-change-builder",
+            "Repair the repository test harness exit behavior in our validation infrastructure.": "repository-tooling-change-builder",
+            "Repair the repository test harness exit behavior in our test infrastructure.": "repository-tooling-change-builder",
+            "Repair the repository test harness in our test infrastructure and add required regression tests.": "repository-tooling-change-builder",
+            "Add standalone regression tests for the repository test harness exit behavior.": "quality-test-gate",
+            "Run existing tests for the repository test discovery harness.": "quality-test-gate",
+            "Repair validation infrastructure while keeping the repository test harness unchanged.": "quality-test-gate",
+            "Repair test fixtures for the repository test discovery harness.": "quality-test-gate",
+            "Repair the repository test harness regression tests.": "quality-test-gate",
+            "Repair the repository test harness test fixtures.": "quality-test-gate",
+            "Repair test fixtures for the repository test harness and the CI runner definition.": "quality-test-gate",
+            "Repair standalone regression tests for the CI runner definition and the repository test harness.": "quality-test-gate",
+            "Repair the CI runner infrastructure test mocks.": "quality-test-gate",
+            "Repair the CI runner infrastructure regression tests.": "quality-test-gate",
+            "Repair validation infrastructure for the repository test discovery harness.": "quality-test-gate",
+            "Repair the CI runner infrastructure for the repository test discovery harness.": "platform-infrastructure-change-builder",
+            "Repair the CI runner for the repository test harness.": "platform-infrastructure-change-builder",
+            "Repair the CI runner definition for the repository test discovery harness.": "platform-infrastructure-change-builder",
+            "Repair validation infrastructure by fixing the CI runner definition.": "platform-infrastructure-change-builder",
+            "Repair the CI runner definitions and add required regression tests.": "platform-infrastructure-change-builder",
+            "Repair CI runner infrastructure in our validation infrastructure.": "platform-infrastructure-change-builder",
+            "Repair the repository test harness for the CI runner infrastructure.": "repository-tooling-change-builder",
             "Update validation freshness for the backend; no material change is required.": "quality-test-gate",
             "Implement a cross worker merge of two AI task-agent outputs for a backend return value fix.": "backend-change-builder",
             "Fix a cross worker merge conflict in the repository generator.": "repository-tooling-change-builder",
@@ -501,6 +526,30 @@ class ImplementationFamilyClassifierTests(unittest.TestCase):
         independent = "Add regression tests for process death then implement an accepted backend service behavior change."
         self.assertEqual(["backend", "test-validation"],
                          [item["routing_family"] for item in ORACLE.classify_professional_families(independent)])
+        standalone = "Repair the repository test harness in our test infrastructure and add standalone regression tests."
+        self.assertEqual(["repository-tooling", "test-validation"],
+                         [item["routing_family"] for item in ORACLE.classify_professional_families(standalone)])
+
+    def test_harness_and_runner_edits_retain_both_owners(self) -> None:
+        harness = "the repository test harness"
+        runner = "the CI runner infrastructure"
+        for first, second in ((harness, runner), (runner, harness),
+                              ("CI runner infrastructure for validation infrastructure", harness)):
+            for separator in (" and ", " and repair ", ", then repair ", " then repair ", ". Repair "):
+                prompt = f"Repair {first}{separator}{second}."
+                with self.subTest(prompt=prompt):
+                    self.assertEqual({"repository-tooling", "platform-infrastructure"},
+                                     {item["routing_family"] for item in ORACLE.classify_professional_families(prompt)})
+
+    def test_shared_verb_retains_independent_test_work(self) -> None:
+        for tool, family in (("the repository test harness", "repository-tooling"),
+                             ("the CI runner definition", "platform-infrastructure")):
+            for proof in ("unrelated standalone regression tests", "test fixtures", "validation infrastructure"):
+                for first, second in ((tool, proof), (proof, tool), (tool, proof + " for timeouts")):
+                    prompt = f"Repair {first} and {second}."
+                    with self.subTest(prompt=prompt):
+                        self.assertEqual({family, "test-validation"},
+                                         {item["routing_family"] for item in ORACLE.classify_professional_families(prompt)})
 
     def test_explicit_proof_referent_survives_action_separators(self) -> None:
         for separator in (" and ", " then ", ". "):

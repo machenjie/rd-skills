@@ -27,4 +27,3 @@ Define the smallest production-safe control, reset, and observation seam for non
 - Escalate unowned seams, weakened trust or invariant boundaries, test/production wiring drift, unfaithful substitutes, or unsafe resets.
 - Use integration or contract testing when proof requires a real boundary a substitute cannot provide.
 - Route unresolved test-data lifecycle ownership to `test-data-management`.
-

@@ -26,4 +26,3 @@ Extract decisions from current policy, contracts, code, data, examples, and owne
 ## Stop Conditions
 
 Escalate when authoritative sources conflict, ownership is absent, a material exception or precedence is unknown, or implementation differs from policy without accepted authority. Escalate for specialist review when extraction crosses a regulated, financial, permission, safety, or destructive-data boundary.
-

@@ -28,4 +28,3 @@ Identify business invariants from current source and explicit owner evidence. Do
 - Stop when money, entitlement, permission, compliance, audit, irreversible data,
   or historical interpretation lacks an authoritative owner decision.
 - Escalate when current sources disagree or an important bypass cannot be inspected.
-

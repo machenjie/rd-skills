@@ -1,7 +1,8 @@
 # Data, Keychain, and Extension Contracts
 
 Load this Reference only when local secrets, protected files, shared containers,
-app groups, or app-extension data boundaries change.
+app groups, or app-extension data boundaries change or are under explicit
+read-only assessment.
 
 Official Apple Developer pages below were accessed on 2026-07-24.
 

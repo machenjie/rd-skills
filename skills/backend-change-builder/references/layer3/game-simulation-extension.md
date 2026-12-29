@@ -27,4 +27,3 @@ Apply simulation-state, clock, replay, and asset-lifecycle constraints to game c
 
 - Stop deterministic or replay claims when input order, state authority, or execution environment is unspecified.
 - Escalate save migration that cannot preserve or recover accepted player state.
-

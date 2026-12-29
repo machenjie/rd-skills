@@ -165,6 +165,46 @@ Without evidence, mark consumption unverified. The deterministic fixture
 tests below check delivered content only. Ordinary assignments require no
 additional reading log.
 
+### Task routing and Reference review
+
+For development changes and integration handoffs, check both the diff and the
+task's needs. Include changes confined to control prompts, top-level routing
+or selection rules, role prompts, handoffs, selectors, indexes, bodies or
+delivery projections. Include plausible candidates the route missed. Match
+each affected entry to the facts visible before each dependent decision.
+Widen uncertain impact to the relevant scenario group. Unrelated documentation
+does not reopen a review.
+
+Run the offline scope check at the selected head and follow the
+[worked example](../evals/agent-behavior/README.md) for each reviewed scenario.
+
+```bash
+python3 scripts/task_route_review.py plan --base "$BASE" --head "$HEAD_SHA"
+python3 scripts/task_route_review.py check --run "$RUN_ID"
+```
+
+Keep three independent judgments separate from the executor. Lock them before
+showing the trace or scripted expectations. Recheck corrected traces against
+unchanged requirements with `reveal` and fresh comparison evidence. Reopen
+affected judgments when their inputs or delivery change. Affected and
+authoring run offline checks only. Neither supplies reviewer votes or changes
+the three fixed attestation requirements.
+
+At handoff give the base and head SHAs, scope, findings, unresolved dissent,
+repair and recheck results. Give the recipient access to the full ignored
+`.rd-skills/expert-panel/<run-id>/` directory or equivalent CI artifact and
+the replay command. Mark missing or inaccessible evidence **unverified**,
+including author-only local paths. Report static checks, constructed traces,
+self-reports and Host observations separately. Without a trusted Host receipt,
+live execution remains unverified.
+
+When a maintained hard ceiling is reached or a revision is proposed, follow
+[Reconsidering hard ceilings](SKILL_CONTENT_GOVERNANCE.md#reconsidering-hard-ceilings).
+Replay the independent recommendations with
+`python3 scripts/task_route_review.py limits --run "$RUN_ID" --base "$BASE" --head "$HEAD_SHA"`.
+Record the calibration, exact proposals, dissent and boundary tests separately
+from conformance. All current gates remain in force.
+
 ### AI Selector Delivery
 
 The generated Professional-local `references/runtime/selector.json` and its
