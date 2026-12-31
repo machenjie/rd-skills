@@ -1996,6 +1996,28 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                 "artifact owner",
             ),),
             (
+                "documentation-generation",
+                "references/evidence-patterns.md",
+            ): (
+                (
+                    "secret/PII/private-topology check",
+                    "safe placeholders",
+                    "redaction rule",
+                    "residual exposure owner if partial",
+                ),
+                (
+                    "secret, PII and private topology checks",
+                    "pre-sanitized summary limited to status, counts and sanitized locations",
+                ),
+                (
+                    "external or credential-scoped",
+                    "restrict inputs to authorized, pre-sanitized evidence",
+                    "approved host or connector handles authentication within the authorized scope",
+                    "do not request, retrieve, handle or reproduce credential values",
+                    "scope, timestamp, redaction and owner",
+                ),
+            ),
+            (
                 "secret-configuration-security",
                 "references/evidence-patterns.md",
             ): (
@@ -2437,6 +2459,23 @@ class ReferenceRegistryJitTest(unittest.TestCase):
                 "deprecation policy",
                 "final source and contract tests",
             ),),
+            (
+                "change-documentation-gate",
+                "references/evidence-patterns.md",
+            ): (
+                (
+                    "public/private boundary",
+                    "redaction rule",
+                    "sensitive detail scan",
+                    "approval owner",
+                    "retained evidence path",
+                ),
+                (
+                    "pre-sanitized disclosure summary",
+                    "limited to status, counts and sanitized locations",
+                    "missing or unsafe evidence as unverified",
+                ),
+            ),
         }
         registry = load_yaml_file(ROOT / "src/registry/professional-skills.yaml")
         entries = {entry["name"]: entry for entry in registry["professional_skills"]}

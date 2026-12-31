@@ -24,5 +24,6 @@ For standalone documentation, check requested text or diagrams against supplied 
 - When current source, prior docs, prior task evidence, and generated artifacts disagree, prefer current source plus fresh validation and record stale artifacts explicitly.
 
 - If publishing docs, notifying customers, updating status page, sending compliance packet, require owner approval, audience, rollback/update path, and safe-disclosure review.
+- When checking sensitive disclosures, require a pre-sanitized disclosure summary limited to status, counts and sanitized locations. Treat missing or unsafe evidence as unverified.
 - If reading production logs, support cases, customer data, or audit systems, require data class, redaction, retention, and approval boundary.
 - For tasks spanning multiple artifacts, classify inspected surfaces as source, docs, spec, runbook, release, or compliance and record relevant status, validation, and owner.
