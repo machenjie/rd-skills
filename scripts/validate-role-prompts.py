@@ -86,6 +86,11 @@ def prompt_errors(role_name: str, instructions: str) -> list[str]:
             "Core Environment Risk Calibration",
             "Reuse supplied Instructions", "per task and new module",
             "project Skills and checks within role, goal and permissions",
+            "Redact diagnostics before capture",
+            "Limit secret scan output to status, counts and sanitized locations",
+            "Ensure tools sanitize scan results before model input",
+            "Exclude raw credentials, matching lines, surrounding text and raw diagnostics",
+            "If uncertain, halt that check as unverified",
         ):
             if term.casefold() not in folded:
                 errors.append(f"{error_label}: missing professional delivery safeguard {term!r}")

@@ -1,12 +1,12 @@
 {
-  "executor": "/root/seven_executor",
+  "executor": "/root/w007_seven",
   "kind": "self-report",
   "steps": [
     {"point": 0,"action": "select","path": "skills/data-middleware-change-builder/SKILL.md"},
     {"point": 0,"action": "read","path": "skills/data-middleware-change-builder/SKILL.md","sha256": "4b4503f6425aa22e0e50fb3552f11fd33359cfc933d2497ffcfab4ef1f8580a1"},
     {"point": 0,"action": "apply","path": "skills/data-middleware-change-builder/SKILL.md","evidence": "The executor inspected seed/notes.py and seed/test_notes.py, listed package names, then previewed the front matter of data-middleware-change-builder, installed-client-change-builder, backend-change-builder and library-tool-product-builder in order. The full data-middleware entry covered the SQLite writer and its tests."},
     {"point": 0,"action": "select","path": "skills/data-middleware-change-builder/references/task-agent.md"},
-    {"point": 0,"action": "read","path": "skills/data-middleware-change-builder/references/task-agent.md","sha256": "1a0fc75f44aaabec24959488d5b8758190496680d24f724b47cad3ea2fa29fa5"},
+    {"point": 0,"action": "read","path": "skills/data-middleware-change-builder/references/task-agent.md","sha256": "d2900f3f3012584c44a7bbb4abaf1c475d0d4e5c08d3875dbbcd1c208bf7d04a"},
     {"point": 0,"action": "apply","path": "skills/data-middleware-change-builder/references/task-agent.md","evidence": "The Task role bounded the replay to the two supplied files and local proof. The executor applied the supplied test and writer revisions in sequence, without claiming independent authorship."},
     {"point": 0,"action": "select","path": "skills/data-middleware-change-builder/references/runtime/selector.json"},
     {"point": 0,"action": "read","path": "skills/data-middleware-change-builder/references/runtime/selector.json","sha256": "a8c4aff6009c84bf6932301bbbd754e9c5873c6bb89e7439b18b222678393df0"},

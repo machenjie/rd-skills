@@ -23,7 +23,8 @@ Use this reference when documentation closure depends on claim-to-source mapping
 - Map every final documentation claim to a source path, command, generated artifact, validation report, owner review, or explicit not-verified residual risk.
 
 - If command snippets that mutate files, data, infrastructure, credentials, or external systems, record preconditions, dry-run or sandbox, rollback/forward-fix, owner, and redaction rule.
-- If a connector, ticket, wiki, cloud console, or production telemetry supports documentation, treat it as external or credential-scoped. For that evidence, use bounded approved credentials when required. Record its scope, timestamp, redaction, and owner.
+- For secret, PII and private topology checks, accept a pre-sanitized summary limited to status, counts and sanitized locations.
+- When a connector, ticket, wiki, cloud console or production telemetry supports documentation, treat it as external or credential-scoped. Restrict inputs to authorized, pre-sanitized evidence. The approved host or connector handles authentication within the authorized scope. Do not request, retrieve, handle or reproduce credential values. Document scope, timestamp, redaction and owner.
 
 ## Anti-Patterns
 
